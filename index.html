@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title data-i18n="app.title">3D STL Stúdió</title>
+  <link rel="stylesheet" href="./css/layout.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="app-body">
+  <!-- Felső sáv: összecsukható/mobil menügomb, cím, nyelvválasztó, profil/csomag jelző -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Menü">
+        <span class="hamburger-icon">☰</span>
+      </button>
+      <span class="brand-title" data-i18n="app.title">3D STL Stúdió</span>
+      <span class="mode-pill" id="activeModeBadge">Dombor</span>
+    </div>
+
+    <div class="topbar-right">
+      <label class="lang-picker-wrap">
+        <span class="sr-only" data-i18n="ui.language">Nyelv</span>
+        <select id="langSelect" class="lang-select" aria-label="Nyelvválasztás">
+          <option value="hu">HU</option>
+          <option value="en">EN</option>
+        </select>
+      </label>
+
+      <button type="button" class="ghost-btn" id="profileBtn">
+        <span data-i18n="ui.profile">Profil</span>
+        <span class="plan-tag" id="userPlanTag">FREE</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Háttérfátyol mobil fiók (drawer) esetén -->
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+  <!-- Fő munkaterület: bal oldali készletmenü + 3D nézet + jobb/alsó beállítási sáv -->
+  <div class="workspace" id="workspaceRoot">
+    <aside class="sidebar" id="catalogSidebar" aria-label="Készlet és alakzatok">
+      <div class="sidebar-header">
+        <input
+          type="search"
+          id="catalogSearchInput"
+          class="search-input"
+          data-i18n-placeholder="ui.searchPlaceholder"
+          placeholder="Keresés a készletben..."
+          autocomplete="off"
+        />
+        <button type="button" class="icon-btn collapse-desktop-btn" id="collapseSidebarBtn" data-i18n-title="ui.collapseMenu" title="Menü összecsukása">
+          ‹
+        </button>
+      </div>
+
+      <div class="sidebar-content" id="catalogListContainer"></div>
+
+      <div class="sidebar-footer">
+        <div class="quota-box" id="quotaSummaryBox">
+          <span data-i18n="ui.historyQuota">Előzmény keret</span>:
+          <strong id="quotaCounterText">0 / 5</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="editor-main">
+      <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
+      <section class="toolbar-strip">
+        <label class="upload-btn">
+          <span data-i18n="ui.uploadImage">Kép feltöltése</span>
+          <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
+        </label>
+
+        <div class="active-selection-info">
+          <span class="info-chip"><strong data-i18n="ui.activeShape">Alakzat</strong>: <span id="activeShapeLabel">Téglalap / Négyzet</span></span>
+          <span class="info-chip" id="imageStatusText" data-i18n="ui.noImageLoaded">Alap minta (nincs kép)</span>
+        </div>
+
+        <button type="button" class="ghost-btn compact-btn" id="toggleInspectorBtn" data-i18n="ui.settings">
+          Beállítások
+        </button>
+      </section>
+
+      <!-- Középső terület: 3D Three.js nézet + beállítási panel -->
+      <div class="viewport-and-inspector">
+        <section class="viewport-pane" aria-label="3D előnézet">
+          <div id="threeViewportContainer" class="three-container"></div>
+          <div class="viewport-hint" data-i18n="ui.touchHint">
+            1 ujj: forgatás · 2 ujj: nagyítás (pinch zoom)
+          </div>
+        </section>
+
+        <aside class="inspector-pane" id="inspectorPane" aria-label="Paraméterek">
+          <div id="modePanelContainer"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Alap profil / előfizetés / státusz modális ablak -->
+  <dialog class="modal-dialog" id="profileDialog">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="profile.title">Profil és előfizetés</h3>
+        <button type="button" class="icon-btn" id="closeProfileBtn">✕</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/appShell.js"></script>
+</body>
+</html>
