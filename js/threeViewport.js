@@ -1,0 +1,273 @@
+/**
+ * js/threeViewport.js
+ * Valódi térfogatú 3D renderelő Dombor és Litofán módhoz.
+ * Minden alakzatnál és keretnél sima peremű szilárdtest-hálót renderel,
+ * a referencia-rácsot pedig a modell alá helyezi, hogy ne metssze át a falakat.
+ */
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
+
+export class ThreeViewport {
+  constructor(containerEl) {
+    this.containerEl = containerEl;
+    this.webglAvailable = false;
+    this.scene = null;
+    this.camera = null;
+    this.renderer = null;
+    this.controls = null;
+    this.meshGroup = null;
+    this.backLight = null;
+    this.refGrid = null;
+    this.lastModelData = null;
+    this.lastMaterialPreset = "pla_white";
+    this.lastBacklit = true;
+    this._initialized = false;
+
+    if (document.readyState === "complete") {
+      requestAnimationFrame(() => this.init());
+    } else {
+      window.addEventListener("load", () => {
+        requestAnimationFrame(() => this.init());
+      }, { once: true });
+    }
+  }
+
+  init() {
+    if (this._initialized || !this.containerEl) return;
+    this._initialized = true;
+
+    const width = Math.max(1, this.containerEl.clientWidth || 640);
+    const height = Math.max(1, this.containerEl.clientHeight || 420);
+
+    const renderer = this.createRendererSafe(width, height);
+    if (!renderer) {
+      this.webglAvailable = false;
+      this.renderFallback2D();
+      return;
+    }
+
+    this.webglAvailable = true;
+    this.renderer = renderer;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x101520);
+
+    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 2000);
+    this.camera.position.set(0, -135, 95);
+
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(width, height);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+
+    const dom = this.renderer.domElement;
+    dom.style.display = "block";
+    dom.style.width = "100%";
+    dom.style.height = "100%";
+    dom.style.touchAction = "none";
+
+    dom.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.webglAvailable = false;
+      this.renderFallback2D();
+    });
+
+    this.containerEl.innerHTML = "";
+    this.containerEl.appendChild(dom);
+
+    this.controls = new OrbitControls(this.camera, dom);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 20;
+    this.controls.maxDistance = 550;
+
+    this.setupLighting();
+    this.meshGroup = new THREE.Group();
+    this.scene.add(this.meshGroup);
+
+    if (this.lastModelData) {
+      this.updateSolidMesh(this.lastModelData, this.lastMaterialPreset, this.lastBacklit);
+    }
+
+    this.bindResize();
+    this.animate();
+  }
+
+  createRendererSafe(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const opts = {
+      antialias: true,
+      failIfMajorPerformanceCaveat: false,
+      powerPreference: "default"
+    };
+
+    try {
+      const gl =
+        canvas.getContext("webgl2", opts) ||
+        canvas.getContext("webgl", opts) ||
+        canvas.getContext("experimental-webgl", opts);
+      if (!gl) return null;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        context: gl,
+        antialias: true,
+        powerPreference: "default"
+      });
+      return renderer && renderer.getContext() ? renderer : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  setupLighting() {
+    const ambient = new THREE.AmbientLight(0xdbe7ff, 0.55);
+    this.scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(85, -105, 145);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.camera.left = -180;
+    keyLight.shadow.camera.right = 180;
+    keyLight.shadow.camera.top = 180;
+    keyLight.shadow.camera.bottom = -180;
+    keyLight.shadow.camera.near = 10;
+    keyLight.shadow.camera.far = 500;
+    this.scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    rimLight.position.set(-95, 95, -90);
+    this.scene.add(rimLight);
+
+    this.backLight = new THREE.PointLight(0xfff4d6, 1.8, 260);
+    this.backLight.position.set(0, 0, -45);
+    this.scene.add(this.backLight);
+
+    const grid = new THREE.GridHelper(180, 18, 0x2c3648, 0x1a2230);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = -14;
+    this.refGrid = grid;
+    this.scene.add(grid);
+  }
+
+  updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true) {
+    this.lastModelData = modelData;
+    this.lastMaterialPreset = materialPreset;
+    this.lastBacklit = backlit;
+
+    if (!this.webglAvailable || !this.scene || !this.meshGroup) {
+      if (!this._initialized) return;
+      this.renderFallback2D();
+      return;
+    }
+
+    while (this.meshGroup.children.length > 0) {
+      const child = this.meshGroup.children[0];
+      child.geometry?.dispose();
+      child.material?.dispose();
+      this.meshGroup.remove(child);
+    }
+
+    if (this.backLight) {
+      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 3.2 : 0.6;
+    }
+
+    const geometry = buildSmoothThreeGeometry(modelData);
+    geometry.computeBoundingBox();
+    if (this.refGrid && geometry.boundingBox) {
+      const minZ = geometry.boundingBox.min.z;
+      this.refGrid.position.z = Math.min(-8, minZ - 6);
+    }
+
+    const material = this.createMaterial(modelData.mode, materialPreset, backlit);
+    material.side = THREE.DoubleSide;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    this.meshGroup.add(mesh);
+  }
+
+  createMaterial(mode, preset, backlit) {
+    if (mode === "lithophane") {
+      return new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.35,
+        metalness: 0.02,
+        emissive: backlit ? new THREE.Color(0xfff1cc) : new THREE.Color(0x000000),
+        emissiveIntensity: backlit ? 0.32 : 0.0
+      });
+    }
+
+    switch (preset) {
+      case "silk_white":
+        return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.25 });
+      case "gold":
+        return new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.28, metalness: 0.55 });
+      case "marble":
+        return new THREE.MeshStandardMaterial({ color: 0xdbe2ec, roughness: 0.72, metalness: 0.05 });
+      case "bronze":
+        return new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.32, metalness: 0.5 });
+      case "pla_white":
+      default:
+        return new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.08 });
+    }
+  }
+
+  renderFallback2D() {
+    this.containerEl.innerHTML = `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;color:#cbd5e1;">
+        <div style="font-size:0.9rem;font-weight:600;color:#93c5fd;">WebGL nem érhető el ezen a böngészőn (2D vastagságtér előnézet)</div>
+        <canvas id="fallbackThicknessCanvas" width="300" height="200" style="border:1px solid #283246;border-radius:8px;max-width:100%;"></canvas>
+      </div>
+    `;
+    const canvas = this.containerEl.querySelector("#fallbackThicknessCanvas");
+    if (!canvas || !this.lastModelData) return;
+    const ctx = canvas.getContext("2d");
+    const { cols, rows, mask, thicknessGrid } = this.lastModelData;
+    let maxT = 0.01;
+    for (let i = 0; i < thicknessGrid.length; i++) {
+      if (mask[i] && thicknessGrid[i] > maxT) maxT = thicknessGrid[i];
+    }
+    const img = ctx.createImageData(canvas.width, canvas.height);
+    for (let py = 0; py < canvas.height; py++) {
+      const r = Math.min(rows - 1, Math.floor((py / canvas.height) * rows));
+      for (let px = 0; px < canvas.width; px++) {
+        const c = Math.min(cols - 1, Math.floor((px / canvas.width) * cols));
+        const idx = (rows - 1 - r) * cols + c;
+        const p = (py * canvas.width + px) * 4;
+        if (!mask[idx]) {
+          img.data[p] = 16; img.data[p + 1] = 21; img.data[p + 2] = 32; img.data[p + 3] = 255;
+        } else {
+          const v = Math.round(60 + (thicknessGrid[idx] / maxT) * 180);
+          img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = Math.min(255, v + 18); img.data[p + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  bindResize() {
+    if (!this.renderer || !this.camera) return;
+    window.addEventListener("resize", () => {
+      const w = Math.max(1, this.containerEl.clientWidth);
+      const h = Math.max(1, this.containerEl.clientHeight);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+  }
+
+  animate() {
+    if (!this.webglAvailable || !this.renderer || !this.scene || !this.camera) return;
+    requestAnimationFrame(() => this.animate());
+    this.controls?.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+}
