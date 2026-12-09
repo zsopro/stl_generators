@@ -12,8 +12,24 @@ export function bindStudioInspectorEvents(app) {
       app.rebuildAndRender();
     });
 
-    bindPairedControl(app, { idBase: "widthMm", min: 20, max: 240, decimals: 0, onValue: (v) => { app.state.widthMm = v; } });
-    bindPairedControl(app, { idBase: "heightMm", min: 20, max: 240, decimals: 0, onValue: (v) => { app.state.heightMm = v; } });
+    bindPairedControl(app, { idBase: "widthMm", min: 20, max: 240, decimals: 0, onValue: (v) => {
+      app.state.widthMm = v;
+      if (app.state.maintainAspectRatio && app.state.aspectRatio > 0) {
+        app.state.heightMm = Math.max(20, Math.min(240, Math.round(v / app.state.aspectRatio)));
+        syncPairedValue("heightMm", app.state.heightMm);
+      }
+    } });
+    bindPairedControl(app, { idBase: "heightMm", min: 20, max: 240, decimals: 0, onValue: (v) => {
+      app.state.heightMm = v;
+      if (app.state.maintainAspectRatio && app.state.aspectRatio > 0) {
+        app.state.widthMm = Math.max(20, Math.min(240, Math.round(v * app.state.aspectRatio)));
+        syncPairedValue("widthMm", app.state.widthMm);
+      }
+    } });
+    document.getElementById("ctrlMaintainAspect")?.addEventListener("change", (e) => {
+      app.state.maintainAspectRatio = Boolean(e.target.checked);
+      if (app.state.maintainAspectRatio) app.state.aspectRatio = app.state.widthMm / Math.max(1, app.state.heightMm);
+    });
     bindPairedControl(app, {
       idBase: "innerMarginPx",
       min: 0,
@@ -84,6 +100,14 @@ export function bindStudioInspectorEvents(app) {
       }
     });
 
+    bindPairedControl(app, { idBase: "zoomPct", min: 50, max: 300, decimals: 0, onValue: (v) => { app.state.zoomPct = v; } });
+    bindPairedControl(app, { idBase: "offsetX", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetXPct = v; } });
+    bindPairedControl(app, { idBase: "offsetY", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetYPct = v; } });
+    bindPairedControl(app, { idBase: "smoothPct", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.edgeSmoothStrength = v / 100; } });
+    document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => { app.state.flipHorizontal = Boolean(e.target.checked); app.rebuildAndRender(); });
+    document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => { app.state.materialPreset = e.target.value; app.rebuildAndRender(); });
+    document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => { app.state.printColorMode = e.target.value; app.rebuildAndRender(); });
+
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
     bindPairedControl(app, { idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { app.state.reliefDepthMm = v; } });
 
@@ -116,6 +140,16 @@ export function bindStudioInspectorEvents(app) {
       }
     });
   }
+
+function syncPairedValue(idBase, value) {
+  const formatted = String(Math.round(Number(value)));
+  const rng = document.getElementById('rng_' + idBase);
+  const num = document.getElementById('num_' + idBase);
+  const lbl = document.getElementById('lbl_' + idBase);
+  if (rng) rng.value = formatted;
+  if (num) num.value = formatted;
+  if (lbl) lbl.textContent = formatted;
+}
 
 function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
     const rng = document.getElementById(`rng_${idBase}`);
