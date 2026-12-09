@@ -104,7 +104,7 @@ function faceColor(model, a, b, c, colorMode = "color") {
   }
   return quantizeColor(red,green,blue).index;
 }
-export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color") {
+export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color", { download = true } = {}) {
   if (!modelData) return;
   if (!modelData.rgbGrid) throw new Error("A modell nem tartalmaz színadatokat. Töltsd újra a képet.");
   const {positions,indices}=buildStudioMesh(modelData);
@@ -135,8 +135,11 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
   const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}]);
   // Letöltés előtt ellenőrizzük a ZIP-csomagot és a benne lévő 3MF XML-modellt.
   await validateThreeMFBlob(blob);
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=filename;a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
-  return { blob, filename, target };
+  const validation = await validateThreeMFBlob(blob);
+  if (download) {
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  return { blob, filename, target, validation };
 }
