@@ -39,7 +39,8 @@ export class UndoManager {
       isUserImage: Boolean(this.app.isUserImage),
       currentProjectId: this.app.currentProjectId || null,
       currentProjectName: this.app.currentProjectName || "",
-      imageStatus: document.getElementById("imageStatusText")?.textContent || ""
+      imageStatus: document.getElementById("imageStatusText")?.textContent || "",
+      additionalState: this.app.getAdditionalHistoryState?.() || null
     };
   }
 
@@ -49,7 +50,11 @@ export class UndoManager {
       imageId: getImageId(snapshot.sourceImg),
       isUserImage: snapshot.isUserImage,
       currentProjectId: snapshot.currentProjectId,
-      currentProjectName: snapshot.currentProjectName
+      currentProjectName: snapshot.currentProjectName,
+      additionalState: snapshot.additionalState ? {
+        ...snapshot.additionalState,
+        imageFileId: getImageId(snapshot.additionalState.imageFile)
+      } : null
     });
   }
 
@@ -117,6 +122,7 @@ export class UndoManager {
     app.isUserImage = snapshot.isUserImage;
     app.currentProjectId = snapshot.currentProjectId;
     app.currentProjectName = snapshot.currentProjectName;
+    app.restoreAdditionalHistoryState?.(snapshot.additionalState);
 
     app.preview2D?.setSourceImage(app.sourceImg, app.isUserImage);
     const status = document.getElementById("imageStatusText");
