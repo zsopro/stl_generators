@@ -126,3 +126,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - [SZÁNDÉKOSAN NEM VÁLTOZOTT] A meglévő Litofán/Dombor számítás, beállítások, színpaletta, kétoldalas működés, fájlformátumok és exportfelületek megmaradtak.
 - [KÖVETKEZŐ TERVEZETT LÉPÉS] Generátorfüggetlen projektadat-séma, műveleti/előzmény modell és célzott automatikus tesztkészlet. Új generátor csak ezek után csatlakozzon.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub fájlokat visszaolvastuk, a hivatkozások és integrációk statikusan ellenőrizhetők; böngészős regressziós futtatás, valós STL/3MF export és slicerpróba ebben az ütemben nem történt.
+## Projektkezelés – első adatmegőrzési alap
+- `js/projectRepository.js` – Böngészőoldali projekt-adattár IndexedDB-re építve. Projekt mentése/frissítése, listázása, betöltése és törlése; verziózott projektrekord, Studio-állapot és opcionális forráskép-Blob tárolása.
+- A generált háló/STL/3MF nem kerül a projektrekordba: a modell a forrásképből és a mentett beállításokból újraépíthető.
+- A modul jelenleg önálló adattárolási réteg; a felhasználói Projektek felület és az appShell integráció még nincs bekötve.
