@@ -70,3 +70,10 @@ export function quantizeImage(rgbGrid, cols, rows, paletteHex, useDither=true) {
   }
   return {palette:paletteHex.slice(),paletteRgb:palette,indices,rgb};
 }
+
+export function nearestPaletteIndex(hex, paletteHex) {
+  const target=readColor(hex);
+  let best=0,bd=Infinity;
+  paletteHex.forEach((item,i)=>{const d=dist2(target,readColor(item));if(d<bd){bd=d;best=i;}});
+  return best;
+}
