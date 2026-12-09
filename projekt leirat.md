@@ -78,3 +78,5 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] A 3MF-validátor elutasítja a degenerált háromszögeket, a nyitott/nem-manifold éleket és az inkonzisztens élirányokat.
 - [ELLENŐRZÖTT, SZINTETIKUS TESZT] A módosított 360 szegmenses, 96 radiális + 8 keretgyűrűs tesztgeometria 149 760 háromszöget eredményezett; 0 degenerált háromszög, 0 nyitott él, 0 túlhasznált él és 0 inkonzisztens élirány mellett.
 - [ISMERT KORLÁT] A feltöltött korábbi `lithophane_rect_86x86mm_bambu.3mf` még a régi geometriát tartalmazza: azon 720 degenerált háromszög és 422 nyitott él volt mérhető. Az új kódot még böngészőben kell futtatni, majd új exporttal valós szeletelőben ellenőrizni.
+
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] A domborítás beállítása külön egy-/kétoldalas választómező lett. Kétoldalas módban a 3MF-export a felső és alsó, közel vízszintes domború képfelületeket is színezi; a hátoldali színmintavétel követi a vízszintes tükrözési beállítást. Egyoldalas módban a hátoldal nem kap képszínt.
