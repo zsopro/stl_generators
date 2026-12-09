@@ -160,20 +160,18 @@ export function buildSmoothSolidMeshArrays(modelData) {
     twoSided, baseThicknessMm, reliefDepthMm, mode, minLithoMm, maxLithoMm, shapeId
   } = modelData;
 
+  // A körvarratot nem tároljuk kétszer: minden gyűrű pontosan segs csúcsból áll,
+  // az utolsó szegmens index szerint visszazár az elsőhöz.
   const segs = 360;
   const radialSteps = 96;
-
   const hasFrame = Boolean(frameEnabled);
   const outerRx = hasFrame ? (frameOuterDiameterMm / 2) : (widthMm / 2);
   const outerRy = hasFrame ? (frameOuterDiameterMm / 2) : (heightMm / 2);
-
   const wallThicknessMm = hasFrame
     ? Math.max(0.8, (frameOuterDiameterMm - frameInnerDiameterMm) / 2)
     : 0;
-
   const sampleW = artWidthMm || (hasFrame ? frameInnerDiameterMm : widthMm);
   const sampleH = artHeightMm || (hasFrame ? frameInnerDiameterMm : heightMm);
-
   const halfCore = (Number(baseThicknessMm) || 1.8) / 2;
   const relDepth = Number(reliefDepthMm) || 2.2;
   const frameTopZ = mode === "lithophane"
@@ -183,106 +181,91 @@ export function buildSmoothSolidMeshArrays(modelData) {
 
   const rawOuterX = new Float32Array(segs + 1);
   const rawOuterY = new Float32Array(segs + 1);
-
   for (let s = 0; s <= segs; s++) {
     const theta = (s / segs) * Math.PI * 2;
-    const cosT = Math.cos(theta);
-    const sinT = Math.sin(theta);
-
-    const r = findBoundaryRadius(shapeId || "circle", cosT, sinT);
-    rawOuterX[s] = cosT * r * outerRx;
-    rawOuterY[s] = sinT * r * outerRy;
+    const r = findBoundaryRadius(shapeId || "circle", Math.cos(theta), Math.sin(theta));
+    rawOuterX[s] = Math.cos(theta) * r * outerRx;
+    rawOuterY[s] = Math.sin(theta) * r * outerRy;
   }
-
   const { xs: outerPtsX, ys: outerPtsY } = smoothClosedContour(rawOuterX, rawOuterY, 2);
   const { xs: innerPtsX, ys: innerPtsY } = hasFrame
     ? shapeInnerContour(outerPtsX, outerPtsY, wallThicknessMm, frameInnerCornerRadiusPct, frameEdgeBowPct)
     : { xs: outerPtsX, ys: outerPtsY };
 
-  const innerRings = radialSteps;
   const frameRings = hasFrame ? 8 : 0;
-  const totalRings = hasFrame ? (innerRings + 1 + frameRings) : radialSteps;
-
+  const totalRings = radialSteps + frameRings;
   const positions = [];
   const indices = [];
-
   const cZTop = sampleGridBilinear(frontZ, cols, rows, sampleW, sampleH, 0, 0);
   const cZBot = sampleGridBilinear(backZ, cols, rows, sampleW, sampleH, 0, 0);
-  positions.push(0, 0, cZTop);
-  positions.push(0, 0, cZBot);
-  const centerTopV = 0;
-  const centerBotV = 1;
+  positions.push(0, 0, cZTop, 0, 0, cZBot);
 
   const ringBaseOffset = 2;
-  const topV = (k, s) => ringBaseOffset + ((k - 1) * (segs + 1) + s) * 2;
-  const botV = (k, s) => topV(k, s) + 1;
+  const topV = (k, seg) => ringBaseOffset + (((k - 1) * segs + (seg % segs)) * 2);
+  const botV = (k, seg) => topV(k, seg) + 1;
 
   for (let k = 1; k <= totalRings; k++) {
-    for (let s = 0; s <= segs; s++) {
+    for (let seg = 0; seg < segs; seg++) {
       let x, y, zTop, zBot;
-
-      if (!hasFrame) {
+      if (k <= radialSteps) {
         const t = k / radialSteps;
-        x = outerPtsX[s] * t;
-        y = outerPtsY[s] * t;
+        x = innerPtsX[seg] * t;
+        y = innerPtsY[seg] * t;
         zTop = sampleGridBilinear(frontZ, cols, rows, sampleW, sampleH, x, y);
         zBot = sampleGridBilinear(backZ, cols, rows, sampleW, sampleH, x, y);
-      } else if (k <= innerRings) {
-        const t = k / innerRings;
-        x = innerPtsX[s] * t;
-        y = innerPtsY[s] * t;
-        zTop = sampleGridBilinear(frontZ, cols, rows, sampleW, sampleH, x, y);
-        zBot = sampleGridBilinear(backZ, cols, rows, sampleW, sampleH, x, y);
-      } else if (k === innerRings + 1) {
-        x = innerPtsX[s];
-        y = innerPtsY[s];
-        zTop = frameTopZ;
-        zBot = frameBotZ;
       } else {
-        const ft = (k - (innerRings + 1)) / frameRings;
-        x = innerPtsX[s] * (1 - ft) + outerPtsX[s] * ft;
-        y = innerPtsY[s] * (1 - ft) + outerPtsY[s] * ft;
-        zTop = frameTopZ;
-        zBot = frameBotZ;
+        // A keret első gyűrűje a kép utolsó gyűrűjétől indul, nincs egymásra
+        // helyezett, nulla szélességű átmeneti gyűrű.
+        const ft = (k - radialSteps) / frameRings;
+        const ix = innerPtsX[seg], iy = innerPtsY[seg];
+        const imageTop = sampleGridBilinear(frontZ, cols, rows, sampleW, sampleH, ix, iy);
+        const imageBot = sampleGridBilinear(backZ, cols, rows, sampleW, sampleH, ix, iy);
+        x = ix * (1 - ft) + outerPtsX[seg] * ft;
+        y = iy * (1 - ft) + outerPtsY[seg] * ft;
+        zTop = imageTop * (1 - ft) + frameTopZ * ft;
+        zBot = imageBot * (1 - ft) + frameBotZ * ft;
       }
-
-      positions.push(x, y, zTop);
-      positions.push(x, y, zBot);
+      positions.push(x, y, zTop, x, y, zBot);
     }
   }
 
-  for (let s = 0; s < segs; s++) {
-    const t1 = topV(1, s);
-    const t2 = topV(1, s + 1);
-    indices.push(centerTopV, t2, t1);
-
-    const b1 = botV(1, s);
-    const b2 = botV(1, s + 1);
-    indices.push(centerBotV, b1, b2);
+  // Középponti felső és alsó ventilátor, kifelé mutató normálokkal.
+  for (let seg = 0; seg < segs; seg++) {
+    const next = (seg + 1) % segs;
+    indices.push(0, topV(1, seg), topV(1, next));
+    indices.push(1, botV(1, next), botV(1, seg));
   }
 
+  // Felső és alsó felületek gyűrűi.
   for (let k = 1; k < totalRings; k++) {
-    for (let s = 0; s < segs; s++) {
-      const t00 = topV(k, s);
-      const t10 = topV(k, s + 1);
-      const t01 = topV(k + 1, s);
-      const t11 = topV(k + 1, s + 1);
+    for (let seg = 0; seg < segs; seg++) {
+      const next = (seg + 1) % segs;
+      const t00 = topV(k, seg), t10 = topV(k, next);
+      const t01 = topV(k + 1, seg), t11 = topV(k + 1, next);
       indices.push(t00, t11, t10, t00, t01, t11);
 
-      const b00 = botV(k, s);
-      const b10 = botV(k, s + 1);
-      const b01 = botV(k + 1, s);
-      const b11 = botV(k + 1, s + 1);
+      const b00 = botV(k, seg), b10 = botV(k, next);
+      const b01 = botV(k + 1, seg), b11 = botV(k + 1, next);
       indices.push(b00, b10, b11, b00, b11, b01);
     }
   }
 
-  for (let s = 0; s < segs; s++) {
-    const t0 = topV(totalRings, s);
-    const t1 = topV(totalRings, s + 1);
-    const b0 = botV(totalRings, s);
-    const b1 = botV(totalRings, s + 1);
-    indices.push(b0, t1, b1, b0, t0, t1);
+  // Belső peremfal: a képfelület felső és alsó kontúrját zárja össze.
+  if (hasFrame) {
+    for (let seg = 0; seg < segs; seg++) {
+      const next = (seg + 1) % segs;
+      const top0 = topV(radialSteps, seg), top1 = topV(radialSteps, next);
+      const bot0 = botV(radialSteps, seg), bot1 = botV(radialSteps, next);
+      indices.push(top0, bot0, bot1, top0, bot1, top1);
+    }
+  }
+
+  // Külső oldalfal: a teljes testet zárja le.
+  for (let seg = 0; seg < segs; seg++) {
+    const next = (seg + 1) % segs;
+    const t0 = topV(totalRings, seg), t1 = topV(totalRings, next);
+    const b0 = botV(totalRings, seg), b1 = botV(totalRings, next);
+    indices.push(b0, b1, t1, b0, t1, t0);
   }
 
   return { positions, indices };
