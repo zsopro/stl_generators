@@ -16,6 +16,7 @@ import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
+import { bindPullToRefresh } from "./pullToRefresh.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
 
 function getShapeLabel(shapeId) {
@@ -91,6 +92,7 @@ class StudioAppShell {
 
     bindStudioNavigation(this);
     bindThemeSettings();
+    bindPullToRefresh();
     this.bindProjectManagement();
 
     langSelect?.addEventListener("change", (e) => {
