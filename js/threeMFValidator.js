@@ -113,8 +113,10 @@ export async function validateThreeMFBlob(blob) {
   const mesh = localChildren(object, "mesh")[0];
   if (!mesh) throw new Error("A 3MF objektum nem tartalmaz mesh elemet.");
 
-  const vertices = localChildren(localChildren(mesh, "vertices")[0] || document.createElement("div"), "vertex");
-  const triangles = localChildren(localChildren(mesh, "triangles")[0] || document.createElement("div"), "triangle");
+  const vertexContainer = localChildren(mesh, "vertices")[0];
+  const triangleContainer = localChildren(mesh, "triangles")[0];
+  const vertices = vertexContainer ? localChildren(vertexContainer, "vertex") : [];
+  const triangles = triangleContainer ? localChildren(triangleContainer, "triangle") : [];
   if (vertices.length === 0 || triangles.length === 0) throw new Error("A 3MF háló üres.");
 
   const materials = localChildren(resources, "basematerials").find(node => node.getAttribute("id") === "2");
@@ -123,7 +125,8 @@ export async function validateThreeMFBlob(blob) {
 
   for (const [index, vertex] of vertices.entries()) {
     for (const axis of ["x", "y", "z"]) {
-      if (!Number.isFinite(Number(vertex.getAttribute(axis)))) {
+      const rawValue = vertex.getAttribute(axis);
+      if (rawValue === null || rawValue.trim() === "" || !Number.isFinite(Number(rawValue))) {
         throw new Error("Érvénytelen csúcskoordináta a(z) " + index + ". csúcsnál.");
       }
     }
@@ -131,14 +134,16 @@ export async function validateThreeMFBlob(blob) {
 
   for (const [index, triangle] of triangles.entries()) {
     for (const key of ["v1", "v2", "v3"]) {
-      const vertexIndex = Number(triangle.getAttribute(key));
-      if (!Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= vertices.length) {
+      const rawIndex = triangle.getAttribute(key);
+      const vertexIndex = Number(rawIndex);
+      if (rawIndex === null || rawIndex.trim() === "" || !Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= vertices.length) {
         throw new Error("Érvénytelen " + key + " csúcsindex a(z) " + index + ". háromszögnél.");
       }
     }
     if (triangle.getAttribute("pid") !== "2") throw new Error("A háromszög nem a várt 2-es anyagpalettára hivatkozik.");
-    const materialIndex = Number(triangle.getAttribute("p1"));
-    if (!Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
+    const rawMaterialIndex = triangle.getAttribute("p1");
+    const materialIndex = Number(rawMaterialIndex);
+    if (rawMaterialIndex === null || rawMaterialIndex.trim() === "" || !Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
       throw new Error("Érvénytelen anyagindex a(z) " + index + ". háromszögnél.");
     }
   }
