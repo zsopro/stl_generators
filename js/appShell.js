@@ -18,7 +18,7 @@ import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPalet
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
-import { initAi3DStudioUI } from "./ai3DStudioUI.js";
+import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 
 function getShapeLabel(shapeId) {
