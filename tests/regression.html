@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Studio – regressziós tesztek</title>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
+  </script>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101522;color:#edf1fa}
+    body{max-width:900px;margin:0 auto;padding:24px}
+    h1{font-size:1.6rem} .muted{color:#aab5c8}
+    button{padding:11px 18px;border:0;border-radius:9px;background:#a78bfa;color:#171324;font-weight:700;cursor:pointer}
+    #summary{margin:18px 0;padding:14px;border:1px solid #39445a;border-radius:10px}
+    #results{padding:0;list-style:none} li{padding:12px;margin:8px 0;border-radius:9px;background:#1a2333}
+    .pass{border-left:4px solid #39c98a}.fail{border-left:4px solid #f06b75}.running{border-left:4px solid #e8b75b}
+    code{color:#c4b5fd}
+  </style>
+</head>
+<body>
+  <h1>3D Studio – regressziós tesztkörnyezet</h1>
+  <p class="muted">A tesztek szintetikus Litofán/Dombormű modelladatokon futnak. Nem módosítják a felhasználói projektet és nem töltenek fel adatot külső szolgáltatásba.</p>
+  <button id="runTests">Tesztek futtatása</button>
+  <div id="summary" aria-live="polite">A tesztek még nem futottak le.</div>
+  <ul id="results"></ul>
+  <script type="module" src="./regression.js"></script>
+</body>
+</html>
