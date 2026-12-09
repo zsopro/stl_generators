@@ -1165,3 +1165,24 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .app-menu-drawer { top:96px; }
   .mobile-backdrop.is-visible { inset:96px 0 0; }
 }
+
+
+/* Mobile hamburger drawer includes the complete tool-category navigation. */
+.mobile-category-list { display:flex; flex-direction:column; gap:5px; padding:2px 0 10px; }
+.mobile-nav-category { border:1px solid var(--border-subtle); border-radius:9px; background:var(--bg-elevated); overflow:hidden; }
+.mobile-nav-category summary { min-height:42px; display:flex; align-items:center; gap:9px; padding:0 12px; cursor:pointer; list-style:none; color:var(--text-main); font-size:.88rem; font-weight:650; }
+.mobile-nav-category summary::-webkit-details-marker { display:none; }
+.mobile-nav-category summary::after { content:"⌄"; margin-left:auto; color:var(--text-muted); }
+.mobile-nav-category[open] summary::after { content:"⌃"; }
+.mobile-nav-category > button { display:flex; align-items:center; width:100%; min-height:39px; padding:7px 14px 7px 34px; border:0; border-top:1px solid var(--border-subtle); background:transparent; color:var(--text-main); text-align:left; font:500 .84rem system-ui; }
+.mobile-nav-category > button:disabled { color:var(--text-muted); opacity:.65; }
+.mobile-menu-account-heading { margin-top:5px; }
+.app-menu-drawer { overflow-y:auto; overscroll-behavior:contain; }
+.page-back-btn { flex:0 0 38px; width:38px; font-size:1.2rem; }
+.ai3d-back-btn { align-self:flex-start; margin-right:12px; }
+.ai3d-heading { display:flex; align-items:flex-start; gap:10px; }
+@media (max-width:900px) {
+  .app-menu-drawer { width:min(360px,92vw); }
+  .mobile-category-list { padding-bottom:14px; }
+  .page-back-btn { min-width:36px; width:36px; height:36px; }
+}
