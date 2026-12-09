@@ -99,7 +99,11 @@ export class ThreeViewport {
     this.scene.add(this.meshGroup);
 
     if (this.lastModelData) {
-      this.updateSolidMesh(this.lastModelData, this.lastMaterialPreset, this.lastBacklit);
+      try {
+        this.updateSolidMesh(this.lastModelData, this.lastMaterialPreset, this.lastBacklit, this.lastColorMode);
+      } catch (error) {
+        this.showModelError(error);
+      }
     }
 
     this.bindResize();
@@ -191,7 +195,27 @@ export class ThreeViewport {
       this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 3.2 : 0.6;
     }
 
-    const geometry = buildStudioThreeGeometry(modelData);
+    let geometry;
+    try {
+      geometry = buildStudioThreeGeometry(modelData);
+    } catch (error) {
+      this.showModelError(error);
+      throw error;
+    }
+    this.containerEl?.querySelector(".model-error-overlay")?.remove();
+    geometry.computeBoundingSphere();
+    if (!this._hasFramedModel && geometry.boundingSphere && this.camera && this.controls) {
+      const center = geometry.boundingSphere.center;
+      const radius = Math.max(geometry.boundingSphere.radius, 1);
+      const distance = radius * 2.8;
+      this.controls.target.copy(center);
+      this.camera.position.set(center.x + distance * 0.72, center.y - distance * 0.95, center.z + distance * 0.72);
+      this.camera.near = Math.max(0.1, radius / 100);
+      this.camera.far = Math.max(2000, radius * 12);
+      this.camera.updateProjectionMatrix();
+      this.controls.update();
+      this._hasFramedModel = true;
+    }
     if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
       const normal = geometry.getAttribute("normal");
@@ -266,6 +290,23 @@ export class ThreeViewport {
       default:
         return new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.08 });
     }
+  }
+
+  showModelError(error) {
+    if (!this.containerEl) return;
+    let overlay = this.containerEl.querySelector(".model-error-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.className = "model-error-overlay";
+      Object.assign(overlay.style, {
+        position: "absolute", zIndex: "8", left: "12px", right: "12px", bottom: "12px",
+        padding: "10px 12px", border: "1px solid #b45309", borderRadius: "9px",
+        background: "rgba(35, 22, 18, .94)", color: "#ffedd5",
+        font: "12px/1.45 system-ui", overflowWrap: "anywhere"
+      });
+      this.containerEl.appendChild(overlay);
+    }
+    overlay.textContent = "A 3D modell nem építhető fel: " + (error?.message || "ismeretlen hiba");
   }
 
   renderFallback2D() {
