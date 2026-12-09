@@ -7,7 +7,7 @@
 
 import { ThreeViewport } from "./threeViewport.js";
 import { Preview2DPanel } from "./preview2D.js";
-import { buildStudioModelData } from "./modelBuilder.js";
+import { createStudioModelData } from "./studioCore.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
@@ -280,7 +280,7 @@ class StudioAppShell {
   applyAutomaticPalette() {
     if (!this.sourceImg) return;
     const paletteCount = Math.max(2, Math.min(16, Number(this.state.paletteCount) || 4));
-    const modelData = buildStudioModelData(this.sourceImg, this.state);
+    const modelData = createStudioModelData(this.sourceImg, this.state);
     this.state.paletteColors = suggestPalette(modelData.rgbGrid, paletteCount);
     this.latestModelData = modelData;
     const host = document.getElementById("paletteColorControls");
@@ -309,7 +309,7 @@ class StudioAppShell {
       flipHorizontal: this.state.flipHorizontal
     });
 
-    this.latestModelData = buildStudioModelData(this.sourceImg, this.state);
+    this.latestModelData = createStudioModelData(this.sourceImg, this.state);
     const paletteCount = Math.max(2, Math.min(16, Number(this.state.paletteCount) || 4));
     if (!Array.isArray(this.state.paletteColors) || this.state.paletteColors.length !== paletteCount) {
       this.state.paletteColors = suggestPalette(this.latestModelData.rgbGrid, paletteCount);
