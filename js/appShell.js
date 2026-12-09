@@ -56,6 +56,7 @@ class StudioAppShell {
       mirrorBack: true,
       invertRelief: false,
       materialPreset: "pla_white",
+      printColorMode: "color",
       // Litofán paraméterek
       minThicknessMm: 0.8,
       maxThicknessMm: 3.2,
@@ -382,6 +383,14 @@ class StudioAppShell {
         <input id="ctrlFlipH" type="checkbox" ${this.state.flipHorizontal ? "checked" : ""} />
         <span>${t("param.flipH")}</span>
       </label>
+            <label class="param-field">
+        <span>Nyomtatási színmód</span>
+        <select id="ctrlPrintColorMode">
+          <option value="grayscale" ${this.state.printColorMode === "grayscale" ? "selected" : ""}>Fekete-fehér</option>
+          <option value="color" ${this.state.printColorMode === "color" ? "selected" : ""}>Színes</option>
+          <option value="color-paper" ${this.state.printColorMode === "color-paper" ? "selected" : ""}>Színes, fehér háttérrel</option>
+        </select>
+      </label>
       <button type="button" id="ctrlExportStlBtn" class="btn-export-stl">${t("btn.exportStl")}</button>
       <label class="param-field"><span>3MF célprogram</span><select id="ctrl3mfTarget"><option value="bambu">Bambu Studio</option><option value="orca">OrcaSlicer</option><option value="prusa">PrusaSlicer</option></select></label>
       <button type="button" id="ctrlExport3mfBtn" class="btn-export-stl">Színes 3MF export</button>
@@ -556,6 +565,10 @@ class StudioAppShell {
       this.rebuildAndRender();
     });
 
+    document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => {
+      this.state.printColorMode = e.target.value;
+      this.rebuildAndRender();
+    });
     document.getElementById("ctrlExportStlBtn")?.addEventListener("click", () => {
       if (!this.latestModelData) return;
       const name = `${this.state.mode}_${this.state.shapeId}_${Math.round(this.latestModelData.widthMm)}x${Math.round(this.latestModelData.heightMm)}mm.stl`;
@@ -638,7 +651,7 @@ class StudioAppShell {
     });
 
     this.latestModelData = buildStudioModelData(this.sourceImg, this.state);
-    this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit);
+    this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
   }
 
   createDemoArt() {
