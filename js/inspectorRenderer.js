@@ -54,7 +54,7 @@ export function renderStudioInspector(app) {
 
     if (app.state.mode === "lithophane") {
       specificCard.innerHTML = `
-        <h4>${t("group.litho")}</h4>
+        <h4>${t(getGeneratorDefinition(app.state.mode).settingsTitleKey)}</h4>
         ${app.renderPairedParam({ idBase: "minThick", label: t("param.minThick"), unit: "mm", min: 0.4, max: 2.5, step: 0.1, value: app.state.minThicknessMm, decimals: 1 })}
         ${app.renderPairedParam({ idBase: "maxThick", label: t("param.maxThick"), unit: "mm", min: 1.2, max: 6.0, step: 0.1, value: app.state.maxThicknessMm, decimals: 1 })}
         <label class="checkbox-row">
@@ -64,7 +64,7 @@ export function renderStudioInspector(app) {
       `;
     } else {
       specificCard.innerHTML = `
-        <h4>${t("group.emboss")}</h4>
+        <h4>${t(getGeneratorDefinition(app.state.mode).settingsTitleKey)}</h4>
         ${app.renderPairedParam({ idBase: "baseThick", label: t("param.baseThick"), unit: "mm", min: 0.6, max: 8.0, step: 0.1, value: app.state.baseThicknessMm, decimals: 1 })}
         ${app.renderPairedParam({ idBase: "reliefDepth", label: t("param.reliefDepth"), unit: "mm", min: 0.2, max: 6.0, step: 0.1, value: app.state.reliefDepthMm, decimals: 1 })}
         <label class="param-field">
