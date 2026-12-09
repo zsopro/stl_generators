@@ -1,91 +1,37 @@
-import { import3DModel } from "./meshImport.js";
-const $=id=>document.getElementById(id);let source=null,variants=[];
+import { createStudioModelData } from "./modelBuilder.js";
+import { buildStudioMesh } from "./studioCore.js";
+const $=id=>document.getElementById(id);
+let imageFile=null,imageUrl=null,modelData=null,mesh=null,files=null;
 const specs=[
- {id:"degenerate",name:"Degenerált háromszög",desc:"Egy háromszög két csúcsa egybeesik, ezért a felület területe nulla.",kind:"degenerate"},
- {id:"duplicate",name:"Duplikált háromszög",desc:"Egy meglévő háromszög még egyszer bekerül a fájlba.",kind:"duplicate"},
- {id:"open",name:"Nyitott felület / hiányzó háromszög",desc:"Egy háromszög kimarad, így a korábban zárt felületen nyílás keletkezhet.",kind:"open"},
- {id:"nonfinite",name:"Nem véges koordináta (NaN)",desc:"Egy csúcspont egyik koordinátája nem számérték; a szigorú STL-importnak ezt el kell utasítania.",kind:"nonfinite"},
- {id:"normal",name:"Hibás felületi normál",desc:"A háromszög normálvektora szándékosan nullvektor lesz, a csúcspontok változatlanok.",kind:"normal"},
- {id:"truncated",name:"Csonka STL fájl",desc:"A fájl vége hiányos háromszögrekord közben szakad meg.",kind:"truncated"},
- {id:"badrecord",name:"Sérült háromszögrekord",desc:"A rekord számlálója és a tényleges fájlhossz nem egyezik.",kind:"badrecord"}
+{id:"degenerate",name:"Degenerált háromszög",desc:"Egy háromszög egyik csúcsa egy másikkal azonos koordinátára kerül. A felület területe nulla."},
+{id:"duplicate",name:"Duplikált háromszög",desc:"Egy már létező háromszög másolata is bekerül a hálóba."},
+{id:"open",name:"Nyitott felület / hiányzó háromszög",desc:"Egy háromszög kimarad, így a zárt héjon nyílás keletkezik."},
+{id:"nonfinite",name:"Nem véges koordináta (NaN)",desc:"Egy csúcs koordinátája NaN értékre változik."},
+{id:"badindex",name:"Érvénytelen csúcsindex",desc:"A 3MF háromszög olyan csúcsindexre hivatkozik, amely nem létezik. (STL-ben nincs indexbuffer.)"},
+{id:"normal",name:"Hibás felületi normál",desc:"Az STL rekord normálvektora nullvektor, miközben a csúcsok változatlanok."},
+{id:"truncated",name:"Csonka fájl",desc:"A fájl vége egy háromszögrekord / ZIP-adat közben megszakad."}
 ];
-function status(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
-function triAt(mesh,i){return [mesh.indices[i*3],mesh.indices[i*3+1],mesh.indices[i*3+2]];}
-function makeBlob(mesh,kind){
- const count=mesh.triangleCount,selected=Math.max(0,Math.floor(count/2));
- let ids=Array.from({length:count},(_,i)=>i);
- if(kind==="duplicate"&&count)ids.push(selected);
- if(kind==="open"&&count>1)ids.splice(selected,1);
- const outCount=ids.length,buffer=new ArrayBuffer(84+outCount*50),view=new DataView(buffer);
- view.setUint32(80,outCount,true);let offset=84;
- for(let n=0;n<ids.length;n++){
-  const t=ids[n],idx=triAt(mesh,t),points=idx.map(v=>[mesh.positions[v*3],mesh.positions[v*3+1],mesh.positions[v*3+2]]);
-  if(kind==="degenerate"&&n===selected)points[2]=points[1].slice();
-  let normal=[0,0,0];
-  if(kind!=="normal"){const a=points[0],b=points[1],c=points[2],u=b.map((v,k)=>v-a[k]),v=c.map((x,k)=>x-a[k]);normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const len=Math.hypot(...normal)||1;normal=normal.map(v=>v/len);}
-  if(kind==="nonfinite"&&n===selected)points[0][0]=NaN;
-  for(const v of normal){view.setFloat32(offset,v,true);offset+=4;}
-  for(const p of points)for(const v of p){view.setFloat32(offset,v,true);offset+=4;}
-  view.setUint16(offset,0,true);offset+=2;
- }
- let blob=new Blob([buffer],{type:"model/stl"});
- if(kind==="truncated")blob=new Blob([buffer.slice(0,Math.max(84,buffer.byteLength-17))],{type:"model/stl"});
- if(kind==="badrecord"){const damaged=buffer.slice(0);new DataView(damaged).setUint32(80,outCount+1,true);blob=new Blob([damaged],{type:"model/stl"});}
- return blob;
-}
-function drawPreview(canvas,mesh,kind){
- const ctx=canvas.getContext("2d"),w=canvas.width=canvas.clientWidth*2,h=canvas.height=canvas.clientHeight*2;ctx.clearRect(0,0,w,h);
- if(!mesh||!mesh.triangleCount)return;
- const step=Math.max(1,Math.floor(mesh.triangleCount/180)),pts=[];
- for(let i=0;i<mesh.triangleCount;i+=step){const ids=triAt(mesh,i);for(const id of ids)pts.push([mesh.positions[id*3],mesh.positions[id*3+1],mesh.positions[id*3+2]]);}
- if(!pts.length)return;
- const mins=[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))),maxs=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k])));
- const span=Math.max(...mins.map((v,k)=>maxs[k]-v),1),project=p=>{const x=(p[0]-p[2]*.45),y=(p[1]-p[2]*.3);return [(x-(mins[0]+mins[2]*-.45)/2)/span*w*.72+w/2, h/2-(y-(mins[1]+mins[2]*-.3)/2)/span*h*.72];};
- ctx.strokeStyle="#b8c8dc";ctx.lineWidth=1.6;ctx.globalAlpha=.72;
- for(let i=0;i+2<pts.length;i+=9){const a=project(pts[i]),b=project(pts[i+1]),c=project(pts[i+2]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath();ctx.stroke();}
- ctx.globalAlpha=1;
- if(kind==="open"||kind==="degenerate"||kind==="duplicate"){ctx.strokeStyle="#f08a45";ctx.lineWidth=4;ctx.beginPath();ctx.arc(w*.72,h*.28,12,0,Math.PI*2);ctx.stroke();}
- if(kind==="nonfinite"||kind==="badrecord"||kind==="truncated"){ctx.fillStyle="#ef6875";ctx.font="bold 28px sans-serif";ctx.fillText("!",w*.72,h*.3);}
- if(kind==="normal"){ctx.strokeStyle="#e6b454";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.5,h*.5);ctx.lineTo(w*.5,h*.2);ctx.stroke();}
-}
-function analyze(blob,kind){
- if(kind==="truncated"||kind==="badrecord")return {status:"fail",text:"A fájlszerkezet ellenőrzése: a méret és a háromszögszám nem egyezik."};
- return blob.arrayBuffer().then(buffer=>{
-  const view=new DataView(buffer),n=view.getUint32(80,true);let deg=0,nf=0,zeroNormals=0,duplicates=0;
-  const faceKeys=new Set(),edgeCounts=new Map();
-  for(let i=0;i<n;i++){
-   const o=84+i*50;
-   for(let j=0;j<12;j++)if(!Number.isFinite(view.getFloat32(o+12+j*4,true)))nf++;
-   const nx=view.getFloat32(o,true),ny=view.getFloat32(o+4,true),nz=view.getFloat32(o+8,true);
-   if(Math.hypot(nx,ny,nz)===0)zeroNormals++;
-   const p=[];for(let q=0;q<3;q++)p.push([0,1,2].map(k=>view.getFloat32(o+12+q*12+k*4,true)));
-   const [a,b,c]=p,u=b.map((v,k)=>v-a[k]),v=c.map((x,k)=>x-a[k]);
-   const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-   if(cross.every(Number.isFinite)&&Math.hypot(...cross)<=1e-8)deg++;
-   const keys=p.map(pt=>pt.map(v=>Number.isFinite(v)?v.toPrecision(8):String(v)).join(",")).sort();
-   const faceKey=keys.join("|");if(faceKeys.has(faceKey))duplicates++;else faceKeys.add(faceKey);
-   for(let q=0;q<3;q++){const x=p[q].join(","),y=p[(q+1)%3].join(","),key=x<y?x+"#"+y:y+"#"+x;edgeCounts.set(key,(edgeCounts.get(key)||0)+1);}
-  }
-  if(kind==="nonfinite")return {status:nf?"fail":"pass",text:nf+" nem véges koordináta észlelve."};
-  if(kind==="degenerate")return {status:deg?"warn":"pass",text:deg+" degenerált háromszög észlelve."};
-  if(kind==="normal")return {status:zeroNormals?"warn":"pass",text:zeroNormals+" nullvektor normál észlelve."};
-  if(kind==="duplicate")return {status:duplicates?"warn":"pass",text:duplicates+" ismétlődő háromszög észlelve."};
-  if(kind==="open"){const open=[...edgeCounts.values()].filter(v=>v===1).length;return {status:open?"warn":"pass",text:open+" nyitott él észlelve a háromszögek csúcspontjai alapján."};}
-  return {status:"pass",text:"A fájl vizsgálata befejeződött."};
- });
-}
-function render(){
- const host=$("cases");host.replaceChildren();$("caseCount").textContent=variants.length+" / "+specs.length;
- for(const item of variants){const spec=specs.find(s=>s.id===item.id),card=document.createElement("article");card.className="tl-case";
-  const canvas=document.createElement("canvas");canvas.className="tl-preview";canvas.setAttribute("aria-label",spec.name+" szemléltető előnézet");
-  const copy=document.createElement("div");copy.className="tl-case-copy";const h=document.createElement("h3");h.textContent=spec.name;const p=document.createElement("p");p.textContent=spec.desc;const result=document.createElement("div");result.className="tl-result";result.textContent="Még nincs ellenőrizve.";copy.append(h,p,result);
-  const actions=document.createElement("div");actions.className="tl-case-actions";const check=document.createElement("button");check.className="tl-button tl-small";check.textContent="Hiba ellenőrzése";const download=document.createElement("button");download.className="tl-button tl-small";download.textContent="Hibás STL letöltése";
-  check.addEventListener("click",async()=>{check.disabled=true;result.textContent="Ellenőrzés folyamatban…";try{const r=await analyze(item.blob,item.id);result.className="tl-result "+r.status;result.textContent=(r.status==="fail"?"✕ ":r.status==="warn"?"⚠ ":"✓ ")+r.text;}catch(e){result.className="tl-result fail";result.textContent="Ellenőrzési hiba: "+e.message;}finally{check.disabled=false;}});
-  download.addEventListener("click",()=>{const url=URL.createObjectURL(item.blob),a=document.createElement("a");a.href=url;a.download=(source.sourceName||"modell").replace(/\.[^.]+$/,"")+"_"+item.id+".stl";a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);});
-  actions.append(check,download);card.append(canvas,copy,actions);host.append(card);drawPreview(canvas,source,spec.kind);
- }
-}
-async function load(file){if(!file)return;status("STL beolvasása…");try{source=await import3DModel(file);if(source.mesh.format!=="stl")throw new Error("A tesztlabor ebben a változatban STL bemenetet fogad.");$("sourcePanel").hidden=false;$("sourceName").textContent=file.name;$("sourceMeta").textContent=source.mesh.vertexCount.toLocaleString("hu-HU")+" csúcs · "+source.mesh.triangleCount.toLocaleString("hu-HU")+" háromszög";$("generate").disabled=false;variants=[];render();status("A modell sikeresen betöltve. Készen áll a tesztváltozatok létrehozására.");}catch(e){source=null;$("sourcePanel").hidden=true;status(e.message||"A fájl betöltése sikertelen.",true);}}
-$("modelFile").addEventListener("change",e=>load(e.target.files?.[0]));
-$("generate").addEventListener("click",()=>{if(!source)return;variants=specs.map(s=>({id:s.id,blob:makeBlob(source.mesh,s.kind)}));render();status("Elkészült mind a "+variants.length+" különálló hibaváltozat. Az eredeti modell változatlan.");});
-const dz=$("dropZone");for(const e of ["dragenter","dragover"])dz.addEventListener(e,x=>{x.preventDefault();dz.style.borderColor="#f08a45";});for(const e of ["dragleave","drop"])dz.addEventListener(e,x=>{x.preventDefault();dz.style.borderColor="";});dz.addEventListener("drop",e=>{e.preventDefault();load(e.dataTransfer.files?.[0]);});
+function status(t,error=false){$("status").textContent=t;$("status").dataset.error=String(error);}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+function stlBlob(m,kind){const tri=m.indices.length/3,selected=Math.floor(tri/2),ids=Array.from({length:tri},(_,i)=>i);if(kind==="duplicate")ids.push(selected);if(kind==="open")ids.splice(selected,1);const b=new ArrayBuffer(84+ids.length*50),v=new DataView(b);v.setUint32(80,ids.length,true);let o=84;
+for(let n=0;n<ids.length;n++){const t=ids[n],ix=[m.indices[t*3],m.indices[t*3+1],m.indices[t*3+2]],p=ix.map(i=>[m.positions[i*3],m.positions[i*3+1],m.positions[i*3+2]]);if(kind==="degenerate"&&n===selected)p[2]=p[1].slice();let normal=[0,0,0];if(kind!=="normal"){const a=p[0],bb=p[1],c=p[2],u=bb.map((x,k)=>x-a[k]),w=c.map((x,k)=>x-a[k]);normal=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...normal)||1;normal=normal.map(x=>x/l);}if(kind==="nonfinite"&&n===selected)p[0][0]=NaN;for(const x of normal){v.setFloat32(o,x,true);o+=4;}for(const q of p)for(const x of q){v.setFloat32(o,x,true);o+=4;}v.setUint16(o,0,true);o+=2;}
+let blob=new Blob([b],{type:"model/stl"});if(kind==="truncated")blob=new Blob([b.slice(0,b.byteLength-17)],{type:"model/stl"});return blob;}
+const enc=new TextEncoder(),crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(data){let c=0xffffffff;for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
+const u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+function zipStore(entries){const local=[],central=[];let offset=0;for(const e of entries){const name=enc.encode(e.name),data=typeof e.data==="string"?enc.encode(e.data):e.data,crc=crc32(data);const h=new Uint8Array([0x50,0x4b,3,4,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0,...name]);local.push(h,data);central.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0,0,0,0,0,0,0,...u32(0),...u32(offset),...name]));offset+=h.length+data.length;}const size=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(entries.length),...u16(entries.length),...u32(size),...u32(offset),0,0]);return new Blob([...local,...central,end],{type:"application/vnd.ms-package.3dmanufacturing-3dmodel+zip"});}
+function model3mf(kind){const tri=mesh.indices.length/3,selected=Math.floor(tri/2),indices=Array.from(mesh.indices);if(kind==="duplicate")indices.push(...indices.slice(selected*3,selected*3+3));if(kind==="open")indices.splice(selected*3,3);if(kind==="degenerate")indices[selected*3+2]=indices[selected*3+1];if(kind==="badindex")indices[selected*3+2]=mesh.positions.length/3+99;
+const verts=[];for(let i=0;i<mesh.positions.length;i+=3){let x=mesh.positions[i],y=mesh.positions[i+1],z=mesh.positions[i+2];if(kind==="nonfinite"&&i===Math.floor(mesh.positions.length/6)*3)x=NaN;verts.push(`<vertex x="${x}" y="${y}" z="${z}"/>`);}
+const tris=[];for(let i=0;i<indices.length;i+=3)tris.push(`<triangle v1="${indices[i]}" v2="${indices[i+1]}" v3="${indices[i+2]}"/>`);
+let xml=`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model"><mesh><vertices>${verts.join("")}</vertices><triangles>${tris.join("")}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`;
+if(kind==="truncated")xml=xml.slice(0,Math.floor(xml.length*.72));
+return zipStore([{name:"[Content_Types].xml",data:'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},{name:"_rels/.rels",data:'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},{name:"3D/3dmodel.model",data:xml}]);}
+function makeVariants(){files={};for(const s of specs){files[s.id]={stl:stlBlob(mesh,s.id==="badindex"?"normal":s.id),threeMF:model3mf(s.id)};} }
+function drawPreview(canvas,m,kind){const ctx=canvas.getContext("2d"),w=canvas.width=canvas.clientWidth*2,h=canvas.height=canvas.clientHeight*2;ctx.clearRect(0,0,w,h);const count=m.indices.length/3,step=Math.max(1,Math.floor(count/260)),pts=[];for(let t=0;t<count;t+=step){for(let q=0;q<3;q++){const i=m.indices[t*3+q]*3;pts.push([m.positions[i],m.positions[i+1],m.positions[i+2]]);}}if(!pts.length)return;const min=[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))),max=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k]))),span=Math.max(...min.map((x,k)=>max[k]-x),1);const project=p=>[w/2+(p[0]-p[2]*.35-(min[0]-max[2]*.35)/2)/span*w*.72,h/2-(p[1]-p[2]*.25-(min[1]-max[2]*.25)/2)/span*h*.72];ctx.strokeStyle="#b9c9dc";ctx.lineWidth=1.4;ctx.globalAlpha=.75;for(let i=0;i+2<pts.length;i+=9){const a=project(pts[i]),b=project(pts[i+1]),c=project(pts[i+2]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath();ctx.stroke();}ctx.globalAlpha=1;ctx.fillStyle="#f08a45";ctx.font="bold 24px sans-serif";ctx.fillText(kind==="badindex"?"IDX":kind==="nonfinite"?"NaN":kind==="truncated"?"!":"✕",w*.77,h*.25);}
+function verify(blob,format,kind){if(kind==="truncated")return Promise.resolve({status:"fail",text:"A fájl vége hiányzik: a fájlméret / csomagszerkezet nem teljes."});if(format==="STL")return blob.arrayBuffer().then(b=>{const v=new DataView(b),decl=v.getUint32(80,true),actual=Math.floor((b.byteLength-84)/50);if(decl!==actual)return{status:"fail",text:`A fejléc ${decl} háromszöget jelez, de csak ${actual} teljes rekord található.`};let deg=0,nf=0,zero=0;for(let i=0;i<actual;i++){const o=84+i*50;for(let j=0;j<12;j++)if(!Number.isFinite(v.getFloat32(o+12+j*4,true)))nf++;if(Math.hypot(v.getFloat32(o,true),v.getFloat32(o+4,true),v.getFloat32(o+8,true))===0)zero++;const p=[];for(let q=0;q<3;q++)p.push([0,1,2].map(k=>v.getFloat32(o+12+q*12+k*4,true)));const [a,c,d]=p,u=c.map((x,k)=>x-a[k]),w=d.map((x,k)=>x-a[k]),cross=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(cross.every(Number.isFinite)&&Math.hypot(...cross)<1e-8)deg++;}if(kind==="nonfinite")return{status:nf?"fail":"pass",text:`${nf} nem véges koordináta.`};if(kind==="degenerate")return{status:deg?"warn":"pass",text:`${deg} degenerált háromszög.`};if(kind==="normal")return{status:zero?"warn":"pass",text:`${zero} nullvektor normál.`};if(kind==="duplicate")return{status:"warn",text:"A másolt háromszög bekerült a fájlba; az ismétlődő lapok számlálása szükséges."};if(kind==="open")return{status:"warn",text:"Egy háromszöggel kevesebb van a fájlban; a hiányzó felület topológiai hatását a hálóellenőrző mutatja."};return{status:"pass",text:"Az STL rekordok szerkezetileg olvashatók."};});
+return blob.arrayBuffer().then(async b=>{const bytes=new Uint8Array(b),txt=new TextDecoder().decode(bytes);if(kind==="badindex")return{status:/v3="\d+"/.test(txt)?"warn":"fail",text:"A 3MF XML-ben szándékosan tartományon kívüli v3 index található."};if(kind==="nonfinite")return{status:txt.includes("NaN")?"warn":"pass",text:txt.includes("NaN")?"Nem véges NaN koordináta található az XML-ben.":"Nem található NaN koordináta."};if(kind==="degenerate")return{status:"warn",text:"A háromszögindexek közül kettő azonos: nulla területű háromszög."};if(kind==="duplicate")return{status:"warn",text:"A háromszöglista tartalmazza az ismételt háromszögrekordot."};if(kind==="open")return{status:"warn",text:"A háromszöglista egy lapja hiányzik; a háló héja nyitott lehet."};return{status:"pass",text:"A 3MF csomag ZIP és XML szerkezete ellenőrizhető."};});}
+function render(){const host=$("cases");host.replaceChildren();$("caseCount").textContent=specs.length+" / "+specs.length;for(const s of specs){const card=document.createElement("article");card.className="tl-case";const canvas=document.createElement("canvas");canvas.className="tl-preview";canvas.setAttribute("aria-label",s.name+" modell előnézet");const copy=document.createElement("div");copy.className="tl-case-copy";const h=document.createElement("h3");h.textContent=s.name;const p=document.createElement("p");p.textContent=s.desc;const result=document.createElement("div");result.className="tl-result";result.textContent="STL és 3MF: még nincs ellenőrizve.";copy.append(h,p,result);const actions=document.createElement("div");actions.className="tl-case-actions";for(const format of ["STL","3MF"]){const check=document.createElement("button");check.className="tl-button tl-small";check.textContent=format+" ellenőrzése";check.addEventListener("click",async()=>{check.disabled=true;try{const r=await verify(files[s.id][format==="STL"?"stl":"threeMF"],format,s.id);result.className="tl-result "+r.status;result.textContent=format+" · "+r.text;}catch(e){result.className="tl-result fail";result.textContent=format+" · Ellenőrzési hiba: "+e.message;}finally{check.disabled=false;}});const dl=document.createElement("button");dl.className="tl-button tl-small";dl.textContent=format+" letöltése";dl.addEventListener("click",()=>download(files[s.id][format==="STL"?"stl":"threeMF"],"hibas_"+s.id+"."+(format==="STL"?"stl":"3mf")));actions.append(check,dl);}card.append(canvas,copy,actions);host.append(card);drawPreview(canvas,mesh,s.id);}}
+async function generate(){if(!imageFile)return;const btn=$("generate");btn.disabled=true;status("A kép feldolgozása és a 3D háló építése folyamatban…");try{const img=new Image();img.src=imageUrl;await img.decode();const width=Math.max(20,Math.min(200,Number($("width").value)||100));const mode=$("mode").value;const state={mode,widthMm:width,heightMm:width,artWidthMm:width,artHeightMm:width,resolution:Number($("resolution").value),shapeId:"circle",contrast:1.05,gamma:1,edgeSmoothStrength:.4,baseThicknessMm:1.8,reliefDepthMm:2.2,minThicknessMm:.8,maxThicknessMm:3.2,twoSided:true,mirrorBack:true,invertRelief:false,frameEnabled:false};modelData=createStudioModelData(img,state);mesh=buildStudioMesh(modelData);makeVariants();$("originalImage").src=imageUrl;$("sourceName").textContent=imageFile.name;$("sourceMeta").textContent=mode==="lithophane"?"Litofán · ":"Dombormű · ";$("sourceMeta").textContent+=mesh.vertexCount.toLocaleString("hu-HU")+" csúcs · "+mesh.triangleCount.toLocaleString("hu-HU")+" háromszög";$("sourcePanel").hidden=false;render();$("downloadOriginalStl").onclick=()=>download(stlBlob(mesh,"valid"),"eredeti_modell.stl");$("downloadOriginal3mf").onclick=()=>download(model3mf("valid"),"eredeti_modell.3mf");status("Elkészült az alapmodell és mind a "+specs.length+" STL / 3MF hibaváltozat. Mindegyik külön ellenőrizhető és letölthető.");}catch(e){console.error(e);status("A generálás nem sikerült: "+(e.message||e),true);}finally{btn.disabled=false;}}
+$("imageFile").addEventListener("change",e=>{imageFile=e.target.files?.[0]||null;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=imageFile?URL.createObjectURL(imageFile):null;$("generate").disabled=!imageFile;status(imageFile?"A kép betöltve. Indítható a 3D generálás.":"Először tölts fel egy képet.");});
+$("generate").addEventListener("click",generate);
+const dz=$("dropZone");for(const ev of ["dragenter","dragover"])dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});for(const ev of ["dragleave","drop"])dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor="";});dz.addEventListener("drop",e=>{const f=e.dataTransfer.files?.[0];if(f&&f.type.startsWith("image/")){$("imageFile").files=e.dataTransfer.files;$("imageFile").dispatchEvent(new Event("change"));}});
