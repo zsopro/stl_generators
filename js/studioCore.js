@@ -6,7 +6,7 @@
 import { buildStudioModelData } from "./modelBuilder.js";
 import { buildSmoothSolidMeshArrays, buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
 
-const REQUIRED_GRIDS = ["frontZ", "backZ", "lumGrid", "rgbGrid", "mask", "thicknessGrid"];
+const REQUIRED_GRIDS = ["frontZ", "backZ", "lumGrid", "mask", "thicknessGrid"];
 
 export function validateStudioModelData(model, { requireColors = false } = {}) {
   if (!model || typeof model !== "object") throw new TypeError("Studio Core: model data is required.");
@@ -21,7 +21,9 @@ export function validateStudioModelData(model, { requireColors = false } = {}) {
       throw new Error(`Studio Core: ${key} must contain exactly ${count} grid values.`);
     }
   }
-  if (model.rgbGrid.length !== count * 3) throw new Error("Studio Core: rgbGrid must contain RGB triplets.");
+  if (!model.rgbGrid || typeof model.rgbGrid.length !== "number" || model.rgbGrid.length !== count * 3) {
+    throw new Error(`Studio Core: rgbGrid must contain exactly ${count} RGB triplets (${count * 3} channel values).`);
+  }
   if (requireColors && !model.rgbGrid) throw new Error("Studio Core: color data is required for this operation.");
   for (const key of ["widthMm", "heightMm", "artWidthMm", "artHeightMm"]) {
     if (!Number.isFinite(Number(model[key])) || Number(model[key]) <= 0) {
