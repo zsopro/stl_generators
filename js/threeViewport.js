@@ -199,7 +199,8 @@ export class ThreeViewport {
         const col = Math.max(0, Math.min(modelData.cols - 1, Math.round((sampleX / modelData.artWidthMm + 0.5) * (modelData.cols - 1))));
         const row = Math.max(0, Math.min(modelData.rows - 1, Math.round((y / modelData.artHeightMm + 0.5) * (modelData.rows - 1))));
         const p = (row * modelData.cols + col) * 3;
-        let rr = modelData.rgbGrid[p] / 255, gg = modelData.rgbGrid[p + 1] / 255, bb = modelData.rgbGrid[p + 2] / 255;
+        const previewRgb = modelData.displayRgbGrid || modelData.rgbGrid;
+        let rr = previewRgb[p] / 255, gg = previewRgb[p + 1] / 255, bb = previewRgb[p + 2] / 255;
         if (colorMode === "grayscale") { const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb; rr = gg = bb = lum; }
         colors[i * 3] = rr; colors[i * 3 + 1] = gg; colors[i * 3 + 2] = bb;
       }
