@@ -135,3 +135,8 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/studioNavigation.js` – A felső Projektek gomb az alkalmazás projektkezelőjét nyitja meg.
 - `js/appShell.js` – Projektmentés, lista-megjelenítés, megnyitás, törlés, kép Blob-konverzió és munkamenet-frissítés; mobil eszköztár-hozzáférés.
 - `locales/hu.json`, `locales/en.json` – Projektkezelő feliratok és visszajelzések magyarul és angolul.
+## Tesztkörnyezet
+- `tests/regression.html` – Önálló, böngészőből megnyitható regressziós tesztoldal; nem része a felhasználói alkalmazás normál felületének.
+- `tests/regression.js` – Szintetikus Litofán/Dombormű modelladatokkal futó ellenőrzések: Studio Core adatvalidáció, geometria-alapellenőrzések, degenerált háromszögek, egy keretes modell teljes élzártsága és hibás bemenet elutasítása.
+- A tesztoldal a Three.js 0.169.0 verzióját ugyanarról a CDN-ről importálja, mint az alkalmazás. Internetkapcsolat szükséges a Three.js modul betöltéséhez; fizetős szolgáltatás és backend nem szükséges.
+- A tesztkészlet jelenleg első alapréteg. STL/3MF fájlszintű tesztek és export előtti önellenőrzés még fejlesztendő.
