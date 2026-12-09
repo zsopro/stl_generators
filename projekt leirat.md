@@ -56,3 +56,7 @@ A három dokumentum külön szerepet tölt be:
 - fajlterkep.md: aktuális fájlszerkezet, modulfelelősségek, kapcsolatok.
 - projekt leirat.md: a tényleges kódállapot és az igazolt működés leírása.
 A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti változás után frissíteni kell. Beszélgetésből származó ötlet csak tervként kerülhet be; megvalósultnak csak tényleges kódváltozás után, ellenőrzöttnek csak teszt után jelölhető.
+
+## 6. 3MF export – automatikus ellenőrzés
+- **[MEGVALÓSÍTOTT, MÉG NEM KÜLSŐLEG VALIDÁLT]** A 3MF exportálás letöltés előtt lefuttatja a ZIP/CRC/XML/háló- és anyagindex-ellenőrzést a `js/threeMFValidator.js` modulon keresztül.
+- **[NEM IGAZOLT]** A validátor még nem rendelkezik külön automatizált tesztfuttatással, és a Bambu Studio / OrcaSlicer / PrusaSlicer kompatibilitás továbbra sincs igazolva.
