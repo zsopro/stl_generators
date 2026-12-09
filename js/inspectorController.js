@@ -107,8 +107,6 @@ export function bindStudioInspectorEvents(app) {
     });
   }
 
-}
-
 function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
     const rng = document.getElementById(`rng_${idBase}`);
     const num = document.getElementById(`num_${idBase}`);
