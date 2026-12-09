@@ -66,3 +66,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] A domborítás beállítása külön egy-/kétoldalas választómező lett. Kétoldalas módban a 3MF-export a felső és alsó, közel vízszintes domború képfelületeket is színezi; a hátoldali színmintavétel követi a vízszintes tükrözési beállítást. Egyoldalas módban a hátoldal nem kap képszínt.
 
 - [MEGVALÓSÍTOTT, MOBILON ELLENŐRIZENDŐ] A mobil munkaterület rögzített, teljes képernyős elrendezést kapott: a 3D előnézet állandóan látható, kizárólag az inspector beállítási panelje görgethető. A Three.js nézet ResizeObserverrel követi a konténer méretváltozását.
+
+
+## Studio felület – első moduláris átalakítás
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Az alkalmazás felső navigációja külön eszközválasztó sávot kapott; a Litofán és Dombormű gomb a meglévő generátormódokat váltja, az Alakzatok gomb megnyitja a katalógusfiókot.
+- [MEGVALÓSÍTOTT] A katalógus oldalsáv külön, becsúszó eszközfiókként működik, így az asztali munkaterületet nem szűkíti folyamatosan.
+- [MEGVALÓSÍTOTT] Az asztali Studio két fő területe a központi 3D viewport és a jobb oldali Inspector; mobilon a viewport felül marad, az Inspector külön görgethető.
+- [MEGVALÓSÍTOTT] A felső eszköz-navigáció eseménykezelése külön `js/studioNavigation.js` modulba került.
+- [TERVEZETT] Projektek, közösség, sablonkönyvtár, AI Model Preparation Studio és szerveroldali fiók-/billing funkciók külön modulokként és oldalterületekként épülnek majd ki; jelenleg ezek még nem működő funkciók.
