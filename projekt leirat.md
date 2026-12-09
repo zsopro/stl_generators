@@ -142,3 +142,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [SZÁNDÉKOSAN NEM VÁLTOZOTT] A meglévő Litofán/Dombor számítás, beállítások, színpaletta, kétoldalas működés, fájlformátumok és exportfelületek megmaradtak.
 - [KÖVETKEZŐ TERVEZETT LÉPÉS] Generátorfüggetlen projektadat-séma, műveleti/előzmény modell és célzott automatikus tesztkészlet. Új generátor csak ezek után csatlakozzon.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub fájlokat visszaolvastuk, a hivatkozások és integrációk statikusan ellenőrizhetők; böngészős regressziós futtatás, valós STL/3MF export és slicerpróba ebben az ütemben nem történt.
+## 9. Projektkezelési alap – első adattárolási réteg
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM TESZTELT] Új `js/projectRepository.js` modul IndexedDB-alapú helyi adattárat biztosít a projektek mentéséhez, listázásához, betöltéséhez és törléséhez.
+- [MEGVALÓSÍTOTT] A projektrekord verziózott (`schemaVersion`), azonosítót, nevet, generátormódot, szerializált Studio-beállításokat, létrehozási és módosítási időbélyeget tárol.
+- [MEGVALÓSÍTOTT] A forráskép opcionális Blob/File-ként az IndexedDB rekord része lehet. A generált mesh és az exportfájlok nem kerülnek eltárolásra; ezek a forrásképből és beállításokból újraépítendők.
+- [MEGVALÓSÍTOTT] A projekt neve kötelező, legfeljebb 100 karakteres; a beállítások JSON-szerializálhatósága és a forrásfájl képtípusa ellenőrzött a mentési határon.
+- [TERVEZETT] A `navProjectsBtn` jelenlegi letiltott állapotának feloldása, projektek listázó/kezelő felület, új projekt mentése, projekt megnyitása és törlése.
+- [TERVEZETT] Az appShell integráció során a kép Blob-ba alakítása, visszatöltéskor biztonságos képdekódolás és a korábbi munkamenet felülírása előtti felhasználói megerősítés.
+- [TERVEZETT] Későbbi szerveroldali fiókhoz kötésnél ugyanennek a projekt-adatmodellnek külön remote repository adaptere; a kliensoldali IndexedDB nem tekintendő felhasználói fiókhoz kötött vagy szinkronizált tárhelynek.
+- [ELLENŐRZÉS KORLÁTJA] A modul GitHubra került, de böngészős IndexedDB CRUD-próba, újratöltés utáni visszaolvasás, nagyobb képfájlokkal végzett próba és automatizált teszt még nem történt.
