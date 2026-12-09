@@ -74,3 +74,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - [MEGVALÓSÍTOTT] Az asztali Studio két fő területe a központi 3D viewport és a jobb oldali Inspector; mobilon a viewport felül marad, az Inspector külön görgethető.
 - [MEGVALÓSÍTOTT] A felső eszköz-navigáció eseménykezelése külön `js/studioNavigation.js` modulba került.
 - [TERVEZETT] Projektek, közösség, sablonkönyvtár, AI Model Preparation Studio és szerveroldali fiók-/billing funkciók külön modulokként és oldalterületekként épülnek majd ki; jelenleg ezek még nem működő funkciók.
+
+- [MEGVALÓSÍTOTT] A Studio induló állapota külön `js/studioState.js` modulba került; a felső eszköz-navigáció külön `js/studioNavigation.js` modulból működik. Az `appShell.js` ezek összekötéséért felel.
