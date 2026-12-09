@@ -7,7 +7,29 @@ function ensureDialog() {
   let dialog=document.getElementById("studioDiagnosticsDialog");
   if(dialog) return dialog;
   dialog=document.createElement("dialog"); dialog.id="studioDiagnosticsDialog"; dialog.className="modal-dialog";
-  dialog.innerHTML=`<div class="modal-card" style="max-width:760px;width:min(760px,94vw);max-height:88vh;overflow:auto">
+  dialog.style.cssText="width:min(980px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--border-subtle);border-radius:16px;background:var(--bg-panel);color:var(--text-main);overflow:hidden;";
+  dialog.innerHTML=`<style>
+    #studioDiagnosticsDialog .diagnostics-card{width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
+    #studioDiagnosticsDialog .diagnostics-header{position:sticky;top:0;z-index:2;flex:0 0 auto;background:var(--bg-panel);padding:12px 18px;gap:16px}
+    #studioDiagnosticsDialog .diagnostics-body{min-height:0;overflow:auto;padding:12px 18px 16px}
+    #studioDiagnosticsDialog #studioDiagnosticsResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    #studioDiagnosticsDialog #studioDiagnosticsResults li{min-width:0;padding:8px 10px!important;margin:0!important;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+    #studioDiagnosticsDialog #studioDiagnosticsResults li strong{font-size:13px;line-height:1.3}
+    #studioDiagnosticsDialog #studioDiagnosticsResults li div{font-size:12px!important;line-height:1.35}
+    #studioDiagnosticsDialog #studioDiagnosticsSummary{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+    #studioDiagnosticsDialog .diagnostics-note{font-size:11px;line-height:1.35;margin:8px 0 0;opacity:.7}
+    #studioDiagnosticsDialog .diagnostics-close{flex:0 0 auto;min-width:38px;min-height:38px;font-size:20px}
+    @media(max-width:640px){
+      #studioDiagnosticsDialog{width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important}
+      #studioDiagnosticsDialog .diagnostics-card{max-height:calc(100dvh - 24px)}
+      #studioDiagnosticsDialog .diagnostics-header{padding:9px 12px}
+      #studioDiagnosticsDialog .diagnostics-body{padding:9px 12px 12px}
+      #studioDiagnosticsDialog #studioDiagnosticsResults{grid-template-columns:1fr;gap:6px;margin:8px 0}
+      #studioDiagnosticsDialog #studioDiagnosticsResults li{padding:7px 9px!important}
+    }
+  </style><div class="modal-card diagnostics-card">
+    <div class="modal-header diagnostics-header"><div><h3>Studio Diagnostics</h3><p>Modell- és export-visszaellenőrzés</p></div><button type="button" id="studioDiagnosticsClose" class="icon-btn diagnostics-close" aria-label="Bezárás">✕</button></div>
+    <div class="modal-body diagnostics-body"><div id="studioDiagnosticsSummary" aria-live="polite">Ellenőrzés folyamatban…</div><ol id="studioDiagnosticsResults" style="list-style:none;padding:0"></ol><p class="diagnostics-note">A fájlszintű ellenőrzés nem helyettesíti a külső szeletelőprogramokkal végzett kompatibilitási próbát.</p></div></div>`;
     <div class="modal-header"><div><h3>Studio Diagnostics</h3><p>Modell- és export-visszaellenőrzés</p></div><button type="button" id="studioDiagnosticsClose" class="icon-btn" aria-label="Bezárás">✕</button></div>
     <div class="modal-body"><div id="studioDiagnosticsSummary" aria-live="polite">Ellenőrzés folyamatban…</div><ol id="studioDiagnosticsResults" style="list-style:none;padding:0;margin:14px 0"></ol><p style="font-size:12px;opacity:.7">A fájlszintű ellenőrzés nem helyettesíti a külső szeletelőprogramokkal végzett kompatibilitási próbát.</p></div></div>`;
   document.body.append(dialog);
@@ -24,7 +46,7 @@ function showResults(dialog,checks,filename){
   let passed=0,warned=0,failed=0;
   for(const check of checks){
     if(check.status==="pass")passed++;else if(check.status==="warn")warned++;else failed++;
-    const li=document.createElement("li");li.style.cssText="padding:11px 12px;margin:7px 0;border-radius:9px;background:rgba(127,140,165,.12);border-left:4px solid "+(check.status==="pass"?"#39b982":check.status==="warn"?"#e0ad45":"#e05c68");
+    const li=document.createElement("li");li.style.cssText="padding:8px 10px;margin:0;border-radius:9px;background:rgba(127,140,165,.12);border-left:4px solid "+(check.status==="pass"?"#39b982":check.status==="warn"?"#e0ad45":"#e05c68");
     const title=document.createElement("strong");title.textContent=(check.status==="pass"?"✓ ":check.status==="warn"?"⚠ ":"✕ ")+check.name;
     const detail=document.createElement("div");detail.textContent=check.detail||"";detail.style.cssText="font-size:13px;opacity:.78;margin-top:3px";
     li.append(title,detail);list.append(li);
