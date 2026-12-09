@@ -98,8 +98,8 @@ async function readSTL(blob, metadata, limits) {
   const binaryPossible = buffer.byteLength >= 84;
   const count = binaryPossible ? view.getUint32(80, true) : -1;
   const binaryLengthMatches = binaryPossible && 84 + count * 50 === buffer.byteLength;
-  const prefix = textDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 512))).trimStart();
-  const looksAscii = /^solid(?:\s|$)/i.test(prefix) && /\bvertex\b/i.test(textDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 8192))));
+  const prefix = probeDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 512))).trimStart();
+  const looksAscii = /^solid(?:\s|$)/i.test(prefix) && /\bvertex\b/i.test(probeDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 8192))));
   if (!binaryLengthMatches && looksAscii) {
     return readAsciiSTL(textDecoder.decode(bytes), metadata, limits);
   }
@@ -209,7 +209,8 @@ async function read3MF(blob, metadata, limits) {
   const relationship = Array.from(rels.getElementsByTagName("*")).find(node => node.localName === "Relationship" && /3dmodel$/i.test(node.getAttribute("Type") || ""));
   if (!relationship) throw new Error("A 3MF gyökérkapcsolat nem mutat modellfájlra.");
   const target = (relationship.getAttribute("Target") || "").replace(/^\//, "");
-  const modelPath = target || "3D/3dmodel.model";
+  if (!target || target.includes("\\\\") || target.split("/").includes("..")) throw new Error("A 3MF modellkapcsolat útvonala érvénytelen.");
+  const modelPath = target;
   const doc = xmlDocument(entries, modelPath), root = doc.documentElement;
   if (root.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem model.");
   const unitName = root.getAttribute("unit") || "millimeter";
