@@ -62,8 +62,10 @@ export async function buildExportDiagnostics(modelData, format, options={}) {
   validateStudioModelData(modelData);
   const mesh=buildStudioMesh(modelData);
   const checks=inspectStudioMesh(mesh);
+  options.onProgress?.(checks.slice(), "A geometriai háló vizsgálata befejeződött.");
   const failed=checks.some(x=>x.status==="fail");
   if(failed) throw new Error("A geometriai háló alapellenőrzése sikertelen; az export leállítva.");
+  options.onProgress?.(checks.slice(), "Exportfájl előállítása…");
   const exported=await options.createBlob();
   let fileResult;
   if(format==="stl") fileResult=await validateBinarySTLBlob(exported.blob);
@@ -74,5 +76,6 @@ export async function buildExportDiagnostics(modelData, format, options={}) {
   const countsMatch = format==="stl" ? fileResult.triangleCount===mesh.triangleCount : fileResult.vertexCount===mesh.vertexCount && fileResult.triangleCount===mesh.triangleCount;
   checks.push({name:"Modelladatok megőrzése",status:countsMatch?"pass":"fail",detail:format==="stl"?`Hálóbeli ${mesh.triangleCount} / STL ${fileResult.triangleCount} háromszög`:`Háló: ${mesh.vertexCount} csúcs, ${mesh.triangleCount} háromszög · 3MF: ${fileResult.vertexCount} csúcs, ${fileResult.triangleCount} háromszög`});
   if(format==="3mf") checks.push({name:"3MF anyagindexek",status:"pass",detail:`${fileResult.materialCount} anyagpaletta-bejegyzés, minden háromszög hivatkozása ellenőrizve`});
+  options.onProgress?.(checks.slice(), "A fájl visszaolvasása és összehasonlítása befejeződött.");
   return {checks,blob:exported.blob,filename:exported.filename,mesh,fileResult};
 }
