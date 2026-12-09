@@ -120,10 +120,7 @@ class StudioAppShell {
     menuBtn?.addEventListener("click", () => setAppMenu(true));
     closeAppMenu?.addEventListener("click", () => setAppMenu(false));
     appMenuBackdrop?.addEventListener("click", () => setAppMenu(false));
-    document.getElementById("appMenuProfileBtn")?.addEventListener("click", () => {
-      setAppMenu(false);
-      profileBtn?.click();
-    });
+    document.getElementById("appMenuProfileBtn")?.addEventListener("click", () => { setAppMenu(false); document.getElementById("desktopProfileAccountBtn")?.click(); });
     appMenu?.querySelectorAll("[data-open-tool]")?.forEach((button) => {
       button.addEventListener("click", () => {
         setAppMenu(false);
@@ -180,7 +177,15 @@ class StudioAppShell {
       this.undoManager.record("Kép cseréje");
     });
 
-    profileBtn?.addEventListener("click", () => {
+    const profileMenu = document.getElementById("desktopProfileMenu");
+    const setProfileMenu = (open) => {
+      if (!profileMenu || !profileBtn) return;
+      profileMenu.hidden = !open;
+      profileBtn.setAttribute("aria-expanded", String(open));
+    };
+    profileBtn?.addEventListener("click", () => setProfileMenu(profileMenu?.hidden ?? true));
+    document.getElementById("desktopProfileAccountBtn")?.addEventListener("click", () => {
+      setProfileMenu(false);
       const body = document.getElementById("profileModalBody");
       if (body) {
         body.innerHTML = `
@@ -191,7 +196,10 @@ class StudioAppShell {
       }
       profileDialog?.showModal();
     });
-
+    document.getElementById("desktopProjectsBtn")?.addEventListener("click", () => { setProfileMenu(false); this.openProjects(); });
+    document.getElementById("desktopSettingsBtn")?.addEventListener("click", () => { setProfileMenu(false); document.getElementById("appMenuSettingsBtn")?.click(); });
+    document.addEventListener("click", (event) => { if (!event.target.closest(".profile-menu-wrap")) setProfileMenu(false); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") setProfileMenu(false); });
     closeProfileBtn?.addEventListener("click", () => profileDialog?.close());
   }
 
