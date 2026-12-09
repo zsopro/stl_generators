@@ -64,6 +64,14 @@ export function bindStudioNavigation(app) {
     });
   });
 
+  document.querySelectorAll(".nav-subitem:not(:disabled)").forEach((item) => {
+    item.addEventListener("click", () => {
+      const category = item.closest(".nav-category");
+      category?.classList.remove("is-open");
+      category?.querySelector(".nav-category-toggle")?.setAttribute("aria-expanded", "false");
+    });
+  });
+
   document.addEventListener("click", (event) => {
     if (event.target.closest(".studio-nav")) return;
     document.querySelectorAll(".nav-category.is-open").forEach((item) => {
