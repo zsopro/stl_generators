@@ -442,7 +442,6 @@ class StudioAppShell {
       <div class="param-field">
         <div class="param-header-row">
           <span>${label}</span>
-          <span><strong id="lbl_${idBase}">${formatted}</strong>${unit ? ` ${unit}` : ""}</span>
         </div>
         <div class="param-controls-row">
           <input id="rng_${idBase}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" />
