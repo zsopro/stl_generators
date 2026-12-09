@@ -739,3 +739,8 @@ body { background: var(--bg-app); }
   .brand-title { font-size:.82rem; }
   .topbar-right .lang-picker-wrap { display:none; }
 }
+
+@media (min-width:901px) {
+  .sidebar:not(.is-collapsed) { transform:translateX(0); }
+  .sidebar.is-collapsed { transform:translateX(-105%); }
+}
