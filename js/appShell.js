@@ -176,7 +176,7 @@ class StudioAppShell {
         if (statusEl) statusEl.textContent = `A kép betöltődött, de a 3D modell nem készült el: ${error?.message || "ismeretlen hiba"}`;
         this.viewport?.showModelError?.(error);
       }
-          this.undoManager.record("Kép cseréje");
+      this.undoManager.record("Kép cseréje");
     });
 
     profileBtn?.addEventListener("click", () => {
@@ -423,6 +423,7 @@ class StudioAppShell {
           this.renderCatalog(queryText);
           this.renderInspector();
           this.rebuildAndRender();
+          this.undoManager?.record("Alakzat vagy generátor módosítása");
 
           if (window.innerWidth <= 900) {
             document.getElementById("catalogSidebar")?.classList.remove("is-mobile-open");
