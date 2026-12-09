@@ -28,7 +28,7 @@
       <button type="button" class="studio-nav-link" id="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán készítő</span></button>
       <button type="button" class="studio-nav-link" id="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button>
       <button type="button" class="studio-nav-link" id="navShapesBtn">◇ <span data-i18n="nav.shapes">Alakzatok</span></button>
-      <button type="button" class="studio-nav-link" id="navProjectsBtn" disabled title="Későbbi fejlesztési ütem">▤ <span data-i18n="nav.projects">Projektek</span></button>
+      <button type="button" class="studio-nav-link" id="navProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button>
     </nav>
     <div class="topbar-right">
       <label class="lang-picker-wrap">
@@ -141,6 +141,27 @@
           <span><strong>Sárga – sötétsárga</strong><small>Kontrasztos, jól látható</small></span>
           <span class="theme-check" aria-hidden="true">✓</span>
         </button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog class="modal-dialog projects-dialog" id="projectsDialog" aria-labelledby="projectsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="projectsTitle" data-i18n="projects.title">Projektek</h3>
+        <button type="button" class="icon-btn" id="closeProjectsBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="project-name-label" for="projectNameInput" data-i18n="projects.name">Projekt neve</label>
+        <div class="project-save-row">
+          <input id="projectNameInput" class="search-input" type="text" maxlength="100" data-i18n-placeholder="projects.namePlaceholder" placeholder="Új projekt neve" />
+          <button type="button" class="ghost-btn" id="saveProjectBtn" data-i18n="projects.save">Mentés</button>
+        </div>
+        <p id="projectsStatus" class="projects-status" role="status" aria-live="polite"></p>
+        <div class="projects-list-heading" data-i18n="projects.savedProjects">Mentett projektek</div>
+        <div id="projectsList" class="projects-list"></div>
+        <p class="projects-storage-note" data-i18n="projects.localOnly">A projektek ezen a böngészőn, helyben tárolódnak.</p>
       </div>
     </div>
   </dialog>
