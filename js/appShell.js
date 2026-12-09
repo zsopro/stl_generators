@@ -575,14 +575,14 @@ class StudioAppShell {
       exportSolidModelToBinarySTL(this.latestModelData, name);
     });
 
-    document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", () => {
+    document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", async () => {
       if (!this.latestModelData) return;
       const target = document.getElementById("ctrl3mfTarget")?.value || "bambu";
       const name = this.state.mode + "_" + this.state.shapeId + "_" +
         Math.round(this.latestModelData.widthMm) + "x" +
         Math.round(this.latestModelData.heightMm) + "mm_" + target + ".3mf";
       try {
-        exportSolidModelTo3MF(this.latestModelData, name, target, this.state.printColorMode);
+        await exportSolidModelTo3MF(this.latestModelData, name, target, this.state.printColorMode);
       } catch (error) {
         window.alert(error?.message || "A 3MF exportálása nem sikerült.");
       }
