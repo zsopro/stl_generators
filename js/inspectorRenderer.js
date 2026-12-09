@@ -5,6 +5,7 @@
 import { Preview2DPanel } from "./preview2D.js";
 import { t } from "./i18n.js";
 import { getGeneratorDefinition } from "./generatorRegistry.js";
+import { bindStudioInspectorEvents } from "./inspectorController.js";
 
 export function renderStudioInspector(app) {
     const container = document.getElementById("modePanelContainer");
@@ -121,7 +122,7 @@ export function renderStudioInspector(app) {
     container.appendChild(specificCard);
     container.appendChild(extraCard);
 
-    app.bindInspectorEvents();
+    bindStudioInspectorEvents(app);
     app.preview2D.render();
   
 }
