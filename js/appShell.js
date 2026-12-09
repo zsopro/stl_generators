@@ -13,6 +13,7 @@ import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 import { bindStudioNavigation } from "./studioNavigation.js";
 import { createInitialStudioState } from "./studioState.js";
+import { renderStudioInspector } from "./inspectorRenderer.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -278,122 +279,7 @@ class StudioAppShell {
   }
 
   renderInspector() {
-    const container = document.getElementById("modePanelContainer");
-    if (!container) return;
-
-    const existing2D = container.querySelector("#restored2dPreviews");
-    container.innerHTML = "";
-    if (existing2D) {
-      container.appendChild(existing2D);
-    } else {
-      this.preview2D = new Preview2DPanel(container);
-      this.preview2D.setSourceImage(this.sourceImg, this.isUserImage);
-    }
-
-    const modeCard = document.createElement("div");
-    modeCard.className = "control-group";
-    modeCard.innerHTML = `
-      <h4>${t("group.modeSize")}</h4>
-      <label class="param-field">
-        <span>${t("param.mode")}</span>
-        <select id="ctrlModeSelect">
-          <option value="emboss" ${this.state.mode === "emboss" ? "selected" : ""}>${t("modeOpt.emboss")}</option>
-          <option value="lithophane" ${this.state.mode === "lithophane" ? "selected" : ""}>${t("modeOpt.lithophane")}</option>
-        </select>
-      </label>
-      ${this.renderPairedParam({ idBase: "widthMm", label: t("param.widthMm"), unit: "mm", min: 20, max: 240, step: 1, value: this.state.widthMm })}
-      ${this.renderPairedParam({ idBase: "heightMm", label: t("param.heightMm"), unit: "mm", min: 20, max: 240, step: 1, value: this.state.heightMm })}
-      ${this.renderPairedParam({ idBase: "innerMarginPx", label: t("param.innerMarginPx"), unit: "px", min: 0, max: 80, step: 1, value: this.state.innerMarginPx })}
-    `;
-
-    const frameCard = document.createElement("div");
-    frameCard.className = "control-group";
-    frameCard.innerHTML = `
-      <h4>${t("group.frame")}</h4>
-      <label class="checkbox-row">
-        <input id="ctrlFrameEnabled" type="checkbox" ${this.state.frameEnabled ? "checked" : ""} />
-        <span>${t("param.frameEnabled")}</span>
-      </label>
-      ${this.renderPairedParam({ idBase: "frameOuterDia", label: t("param.frameOuterDia"), unit: "mm", min: 15, max: 260, step: 0.5, value: this.state.frameOuterDiameterMm, decimals: 1 })}
-      ${this.renderPairedParam({ idBase: "frameInnerDia", label: t("param.frameInnerDia"), unit: "mm", min: 10, max: 250, step: 0.5, value: this.state.frameInnerDiameterMm, decimals: 1 })}
-      ${this.renderPairedParam({ idBase: "frameInnerCorner", label: t("param.frameInnerCorner"), unit: "%", min: 0, max: 100, step: 1, value: this.state.frameInnerCornerRadiusPct })}
-      ${this.renderPairedParam({ idBase: "frameEdgeBow", label: t("param.frameEdgeBow"), unit: "%", min: -100, max: 100, step: 1, value: this.state.frameEdgeBowPct })}
-    `;
-
-    const specificCard = document.createElement("div");
-    specificCard.className = "control-group";
-
-    if (this.state.mode === "lithophane") {
-      specificCard.innerHTML = `
-        <h4>${t("group.litho")}</h4>
-        ${this.renderPairedParam({ idBase: "minThick", label: t("param.minThick"), unit: "mm", min: 0.4, max: 2.5, step: 0.1, value: this.state.minThicknessMm, decimals: 1 })}
-        ${this.renderPairedParam({ idBase: "maxThick", label: t("param.maxThick"), unit: "mm", min: 1.2, max: 6.0, step: 0.1, value: this.state.maxThicknessMm, decimals: 1 })}
-        <label class="checkbox-row">
-          <input id="ctrlBacklit" type="checkbox" ${this.state.backlit ? "checked" : ""} />
-          <span>${t("param.backlit")}</span>
-        </label>
-      `;
-    } else {
-      specificCard.innerHTML = `
-        <h4>${t("group.emboss")}</h4>
-        ${this.renderPairedParam({ idBase: "baseThick", label: t("param.baseThick"), unit: "mm", min: 0.6, max: 8.0, step: 0.1, value: this.state.baseThicknessMm, decimals: 1 })}
-        ${this.renderPairedParam({ idBase: "reliefDepth", label: t("param.reliefDepth"), unit: "mm", min: 0.2, max: 6.0, step: 0.1, value: this.state.reliefDepthMm, decimals: 1 })}
-        <label class="param-field">
-          <span>${t("param.reliefSides")}</span>
-          <select id="ctrlReliefSides">
-            <option value="one" ${!this.state.twoSided ? "selected" : ""}>${t("param.reliefOneSide")}</option>
-            <option value="two" ${this.state.twoSided ? "selected" : ""}>${t("param.reliefTwoSides")}</option>
-          </select>
-        </label>
-        <label class="checkbox-row">
-          <input id="ctrlInvertRelief" type="checkbox" ${this.state.invertRelief ? "checked" : ""} />
-          <span>${t("param.invertRelief")}</span>
-        </label>
-        <label class="param-field">
-          <span>${t("param.material")}</span>
-          <select id="ctrlMaterial">
-            <option value="pla_white" ${this.state.materialPreset === "pla_white" ? "selected" : ""}>${t("mat.pla_white")}</option>
-            <option value="silk_white" ${this.state.materialPreset === "silk_white" ? "selected" : ""}>${t("mat.silk_white")}</option>
-            <option value="gold" ${this.state.materialPreset === "gold" ? "selected" : ""}>${t("mat.gold")}</option>
-            <option value="bronze" ${this.state.materialPreset === "bronze" ? "selected" : ""}>${t("mat.bronze")}</option>
-            <option value="marble" ${this.state.materialPreset === "marble" ? "selected" : ""}>${t("mat.marble")}</option>
-          </select>
-        </label>
-      `;
-    }
-
-    const extraCard = document.createElement("div");
-    extraCard.className = "control-group";
-    extraCard.innerHTML = `
-      <h4>${t("group.extra")}</h4>
-      ${this.renderPairedParam({ idBase: "zoomPct", label: t("param.zoomPct"), unit: "%", min: 50, max: 300, step: 5, value: this.state.zoomPct })}
-      ${this.renderPairedParam({ idBase: "offsetX", label: t("param.offsetX"), unit: "%", min: -100, max: 100, step: 1, value: this.state.offsetXPct })}
-      ${this.renderPairedParam({ idBase: "offsetY", label: t("param.offsetY"), unit: "%", min: -100, max: 100, step: 1, value: this.state.offsetYPct })}
-      ${this.renderPairedParam({ idBase: "smoothPct", label: t("param.smoothPct"), unit: "%", min: 0, max: 100, step: 5, value: Math.round(this.state.edgeSmoothStrength * 100) })}
-      <label class="checkbox-row">
-        <input id="ctrlFlipH" type="checkbox" ${this.state.flipHorizontal ? "checked" : ""} />
-        <span>${t("param.flipH")}</span>
-      </label>
-            <label class="param-field">
-        <span>Nyomtatási színmód</span>
-        <select id="ctrlPrintColorMode">
-          <option value="grayscale" ${this.state.printColorMode === "grayscale" ? "selected" : ""}>Fekete-fehér</option>
-          <option value="color" ${this.state.printColorMode === "color" ? "selected" : ""}>Színes</option>
-          <option value="color-paper" ${this.state.printColorMode === "color-paper" ? "selected" : ""}>Színes, fehér háttérrel</option>
-        </select>
-      </label>
-      <button type="button" id="ctrlExportStlBtn" class="btn-export-stl">${t("btn.exportStl")}</button>
-      <label class="param-field"><span>3MF célprogram</span><select id="ctrl3mfTarget"><option value="bambu">Bambu Studio</option><option value="orca">OrcaSlicer</option><option value="prusa">PrusaSlicer</option></select></label>
-      <button type="button" id="ctrlExport3mfBtn" class="btn-export-stl">Színes 3MF export</button>
-    `;
-
-    container.appendChild(modeCard);
-    container.appendChild(frameCard);
-    container.appendChild(specificCard);
-    container.appendChild(extraCard);
-
-    this.bindInspectorEvents();
-    this.preview2D.render();
+    renderStudioInspector(this);
   }
 
   bindInspectorEvents() {
