@@ -17,6 +17,7 @@ const DEFAULT_LIMITS = Object.freeze({
   maxTriangles: 5_000_000
 });
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
+const probeDecoder = new TextDecoder("utf-8");
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -191,7 +192,7 @@ function xmlDocument(entries, path) {
   if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF csomagban: " + path);
   return doc;
 }
-function children(node, name) { return Array.from(node.children).filter(child => child.localName === name); }
+function children(node, name) { return node?.children ? Array.from(node.children).filter(child => child.localName === name) : []; }
 function parseTransform(raw) {
   if (!raw) return [1,0,0,0,1,0,0,0,1,0,0,0];
   const values = raw.trim().split(/\s+/).map(Number);
