@@ -7,7 +7,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
+import { buildStudioThreeGeometry } from "./studioCore.js";
 import { isPointInShape } from "./shapeMask.js";
 
 function getMaterialColorHex(preset) {
@@ -191,7 +191,7 @@ export class ThreeViewport {
       this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 3.2 : 0.6;
     }
 
-    const geometry = buildSmoothThreeGeometry(modelData);
+    const geometry = buildStudioThreeGeometry(modelData);
     if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
       const normal = geometry.getAttribute("normal");
