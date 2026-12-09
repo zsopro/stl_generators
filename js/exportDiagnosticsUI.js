@@ -30,8 +30,6 @@ function ensureDialog() {
   </style><div class="modal-card diagnostics-card">
     <div class="modal-header diagnostics-header"><div><h3>Studio Diagnostics</h3><p>Modell- és export-visszaellenőrzés</p></div><button type="button" id="studioDiagnosticsClose" class="icon-btn diagnostics-close" aria-label="Bezárás">✕</button></div>
     <div class="modal-body diagnostics-body"><div id="studioDiagnosticsSummary" aria-live="polite">Ellenőrzés folyamatban…</div><ol id="studioDiagnosticsResults" style="list-style:none;padding:0"></ol><p class="diagnostics-note">A fájlszintű ellenőrzés nem helyettesíti a külső szeletelőprogramokkal végzett kompatibilitási próbát.</p></div></div>`;
-    <div class="modal-header"><div><h3>Studio Diagnostics</h3><p>Modell- és export-visszaellenőrzés</p></div><button type="button" id="studioDiagnosticsClose" class="icon-btn" aria-label="Bezárás">✕</button></div>
-    <div class="modal-body"><div id="studioDiagnosticsSummary" aria-live="polite">Ellenőrzés folyamatban…</div><ol id="studioDiagnosticsResults" style="list-style:none;padding:0;margin:14px 0"></ol><p style="font-size:12px;opacity:.7">A fájlszintű ellenőrzés nem helyettesíti a külső szeletelőprogramokkal végzett kompatibilitási próbát.</p></div></div>`;
   document.body.append(dialog);
   dialog.querySelector("#studioDiagnosticsClose").addEventListener("click",()=>dialog.close());
   return dialog;
