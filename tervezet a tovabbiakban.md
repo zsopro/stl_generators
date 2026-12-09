@@ -414,3 +414,10 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [SZÁNDÉKOSAN NEM VÁLTOZOTT] A meglévő Litofán/Dombor számítás, beállítások, színpaletta, kétoldalas működés, fájlformátumok és exportfelületek megmaradtak.
 - [KÖVETKEZŐ TERVEZETT LÉPÉS] Generátorfüggetlen projektadat-séma, műveleti/előzmény modell és célzott automatikus tesztkészlet. Új generátor csak ezek után csatlakozzon.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub fájlokat visszaolvastuk, a hivatkozások és integrációk statikusan ellenőrizhetők; böngészős regressziós futtatás, valós STL/3MF export és slicerpróba ebben az ütemben nem történt.
+## 5.16. Projektkezelés – megvalósítási alap és következő lépések
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN TESZTELT] Létrejött az első generátorfüggetlen projekt-adattárolási réteg (`js/projectRepository.js`). IndexedDB-ben verziózott rekordként tárolja a projekt nevét, a Studio-beállításokat, a generátormódot, az időbélyegeket és az opcionális forrásképet.
+- [ELFOGADOTT MŰSZAKI ELV] A generált háló és az STL/3MF export nem a projekt elsődleges adattartalma. A projekt a forrásképet és a generáláshoz szükséges beállításokat őrzi; a geometria újranyitáskor determinisztikusan újraépítendő.
+- [TERVEZETT] A következő lépés a Projektek felület bekötése: mentés, projektek listája, megnyitás, törlés és az aktuális projekt nevének/azonosítójának követése.
+- [TERVEZETT] Betöltéskor a meglévő szerkesztési munkamenet csak a projekt rekordjának és képének sikeres dekódolása után cserélhető le; hiba esetén a jelenlegi munka maradjon érintetlen.
+- [TERVEZETT] A helyi IndexedDB-tár később cserélhető vagy kiegészíthető szerveroldali repository adapterrel. A helyi mentés nem helyettesíti a felhasználói fiókhoz kötött, több eszköz közötti szinkronizálást.
+- [TERVEZETT] A projektkezelés további bővítése előtt szükséges az IndexedDB CRUD, újratöltés utáni visszaolvasás, sérült/korábbi sémaverzió és nagyobb forráskép tesztelése.
