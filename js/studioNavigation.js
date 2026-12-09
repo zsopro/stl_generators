@@ -1,6 +1,5 @@
 /**
- * Studio top navigation.
- * Keeps primary tool navigation separate from generator parameter logic.
+ * Primary 3D category navigation and the context-only shape drawer button.
  */
 export function bindStudioNavigation(app) {
   const litho = document.getElementById("navLithophaneBtn");
@@ -9,19 +8,34 @@ export function bindStudioNavigation(app) {
   const projects = document.getElementById("navProjectsBtn");
   const sidebar = document.getElementById("catalogSidebar");
   const backdrop = document.getElementById("mobileBackdrop");
+  const home = document.getElementById("dashboardHome");
+  const workspace = document.getElementById("workspaceRoot");
+  const aiWorkspace = document.getElementById("ai3dWorkspace");
+  const classicWorkspace = document.getElementById("classicStudioWorkspace");
+
+  const enterClassicWorkspace = () => {
+    if (home) home.hidden = true;
+    if (workspace) workspace.hidden = false;
+    if (aiWorkspace) aiWorkspace.hidden = true;
+    if (classicWorkspace) classicWorkspace.hidden = false;
+  };
 
   const setMode = (mode) => {
+    enterClassicWorkspace();
     app.state.mode = mode;
     app.updateHeaderBadges();
     app.renderInspector();
     app.rebuildAndRender();
     litho?.classList.toggle("is-active", mode === "lithophane");
     emboss?.classList.toggle("is-active", mode === "emboss");
+    document.getElementById("navAi3DBtn")?.classList.remove("is-active");
   };
 
   litho?.addEventListener("click", () => setMode("lithophane"));
   emboss?.addEventListener("click", () => setMode("emboss"));
+
   shapes?.addEventListener("click", () => {
+    enterClassicWorkspace();
     if (window.innerWidth <= 900) {
       const open = !sidebar?.classList.contains("is-mobile-open");
       sidebar?.classList.toggle("is-mobile-open", open);
@@ -33,6 +47,37 @@ export function bindStudioNavigation(app) {
   });
 
   projects?.addEventListener("click", () => app.openProjects());
+
+  document.querySelectorAll(".nav-category-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", (event) => {
+      const category = toggle.closest(".nav-category");
+      const wasOpen = category?.classList.contains("is-open");
+      document.querySelectorAll(".nav-category.is-open").forEach((item) => {
+        item.classList.remove("is-open");
+        item.querySelector(".nav-category-toggle")?.setAttribute("aria-expanded", "false");
+      });
+      if (category && !wasOpen) {
+        category.classList.add("is-open");
+        toggle.setAttribute("aria-expanded", "true");
+      }
+      event.stopPropagation();
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".studio-nav")) return;
+    document.querySelectorAll(".nav-category.is-open").forEach((item) => {
+      item.classList.remove("is-open");
+      item.querySelector(".nav-category-toggle")?.setAttribute("aria-expanded", "false");
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".nav-category.is-open").forEach((item) => {
+      item.classList.remove("is-open");
+      item.querySelector(".nav-category-toggle")?.setAttribute("aria-expanded", "false");
+    });
+  });
 
   litho?.classList.toggle("is-active", app.state.mode === "lithophane");
   emboss?.classList.toggle("is-active", app.state.mode === "emboss");
