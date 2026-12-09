@@ -126,11 +126,7 @@ export function bindStudioInspectorEvents(app) {
       app.rebuildAndRender();
     });
     document.getElementById("ctrlSuggestPalette")?.addEventListener("click", () => {
-      // Visszaállítjuk az aktuális képhez számolt alapértelmezett javaslatot.
-      app.state.paletteColors = [];
-      const host = document.getElementById("paletteColorControls");
-      if (host) host.dataset.count = "";
-      app.rebuildAndRender();
+      app.applyAutomaticPalette();
     });
 
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
