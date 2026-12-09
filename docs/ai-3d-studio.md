@@ -58,6 +58,11 @@ Ez nem azonos a `studioCore.js` jelenlegi `frontZ/backZ/lumGrid/mask/thicknessGr
 6. Modellprovider kiválasztása és integrációja licenc-/költségellenőrzés után.
 7. Nyomtatási ellenőrzés, STL/3MF export és regressziós tesztek.
 
+## Látványterv állapota
+
+- [MEGVALÓSÍTOTT, KÓDBAN ELLENŐRZÖTT] Az AI 3D Stúdió külön navigációs nézetként megjelenik. A felületen referencia-kép kiválasztása és helyi előnézete, promptmező, példautasítások, kimeneti összefoglaló és inaktív generálás gomb található.
+- A látványterv nem tölt fel képet, nem indít generálást, nem fogyaszt tokent és nem hoz létre háttérfeladatot. A kép előnézete csak a böngésző memóriájában, helyi object URL-lel jelenik meg.
+
 ## Jelenlegi korlát
 
 A repository jelenlegi kliensoldali alkalmazásában nincs AI inference backend, hitelesített felhasználói kvóta vagy tokenfőkönyv. A kliensmodul ezért csak a kérés validálását és leírását végzi; nem szimulál generálást, nem mutat hamis modellt, és nem von le tokent.
