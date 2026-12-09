@@ -1115,9 +1115,11 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   min-width:220px; max-width:290px; padding:7px; border:1px solid var(--border-subtle);
   border-radius:12px; background:var(--bg-panel); box-shadow:0 16px 38px rgba(0,0,0,.38);
 }
-.nav-category:hover .nav-category-menu,
-.nav-category:focus-within .nav-category-menu,
 .nav-category.is-open .nav-category-menu { display:flex; flex-direction:column; gap:3px; }
+@media (hover:hover) and (pointer:fine) {
+  .nav-category:hover .nav-category-menu,
+  .nav-category:focus-within .nav-category-menu { display:flex; flex-direction:column; gap:3px; }
+}
 .nav-subitem {
   display:flex; align-items:center; gap:9px; width:100%; min-height:40px; padding:8px 10px;
   border:1px solid transparent; border-radius:8px; background:transparent; color:var(--text-main);
