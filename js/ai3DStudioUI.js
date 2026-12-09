@@ -2,7 +2,7 @@
  * AI 3D Studio visual prototype.
  * Local image preview and prompt editing only; no upload, inference, queue or billing.
  */
-export function initAi3DStudioUI() {
+export function initAi3DStudioUI(app = null) {
   const nav = document.getElementById("navAi3DBtn");
   const aiWorkspace = document.getElementById("ai3dWorkspace");
   const classicWorkspace = document.getElementById("classicStudioWorkspace");
@@ -20,6 +20,7 @@ export function initAi3DStudioUI() {
   const prompt = document.getElementById("ai3dPrompt");
   const promptCount = document.getElementById("ai3dPromptCount");
   let previewUrl = null;
+  let selectedImageFile = null;
 
   const viewHistory = window.__studioViewHistory || (window.__studioViewHistory = []);
   const setAiMode = (enabled) => {
@@ -46,6 +47,43 @@ export function initAi3DStudioUI() {
   document.getElementById("navShapesBtn")?.addEventListener("click", () => setAiMode(false));
   document.getElementById("navProjectsBtn")?.addEventListener("click", () => setAiMode(false));
 
+  const renderSelectedImage = (file) => {
+    selectedImageFile = file || null;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    if (!file) {
+      if (preview) {
+        preview.removeAttribute("src");
+        preview.hidden = true;
+      }
+      document.getElementById("ai3dUploadDrop")?.classList.remove("has-image");
+      if (fileName) fileName.textContent = "";
+      if (removeImage) removeImage.hidden = true;
+      return;
+    }
+    previewUrl = URL.createObjectURL(file);
+    if (preview) {
+      preview.src = previewUrl;
+      preview.hidden = false;
+    }
+    document.getElementById("ai3dUploadDrop")?.classList.add("has-image");
+    if (fileName) fileName.textContent = file.name;
+    if (removeImage) removeImage.hidden = false;
+  };
+
+  if (app) {
+    app.getAdditionalHistoryState = () => ({
+      prompt: prompt?.value || "",
+      imageFile: selectedImageFile
+    });
+    app.restoreAdditionalHistoryState = (snapshot = {}) => {
+      if (prompt) prompt.value = snapshot.prompt || "";
+      if (promptCount) promptCount.textContent = (prompt?.value.length || 0) + " / 1200";
+      if (imageInput) imageInput.value = "";
+      renderSelectedImage(snapshot.imageFile || null);
+    };
+  }
+
   imageInput?.addEventListener("change", () => {
     const file = imageInput.files?.[0];
     if (!file) return;
@@ -54,33 +92,21 @@ export function initAi3DStudioUI() {
       if (fileName) fileName.textContent = "JPG, PNG vagy WebP kép szükséges (max. 12 MB).";
       return;
     }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(file);
-    if (preview) {
-      preview.src = previewUrl;
-      preview.hidden = false;
-    }
-    const upload = document.getElementById("ai3dUploadDrop");
-    upload?.classList.add("has-image");
-    if (fileName) fileName.textContent = file.name;
-    if (removeImage) removeImage.hidden = false;
+    renderSelectedImage(file);
+    app?.undoManager?.record("AI referencia-kép módosítása");
   });
 
   removeImage?.addEventListener("click", () => {
-    imageInput.value = "";
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
-    if (preview) {
-      preview.removeAttribute("src");
-      preview.hidden = true;
-    }
-    document.getElementById("ai3dUploadDrop")?.classList.remove("has-image");
-    if (fileName) fileName.textContent = "";
-    removeImage.hidden = true;
+    if (imageInput) imageInput.value = "";
+    renderSelectedImage(null);
+    app?.undoManager?.record("AI referencia-kép eltávolítása");
   });
 
   prompt?.addEventListener("input", () => {
     if (promptCount) promptCount.textContent = prompt.value.length + " / 1200";
+  });
+  prompt?.addEventListener("change", () => {
+    app?.undoManager?.record("AI leírás módosítása");
   });
 
   document.querySelectorAll("[data-ai3d-example]").forEach((button) => {
@@ -89,6 +115,7 @@ export function initAi3DStudioUI() {
       prompt.value = button.dataset.ai3dExample || "";
       prompt.dispatchEvent(new Event("input", { bubbles: true }));
       prompt.focus();
+      app?.undoManager?.record("AI mintaszöveg beillesztése");
     });
   });
 }
