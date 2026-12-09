@@ -84,7 +84,7 @@
   "projects.title": "Projects",
   "projects.name": "Project name",
   "projects.namePlaceholder": "Name your project",
-  "projects.save": "Save",
+  "projects.save": "Save project",
   "projects.savedProjects": "Saved projects",
   "projects.localOnly": "Projects are stored locally in this browser. They do not automatically appear on another device.",
   "projects.nameRequired": "Enter a project name before saving.",
@@ -106,6 +106,9 @@
   "projects.notFound": "Project not found.",
   "projects.noImageToOpen": "This project has no source image and cannot be opened.",
   "projects.imageDecodeFailed": "The project image could not be loaded. The current session was left unchanged.",
-  "projects.saveAsNew": "Save as new",
-  "projects.savedAsNew": "New project copy saved."
+  "projects.saveAsNew": "Save a copy",
+  "projects.savedAsNew": "New project copy saved.",
+  "projects.subtitle": "Save your work and pick up where you left off.",
+  "projects.saveCurrent": "Save current work",
+  "projects.saveHint": "Give your project a name."
 }
