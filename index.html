@@ -92,7 +92,17 @@
 
   <div class="app-menu-backdrop" id="appMenuBackdrop"></div>
   <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Fiók és személyre szabás">
-    <div class="app-menu-header"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
+    <div class="app-menu-header"><strong data-i18n="menu.navigation">Navigáció</strong></div>
+    <div class="mobile-category-list" aria-label="3D eszközkategóriák">
+      <details class="mobile-nav-category"><summary>✦ <span data-i18n="nav.cat.ai">AI 3D</span></summary><button type="button" data-open-tool="navAi3DBtn">AI 3D Stúdió</button></details>
+      <details class="mobile-nav-category"><summary>◈ <span data-i18n="nav.cat.generators">Generátorok</span></summary><button type="button" data-open-tool="navEmbossBtn">Dombormű</button></details>
+      <details class="mobile-nav-category"><summary>◉ <span data-i18n="nav.cat.texture">Textúrák</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
+      <details class="mobile-nav-category"><summary>⌘ <span data-i18n="nav.cat.mesh">Háló</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
+      <details class="mobile-nav-category"><summary>▧ <span data-i18n="nav.cat.print">Nyomtatás</span></summary><button type="button" data-open-tool="navLithophaneBtn">Litofán készítő</button></details>
+      <details class="mobile-nav-category"><summary>⇄ <span data-i18n="nav.cat.convert">Konvertálás</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
+      <details class="mobile-nav-category"><summary>▱ <span data-i18n="nav.cat.viewer">Nézegetők</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
+    </div>
+    <div class="app-menu-header mobile-menu-account-heading"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong></div><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
     <button type="button" class="app-menu-item" id="appMenuProfileBtn" data-i18n="menu.accountProfile">Fiók és profil</button>
     <button type="button" class="app-menu-item" id="appMenuSettingsBtn"><span data-i18n="menu.settings">Alapbeállítások</span> <span data-i18n="menu.appearance">Megjelenés</span></button>
     <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn"><span data-i18n="menu.personalize">Személyre szabás</span> <span data-i18n="category.comingSoon">Hamarosan</span></button>
@@ -165,6 +175,7 @@
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
       <section class="toolbar-strip">
+        <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
         <button type="button" class="icon-btn shape-tools-btn" id="navShapesBtn" data-i18n-title="nav.shapes" title="Alakzatok" aria-label="Alakzatok">◇</button>
         <label class="upload-btn">
           <span data-i18n="ui.uploadImage">Kép feltöltése</span>
@@ -185,6 +196,7 @@
       <!-- Középső terület: 3D Three.js nézet + beállítási panel -->
       <section class="ai3d-workspace" id="ai3dWorkspace" hidden aria-labelledby="ai3dTitle">
         <div class="ai3d-heading">
+          <button type="button" class="icon-btn page-back-btn ai3d-back-btn" data-page-back data-i18n-title="nav.back" title="Vissza" aria-label="Vissza">←</button>
           <div><span class="ai3d-eyebrow">3D STL STUDIO / AI</span><h1 id="ai3dTitle" data-i18n="ai3d.title">AI 3D Stúdió</h1><p data-i18n="ai3d.subtitle">Készíts 3D modelltervet egy képből és egy rövid leírásból.</p></div>
           <span class="ai3d-preview-tag" data-i18n="ai3d.previewOnly">LÁTVÁNYTERV</span>
         </div>
