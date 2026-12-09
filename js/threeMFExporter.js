@@ -60,7 +60,8 @@ function quantizeColor(r, g, b) {
   return { index, hex: [channel(qr), channel(qg), channel(qb)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() + "FF" };
 }
 function faceColor(model, a, b, c, colorMode = "color") {
-  if (colorMode === "material") return 64;
+  const frameIndex = (model.paletteColors || []).length;
+  if (colorMode === "material") return frameIndex;
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
@@ -70,14 +71,16 @@ function faceColor(model, a, b, c, colorMode = "color") {
   const isBack = nz < 0;
   if (isBack && !model.twoSided) return 0;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
-  if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return 64;
+  if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return frameIndex;
   // A tükrözött hátoldali dombormű színmintáját is tükrözzük, hogy
   // a színek az adott oldalon látható képrészhez igazodjanak.
   const sampleX = isBack && model.mirrorBack ? -x : x;
   const col=Math.max(0,Math.min(model.cols-1,Math.round(((sampleX/model.artWidthMm)+0.5)*(model.cols-1))));
   const row=Math.max(0,Math.min(model.rows-1,Math.round(((y/model.artHeightMm)+0.5)*(model.rows-1))));
-  const i=(row*model.cols+col)*3;
-  let red=model.rgbGrid[i], green=model.rgbGrid[i+1], blue=model.rgbGrid[i+2];
+  const i=row*model.cols+col;
+  if (model.paletteIndexGrid) return model.paletteIndexGrid[i];
+  const p=i*3;
+  let red=model.rgbGrid[p], green=model.rgbGrid[p+1], blue=model.rgbGrid[p+2];
   if (colorMode === "grayscale") {
     const gray=Math.round(0.299*red+0.587*green+0.114*blue);
     red=green=blue=gray;
@@ -90,11 +93,9 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
   const {positions,indices}=buildSmoothSolidMeshArrays(modelData);
   const vertices=[];
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
-  const colors=Array.from({length:65},(_,i)=>{
-    const r=Math.floor(i/16),g=Math.floor(i/4)%4,b=i%4;
-    if (i === 64) return frameColorHex(modelData.materialPreset || "pla_white");
-    return [r,g,b].map(q=>Math.round(q*64+31.5).toString(16).padStart(2,"0")).join("").toUpperCase()+"FF";
-  });
+  const photoPalette = Array.isArray(modelData.paletteColors) && modelData.paletteColors.length
+    ? modelData.paletteColors : ["#404040", "#B0B0B0", "#FFFFFF", "#000000"];
+  const colors = [...photoPalette.map(hex => hex.replace("#", "").toUpperCase() + "FF"), frameColorHex(modelData.materialPreset || "pla_white")];
   const tris=[];
   for(let i=0;i<indices.length;i+=3){
     const ia=indices[i],ib=indices[i+1],ic=indices[i+2];
