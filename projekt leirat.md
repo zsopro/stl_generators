@@ -159,3 +159,10 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] Projekt törlése előtt a felhasználó megerősítést ad; a törölt projekt az aktív projektazonosítóból is kikerül, ha éppen az volt megnyitva.
 - [MEGVALÓSÍTOTT] A felület magyar és angol fordításokat használ, és mobilon is elérhető a Projektek művelet.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub-forráskód visszaolvasása és az integrációs hivatkozások ellenőrzése megtörtént. Valós böngészős IndexedDB mentés/betöltés/törlés, újratöltés utáni tartósság, mobilos használat és hibaszimuláció még nem történt.
+## Böngészős regressziós tesztkörnyezet – első verzió
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN FUTTATOTT] A `tests/regression.html` önálló tesztoldalként betölti a `tests/regression.js` tesztfuttatót.
+- [MEGVALÓSÍTOTT] A tesztfuttató szintetikus modellekkel ellenőrzi a Studio Core modelladat-szerződését, a Litofán keret nélküli és keretes hálóját, az egy- és kétoldalas Dombormű hálóját, a degenerált háromszögek hiányát, valamint hibás rácsméret elutasítását. A keretes Litofán hálón minden él két, ellentétes irányú használatát is ellenőrzi.
+- [ELLENŐRZÉS KORLÁTJA] A fájlok GitHubra kerültek, de a böngészős futtatás még nem történt meg. Ezért a tesztkörnyezet nem kapott ELLENŐRZÖTT státuszt.
+- [TERVEZETT] A következő bővítés az STL bináris fájlszerkezetének és a 3MF ZIP/XML/anyag-hozzárendelésének tesztelése, majd a letöltés előtti automatikus export-validálás.
+- [TERVEZETT] A validálás rétegei különüljenek el: fájlszerkezeti/formátumellenőrzés, geometriai ellenőrzés, majd külső szeletelőkkel végzett kompatibilitási próba. A fájlvalidálás önmagában nem jelent nyomtathatósági garanciát.
+- [TERVEZETT] További exportformátumok – első körben STL és 3MF után OBJ és GLB/glTF – közös belső mesh-adatból, külön formátumadapterekkel készüljenek. A szín- és anyagadatok megőrzését minden formátumnál külön kell ellenőrizni.
