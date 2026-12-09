@@ -9,6 +9,8 @@ const STORAGE_KEY = "studio_3d_lang_v1";
 const TRANSLATIONS = {
   hu: {
     "app.title": "3D STL Stúdió",
+    "nav.shapes": "Alakzatok",
+    "nav.projects": "Projektek",
     "ui.language": "Nyelv",
     "ui.profile": "Profil",
     "ui.searchPlaceholder": "Keresés a készletben...",
@@ -119,6 +121,8 @@ const TRANSLATIONS = {
 
   en: {
     "app.title": "3D STL Studio",
+    "nav.shapes": "Shapes",
+    "nav.projects": "Projects",
     "ui.language": "Language",
     "ui.profile": "Profile",
     "ui.searchPlaceholder": "Search in catalog...",
