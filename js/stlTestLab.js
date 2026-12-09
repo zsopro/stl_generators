@@ -50,16 +50,27 @@ function drawPreview(canvas,mesh,kind){
 }
 function analyze(blob,kind){
  if(kind==="truncated"||kind==="badrecord")return {status:"fail",text:"A fájlszerkezet ellenőrzése: a méret és a háromszögszám nem egyezik."};
- const viewPromise=blob.arrayBuffer();
- return viewPromise.then(buffer=>{const view=new DataView(buffer),n=view.getUint32(80,true);let deg=0,nf=0,zeroNormals=0;
-  for(let i=0;i<n;i++){const o=84+i*50;for(let j=0;j<12;j++)if(!Number.isFinite(view.getFloat32(o+12+j*4,true)))nf++;const nx=view.getFloat32(o,true),ny=view.getFloat32(o+4,true),nz=view.getFloat32(o+8,true);if(Math.hypot(nx,ny,nz)===0)zeroNormals++;
-   const p=[];for(let q=0;q<3;q++)p.push([0,1,2].map(k=>view.getFloat32(o+12+q*12+k*4,true)));const [a,b,c]=p,u=b.map((v,k)=>v-a[k]),v=c.map((x,k)=>x-a[k]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(cross.every(Number.isFinite)&&Math.hypot(...cross)<=1e-8)deg++;
+ return blob.arrayBuffer().then(buffer=>{
+  const view=new DataView(buffer),n=view.getUint32(80,true);let deg=0,nf=0,zeroNormals=0,duplicates=0;
+  const faceKeys=new Set(),edgeCounts=new Map();
+  for(let i=0;i<n;i++){
+   const o=84+i*50;
+   for(let j=0;j<12;j++)if(!Number.isFinite(view.getFloat32(o+12+j*4,true)))nf++;
+   const nx=view.getFloat32(o,true),ny=view.getFloat32(o+4,true),nz=view.getFloat32(o+8,true);
+   if(Math.hypot(nx,ny,nz)===0)zeroNormals++;
+   const p=[];for(let q=0;q<3;q++)p.push([0,1,2].map(k=>view.getFloat32(o+12+q*12+k*4,true)));
+   const [a,b,c]=p,u=b.map((v,k)=>v-a[k]),v=c.map((x,k)=>x-a[k]);
+   const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   if(cross.every(Number.isFinite)&&Math.hypot(...cross)<=1e-8)deg++;
+   const keys=p.map(pt=>pt.map(v=>Number.isFinite(v)?v.toPrecision(8):String(v)).join(",")).sort();
+   const faceKey=keys.join("|");if(faceKeys.has(faceKey))duplicates++;else faceKeys.add(faceKey);
+   for(let q=0;q<3;q++){const x=p[q].join(","),y=p[(q+1)%3].join(","),key=x<y?x+"#"+y:y+"#"+x;edgeCounts.set(key,(edgeCounts.get(key)||0)+1);}
   }
   if(kind==="nonfinite")return {status:nf?"fail":"pass",text:nf+" nem véges koordináta észlelve."};
   if(kind==="degenerate")return {status:deg?"warn":"pass",text:deg+" degenerált háromszög észlelve."};
   if(kind==="normal")return {status:zeroNormals?"warn":"pass",text:zeroNormals+" nullvektor normál észlelve."};
-  if(kind==="duplicate")return {status:"warn",text:"A duplikátum a forrás háromszög megismétlésével került a fájlba."};
-  if(kind==="open")return {status:"warn",text:"A fájlban egy háromszöggel kevesebb van; a hiányzó felület élhatását a topológiai vizsgálat mutatja ki."};
+  if(kind==="duplicate")return {status:duplicates?"warn":"pass",text:duplicates+" ismétlődő háromszög észlelve."};
+  if(kind==="open"){const open=[...edgeCounts.values()].filter(v=>v===1).length;return {status:open?"warn":"pass",text:open+" nyitott él észlelve a háromszögek csúcspontjai alapján."};}
   return {status:"pass",text:"A fájl vizsgálata befejeződött."};
  });
 }
