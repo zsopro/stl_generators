@@ -222,7 +222,11 @@ async function read3MF(blob, metadata, limits) {
   const materialGroups = new Map();
   for (const group of children(resources, "basematerials")) {
     const id = group.getAttribute("id");
-    materialGroups.set(id, children(group, "base").map((base, index) => ({ id: index, name: base.getAttribute("name") || "", color: base.getAttribute("displaycolor") || null })));
+    materialGroups.set(id, children(group, "base").map((base, index) => ({ id: index, type: "base", name: base.getAttribute("name") || "", color: base.getAttribute("displaycolor") || null })));
+  }
+  for (const group of children(resources, "colorgroup")) {
+    const id = group.getAttribute("id");
+    materialGroups.set(id, children(group, "color").map((color, index) => ({ id: index, type: "color", name: "", color: color.getAttribute("color") || null })));
   }
   for (const object of children(resources, "object")) {
     const id = object.getAttribute("id"), mesh = children(object, "mesh")[0];
@@ -284,7 +288,7 @@ async function read3MF(blob, metadata, limits) {
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter",
     materials, triangleMaterials: materials.length ? triangleMaterials : null,
-    importWarnings: ["A 3MF import a build elemek közvetlen mesh objektumait olvassa be. Komponens-alapú objektumok jelenleg nem támogatottak."]
+    importWarnings: ["A 3MF import a build elemek közvetlen mesh objektumait olvassa be. Komponens-alapú objektumok jelenleg nem támogatottak.", ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott."] : [])]
   });
 }
 
