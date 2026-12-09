@@ -44,7 +44,8 @@ async function runExport(app,format){
       createBlob:()=>format==="stl"
         ? exportSolidModelToBinarySTL(app.latestModelData,filename,{download:false})
         : exportSolidModelTo3MF(app.latestModelData,filename,target,app.state.printColorMode,{download:false}),
-      validate3mf:validateThreeMFBlob
+      validate3mf:validateThreeMFBlob,
+      onProgress:(checks,message)=>{showResults(dialog,checks,"");summary.textContent=message+" · "+checks.length+" vizsgálat";}
     });
     showResults(dialog,report.checks,filename);
     if(report.checks.some(check=>check.status==="fail"))throw new Error("A visszaellenőrzés blokkoló hibát talált.");
