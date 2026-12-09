@@ -1,4 +1,5 @@
 import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
+import { UndoManager } from "../js/undoManager.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -71,6 +72,22 @@ const tests = [
     const model = makeModel(); model.frontZ = new Float32Array(2);
     let rejected = false; try { validateStudioModelData(model); } catch { rejected = true; }
     assert(rejected, "A hibás rácsméretet a Core nem utasította el.");
+  } },
+  { name: "Szerkesztési előzmények – 20 lépés, visszavonás, újra és új ág", run: () => {
+    const app = { state: { value: 0 }, sourceImg: null, isUserImage: false };
+    const history = new UndoManager(app, 20);
+    history.reset();
+    for (let value = 1; value <= 22; value++) {
+      app.state.value = value;
+      history.record("Tesztmódosítás");
+    }
+    assert(history.undoStack.length === 20, "Az előzmény nem korlátozódik 20 lépésre.");
+    assert(history.undo() && app.state.value === 21, "A visszavonás nem állította vissza az előző állapotot.");
+    assert(history.redo() && app.state.value === 22, "Az újra művelet nem állította vissza a módosított állapotot.");
+    history.undo();
+    app.state.value = 99;
+    history.record("Új szerkesztési ág");
+    assert(history.redoStack.length === 0, "Új módosítás után nem törlődött az újra ág.");
   } }
 ];
 
