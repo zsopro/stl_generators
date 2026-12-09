@@ -24,7 +24,10 @@ export function initAi3DStudioUI() {
   const viewHistory = window.__studioViewHistory || (window.__studioViewHistory = []);
   const setAiMode = (enabled) => {
     const current = aiWorkspace && !aiWorkspace.hidden ? "ai" : (dashboardHome && !dashboardHome.hidden ? "home" : "classic");
-    if (enabled && current !== "ai") viewHistory.push({ view: current, mode: window.studioApp?.state?.mode || "lithophane" });
+    if (enabled && current !== "ai") {
+      const currentMode = document.getElementById("navEmbossBtn")?.classList.contains("is-active") ? "emboss" : "lithophane";
+      viewHistory.push({ view: current, mode: currentMode });
+    }
     if (dashboardHome) dashboardHome.hidden = true;
     if (workspaceRoot) workspaceRoot.hidden = false;
     if (aiWorkspace) aiWorkspace.hidden = !enabled;
