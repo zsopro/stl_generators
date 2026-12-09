@@ -277,13 +277,19 @@ export class ThreeViewport {
 
   bindResize() {
     if (!this.renderer || !this.camera) return;
-    window.addEventListener("resize", () => {
+    const resize = () => {
       const w = Math.max(1, this.containerEl.clientWidth);
       const h = Math.max(1, this.containerEl.clientHeight);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
-    });
+    };
+    window.addEventListener("resize", resize, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      this.containerResizeObserver = new ResizeObserver(resize);
+      this.containerResizeObserver.observe(this.containerEl);
+    }
+    resize();
   }
 
   animate() {
