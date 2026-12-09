@@ -6,6 +6,7 @@ export function bindStudioNavigation(app) {
   const litho = document.getElementById("navLithophaneBtn");
   const emboss = document.getElementById("navEmbossBtn");
   const shapes = document.getElementById("navShapesBtn");
+  const projects = document.getElementById("navProjectsBtn");
   const sidebar = document.getElementById("catalogSidebar");
   const backdrop = document.getElementById("mobileBackdrop");
 
@@ -30,6 +31,8 @@ export function bindStudioNavigation(app) {
       sidebar?.classList.toggle("is-collapsed");
     }
   });
+
+  projects?.addEventListener("click", () => app.openProjects());
 
   litho?.classList.toggle("is-active", app.state.mode === "lithophane");
   emboss?.classList.toggle("is-active", app.state.mode === "emboss");
