@@ -105,5 +105,7 @@
   "projects.imageSaveFailed": "The source image could not be saved.",
   "projects.notFound": "Project not found.",
   "projects.noImageToOpen": "This project has no source image and cannot be opened.",
-  "projects.imageDecodeFailed": "The project image could not be loaded. The current session was left unchanged."
+  "projects.imageDecodeFailed": "The project image could not be loaded. The current session was left unchanged.",
+  "projects.saveAsNew": "Save as new",
+  "projects.savedAsNew": "New project copy saved."
 }
