@@ -346,13 +346,12 @@ class StudioAppShell {
         <h4>${t("group.emboss")}</h4>
         ${this.renderPairedParam({ idBase: "baseThick", label: t("param.baseThick"), unit: "mm", min: 0.6, max: 8.0, step: 0.1, value: this.state.baseThicknessMm, decimals: 1 })}
         ${this.renderPairedParam({ idBase: "reliefDepth", label: t("param.reliefDepth"), unit: "mm", min: 0.2, max: 6.0, step: 0.1, value: this.state.reliefDepthMm, decimals: 1 })}
-        <label class="checkbox-row">
-          <input id="ctrlTwoSided" type="checkbox" ${this.state.twoSided ? "checked" : ""} />
-          <span>${t("param.twoSided")}</span>
-        </label>
-        <label class="checkbox-row">
-          <input id="ctrlMirrorBack" type="checkbox" ${this.state.mirrorBack ? "checked" : ""} />
-          <span>${t("param.mirrorBack")}</span>
+        <label class="param-field">
+          <span>${t("param.reliefSides")}</span>
+          <select id="ctrlReliefSides">
+            <option value="one" ${!this.state.twoSided ? "selected" : ""}>${t("param.reliefOneSide")}</option>
+            <option value="two" ${this.state.twoSided ? "selected" : ""}>${t("param.reliefTwoSides")}</option>
+          </select>
         </label>
         <label class="checkbox-row">
           <input id="ctrlInvertRelief" type="checkbox" ${this.state.invertRelief ? "checked" : ""} />
@@ -488,91 +487,9 @@ class StudioAppShell {
     this.bindPaired({ idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { this.state.baseThicknessMm = v; } });
     this.bindPaired({ idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { this.state.reliefDepthMm = v; } });
 
-    document.getElementById("ctrlTwoSided")?.addEventListener("change", (e) => {
-      this.state.twoSided = Boolean(e.target.checked);
+    document.getElementById("ctrlReliefSides")?.addEventListener("change", (e) => {
+      this.state.twoSided = e.target.value === "two";
       this.rebuildAndRender();
-    });
-
-    document.getElementById("ctrlMirrorBack")?.addEventListener("change", (e) => {
-      this.state.mirrorBack = Boolean(e.target.checked);
-      this.rebuildAndRender();
-    });
-
-    document.getElementById("ctrlInvertRelief")?.addEventListener("change", (e) => {
-      this.state.invertRelief = Boolean(e.target.checked);
-      this.rebuildAndRender();
-    });
-
-    document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => {
-      this.state.materialPreset = e.target.value;
-      this.rebuildAndRender();
-    });
-
-    this.bindPaired({ idBase: "minThick", min: 0.4, max: 2.5, decimals: 1, onValue: (v) => { this.state.minThicknessMm = v; } });
-    this.bindPaired({ idBase: "maxThick", min: 1.2, max: 6.0, decimals: 1, onValue: (v) => { this.state.maxThicknessMm = v; } });
-
-    document.getElementById("ctrlBacklit")?.addEventListener("change", (e) => {
-      this.state.backlit = Boolean(e.target.checked);
-      this.rebuildAndRender();
-    });
-
-    this.bindPaired({
-      idBase: "zoomPct",
-      min: 50,
-      max: 300,
-      decimals: 0,
-      onValue: (v) => {
-        this.state.zoomPct = v;
-        this.preview2D.updateSettings({ zoomPct: v });
-      }
-    });
-
-    this.bindPaired({
-      idBase: "offsetX",
-      min: -100,
-      max: 100,
-      decimals: 0,
-      onValue: (v) => {
-        this.state.offsetXPct = v;
-        this.preview2D.updateSettings({ offsetXPct: v });
-      }
-    });
-
-    this.bindPaired({
-      idBase: "offsetY",
-      min: -100,
-      max: 100,
-      decimals: 0,
-      onValue: (v) => {
-        this.state.offsetYPct = v;
-        this.preview2D.updateSettings({ offsetYPct: v });
-      }
-    });
-
-    this.bindPaired({
-      idBase: "smoothPct",
-      min: 0,
-      max: 100,
-      decimals: 0,
-      onValue: (v) => {
-        this.state.edgeSmoothStrength = Math.max(0, Math.min(1, v / 100));
-      }
-    });
-
-    document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => {
-      this.state.flipHorizontal = Boolean(e.target.checked);
-      this.preview2D.updateSettings({ flipHorizontal: this.state.flipHorizontal });
-      this.rebuildAndRender();
-    });
-
-    document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => {
-      this.state.printColorMode = e.target.value;
-      this.rebuildAndRender();
-    });
-    document.getElementById("ctrlExportStlBtn")?.addEventListener("click", () => {
-      if (!this.latestModelData) return;
-      const name = `${this.state.mode}_${this.state.shapeId}_${Math.round(this.latestModelData.widthMm)}x${Math.round(this.latestModelData.heightMm)}mm.stl`;
-      exportSolidModelToBinarySTL(this.latestModelData, name);
     });
 
     document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", async () => {
