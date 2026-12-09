@@ -48,8 +48,19 @@ function zipStore(files) {
   return new Blob([...local, ...central, end], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+zip" });
 }
 function frameColorHex(preset) {
-  const colors = { pla_white: "E2E8F0", silk_white: "F8FAFC", gold: "EAB308", marble: "DBE2EC", bronze: "B45309" };
-  return (colors[preset] || colors.pla_white) + "FF";
+  const colors = { pla_white: "E2E8F0", silk_white: "F8FAFC", gold: "EAB308", marble: "D8DCE3", bronze: "B45309" };
+  return "#" + (colors[preset] || colors.pla_white);
+}
+
+function marbleSpeckle(model, x, y) {
+  if (model.materialPreset !== "marble") return false;
+  const cell = 0.85;
+  const gx = Math.floor((x + model.widthMm) / cell);
+  const gy = Math.floor((y + model.heightMm) / cell);
+  let h = Math.imul(gx + 374761393, 668265263) ^ Math.imul(gy + 1274126177, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h % 100 < 13;
 }
 function quantizeColor(r, g, b) {
   const qr = Math.min(3, Math.floor(r / 64));
@@ -60,18 +71,24 @@ function quantizeColor(r, g, b) {
   return { index, hex: [channel(qr), channel(qg), channel(qb)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() + "FF" };
 }
 function faceColor(model, a, b, c, colorMode = "color") {
-  const frameIndex = Number.isInteger(model.framePaletteIndex) ? model.framePaletteIndex : 0;
+  const frameIndex = Array.isArray(model.paletteColors) ? model.paletteColors.length : 0;
+  const speckleIndex = frameIndex + 1;
   if (colorMode === "material") return frameIndex;
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
   // Csak a két, közel vízszintes domború képfelületet színezzük;
   // az oldalfal és a keret maradjon a keret/anyag színével.
-  if (Math.abs(nz) < Math.hypot(nx,ny) * 2 || !model.rgbGrid) return frameIndex;
+  if (Math.abs(nz) < Math.hypot(nx,ny) * 2 || !model.rgbGrid) {
+    const cx=(a[0]+b[0]+c[0])/3, cy=(a[1]+b[1]+c[1])/3;
+    return marbleSpeckle(model,cx,cy) ? speckleIndex : frameIndex;
+  }
   const isBack = nz < 0;
   if (isBack && !model.twoSided) return frameIndex;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
-  if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return frameIndex;
+  if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) {
+    return marbleSpeckle(model,x,y) ? speckleIndex : frameIndex;
+  }
   // A tükrözött hátoldali dombormű színmintáját is tükrözzük, hogy
   // a színek az adott oldalon látható képrészhez igazodjanak.
   const sampleX = isBack && model.mirrorBack ? -x : x;
@@ -95,7 +112,10 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
   const photoPalette = Array.isArray(modelData.paletteColors) && modelData.paletteColors.length
     ? modelData.paletteColors : ["#404040", "#B0B0B0", "#FFFFFF", "#000000"];
+  const frameHex = frameColorHex(modelData.materialPreset || "pla_white");
   const colors = photoPalette.map(hex => hex.replace("#", "").toUpperCase() + "FF");
+  colors.push(frameHex.replace("#", "").toUpperCase() + "FF");
+  if (modelData.materialPreset === "marble") colors.push("17191FFF");
   const tris=[];
   for(let i=0;i<indices.length;i+=3){
     const ia=indices[i],ib=indices[i+1],ic=indices[i+2];
