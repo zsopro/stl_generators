@@ -114,6 +114,7 @@ export function renderStudioInspector(app) {
         <select id="ctrlPrintColorMode">
           <option value="grayscale" ${app.state.printColorMode === "grayscale" ? "selected" : ""}>Fekete-fehér</option>
           <option value="color" ${app.state.printColorMode === "color" ? "selected" : ""}>Színes</option>
+          <option value="material" ${app.state.printColorMode === "material" ? "selected" : ""}>Egyszínű – kiválasztott anyag</option>
           <option value="color-paper" ${app.state.printColorMode === "color-paper" ? "selected" : ""}>Színes, fehér háttérrel</option>
         </select>
       </label>
