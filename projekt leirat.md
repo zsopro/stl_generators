@@ -176,3 +176,9 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] Új `js/exportDiagnosticsUI.js` felugró ablakban soronként mutatja a vizsgálat nevét, állapotát és számszerű eredményét.
 - [KORLÁT] A nyitott háló diagnosztikai figyelmeztetés, nem automatikus blokkolás, mert egyes jelenlegi keret nélküli módok ilyen geometriát eredményezhetnek. A 3MF validátor saját zártsági ellenőrzése változatlan.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub-forráskód commitolva és visszaolvasva; böngészős futtatás, STL/3MF tényleges export, mobilos megjelenés és szeletelőkompatibilitás még nincs igazolva. ELLENŐRZÖTT státusz nem adható.
+
+
+## Studio Diagnostics – reszponzív ablak finomítása
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A felhasználói képernyőképek alapján a desktop ablakot a globális `.modal-dialog` 440 px-es maximális szélessége korlátozta, miközben a belső kártya 760 px szélesnek volt beállítva. Ezt a méretütközést megszüntettük.
+- [MEGVALÓSÍTOTT] Desktopon legfeljebb 980 px-es, kétoszlopos eredménylista, külön görgethető tartalom, rögzített fejléc és jól látható bezárógomb. Mobilon kisebb margók/térközök és egyoszlopos, tömörebb vizsgálati sorok.
+- [ELLENŐRZÉS KORLÁTJA] A CSS/DOM módosítás GitHubra került, de a desktop és mobil böngészős ellenőrzés még hátravan.
