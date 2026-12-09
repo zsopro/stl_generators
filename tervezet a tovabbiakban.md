@@ -106,6 +106,14 @@ A stílus, kinézet, funkció és végcél a "the3dai.com"-hez hasonló oldal le
 - [TERVEZETT] A „színes, fehér háttérrel” jelentésének pontosítása, majd a megfelelő hordozómodell vagy külön nyomtatható háttérkép megvalósítása.
 - [TERVEZETT] A target paraméter tényleges slicer-specifikus szerepének tisztázása; jelenleg nem tekinthető célprogram-specifikus exportnak.
 
+
+### 6.3. 3MF export – automatikus csomagellenőrzés
+- [MEGVALÓSÍTOTT] A 3MF ZIP-csomag és a modell Blob előállítása a letöltési művelettől elkülönítve ellenőrizhetővé vált.
+- [MEGVALÓSÍTOTT] Letöltés előtt automatikus ellenőrzés fut a kötelező ZIP-bejegyzésekre, CRC32 értékekre, XML-fájlok érvényességére, a gyökérkapcsolatra, a háló csúcs-/háromszögindexeire és az anyagpaletta-hivatkozásokra.
+- [TERVEZETT] A validátor pozitív és szándékosan hibás ZIP/XML mintákkal történő automatizált tesztelése.
+- [TERVEZETT] A validált fájlok megnyitása Bambu Studio, OrcaSlicer és PrusaSlicer programban; a geometria, a színek és a filament-hozzárendelés ellenőrzése.
+- [FONTOS KORLÁT] A böngészőoldali validáció csak a csomag belső szerkezetét ellenőrzi; nem igazolja a teljes 3MF szabványnak való megfelelést vagy a slicerek kompatibilitását.
+
 ### 6.2. Fejlesztési sorrend
 1. A 3MF csomag technikai validálása.
 2. A 3MF megnyitásának és színkezelésének ellenőrzése a cél-szeletelőkben.
