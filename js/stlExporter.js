@@ -5,10 +5,10 @@
 
 import { buildStudioMesh } from "./studioCore.js";
 
-export function exportSolidModelToBinarySTL(modelData, filename = "model.stl", { download = true } = {}) {
+export function exportSolidModelToBinarySTL(modelData, filename = "model.stl", { download = true, mesh = null } = {}) {
   if (!modelData) return;
 
-  const { positions, indices } = buildStudioMesh(modelData);
+  const { positions, indices } = mesh || buildStudioMesh(modelData);
   const triangles = [];
 
   const getPt = (vIdx) => [
