@@ -268,17 +268,22 @@ async function read3MF(blob, metadata, limits) {
     const matrix = parseTransform(item.getAttribute("transform"));
     const base = positions.length / 3;
     for (const vertex of object.vertices) positions.push(...transformPoint(vertex, matrix));
+    const determinant = matrix[0] * (matrix[4] * matrix[8] - matrix[5] * matrix[7])
+      - matrix[1] * (matrix[3] * matrix[8] - matrix[5] * matrix[6])
+      + matrix[2] * (matrix[3] * matrix[7] - matrix[4] * matrix[6]);
     for (const face of object.triangles) {
-      indices.push(base + face.ids[0], base + face.ids[1], base + face.ids[2]);
+      const [a, b, c] = face.ids;
+      if (determinant < 0) indices.push(base + a, base + c, base + b);
+      else indices.push(base + a, base + b, base + c);
       const materialKey = face.pid && face.p1 !== null ? face.pid + ":" + face.p1 : null;
-      triangleMaterials.push(materialKey && materialLookup.has(materialKey) ? materialLookup.get(materialKey) : 0);
+      triangleMaterials.push(materialKey && materialLookup.has(materialKey) ? materialLookup.get(materialKey) : 0xffffffff);
     }
     assertLimit(positions.length / 3, limits.maxVertices, "A 3MF összesített csúcsszáma");
     assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF összesített háromszögszáma");
   }
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter",
-    materials, triangleMaterials,
+    materials, triangleMaterials: materials.length ? triangleMaterials : null,
     importWarnings: ["A 3MF import a build elemek közvetlen mesh objektumait olvassa be. Komponens-alapú objektumok jelenleg nem támogatottak."]
   });
 }
