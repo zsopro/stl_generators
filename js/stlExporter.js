@@ -5,7 +5,7 @@
 
 import { buildStudioMesh } from "./studioCore.js";
 
-export function exportSolidModelToBinarySTL(modelData, filename = "model.stl") {
+export function exportSolidModelToBinarySTL(modelData, filename = "model.stl", { download = true } = {}) {
   if (!modelData) return;
 
   const { positions, indices } = buildStudioMesh(modelData);
@@ -52,15 +52,18 @@ export function exportSolidModelToBinarySTL(modelData, filename = "model.stl") {
     offset += 2;
   }
 
-  const blob = new Blob([buffer], { type: "application/octet-stream" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const blob = new Blob([buffer], { type: "model/stl" });
+  if (download) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return { blob, filename };
 }
 
 
