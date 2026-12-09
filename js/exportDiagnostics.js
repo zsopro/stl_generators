@@ -6,7 +6,7 @@ export function inspectStudioMesh(mesh) {
   const checks=[],add=(name,status,detail)=>checks.push({name,status,detail});
   add("Csúcsok létrejöttek",mesh.vertexCount>0?"pass":"fail",`${mesh.vertexCount.toLocaleString("hu-HU")} csúcs`);
   add("Háromszögek létrejöttek",mesh.triangleCount>0?"pass":"fail",`${mesh.triangleCount.toLocaleString("hu-HU")} háromszög`);
-  if(mesh.triangleCount>2000000) { add("Részletes topológiai vizsgálat","warn","A háló túl nagy a részletes élvizsgálathoz; a böngésző védelmében ez a lépés kimaradt."); return checks; }
+  if(mesh.triangleCount>250000) { add("Részletes topológiai vizsgálat","warn","A háló túl nagy a részletes él- és duplikátumvizsgálathoz; a böngésző védelmében ez a lépés kimaradt."); return checks; }
   let invalid=0,nonFinite=0,degenerate=0,duplicate=0;const faceSet=new Set(),edges=new Map(),used=new Set();
   for(const v of mesh.positions)if(!Number.isFinite(v))nonFinite++;
   for(let i=0;i<mesh.indices.length;i+=3){
