@@ -1,6 +1,6 @@
 import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
 import { UndoManager } from "../js/undoManager.js";
-import { inspectStudioMesh } from "../js/exportDiagnostics.js";
+import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
 import { repairMeshConservatively } from "../js/meshRepair.js";
 
 const results = document.getElementById("results");
@@ -66,6 +66,7 @@ function checkMesh(model, checkManifold = false) {
 
 const tests = [
   { name: "Diagnosztika – hálóhibák felismerése", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2]),vertexCount:4,triangleCount:2}; const checks=inspectStudioMesh(mesh); assert(checks.some(x=>x.name==="Duplikált háromszögek"&&x.status==="warn"),"A duplikált háromszöget nem jelezte."); assert(checks.some(x=>x.name==="Fel nem használt csúcsok"&&x.status==="warn"),"A nem használt csúcsot nem jelezte."); } },
+  { name: "STL bináris visszaolvasás – helyes fájl és csonka fájl", run: async () => { const buffer=new ArrayBuffer(134),view=new DataView(buffer); view.setUint32(80,1,true); const pts=[[0,0,0],[1,0,0],[0,1,0]]; let o=96; for(const p of pts)for(const v of p){view.setFloat32(o,v,true);o+=4;} const result=await validateBinarySTLBlob(new Blob([buffer])); assert(result.triangleCount===1&&result.byteLength===134,"A helyes STL visszaolvasása hibás."); let rejected=false;try{await validateBinarySTLBlob(new Blob([buffer.slice(0,100)]));}catch{rejected=true;}assert(rejected,"A csonka STL-t nem utasította el.");} },
   { name: "Opcionális javítás – csak biztonságos elemek eltávolítása", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2,0,0,1]),vertexCount:4,triangleCount:3}; const fixed=repairMeshConservatively(mesh); assert(fixed.mesh.triangleCount===1,"A duplikált/degenerált háromszögek eltávolítása hibás."); assert(fixed.mesh.vertexCount===3,"A nem használt csúcs nem tűnt el."); assert(mesh.triangleCount===3,"A javítás módosította az eredeti hálót."); } },
   { name: "Studio Core – érvényes modelladat-szerződés", run: () => validateStudioModelData(makeModel()) },
   { name: "Litofán – keret nélküli geometria", run: () => checkMesh(makeModel({ mode: "lithophane" })) },
