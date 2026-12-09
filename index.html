@@ -96,7 +96,7 @@
     </nav>
     <div class="topbar-right">
       <button type="button" class="studio-nav-link projects-nav-link" id="navProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button>
-      <button type="button" class="ghost-btn" id="profileBtn"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span></button>
+      <div class="profile-menu-wrap"><button type="button" class="ghost-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span><span class="profile-menu-chevron">⌄</span></button><div class="desktop-profile-menu" id="desktopProfileMenu" hidden><div class="desktop-profile-menu-heading" data-i18n="menu.accountSettings">Fiók és beállítások</div><button type="button" id="desktopProfileAccountBtn">◉ <span data-i18n="menu.accountProfile">Fiók és profil</span></button><button type="button" id="desktopProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button><div class="desktop-profile-menu-divider"></div><button type="button" id="desktopSettingsBtn">⚙ <span data-i18n="menu.settings">Alapbeállítások</span></button><button type="button" id="desktopPersonalizeBtn" disabled>✦ <span data-i18n="menu.personalize">Személyre szabás</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div></div>
     </div>
   </header>
 
