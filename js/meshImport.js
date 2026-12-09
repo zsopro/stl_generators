@@ -209,7 +209,7 @@ async function read3MF(blob, metadata, limits) {
   const relationship = Array.from(rels.getElementsByTagName("*")).find(node => node.localName === "Relationship" && /3dmodel$/i.test(node.getAttribute("Type") || ""));
   if (!relationship) throw new Error("A 3MF gyökérkapcsolat nem mutat modellfájlra.");
   const target = (relationship.getAttribute("Target") || "").replace(/^\//, "");
-  if (!target || target.includes("\\\\") || target.split("/").includes("..")) throw new Error("A 3MF modellkapcsolat útvonala érvénytelen.");
+  if (!target || target.includes("\\") || target.split("/").includes("..")) throw new Error("A 3MF modellkapcsolat útvonala érvénytelen.");
   const modelPath = target;
   const doc = xmlDocument(entries, modelPath), root = doc.documentElement;
   if (root.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem model.");
