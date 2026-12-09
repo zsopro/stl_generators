@@ -75,7 +75,7 @@
       </div>
       <div class="nav-category">
         <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>⌘</span><span data-i18n="nav.cat.mesh">Háló</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu"><button type="button" class="nav-subitem" disabled>⌘ <span data-i18n="category.meshItems">Hálóellenőrzés és javítás</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div>
+        <div class="nav-category-menu"><a class="nav-subitem" href="./import.html">⌘ <span>Importálás / Hálóellenőrzés</span></a></div>
       </div>
       <div class="nav-category">
         <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>▧</span><span data-i18n="nav.cat.print">Nyomtatás</span><span class="nav-chevron">⌄</span></button>
@@ -110,7 +110,7 @@
       <details class="mobile-nav-category"><summary>✦ <span data-i18n="nav.cat.ai">AI 3D</span></summary><button type="button" data-open-tool="navAi3DBtn">✦ <span data-i18n="ai3d.nav">AI 3D Stúdió</span></button></details>
       <details class="mobile-nav-category"><summary>◈ <span data-i18n="nav.cat.generators">Generátorok</span></summary><button type="button" data-open-tool="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button><button type="button" data-open-tool="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán készítő</span></button></details>
       <details class="mobile-nav-category"><summary>◉ <span data-i18n="nav.cat.texture">Textúrák</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
-      <details class="mobile-nav-category"><summary>⌘ <span data-i18n="nav.cat.mesh">Háló</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
+      <details class="mobile-nav-category"><summary>⌘ <span data-i18n="nav.cat.mesh">Háló</span></summary><a class="app-menu-item" href="./import.html">Importálás / Hálóellenőrzés</a></details>
       <details class="mobile-nav-category"><summary>▧ <span data-i18n="nav.cat.print">Nyomtatás</span></summary><button type="button" data-open-tool="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán</span></button><button type="button" data-open-tool="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button></details>
       <details class="mobile-nav-category"><summary>⇄ <span data-i18n="nav.cat.convert">Konvertálás</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
       <details class="mobile-nav-category"><summary>▱ <span data-i18n="nav.cat.viewer">Nézegetők</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
@@ -149,7 +149,7 @@
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
           <span class="dashboard-icon">◉</span><span class="dashboard-card-copy"><strong data-i18n="category.texture">Textúrázás és UV-eszközök</strong><small data-i18n="category.textureItems">Anyagok · Színezés · Textúrázás · UV-kezelés</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="planned">
+        <button class="dashboard-card" type="button" data-dashboard-action="mesh">
           <span class="dashboard-icon">⌘</span><span class="dashboard-card-copy"><strong data-i18n="category.mesh">Háló és nyomtatás-előkészítés</strong><small data-i18n="category.meshItems">Háló javítása · Manifold ellenőrzés · Méretezés · Üregesítés · Falvastagság · Optimalizálás</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="lithophane">
@@ -370,6 +370,7 @@
           if (action === "ai") return openModule("navAi3DBtn");
           if (action === "emboss") return openModule("navEmbossBtn");
           if (action === "lithophane") return openModule("navLithophaneBtn");
+          if (action === "mesh") { window.location.href = "./import.html"; return; }
           if (notice) notice.textContent = "Ez a kategória már szerepel a fejlesztési tervben, de a hozzá tartozó eszköz még nincs bekötve.";
         });
       });
