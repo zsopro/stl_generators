@@ -106,6 +106,7 @@ class StudioAppShell {
       this.renderCatalog(searchInput?.value || "");
       this.renderInspector();
       this.updateHeaderBadges();
+      this.undoManager?.updateControls();
       const statusEl = document.getElementById("imageStatusText");
       if (statusEl && !this.isUserImage) {
         statusEl.textContent = t("ui.noImageLoaded");
