@@ -115,7 +115,8 @@ export function buildStudioModelData(imgEl, state) {
       const heightFactorFront = invertRelief ? lFront : (1.0 - lFront);
 
       if (state.mode === "lithophane") {
-        const lithoThick = minLithoMm + (1.0 - lFront) * (maxLithoMm - minLithoMm);
+        const lithoFactor = invertRelief ? lFront : (1.0 - lFront);
+        const lithoThick = minLithoMm + lithoFactor * (maxLithoMm - minLithoMm);
         frontZ[idx] = lithoThick;
         backZ[idx] = 0;
         thicknessGrid[idx] = lithoThick;
