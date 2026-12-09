@@ -428,3 +428,9 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [TERVEZETT] Böngészőteszt: új mentés, meglévő mentés frissítése, mentés újként, oldalfrissítés utáni lista, projekt visszatöltése, törlés, IndexedDB letiltása és sérült/hiányzó forráskép kezelése.
 - [TERVEZETT] A projektadatok export/import funkciója később hasznos lehet biztonsági mentéshez és eszközök közötti kézi átvitelhez.
 - [FONTOS KORLÁT] A mostani projektkezelő kizárólag az adott böngésző helyi IndexedDB-tárában tárol. Nincs felhasználói fiókhoz kötés, szerveroldali mentés vagy eszközök közötti szinkronizálás.
+
+## Mobilos érintési viselkedés – lehúzásos frissítés
+- [MEGVALÓSÍTOTT, MOBIL BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Az Alapbeállítások ablak Érintési beállítások részében külön kapcsoló szabályozza a lehúzásos frissítést. Alapértelmezésben KI; a választás helyi böngészőtárban megmarad.
+- [MEGVALÓSÍTOTT, MOBIL BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Bekapcsolva a lefelé húzás kizárólag a felső eszközsávon, egyujjas gesztusként indít frissítést. A modellasztal érintéskezelése és OrbitControls vezérlése változatlan marad.
+- [FONTOS KORLÁT] A weboldal nem tudja rendszerszinten engedélyezni vagy letiltani az Android képernyőkép-készítését; ezt az operációs rendszer, a böngésző (például inkognitó mód) vagy eszközfelügyeleti szabályzat vezérli.
+- [ELLENŐRZÉSI FELADAT] Android Chrome normál és inkognitó mód: kapcsoló KI/BE, frissítés a felső sávon, modellforgatás, kétujjas nagyítás, képbetöltés, projektmegnyitás és oldal-újratöltés regressziós ellenőrzése.
