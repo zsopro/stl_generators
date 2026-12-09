@@ -498,6 +498,8 @@ html, body {
   }
 
   .sidebar.is-mobile-open {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
     transform: translateX(0);
   }
 
