@@ -1136,34 +1136,24 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .topbar-left { min-width:180px; }
 }
 @media (max-width:900px) {
-  :root { --topbar-h:98px; }
-  .topbar { height:auto; min-height:98px; flex-wrap:wrap; align-content:center; gap:3px 6px; padding:5px 8px; }
+  :root { --topbar-h:58px; }
+  .topbar { height:58px; min-height:58px; flex-wrap:nowrap; align-content:center; gap:6px; padding:0 10px; }
   .topbar-left { flex:1 1 auto; min-width:0; }
-  .topbar-right { flex:0 0 auto; margin-left:auto; }
-  .studio-nav {
-    display:flex; order:3; flex:1 0 100%; width:100%; min-width:0; justify-content:flex-start;
-    gap:4px; overflow-x:auto; overflow-y:visible; padding:2px 0 5px; scrollbar-width:thin;
-    -webkit-overflow-scrolling:touch;
-  }
-  .nav-category { flex:0 0 auto; }
-  .nav-category-toggle { min-height:34px; padding:0 9px; font-size:.72rem; }
-  .nav-category-menu { position:fixed; top:98px; left:8px; right:8px; max-width:none; min-width:0; }
-  .nav-category.is-open .nav-category-menu { display:flex; }
-  .projects-nav-link { min-height:34px; padding:0 8px; font-size:.72rem; }
-  .workspace { height:calc(100dvh - 98px); }
-  .app-menu-backdrop { inset:98px 0 0; }
-  .app-menu-drawer { top:98px; }
-  .mobile-backdrop.is-visible { inset:98px 0 0; }
+  .topbar-right { display:none !important; }
+  .studio-nav { display:none !important; }
+  .menuToggleBtn, #menuToggleBtn { display:inline-flex; flex:0 0 42px; }
+  .workspace { height:calc(100dvh - 58px); }
+  .app-menu-backdrop { inset:58px 0 0; }
+  .app-menu-drawer { top:58px; }
+  .mobile-backdrop.is-visible { inset:58px 0 0; }
 }
 @media (max-width:380px) {
-  :root { --topbar-h:96px; }
-  .topbar { min-height:96px; }
-  .nav-category-toggle { padding:0 7px; font-size:.68rem; }
-  .nav-category-menu { top:96px; }
-  .workspace { height:calc(100dvh - 96px); }
-  .app-menu-backdrop { inset:96px 0 0; }
-  .app-menu-drawer { top:96px; }
-  .mobile-backdrop.is-visible { inset:96px 0 0; }
+  :root { --topbar-h:58px; }
+  .topbar { min-height:58px; }
+  .workspace { height:calc(100dvh - 58px); }
+  .app-menu-backdrop { inset:58px 0 0; }
+  .app-menu-drawer { top:58px; }
+  .mobile-backdrop.is-visible { inset:58px 0 0; }
 }
 
 
@@ -1185,4 +1175,19 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .app-menu-drawer { width:min(360px,92vw); }
   .mobile-category-list { padding-bottom:14px; }
   .page-back-btn { min-width:36px; width:36px; height:36px; }
+}
+
+
+/* Responsive primary navigation: hamburger on mobile, category bar on desktop. */
+@media (max-width:900px) {
+  .studio-nav { display:none !important; }
+  #menuToggleBtn { display:inline-flex !important; }
+  .topbar-right { display:none !important; }
+  .topbar { flex-wrap:nowrap !important; height:58px; min-height:58px; }
+  :root { --topbar-h:58px; }
+}
+@media (min-width:901px) {
+  #menuToggleBtn { display:none !important; }
+  .studio-nav { display:flex !important; }
+  .app-menu-backdrop, .app-menu-drawer { display:none !important; }
 }
