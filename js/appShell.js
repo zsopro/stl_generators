@@ -651,6 +651,7 @@ class StudioAppShell {
     });
 
     this.latestModelData = buildStudioModelData(this.sourceImg, this.state);
+    this.latestModelData.materialPreset = this.state.materialPreset;
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
   }
 
