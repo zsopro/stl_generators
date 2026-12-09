@@ -463,3 +463,72 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [MEGVALÓSÍTOTT] A STL/3MF exportmotorok a javított ideiglenes hálót képesek használni; az eredeti Studio geometria változatlan marad.
 - [STABILITÁSI VÉDELEM] A részletes élvizsgálat 250 ezer háromszög felett kihagyásra kerül figyelmeztetéssel, hogy a nagy háló ne okozzon korlátlan memóriahasználatot. Ez a limit később célzott teljesítményméréssel hangolható.
 - [TESZT] A regressziós készlet új hibafelismerési és javítási teszteket tartalmaz; böngészős futtatás és külső szeletelőpróba továbbra is szükséges.
+
+
+## Geometry Test Lab és 3D Model Repair – hibainjektálás, import és javítás
+
+**Állapot:** [ELFOGADOTT TERVEZET] A termékirány és a felhasználói munkafolyamat elfogadott; a modul még nem készült el. A fejlesztés a `feature/multicolor-3mf` ágon történjen, a `main` érintése nélkül.
+
+### Cél és termékfelosztás
+
+A fejlesztés két, közös geometriai motorra épülő, de eltérő célú felületből álljon:
+
+1. **Geometry Test Lab:** belső minőségbiztosítási és algoritmustesztelő labor. Ismert, szándékosan létrehozott geometriai hibákkal ellenőrzi a diagnosztikai és javítóalgoritmusokat.
+2. **3D Model Repair:** felhasználói eszköz meglévő 3D fájlok megnyitására, vizsgálatára, biztonságos javítására és exportjára. Később a CMS adminisztrációs felületébe is beágyazható, illetve a nyilvános eszközkatalógusban is elérhető.
+
+A két felület ugyanazt a formátumfüggetlen mesh-adatmodellt, diagnosztikai motort és javítókomponenseket használja. A tesztlabor belső tesztadatokkal, a felhasználói javítóeszköz importált fájlokkal dolgozik. A tesztlaborban alkalmazott hibainjektálás soha nem érintheti a felhasználó eredeti fájlját.
+
+### 1. Geometry Test Lab – ismert hibák beültetése
+
+- [TERVEZETT] A felhasználó képet tölthet fel, amelyből a meglévő kép–3D generáló folyamat elkészíti az alapmodellt.
+- [TERVEZETT] Az alapmodellből több, egymástól független tesztpéldány készül. Minden példány ugyanabból a változatlan alapgeometriából induljon; a példányok között kizárólag az előre meghatározott, szándékosan beültetett hiba különbözzön. A geometriai generálás paraméterei és az eredeti csúcs-/háromszögadatok azonosak legyenek a hibainjektálás előtti pillanatban.
+- [TERVEZETT] Az első példány hibátlan referencia maradjon. A további példányok különböző, ismert hibákat kapjanak, például nyitott éleket, duplikált vagy degenerált háromszögeket, nem használt csúcsokat, hibás indexet, nem véges koordinátát, hibás felületi irányt és – ha a detektor elkészül – önmetszést.
+- [TERVEZETT] A hibainjektáló minden módosításról teszt-orákulumot/naplót készítsen: a hiba típusa, darabszáma, érintett elemek, a beavatkozás előtti és utáni geometriai állapot, valamint az elvárt diagnosztikai eredmény. A tesztelőnek nem szabad a diagnosztika saját eredményéből kikövetkeztetnie az elvárt választ.
+- [TERVEZETT] A tesztpéldányok egymás alatt, külön 3D előnézettel és külön műveletgombokkal jelenjenek meg. Minden sor mutassa a modell nevét, a beültetett hiba típusát, a teszt állapotát és az eredmény rövid összefoglalóját.
+- [TERVEZETT] A külön **Teszt** művelet részletesen jelenítse meg a csúcs-, háromszög- és élmennyiségeket, a vizsgált és hibás elemek darabszámát, valamint minden ellenőrzés státuszát. Példa: vizsgált élek 36 085 352; helyes élek 36 085 350; hibás/nyitott élek 2. A számok mindig a tényleges tesztfutásból származzanak, ne legyenek előre beírt vagy becsült értékek.
+- [TERVEZETT] A **Javítás** csak az adott tesztpéldányon fusson, és kizárólag az adott javítómodul által támogatott hibákat módosítsa. A javítás előtt/után állapot és minden módosítás naplózandó.
+- [TERVEZETT] A javítás után ugyanazon a soron megjelenő művelet **Önellenőrzés** funkcióra váltson. Ez új, külön diagnosztikai futtatást indítson, és a független teszt-orákulumhoz hasonlítsa az eredményt. A gomb felirata és művelete az állapotnak megfelelően változzon; a folyamat állapotai legyenek egyértelműek.
+- [TERVEZETT] Az eredmény különböztesse meg: helyesen felismert hiba, fel nem ismert hiba, sikeresen javított hiba, fennmaradó hiba, sikertelen javítás és a javítás által okozott új hiba. A javító nem minősítheti saját magát sikeresnek.
+- [TERVEZETT] A hibátlan referencia modell ellenőrzése igazolja, hogy a diagnosztika nem jelez hamis pozitív hibát. A javítás után a tesztlabor ellenőrizze azt is, hogy az eredeti referencia és a többi tesztpéldány változatlan maradt.
+- [TERVEZETT] A tesztkészlet minden hibafajtához tartalmazzon egyszerű, szélsőértékű és nagyobb hálós eseteket. Mérje a futási időt, memóriaigényt és a nagy modelleknél alkalmazott korlátozások működését.
+
+### 2. 3D Model Repair – saját fájlok megnyitása
+
+- [TERVEZETT] A felhasználó képfeltöltés helyett vagy mellett meglévő 3D fájlt is kiválaszthasson, megnyithasson és előnézetben megtekinthessen.
+- [TERVEZETT] Első importformátumok: **STL és 3MF**. További, külön validálás után támogatható formátumok: OBJ, PLY, GLB/glTF és AMF. A formátumlista csak ténylegesen elkészült és tesztelt importálóval bővíthető.
+- [TERVEZETT] A fájlimport formátumonként külön adapteren keresztül történjen, közös, formátumfüggetlen belső mesh-adatmodellbe. Az import ellenőrizze a fájl szerkezetét, méretkorlátait, csúcsait, háromszögindexeit, koordinátáit és – ahol értelmezhető – anyagait/színeit.
+- [TERVEZETT] A 3MF import kezelje a ZIP-csomag és XML-erőforrások ellenőrzését, a modellobjektumokat, komponenskapcsolatokat és anyag-/szín-hozzárendeléseket. Nem elegendő kizárólag a háromszöggeometriát beolvasni, ha ezzel a felhasználó szín- vagy objektuminformációja elveszne.
+- [TERVEZETT] Az STL import kezelje a bináris és ASCII változatot, és ellenőrizze a fájl tényleges hosszát, háromszögadatait és koordinátáit.
+- [TERVEZETT] A betöltött modell eredeti példánya legyen változatlan és visszaállítható. A diagnosztika és javítás másolaton vagy tranzakciós munkapéldányon dolgozzon; az eredeti fájl felülírása soha ne történjen automatikusan.
+- [TERVEZETT] A felhasználó kapjon részletes diagnosztikát, majd külön dönthessen az egyes biztonságos javításokról. A nem támogatott vagy geometriailag kockázatos javításokat a rendszer csak jelezze, ne hajtsa végre automatikusan.
+- [TERVEZETT] A javított modellt új fájlként lehessen exportálni az eredeti formátumba, illetve más támogatott formátumba. Az export előtt ismételt diagnosztika és fájl-visszaellenőrzés fusson. A szín-, anyag-, objektum- és komponensinformációk megőrzését formátumonként külön tesztelni kell.
+- [TERVEZETT] A felület mutassa az eredeti és a javított modell összehasonlítását, a javítási naplót, a megmaradt figyelmeztetéseket és az export eredményét.
+
+### 3. Közös diagnosztikai és javító motor – műszaki elvek
+
+- [TERVEZETT] A geometriai diagnosztika és a javítás ne függjön a CMS-től, a felülettől vagy egy adott fájlformátumtól. A motor tiszta bemenetet és strukturált eredményt használjon.
+- [TERVEZETT] A vizsgálat különítse el a lokális geometriai hibákat, a topológiai hibákat, az orientációs problémákat és a nyomtathatósági figyelmeztetéseket. A „zárt/manifold” minősítés önmagában nem jelent teljes nyomtathatósági garanciát.
+- [TERVEZETT] A javítás legyen képességalapú és konzervatív: csak olyan módosítást végezzen automatikusan, amelynek előfeltételei, várható hatása és utóellenőrzése definiált. Hézagzárás, normál-/orientációjavítás, önmetszés-kezelés és nagy topológiai átalakítás külön fejlesztési és tesztelési feladat.
+- [TERVEZETT] Minden javítás előtt/után mérjük a csúcs-, háromszög- és élmennyiséget, a befoglaló méretet és az érintett diagnosztikai hibákat. A váratlan geometriai méret- vagy topológiaváltozás figyelmeztetést vagy megszakítást eredményezzen.
+- [TERVEZETT] Nagy fájloknál legyen importméret-, háromszögszám-, memória- és futásidő-korlát, megszakítható feldolgozás és érthető hibaüzenet. A részletes topológiai ellenőrzés korlátozása esetén a felület jelezze, mely vizsgálatok maradtak ki; részleges vizsgálat nem jelenhet meg teljes ellenőrzésként.
+- [TERVEZETT] A tesztlaborban a hibainjektálás és az ellenőrzés legyen determinisztikus és reprodukálható: azonos alapmodell + azonos tesztbeállítás ugyanazt a hibát és ugyanazt az elvárt eredményt adja.
+
+### 4. CMS és nyilvános eszközkatalógus integráció
+
+- [TERVEZETT] A Geometry Test Lab elsődlegesen adminisztrációs/fejlesztői minőségbiztosítási eszköz legyen, jogosultsággal védett CMS-admin modulba ágyazható felülettel. A tesztfuttatások, hibainjektálási profilok és eredmények később adminisztrátori naplóként is tárolhatók.
+- [TERVEZETT] A 3D Model Repair a felhasználóknak szánt, önálló eszköz legyen, és kerüljön be a hét fő kategóriát megtartó eszközkatalógusba. Elsődleges helye a **Háló** kategória alatt egy **Modelljavítás / 3D Model Repair** alkategória vagy eszközbejegyzés. A hét fő kategória számát ez a bővítés ne változtassa meg külön döntés nélkül.
+- [TERVEZETT] A CMS kezelhesse a javítóeszköz leírását, súgóját, elérhető formátumait és hozzáférési szabályait, de a geometriai motor biztonságkritikus működését ne szerkeszthesse.
+- [TERVEZETT] A javítás alapfunkciója legyen átlátható és a felhasználó számára elérhető; későbbi kvótázás vagy fizetős nagyfájlos/prémium funkció csak külön üzleti döntés alapján kerüljön be. A termék célja, hogy használható és megfizethető alternatívát adjon a gyenge vagy drága online modelljavító eszközökkel szemben.
+
+### 5. Javasolt fejlesztési sorrend
+
+1. A közös mesh-adatmodell és az importadapter-határ pontosítása.
+2. STL és 3MF import, előnézet és sérülésbiztos fájlbetöltés.
+3. Determinisztikus hibainjektáló és független teszt-orákulum, először kis szintetikus hálókon.
+4. A jelenlegi diagnosztikai motor tesztelése ismert hibás és hibátlan modellekkel.
+5. Opcionális, konzervatív javítás és független utóellenőrzés.
+6. Geometry Test Lab egymás alatti modellpéldányokkal, tételes eredménylistával és állapotfüggő Teszt/Javítás/Önellenőrzés művelettel.
+7. Felhasználói 3D Model Repair felület, javítási napló és új fájlba export.
+8. Bővített formátumtámogatás, nagy fájlos teljesítménymérés, CMS-admin integráció és a Háló kategóriába történő katalógusfelvétel.
+
+**Elfogadási feltétel:** a modul nem jelölhető ellenőrzöttnek pusztán azért, mert a kód elkészült vagy a teszt lefutott. Minden támogatott hibafajtához legyen legalább egy ismert hibát tartalmazó tesztmodell, egy előre rögzített elvárt diagnosztikai eredmény, javítható hiba esetén javítás utáni független ellenőrzés, valamint hibátlan referenciaeset a téves riasztások kiszűrésére. A böngészős, nagyfájlos és külső szeletelőpróbákat külön státuszban kell vezetni.
