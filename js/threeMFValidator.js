@@ -1,0 +1,158 @@
+/**
+ * js/threeMFValidator.js
+ * A böngészőoldali 3MF-export ZIP-csomagjának és alapvető XML-szerkezetének ellenőrzése.
+ * Nem helyettesíti a Bambu Studio / OrcaSlicer / PrusaSlicer kompatibilitási próbát.
+ */
+
+const decoder = new TextDecoder();
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function readZipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const entries = new Map();
+  let offset = 0;
+
+  while (offset + 4 <= bytes.length && view.getUint32(offset, true) === 0x04034b50) {
+    if (offset + 30 > bytes.length) throw new Error("A 3MF ZIP helyi fejléce csonka.");
+    const flags = view.getUint16(offset + 6, true);
+    const method = view.getUint16(offset + 8, true);
+    const expectedCrc = view.getUint32(offset + 14, true);
+    const compressedSize = view.getUint32(offset + 18, true);
+    const uncompressedSize = view.getUint32(offset + 22, true);
+    const nameLength = view.getUint16(offset + 26, true);
+    const extraLength = view.getUint16(offset + 28, true);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const dataEnd = dataStart + compressedSize;
+
+    if (flags & 0x0001) throw new Error("A 3MF ZIP titkosított bejegyzést tartalmaz.");
+    if (flags & 0x0008) throw new Error("A 3MF ZIP adatleíró jelzője nem támogatott az ellenőrzőben.");
+    if (method !== 0) throw new Error("A 3MF ZIP jelenlegi ellenőrzője csak tömörítetlen bejegyzést támogat.");
+    if (compressedSize !== uncompressedSize) throw new Error("A 3MF ZIP bejegyzés méretadatai eltérnek.");
+    if (dataEnd > bytes.length) throw new Error("A 3MF ZIP bejegyzés adata csonka.");
+
+    const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+    const data = bytes.subarray(dataStart, dataEnd);
+    if (crc32(data) !== expectedCrc) throw new Error("Hibás CRC-ellenőrzés a következő 3MF ZIP-bejegyzésnél: " + name);
+    if (entries.has(name)) throw new Error("Duplikált ZIP-bejegyzés: " + name);
+    entries.set(name, data);
+    offset = dataEnd;
+  }
+
+  if (entries.size === 0) throw new Error("A fájl nem tartalmaz olvasható ZIP-bejegyzéseket.");
+  return entries;
+}
+
+function parseXml(entries, path) {
+  const bytes = entries.get(path);
+  if (!bytes) throw new Error("Hiányzó 3MF-fájl: " + path);
+  const xml = decoder.decode(bytes);
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF-csomagban: " + path);
+  return doc;
+}
+
+function localChildren(node, name) {
+  return Array.from(node.children).filter(child => child.localName === name);
+}
+
+/**
+ * ZIP CRC-k, kötelező 3MF csomagfájlok, XML-szerkezet, hálóindexek és anyagindexek ellenőrzése.
+ * Siker esetén összefoglalót ad vissza; hiba esetén Error kivételt dob.
+ */
+export async function validateThreeMFBlob(blob) {
+  if (!(blob instanceof Blob)) throw new Error("A 3MF ellenőrzéshez Blob szükséges.");
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const entries = readZipEntries(bytes);
+  const required = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model"];
+  for (const path of required) {
+    if (!entries.has(path)) throw new Error("Hiányzó kötelező 3MF csomagelem: " + path);
+  }
+
+  const typesDoc = parseXml(entries, "[Content_Types].xml");
+  const relsDoc = parseXml(entries, "_rels/.rels");
+  const modelDoc = parseXml(entries, "3D/3dmodel.model");
+  const model = modelDoc.documentElement;
+
+  if (model.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem <model>.");
+  if (model.getAttribute("unit") !== "millimeter") throw new Error("A 3MF modell mértékegysége nem milliméter.");
+
+  const contentTypes = Array.from(typesDoc.documentElement.children);
+  if (!contentTypes.some(node => node.localName === "Default" &&
+      node.getAttribute("Extension") === "model" &&
+      node.getAttribute("ContentType") === "application/vnd.ms-package.3dmanufacturing-3dmodel+xml")) {
+    throw new Error("A 3MF Content_Types XML nem deklarálja a .model tartalomtípust.");
+  }
+
+  const relationships = Array.from(relsDoc.documentElement.children);
+  if (!relationships.some(node => node.localName === "Relationship" &&
+      /3dmodel$/i.test(node.getAttribute("Type") || "") &&
+      (node.getAttribute("Target") || "").replace(/^\//, "") === "3D/3dmodel.model")) {
+    throw new Error("A 3MF gyökérkapcsolat nem hivatkozik a 3D/3dmodel.model fájlra.");
+  }
+
+  const resources = localChildren(model, "resources")[0];
+  const build = localChildren(model, "build")[0];
+  if (!resources || !build) throw new Error("A 3MF modellből hiányzik a resources vagy build elem.");
+  const object = localChildren(resources, "object").find(node => node.getAttribute("id") === "1");
+  if (!object) throw new Error("A 3MF modellből hiányzik az 1-es azonosítójú objektum.");
+  const mesh = localChildren(object, "mesh")[0];
+  if (!mesh) throw new Error("A 3MF objektum nem tartalmaz mesh elemet.");
+
+  const vertices = localChildren(localChildren(mesh, "vertices")[0] || document.createElement("div"), "vertex");
+  const triangles = localChildren(localChildren(mesh, "triangles")[0] || document.createElement("div"), "triangle");
+  if (vertices.length === 0 || triangles.length === 0) throw new Error("A 3MF háló üres.");
+
+  const materials = localChildren(resources, "basematerials").find(node => node.getAttribute("id") === "2");
+  const materialCount = materials ? localChildren(materials, "base").length : 0;
+  if (materialCount === 0) throw new Error("A 3MF anyagpaletta hiányzik vagy üres.");
+
+  for (const [index, vertex] of vertices.entries()) {
+    for (const axis of ["x", "y", "z"]) {
+      if (!Number.isFinite(Number(vertex.getAttribute(axis)))) {
+        throw new Error("Érvénytelen csúcskoordináta a(z) " + index + ". csúcsnál.");
+      }
+    }
+  }
+
+  for (const [index, triangle] of triangles.entries()) {
+    for (const key of ["v1", "v2", "v3"]) {
+      const vertexIndex = Number(triangle.getAttribute(key));
+      if (!Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= vertices.length) {
+        throw new Error("Érvénytelen " + key + " csúcsindex a(z) " + index + ". háromszögnél.");
+      }
+    }
+    if (triangle.getAttribute("pid") !== "2") throw new Error("A háromszög nem a várt 2-es anyagpalettára hivatkozik.");
+    const materialIndex = Number(triangle.getAttribute("p1"));
+    if (!Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
+      throw new Error("Érvénytelen anyagindex a(z) " + index + ". háromszögnél.");
+    }
+  }
+
+  const buildItems = localChildren(build, "item");
+  if (!buildItems.some(item => item.getAttribute("objectid") === "1")) {
+    throw new Error("A 3MF build elem nem hivatkozik az 1-es objektumra.");
+  }
+
+  return {
+    valid: true,
+    entryCount: entries.size,
+    vertexCount: vertices.length,
+    triangleCount: triangles.length,
+    materialCount
+  };
+}
