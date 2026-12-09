@@ -15,6 +15,7 @@ import { bindStudioNavigation } from "./studioNavigation.js";
 import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
+import { bindThemeSettings } from "./themeSettings.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -87,6 +88,7 @@ class StudioAppShell {
     const closeProfileBtn = document.getElementById("closeProfileBtn");
 
     bindStudioNavigation(this);
+    bindThemeSettings();
 
     langSelect?.addEventListener("change", (e) => {
       setLanguage(e.target.value);
