@@ -188,7 +188,7 @@ class StudioAppShell {
       if (event.target === dialog) dialog.close();
     });
 
-    saveButton?.addEventListener("click", async () => {
+    const persistCurrentProject = async (forceNew = false) => {
       if (this.projectBusy) return;
       const name = nameInput?.value?.trim();
       if (!name) {
@@ -197,12 +197,14 @@ class StudioAppShell {
         return;
       }
       this.projectBusy = true;
-      saveButton.disabled = true;
+      if (saveButton) saveButton.disabled = true;
+      const saveAsNewButton = document.getElementById("saveProjectAsNewBtn");
+      if (saveAsNewButton) saveAsNewButton.disabled = true;
       setStatus(t("projects.saving"));
       try {
         const sourceImage = await this.sourceImageToBlob();
         const record = await saveProject({
-          id: this.currentProjectId || undefined,
+          id: forceNew ? undefined : (this.currentProjectId || undefined),
           name,
           state: this.state,
           sourceImage
@@ -210,15 +212,18 @@ class StudioAppShell {
         this.currentProjectId = record.id;
         this.currentProjectName = record.name;
         if (nameInput) nameInput.value = record.name;
-        setStatus(t("projects.saved"));
+        setStatus(forceNew ? t("projects.savedAsNew") : t("projects.saved"));
         await this.renderProjectsList();
       } catch (error) {
         setStatus(error.message || t("projects.saveFailed"), true);
       } finally {
         this.projectBusy = false;
-        saveButton.disabled = false;
+        if (saveButton) saveButton.disabled = false;
+        if (saveAsNewButton) saveAsNewButton.disabled = false;
       }
-    });
+    };
+    saveButton?.addEventListener("click", () => persistCurrentProject(false));
+    document.getElementById("saveProjectAsNewBtn")?.addEventListener("click", () => persistCurrentProject(true));
 
     listHost?.addEventListener("click", async (event) => {
       const button = event.target.closest("button[data-project-action]");
