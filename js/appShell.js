@@ -582,7 +582,7 @@ class StudioAppShell {
         Math.round(this.latestModelData.widthMm) + "x" +
         Math.round(this.latestModelData.heightMm) + "mm_" + target + ".3mf";
       try {
-        exportSolidModelTo3MF(this.latestModelData, name, target);
+        exportSolidModelTo3MF(this.latestModelData, name, target, this.state.printColorMode);
       } catch (error) {
         window.alert(error?.message || "A 3MF exportálása nem sikerült.");
       }
