@@ -540,8 +540,8 @@ html, body {
   .active-selection-info { flex: 1 1 100%; gap: 5px; }
   .info-chip { font-size: 0.72rem; }
   .viewport-and-inspector { min-height: 0; }
-  .viewport-pane { height: min(40dvh, 360px); min-height: 220px; }
-  .three-container { min-height: 220px; }
+  .viewport-pane { height: clamp(190px, 28dvh, 270px); min-height: 190px; }
+  .three-container { min-height: 190px; }
   .inspector-pane { padding: 8px; gap: 8px; overflow: visible; }
   #modePanelContainer { gap: 8px; }
   .control-group { padding: 9px; gap: 7px; }
@@ -551,7 +551,8 @@ html, body {
 @media (max-width: 380px) {
   .brand-title { display: none; }
   .mode-pill { display: none; }
-  .viewport-pane { height: 34dvh; min-height: 200px; }
+  .viewport-pane { height: clamp(180px, 26dvh, 230px); min-height: 180px; }
+  .three-container { min-height: 180px; }
 }
 
 /* A korábbi, félreérthető belső maszk-kártyát kivettük a munkafelületből. */
