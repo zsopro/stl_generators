@@ -244,6 +244,8 @@ class StudioAppShell {
   }
 
   updateHeaderBadges() {
+    document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", this.state.mode === "lithophane");
+    document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
     const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
       modeBadge.textContent = this.state.mode === "lithophane" ? t("badge.lithophane") : t("badge.emboss");
