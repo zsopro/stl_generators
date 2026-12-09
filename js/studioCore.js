@@ -84,10 +84,19 @@ export function buildStudioThreeGeometry(modelData) {
   validateStudioModelData(modelData);
   const geometry = buildSmoothThreeGeometry(modelData);
   const position = geometry.getAttribute("position");
-  if (!position || position.count === 0) { geometry.dispose(); throw new Error("Studio Core: generated preview geometry is empty."); }
+  const index = geometry.getIndex();
+  if (!position || position.count === 0 || !index || index.count === 0 || index.count % 3 !== 0) {
+    geometry.dispose(); throw new Error("Studio Core: generated preview geometry is empty or incomplete.");
+  }
   for (let i = 0; i < position.count; i++) {
     if (!Number.isFinite(position.getX(i)) || !Number.isFinite(position.getY(i)) || !Number.isFinite(position.getZ(i))) {
       geometry.dispose(); throw new Error(`Studio Core: invalid preview vertex at ${i}.`);
+    }
+  }
+  for (let i = 0; i < index.count; i++) {
+    const value = index.getX(i);
+    if (!Number.isInteger(value) || value < 0 || value >= position.count) {
+      geometry.dispose(); throw new Error(`Studio Core: invalid preview index at ${i}.`);
     }
   }
   return geometry;
