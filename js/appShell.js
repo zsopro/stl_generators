@@ -18,6 +18,7 @@ import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPalet
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
+import { initAi3DStudioUI } from "./ai3DStudioUI.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -52,6 +53,7 @@ class StudioAppShell {
     }
     applyTranslationsToDOM(document);
     this.bindShellChrome();
+    initAi3DStudioUI();
     await this.loadCatalog();
     this.renderInspector();
 
