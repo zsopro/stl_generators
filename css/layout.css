@@ -948,3 +948,25 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .appearance-dialog { width: calc(100% - 18px); max-width:none; margin:auto; }
   .theme-option { min-height:64px; }
 }
+
+
+/* Local project manager */
+.projects-dialog { max-width: 620px; }
+.project-name-label,.projects-list-heading { display:block; font-weight:700; margin-bottom:8px; color:var(--text-main); }
+.project-save-row { display:flex; gap:8px; align-items:center; }
+.project-save-row .search-input { min-width:0; }
+.projects-status { min-height:1.3em; margin:8px 0 12px; color:var(--text-muted); }
+.projects-status[data-error="true"] { color:#fca5a5; }
+.projects-list { display:flex; flex-direction:column; gap:8px; max-height:min(48dvh,420px); overflow:auto; }
+.project-list-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-elevated); }
+.project-list-meta { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.project-list-meta strong { overflow-wrap:anywhere; }
+.project-list-meta small,.projects-empty,.projects-storage-note { color:var(--text-muted); }
+.project-list-actions { display:flex; gap:6px; flex-shrink:0; }
+.project-list-actions .ghost-btn { min-height:32px; padding:0 9px; }
+.projects-empty { margin:8px 0; }
+.projects-storage-note { margin:12px 0 0; font-size:.78rem; }
+@media (max-width:560px) {
+  .project-save-row,.project-list-item { align-items:stretch; flex-direction:column; }
+  .project-list-actions { justify-content:flex-end; }
+}
