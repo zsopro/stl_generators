@@ -126,6 +126,19 @@ Az alábbiak a megbeszélés alapján **elfogadott termék- és architekturális
 - [TERVEZETT] A CMS kezelhesse a szerkeszthető tartalmakat és szabályozott arculati beállításokat (szövegek, képek, színek, hátterek, menük, hírek, útmutatók, kategóriák, lokalizáció, tartalmi hozzáférés). A CMS ne módosíthassa közvetlenül a generátorok programkódját vagy a biztonságkritikus jogosultsági logikát.
 - [TERVEZETT] A fizetés, előfizetés, kreditek és számlázási integráció külön billing felelősségi kör legyen; a csomag- és jogosultsági szabályokat a központi backend érvényesítse.
 
+### 5.2. Kiemelt stratégiai termékterület – AI-alapú 3D modell-előkészítés
+
+**Termékstratégiai döntés:** az AI-alapú modellbontás, a szín szerinti AMS/No AMS alkatrészbontás és az AI Printability Optimizer együtt, önállóan is felismerhető fejlesztési területként szerepeljen a platform roadmapjén. Ezeket nem szabad általános AI-funkciók közé elrejteni vagy pusztán kiegészítő kényelmi funkcióként kezelni.
+
+A három összekapcsolódó képesség célja, hogy a felhasználó már meglévő 3D modelljét a nyomtatásra alkalmasabbá tegye: intelligens részekre bontással és szerelhető illesztésekkel, színek szerinti gyártási előkészítéssel, valamint nyomtathatósági vizsgálattal és optimalizálási javaslatokkal. Ez a platform tervezett, hosszú távú megkülönböztető értékajánlatának egyik lehetséges alappillére.
+
+**A kiemelt fejlesztési terület három pillére:**
+1. **AI Guided Model Splitting:** szemantikus modellrészek felismerése, javasolt vágási pontok, felhasználói jóváhagyás, csapok és illesztések.
+2. **AI Color Separation – AMS / No AMS:** többszínű modell AMS-es előkészítése, illetve szín szerinti külön alkatrészekre bontása hagyományos, egy színnel dolgozó nyomtatáshoz.
+3. **AI Printability Optimizer:** tájolás, falvastagság, túlnyúlás, támaszigény és munkatér vizsgálata, indokolt optimalizálási javaslatokkal.
+
+Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásra, előnézetre és exportfolyamatra épüljön. A felhasználó maradjon döntési helyzetben; az AI javasoljon, a geometriai motor hajtsa végre és ellenőrizze a műveleteket.
+
 ### 5.2. AI Model Preparation Studio – cél és működési elv
 - [TERVEZETT] Külön, kiemelt termékmodul készüljön importált 3D modellek nyomtatás előtti intelligens előkészítésére. Elsődleges célja nem pusztán a modellgenerálás, hanem a meglévő modellek felismerése, szétbontása, optimalizálása és nyomtatható alkatrészekké alakítása.
 - [TERVEZETT] Az AI felismerési és javaslattételi réteg legyen; a tényleges hálóvágást, csatlakozógeometria-készítést, hálóellenőrzést és exportot determinisztikus, tesztelhető geometriai feldolgozó komponensek végezzék.
