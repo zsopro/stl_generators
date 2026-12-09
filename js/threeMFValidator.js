@@ -57,6 +57,53 @@ function readZipEntries(bytes) {
   return entries;
 }
 
+function validateCentralDirectory(bytes, entries) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const minEocd = Math.max(0, bytes.length - 22 - 65535);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= minEocd; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0 || eocd + 22 > bytes.length) throw new Error("Hiányzik vagy csonka a ZIP központi könyvtár lezáró rekordja.");
+  const disk = view.getUint16(eocd + 4, true);
+  const centralDisk = view.getUint16(eocd + 6, true);
+  const diskCount = view.getUint16(eocd + 8, true);
+  const totalCount = view.getUint16(eocd + 10, true);
+  const centralSize = view.getUint32(eocd + 12, true);
+  const centralOffset = view.getUint32(eocd + 16, true);
+  const commentLength = view.getUint16(eocd + 20, true);
+  if (disk !== 0 || centralDisk !== 0 || diskCount !== totalCount || totalCount !== entries.size) {
+    throw new Error("A ZIP központi könyvtár lemez- vagy bejegyzésszáma érvénytelen.");
+  }
+  if (eocd + 22 + commentLength !== bytes.length || centralOffset + centralSize !== eocd) {
+    throw new Error("A ZIP központi könyvtár mérete vagy pozíciója hibás.");
+  }
+  let offset = centralOffset;
+  const seen = new Set();
+  for (let i = 0; i < totalCount; i++) {
+    if (offset + 46 > eocd || view.getUint32(offset, true) !== 0x02014b50) {
+      throw new Error("Hibás ZIP központi könyvtár rekord.");
+    }
+    const flags = view.getUint16(offset + 8, true);
+    const method = view.getUint16(offset + 10, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true);
+    const commentLen = view.getUint16(offset + 32, true);
+    const localOffset = view.getUint32(offset + 42, true);
+    const end = offset + 46 + nameLength + extraLength + commentLen;
+    if (end > eocd || localOffset + 4 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) {
+      throw new Error("Érvénytelen ZIP központi könyvtár hivatkozás.");
+    }
+    const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
+    if (flags & 0x0001 || method !== 0 || !entries.has(name) || seen.has(name)) {
+      throw new Error("A ZIP központi könyvtár bejegyzése nem egyezik a helyi fejléccel: " + name);
+    }
+    seen.add(name);
+    offset = end;
+  }
+  if (offset !== eocd || seen.size !== entries.size) throw new Error("A ZIP központi könyvtár bejegyzései hiányosak vagy eltolódtak.");
+}
+
 function parseXml(entries, path) {
   const bytes = entries.get(path);
   if (!bytes) throw new Error("Hiányzó 3MF-fájl: " + path);
@@ -78,6 +125,7 @@ export async function validateThreeMFBlob(blob) {
   if (!(blob instanceof Blob)) throw new Error("A 3MF ellenőrzéshez Blob szükséges.");
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const entries = readZipEntries(bytes);
+  validateCentralDirectory(bytes, entries);
   const required = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model"];
   for (const path of required) {
     if (!entries.has(path)) throw new Error("Hiányzó kötelező 3MF csomagelem: " + path);
