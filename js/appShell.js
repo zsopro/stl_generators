@@ -9,6 +9,7 @@ import { ThreeViewport } from "./threeViewport.js";
 import { Preview2DPanel } from "./preview2D.js";
 import { buildStudioModelData } from "./modelBuilder.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
+import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 
 function getShapeLabel(shapeId) {
@@ -382,6 +383,8 @@ class StudioAppShell {
         <span>${t("param.flipH")}</span>
       </label>
       <button type="button" id="ctrlExportStlBtn" class="btn-export-stl">${t("btn.exportStl")}</button>
+      <label class="param-field"><span>3MF célprogram</span><select id="ctrl3mfTarget"><option value="bambu">Bambu Studio</option><option value="orca">OrcaSlicer</option><option value="prusa">PrusaSlicer</option></select></label>
+      <button type="button" id="ctrlExport3mfBtn" class="btn-export-stl">Színes 3MF export</button>
     `;
 
     container.appendChild(modeCard);
@@ -557,6 +560,19 @@ class StudioAppShell {
       if (!this.latestModelData) return;
       const name = `${this.state.mode}_${this.state.shapeId}_${Math.round(this.latestModelData.widthMm)}x${Math.round(this.latestModelData.heightMm)}mm.stl`;
       exportSolidModelToBinarySTL(this.latestModelData, name);
+    });
+
+    document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", () => {
+      if (!this.latestModelData) return;
+      const target = document.getElementById("ctrl3mfTarget")?.value || "bambu";
+      const name = this.state.mode + "_" + this.state.shapeId + "_" +
+        Math.round(this.latestModelData.widthMm) + "x" +
+        Math.round(this.latestModelData.heightMm) + "mm_" + target + ".3mf";
+      try {
+        exportSolidModelTo3MF(this.latestModelData, name, target);
+      } catch (error) {
+        window.alert(error?.message || "A 3MF exportálása nem sikerült.");
+      }
     });
   }
 
