@@ -1,95 +1,46 @@
-Mappa- és függvénykiosztás
+# Fájltérkép – stl_generators
 
-    Alap felépítés és belépési pont
+> A térkép a feature/multicolor-3mf ág aktuális GitHub-fájlszerkezete alapján készült. A modulok szerepét a fájlnevek és az ellenőrzött import-/hívási kapcsolatok alapján foglalja össze. Ahol a pontos szerep nem volt teljesen ellenőrizhető, a leírás általános.
 
-        index.html — Felületi struktúra és ES modul betöltés (js/main.js)
+## Gyökér
+- index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.
+- catalog.json – Gyökérszintű katalógusadat.
+- styles.css – Gyökérszintű stílusfájl.
+- README.md – Rövid projekt-azonosító.
+- Plain.txt – Szöveges projektfájl; szerepe külön felülvizsgálandó.
+- lito&dombor.html – Korábbi/alternatív HTML-oldal; nem ez az index.html aktív belépési pontja.
+- fajlterkep.md – Ez a fájltérkép.
+- tervezet a tovabbiakban.md – Jövőbeli ötletek és fejlesztési terv.
+- projekt leirat.md – A megvalósult rendszer műszaki leírása.
 
-        styles.css — Vizuális stílusok, reszponzív rács és (i) súgóbuborékok
+## CSS, adatok és lokalizáció
+- css/layout.css – Felületi elrendezés és komponensstílusok.
+- data/catalog.json – Katalógusadat-fájl; az aktív felhasználási útvonalát külön ellenőrizni kell.
+- locales/hu.json, locales/en.json – Magyar és angol fordítási szótárak.
 
-        js/main.js — Alkalmazás indítása
+## JavaScript – aktív alkalmazás és nézet
+- js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.
+- js/threeViewport.js – Three.js WebGL 3D nézet, kamera/vezérlés, anyagok és fallback.
+- js/preview2D.js – 2D előnézeti panelek kezelése.
+- js/i18n.js – Nyelvválasztás és fordítási segédrendszer.
+- js/catalogMenu.js, js/main.js, js/initApp.js – Katalógus-/indítási és korábbi alkalmazásmodulok; az aktív belépési láncban betöltésük külön ellenőrzendő.
 
-        js/core/initApp.js — initApp (DOM-hivatkozások, eseménykezelők, requestAnimationFrame ütemezés)
+## JavaScript – modell és geometria
+- js/modelBuilder.js – Képből modelladatok és magasságrácsok előállítása; RGB-adatok megőrzése.
+- js/solidGeometryBuilder.js – Szilárdtest-háló csúcsainak és háromszögeinek előállítása.
+- js/embossMeshBuilder.js, js/buildCoinReliefGrid.js, js/buildThicknessGrid.js – Dombor- és litofán rács-/hálóépítő modulok.
+- js/shapeGeometry.js, js/shapeMask.js, js/getShapePolygonMm.js, js/isInsideShape.js, js/signedDistToShapeMm.js, js/distToPolygon.js, js/distToSegmentSq.js – Alakzatok, maszkok, kontúrok és távolságvizsgálatok.
+- js/edgeRefinement.js, js/gaussianSmooth2D.js, js/smoothGrid.js, js/percentileSorted.js – Élsimítási, simítási és statisztikai segédfüggvények.
+- js/mapPoint.js – Koordináta-leképezési segéd.
 
-    Geometria (js/geometry/)
+## JavaScript – export és megjelenítés
+- js/stlExporter.js – Bináris STL-export a szilárdtest-háló alapján.
+- js/threeMFExporter.js – 3MF csomag és szín-/anyag-hozzárendelések előállítása; slicer-kompatibilitása még validálandó.
+- js/buildPreview3DMesh.js, js/draw3DMeshToCanvas.js, js/computeLitLighting.js, js/renderActive3D.js, js/renderCoinPreviews.js, js/renderLitPreviews.js – 3D/2D előnézet- és megvilágítási segédmodulok.
 
-        distToSegmentSq.js — distToSegmentSq (pont-szakasz távolság négyzete)
+## JavaScript – UI és műveleti segédek
+- js/applyRecommendedDefaultsOnLoad.js, js/embossPanel.js, js/handleFile.js, js/formatPairNum.js, js/syncHeightFromWidth.js, js/syncWidthFromHeight.js, js/syncNumFromRange.js, js/syncRangeFromNum.js, js/updateBadges.js, js/setOperation.js, js/setStatus.js, js/closeAllInfoPopovers.js, js/initInfoIcons.js – Beállítások, fájlkezelés, értékszinkronizálás és UI-segédek.
+- js/updateColorPalette.js, js/renderColorBackingCanvas.js, js/downloadBackingImage.js, js/printBackingImage.js – Színpaletta és háttérkép-kezeléshez kapcsolódó modulok; az aktív appShell.js használatuk külön ellenőrzendő.
 
-        distToPolygon.js — distToPolygon (előjeles távolság sokszögtől)
-
-        getShapePolygonMm.js — getShapePolygonMm (alakzat csúcspontjai milliméterben)
-
-        signedDistToShapeMm.js — signedDistToShapeMm (előjeles távolság a körvonal-alakzattól a kerethez)
-
-        isInsideShape.js — isInsideShape (pont-az-alakzatban ellenőrzés normalizált koordinátákon)
-
-    Képfeldolgozás (js/image-processing/)
-
-        gaussianSmooth2D.js — gaussianSmooth2D (szeparábilis 2D Gauss-simítás)
-
-        smoothGrid.js — smoothGrid (simítási sugár szerinti rácssimítás)
-
-        percentileSorted.js — percentileSorted (percentilis számítás lineáris interpolációval)
-
-    Litofán (js/lithophane/)
-
-        buildThicknessGrid.js — buildThicknessGrid (vastagságtérkép előállítása képből és optikai paraméterekből)
-
-        mapPoint.js — mapPoint (síkbeli/ívelt 3D pontleképezés)
-
-        updateColorPalette.js — updateColorPalette (színes mód színmintáinak frissítése)
-
-        renderColorBackingCanvas.js — renderColorBackingCanvas (tükrözött színes hátoldali kép rajzolása)
-
-        downloadBackingImage.js — downloadBackingImage (tükrözött háttérkép PNG letöltése)
-
-        printBackingImage.js — printBackingImage (tükrözött háttérkép azonnali nyomtatása)
-
-        renderLitPreviews.js — renderLitPreviews (litofán előnézeti vásznak és 3D minta frissítése)
-
-    Dombor minta (js/coin-relief/)
-
-        buildCoinReliefGrid.js — buildCoinReliefGrid (gradiens-kiegyenlített és szegélygyűrűs dombormű rács)
-
-        renderCoinPreviews.js — renderCoinPreviews (érme 2D előnézetek és kétoldalas 3D háló előkészítése)
-
-    STL export (js/stl-export/)
-
-        generateBinarySTL.js — generateBinarySTL (vízhatlan bináris STL generálás és letöltés litofánhoz)
-
-        generateCoinBinarySTL.js — generateCoinBinarySTL (vízhatlan kétoldalas bináris STL generálás érméhez/medálhoz)
-
-    3D renderelő (js/renderer-3d/)
-
-        computeLitLighting.js — computeLitLighting (normálvektor-alapú diffúz és kiemelt fény számítása)
-
-        buildPreview3DMesh.js — buildPreview3DMesh (3D előnézeti lapok összeállítása)
-
-        draw3DMeshToCanvas.js — draw3DMeshToCanvas (perspektivikus vetítés és mélységrendezett rajzolás)
-
-        renderActive3D.js — renderActive3D (aktuális mód szerinti 3D vászon frissítése)
-
-    UI és vezérlők (js/ui-controls/)
-
-        applyRecommendedDefaultsOnLoad.js — applyRecommendedDefaultsOnLoad
-
-        initInfoIcons.js — initInfoIcons
-
-        closeAllInfoPopovers.js — closeAllInfoPopovers
-
-        setOperation.js — setOperation
-
-        formatPairNum.js — formatPairNum
-
-        syncNumFromRange.js — syncNumFromRange
-
-        syncRangeFromNum.js — syncRangeFromNum
-
-        updateBadges.js — updateBadges
-
-        setStatus.js — setStatus
-
-        syncHeightFromWidth.js — syncHeightFromWidth
-
-        syncWidthFromHeight.js — syncWidthFromHeight
-
-        handleFile.js — handleFile
+## Karbantartási szabály
+Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő. A tényleges szerepet és az import-/hívási kapcsolatokat is ellenőrizni kell. Nem aktív fájlt nem szabad aktívként feltüntetni.
