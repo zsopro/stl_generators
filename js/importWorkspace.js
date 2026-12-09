@@ -69,7 +69,7 @@ $("runDiagnostics").addEventListener("click",runDiagnostics);
 $("repairToggle").addEventListener("change",()=>{if(imported)runDiagnostics();});
 $("exportStl").addEventListener("click",()=>{
   const mesh=repaired||imported?.mesh;if(!mesh)return;
-  try{const result=exportSolidModelToBinarySTL({},(imported.mesh.sourceName||"modell").replace(/\.[^.]+$/,"")+"_ellenorzott.stl",{mesh});if(result?.blob){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=result.filename;a.click();URL.revokeObjectURL(url);setStatus("Az ellenőrzött STL letöltése elindult.");}}
+  try{const result=exportSolidModelToBinarySTL({},(imported.mesh.sourceName||"modell").replace(/\.[^.]+$/,"")+"_ellenorzott.stl",{mesh,download:false});if(result?.blob){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=result.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("Az ellenőrzött STL letöltése elindult.");}}
   catch(error){setStatus("STL-export hiba: "+error.message,true);}
 });
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
