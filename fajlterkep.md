@@ -21,7 +21,7 @@
 ## JavaScript – aktív alkalmazás és nézet
 - js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.
 - js/threeViewport.js – Three.js WebGL 3D nézet, kamera/vezérlés, anyagok és fallback.
-- js/preview2D.js – 2D előnézeti panelek kezelése.
+- js/preview2D.js – Korábbi 2D maszk-előnézet modul; a félreérthető második előnézeti kártya jelenleg nem jelenik meg.
 - js/i18n.js – Nyelvválasztás és fordítási segédrendszer.
 - js/catalogMenu.js, js/main.js, js/initApp.js – Katalógus-/indítási és korábbi alkalmazásmodulok; az aktív belépési láncban betöltésük külön ellenőrzendő.
 
@@ -45,3 +45,9 @@
 
 ## Karbantartási szabály
 Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő. A tényleges szerepet és az import-/hívási kapcsolatokat is ellenőrizni kell. Nem aktív fájlt nem szabad aktívként feltüntetni.
+
+## Legutóbbi felületi és exportmódosítások
+- A 3MF-export központi könyvtár fejlécének mezőeltolódása javítva.
+- A keret színe külön anyagindexet kap a 3MF-ben, a 3D előnézet pedig az aktuális anyagpreset színét használja.
+- Az alapminta középső díszjele eltávolítva; a második, félreérthető 2D maszk-előnézeti kártya rejtve.
+- A mobil toolbar, 3D nézet és beállítási mezők méretezése finomítva.
