@@ -80,3 +80,5 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [ISMERT KORLÁT] A feltöltött korábbi `lithophane_rect_86x86mm_bambu.3mf` még a régi geometriát tartalmazza: azon 720 degenerált háromszög és 422 nyitott él volt mérhető. Az új kódot még böngészőben kell futtatni, majd új exporttal valós szeletelőben ellenőrizni.
 
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] A domborítás beállítása külön egy-/kétoldalas választómező lett. Kétoldalas módban a 3MF-export a felső és alsó, közel vízszintes domború képfelületeket is színezi; a hátoldali színmintavétel követi a vízszintes tükrözési beállítást. Egyoldalas módban a hátoldal nem kap képszínt.
+
+- [MEGVALÓSÍTOTT, MOBILON ELLENŐRIZENDŐ] A mobil munkaterület rögzített, teljes képernyős elrendezést kapott: a 3D előnézet állandóan látható, kizárólag az inspector beállítási panelje görgethető. A Three.js nézet ResizeObserverrel követi a konténer méretváltozását.
