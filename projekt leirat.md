@@ -101,3 +101,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [ELLENŐRZÉS KORLÁTJA] A megadott GitHub Pages URL-t a böngészős lekérő nem tudta megnyitni, ezért valós böngészőben történő interakciós teszt nem történt.
 - [PUBLIKÁLÁSI ÁLLAPOT] A GitHub API szerint a repó alapértelmezett ága `main`; az éles Pages oldal forrása ebből a vizsgálatból nem volt közvetlenül lekérhető. A módosítások kizárólag a `feature/multicolor-3mf` ágon vannak, így a Pages URL-en nem tekinthetők publikáltnak. A `main` ágat nem módosítottuk.
 - [KÖVETKEZŐ] Inspector-eseménykezelés és paramétervezérlők további modulokra bontása; ezután böngészős regresszióteszt, majd a 3MF export újraellenőrzése.
+
+
+## Studio következő szint – Inspector vezérlés szétválasztása
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] Az Inspector eseménykezelése és a range/számmező párosok szinkronizálása külön `js/inspectorController.js` modulba került.
+- [MEGVALÓSÍTOTT] Az Inspector nézet `js/inspectorRenderer.js` modulja az új vezérlőt hívja; a beállítási mezők eseményei kikerültek az `appShell.js` osztályból.
+- [MEGVALÓSÍTOTT, DUPLIKÁLT KÖTÉS ELTÁVOLÍTVA] A felső navigáció eseményeit kizárólag a `js/studioNavigation.js` kezeli. Az `appShell.js` korábbi, párhuzamos Litofán/Dombormű/Alakzatok eseménykötései eltávolítva.
+- [MEGVALÓSÍTOTT] A 3MF export eseménykezelése az Inspector vezérlőmodulban maradt, az exportmotor továbbra is a külön `threeMFExporter.js` modul.
+- [ELLENŐRZÉS KORLÁTJA] A modulok GitHubról történő visszaolvasása és a hivatkozások statikus ellenőrzése megtörtént; valódi böngészős futtatás és interakciós regresszióteszt még szükséges.
+- [KÖVETKEZŐ] A Litofán és Dombormű beállítási mezőinek külön generátorspecifikus konfigurációs/renderelő modulokba szervezése, majd automatikus tesztek és mobil böngészős ellenőrzés.
