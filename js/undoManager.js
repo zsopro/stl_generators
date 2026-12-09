@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 /**
  * Shared 20-step undo/redo history for every editor hosted by StudioAppShell.
  * Editors can call record(label) after an atomic operation or use run(label, fn).
@@ -184,11 +186,13 @@ export class UndoManager {
     const canRedo = this.redoStack.length > 0;
     if (this.undoButton) {
       this.undoButton.disabled = !canUndo;
-      this.undoButton.title = canUndo ? "Visszavonás (Ctrl+Z)" : "Nincs visszavonható művelet";
+      this.undoButton.title = canUndo ? `${t("history.undo")} (Ctrl+Z)` : t("history.noUndo");
+      this.undoButton.setAttribute("aria-label", t("history.undo"));
     }
     if (this.redoButton) {
       this.redoButton.disabled = !canRedo;
-      this.redoButton.title = canRedo ? "Újra (Ctrl+Y)" : "Nincs újra végrehajtható művelet";
+      this.redoButton.title = canRedo ? `${t("history.redo")} (Ctrl+Y)` : t("history.noRedo");
+      this.redoButton.setAttribute("aria-label", t("history.redo"));
     }
     if (this.counter) this.counter.textContent = `${this.undoStack.length}/${this.limit}`;
   }
