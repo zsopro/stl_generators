@@ -250,16 +250,6 @@ export function buildSmoothSolidMeshArrays(modelData) {
     }
   }
 
-  // Belső peremfal: a képfelület felső és alsó kontúrját zárja össze.
-  if (hasFrame) {
-    for (let seg = 0; seg < segs; seg++) {
-      const next = (seg + 1) % segs;
-      const top0 = topV(radialSteps, seg), top1 = topV(radialSteps, next);
-      const bot0 = botV(radialSteps, seg), bot1 = botV(radialSteps, next);
-      indices.push(top0, bot0, bot1, top0, bot1, top1);
-    }
-  }
-
   // Külső oldalfal: a teljes testet zárja le.
   for (let seg = 0; seg < segs; seg++) {
     const next = (seg + 1) % segs;
