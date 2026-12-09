@@ -118,3 +118,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] Az anyagválasztó (`ctrlMaterial`) és a nyomtatási színmód (`ctrlPrintColorMode`) eseményei állapotfrissítést és újrarajzolást indítanak.
 - [MEGVALÓSÍTOTT] A 3D előnézetben megszűnt az alsó oldali vertexek fehérre kényszerítése. Kétoldalas dombornál mindkét felület a kép színadatait kapja; tükrözött hátoldalnál a színmintavétel is tükrözött.
 - [ELLENŐRZÉS KORLÁTJA] A 3MF exportáló már korábban is külön kezelte a negatív normálú (hátoldali) háromszögeket, és kétoldalas modellnél engedte a színezésüket. Az új javítás ezt a 3D előnézetben teszi következetessé. Valós telefonos böngészőteszt és szeletelőpróba továbbra is szükséges.
+
+
+## Alapértelmezett neumorfikus arculat és globális színtéma
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] A `css/layout.css` egységes sötét navy/lila neumorfikus felületet, mélyített kártyákat, gradienssel kitöltött tartományvezérlőket és modern toggle megjelenést ad a meglévő vezérlőknek; az eredeti checkbox-azonosítók és eseménykezelők megmaradnak.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] A hamburger fiókban az Alkalmazásbeállítások helyére Alapbeállítások került. A megnyíló ablakban jelenleg kizárólag az oldal színtémája választható: narancs–piros, zöld–sötétzöld vagy sárga–sötétsárga.
+- [MEGVALÓSÍTOTT] A téma az egész oldalon CSS-változókon keresztül érvényesül, és a `localStorage` megőrzi az újratöltések között. Az alapértelmezett téma a narancs–piros.
+- [MEGVALÓSÍTOTT] Új modul: `js/themeSettings.js`; az `appShell.js` inicializálja. A `index.html` tartalmazza a megjelenési beállítások párbeszédablakát.
+- [MEGVALÓSÍTOTT] A tartományvezérlők kitöltési aránya változtatás közben frissül a `js/inspectorController.js` modulban.
+- [ELLENŐRZÉS KORLÁTJA] A GitHub fájlmódosítások commitolva vannak, de valódi böngészős, mobilos és billentyűzetes hozzáférhetőségi teszt még nem történt; ezért a működés ELLENŐRZÖTT státuszt nem kap.
