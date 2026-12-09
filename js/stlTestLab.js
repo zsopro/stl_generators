@@ -6,7 +6,7 @@ const specs=[
  {id:"open",name:"Nyitott felület / hiányzó háromszög",desc:"Egy háromszög kimarad, így a korábban zárt felületen nyílás keletkezhet.",kind:"open"},
  {id:"nonfinite",name:"Nem véges koordináta (NaN)",desc:"Egy csúcspont egyik koordinátája nem számérték; a szigorú STL-importnak ezt el kell utasítania.",kind:"nonfinite"},
  {id:"normal",name:"Hibás felületi normál",desc:"A háromszög normálvektora szándékosan nullvektor lesz, a csúcspontok változatlanok.",kind:"normal"},
- {id:"truncated",name:"Csonka STL fájl",desc:"A fájl vége hiányos háromszögrekord közben szakad meg.",kind:"truncated'},
+ {id:"truncated",name:"Csonka STL fájl",desc:"A fájl vége hiányos háromszögrekord közben szakad meg.",kind:"truncated"},
  {id:"badrecord",name:"Sérült háromszögrekord",desc:"A rekord számlálója és a tényleges fájlhossz nem egyezik.",kind:"badrecord"}
 ];
 function status(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
