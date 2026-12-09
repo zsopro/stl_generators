@@ -51,11 +51,12 @@ Ez nem azonos a `studioCore.js` jelenlegi `frontZ/backZ/lumGrid/mask/thicknessGr
 ## Megvalósítási sorrend
 
 1. [ELINDÍTVA] Külön AI 3D kéréskontraktus és csomagpolitika, a régi generátorok érintése nélkül.
-2. Felületi bemeneti folyamat és előnézet-jóváhagyás.
-3. Generikus 3D asset adapter a ThreeViewport számára, GLB betöltéssel.
-4. Backend job API, fájltárolás, sor, kvóta- és tokentranzakció.
-5. Modellprovider kiválasztása és integrációja licenc-/költségellenőrzés után.
-6. Nyomtatási ellenőrzés, STL/3MF export és regressziós tesztek.
+2. [KÖVETKEZŐ] Tartós szerveroldali háttérfeladat-architektúra: backend-választás, job API, adatbázis, privát fájltár, tartós queue és worker. Részletek: `docs/background-job-architecture.md`.
+3. Hitelesített job API, feladatállapot-visszakeresés és kliensoldali újracsatlakozás.
+4. Kvóta-/tokenfoglalás és jóváírás szerveroldali tranzakciókkal.
+5. Felületi bemeneti folyamat, előnézet-jóváhagyás és generikus 3D asset adapter a ThreeViewport számára.
+6. Modellprovider kiválasztása és integrációja licenc-/költségellenőrzés után.
+7. Nyomtatási ellenőrzés, STL/3MF export és regressziós tesztek.
 
 ## Jelenlegi korlát
 
