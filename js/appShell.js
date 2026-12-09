@@ -80,6 +80,8 @@ class StudioAppShell {
     const profileBtn = document.getElementById("profileBtn");
     const profileDialog = document.getElementById("profileDialog");
     const closeProfileBtn = document.getElementById("closeProfileBtn");
+
+    bindStudioNavigation(this);
     const navLithoBtn = document.getElementById("navLithophaneBtn");
     const navEmbossBtn = document.getElementById("navEmbossBtn");
     const navShapesBtn = document.getElementById("navShapesBtn");
