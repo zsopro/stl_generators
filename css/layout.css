@@ -1191,3 +1191,25 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .studio-nav { display:flex !important; }
   .app-menu-backdrop, .app-menu-drawer { display:none !important; }
 }
+
+
+/* Shared editor undo/redo controls. */
+.history-controls {
+  display:inline-flex; align-items:center; gap:4px; flex:0 0 auto;
+  padding:3px 5px; border:1px solid var(--border-subtle); border-radius:10px;
+  background:var(--bg-elevated);
+}
+.history-btn {
+  display:inline-grid; place-items:center; width:34px; height:32px;
+  border:1px solid transparent; border-radius:7px; background:transparent;
+  color:var(--text-main); font:700 1.35rem/1 system-ui; cursor:pointer;
+}
+.history-btn:hover:not(:disabled) { background:var(--accent-soft); border-color:var(--border-subtle); }
+.history-btn:disabled { opacity:.32; cursor:not-allowed; }
+.history-count { min-width:32px; padding:0 3px; color:var(--text-muted); font:600 .68rem/1 system-ui; text-align:center; font-variant-numeric:tabular-nums; }
+@media (max-width:900px) {
+  .toolbar-strip { gap:6px; }
+  .history-controls { order:4; }
+  .history-btn { width:32px; height:30px; }
+  .history-count { min-width:28px; }
+}
