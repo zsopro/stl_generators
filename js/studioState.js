@@ -23,6 +23,8 @@ export function createInitialStudioState() {
       frameEnabled: false,
       frameOuterDiameterMm: 86,
       frameInnerDiameterMm: 76,
+      frameInnerZOffsetMm: 0,
+      frameOuterZOffsetMm: 0,
       frameInnerCornerRadiusPct: 0,
       frameEdgeBowPct: 0,
       // Dombor paraméterek: alapértelmezetten SÖTÉT kiemelkedő + KÉTOLDALAS tükrözve
