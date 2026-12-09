@@ -92,3 +92,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [TERVEZETT] Projektek, közösség, sablonkönyvtár, AI Model Preparation Studio és szerveroldali fiók-/billing funkciók külön modulokként és oldalterületekként épülnek majd ki; jelenleg ezek még nem működő funkciók.
 
 - [MEGVALÓSÍTOTT] A Studio induló állapota külön `js/studioState.js` modulba került; a felső eszköz-navigáció külön `js/studioNavigation.js` modulból működik. Az `appShell.js` ezek összekötéséért felel.
+
+
+## Következő Studio fejlesztési ütem – Inspector és generátor-regiszter
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] Az Inspector panel összeállítása külön `js/inspectorRenderer.js` modulba került; az `appShell.js` csak meghívja a renderelőt, az állapot és az eseménykezelés továbbra is az alkalmazásvezérlőben maradt.
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] Létrejött a `js/generatorRegistry.js` központi regiszter a Litofán és Dombormű módokhoz. A regiszter szolgáltatja a generátorspecifikus Inspector-szakasz címkulcsát; új generátor felvételekor ez bővíthető.
+- [MEGVALÓSÍTOTT] Az előző körben létrehozott hibás `</header>r>` HTML-részlet javítva.
+- [ELLENŐRZÉS KORLÁTJA] A megadott GitHub Pages URL-t a böngészős lekérő nem tudta megnyitni, ezért valós böngészőben történő interakciós teszt nem történt.
+- [PUBLIKÁLÁSI ÁLLAPOT] A GitHub API szerint a repó alapértelmezett ága `main`; az éles Pages oldal forrása ebből a vizsgálatból nem volt közvetlenül lekérhető. A módosítások kizárólag a `feature/multicolor-3mf` ágon vannak, így a Pages URL-en nem tekinthetők publikáltnak. A `main` ágat nem módosítottuk.
+- [KÖVETKEZŐ] Inspector-eseménykezelés és paramétervezérlők további modulokra bontása; ezután böngészős regresszióteszt, majd a 3MF export újraellenőrzése.
