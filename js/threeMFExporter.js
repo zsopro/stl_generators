@@ -104,10 +104,10 @@ function faceColor(model, a, b, c, colorMode = "color") {
   }
   return quantizeColor(red,green,blue).index;
 }
-export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color", { download = true } = {}) {
+export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color", { download = true, mesh: suppliedMesh = null } = {}) {
   if (!modelData) return;
   if (!modelData.rgbGrid) throw new Error("A modell nem tartalmaz színadatokat. Töltsd újra a képet.");
-  const {positions,indices}=buildStudioMesh(modelData);
+  const {positions,indices}=suppliedMesh || buildStudioMesh(modelData);
   const vertices=[];
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
   const photoPalette = Array.isArray(modelData.paletteColors) && modelData.paletteColors.length
