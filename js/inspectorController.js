@@ -2,7 +2,7 @@
  * Inspector event wiring and paired range/number input behavior.
  * The shell owns application state; this module owns Inspector interactions.
  */
-import { exportSolidModelTo3MF } from "./threeMFExporter.js";
+import { bindExportDiagnostics } from "./exportDiagnosticsUI.js";
 
 export function bindStudioInspectorEvents(app) {
     document.getElementById("ctrlModeSelect")?.addEventListener("change", (e) => {
@@ -148,18 +148,7 @@ export function bindStudioInspectorEvents(app) {
     });
 
 
-    document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", async () => {
-      if (!app.latestModelData) return;
-      const target = document.getElementById("ctrl3mfTarget")?.value || "bambu";
-      const name = app.state.mode + "_" + app.state.shapeId + "_" +
-        Math.round(app.latestModelData.widthMm) + "x" +
-        Math.round(app.latestModelData.heightMm) + "mm_" + target + ".3mf";
-      try {
-        await exportSolidModelTo3MF(app.latestModelData, name, target, app.state.printColorMode);
-      } catch (error) {
-        window.alert(error?.message || "A 3MF exportálása nem sikerült.");
-      }
-    });
+    bindExportDiagnostics(app);
   }
 
 function syncPairedValue(idBase, value) {
