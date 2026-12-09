@@ -60,16 +60,16 @@ function quantizeColor(r, g, b) {
   return { index, hex: [channel(qr), channel(qg), channel(qb)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() + "FF" };
 }
 function faceColor(model, a, b, c, colorMode = "color") {
-  const frameIndex = (model.paletteColors || []).length;
+  const frameIndex = Number.isInteger(model.framePaletteIndex) ? model.framePaletteIndex : 0;
   if (colorMode === "material") return frameIndex;
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
   // Csak a két, közel vízszintes domború képfelületet színezzük;
   // az oldalfal és a keret maradjon a keret/anyag színével.
-  if (Math.abs(nz) < Math.hypot(nx,ny) * 2 || !model.rgbGrid) return 0;
+  if (Math.abs(nz) < Math.hypot(nx,ny) * 2 || !model.rgbGrid) return frameIndex;
   const isBack = nz < 0;
-  if (isBack && !model.twoSided) return 0;
+  if (isBack && !model.twoSided) return frameIndex;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
   if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return frameIndex;
   // A tükrözött hátoldali dombormű színmintáját is tükrözzük, hogy
@@ -95,7 +95,7 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
   const photoPalette = Array.isArray(modelData.paletteColors) && modelData.paletteColors.length
     ? modelData.paletteColors : ["#404040", "#B0B0B0", "#FFFFFF", "#000000"];
-  const colors = [...photoPalette.map(hex => hex.replace("#", "").toUpperCase() + "FF"), frameColorHex(modelData.materialPreset || "pla_white")];
+  const colors = photoPalette.map(hex => hex.replace("#", "").toUpperCase() + "FF");
   const tris=[];
   for(let i=0;i<indices.length;i+=3){
     const ia=indices[i],ib=indices[i+1],ic=indices[i+2];
