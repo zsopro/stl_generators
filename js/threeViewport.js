@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
+import { isPointInShape } from "./shapeMask.js";
 
 export class ThreeViewport {
   constructor(containerEl) {
@@ -184,9 +185,13 @@ export class ThreeViewport {
     if (modelData.rgbGrid && colorMode !== "off") {
       const pos = geometry.getAttribute("position");
       const colors = new Float32Array(pos.count * 3);
+      const frameColor = new THREE.Color(({ pla_white: 0xe2e8f0, silk_white: 0xf8fafc, gold: 0xeab308, marble: 0xdbe2ec, bronze: 0xb45309 })[materialPreset] || 0xe2e8f0);
       for (let i = 0; i < pos.count; i++) {
-        if (i !== 0 && i % 2 === 1) { colors[i * 3] = colors[i * 3 + 1] = colors[i * 3 + 2] = 1; continue; }
         const x = pos.getX(i), y = pos.getY(i);
+        if (modelData.frameEnabled && !isPointInShape(modelData.shapeId || "circle", x / (modelData.artWidthMm / 2), y / (modelData.artHeightMm / 2))) {
+          colors[i * 3] = frameColor.r; colors[i * 3 + 1] = frameColor.g; colors[i * 3 + 2] = frameColor.b; continue;
+        }
+        if (i !== 0 && i % 2 === 1) { colors[i * 3] = colors[i * 3 + 1] = colors[i * 3 + 2] = 1; continue; }
         const col = Math.max(0, Math.min(modelData.cols - 1, Math.round((x / modelData.artWidthMm + 0.5) * (modelData.cols - 1))));
         const row = Math.max(0, Math.min(modelData.rows - 1, Math.round((y / modelData.artHeightMm + 0.5) * (modelData.rows - 1))));
         const p = (row * modelData.cols + col) * 3;
