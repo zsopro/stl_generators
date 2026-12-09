@@ -194,13 +194,15 @@ export class ThreeViewport {
     const geometry = buildSmoothThreeGeometry(modelData);
     if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
+      const normal = geometry.getAttribute("normal");
       const colors = new Float32Array(pos.count * 3);
       const frameColor = new THREE.Color(getMaterialColorHex(materialPreset));
       const marbleDark = new THREE.Color("#17191F");
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i);
         const isBackVertex = i % 2 === 1;
-        const isFrame = modelData.frameEnabled && !isPointInShape(modelData.shapeId || "circle", x / (modelData.artWidthMm / 2), y / (modelData.artHeightMm / 2));
+        const nz = normal ? normal.getZ(i) : 1;
+        const isFrame = (modelData.frameEnabled && !isPointInShape(modelData.shapeId || "circle", x / (modelData.artWidthMm / 2), y / (modelData.artHeightMm / 2))) || Math.abs(nz) < 0.55 || (isBackVertex && (modelData.mode === "lithophane" || !modelData.twoSided));
         if (isFrame) {
           const color = materialPreset === "marble" && isMarbleSpeckle(x, y) ? marbleDark : frameColor;
           colors[i * 3] = color.r; colors[i * 3 + 1] = color.g; colors[i * 3 + 2] = color.b; continue;
