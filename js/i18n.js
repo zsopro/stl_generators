@@ -82,6 +82,7 @@ const TRANSLATIONS = {
     "modeOpt.lithophane": "Litofán (átvilágítós)",
     "param.widthMm": "Szélesség",
     "param.heightMm": "Magasság",
+    "param.maintainAspect": "Képarány megtartása",
     "param.innerMarginPx": "Belső margó",
 
     "group.frame": "3D Keret (külső és belső átmérő)",
@@ -194,6 +195,7 @@ const TRANSLATIONS = {
     "modeOpt.lithophane": "Lithophane (backlit)",
     "param.widthMm": "Width",
     "param.heightMm": "Height",
+    "param.maintainAspect": "Maintain image aspect ratio",
     "param.innerMarginPx": "Inner margin",
 
     "group.frame": "3D Frame (outer & inner diameter)",
