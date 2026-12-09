@@ -55,7 +55,7 @@ class StudioAppShell {
     }
     applyTranslationsToDOM(document);
     this.bindShellChrome();
-    initAi3DStudioUI();
+    initAi3DStudioUI(this);
     await this.loadCatalog();
     this.renderInspector();
 
