@@ -157,10 +157,11 @@ export class ThreeViewport {
     this.scene.add(grid);
   }
 
-  updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true) {
+  updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color") {
     this.lastModelData = modelData;
     this.lastMaterialPreset = materialPreset;
     this.lastBacklit = backlit;
+    this.lastColorMode = colorMode;
 
     if (!this.webglAvailable || !this.scene || !this.meshGroup) {
       if (!this._initialized) return;
@@ -180,6 +181,21 @@ export class ThreeViewport {
     }
 
     const geometry = buildSmoothThreeGeometry(modelData);
+    if (modelData.rgbGrid && colorMode !== "off") {
+      const pos = geometry.getAttribute("position");
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        if (i !== 0 && i % 2 === 1) { colors[i * 3] = colors[i * 3 + 1] = colors[i * 3 + 2] = 1; continue; }
+        const x = pos.getX(i), y = pos.getY(i);
+        const col = Math.max(0, Math.min(modelData.cols - 1, Math.round((x / modelData.artWidthMm + 0.5) * (modelData.cols - 1))));
+        const row = Math.max(0, Math.min(modelData.rows - 1, Math.round((y / modelData.artHeightMm + 0.5) * (modelData.rows - 1))));
+        const p = (row * modelData.cols + col) * 3;
+        let rr = modelData.rgbGrid[p] / 255, gg = modelData.rgbGrid[p + 1] / 255, bb = modelData.rgbGrid[p + 2] / 255;
+        if (colorMode === "grayscale") { const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb; rr = gg = bb = lum; }
+        colors[i * 3] = rr; colors[i * 3 + 1] = gg; colors[i * 3 + 2] = bb;
+      }
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    }
     geometry.computeBoundingBox();
     if (this.refGrid && geometry.boundingBox) {
       const minZ = geometry.boundingBox.min.z;
@@ -187,6 +203,7 @@ export class ThreeViewport {
     }
 
     const material = this.createMaterial(modelData.mode, materialPreset, backlit);
+    material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off");
     material.side = THREE.DoubleSide;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
