@@ -43,7 +43,7 @@ class StudioAppShell {
       edgeSmoothStrength: 0.45,
       resolution: 320,
       // 3D keret paraméterek (külső és belső átmérő mm-ben)
-      frameEnabled: true,
+      frameEnabled: false,
       frameOuterDiameterMm: 86,
       frameInnerDiameterMm: 76,
       frameInnerCornerRadiusPct: 0,
