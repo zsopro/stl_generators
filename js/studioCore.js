@@ -4,7 +4,7 @@
  * Generator algorithms remain independent; this adapter deliberately preserves their existing output.
  */
 import { buildStudioModelData } from "./modelBuilder.js";
-import { buildSmoothSolidMeshArrays } from "./solidGeometryBuilder.js";
+import { buildSmoothSolidMeshArrays, buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
 
 const REQUIRED_GRIDS = ["frontZ", "backZ", "lumGrid", "rgbGrid", "mask", "thicknessGrid"];
 
@@ -79,4 +79,16 @@ export function getStudioCoreInfo(modelData) {
   const model = validateStudioModelData(modelData);
   return { ...model, frameEnabled: Boolean(modelData.frameEnabled), twoSided: Boolean(modelData.twoSided),
     hasColorPalette: Array.isArray(modelData.paletteColors) && modelData.paletteColors.length > 0 };
+}
+export function buildStudioThreeGeometry(modelData) {
+  validateStudioModelData(modelData);
+  const geometry = buildSmoothThreeGeometry(modelData);
+  const position = geometry.getAttribute("position");
+  if (!position || position.count === 0) { geometry.dispose(); throw new Error("Studio Core: generated preview geometry is empty."); }
+  for (let i = 0; i < position.count; i++) {
+    if (!Number.isFinite(position.getX(i)) || !Number.isFinite(position.getY(i)) || !Number.isFinite(position.getZ(i))) {
+      geometry.dispose(); throw new Error(`Studio Core: invalid preview vertex at ${i}.`);
+    }
+  }
+  return geometry;
 }
