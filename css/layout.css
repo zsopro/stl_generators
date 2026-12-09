@@ -1213,3 +1213,12 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .history-btn { width:32px; height:30px; }
   .history-count { min-width:28px; }
 }
+
+/* Desktop dropdown hover bridge: removes the dead strip between trigger and menu. */
+@media (hover:hover) and (pointer:fine) and (min-width:901px) {
+  .nav-category-menu { top:calc(100% + 7px); }
+  .nav-category-menu::before { content:""; position:absolute; left:0; right:0; top:-9px; height:10px; }
+}
+/* Keep the mobile language selector at the bottom of the drawer. */
+.mobile-menu-language { margin-top:auto; padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; justify-content:flex-end; flex:0 0 auto; }
+.mobile-menu-language .lang-select { min-width:76px; }
