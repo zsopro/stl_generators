@@ -1,0 +1,91 @@
+import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
+
+const results = document.getElementById("results");
+const summary = document.getElementById("summary");
+const runButton = document.getElementById("runTests");
+
+function makeModel({ mode = "lithophane", frameEnabled = false, twoSided = false } = {}) {
+  const cols = 8, rows = 8, count = cols * rows;
+  const frontZ = new Float32Array(count);
+  const backZ = new Float32Array(count);
+  const lumGrid = new Float32Array(count).fill(0.5);
+  const mask = new Uint8Array(count).fill(1);
+  const thicknessGrid = new Float32Array(count).fill(2);
+  const rgbGrid = new Uint8Array(count * 3).fill(180);
+  for (let i = 0; i < count; i++) {
+    frontZ[i] = mode === "lithophane" ? 1 + (i % cols) / cols : 2 + (i % cols) / cols;
+    backZ[i] = mode === "emboss" && twoSided ? -2 - (i % cols) / cols : 0;
+  }
+  return {
+    mode, shapeId: "circle", cols, rows, widthMm: 40, heightMm: 40,
+    artWidthMm: 32, artHeightMm: 32, frontZ, backZ, lumGrid, mask, thicknessGrid, rgbGrid,
+    frameEnabled, frameOuterDiameterMm: 40, frameInnerDiameterMm: 32,
+    frameInnerCornerRadiusPct: 20, frameEdgeBowPct: 0, twoSided, mirrorBack: true,
+    baseThicknessMm: 2, reliefDepthMm: 2, minLithoMm: 0.8, maxLithoMm: 3.2
+  };
+}
+
+function assert(condition, message) { if (!condition) throw new Error(message); }
+
+function checkMesh(model, checkManifold = false) {
+  const mesh = buildStudioMesh(model);
+  assert(mesh.vertexCount > 0, "A háló nem tartalmaz csúcsokat.");
+  assert(mesh.triangleCount > 0, "A háló nem tartalmaz háromszögeket.");
+  assert(mesh.indices.length % 3 === 0, "A háromszögindexek száma nem osztható hárommal.");
+  assert(mesh.bounds.size.every(Number.isFinite), "A befoglaló méret nem véges.");
+  let degenerate = 0;
+  for (let i = 0; i < mesh.indices.length; i += 3) {
+    const ia = mesh.indices[i] * 3, ib = mesh.indices[i + 1] * 3, ic = mesh.indices[i + 2] * 3;
+    const ax = mesh.positions[ia], ay = mesh.positions[ia + 1], az = mesh.positions[ia + 2];
+    const ux = mesh.positions[ib] - ax, uy = mesh.positions[ib + 1] - ay, uz = mesh.positions[ib + 2] - az;
+    const vx = mesh.positions[ic] - ax, vy = mesh.positions[ic + 1] - ay, vz = mesh.positions[ic + 2] - az;
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    if (cx * cx + cy * cy + cz * cz <= 1e-16) degenerate++;
+  }
+  assert(degenerate === 0, `Degenerált háromszögek száma: ${degenerate}.`);
+  if (checkManifold) {
+    const edges = new Map();
+    for (let i = 0; i < mesh.indices.length; i += 3) {
+      const tri = [mesh.indices[i], mesh.indices[i + 1], mesh.indices[i + 2]];
+      for (let e = 0; e < 3; e++) {
+        const from = tri[e], to = tri[(e + 1) % 3];
+        const key = from < to ? `${from}:${to}` : `${to}:${from}`;
+        const entry = edges.get(key) || { count: 0, direction: 0 };
+        entry.count++; entry.direction += from < to ? 1 : -1; edges.set(key, entry);
+      }
+    }
+    let invalid = 0;
+    for (const edge of edges.values()) if (edge.count !== 2 || edge.direction !== 0) invalid++;
+    assert(invalid === 0, `Nyitott vagy inkonzisztens hálóélek száma: ${invalid}.`);
+  }
+  return mesh;
+}
+
+const tests = [
+  { name: "Studio Core – érvényes modelladat-szerződés", run: () => validateStudioModelData(makeModel()) },
+  { name: "Litofán – keret nélküli geometria", run: () => checkMesh(makeModel({ mode: "lithophane" })) },
+  { name: "Litofán – keretes, zárt geometria", run: () => checkMesh(makeModel({ mode: "lithophane", frameEnabled: true }), true) },
+  { name: "Dombormű – egyoldalas geometria", run: () => checkMesh(makeModel({ mode: "emboss" })) },
+  { name: "Dombormű – kétoldalas, keretes geometria", run: () => checkMesh(makeModel({ mode: "emboss", frameEnabled: true, twoSided: true })) },
+  { name: "Hibás rácsméret – elutasítás", run: () => {
+    const model = makeModel(); model.frontZ = new Float32Array(2);
+    let rejected = false; try { validateStudioModelData(model); } catch { rejected = true; }
+    assert(rejected, "A hibás rácsméretet a Core nem utasította el.");
+  } }
+];
+
+async function run() {
+  runButton.disabled = true; results.replaceChildren();
+  let passed = 0, failed = 0;
+  summary.textContent = "Tesztelés folyamatban…";
+  for (const test of tests) {
+    const item = document.createElement("li"); item.className = "running"; item.textContent = `Fut: ${test.name}`; results.append(item);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    try { await test.run(); passed++; item.className = "pass"; item.textContent = `SIKERES – ${test.name}`; }
+    catch (error) { failed++; item.className = "fail"; item.textContent = `HIBA – ${test.name}: ${error?.message || error}`; }
+  }
+  summary.textContent = `Befejezve: ${passed} sikeres, ${failed} sikertelen / ${tests.length} teszt.`;
+  runButton.disabled = false;
+}
+
+runButton.addEventListener("click", run);
