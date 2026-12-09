@@ -421,3 +421,10 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [TERVEZETT] Betöltéskor a meglévő szerkesztési munkamenet csak a projekt rekordjának és képének sikeres dekódolása után cserélhető le; hiba esetén a jelenlegi munka maradjon érintetlen.
 - [TERVEZETT] A helyi IndexedDB-tár később cserélhető vagy kiegészíthető szerveroldali repository adapterrel. A helyi mentés nem helyettesíti a felhasználói fiókhoz kötött, több eszköz közötti szinkronizálást.
 - [TERVEZETT] A projektkezelés további bővítése előtt szükséges az IndexedDB CRUD, újratöltés utáni visszaolvasás, sérült/korábbi sémaverzió és nagyobb forráskép tesztelése.
+## 5.17. Projektkezelő felület – első kliensoldali bekötés
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN TESZTELT] A `navProjectsBtn` és a mobil eszköztár projektgombja megnyitja a projektkezelő modált. A felület mentést, mentést új projektpéldányként, listázást, megnyitást és törlést biztosít.
+- [MEGVALÓSÍTOTT] A forráskép mentés előtt PNG Blobként készül el. Projektmegnyitásnál a képet előbb dekódoljuk; a Studio állapota csak sikeres betöltés után cserélődik.
+- [MEGVALÓSÍTOTT] A projektek listája megmutatja a generátormódot és a legutóbbi módosítás idejét. A törlés külön megerősítést kér.
+- [TERVEZETT] Böngészőteszt: új mentés, meglévő mentés frissítése, mentés újként, oldalfrissítés utáni lista, projekt visszatöltése, törlés, IndexedDB letiltása és sérült/hiányzó forráskép kezelése.
+- [TERVEZETT] A projektadatok export/import funkciója később hasznos lehet biztonsági mentéshez és eszközök közötti kézi átvitelhez.
+- [FONTOS KORLÁT] A mostani projektkezelő kizárólag az adott böngésző helyi IndexedDB-tárában tárol. Nincs felhasználói fiókhoz kötés, szerveroldali mentés vagy eszközök közötti szinkronizálás.
