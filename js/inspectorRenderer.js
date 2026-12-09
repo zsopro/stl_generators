@@ -33,6 +33,7 @@ export function renderStudioInspector(app) {
       </label>
       ${app.renderPairedParam({ idBase: "widthMm", label: t("param.widthMm"), unit: "mm", min: 20, max: 240, step: 1, value: app.state.widthMm })}
       ${app.renderPairedParam({ idBase: "heightMm", label: t("param.heightMm"), unit: "mm", min: 20, max: 240, step: 1, value: app.state.heightMm })}
+      <label class="checkbox-row"><input id="ctrlMaintainAspect" type="checkbox" ${app.state.maintainAspectRatio ? "checked" : ""} /><span>${t("param.maintainAspect")}</span></label>
       ${app.renderPairedParam({ idBase: "innerMarginPx", label: t("param.innerMarginPx"), unit: "px", min: 0, max: 80, step: 1, value: app.state.innerMarginPx })}
     `;
 
