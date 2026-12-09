@@ -177,3 +177,150 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 5. [TERVEZETT] No AMS szín szerinti alkatrészbontás, illesztések és összeszerelési útmutató.
 6. [TERVEZETT] Nyomtathatósági optimalizáló és további formátumok/szeletelők támogatása.
 7. [TERVEZETT] Minden kiadási lépéshez reprodukálható tesztek és valós szeletelőpróbák szükségesek; a puszta AI-javaslat vagy sikeres fájl-export nem bizonyítja önmagában a nyomtathatóságot.
+
+---
+
+## 5.8. Közösségi 3D alkotói ökoszisztéma – Community Print Network
+
+**[TERVEZETT – elfogadott termékirány]** A platform elsődleges identitása közösségi 3D alkotói és nyomtatási ökoszisztéma legyen; a piactér és a fizetős szolgáltatások ezt egészítsék ki, ne váltsák fel. A cél a különböző anyagi lehetőségű és képességű felhasználók összekovácsolása, nem a drága nyomtatók tulajdonosainak előnybe hozása.
+
+### Közösségi funkciók
+- [TERVEZETT] Felhasználói profilok, bemutatkozás, alkotói portfólió, galéria, projektek, hozzászólások, értékelések, fórum és közösségi aktivitás.
+- [TERVEZETT] Nyomtatói/képességprofil: nyomtatási technológia (pl. FDM, SLA), támogatott színek száma (1, 2–4, akár 7 vagy több), munkatér, anyagok, gép és beállítások alapján megadott képességek, vállalt szolgáltatások.
+- [TERVEZETT] A profil jelezhesse, hogy a tag csak saját célra nyomtat, közös projektekben vesz részt, vagy másoknak is vállal gyártást, modell-előkészítést és tervezést.
+- [TERVEZETT] A közösségi együttműködés támogassa, hogy egy többszínű vagy több alkatrészből álló projekt különböző képességű nyomtatótulajdonosok között osztható legyen. A rendszer modellrészeket, színrégiókat, alkatrészlistát, vállalásokat és összeszerelést kezelhessen.
+- [TERVEZETT] A közösségi alapfunkciók maradjanak könnyen elérhetők; ne legyen minden kapcsolatfelvétel vagy projektmegosztás fizetős fal mögé zárva.
+
+### Üzenetek és adatmegőrzés
+- [TERVEZETT] Legyen privát felhasználói üzenetküldés, de a nem tranzakcióhoz kapcsolódó beszélgetések ne legyenek korlátlan ideig megőrizve. Később meghatározandó törlési/megőrzési idő és felhasználói tájékoztatás.
+- [TERVEZETT] A projekt-hozzászólások, nyilvános fórumtémák, tranzakciós bizonylatok, fizetési/könyvelési nyilvántartások, csalás- és visszaélésvizsgálathoz szükséges adatok eltérő megőrzési szabályt kapjanak.
+- [TERVEZETT] A megőrzési időket adatvédelmi és számviteli szakértővel kell meghatározni; a beszélgetések automatikus törlése nem törölhet jogszabály szerint megőrzendő tranzakciós vagy számviteli adatot.
+
+## 5.9. Piactér és közösségi szolgáltatások
+
+- [TERVEZETT] A felhasználók egymást megtalálhassák, kapcsolatba léphessenek, együttműködhessenek, és – önkéntes alapon – fizetős szolgáltatást is nyújthassanak egymásnak.
+- [TERVEZETT] Lehetséges ajánlatok: 3D nyomtatás, alkatrészgyártás, modelltervezés, javítás, modell-előkészítés, szín szerinti bontás, nyomtatási tanácsadás, digitális modell értékesítése.
+- [TERVEZETT] A platform az oldalán létrejövő fizetős tranzakciókból jutalékot szerezhet. A jutalék mértéke, a visszatérítések, viták, lemondások és kifizetések szabályai külön üzleti döntést igényelnek.
+- [TERVEZETT] A platform ne vegye saját kezébe a felhasználók pénzét, és ne működtessen saját, engedély nélküli pénzforgalmi/letétkezelési megoldást. Piactéri fizetéshez és eladói kifizetéshez engedélyezett, platformokat kiszolgáló fizetési szolgáltató (pl. marketplace/connected-account konstrukció) vizsgálandó.
+- [TERVEZETT] A kereskedői és szolgáltatói profilok, a vevői tájékoztatás, a panasz- és visszatérítési folyamatok, a számlázás, az adózási státusz és a platform adatszolgáltatási kötelezettségei a piacra lépés előtt jogilag felmérendők.
+
+## 5.10. Creator Challenges – közösségi versenyek és fejlesztői kihívások
+
+**[TERVEZETT – elfogadott termékirány]** A platform szervezzen rendszeres 3D alkotói, nyomtatási és fejlesztői versenyeket. A versenyek közösségépítő eszközök, új alkotók bevonzására, tudásmegosztásra és a platform aktivitásának növelésére.
+
+### Közösségi versenykategóriák
+- [TERVEZETT] Kezdő/egyszínű kategória – 1 színnel nyomtatható kreatív és hasznos tárgyak.
+- [TERVEZETT] Multicolor kategória – 2–4 színű modellek és alkotások.
+- [TERVEZETT] Pro kategória – összetett, akár 7 vagy több színű modellek, fejlett nyomtatási és modellezési megoldások.
+- [TERVEZETT] Mérnöki/funkcionális kategória – szerkezetek, mechanikák, alkatrészek és valós használati problémák.
+- [TERVEZETT] Közösségi kihívások – segédeszközök, akadálymentesítési megoldások, javítások, otthoni praktikus tárgyak.
+- [TERVEZETT] Külön díjazás: legjobb kezdő, legpraktikusabb modell, legötletesebb megoldás, legjobb közösségi együttműködés, közönségdíj.
+- [TERVEZETT] Az értékelés ne a nyomtató árát vagy színkapacitását jutalmazza automatikusan. A kategóriák, a pontozás és a zsűrizés biztosítsanak méltányos esélyt az 1 színű és a fejlettebb géppel rendelkező tagoknak is.
+- [TERVEZETT] Kezdeti nyeremény lehet platformos VIP/prémium tagság, AI-kredit, profilkiemelés és közösségi elismerés; később filament-, nyomtató- és 3D-s szolgáltató szponzorok bevonása.
+- [TERVEZETT] A szponzorációhoz külön szerződés, díj- és termékátadási, reklámjelölési, adózási és adatkezelési folyamat szükséges.
+
+## 5.11. Innovation Challenges – fizetős, üzleti problémamegoldó pályázatok
+
+**[TERVEZETT – elfogadott termékirány]** A platform külön üzleti szolgáltatásként tegye lehetővé, hogy cégek, intézmények vagy magánszemélyek valós műszaki/kreatív problémát írjanak ki, és a közösség tagjai megoldásokkal versenyezzenek. A platform nem pusztán modellt értékesít, hanem problémamegoldást szervez, pályázatokat kezel és szakértői közösséget kapcsol össze a megrendelővel.
+
+### Alapfolyamat
+1. [TERVEZETT] Problémafelvetés és követelményrendszer: cél, felhasználási környezet, méretek, terhelések, anyagok, tűrések, korlátozások, elfogadási tesztek és határidő.
+2. [TERVEZETT] A megrendelő meghatározza a díjazást, a pályázati feltételeket, a nyertes kiválasztásának módját, a jogátruházás/licenc feltételeit és az esetleges titoktartást.
+3. [TERVEZETT] A platform ellenőrzi a kiírás teljességét, közzéteszi a kihívást, célzott közösségi elérést biztosít és kezeli a nevezéseket.
+4. [TERVEZETT] A pályázók CAD-fájlt, STL/3MF modellt, műszaki dokumentációt, prototípust, teszteredményt és indoklást nyújthatnak be.
+5. [TERVEZETT] Értékelés előre közzétett, mérhető szempontok alapján: követelmények teljesítése, működés, nyomtathatóság, tartósság, költség, szerelhetőség, innováció. Lehet megrendelői döntés, szakmai zsűri vagy vegyes értékelés.
+6. [TERVEZETT] A nyertes kihirdetése, a díj kifizetése/átadása, az elfogadási teszt és a megállapodás szerinti fájlok/jogok átadása dokumentáltan történjen.
+7. [TERVEZETT] Sikertelen versenyre is legyen előre rögzített szabály: nincs megfelelő pályamű, visszalépés, határidő-módosítás, új kör, részleges díjazás vagy visszatérítés.
+
+### Üzleti modell
+- [TERVEZETT] A megrendelő külön versenyszervezési/meghirdetési díjat fizet. A korábban felvetett 1 000 USD csak példaár és prémium szolgáltatási csomag-ötlet, nem elfogadott végleges ár.
+- [TERVEZETT] A platformdíj legyen elkülönítve a nyertes pénzdíjától, a prototípusgyártás, szállítás, szakértői zsűri és egyéb járulékos költségektől.
+- [TERVEZETT] A nyeremény lehet pénzdíj, előre meghatározott természetbeni díj, VIP-tagság, AI-kredit vagy ezek kombinációja; komoly üzleti/mérnöki feladatnál a díj értéke igazodjon az elvárt munkához.
+- [TERVEZETT] A megrendelő a szolgáltatásért kapjon professzionális kiírási sablont, követelményrendszer- és értékelési támogatást, pályázatkezelést, zsűrizési felületet, kommunikációt és dokumentált eredményhirdetést.
+- [TERVEZETT] Később legyen nyílt problémabank: a megrendelő közzéteheti a problémát előzetes érdeklődésfelmérésre; megfelelő közösségi érdeklődés esetén indulhat fizetős, díjazott kihívás. Bizalmas műszaki információ csak megfelelő hozzáférés- és titoktartási feltételekkel legyen megosztható.
+
+## 5.12. Jogi, adózási, pénzügyi és nemzetközi megfelelési munkacsomag
+
+**[TERVEZETT – kötelező előfeltétel a fizetős versenyek és piactér indulása előtt]** A platform nem indíthat éles, pénzdíjas nemzetközi versenyt és nem kezelhet felhasználók közötti pénzmozgást addig, amíg magyar és szükség szerint célországi jogi/adótanácsadóval a működési modellt nem ellenőriztük. Ez a dokumentum nem jogi vagy adótanácsadás; a besorolás a konkrét versenyszabályzattól, díjazástól, résztvevőktől és pénzmozgástól függ.
+
+### A. Versenytípusok jogi elkülönítése
+- [TERVEZETT] Külön jogi szabályzat és folyamat készüljön: (1) ingyenes, szakmai teljesítmény alapján értékelt közösségi verseny; (2) szponzorált/promóciós játék; (3) fizetős üzleti problémamegoldó pályázat; (4) felhasználók közötti piactéri megbízás.
+- [TERVEZETT] A véletlenen alapuló nyereményjátékot külön kell vizsgálni a szerencsejáték-szabályok alapján. A szakmai teljesítmény és előre meghatározott objektív kritériumok alapján kiválasztott győztes más jogi megítélés alá eshet, de a konkrét feltételeket minden esetben ellenőrizni kell.
+- [TERVEZETT] Magyarországi indulás előtt az SZTFH aktuális tájékoztatását kell alapul venni; kétség esetén a verseny szabályzatával és lebonyolításával kapcsolatban előzetes írásbeli állásfoglalást kell kérni. Az SZTFH tájékoztatása szerint 2023-tól az ajándéksorsolás korábbi kategóriája megszűnt, de a szerencsejátéknak minősülő tevékenységek továbbra is felügyelete alá tartoznak.
+- [TERVEZETT] Minden versenyhez közzétett részvételi szabályzat kell: szervező, jogosultság, országkorlátozás, határidő, benyújtási követelmények, zsűrizés, kizárás, díj, átadás, adózási felelősség, szellemi tulajdon, panasz és vitakezelés.
+
+### B. Nyeremények adózása és könyvelése
+- [TERVEZETT] Adótanácsadóval kell meghatározni, hogy az egyes pénzbeli és természetbeni díjak milyen jogcímen adóznak, ki a kifizető, kinek van levonási/bevallási/befizetési kötelezettsége, és milyen bizonylat szükséges.
+- [TERVEZETT] Külön vizsgálandó a verseny/vetélkedő díja, a promóciós nyeremény, a szolgáltatási díj, az alkotói díj és a vállalkozó által számlázott teljesítés adózási besorolása. Nem szabad egyetlen általános „nyereményadózási” szabályt feltételezni.
+- [TERVEZETT] Minden díjhoz legyen rögzített bruttó/nettó érték, pénznem, kifizető, kedvezményezett, teljesítési dátum, adókezelés, bizonylat és könyvelési hivatkozás.
+- [TERVEZETT] A nyertes személyazonosságát és adóügyi státuszát csak a szükséges mértékben, megfelelő jogalappal és biztonságosan szabad bekérni. A megőrzési időket számviteli/adójogi és GDPR-szempontból kell meghatározni.
+
+### C. Nemzetközi nyertesek és kifizetések
+- [TERVEZETT] Minden versenykiírásban előre meg kell határozni, mely országok lakói vehetnek részt, és mely országokba tudunk jogszerűen díjat küldeni.
+- [TERVEZETT] Nemzetközi kifizetés előtt vizsgálandó a nyertes adóügyi illetősége, a helyi adó- és jelentési kötelezettség, az esetleges kettős adóztatási egyezmény, a forrásadó, a banki díjak, devizaátváltás, szankciók és a fizetési szolgáltató országkorlátozásai.
+- [TERVEZETT] Kanada, Szíria és más országok nem kezelhetők egyetlen „külföldi nyertes” kategóriaként: országonként kell ellenőrizni a helyi szabályokat, pénzügyi szankciókat, banki elérhetőséget és szolgáltatói korlátozásokat. Szankcióval érintett országba/személynek kifizetés csak jogszerűségi ellenőrzés után történhet; ha nem teljesíthető, a részvételi feltételekben előre rögzített alternatíva szükséges.
+- [TERVEZETT] A kifizetés lehetőleg szabályozott, nyomon követhető banki vagy engedélyezett fizetési szolgáltatói csatornán történjen. Kifizetési azonosító, tranzakciós bizonylat, kedvezményezett, összeg, pénznem, dátum és státusz legyen visszakereshető.
+- [TERVEZETT] Készpénzes vagy nem dokumentálható alternatív kifizetést ne alkalmazzunk. A díj átadását a nyertes visszaigazolása és a pénzügyi szolgáltató tranzakciós bizonylata támassza alá.
+
+### D. Piactéri fizetés, eladói ellenőrzés és adatszolgáltatás
+- [TERVEZETT] Piactéri pénzmozgásnál engedélyezett marketplace fizetési szolgáltatót kell vizsgálni, amely kezeli az eladói beléptetést/azonosítást, a vevői fizetést, a jutalék levonását, a visszatérítést és a kifizetést. A platform ne tartson saját számlán másoknak járó pénzt engedély nélküli pénzforgalmi konstrukcióban.
+- [TERVEZETT] Fel kell mérni a PSD2/pénzforgalmi engedélyezés, KYC/AML, szankciószűrés, csalásmegelőzés és visszaterhelés (chargeback) követelményeit a választott pénzfolyam szerint.
+- [TERVEZETT] A DAC7/platformüzemeltetői szabályok alkalmazhatóságát a piactéri tevékenységekre külön kell vizsgálni. A NAV tájékoztatója szerint az érintett tevékenységek közé tartozhat többek között az áruk értékesítése és a személyi szolgáltatás; a platformüzemeltetőre átvilágítási, nyilvántartási és adatszolgáltatási kötelezettség vonatkozhat. A digitális fájl, versenydíj és egyedi tervezési szolgáltatás pontos besorolását szakértővel kell tisztázni.
+- [TERVEZETT] Vizsgálandó továbbá az EU DSA, GDPR, fogyasztóvédelmi és e-kereskedelmi szabályok, a kereskedők nyomon követhetősége, panaszkezelés, jogellenes tartalom bejelentése és moderáció.
+
+### E. Szellemi tulajdon, titoktartás és felelősség
+- [TERVEZETT] Minden üzleti kihívás rögzítse, hogy a pályázó megtartja-e a szerzői jogot, a megrendelő kizárólagos vagy nem kizárólagos licencet kap, vagy külön díjért történik jogátruházás. A nyers CAD/STL, forrásfájlok, dokumentáció és továbbfejlesztési jogok külön is szabályozandók.
+- [TERVEZETT] A pályázó szavatolja a saját alkotását, és nyilatkozik harmadik fél jogainak tiszteletben tartásáról; más munkájának jogosulatlan beadása és licencsértés kezelendő.
+- [TERVEZETT] Bizalmas kihívásnál NDA, korlátozott hozzáférés, fájlletöltési jogosultság, vízjel/verziókövetés és adatmegsemmisítési szabály vizsgálandó.
+- [TERVEZETT] Műszaki/termékbiztonsági felelősség, prototípus-teszt, elfogadási kritérium, garancia, felelősségi korlát és visszahívás kérdése különösen ipari, robotikai, orvosi vagy biztonságkritikus felhasználásnál kötelezően tisztázandó. A platform ne állítsa, hogy egy beküldött terv biztonságos vagy tanúsított, ha ezt megfelelő teszt nem igazolja.
+
+### F. Kötelező szakértői ellenőrzési pontok
+- [TERVEZETT] Magyar ügyvéd: platformfeltételek, versenyszabályzatok, piactér, szellemi tulajdon, fogyasztóvédelem, nemzetközi részvétel.
+- [TERVEZETT] Magyar adótanácsadó/könyvelő: nyeremények, kifizetői kötelezettség, áfa, számlázás, jutalék, DAC7 és nemzetközi kifizetések.
+- [TERVEZETT] Fizetési szolgáltató és szükség szerint pénzügyi jogi szakértő: marketplace flow, KYC/AML, szankciószűrés, kifizetési országok.
+- [TERVEZETT] Adatvédelmi szakértő: GDPR, profiladatok, privát üzenetek, megőrzési idők, adattovábbítás, törlési folyamatok.
+- [TERVEZETT] A fenti megfelelési munkacsomag lezárása az éles, pénzdíjas nemzetközi verseny és a felhasználók közötti piactéri pénzforgalom indulásának előfeltétele.
+
+## 5.13. Infrastruktúra, üzemeltetés és költségkontroll
+
+**[TERVEZETT – elfogadott alapelv]** A platformot hosszú távon bővíthetőre kell tervezni, de az induláskor csak a ténylegesen szükséges kapacitást szabad bérelni. Nem cél a teljes, későbbi platformméret infrastruktúráját előre megvásárolni.
+
+### Költségkategóriák
+- [TERVEZETT] Domain és DNS.
+- [TERVEZETT] Webes alkalmazásfuttatás/alkalmazásszerver.
+- [TERVEZETT] Adatbázis és adatbázis-mentések.
+- [TERVEZETT] Objektumtároló 3D modellekhez, képekhez, pályázati fájlokhoz és előnézetekhez.
+- [TERVEZETT] CDN és adatforgalom, letöltési/kiáramlási költségek.
+- [TERVEZETT] Biztonsági mentés, naplózás, monitorozás, biztonsági védelem.
+- [TERVEZETT] E-mail és értesítési szolgáltatás.
+- [TERVEZETT] Fizetési szolgáltató díjai, visszatérítések és chargeback-költségek.
+- [TERVEZETT] AI API vagy saját AI-futtatás számítási költsége.
+- [TERVEZETT] Jogi, könyvelési, adózási, adatvédelmi és vállalkozási fenntartási költségek.
+
+### Technikai és üzemi alapelvek
+- [TERVEZETT] A webalkalmazás, az adatbázis és a nagy fájlok tárolása legyen különválasztható. A nagy STL/3MF és képfájlok ne az adatbázisban vagy szükségszerűen az alkalmazásszerveren legyenek tárolva; objektumtároló és szükség szerint CDN vizsgálandó.
+- [TERVEZETT] Költségkontroll: feltöltési méretkorlátok, felhasználói kvóták, előnézeti képek, fájl-élettartam és törlési szabályok, forgalmi limitek, AI-feladat-kvóták és költségriasztások.
+- [TERVEZETT] Készüljön háromlépcsős infrastruktúra-terv: (1) induló kis közösség és alapgenerátorok; (2) növekedési szakasz galériával, projektekkel és versenyekkel; (3) nagy platform piactérrel, AI-feldolgozással és skálázott tárolással.
+- [TERVEZETT] Minden szakaszhoz külön egyszeri indulási költség, havi fix költség, használatfüggő költség és bevételi fedezeti pont készüljön. A szolgáltatók és árak kiválasztása csak aktuális ajánlatok és terhelési becslés alapján történjen.
+- [TERVEZETT] A tárhelyigény nem indokolja önmagában nagy alkalmazásszerver bérlését; a tárolást és a számítási kapacitást külön kell méretezni.
+
+## 5.14. Tervezett bevételi források
+
+- [TERVEZETT] Előfizetések/prémium tagság.
+- [TERVEZETT] AI-kreditek és kvótán felüli AI-feldolgozás.
+- [TERVEZETT] Professzionális vagy speciális generátorok fizetős használata.
+- [TERVEZETT] Piactéri tranzakciós jutalék felhasználók közötti nyomtatásból, tervezésből és digitális modellek értékesítéséből.
+- [TERVEZETT] Fizetős Innovation Challenge szervezési/meghirdetési díja, külön a nyereményalaptól és járulékos költségektől.
+- [TERVEZETT] Szponzoráció, szponzorált kihívások, releváns kiemelt megjelenések és partneri együttműködések.
+- [TERVEZETT] Opcionális szolgáltatói/alkotói kiemelés; a közösségi alapfunkciók maradjanak hozzáférhetők.
+- [TERVEZETT] A bevételi modell ne kizárólag egyetlen forrásra épüljön, és a közösség növekedését ne akadályozza túl korai vagy túl agresszív monetizáció.
+
+## 5.15. Megvalósítási prioritás – termékstratégiai sorrend
+
+1. [TERVEZETT] Jelenlegi 3MF fejlesztés technikai validálása és a meglévő generátor stabilizálása.
+2. [TERVEZETT] A közös 3D Model Processing Engine / geometriai feldolgozó motor architektúrájának megtervezése a meglévő kód és dokumentáció vizsgálata után.
+3. [TERVEZETT] A platform közösségi adatmodelljének és minimális profil-/projektfunkcióinak megtervezése, a képességprofilokkal együtt.
+4. [TERVEZETT] A költségkímélő induló infrastruktúra és a háromlépcsős költségterv kidolgozása, még a szolgáltató kiválasztása előtt.
+5. [TERVEZETT] A közösségi kihívások és a fizetős Innovation Challenges termékfolyamatainak specifikálása.
+6. [TERVEZETT] Jogi/adózási szakértői felmérés és fizetési szolgáltató kiválasztása még a pénzdíjas nemzetközi versenyek és piactér indulása előtt.
+7. [TERVEZETT] Később fokozatosan: piactér, AI Model Preparation Studio, szponzoráció, nemzetközi versenyek és skálázott infrastruktúra.
