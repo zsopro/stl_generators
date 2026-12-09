@@ -177,6 +177,8 @@ export function buildSmoothSolidMeshArrays(modelData) {
   const frameTopZ = mode === "lithophane"
     ? Math.max(Number(maxLithoMm) || 3.2, (Number(minLithoMm) || 0.8) + 1.2)
     : halfCore + relDepth * 1.15;
+  const frameInnerTopZ = frameTopZ + (Number(modelData.frameInnerZOffsetMm) || 0);
+  const frameOuterTopZ = frameTopZ + (Number(modelData.frameOuterZOffsetMm) || 0);
   const frameBotZ = mode === "lithophane" ? 0 : (twoSided ? -frameTopZ : 0);
 
   const rawOuterX = new Float32Array(segs + 1);
@@ -224,7 +226,7 @@ export function buildSmoothSolidMeshArrays(modelData) {
         // és a fotó szélső pixelértékeiből sem öröklődik sarokkiemelkedés.
         x = ix * (1 - ft) + outerPtsX[seg] * ft;
         y = iy * (1 - ft) + outerPtsY[seg] * ft;
-        zTop = frameTopZ;
+        zTop = frameInnerTopZ * (1 - ft) + frameOuterTopZ * ft;
         zBot = frameBotZ;
       }
       positions.push(x, y, zTop, x, y, zBot);
