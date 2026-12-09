@@ -62,11 +62,18 @@ function quantizeColor(r, g, b) {
 function faceColor(model, a, b, c, colorMode = "color") {
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
-  const nz=ux*vy-uy*vx;
-  if (nz <= 0 || !model.rgbGrid) return 0;
+  const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+  // Csak a két, közel vízszintes domború képfelületet színezzük;
+  // az oldalfal és a keret maradjon a keret/anyag színével.
+  if (Math.abs(nz) < Math.hypot(nx,ny) * 2 || !model.rgbGrid) return 0;
+  const isBack = nz < 0;
+  if (isBack && !model.twoSided) return 0;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
   if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return 64;
-  const col=Math.max(0,Math.min(model.cols-1,Math.round(((x/model.artWidthMm)+0.5)*(model.cols-1))));
+  // A tükrözött hátoldali dombormű színmintáját is tükrözzük, hogy
+  // a színek az adott oldalon látható képrészhez igazodjanak.
+  const sampleX = isBack && model.mirrorBack ? -x : x;
+  const col=Math.max(0,Math.min(model.cols-1,Math.round(((sampleX/model.artWidthMm)+0.5)*(model.cols-1))));
   const row=Math.max(0,Math.min(model.rows-1,Math.round(((y/model.artHeightMm)+0.5)*(model.rows-1))));
   const i=(row*model.cols+col)*3;
   let red=model.rgbGrid[i], green=model.rgbGrid[i+1], blue=model.rgbGrid[i+2];
