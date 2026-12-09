@@ -19,6 +19,7 @@ import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
 import { initAi3DStudioUI } from "./ai3DStudioUI.js";
+import { UndoManager } from "./undoManager.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -38,6 +39,7 @@ class StudioAppShell {
     this.latestModelData = null;
 
     this.state = createInitialStudioState();
+    this.undoManager = new UndoManager(this, 20);
   }
 
   async init() {
@@ -96,6 +98,7 @@ class StudioAppShell {
     bindThemeSettings();
     bindPullToRefresh();
     this.bindProjectManagement();
+    this.undoManager.bindControls();
 
     langSelect?.addEventListener("change", (e) => {
       setLanguage(e.target.value);
@@ -172,6 +175,7 @@ class StudioAppShell {
         if (statusEl) statusEl.textContent = `A kép betöltődött, de a 3D modell nem készült el: ${error?.message || "ismeretlen hiba"}`;
         this.viewport?.showModelError?.(error);
       }
+          this.undoManager.record("Kép cseréje");
     });
 
     profileBtn?.addEventListener("click", () => {
@@ -364,6 +368,7 @@ class StudioAppShell {
     this.renderInspector();
     this.updateHeaderBadges();
     this.rebuildAndRender();
+    this.undoManager?.reset();
   }
 
   renderCatalog(queryText) {
