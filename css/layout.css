@@ -744,3 +744,19 @@ body { background: var(--bg-app); }
   .sidebar:not(.is-collapsed) { transform:translateX(0); }
   .sidebar.is-collapsed { transform:translateX(-105%); }
 }
+
+/* Hamburger drawer: account, app settings and personalization. */
+.app-menu-backdrop { display:none; position:fixed; inset:var(--topbar-h) 0 0; background:rgba(0,0,0,.58); z-index:85; }
+.app-menu-backdrop.is-visible { display:block; }
+.app-menu-drawer {
+  position:fixed; z-index:90; top:var(--topbar-h); bottom:0; left:0; width:min(320px,88vw);
+  padding:14px; background:var(--bg-panel); border-right:1px solid var(--border-subtle);
+  box-shadow:18px 0 42px rgba(0,0,0,.4); transform:translateX(-105%); transition:transform .22s ease;
+  display:flex; flex-direction:column; gap:8px;
+}
+.app-menu-drawer.is-open { transform:translateX(0); }
+.app-menu-header { display:flex; align-items:center; justify-content:space-between; padding:4px 0 12px; border-bottom:1px solid var(--border-subtle); margin-bottom:6px; }
+.app-menu-item { display:flex; justify-content:space-between; align-items:center; width:100%; padding:12px; border:1px solid var(--border-subtle); border-radius:9px; background:var(--bg-elevated); color:var(--text-main); text-align:left; font:500 .9rem system-ui; }
+.app-menu-item span { color:var(--text-muted); font-size:.72rem; }
+.palette-color-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0; color:var(--text-muted); font-size:.8rem; }
+.palette-color-row input[type=color] { width:54px; height:32px; padding:2px; border:1px solid var(--border-subtle); border-radius:7px; background:var(--bg-app); }
