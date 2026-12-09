@@ -79,3 +79,136 @@ export function bindStudioInspectorEvents(app) {
       decimals: 0,
       onValue: (v) => { app.state.frameInnerCornerRadiusPct = v; }
     });
+
+    bindPairedControl(app, {
+      idBase: "frameEdgeBow",
+      min: -100,
+      max: 100,
+      decimals: 0,
+      onValue: (v) => { app.state.frameEdgeBowPct = v; }
+    });
+
+    bindPairedControl(app, {
+      idBase: "frameInnerDia",
+      min: 10,
+      max: 250,
+      decimals: 1,
+      onValue: (v) => {
+        app.state.frameInnerDiameterMm = v;
+        if (app.state.frameOuterDiameterMm <= v) {
+          app.state.frameOuterDiameterMm = Number((v + 4).toFixed(1));
+          const outerRng = document.getElementById("rng_frameOuterDia");
+          const outerNum = document.getElementById("num_frameOuterDia");
+          const outerLbl = document.getElementById("lbl_frameOuterDia");
+          if (outerRng) outerRng.value = String(app.state.frameOuterDiameterMm);
+          if (outerNum) outerNum.value = app.state.frameOuterDiameterMm.toFixed(1);
+          if (outerLbl) outerLbl.textContent = app.state.frameOuterDiameterMm.toFixed(1);
+        }
+      }
+    });
+
+    bindPairedControl(app, { idBase: "zoomPct", min: 50, max: 300, decimals: 0, onValue: (v) => { app.state.zoomPct = v; } });
+    bindPairedControl(app, { idBase: "offsetX", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetXPct = v; } });
+    bindPairedControl(app, { idBase: "offsetY", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetYPct = v; } });
+    bindPairedControl(app, { idBase: "smoothPct", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.edgeSmoothStrength = v / 100; } });
+    document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => { app.state.flipHorizontal = Boolean(e.target.checked); app.rebuildAndRender(); });
+    document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => { app.state.materialPreset = e.target.value; app.rebuildAndRender(); });
+    document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => { app.state.printColorMode = e.target.value; app.rebuildAndRender(); });
+    document.getElementById("ctrlPaletteCount")?.addEventListener("change", (e) => {
+      app.state.paletteCount = Number(e.target.value);
+      app.state.paletteColors = [];
+      const host = document.getElementById("paletteColorControls");
+      if (host) host.dataset.count = "";
+      app.rebuildAndRender();
+    });
+    document.getElementById("ctrlPaletteDither")?.addEventListener("change", (e) => {
+      app.state.paletteDither = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+    document.getElementById("ctrlSuggestPalette")?.addEventListener("click", () => {
+      app.state.paletteColors = [];
+      const host = document.getElementById("paletteColorControls");
+      if (host) host.dataset.count = "";
+      app.rebuildAndRender();
+    });
+
+    bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
+    bindPairedControl(app, { idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { app.state.reliefDepthMm = v; } });
+
+    document.getElementById("ctrlInvertRelief")?.addEventListener("change", (e) => {
+      app.state.invertRelief = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+
+    document.getElementById("ctrlBacklit")?.addEventListener("change", (e) => {
+      app.state.backlit = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+
+    document.getElementById("ctrlReliefSides")?.addEventListener("change", (e) => {
+      app.state.twoSided = e.target.value === "two";
+      app.rebuildAndRender();
+    });
+
+
+    document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", async () => {
+      if (!app.latestModelData) return;
+      const target = document.getElementById("ctrl3mfTarget")?.value || "bambu";
+      const name = app.state.mode + "_" + app.state.shapeId + "_" +
+        Math.round(app.latestModelData.widthMm) + "x" +
+        Math.round(app.latestModelData.heightMm) + "mm_" + target + ".3mf";
+      try {
+        await exportSolidModelTo3MF(app.latestModelData, name, target, app.state.printColorMode);
+      } catch (error) {
+        window.alert(error?.message || "A 3MF exportálása nem sikerült.");
+      }
+    });
+  }
+
+function syncPairedValue(idBase, value) {
+  const formatted = String(Math.round(Number(value)));
+  const rng = document.getElementById('rng_' + idBase);
+  const num = document.getElementById('num_' + idBase);
+  const lbl = document.getElementById('lbl_' + idBase);
+  if (rng) rng.value = formatted;
+  if (num) num.value = formatted;
+  if (lbl) lbl.textContent = formatted;
+}
+
+function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
+    const rng = document.getElementById(`rng_${idBase}`);
+    const num = document.getElementById(`num_${idBase}`);
+    const lbl = document.getElementById(`lbl_${idBase}`);
+    if (!rng || !num) return;
+
+    const clampAndFormat = (raw) => {
+      const parsed = Number(raw);
+      if (!Number.isFinite(parsed)) return null;
+      const clamped = Math.max(min, Math.min(max, parsed));
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round(clamped * factor) / factor;
+      return {
+        numVal: rounded,
+        textVal: decimals > 0 ? rounded.toFixed(decimals) : String(Math.round(rounded))
+      };
+    };
+
+    rng.addEventListener("input", (e) => {
+      const res = clampAndFormat(e.target.value);
+      if (!res) return;
+      num.value = res.textVal;
+      if (lbl) lbl.textContent = res.textVal;
+      onValue(res.numVal);
+      app.rebuildAndRender();
+    });
+
+    num.addEventListener("change", (e) => {
+      const res = clampAndFormat(e.target.value);
+      if (!res) return;
+      num.value = res.textVal;
+      rng.value = String(res.numVal);
+      if (lbl) lbl.textContent = res.textVal;
+      onValue(res.numVal);
+      app.rebuildAndRender();
+    });
+  }
