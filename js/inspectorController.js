@@ -177,6 +177,14 @@ function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
     const num = document.getElementById(`num_${idBase}`);
     const lbl = document.getElementById(`lbl_${idBase}`);
     if (!rng || !num) return;
+    const updateRangeFill = () => {
+      const minValue = Number(rng.min || 0);
+      const maxValue = Number(rng.max || 100);
+      const currentValue = Number(rng.value || minValue);
+      const percent = maxValue > minValue ? ((currentValue - minValue) / (maxValue - minValue)) * 100 : 0;
+      rng.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, percent))}%`);
+    };
+    updateRangeFill();
 
     const clampAndFormat = (raw) => {
       const parsed = Number(raw);
@@ -194,6 +202,7 @@ function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
       const res = clampAndFormat(e.target.value);
       if (!res) return;
       num.value = res.textVal;
+      updateRangeFill();
       if (lbl) lbl.textContent = res.textVal;
       onValue(res.numVal);
       app.rebuildAndRender();
@@ -204,6 +213,7 @@ function bindPairedControl(app, { idBase, min, max, decimals = 0, onValue }) {
       if (!res) return;
       num.value = res.textVal;
       rng.value = String(res.numVal);
+      updateRangeFill();
       if (lbl) lbl.textContent = res.textVal;
       onValue(res.numVal);
       app.rebuildAndRender();
