@@ -31,6 +31,31 @@ function makeModel({ mode = "lithophane", frameEnabled = false, twoSided = false
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 
+function makeStoredZip(entries) {
+  const encoder = new TextEncoder();
+  const crc = bytes => { let value = 0xffffffff; for (const byte of bytes) { value ^= byte; for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0); } return (value ^ 0xffffffff) >>> 0; };
+  const locals = [], centrals = []; let offset = 0;
+  for (const [name, content] of entries) {
+    const nameBytes = encoder.encode(name), data = encoder.encode(content), checksum = crc(data);
+    const local = new Uint8Array(30 + nameBytes.length + data.length), lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, checksum, true);
+    lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true); local.set(nameBytes, 30); local.set(data, 30 + nameBytes.length);
+    locals.push(local);
+    const central = new Uint8Array(46 + nameBytes.length), cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, checksum, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); central.set(nameBytes, 46);
+    centrals.push(central); offset += local.length;
+  }
+  const centralSize = centrals.reduce((sum, item) => sum + item.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, end], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel" });
+}
+
+
 function checkMesh(model, checkManifold = false) {
   const mesh = buildStudioMesh(model);
   assert(mesh.vertexCount > 0, "A háló nem tartalmaz csúcsokat.");
@@ -66,6 +91,15 @@ function checkMesh(model, checkManifold = false) {
 }
 
 const tests = [
+  { name: "3MF import – tárolt ZIP, egységátváltás és mesh", run: async () => {
+    const rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel0"/></Relationships>';
+    const model = '<?xml version="1.0"?><model unit="centimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
+    const blob = makeStoredZip([["_rels/.rels", rels], ["3D/3dmodel.model", model]]);
+    const result = await import3DModel(new File([blob], "sample.3mf"));
+    assert(result.mesh.vertexCount === 3 && result.mesh.triangleCount === 1, "A 3MF mesh elemszáma hibás.");
+    assert(result.mesh.bounds.size[0] === 10 && result.mesh.unit === "millimeter", "A 3MF mértékegység-átváltása hibás.");
+  } },
+
   { name: "STL import – bináris háromszög", run: async () => {
     const buffer = new ArrayBuffer(134), view = new DataView(buffer);
     view.setUint32(80, 1, true);
