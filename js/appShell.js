@@ -14,6 +14,7 @@ import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 import { bindStudioNavigation } from "./studioNavigation.js";
 import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
+import { suggestPalette, quantizeImage } from "./colorPaletteOptimizer.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -70,6 +71,9 @@ class StudioAppShell {
 
   bindShellChrome() {
     const menuBtn = document.getElementById("menuToggleBtn");
+    const appMenu = document.getElementById("appMenuDrawer");
+    const appMenuBackdrop = document.getElementById("appMenuBackdrop");
+    const closeAppMenu = document.getElementById("closeAppMenuBtn");
     const collapseBtn = document.getElementById("collapseSidebarBtn");
     const sidebar = document.getElementById("catalogSidebar");
     const backdrop = document.getElementById("mobileBackdrop");
