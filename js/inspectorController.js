@@ -87,6 +87,16 @@ export function bindStudioInspectorEvents(app) {
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
     bindPairedControl(app, { idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { app.state.reliefDepthMm = v; } });
 
+    document.getElementById("ctrlInvertRelief")?.addEventListener("change", (e) => {
+      app.state.invertRelief = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+
+    document.getElementById("ctrlBacklit")?.addEventListener("change", (e) => {
+      app.state.backlit = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+
     document.getElementById("ctrlReliefSides")?.addEventListener("change", (e) => {
       app.state.twoSided = e.target.value === "two";
       app.rebuildAndRender();
