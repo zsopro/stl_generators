@@ -130,3 +130,8 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/projectRepository.js` – Böngészőoldali projekt-adattár IndexedDB-re építve. Projekt mentése/frissítése, listázása, betöltése és törlése; verziózott projektrekord, Studio-állapot és opcionális forráskép-Blob tárolása.
 - A generált háló/STL/3MF nem kerül a projektrekordba: a modell a forrásképből és a mentett beállításokból újraépíthető.
 - A modul jelenleg önálló adattárolási réteg; a felhasználói Projektek felület és az appShell integráció még nincs bekötve.
+## Projektkezelő felület – adattár bekötése
+- `index.html` – A felső Projektek navigációhoz tartozó párbeszédablak, projekt-névmező, mentés/mentés újként műveletek és projektlista.
+- `js/studioNavigation.js` – A felső Projektek gomb az alkalmazás projektkezelőjét nyitja meg.
+- `js/appShell.js` – Projektmentés, lista-megjelenítés, megnyitás, törlés, kép Blob-konverzió és munkamenet-frissítés; mobil eszköztár-hozzáférés.
+- `locales/hu.json`, `locales/en.json` – Projektkezelő feliratok és visszajelzések magyarul és angolul.
