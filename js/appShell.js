@@ -110,6 +110,24 @@ class StudioAppShell {
     const profileBtn = document.getElementById("profileBtn");
     const profileDialog = document.getElementById("profileDialog");
     const closeProfileBtn = document.getElementById("closeProfileBtn");
+    const navLithoBtn = document.getElementById("navLithophaneBtn");
+    const navEmbossBtn = document.getElementById("navEmbossBtn");
+    const navShapesBtn = document.getElementById("navShapesBtn");
+    const setModeFromNav = (mode) => {
+      this.state.mode = mode;
+      this.updateHeaderBadges();
+      this.renderInspector();
+      this.rebuildAndRender();
+      navLithoBtn?.classList.toggle("is-active", mode === "lithophane");
+      navEmbossBtn?.classList.toggle("is-active", mode === "emboss");
+    };
+    navLithoBtn?.addEventListener("click", () => setModeFromNav("lithophane"));
+    navEmbossBtn?.addEventListener("click", () => setModeFromNav("emboss"));
+    navShapesBtn?.addEventListener("click", () => {
+      sidebar?.classList.toggle("is-mobile-open");
+      backdrop?.classList.toggle("is-visible");
+    });
+
 
     langSelect?.addEventListener("change", (e) => {
       setLanguage(e.target.value);
