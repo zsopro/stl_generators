@@ -22,8 +22,10 @@ export function bindStudioNavigation(app) {
   emboss?.addEventListener("click", () => setMode("emboss"));
   shapes?.addEventListener("click", () => {
     if (window.innerWidth <= 900) {
-      sidebar?.classList.toggle("is-mobile-open");
-      backdrop?.classList.toggle("is-visible");
+      const open = !sidebar?.classList.contains("is-mobile-open");
+      sidebar?.classList.toggle("is-mobile-open", open);
+      sidebar?.classList.toggle("is-collapsed", !open);
+      backdrop?.classList.toggle("is-visible", open);
     } else {
       sidebar?.classList.toggle("is-collapsed");
     }
