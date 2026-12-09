@@ -294,6 +294,22 @@ class StudioAppShell {
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
   }
 
+  renderPaletteControls() {
+    const host = document.getElementById("paletteColorControls");
+    if (!host) return;
+    const colors = this.state.paletteColors || [];
+    if (host.dataset.count === String(colors.length) && host.childElementCount === colors.length) return;
+    host.dataset.count = String(colors.length);
+    host.innerHTML = colors.map((color, i) => `
+      <label class="palette-color-row"><span>Filament ${i + 1}</span><input type="color" data-palette-index="${i}" value="${color}" aria-label="Filament ${i + 1} színe"/></label>
+    `).join("");
+    host.querySelectorAll("input[type=color]").forEach(input => input.addEventListener("input", e => {
+      const index = Number(e.target.dataset.paletteIndex);
+      this.state.paletteColors[index] = e.target.value.toUpperCase();
+      this.rebuildAndRender();
+    }));
+  }
+
   createDemoArt() {
     const c = document.createElement("canvas");
     c.width = 256;
