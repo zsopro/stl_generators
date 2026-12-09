@@ -64,5 +64,6 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 ## Keret-, előnézet- és mobilfelület-javítások
 - [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A keret felső felülete külön színindexet kap; a 3D előnézetben és 3MF-ben a kiválasztott alapanyag-preset színe jelenik meg, a kép színmintája a belső alakzatra korlátozódik.
 - [MEGVALÓSÍTOTT, MÉG NEM KÜLSŐLEG VALIDÁLT] A 3MF ZIP központi könyvtárának fejlécében egy felesleges 2 bájtos mező eltávolítva; a korábbi exportok központi könyvtár mezőeltolódása javítva.
+- [MEGVALÓSÍTOTT] A böngészőoldali 3MF-validátor már a ZIP központi könyvtárát, az EOCD rekordot, a bejegyzésszámot, a méreteket, az eltolásokat és a helyi fejlécekkel való egyezést is ellenőrzi.
 - [MEGVALÓSÍTOTT] Az alapminta középső jelölése eltávolítva, így kép nélküli induláskor nem jelenik meg kicsinyített alakzat a modell közepén.
 - [MEGVALÓSÍTOTT] A félreérthető „Belső margó + alakzat maszk” második előnézeti kártya eltávolítva; a mobil elrendezés tömörebb és a paramétermezők könnyebben kezelhetők.
