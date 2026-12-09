@@ -111,7 +111,21 @@ export function renderStudioInspector(app) {
         <input id="ctrlFlipH" type="checkbox" ${app.state.flipHorizontal ? "checked" : ""} />
         <span>${t("param.flipH")}</span>
       </label>
-            <label class="param-field">
+                  <div class="control-group palette-control-group">
+        <h4>Filamentpaletta</h4>
+        <label class="param-field"><span>Képszínek száma</span><select id="ctrlPaletteCount">
+          <option value="2" ${app.state.paletteCount === 2 ? "selected" : ""}>2</option>
+          <option value="4" ${app.state.paletteCount === 4 ? "selected" : ""}>4</option>
+          <option value="7" ${app.state.paletteCount === 7 ? "selected" : ""}>7</option>
+          <option value="9" ${app.state.paletteCount === 9 ? "selected" : ""}>9</option>
+          <option value="12" ${app.state.paletteCount === 12 ? "selected" : ""}>12</option>
+          <option value="16" ${app.state.paletteCount === 16 ? "selected" : ""}>16</option>
+        </select></label>
+        <div id="paletteColorControls"></div>
+        <label class="checkbox-row"><input id="ctrlPaletteDither" type="checkbox" ${app.state.paletteDither !== false ? "checked" : ""}/><span>Finom színkeverés (dithering)</span></label>
+        <button type="button" id="ctrlSuggestPalette" class="btn-export-stl">Automatikus színjavaslat</button>
+      </div>
+<label class="param-field">
         <span>Nyomtatási színmód</span>
         <select id="ctrlPrintColorMode">
           <option value="grayscale" ${app.state.printColorMode === "grayscale" ? "selected" : ""}>Fekete-fehér</option>
@@ -131,6 +145,7 @@ export function renderStudioInspector(app) {
     container.appendChild(extraCard);
 
     bindStudioInspectorEvents(app);
+    app.renderPaletteControls?.();
     app.preview2D.render();
   
 }
