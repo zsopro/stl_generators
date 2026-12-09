@@ -151,3 +151,11 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [TERVEZETT] Az appShell integráció során a kép Blob-ba alakítása, visszatöltéskor biztonságos képdekódolás és a korábbi munkamenet felülírása előtti felhasználói megerősítés.
 - [TERVEZETT] Későbbi szerveroldali fiókhoz kötésnél ugyanennek a projekt-adatmodellnek külön remote repository adaptere; a kliensoldali IndexedDB nem tekintendő felhasználói fiókhoz kötött vagy szinkronizált tárhelynek.
 - [ELLENŐRZÉS KORLÁTJA] A modul GitHubra került, de böngészős IndexedDB CRUD-próba, újratöltés utáni visszaolvasás, nagyobb képfájlokkal végzett próba és automatizált teszt még nem történt.
+## 10. Projektkezelő felület integrációja
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM TESZTELT] A felső Projektek navigáció és a mobil eszköztár gombja megnyitja a projektkezelő párbeszédablakot.
+- [MEGVALÓSÍTOTT] A felületen projekt menthető az aktuális azonosító frissítésével, illetve külön új projektpéldányként is. A projektlista megjeleníti a nevet, generátormódot, módosítási időt és a forráskép meglétét.
+- [MEGVALÓSÍTOTT] A mentés az aktuális Studio-állapotot és a forrásképet PNG Blobként tárolja az IndexedDB adattárban. A képfájl mentése a projektrekord mentése előtt történik.
+- [MEGVALÓSÍTOTT] Projektmegnyitáskor a rekord és a forráskép betöltése/dekódolása az aktuális állapot cseréje előtt történik. Hiányzó projekt vagy dekódolási hiba esetén az aktuális szerkesztési munkamenet nem kerül lecserélésre.
+- [MEGVALÓSÍTOTT] Projekt törlése előtt a felhasználó megerősítést ad; a törölt projekt az aktív projektazonosítóból is kikerül, ha éppen az volt megnyitva.
+- [MEGVALÓSÍTOTT] A felület magyar és angol fordításokat használ, és mobilon is elérhető a Projektek művelet.
+- [ELLENŐRZÉS KORLÁTJA] A GitHub-forráskód visszaolvasása és az integrációs hivatkozások ellenőrzése megtörtént. Valós böngészős IndexedDB mentés/betöltés/törlés, újratöltés utáni tartósság, mobilos használat és hibaszimuláció még nem történt.
