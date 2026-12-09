@@ -14,7 +14,7 @@ import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 import { bindStudioNavigation } from "./studioNavigation.js";
 import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
-import { suggestPalette, quantizeImage } from "./colorPaletteOptimizer.js";
+import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -307,6 +307,8 @@ class StudioAppShell {
     this.latestModelData.paletteColors = optimized.palette;
     this.latestModelData.paletteIndexGrid = optimized.indices;
     this.latestModelData.displayRgbGrid = optimized.rgb;
+    const frameHex = ({ pla_white: "#E2E8F0", silk_white: "#F8FAFC", gold: "#EAB308", marble: "#DBE2EC", bronze: "#B45309" })[this.state.materialPreset] || "#E2E8F0";
+    this.latestModelData.framePaletteIndex = nearestPaletteIndex(frameHex, optimized.palette);
     this.renderPaletteControls();
     this.latestModelData.materialPreset = this.state.materialPreset;
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
