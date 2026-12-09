@@ -57,7 +57,7 @@ function faceColor(model, a, b, c) {
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nz=ux*vy-uy*vx;
-  if (nz <= 0 || !model.rgbGrid) return 0;
+  if (nz >= 0 || !model.rgbGrid) return 0;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
   const col=Math.max(0,Math.min(model.cols-1,Math.round(((x/model.artWidthMm)+0.5)*(model.cols-1))));
   const row=Math.max(0,Math.min(model.rows-1,Math.round(((y/model.artHeightMm)+0.5)*(model.rows-1))));
