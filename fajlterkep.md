@@ -156,7 +156,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/meshImport.js` – Formátumfüggetlen hálóimportáló. Bináris és ASCII STL, valamint 3MF ZIP-csomag beolvasása közös `positions/indices` hálóba.
 - STL esetén a fájl hosszát, háromszögszámát és koordinátáit ellenőrzi; jelzi, hogy az STL nem tartalmaz mértékegységet.
 - 3MF esetén ellenőrzi a ZIP központi könyvtárát, bejegyzéseit, CRC32 értékeit, méretkorlátait és a modell XML-t; kezeli a tárolt és deflate-raw ZIP-bejegyzéseket, a build item transzformációkat és a mértékegység-átváltást.
-- A 3MF anyagpaletta és háromszög-anyagindexek metaadatként megmaradnak. A komponens-alapú objektumokat az első verzió kifejezetten elutasítja, nem hagyja el csendben.
+- A 3MF BaseMaterials és ColorGroup paletták, valamint a háromszög-anyagindexek metaadatként megmaradnak. A komponens-alapú objektumokat az első verzió kifejezetten elutasítja, nem hagyja el csendben.
 - Az importáló az eredeti File/Blob referenciát visszaadja, de nem módosítja és nem írja felül a forrásfájlt.
 - `tests/regression.js` – bináris STL, ASCII STL, csonka STL és egyszerű tárolt ZIP-es 3MF import regressziós esetek.
 - Korlát: a fájlimport API elkészült, de még nincs felhasználói feltöltőfelület, 3D előnézeti bekötés vagy javítási/export munkafolyamat. Böngészős tesztfuttatás még szükséges.
