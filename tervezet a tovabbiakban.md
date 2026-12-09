@@ -86,3 +86,30 @@ A stílus, kinézet, funkció és végcél a "the3dai.com"-hez hasonló oldal le
 ## 4. Technikai irányelvek a további fejlesztésekhez
 * **Külön fájl, tiszta kommentelés:** Minden új függvény és modul külön fájlba kerül, magyar fejléc-összefoglalóval és soronkénti kommentekkel.
 * **Kliensoldali generálás, szerveroldali jogosultság:** Az STL-előállítás a böngészőben fut, míg az előfizetés-ellenőrzés, a webhookok és a kvóták szerveroldalon érvényesülnek.
+
+
+---
+
+## 6. Aktuális fejlesztési munkaterv – 3MF és színes nyomtatás
+
+**Állapotjelölések:**
+- [TERVEZETT] Megbeszélt vagy elfogadott cél; a kód még nem készült el.
+- [MEGVALÓSÍTOTT] A kód bekerült a fejlesztési ágba, de működése még nincs teljes körűen kipróbálva.
+- [ELLENŐRZÖTT] Konkrét teszttel ténylegesen ellenőrzött működés.
+
+### 6.1. 3MF export – aktuális állapot és következő feladatok
+- [MEGVALÓSÍTOTT] Böngészőoldali 3MF-exportáló modul és ZIP-csomagolás.
+- [MEGVALÓSÍTOTT] RGB-adatok továbbítása a modellépítésből, háromszög-alapú BaseMaterials szín-hozzárendelés és szürkeárnyalatos exportmód.
+- [MEGVALÓSÍTOTT] Felületi színmód-választó: fekete-fehér, színes, színes fehér háttérrel; a választás átadása az exportálónak.
+- [TERVEZETT] A 3MF csomag ZIP/XML/3MF szerkezeti validálása.
+- [TERVEZETT] Próbaexportok megnyitása Bambu Studio, OrcaSlicer és PrusaSlicer programban; színek és filament-hozzárendelések ellenőrzése.
+- [TERVEZETT] A „színes, fehér háttérrel” jelentésének pontosítása, majd a megfelelő hordozómodell vagy külön nyomtatható háttérkép megvalósítása.
+- [TERVEZETT] A target paraméter tényleges slicer-specifikus szerepének tisztázása; jelenleg nem tekinthető célprogram-specifikus exportnak.
+
+### 6.2. Fejlesztési sorrend
+1. A 3MF csomag technikai validálása.
+2. A 3MF megnyitásának és színkezelésének ellenőrzése a cél-szeletelőkben.
+3. A fehér háttér/hordozó koncepciójának véglegesítése.
+4. Csak ezután jelölhető a színes 3MF export ELLENŐRZÖTT-nek.
+
+A fejlesztés a feature/multicolor-3mf ágon történik. A main és a különálló litofan_es_dombor repó nem módosítható e munka részeként külön döntés nélkül.
