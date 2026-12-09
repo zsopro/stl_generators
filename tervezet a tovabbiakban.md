@@ -341,3 +341,12 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [MEGVALÓSÍTOTT] A félreérthető „Belső margó + alakzat maszk” második előnézeti kártya eltávolítva; a mobil elrendezés tömörebb és a paramétermezők könnyebben kezelhetők.
 
 - [MEGVALÓSÍTOTT, MOBILON MÉG ELLENŐRIZENDŐ] A mobil 3D előnézet kisebb, 26–28dvh közötti magasságot kapott, hogy a modell folyamatosan látható maradjon, miközben több beállítás férjen a képernyőre.
+
+## Szilárdtest-háló zártságának javítása
+- [MEGVALÓSÍTOTT, SZINTETIKUS GEOMETRIAI REGRESSZIÓTESZTTEL ELLENŐRZÖTT] A `solidGeometryBuilder.js` körvarrata index szerint is záródik: a gyűrűk 360 egyedi szegmenst tárolnak, a záró szegmens az első csúcshoz kapcsolódik, nincs duplikált varratcsúcs.
+- [MEGVALÓSÍTOTT] A kép és a keret átmenetéből eltávolítva az azonos XY-helyre eső, nulla szélességű köztes gyűrű; a keret gyűrűi folytonosan interpolálnak a képfelület peremétől a külső peremig.
+- [MEGVALÓSÍTOTT] A felső és alsó ventilátorok, valamint a külső oldalfal háromszögsorrendje kifelé mutató, egységes normálirányt követ.
+- [MEGVALÓSÍTOTT] A 3MF szín-hozzárendelése a pozitív Z normálú felső felületeket színezi, összhangban az új háromszögsorrenddel.
+- [MEGVALÓSÍTOTT] A 3MF-validátor elutasítja a degenerált háromszögeket, a nyitott/nem-manifold éleket és az inkonzisztens élirányokat.
+- [ELLENŐRZÖTT, SZINTETIKUS TESZT] A módosított 360 szegmenses, 96 radiális + 8 keretgyűrűs tesztgeometria 149 760 háromszöget eredményezett; 0 degenerált háromszög, 0 nyitott él, 0 túlhasznált él és 0 inkonzisztens élirány mellett.
+- [ISMERT KORLÁT] A feltöltött korábbi `lithophane_rect_86x86mm_bambu.3mf` még a régi geometriát tartalmazza: azon 720 degenerált háromszög és 422 nyitott él volt mérhető. Az új kódot még böngészőben kell futtatni, majd új exporttal valós szeletelőben ellenőrizni.
