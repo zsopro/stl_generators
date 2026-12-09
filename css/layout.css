@@ -553,3 +553,6 @@ html, body {
   .mode-pill { display: none; }
   .viewport-pane { height: 34dvh; min-height: 200px; }
 }
+
+/* A korábbi, félreérthető belső maszk-kártyát kivettük a munkafelületből. */
+#restored2dPreviews { display: none !important; }
