@@ -127,6 +127,14 @@
         <button type="button" class="icon-btn" id="closeAppearanceBtn" aria-label="Bezárás">✕</button>
       </div>
       <div class="modal-body appearance-options">
+        <section class="interaction-settings" aria-labelledby="interactionSettingsTitle">
+          <h4 id="interactionSettingsTitle" data-i18n="settings.interactionTitle">Érintési beállítások</h4>
+          <label class="interaction-setting-row" for="pullRefreshToggle">
+            <span><strong data-i18n="settings.pullRefresh">Lehúzásos frissítés</strong><small data-i18n="settings.pullRefreshHint">A felső eszköztáron lefelé húzva újratölti az oldalt.</small></span>
+            <input id="pullRefreshToggle" type="checkbox" />
+          </label>
+          <p class="interaction-setting-note" data-i18n="settings.screenshotNote">A képernyőkép tiltását a böngésző vagy az Android szabályozza; a weboldal ezt nem tudja kapcsolni.</p>
+        </section>
         <button type="button" class="theme-option" data-theme-choice="orange-red" aria-pressed="false">
           <span class="theme-swatch theme-swatch-orange"></span>
           <span><strong>Narancs – piros</strong><small>Meleg, élénk kiemelés</small></span>
