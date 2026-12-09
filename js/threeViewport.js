@@ -213,6 +213,12 @@ export class ThreeViewport {
 
     const material = this.createMaterial(modelData.mode, materialPreset, backlit);
     material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off" && colorMode !== "material");
+    // In full-color mode, keep the photograph's RGB values neutral; the frame
+    // already carries its selected preset as vertex colors.
+    if (material.vertexColors) {
+      material.color.set(0xffffff);
+      material.metalness = Math.min(material.metalness, 0.06);
+    }
     material.side = THREE.DoubleSide;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
