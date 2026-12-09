@@ -113,6 +113,19 @@ export function bindStudioInspectorEvents(app) {
     document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => { app.state.flipHorizontal = Boolean(e.target.checked); app.rebuildAndRender(); });
     document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => { app.state.materialPreset = e.target.value; app.rebuildAndRender(); });
     document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => { app.state.printColorMode = e.target.value; app.rebuildAndRender(); });
+    document.getElementById("ctrlPaletteCount")?.addEventListener("change", (e) => {
+      app.state.paletteCount = Number(e.target.value);
+      app.state.paletteColors = [];
+      app.rebuildAndRender();
+    });
+    document.getElementById("ctrlPaletteDither")?.addEventListener("change", (e) => {
+      app.state.paletteDither = Boolean(e.target.checked);
+      app.rebuildAndRender();
+    });
+    document.getElementById("ctrlSuggestPalette")?.addEventListener("click", () => {
+      app.state.paletteColors = [];
+      app.rebuildAndRender();
+    });
 
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
     bindPairedControl(app, { idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { app.state.reliefDepthMm = v; } });
