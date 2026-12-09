@@ -45,7 +45,7 @@
   <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Fiók és személyre szabás">
     <div class="app-menu-header"><strong>Fiók és beállítások</strong><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
     <button type="button" class="app-menu-item" id="appMenuProfileBtn">Fiók és profil</button>
-    <button type="button" class="app-menu-item" id="appMenuSettingsBtn">Alkalmazásbeállítások <span>Hamarosan</span></button>
+    <button type="button" class="app-menu-item" id="appMenuSettingsBtn">Alapbeállítások <span>Megjelenés</span></button>
     <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn">Személyre szabás <span>Hamarosan</span></button>
   </aside>
 
@@ -113,6 +113,37 @@
       </div>
     </main>
   </div>
+
+
+  <!-- Globális megjelenési beállítások -->
+  <dialog class="modal-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="appearanceTitle">Alapbeállítások</h3>
+          <p class="appearance-subtitle">Az alkalmazás színtémája</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeAppearanceBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body appearance-options">
+        <button type="button" class="theme-option" data-theme-choice="orange-red" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-orange"></span>
+          <span><strong>Narancs – piros</strong><small>Meleg, élénk kiemelés</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="green" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-green"></span>
+          <span><strong>Zöld – sötétzöld</strong><small>Természetes, visszafogott</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="yellow" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-yellow"></span>
+          <span><strong>Sárga – sötétsárga</strong><small>Kontrasztos, jól látható</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Alap profil / előfizetés / státusz modális ablak -->
   <dialog class="modal-dialog" id="profileDialog">
