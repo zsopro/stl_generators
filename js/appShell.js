@@ -149,8 +149,14 @@ class StudioAppShell {
       }
 
       this.preview2D.setSourceImage(img, true);
-      // A paletta már a kép betöltésekor, a kép tényleges RGB-rácsából készül.
-      this.applyAutomaticPalette();
+      // A paletta és a 3D háló ugyanabból a betöltött képből épül fel.
+      try {
+        this.applyAutomaticPalette();
+      } catch (error) {
+        console.error("Image-to-model generation failed:", error);
+        if (statusEl) statusEl.textContent = `A kép betöltődött, de a 3D modell nem készült el: ${error?.message || "ismeretlen hiba"}`;
+        this.viewport?.showModelError?.(error);
+      }
     });
 
     profileBtn?.addEventListener("click", () => {
