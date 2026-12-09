@@ -148,3 +148,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/threeMFExporter.js` – 3MF Blob előállítása, ZIP/XML validálása és opcionális közvetlen letöltés.
 - `js/inspectorController.js` – Az STL és 3MF exportgombokat a diagnosztikai munkafolyamathoz köti.
 - A diagnosztika külön réteg; a külső szeletelő-kompatibilitást nem igazolja.
+
+- `js/exportDiagnosticsUI.js` – A diagnosztikai ablak reszponzív megjelenítése: széles desktop modal, kétoszlopos kompakt eredménylista, sticky fejléc és bezárógomb, mobilon tömör egyoszlopos lista.
