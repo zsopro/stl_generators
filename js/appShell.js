@@ -95,15 +95,6 @@ class StudioAppShell {
       }
     });
 
-    menuBtn?.addEventListener("click", () => {
-      if (window.innerWidth <= 900) {
-        sidebar?.classList.toggle("is-mobile-open");
-        backdrop?.classList.toggle("is-visible");
-      } else {
-        sidebar?.classList.toggle("is-collapsed");
-      }
-    });
-
     collapseBtn?.addEventListener("click", () => {
       sidebar?.classList.toggle("is-collapsed");
     });
