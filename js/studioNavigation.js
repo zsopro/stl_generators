@@ -21,8 +21,12 @@ export function bindStudioNavigation(app) {
   litho?.addEventListener("click", () => setMode("lithophane"));
   emboss?.addEventListener("click", () => setMode("emboss"));
   shapes?.addEventListener("click", () => {
-    sidebar?.classList.toggle("is-mobile-open");
-    backdrop?.classList.toggle("is-visible");
+    if (window.innerWidth <= 900) {
+      sidebar?.classList.toggle("is-mobile-open");
+      backdrop?.classList.toggle("is-visible");
+    } else {
+      sidebar?.classList.toggle("is-collapsed");
+    }
   });
 
   litho?.classList.toggle("is-active", app.state.mode === "lithophane");
