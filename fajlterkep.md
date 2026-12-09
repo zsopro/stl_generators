@@ -140,3 +140,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/regression.js` – Szintetikus Litofán/Dombormű modelladatokkal futó ellenőrzések: Studio Core adatvalidáció, geometria-alapellenőrzések, degenerált háromszögek, egy keretes modell teljes élzártsága és hibás bemenet elutasítása.
 - A tesztoldal a Three.js 0.169.0 verzióját ugyanarról a CDN-ről importálja, mint az alkalmazás. Internetkapcsolat szükséges a Three.js modul betöltéséhez; fizetős szolgáltatás és backend nem szükséges.
 - A tesztkészlet jelenleg első alapréteg. STL/3MF fájlszintű tesztek és export előtti önellenőrzés még fejlesztendő.
+
+## Exportdiagnosztika és fájl-visszaellenőrzés
+- `js/exportDiagnostics.js` – Közös hálódiagnosztika, STL bináris fájl visszaolvasása és exportált elemszámok összehasonlítása a forrás hálóval; 3MF validátor adapterezése.
+- `js/exportDiagnosticsUI.js` – Külön Studio Diagnostics párbeszédablak, tételes vizsgálati eredmények, figyelmeztetések/hibák és a sikeres ellenőrzés utáni letöltés.
+- `js/stlExporter.js` – Bináris STL Blob előállítása opcionális közvetlen letöltéssel; diagnosztikai módban letöltés nélkül adja vissza a fájlt.
+- `js/threeMFExporter.js` – 3MF Blob előállítása, ZIP/XML validálása és opcionális közvetlen letöltés.
+- `js/inspectorController.js` – Az STL és 3MF exportgombokat a diagnosztikai munkafolyamathoz köti.
+- A diagnosztika külön réteg; a külső szeletelő-kompatibilitást nem igazolja.
