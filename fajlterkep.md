@@ -111,3 +111,9 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - [MEGVALÓSÍTOTT] Új modul: `js/themeSettings.js`; az `appShell.js` inicializálja. A `index.html` tartalmazza a megjelenési beállítások párbeszédablakát.
 - [MEGVALÓSÍTOTT] A tartományvezérlők kitöltési aránya változtatás közben frissül a `js/inspectorController.js` modulban.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub fájlmódosítások commitolva vannak, de valódi böngészős, mobilos és billentyűzetes hozzáférhetőségi teszt még nem történt; ezért a működés ELLENŐRZÖTT státuszt nem kap.
+
+## 3MF filament-paletta és anyagpreset javítás
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] A 3MF export a fénykép palettájától külön BaseMaterial bejegyzést ad a keret/alap anyagának. Így a keret színe nem foglalja el és nem vonja össze a fotó négy színének egyik indexét.
+- [MEGVALÓSÍTOTT] A 3MF háromszög-hozzárendelései a fotófelületekhez a fotópaletta indexeit, a kerethez és oldalfalakhoz külön anyagindexet használnak. Márvány preset esetén egy további sötét szemcseanyag jelenik meg determinisztikus, térbeli mintázattal.
+- [MEGVALÓSÍTOTT] A 3D előnézet keret- és oldalfelületei a kiválasztott anyagpreset tényleges színét használják; a márvány előnézet szabályos, ismételhető sötét szemcséket kap.
+- [ELLENŐRZÉS KORLÁTJA] A Bambu Studio által ténylegesen felkínált filamentek számát és a színek vizuális megjelenését még valós exporttal kell ellenőrizni. A 3MF BaseMaterials displaycolor vizuális színadat, nem önmagában nyomtatófilament-profil vagy AMS slot-hozzárendelés.
