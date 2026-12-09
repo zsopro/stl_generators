@@ -1134,6 +1134,7 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .topbar-left { min-width:180px; }
 }
 @media (max-width:900px) {
+  :root { --topbar-h:98px; }
   .topbar { height:auto; min-height:98px; flex-wrap:wrap; align-content:center; gap:3px 6px; padding:5px 8px; }
   .topbar-left { flex:1 1 auto; min-width:0; }
   .topbar-right { flex:0 0 auto; margin-left:auto; }
@@ -1153,6 +1154,7 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .mobile-backdrop.is-visible { inset:98px 0 0; }
 }
 @media (max-width:380px) {
+  :root { --topbar-h:96px; }
   .topbar { min-height:96px; }
   .nav-category-toggle { padding:0 7px; font-size:.68rem; }
   .nav-category-menu { top:96px; }
