@@ -113,3 +113,54 @@ A stílus, kinézet, funkció és végcél a "the3dai.com"-hez hasonló oldal le
 4. Csak ezután jelölhető a színes 3MF export ELLENŐRZÖTT-nek.
 
 A fejlesztés a feature/multicolor-3mf ágon történik. A main és a különálló litofan_es_dombor repó nem módosítható e munka részeként külön döntés nélkül.
+
+## 5. Elfogadott platformirány és AI Model Preparation Studio
+
+Az alábbiak a megbeszélés alapján **elfogadott termék- és architekturális irányok**. Ezek tervek; nem jelentenek már megvalósított vagy tesztelt funkciókat.
+
+### 5.1. Platformarchitektúra – hibrid felépítés
+- [TERVEZETT] A saját fejlesztésű 3D Studio és a generátormotorok alkotják a platform technológiai magját.
+- [TERVEZETT] A CMS, a felhasználókezelés, a fizetési/előfizetési rendszer és a közösségi szolgáltatások elkülönített, integrálható komponensek legyenek. A kész szolgáltatások vagy önálló rendszerek kiválasztása külön technológiai döntés.
+- [TERVEZETT] Központi platform API/réteg kezelje a hitelesítést, jogosultságokat, kvótákat, projekteket és a háttérfeladatok állapotát. A kliensalkalmazás ne bízzon meg önmagában a fizetős jogosultságok ellenőrzésekor; a szerveroldali hozzáférés-ellenőrzés legyen mérvadó.
+- [TERVEZETT] A közösség integrált platformrész legyen: felhasználói profilok, nyilvános/megosztható projektek, galéria, hozzászólások, értékelések és fórum. Később alkotói portfólió és piactér is vizsgálható.
+- [TERVEZETT] A CMS kezelhesse a szerkeszthető tartalmakat és szabályozott arculati beállításokat (szövegek, képek, színek, hátterek, menük, hírek, útmutatók, kategóriák, lokalizáció, tartalmi hozzáférés). A CMS ne módosíthassa közvetlenül a generátorok programkódját vagy a biztonságkritikus jogosultsági logikát.
+- [TERVEZETT] A fizetés, előfizetés, kreditek és számlázási integráció külön billing felelősségi kör legyen; a csomag- és jogosultsági szabályokat a központi backend érvényesítse.
+
+### 5.2. AI Model Preparation Studio – cél és működési elv
+- [TERVEZETT] Külön, kiemelt termékmodul készüljön importált 3D modellek nyomtatás előtti intelligens előkészítésére. Elsődleges célja nem pusztán a modellgenerálás, hanem a meglévő modellek felismerése, szétbontása, optimalizálása és nyomtatható alkatrészekké alakítása.
+- [TERVEZETT] Az AI felismerési és javaslattételi réteg legyen; a tényleges hálóvágást, csatlakozógeometria-készítést, hálóellenőrzést és exportot determinisztikus, tesztelhető geometriai feldolgozó komponensek végezzék.
+- [TERVEZETT] A felhasználó minden lényeges AI által javasolt műveletet előnézetben láthasson, módosíthasson és jóváhagyhasson. Az alapértelmezett modellbontási munkafolyamat guided: AI-javaslat + felhasználói jóváhagyás, nem felügyelet nélküli automatikus végrehajtás.
+
+### 5.3. Intelligens szemantikus modellbontás
+- [TERVEZETT] Importált modellnél az AI próbálja felismerni a szemantikailag elkülöníthető részeket (például emberi/állati figurán fej, törzs, karok, alkarok, lábak), és javasoljon vágási helyeket.
+- [TERVEZETT] A felhasználó a 3D nézetben ellenőrizhesse és szükség szerint áthelyezhesse, hozzáadhassa vagy elvetheti a vágási síkokat és a bontandó részeket.
+- [TERVEZETT] A vágások után a rendszer készíthessen nyomtatható csatlakozásokat: vezetőcsap/furat, kulcsolt vagy más egyszerű illesztés, később opcionálisan mozgó csukló. A csatlakozás típusa és paraméterei legyenek állíthatók.
+- [TERVEZETT] Állítható paraméterek: illesztési hézag, csap/foglalat mérete, mélysége, alakja, ragasztott vagy oldható kapcsolat, valamint az alkatrészek kívánt bontási szintje.
+- [TERVEZETT] A rendszer jelezze, ha a felismerés bizonytalan, a vágás geometriailag kockázatos, vagy a létrejövő alkatrész nem zárt/manifold. Ne állítsa automatikusan, hogy a modell nyomtatható, amíg az ellenőrzések ezt nem támasztják alá.
+
+### 5.4. Szín szerinti alkatrészbontás – AMS és No AMS
+- [TERVEZETT] A szín szerinti feldolgozás mindkét munkafolyamatot támogassa, a felhasználó választhasson AMS és No AMS mód között.
+- [TERVEZETT] AMS mód: a meglévő szín-/anyag-hozzárendelések megőrzése és normalizálása, színek filamentekhez rendelése, a többszínű 3MF előkészítése és exportja. A szeletelőben ténylegesen ellenőrizni kell a filament-hozzárendeléseket.
+- [TERVEZETT] No AMS mód: a színrégiók külön nyomtatható alkatrészekre bontása, ahol ez geometriailag lehetséges; azonos színű régiók összevonása csak akkor, ha az nem változtatja meg a kívánt geometriát vagy szerelhetőséget.
+- [TERVEZETT] A feldolgozás vegye figyelembe, hogy a színadatok külön objektumokból/anyagokból, textúrákból és UV-térképekből, illetve vertex/face színekből is származhatnak. A támogatott formátumok és színkódolási módok pontos listáját külön kell meghatározni.
+- [TERVEZETT] No AMS esetén a rendszer kínálhasson csatlakozókat, pozicionáló elemeket, külön STL-eket vagy többalkatrészes 3MF-et, valamint színkódolt alkatrészlistát és összeszerelési útmutatót.
+- [TERVEZETT] A színrégiók szétválasztásánál kezelni kell a vékony színfoltokat, egymásba fonódó geometriákat, lebegő szigeteket és olyan régiókat, amelyek önállóan nem nyomtathatók. Ezeknél a rendszer figyelmeztessen vagy kínáljon alternatívát.
+
+### 5.5. AI Printability Optimizer – kapcsolódó későbbi modul
+- [TERVEZETT] A Model Preparation Studio későbbi bővítése vizsgálja a falvastagságot, túlnyúlásokat, támaszigényt, tájolást, munkatérbe illeszkedést és a bontással elérhető nyomtathatósági javulást.
+- [TERVEZETT] Az optimalizáló adjon magyarázható javaslatokat és összehasonlítható előnézetet; a felhasználó dönthessen az elfogadásukról.
+
+### 5.6. Import, feldolgozás, export és erőforrás-kezelés
+- [TERVEZETT] A modul kezdeti formátumlistáját külön technikai felmérés után kell rögzíteni. Vizsgálandó: STL, 3MF, OBJ és GLB; nem szabad feltételezni, hogy mindegyikből minden szín- és anyaginformáció veszteség nélkül kinyerhető.
+- [TERVEZETT] A nagy erőforrásigényű AI-feladatok szerveroldali, aszinkron feladatként fussanak; a felület mutassa a feldolgozás állapotát, az eredmény előnézetét és a hibákat. A könnyű, determinisztikus geometriai műveletek maradhatnak kliensoldalon, ha a teljesítmény és a böngészőkorlátok ezt lehetővé teszik.
+- [TERVEZETT] A feltöltött modellek és AI-feldolgozások kapjanak jogosultság-, kvóta-, adatmegőrzési és törlési szabályokat. A felhasználó tudja, hogy a modell mikor és milyen célból kerül szerveroldali feldolgozásra.
+- [TERVEZETT] Kimenetek: külön alkatrész-STL-ek, többalkatrészes/színes 3MF, alkatrészlista, illesztési paraméterek és összeszerelési útmutató. A formátumok tényleges kompatibilitását cél-szeletelőkben kell ellenőrizni.
+
+### 5.7. Fejlesztési és validálási sorrend
+1. [TERVEZETT] Geometriai alapok és tesztkészlet: zárt hálók, síkvágás, alkatrészek elkülönítése, csatlakozógeometria, toleranciák és hálóvalidálás.
+2. [TERVEZETT] Guided modellbontás prototípus egyszerű, jól elkülönülő figuramodelleken; AI-felismerés nélkül is legyen kézzel ellenőrizhető vágási/illesztési felület.
+3. [TERVEZETT] AI-alapú szemantikus felismerés és vágásihely-javaslatok, felhasználói jóváhagyással.
+4. [TERVEZETT] Színadatok importálási és normalizálási rétege, majd AMS exportfolyamat.
+5. [TERVEZETT] No AMS szín szerinti alkatrészbontás, illesztések és összeszerelési útmutató.
+6. [TERVEZETT] Nyomtathatósági optimalizáló és további formátumok/szeletelők támogatása.
+7. [TERVEZETT] Minden kiadási lépéshez reprodukálható tesztek és valós szeletelőpróbák szükségesek; a puszta AI-javaslat vagy sikeres fájl-export nem bizonyítja önmagában a nyomtathatóságot.
