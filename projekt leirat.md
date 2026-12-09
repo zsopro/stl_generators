@@ -60,3 +60,9 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 ## 6. 3MF export – automatikus ellenőrzés
 - **[MEGVALÓSÍTOTT, MÉG NEM KÜLSŐLEG VALIDÁLT]** A 3MF exportálás letöltés előtt lefuttatja a ZIP/CRC/XML/háló- és anyagindex-ellenőrzést a `js/threeMFValidator.js` modulon keresztül.
 - **[NEM IGAZOLT]** A validátor még nem rendelkezik külön automatizált tesztfuttatással, és a Bambu Studio / OrcaSlicer / PrusaSlicer kompatibilitás továbbra sincs igazolva.
+
+## Keret-, előnézet- és mobilfelület-javítások
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A keret felső felülete külön színindexet kap; a 3D előnézetben és 3MF-ben a kiválasztott alapanyag-preset színe jelenik meg, a kép színmintája a belső alakzatra korlátozódik.
+- [MEGVALÓSÍTOTT, MÉG NEM KÜLSŐLEG VALIDÁLT] A 3MF ZIP központi könyvtárának fejlécében egy felesleges 2 bájtos mező eltávolítva; a korábbi exportok központi könyvtár mezőeltolódása javítva.
+- [MEGVALÓSÍTOTT] Az alapminta középső jelölése eltávolítva, így kép nélküli induláskor nem jelenik meg kicsinyített alakzat a modell közepén.
+- [MEGVALÓSÍTOTT] A félreérthető „Belső margó + alakzat maszk” második előnézeti kártya eltávolítva; a mobil elrendezés tömörebb és a paramétermezők könnyebben kezelhetők.
