@@ -527,3 +527,29 @@ html, body {
     flex: 1;
   }
 }
+
+
+/* Mobil munkaterület: a 3D nézet és a paraméterek ne szorítsák ki egymást. */
+@media (max-width: 900px) {
+  .topbar { padding: 6px 8px; gap: 6px; }
+  .topbar-left, .topbar-right { gap: 5px; }
+  .brand-title { font-size: 0.9rem; line-height: 1.15; max-width: 92px; }
+  .mode-pill { font-size: 0.68rem; padding: 3px 7px; }
+  .ghost-btn { padding: 0 9px; font-size: 0.8rem; }
+  .toolbar-strip { align-items: stretch; padding: 8px; gap: 7px; }
+  .active-selection-info { flex: 1 1 100%; gap: 5px; }
+  .info-chip { font-size: 0.72rem; }
+  .viewport-and-inspector { min-height: 0; }
+  .viewport-pane { height: min(40dvh, 360px); min-height: 220px; }
+  .three-container { min-height: 220px; }
+  .inspector-pane { padding: 8px; gap: 8px; overflow: visible; }
+  #modePanelContainer { gap: 8px; }
+  .control-group { padding: 9px; gap: 7px; }
+  .param-controls-row { grid-template-columns: minmax(0, 1fr) 76px; gap: 7px; }
+  .param-num-input { min-height: 36px; }
+}
+@media (max-width: 380px) {
+  .brand-title { display: none; }
+  .mode-pill { display: none; }
+  .viewport-pane { height: 34dvh; min-height: 200px; }
+}
