@@ -318,7 +318,13 @@ class StudioAppShell {
     const host = document.getElementById("paletteColorControls");
     if (!host) return;
     const colors = this.state.paletteColors || [];
-    if (host.dataset.count === String(colors.length) && host.childElementCount === colors.length) return;
+    if (host.dataset.count === String(colors.length) && host.childElementCount === colors.length) {
+      host.querySelectorAll("input[type=color]").forEach(input => {
+        const index = Number(input.dataset.paletteIndex);
+        if (colors[index]) input.value = colors[index];
+      });
+      return;
+    }
     host.dataset.count = String(colors.length);
     host.innerHTML = colors.map((color, i) => `
       <label class="palette-color-row"><span>Filament ${i + 1}</span><input type="color" data-palette-index="${i}" value="${color}" aria-label="Filament ${i + 1} színe"/></label>
