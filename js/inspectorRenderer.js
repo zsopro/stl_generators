@@ -47,6 +47,8 @@ export function renderStudioInspector(app) {
       </label>
       ${app.renderPairedParam({ idBase: "frameOuterDia", label: t("param.frameOuterDia"), unit: "mm", min: 15, max: 260, step: 0.5, value: app.state.frameOuterDiameterMm, decimals: 1 })}
       ${app.renderPairedParam({ idBase: "frameInnerDia", label: t("param.frameInnerDia"), unit: "mm", min: 10, max: 250, step: 0.5, value: app.state.frameInnerDiameterMm, decimals: 1 })}
+      ${app.renderPairedParam({ idBase: "frameInnerZ", label: t("param.frameInnerZ"), unit: "mm", min: -10, max: 10, step: 0.1, value: app.state.frameInnerZOffsetMm, decimals: 1 })}
+      ${app.renderPairedParam({ idBase: "frameOuterZ", label: t("param.frameOuterZ"), unit: "mm", min: -10, max: 10, step: 0.1, value: app.state.frameOuterZOffsetMm, decimals: 1 })}
       ${app.renderPairedParam({ idBase: "frameInnerCorner", label: t("param.frameInnerCorner"), unit: "%", min: 0, max: 100, step: 1, value: app.state.frameInnerCornerRadiusPct })}
       ${app.renderPairedParam({ idBase: "frameEdgeBow", label: t("param.frameEdgeBow"), unit: "%", min: -100, max: 100, step: 1, value: app.state.frameEdgeBowPct })}
     `;
