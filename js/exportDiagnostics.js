@@ -71,6 +71,8 @@ export async function buildExportDiagnostics(modelData, format, options={}) {
   else throw new Error("Nem támogatott diagnosztikai exportformátum.");
   checks.push({name:"Exportfájl létrejött",status:"pass",detail:`${format.toUpperCase()} · ${exported.blob.size.toLocaleString("hu-HU")} bájt`});
   checks.push({name:"Exportfájl szerkezeti visszaolvasása",status:fileResult.valid?"pass":"fail",detail:format==="stl"?`${fileResult.triangleCount.toLocaleString("hu-HU")} háromszög · ${fileResult.byteLength.toLocaleString("hu-HU")} bájt`:`${fileResult.vertexCount.toLocaleString("hu-HU")} csúcs · ${fileResult.triangleCount.toLocaleString("hu-HU")} háromszög · ${fileResult.materialCount} anyag`});
+  const countsMatch = format==="stl" ? fileResult.triangleCount===mesh.triangleCount : fileResult.vertexCount===mesh.vertexCount && fileResult.triangleCount===mesh.triangleCount;
+  checks.push({name:"Modelladatok megőrzése",status:countsMatch?"pass":"fail",detail:format==="stl"?`Hálóbeli ${mesh.triangleCount} / STL ${fileResult.triangleCount} háromszög`:`Háló: ${mesh.vertexCount} csúcs, ${mesh.triangleCount} háromszög · 3MF: ${fileResult.vertexCount} csúcs, ${fileResult.triangleCount} háromszög`});
   if(format==="3mf") checks.push({name:"3MF anyagindexek",status:"pass",detail:`${fileResult.materialCount} anyagpaletta-bejegyzés, minden háromszög hivatkozása ellenőrizve`});
   return {checks,blob:exported.blob,filename:exported.filename,mesh,fileResult};
 }
