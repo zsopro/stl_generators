@@ -3,12 +3,12 @@
  * Bináris STL export a felépített sima 3D modellhálóból.
  */
 
-import { buildSmoothSolidMeshArrays } from "./solidGeometryBuilder.js";
+import { buildStudioMesh } from "./studioCore.js";
 
 export function exportSolidModelToBinarySTL(modelData, filename = "model.stl") {
   if (!modelData) return;
 
-  const { positions, indices } = buildSmoothSolidMeshArrays(modelData);
+  const { positions, indices } = buildStudioMesh(modelData);
   const triangles = [];
 
   const getPt = (vIdx) => [
