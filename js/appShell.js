@@ -90,6 +90,7 @@ class StudioAppShell {
     const inspectorPane = document.getElementById("inspectorPane");
     const uploadInput = document.getElementById("imageUploadInput");
     document.getElementById("projectsToolbarBtn")?.addEventListener("click", () => this.openProjects());
+    document.getElementById("mobileProjectsBtn")?.addEventListener("click", () => { document.getElementById("appMenuDrawer")?.classList.remove("is-open"); document.getElementById("appMenuBackdrop")?.classList.remove("is-visible"); this.openProjects(); });
     const langSelect = document.getElementById("langSelect");
     const profileBtn = document.getElementById("profileBtn");
     const profileDialog = document.getElementById("profileDialog");
