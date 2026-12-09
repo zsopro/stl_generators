@@ -92,15 +92,6 @@ export function bindStudioInspectorEvents(app) {
       app.rebuildAndRender();
     });
 
-    document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => {
-      app.state.materialPreset = e.target.value;
-      app.rebuildAndRender();
-    });
-
-    document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => {
-      app.state.printColorMode = e.target.value;
-      app.rebuildAndRender();
-    });
 
     document.getElementById("ctrlExport3mfBtn")?.addEventListener("click", async () => {
       if (!app.latestModelData) return;
