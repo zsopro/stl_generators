@@ -117,6 +117,11 @@ const TRANSLATIONS = {
     "param.offsetY": "Kép eltolás Y tengelyen",
     "param.smoothPct": "Szél- és felületsimítás",
     "param.flipH": "Vízszintes tükrözés",
+    "param.printColorMode": "Nyomtatási színmód",
+    "print.grayscale": "Fekete-fehér",
+    "print.color": "Színes",
+    "print.colorPaper": "Színes, fehér háttérrel",
+    "print.material": "Egyszínű – kiválasztott anyag",
     "btn.exportStl": "Bináris STL letöltése"
   },
 
@@ -230,6 +235,11 @@ const TRANSLATIONS = {
     "param.offsetY": "Offset Y axis",
     "param.smoothPct": "Edge & surface smoothing",
     "param.flipH": "Flip horizontally",
+    "param.printColorMode": "Print color mode",
+    "print.grayscale": "Grayscale",
+    "print.color": "Full color",
+    "print.colorPaper": "Color with white background",
+    "print.material": "Single color – selected material",
     "btn.exportStl": "Download binary STL"
   }
 };
