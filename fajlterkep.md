@@ -35,7 +35,8 @@
 
 ## JavaScript – export és megjelenítés
 - js/stlExporter.js – Bináris STL-export a szilárdtest-háló alapján.
-- js/threeMFExporter.js – 3MF csomag és szín-/anyag-hozzárendelések előállítása; slicer-kompatibilitása még validálandó.
+- js/threeMFExporter.js – 3MF csomag és szín-/anyag-hozzárendelések előállítása; letöltés előtt meghívja a csomagvalidátort.
+- js/threeMFValidator.js – A ZIP-bejegyzések, CRC32 értékek, kötelező XML-fájlok, hálóindexek és anyagpaletta-hivatkozások böngészőoldali ellenőrzése.
 - js/buildPreview3DMesh.js, js/draw3DMeshToCanvas.js, js/computeLitLighting.js, js/renderActive3D.js, js/renderCoinPreviews.js, js/renderLitPreviews.js – 3D/2D előnézet- és megvilágítási segédmodulok.
 
 ## JavaScript – UI és műveleti segédek
