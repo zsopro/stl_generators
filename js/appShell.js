@@ -144,7 +144,8 @@ class StudioAppShell {
       }
 
       this.preview2D.setSourceImage(img, true);
-      this.rebuildAndRender();
+      // A paletta már a kép betöltésekor, a kép tényleges RGB-rácsából készül.
+      this.applyAutomaticPalette();
     });
 
     profileBtn?.addEventListener("click", () => {
@@ -273,6 +274,18 @@ class StudioAppShell {
     renderStudioInspector(this);
   }
 
+
+  applyAutomaticPalette() {
+    if (!this.sourceImg) return;
+    const paletteCount = Math.max(2, Math.min(16, Number(this.state.paletteCount) || 4));
+    const modelData = buildStudioModelData(this.sourceImg, this.state);
+    this.state.paletteColors = suggestPalette(modelData.rgbGrid, paletteCount);
+    this.latestModelData = modelData;
+    const host = document.getElementById("paletteColorControls");
+    if (host) host.dataset.count = "";
+    this.renderPaletteControls();
+    this.rebuildAndRender();
+  }
 
   rebuildAndRender() {
     if (!this.sourceImg) return;
