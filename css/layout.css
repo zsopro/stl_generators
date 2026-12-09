@@ -760,3 +760,191 @@ body { background: var(--bg-app); }
 .app-menu-item span { color:var(--text-muted); font-size:.72rem; }
 .palette-color-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0; color:var(--text-muted); font-size:.8rem; }
 .palette-color-row input[type=color] { width:54px; height:32px; padding:2px; border:1px solid var(--border-subtle); border-radius:7px; background:var(--bg-app); }
+
+
+/* Studio visual system: dark neumorphic surfaces with switchable accent gradients. */
+:root {
+  --bg-app: #11101f;
+  --bg-panel: #19172b;
+  --bg-elevated: #24213b;
+  --bg-hover: #302b4d;
+  --border-subtle: #393453;
+  --text-main: #f5f3ff;
+  --text-muted: #aaa5c5;
+  --accent-start: #ff9a1f;
+  --accent-end: #e72d35;
+  --accent-gradient: linear-gradient(110deg, var(--accent-start), var(--accent-end));
+  --accent-soft: color-mix(in srgb, var(--accent-start) 18%, transparent);
+  --accent: var(--accent-end);
+  --accent-hover: var(--accent-start);
+}
+:root[data-theme="green"] {
+  --accent-start: #35e36c;
+  --accent-end: #08733a;
+  --accent-gradient: linear-gradient(110deg, var(--accent-start), var(--accent-end));
+  --accent-soft: color-mix(in srgb, var(--accent-start) 18%, transparent);
+  --accent: var(--accent-end);
+  --accent-hover: var(--accent-start);
+}
+:root[data-theme="yellow"] {
+  --accent-start: #ffe34a;
+  --accent-end: #c58a08;
+  --accent-gradient: linear-gradient(110deg, var(--accent-start), var(--accent-end));
+  --accent-soft: color-mix(in srgb, var(--accent-start) 18%, transparent);
+  --accent: var(--accent-end);
+  --accent-hover: var(--accent-start);
+}
+body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
+.app-menu-drawer, .modal-card {
+  color: var(--text-main);
+}
+.topbar, .toolbar-strip { background: linear-gradient(180deg, #1d1a31, #171528); }
+.viewport-pane {
+  background: radial-gradient(ellipse at 50% 35%, #302c49 0%, #11101f 74%);
+  border-color: #3a3554;
+}
+.control-group {
+  background: linear-gradient(145deg, #292642, #1d1b32);
+  border-color: #393452;
+  border-radius: 15px;
+  box-shadow: 8px 8px 20px rgba(0,0,0,.24), -5px -5px 16px rgba(75,67,111,.08);
+}
+.control-group h4 { color: #f1efff; }
+.icon-btn, .ghost-btn, .upload-btn, .lang-select, .menu-category-header,
+.app-menu-item, .param-num-input, .control-group select {
+  border-color: #3b3658;
+  background: linear-gradient(145deg, #292642, #1b192f);
+  box-shadow: 4px 4px 10px rgba(0,0,0,.18), -3px -3px 9px rgba(80,72,125,.06);
+  color: var(--text-main);
+}
+.icon-btn:hover, .ghost-btn:hover, .upload-btn:hover, .app-menu-item:hover {
+  border-color: color-mix(in srgb, var(--accent-start) 45%, #3b3658);
+  background: #302b4d;
+}
+.studio-nav-link:hover, .studio-nav-link.is-active, .menu-item.is-active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-start) 58%, transparent);
+  color: #fff;
+}
+.btn-export-stl, .btn-primary {
+  background: var(--accent-gradient);
+  color: #171321;
+  border: 0;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent-end) 26%, transparent);
+}
+.btn-export-stl:hover, .btn-primary:hover { filter: brightness(1.08); }
+.param-num-input:focus, .control-group select:focus {
+  outline: none;
+  border-color: var(--accent-start);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Range controls use the same inset track and rectangular gradient fill as the reference. */
+.control-group input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  border: 1px solid #332f4d;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--accent-start), var(--accent-end)) left center / var(--range-progress, 50%) 100% no-repeat,
+              linear-gradient(145deg, #151426, #201d35);
+  box-shadow: inset 3px 3px 8px rgba(0,0,0,.36), inset -2px -2px 6px rgba(80,72,125,.08);
+  cursor: pointer;
+}
+.control-group input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px; height: 22px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 5px;
+  background: #fff8ed;
+  box-shadow: 0 1px 5px rgba(0,0,0,.38);
+}
+.control-group input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 22px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 5px;
+  background: #fff8ed;
+  box-shadow: 0 1px 5px rgba(0,0,0,.38);
+}
+.control-group input[type="range"]::-moz-range-track { height: 26px; background: transparent; border: 0; }
+
+/* Existing checkboxes retain their IDs and event handlers; only their appearance becomes a toggle. */
+.control-group label.checkbox-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 27px;
+  margin: 0 2px 0 0;
+  border: 1px solid #302c4a;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #171529, #211e38);
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,.34), 2px 2px 6px rgba(0,0,0,.18);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.control-group label.checkbox-row input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  background: #514d70;
+  box-shadow: 2px 2px 5px rgba(0,0,0,.35);
+  transition: transform .2s ease, background .2s ease;
+}
+.control-group label.checkbox-row input[type="checkbox"]:checked {
+  background: var(--accent-gradient);
+  border-color: color-mix(in srgb, var(--accent-start) 55%, transparent);
+}
+.control-group label.checkbox-row input[type="checkbox"]:checked::before {
+  background: #fff;
+  transform: translateX(21px);
+}
+.control-group label.checkbox-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 3px;
+}
+
+/* Appearance dialog and three theme previews. */
+.appearance-dialog { max-width: 460px; }
+.appearance-dialog .modal-card {
+  background: linear-gradient(145deg, #24213b, #171529);
+  border: 1px solid #403a60;
+  box-shadow: 18px 18px 45px rgba(0,0,0,.42), -8px -8px 24px rgba(83,75,132,.08);
+}
+.appearance-subtitle { margin: 5px 0 0; color: var(--text-muted); font-size: .8rem; }
+.appearance-options { display: grid; gap: 10px; }
+.theme-option {
+  width: 100%;
+  min-height: 70px;
+  display: grid;
+  grid-template-columns: 58px minmax(0,1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--text-main);
+  background: linear-gradient(145deg, #292642, #1b192f);
+  border: 1px solid #393452;
+  border-radius: 13px;
+  box-shadow: 5px 5px 12px rgba(0,0,0,.2), -3px -3px 10px rgba(80,72,125,.05);
+  cursor: pointer;
+}
+.theme-option strong, .theme-option small { display: block; }
+.theme-option strong { font-size: .9rem; }
+.theme-option small { margin-top: 3px; color: var(--text-muted); font-size: .75rem; }
+.theme-option.is-selected { border-color: var(--accent-start); box-shadow: 0 0 0 2px var(--accent-soft), 5px 5px 12px rgba(0,0,0,.2); }
+.theme-swatch { display:block; height:13px; width:58px; border-radius:5px; box-shadow:0 0 12px rgba(0,0,0,.25); }
+.theme-swatch-orange { background:linear-gradient(90deg,#ff9a1f,#e72d35); }
+.theme-swatch-green { background:linear-gradient(90deg,#35e36c,#08733a); }
+.theme-swatch-yellow { background:linear-gradient(90deg,#ffe34a,#c58a08); }
+.theme-check { opacity:0; color:var(--accent-start); font-weight:800; }
+.theme-option.is-selected .theme-check { opacity:1; }
+@media (max-width: 520px) {
+  .appearance-dialog { width: calc(100% - 18px); max-width:none; margin:auto; }
+  .theme-option { min-height:64px; }
+}
