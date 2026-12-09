@@ -64,6 +64,8 @@ export function bindStudioNavigation(app) {
 
   litho?.addEventListener("click", () => setMode("lithophane"));
   emboss?.addEventListener("click", () => setMode("emboss"));
+  document.getElementById("navLithophaneBtnGenerator")?.addEventListener("click", () => setMode("lithophane"));
+  document.getElementById("navEmbossBtnPrint")?.addEventListener("click", () => setMode("emboss"));
 
   shapes?.addEventListener("click", () => {
     enterClassicWorkspace(app.state.mode);
