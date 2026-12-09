@@ -116,6 +116,7 @@ export function bindStudioInspectorEvents(app) {
     document.getElementById("ctrlPaletteCount")?.addEventListener("change", (e) => {
       app.state.paletteCount = Number(e.target.value);
       app.state.paletteColors = [];
+      const host = document.getElementById("paletteColorControls"); if (host) host.dataset.count = "";
       app.rebuildAndRender();
     });
     document.getElementById("ctrlPaletteDither")?.addEventListener("change", (e) => {
