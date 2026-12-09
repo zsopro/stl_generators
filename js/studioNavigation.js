@@ -14,11 +14,14 @@ export function bindStudioNavigation(app) {
   const classicWorkspace = document.getElementById("classicStudioWorkspace");
   const viewHistory = window.__studioViewHistory || (window.__studioViewHistory = []);
   const currentView = () => {
-    if (home && !home.hidden) return "home";
-    if (aiWorkspace && !aiWorkspace.hidden) return "ai";
-    return "classic";
+    if (home && !home.hidden) return { view: "home", mode: app.state.mode };
+    if (aiWorkspace && !aiWorkspace.hidden) return { view: "ai", mode: app.state.mode };
+    return { view: "classic", mode: app.state.mode };
   };
-  const showView = (view) => {
+  const showView = (entry) => {
+    const target = typeof entry === "string" ? { view: entry, mode: app.state.mode } : entry;
+    const view = target?.view || "home";
+    if (target?.mode) app.state.mode = target.mode;
     if (home) home.hidden = view !== "home";
     if (workspace) workspace.hidden = view === "home";
     if (aiWorkspace) aiWorkspace.hidden = view !== "ai";
@@ -28,9 +31,9 @@ export function bindStudioNavigation(app) {
     emboss?.classList.toggle("is-active", view === "classic" && app.state.mode === "emboss");
   };
   const goBack = () => {
-    const previous = viewHistory.pop() || "home";
+    const previous = viewHistory.pop() || { view: "home", mode: app.state.mode };
     showView(previous);
-    if (previous === "classic") {
+    if (previous.view === "classic") {
       app.updateHeaderBadges();
       app.renderInspector();
       app.rebuildAndRender();
@@ -39,17 +42,8 @@ export function bindStudioNavigation(app) {
   document.querySelectorAll("[data-page-back]").forEach((button) => button.addEventListener("click", goBack));
   window.addEventListener("studio:navigate-back", goBack);
 
-  const enterClassicWorkspace = () => {
-    const current = currentView();
-    if (current !== "classic") viewHistory.push(current);
-    if (home) home.hidden = true;
-    if (workspace) workspace.hidden = false;
-    if (aiWorkspace) aiWorkspace.hidden = true;
-    if (classicWorkspace) classicWorkspace.hidden = false;
-  };
-
   const setMode = (mode) => {
-    enterClassicWorkspace();
+    enterClassicWorkspace(mode);
     app.state.mode = mode;
     app.updateHeaderBadges();
     app.renderInspector();
@@ -63,7 +57,7 @@ export function bindStudioNavigation(app) {
   emboss?.addEventListener("click", () => setMode("emboss"));
 
   shapes?.addEventListener("click", () => {
-    enterClassicWorkspace();
+    enterClassicWorkspace(app.state.mode);
     if (window.innerWidth <= 900) {
       const open = !sidebar?.classList.contains("is-mobile-open");
       sidebar?.classList.toggle("is-mobile-open", open);
