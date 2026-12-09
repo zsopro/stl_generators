@@ -83,6 +83,7 @@ class StudioAppShell {
     const toggleInspectorBtn = document.getElementById("toggleInspectorBtn");
     const inspectorPane = document.getElementById("inspectorPane");
     const uploadInput = document.getElementById("imageUploadInput");
+    document.getElementById("projectsToolbarBtn")?.addEventListener("click", () => this.openProjects());
     const langSelect = document.getElementById("langSelect");
     const profileBtn = document.getElementById("profileBtn");
     const profileDialog = document.getElementById("profileDialog");
