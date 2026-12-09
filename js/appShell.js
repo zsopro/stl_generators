@@ -99,13 +99,16 @@ class StudioAppShell {
       }
     });
 
-    menuBtn?.addEventListener("click", () => {
-      if (window.innerWidth <= 900) {
-        sidebar?.classList.toggle("is-mobile-open");
-        backdrop?.classList.toggle("is-visible");
-      } else {
-        sidebar?.classList.toggle("is-collapsed");
-      }
+    const setAppMenu = (open) => {
+      appMenu?.classList.toggle("is-open", open);
+      appMenuBackdrop?.classList.toggle("is-visible", open);
+    };
+    menuBtn?.addEventListener("click", () => setAppMenu(true));
+    closeAppMenu?.addEventListener("click", () => setAppMenu(false));
+    appMenuBackdrop?.addEventListener("click", () => setAppMenu(false));
+    document.getElementById("appMenuProfileBtn")?.addEventListener("click", () => {
+      setAppMenu(false);
+      profileBtn?.click();
     });
 
     collapseBtn?.addEventListener("click", () => {
@@ -290,6 +293,7 @@ class StudioAppShell {
     });
 
     this.latestModelData = buildStudioModelData(this.sourceImg, this.state);
+    this.renderPaletteControls();
     this.latestModelData.materialPreset = this.state.materialPreset;
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
   }
