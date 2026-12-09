@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <meta name="theme-color" content="#111827">
+  <title>Háló importálás és javítás · 3D STL Stúdió</title>
+  <link rel="stylesheet" href="./css/importWorkspace.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="iw-topbar">
+    <a class="iw-brand" href="./index.html">⬡ <span>3D STL Stúdió</span></a>
+    <a class="iw-back" href="./index.html">← Vissza a stúdióba</a>
+  </header>
+  <main class="iw-shell">
+    <section class="iw-heading">
+      <div><span class="iw-kicker">HÁLÓ / IMPORTÁLÁS</span><h1>Modell importálás és javítás</h1>
+      <p>Tölts fel STL vagy 3MF fájlt, nézd meg a modellt, majd ellenőrizd a háló szerkezetét.</p></div>
+      <span class="iw-version">Első kipróbálható változat</span>
+    </section>
+    <section class="iw-upload" id="dropZone">
+      <div class="iw-upload-icon">⇧</div><div><strong>Húzd ide a 3D fájlt, vagy válassz a készülékedről</strong><small>STL (bináris / ASCII) · 3MF · legfeljebb 256 MB</small></div>
+      <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" accept=".stl,.3mf,model/stl,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
+    </section>
+    <p class="iw-status" id="status" role="status" aria-live="polite">Még nincs betöltött modell.</p>
+    <section class="iw-main-grid">
+      <article class="iw-panel iw-preview-panel">
+        <div class="iw-panel-head"><div><span class="iw-kicker">INTERAKTÍV NÉZET</span><h2>3D előnézet</h2></div><span class="iw-chip" id="formatChip">Nincs fájl</span></div>
+        <div id="preview" class="iw-preview"><div class="iw-empty"><div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span></div></div>
+        <div class="iw-preview-foot"><span>360°-os forgatható nézet</span><span id="previewMeta">—</span></div>
+      </article>
+      <aside class="iw-panel iw-info-panel">
+        <span class="iw-kicker">MODELLADATOK</span><h2>Betöltött fájl</h2>
+        <dl class="iw-stats">
+          <div><dt>Fájlnév</dt><dd id="fileName">—</dd></div><div><dt>Formátum</dt><dd id="fileFormat">—</dd></div>
+          <div><dt>Csúcsok</dt><dd id="vertexCount">—</dd></div><div><dt>Háromszögek</dt><dd id="triangleCount">—</dd></div>
+          <div><dt>Befoglaló méret</dt><dd id="bounds">—</dd></div><div><dt>Anyagok / színek</dt><dd id="materials">—</dd></div>
+        </dl>
+        <div id="warnings" class="iw-warnings" hidden></div>
+        <div class="iw-actions"><button id="runDiagnostics" class="iw-button iw-primary" disabled>Háló ellenőrzése</button>
+          <label class="iw-repair"><input id="repairToggle" type="checkbox" checked> Biztonságos javítás engedélyezése (csak eltávolítás)</label>
+          <button id="exportStl" class="iw-button iw-secondary" disabled>Javított háló letöltése STL-ként</button>
+        </div>
+      </aside>
+    </section>
+    <section class="iw-panel iw-diagnostics">
+      <div class="iw-panel-head"><div><span class="iw-kicker">VISSZAELLENŐRZÉS</span><h2>Tételes vizsgálati eredmények</h2></div><span class="iw-chip" id="diagnosticSummary">Még nem futott</span></div>
+      <p class="iw-muted">A vizsgálat az importált hálót ellenőrzi. A javítás külön példányon történik; az eredeti fájl nem változik.</p>
+      <ol id="diagnosticList" class="iw-check-list"><li class="iw-placeholder">Tölts be egy modellt, majd indítsd el az ellenőrzést.</li></ol>
+      <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A hézagok automatikus lezárása és a külső szeletelőprogramban végzett próba még nem része ennek a változatnak.</p>
+    </section>
+  </main>
+  <script type="module" src="./js/importWorkspace.js"></script>
+</body>
+</html>
