@@ -660,21 +660,9 @@ class StudioAppShell {
     c.width = 256;
     c.height = 256;
     const ctx = c.getContext("2d");
-
+    // Semleges, egyszínű próbaminta: ne jelenjen meg kicsinyített jel a modell közepén.
     ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(0, 0, 256, 256);
-
-    ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(128, 128, 84, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.arc(128, 128, 34, 0, Math.PI * 2);
-    ctx.fill();
-
     return c;
   }
 
