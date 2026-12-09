@@ -66,6 +66,12 @@ export function bindStudioInspectorEvents(app) {
     });
 
     bindPairedControl(app, {
+      idBase: "frameInnerZ", min: -10, max: 10, decimals: 1, onValue: (v) => { app.state.frameInnerZOffsetMm = v; }
+    });
+    bindPairedControl(app, {
+      idBase: "frameOuterZ", min: -10, max: 10, decimals: 1, onValue: (v) => { app.state.frameOuterZOffsetMm = v; }
+    });
+
       idBase: "frameInnerCorner",
       min: 0,
       max: 100,
