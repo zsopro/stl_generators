@@ -64,6 +64,7 @@ class StudioAppShell {
     this.isUserImage = false;
     this.preview2D.setSourceImage(demoImg, false);
     this.rebuildAndRender();
+    this.undoManager.reset();
   }
 
   async loadCatalog() {
