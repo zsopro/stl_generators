@@ -11,7 +11,7 @@ export function buildStudioModelData(imgEl, state) {
   const widthMm = Math.max(15, Number(state.widthMm) || 80);
   const heightMm = Math.max(15, Number(state.heightMm) || 80);
 
-  const frameEnabled = Boolean(state.frameEnabled ?? true);
+  const frameEnabled = Boolean(state.frameEnabled ?? false);
   const frameInnerDiameterMm = Math.max(10, Number(state.frameInnerDiameterMm ?? Math.min(widthMm, heightMm)));
   const frameOuterDiameterMm = Math.max(frameInnerDiameterMm + 0.5, Number(state.frameOuterDiameterMm ?? (frameInnerDiameterMm + 8)));
 
@@ -66,6 +66,7 @@ export function buildStudioModelData(imgEl, state) {
   const n = cols * rows;
 
   const lumGrid = new Float32Array(n);
+  const rgbGrid = new Uint8Array(n * 3);
   const contrast = Number(state.contrast ?? 1.05);
   const gamma = Math.max(0.2, Number(state.gamma ?? 1.0));
   const shapeId = state.shapeId || "circle";
@@ -75,6 +76,10 @@ export function buildStudioModelData(imgEl, state) {
     for (let c = 0; c < cols; c++) {
       const idx = r * cols + c;
       const pIdx = (srcY * cols + c) * 4;
+
+      rgbGrid[idx * 3] = rgba[pIdx];
+      rgbGrid[idx * 3 + 1] = rgba[pIdx + 1];
+      rgbGrid[idx * 3 + 2] = rgba[pIdx + 2];
 
       let l = (0.299 * rgba[pIdx] + 0.587 * rgba[pIdx + 1] + 0.114 * rgba[pIdx + 2]) / 255;
       l = (l - 0.5) * contrast + 0.5;
@@ -149,6 +154,7 @@ export function buildStudioModelData(imgEl, state) {
     artHeightMm,
     mask: fullMask,
     lumGrid: smoothedLum,
+    rgbGrid,
     frontZ: finalFrontZ,
     backZ: finalBackZ,
     thicknessGrid,
