@@ -18,7 +18,7 @@
   <!-- Felső sáv: összecsukható/mobil menügomb, cím, nyelvválasztó, profil/csomag jelző -->
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Eszközkatalógus megnyitása"><span class="hamburger-icon">☰</span></button>
+      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Fiók és beállítások megnyitása"><span class="hamburger-icon">☰</span></button>
       <a class="brand-lockup" href="./index.html" aria-label="3D STL Stúdió főoldal">
         <span class="brand-mark" aria-hidden="true">⬡</span>
         <span class="brand-title" data-i18n="app.title">3D STL Stúdió</span>
@@ -40,6 +40,14 @@
       <button type="button" class="ghost-btn" id="profileBtn"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span></button>
     </div>
   </header>
+
+  <div class="app-menu-backdrop" id="appMenuBackdrop"></div>
+  <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Fiók és személyre szabás">
+    <div class="app-menu-header"><strong>Fiók és beállítások</strong><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
+    <button type="button" class="app-menu-item" id="appMenuProfileBtn">Fiók és profil</button>
+    <button type="button" class="app-menu-item" id="appMenuSettingsBtn">Alkalmazásbeállítások <span>Hamarosan</span></button>
+    <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn">Személyre szabás <span>Hamarosan</span></button>
+  </aside>
 
   <!-- Háttérfátyol mobil fiók (drawer) esetén -->
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
