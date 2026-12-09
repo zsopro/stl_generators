@@ -1,0 +1,83 @@
+/**
+ * AI 3D Studio visual prototype.
+ * Local image preview and prompt editing only; no upload, inference, queue or billing.
+ */
+export function initAi3DStudioUI() {
+  const nav = document.getElementById("navAi3DBtn");
+  const aiWorkspace = document.getElementById("ai3dWorkspace");
+  const classicWorkspace = document.getElementById("classicStudioWorkspace");
+  const toolbarUpload = document.querySelector(".toolbar-strip .upload-btn");
+  const toolbarInfo = document.querySelector(".toolbar-strip .active-selection-info");
+  const toolbarProjects = document.getElementById("projectsToolbarBtn");
+  const toolbarInspector = document.getElementById("toggleInspectorBtn");
+  const imageInput = document.getElementById("ai3dImageInput");
+  const preview = document.getElementById("ai3dImagePreview");
+  const fileName = document.getElementById("ai3dFileName");
+  const removeImage = document.getElementById("ai3dRemoveImage");
+  const prompt = document.getElementById("ai3dPrompt");
+  const promptCount = document.getElementById("ai3dPromptCount");
+  let previewUrl = null;
+
+  const setAiMode = (enabled) => {
+    if (aiWorkspace) aiWorkspace.hidden = !enabled;
+    if (classicWorkspace) classicWorkspace.hidden = enabled;
+    [toolbarUpload, toolbarInfo, toolbarProjects, toolbarInspector].forEach((el) => {
+      if (el) el.hidden = enabled;
+    });
+    nav?.classList.toggle("is-active", enabled);
+    document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", false);
+    document.getElementById("navEmbossBtn")?.classList.toggle("is-active", false);
+  };
+
+  nav?.addEventListener("click", () => setAiMode(true));
+  document.getElementById("navLithophaneBtn")?.addEventListener("click", () => setAiMode(false));
+  document.getElementById("navEmbossBtn")?.addEventListener("click", () => setAiMode(false));
+  document.getElementById("navShapesBtn")?.addEventListener("click", () => setAiMode(false));
+  document.getElementById("navProjectsBtn")?.addEventListener("click", () => setAiMode(false));
+
+  imageInput?.addEventListener("change", () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12 * 1024 * 1024) {
+      imageInput.value = "";
+      if (fileName) fileName.textContent = "JPG, PNG vagy WebP kép szükséges (max. 12 MB).";
+      return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    if (preview) {
+      preview.src = previewUrl;
+      preview.hidden = false;
+    }
+    const upload = document.getElementById("ai3dUploadDrop");
+    upload?.classList.add("has-image");
+    if (fileName) fileName.textContent = file.name;
+    if (removeImage) removeImage.hidden = false;
+  });
+
+  removeImage?.addEventListener("click", () => {
+    imageInput.value = "";
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+    document.getElementById("ai3dUploadDrop")?.classList.remove("has-image");
+    if (fileName) fileName.textContent = "";
+    removeImage.hidden = true;
+  });
+
+  prompt?.addEventListener("input", () => {
+    if (promptCount) promptCount.textContent = prompt.value.length + " / 1200";
+  });
+
+  document.querySelectorAll("[data-ai3d-example]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!prompt) return;
+      prompt.value = button.dataset.ai3dExample || "";
+      prompt.dispatchEvent(new Event("input", { bubbles: true }));
+      prompt.focus();
+    });
+  });
+}
