@@ -538,7 +538,7 @@ A két felület ugyanazt a formátumfüggetlen mesh-adatmodellt, diagnosztikai m
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] Létrejött a `js/meshImport.js` formátumfüggetlen importáló API. Elsőként bináris és ASCII STL, valamint 3MF ZIP/modellgeometria beolvasása támogatott.
 - [MEGVALÓSÍTOTT, KÓDBAN RÖGZÍTETT VÉDELEM] STL fájlméret-, elemszám-, koordináta- és fájlhossz-ellenőrzés; az STL ismeretlen mértékegységét a visszaadott figyelmeztetés jelzi.
 - [MEGVALÓSÍTOTT, KÓDBAN RÖGZÍTETT VÉDELEM] 3MF ZIP bejegyzés- és CRC32 ellenőrzés, tömörítetlen és deflate-raw bejegyzések kezelése, kibontott méretkorlát, ZIP útvonalellenőrzés, XML- és hálóindex-validálás, mértékegység-átváltás és build transzformáció.
-- [MEGVALÓSÍTOTT] A 3MF BaseMaterials csoportok és háromszög-anyagindexek import-metaadatként megmaradnak; tükröző build transzformációnál a háromszög winding korrigálódik.
+- [MEGVALÓSÍTOTT] A 3MF BaseMaterials és ColorGroup csoportok, valamint a háromszög-anyagindexek import-metaadatként megmaradnak; tükröző build transzformációnál a háromszög winding korrigálódik.
 - [SZÁNDÉKOS KORLÁT] A 3MF komponens-alapú objektumok, ZIP64 és többkötetes ZIP jelenleg nem támogatott; a beolvasó egyértelmű hibával leáll. Nem állítjuk, hogy a teljes 3MF specifikációt támogatja.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] A regressziós tesztkészlet bináris STL, ASCII STL, csonka STL és egyszerű, tárolt ZIP-es 3MF mintát tartalmaz.
 - [KÖVETKEZŐ] Import UI, 3D előnézet, diagnosztikai motor bekötése, majd javítás és export. A tesztoldal böngészős futtatása és tömörített 3MF valós mintával történő ellenőrzése továbbra is szükséges.
