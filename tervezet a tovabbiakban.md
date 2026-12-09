@@ -332,3 +332,9 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 5. [TERVEZETT] A közösségi kihívások és a fizetős Innovation Challenges termékfolyamatainak specifikálása.
 6. [TERVEZETT] Jogi/adózási szakértői felmérés és fizetési szolgáltató kiválasztása még a pénzdíjas nemzetközi versenyek és piactér indulása előtt.
 7. [TERVEZETT] Később fokozatosan: piactér, AI Model Preparation Studio, szponzoráció, nemzetközi versenyek és skálázott infrastruktúra.
+
+## Keret-, előnézet- és mobilfelület-javítások
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A keret felső felülete külön színindexet kap; a 3D előnézetben és 3MF-ben a kiválasztott alapanyag-preset színe jelenik meg, a kép színmintája a belső alakzatra korlátozódik.
+- [MEGVALÓSÍTOTT, MÉG NEM KÜLSŐLEG VALIDÁLT] A 3MF ZIP központi könyvtárának fejlécében egy felesleges 2 bájtos mező eltávolítva; a korábbi exportok központi könyvtár mezőeltolódása javítva.
+- [MEGVALÓSÍTOTT] Az alapminta középső jelölése eltávolítva, így kép nélküli induláskor nem jelenik meg kicsinyített alakzat a modell közepén.
+- [MEGVALÓSÍTOTT] A félreérthető „Belső margó + alakzat maszk” második előnézeti kártya eltávolítva; a mobil elrendezés tömörebb és a paramétermezők könnyebben kezelhetők.
