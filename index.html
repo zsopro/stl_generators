@@ -60,10 +60,10 @@
 
   <div class="app-menu-backdrop" id="appMenuBackdrop"></div>
   <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Fiók és személyre szabás">
-    <div class="app-menu-header"><strong>Fiók és beállítások</strong><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
-    <button type="button" class="app-menu-item" id="appMenuProfileBtn">Fiók és profil</button>
-    <button type="button" class="app-menu-item" id="appMenuSettingsBtn">Alapbeállítások <span>Megjelenés</span></button>
-    <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn">Személyre szabás <span>Hamarosan</span></button>
+    <div class="app-menu-header"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong><button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button></div>
+    <button type="button" class="app-menu-item" id="appMenuProfileBtn" data-i18n="menu.accountProfile">Fiók és profil</button>
+    <button type="button" class="app-menu-item" id="appMenuSettingsBtn"><span data-i18n="menu.settings">Alapbeállítások</span> <span data-i18n="menu.appearance">Megjelenés</span></button>
+    <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn"><span data-i18n="menu.personalize">Személyre szabás</span> <span data-i18n="category.comingSoon">Hamarosan</span></button>
   </aside>
 
   <!-- Háttérfátyol mobil fiók (drawer) esetén -->
@@ -73,34 +73,34 @@
 
   <main class="dashboard-home" id="dashboardHome">
     <section class="dashboard-hero">
-      <span class="dashboard-kicker">3D STL STÚDIÓ / MUNKATÉR</span>
-      <h1>Mivel szeretnél<br>dolgozni?</h1>
-      <p>Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.</p>
-      <div class="dashboard-section-title"><h2>Eszközkategóriák</h2><span>7 fő kategória</span></div>
+      <span class="dashboard-kicker" data-i18n="home.kicker">3D STL STÚDIÓ / MUNKATÉR</span>
+      <h1 data-i18n="home.title">Mivel szeretnél<br>dolgozni?</h1>
+      <p data-i18n="home.description">Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.</p>
+      <div class="dashboard-section-title"><h2 data-i18n="home.categories">Eszközkategóriák</h2><span data-i18n="home.categoryCount">7 fő kategória</span></div>
       <div class="dashboard-grid">
         <button class="dashboard-card dashboard-featured" type="button" data-dashboard-action="ai">
-          <span class="dashboard-icon">✦</span><span class="dashboard-card-copy"><strong>AI 3D modellgenerátorok</strong><small>Kép → 3D · Szöveg → 3D · Kép + szöveg · Több nézet · Karakterek · Állatok · Épületek</small><em>AI 3D Stúdió megnyitása</em></span>
+          <span class="dashboard-icon">✦</span><span class="dashboard-card-copy"><strong data-i18n="category.ai">AI 3D modellgenerátorok</strong><small data-i18n="category.aiItems">Kép → 3D · Szöveg → 3D · Kép + szöveg · Több nézet · Karakterek · Állatok · Épületek</small><em data-i18n="category.openAi">AI 3D Stúdió megnyitása</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="emboss">
-          <span class="dashboard-icon">◇</span><span class="dashboard-card-copy"><strong>3D generátorok</strong><small>Dombormű · 3D szöveg · Logó · Figurák · Paraméteres alakzatok · Tárgyak</small><em>Dombormű megnyitása</em></span>
+          <span class="dashboard-icon">◇</span><span class="dashboard-card-copy"><strong data-i18n="category.generators">3D generátorok</strong><small data-i18n="category.generatorItems">Dombormű · 3D szöveg · Logó · Figurák · Paraméteres alakzatok · Tárgyak</small><em data-i18n="category.openEmboss">Dombormű megnyitása</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
-          <span class="dashboard-icon">◉</span><span class="dashboard-card-copy"><strong>Textúrázás és UV-eszközök</strong><small>Anyagok · Színezés · Textúrázás · UV-kezelés</small><em>Tervezett kategória</em></span>
+          <span class="dashboard-icon">◉</span><span class="dashboard-card-copy"><strong data-i18n="category.texture">Textúrázás és UV-eszközök</strong><small data-i18n="category.textureItems">Anyagok · Színezés · Textúrázás · UV-kezelés</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
-          <span class="dashboard-icon">⌘</span><span class="dashboard-card-copy"><strong>Háló és nyomtatás-előkészítés</strong><small>Háló javítása · Manifold ellenőrzés · Méretezés · Üregesítés · Falvastagság · Optimalizálás</small><em>Tervezett kategória</em></span>
+          <span class="dashboard-icon">⌘</span><span class="dashboard-card-copy"><strong data-i18n="category.mesh">Háló és nyomtatás-előkészítés</strong><small data-i18n="category.meshItems">Háló javítása · Manifold ellenőrzés · Méretezés · Üregesítés · Falvastagság · Optimalizálás</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="lithophane">
-          <span class="dashboard-icon">▧</span><span class="dashboard-card-copy"><strong>3D nyomtatási generátorok</strong><small>Litofán · Fogaskerék · Doboz · Lámpa · Kulcstartó · Kiszúróforma</small><em>Litofán készítő megnyitása</em></span>
+          <span class="dashboard-icon">▧</span><span class="dashboard-card-copy"><strong data-i18n="category.print">3D nyomtatási generátorok</strong><small data-i18n="category.printItems">Litofán · Fogaskerék · Doboz · Lámpa · Kulcstartó · Kiszúróforma</small><em data-i18n="category.openLitho">Litofán készítő megnyitása</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
-          <span class="dashboard-icon">⇄</span><span class="dashboard-card-copy"><strong>3D fájlkonverterek</strong><small>STL · OBJ · 3MF · GLB / glTF · PLY</small><em>Tervezett kategória</em></span>
+          <span class="dashboard-icon">⇄</span><span class="dashboard-card-copy"><strong data-i18n="category.convert">3D fájlkonverterek</strong><small data-i18n="category.convertItems">STL · OBJ · 3MF · GLB / glTF · PLY</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
-          <span class="dashboard-icon">▱</span><span class="dashboard-card-copy"><strong>3D nézegetők</strong><small>Modellmegnyitás · 360° forgatás · Nagyítás · Méretek és modelladatok</small><em>Tervezett kategória</em></span>
+          <span class="dashboard-icon">▱</span><span class="dashboard-card-copy"><strong data-i18n="category.viewer">3D nézegetők</strong><small data-i18n="category.viewerItems">Modellmegnyitás · 360° forgatás · Nagyítás · Méretek és modelladatok</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
       </div>
-      <p class="dashboard-footnote" id="dashboardNotice" role="status">A meglévő Litofán és Dombormű eszközök már megnyithatók. A többi kategória fokozatosan kap működő generátorokat.</p>
+      <p class="dashboard-footnote" id="dashboardNotice" role="status"><span data-i18n="home.notice">A meglévő Litofán és Dombormű eszközök már megnyithatók. A többi kategória fokozatosan kap működő generátorokat.</span></p>
     </section>
   </main>
 
