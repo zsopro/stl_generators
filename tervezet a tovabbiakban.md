@@ -405,3 +405,12 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [MEGVALÓSÍTOTT] A 3MF háromszög-hozzárendelései a fotófelületekhez a fotópaletta indexeit, a kerethez és oldalfalakhoz külön anyagindexet használnak. Márvány preset esetén egy további sötét szemcseanyag jelenik meg determinisztikus, térbeli mintázattal.
 - [MEGVALÓSÍTOTT] A 3D előnézet keret- és oldalfelületei a kiválasztott anyagpreset tényleges színét használják; a márvány előnézet szabályos, ismételhető sötét szemcséket kap.
 - [ELLENŐRZÉS KORLÁTJA] A Bambu Studio által ténylegesen felkínált filamentek számát és a színek vizuális megjelenését még valós exporttal kell ellenőrizni. A 3MF BaseMaterials displaycolor vizuális színadat, nem önmagában nyomtatófilament-profil vagy AMS slot-hozzárendelés.
+
+## 3D Studio Core – első integrációs réteg
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Új `js/studioCore.js` közös belépési pontot ad a jelenlegi Litofán/Dombor modelladat- és hálófolyamatához. A meglévő generátor-algoritmusok változatlanul a `modelBuilder.js` és `solidGeometryBuilder.js` modulokban maradnak.
+- [MEGVALÓSÍTOTT] A Core modell-adat szerződést ellenőriz: rácsméretek, kötelező tömbök, RGB-adatméret, mód és pozitív mm-méretek.
+- [MEGVALÓSÍTOTT] A Core közös hálóépítési belépési pontja ellenőrzi a csúcskoordinátákat, háromszögindexeket, indexhatárokat, valamint kiszámítja a befoglaló méretet.
+- [MEGVALÓSÍTOTT] Az `appShell.js` modellépítése, a Three.js előnézet, az STL-export és a 3MF-export most a közös Core adaptert használja. A tényleges geometriát továbbra is a meglévő geometriai builder állítja elő; a váltás célja a közös validációs határ, nem a geometriai algoritmus újraírása.
+- [SZÁNDÉKOSAN NEM VÁLTOZOTT] A meglévő Litofán/Dombor számítás, beállítások, színpaletta, kétoldalas működés, fájlformátumok és exportfelületek megmaradtak.
+- [KÖVETKEZŐ TERVEZETT LÉPÉS] Generátorfüggetlen projektadat-séma, műveleti/előzmény modell és célzott automatikus tesztkészlet. Új generátor csak ezek után csatlakozzon.
+- [ELLENŐRZÉS KORLÁTJA] A GitHub fájlokat visszaolvastuk, a hivatkozások és integrációk statikusan ellenőrizhetők; böngészős regressziós futtatás, valós STL/3MF export és slicerpróba ebben az ütemben nem történt.
