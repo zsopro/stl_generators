@@ -135,6 +135,8 @@ class StudioAppShell {
       if (!img) return;
       this.sourceImg = img;
       this.isUserImage = true;
+      // Új kép esetén mindig az aktuális képhez számolt automatikus paletta legyen az alap.
+      this.state.paletteColors = [];
 
       const statusEl = document.getElementById("imageStatusText");
       if (statusEl) {
