@@ -165,7 +165,7 @@ export class UndoManager {
     document.addEventListener("keydown", (event) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       const target = event.target;
-      const editingText = target?.matches?.("input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=true]");
+      const editingText = target?.matches?.("input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true]");
       if (editingText) return;
 
       const key = event.key.toLowerCase();
