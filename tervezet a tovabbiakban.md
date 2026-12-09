@@ -444,3 +444,12 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [TERVEZETT] A fájlformátumokhoz külön export adapterek készüljenek egy közös, formátumfüggetlen Studio mesh/projekt-adatból. Elsőként STL és 3MF; később igény szerint OBJ, GLB/glTF és más formátumok. Nem ígérünk minden formátumot előre: az import/export képességet, szín-/anyagmegőrzést és korlátokat formátumonként kell specifikálni.
 - [ELV] A strukturális validálás nem bizonyítja önmagában a szeletelő-kompatibilitást vagy a nyomtathatóságot. A Bambu Studio, OrcaSlicer és PrusaSlicer valós próbája külön kompatibilitási ellenőrzési szint marad.
 - [KORLÁT] A most elkészült böngészős tesztoldal forráskódja GitHubra került, de tényleges böngészős futtatás és a jelenlegi STL/3MF exportfolyamat végponttól végpontig tartó tesztelése még nem történt.
+
+
+## Studio Diagnostics – export-visszaellenőrzés és részletes eredményablak
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] Új `js/exportDiagnostics.js` réteg a közös Studio háló alapvizsgálatához, STL bináris visszaolvasásához, valamint 3MF-validátor bekötéséhez.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] Új `js/exportDiagnosticsUI.js` részletes, külön felugró diagnosztikai ablakot ad. Tételesen kijelzi a csúcs- és háromszögszámot, indexhibákat, nem véges koordinátákat, degenerált háromszögeket, élzártságot, exportfájl-méretet, visszaolvasott elemszámokat és 3MF anyagindex-ellenőrzést.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] Az STL- és 3MF-export most először Blobot készít letöltés nélkül; a diagnosztika visszaolvassa és ellenőrzi a fájlt, összeveti a forrás háló és az exportált geometria elemszámait, majd csak blokkoló hiba hiányában indítja a letöltést.
+- [KORLÁT] A zárt háló ellenőrzése diagnosztikai figyelmeztetés, mert egyes jelenlegi keret nélküli geometriai módok nyitott felületet is adhatnak. A 3MF-validátor saját zártsági követelménye ettől függetlenül megmarad.
+- [ELLENŐRZÉS KORLÁTJA] A kód GitHubra került, de még nem futott böngészőben. A tesztoldal, a tényleges STL/3MF export, a mobilos modal és a szeletelőpróba ellenőrzése hátravan.
+- [KÖVETKEZŐ] Böngészőben futtatni a regressziós tesztet és mindkét exportot, majd szükség esetén javítani a diagnosztikai feltételeket. Ezután a vizsgálati sorok részletes magyarázata és geometriai eltérések javítási javaslatai bővíthetők.
