@@ -185,7 +185,7 @@ export class ThreeViewport {
     if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
       const colors = new Float32Array(pos.count * 3);
-      const frameColor = new THREE.Color(({ pla_white: 0xe2e8f0, silk_white: 0xf8fafc, gold: 0xeab308, marble: 0xdbe2ec, bronze: 0xb45309 })[materialPreset] || 0xe2e8f0);
+      const frameColor = new THREE.Color((modelData.paletteColors || [])[modelData.framePaletteIndex || 0] || "#E2E8F0");
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i);
         const isBackVertex = i % 2 === 1;
