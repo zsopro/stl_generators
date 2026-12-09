@@ -42,6 +42,15 @@ export function bindStudioNavigation(app) {
   document.querySelectorAll("[data-page-back]").forEach((button) => button.addEventListener("click", goBack));
   window.addEventListener("studio:navigate-back", goBack);
 
+  const enterClassicWorkspace = (nextMode) => {
+    const current = currentView();
+    if (current.view !== "classic" || current.mode !== nextMode) viewHistory.push(current);
+    if (home) home.hidden = true;
+    if (workspace) workspace.hidden = false;
+    if (aiWorkspace) aiWorkspace.hidden = true;
+    if (classicWorkspace) classicWorkspace.hidden = false;
+  };
+
   const setMode = (mode) => {
     enterClassicWorkspace(mode);
     app.state.mode = mode;
