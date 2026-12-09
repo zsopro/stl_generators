@@ -29,6 +29,7 @@
       <button type="button" class="studio-nav-link" id="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button>
       <button type="button" class="studio-nav-link" id="navShapesBtn">◇ <span data-i18n="nav.shapes">Alakzatok</span></button>
       <button type="button" class="studio-nav-link" id="navProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button>
+      <button type="button" class="studio-nav-link" id="navAi3DBtn">✦ <span data-i18n="ai3d.nav">AI 3D Stúdió</span></button>
     </nav>
     <div class="topbar-right">
       <label class="lang-picker-wrap">
@@ -99,7 +100,37 @@
       </section>
 
       <!-- Középső terület: 3D Three.js nézet + beállítási panel -->
-      <div class="viewport-and-inspector">
+      <section class="ai3d-workspace" id="ai3dWorkspace" hidden aria-labelledby="ai3dTitle">
+        <div class="ai3d-heading">
+          <div><span class="ai3d-eyebrow">3D STL STUDIO / AI</span><h1 id="ai3dTitle" data-i18n="ai3d.title">AI 3D Stúdió</h1><p data-i18n="ai3d.subtitle">Készíts 3D modelltervet egy képből és egy rövid leírásból.</p></div>
+          <span class="ai3d-preview-tag" data-i18n="ai3d.previewOnly">LÁTVÁNYTERV</span>
+        </div>
+        <div class="ai3d-layout">
+          <section class="ai3d-input-card">
+            <div class="ai3d-step"><span>01</span><div><strong data-i18n="ai3d.imageTitle">Referencia-kép</strong><small data-i18n="ai3d.imageHint">Tölts fel egy képet, amelyből a modell kiindul.</small></div></div>
+            <label class="ai3d-upload" for="ai3dImageInput" id="ai3dUploadDrop">
+              <input id="ai3dImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              <span class="ai3d-upload-icon">＋</span><strong data-i18n="ai3d.uploadTitle">Kép kiválasztása</strong><small data-i18n="ai3d.uploadHint">JPG, PNG vagy WebP · legfeljebb 12 MB</small>
+              <img id="ai3dImagePreview" alt="A kiválasztott referencia-kép előnézete" hidden />
+              <span id="ai3dFileName" class="ai3d-file-name"></span>
+            </label>
+            <button type="button" class="ai3d-text-button" id="ai3dRemoveImage" hidden data-i18n="ai3d.removeImage">Kép eltávolítása</button>
+            <div class="ai3d-step ai3d-prompt-step"><span>02</span><div><strong data-i18n="ai3d.promptTitle">Mit szeretnél létrehozni?</strong><small data-i18n="ai3d.promptHint">Írd le, hogyan nézzen ki a 3D modell.</small></div></div>
+            <textarea id="ai3dPrompt" maxlength="1200" rows="5" data-i18n-placeholder="ai3d.promptPlaceholder" placeholder="Például: Készíts részletgazdag, önállóan megálló 3D figurát. Őrizd meg a kép fő formáit és jellegzetes részleteit."></textarea>
+            <div class="ai3d-prompt-footer"><span data-i18n="ai3d.promptTip">A pontos méreteket később állíthatod be.</span><span id="ai3dPromptCount">0 / 1200</span></div>
+            <div class="ai3d-examples"><span data-i18n="ai3d.examples">Ötletek</span><button type="button" data-ai3d-example="Alakítsd a képen látható tárgyat letisztult, nyomtatható 3D modellé.">Tárgy</button><button type="button" data-ai3d-example="Készíts barátságos, stilizált 3D figurát, jól elkülönülő részletekkel.">Figura</button><button type="button" data-ai3d-example="Készíts domború, részletgazdag emblémát a kép alapján.">Embléma</button></div>
+            <button type="button" class="ai3d-generate-button" id="ai3dGenerateButton" disabled><span>✦</span><span data-i18n="ai3d.generate">3D modell generálása</span><small data-i18n="ai3d.comingSoon">Hamarosan</small></button>
+            <p class="ai3d-disabled-note" data-i18n="ai3d.disabledNote">Ez most csak a felület előnézete. A generálás még nincs bekapcsolva.</p>
+          </section>
+          <aside class="ai3d-result-card">
+            <div class="ai3d-result-top"><div><span class="ai3d-eyebrow" data-i18n="ai3d.resultEyebrow">MUNKATERÜLET</span><h2 data-i18n="ai3d.resultTitle">3D előnézet</h2></div><span class="ai3d-status"><i></i><span data-i18n="ai3d.waiting">Várakozik</span></span></div>
+            <div class="ai3d-empty-preview"><div class="ai3d-cube"><span></span><span></span><span></span></div><strong data-i18n="ai3d.emptyTitle">Itt jelenik majd meg a modelled</strong><p data-i18n="ai3d.emptyHint">A kép és a leírás megadása után a generált 3D modell interaktív előnézete látható itt.</p></div>
+            <div class="ai3d-specs"><div><span data-i18n="ai3d.output">Kimenet</span><strong>GLB · STL · 3MF</strong></div><div><span data-i18n="ai3d.units">Mértékegység</span><strong>mm</strong></div><div><span data-i18n="ai3d.printCheck">Nyomtathatóság</span><strong data-i18n="ai3d.printPending">Ellenőrzés később</strong></div></div>
+          </aside>
+        </div>
+        <div class="ai3d-footer-note"><span>ⓘ</span><span data-i18n="ai3d.privacyNote">A kiválasztott kép egyelőre csak ebben a böngészőben jelenik meg; nem töltődik fel és nem indul feldolgozás.</span></div>
+      </section>
+      <div class="viewport-and-inspector" id="classicStudioWorkspace">
         <section class="viewport-pane" aria-label="3D előnézet">
           <div id="threeViewportContainer" class="three-container"></div>
           <div class="viewport-toolbar"><span class="viewport-mode-label">3D ELŐNÉZET</span><span class="viewport-view-chip">360° · MM</span></div>
