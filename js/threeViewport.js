@@ -10,6 +10,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildSmoothThreeGeometry } from "./solidGeometryBuilder.js";
 import { isPointInShape } from "./shapeMask.js";
 
+function getMaterialColorHex(preset) {
+  return ({ pla_white: "#E2E8F0", silk_white: "#F8FAFC", gold: "#EAB308", marble: "#D8DCE3", bronze: "#B45309" })[preset] || "#E2E8F0";
+}
+function isMarbleSpeckle(x, y) {
+  const cell = 0.85, gx = Math.floor((x + 500) / cell), gy = Math.floor((y + 500) / cell);
+  let h = Math.imul(gx + 374761393, 668265263) ^ Math.imul(gy + 1274126177, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) % 100 < 13;
+}
+
 export class ThreeViewport {
   constructor(containerEl) {
     this.containerEl = containerEl;
@@ -185,12 +195,15 @@ export class ThreeViewport {
     if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
       const colors = new Float32Array(pos.count * 3);
-      const frameColor = new THREE.Color((modelData.paletteColors || [])[modelData.framePaletteIndex || 0] || "#E2E8F0");
+      const frameColor = new THREE.Color(getMaterialColorHex(materialPreset));
+      const marbleDark = new THREE.Color("#17191F");
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i);
         const isBackVertex = i % 2 === 1;
-        if (modelData.frameEnabled && !isPointInShape(modelData.shapeId || "circle", x / (modelData.artWidthMm / 2), y / (modelData.artHeightMm / 2))) {
-          colors[i * 3] = frameColor.r; colors[i * 3 + 1] = frameColor.g; colors[i * 3 + 2] = frameColor.b; continue;
+        const isFrame = modelData.frameEnabled && !isPointInShape(modelData.shapeId || "circle", x / (modelData.artWidthMm / 2), y / (modelData.artHeightMm / 2));
+        if (isFrame) {
+          const color = materialPreset === "marble" && isMarbleSpeckle(x, y) ? marbleDark : frameColor;
+          colors[i * 3] = color.r; colors[i * 3 + 1] = color.g; colors[i * 3 + 2] = color.b; continue;
         }
         if (isBackVertex && (modelData.mode === "lithophane" || !modelData.twoSided)) {
           colors[i * 3] = frameColor.r; colors[i * 3 + 1] = frameColor.g; colors[i * 3 + 2] = frameColor.b; continue;
