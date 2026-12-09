@@ -67,3 +67,5 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] A böngészőoldali 3MF-validátor már a ZIP központi könyvtárát, az EOCD rekordot, a bejegyzésszámot, a méreteket, az eltolásokat és a helyi fejlécekkel való egyezést is ellenőrzi.
 - [MEGVALÓSÍTOTT] Az alapminta középső jelölése eltávolítva, így kép nélküli induláskor nem jelenik meg kicsinyített alakzat a modell közepén.
 - [MEGVALÓSÍTOTT] A félreérthető „Belső margó + alakzat maszk” második előnézeti kártya eltávolítva; a mobil elrendezés tömörebb és a paramétermezők könnyebben kezelhetők.
+
+- [MEGVALÓSÍTOTT, MOBILON MÉG ELLENŐRIZENDŐ] A mobil 3D előnézet kisebb, 26–28dvh közötti magasságot kapott, hogy a modell folyamatosan látható maradjon, miközben több beállítás férjen a képernyőre.
