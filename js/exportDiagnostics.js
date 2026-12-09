@@ -67,7 +67,7 @@ export async function buildExportDiagnostics(modelData, format, options={}) {
   const exported=await options.createBlob();
   let fileResult;
   if(format==="stl") fileResult=await validateBinarySTLBlob(exported.blob);
-  else if(format==="3mf") fileResult=await options.validate3mf(exported.blob);
+  else if(format==="3mf") fileResult=exported.validation || await options.validate3mf(exported.blob);
   else throw new Error("Nem támogatott diagnosztikai exportformátum.");
   checks.push({name:"Exportfájl létrejött",status:"pass",detail:`${format.toUpperCase()} · ${exported.blob.size.toLocaleString("hu-HU")} bájt`});
   checks.push({name:"Exportfájl szerkezeti visszaolvasása",status:fileResult.valid?"pass":"fail",detail:format==="stl"?`${fileResult.triangleCount.toLocaleString("hu-HU")} háromszög · ${fileResult.byteLength.toLocaleString("hu-HU")} bájt`:`${fileResult.vertexCount.toLocaleString("hu-HU")} csúcs · ${fileResult.triangleCount.toLocaleString("hu-HU")} háromszög · ${fileResult.materialCount} anyag`});
