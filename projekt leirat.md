@@ -166,3 +166,13 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [TERVEZETT] A következő bővítés az STL bináris fájlszerkezetének és a 3MF ZIP/XML/anyag-hozzárendelésének tesztelése, majd a letöltés előtti automatikus export-validálás.
 - [TERVEZETT] A validálás rétegei különüljenek el: fájlszerkezeti/formátumellenőrzés, geometriai ellenőrzés, majd külső szeletelőkkel végzett kompatibilitási próba. A fájlvalidálás önmagában nem jelent nyomtathatósági garanciát.
 - [TERVEZETT] További exportformátumok – első körben STL és 3MF után OBJ és GLB/glTF – közös belső mesh-adatból, külön formátumadapterekkel készüljenek. A szín- és anyagadatok megőrzését minden formátumnál külön kell ellenőrizni.
+
+
+## Studio Diagnostics – export-visszaellenőrzés első implementációja
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] A `js/exportDiagnostics.js` a memóriabeli Studio hálón megszámolja a csúcsokat és háromszögeket, ellenőrzi az indexhatárokat, a véges koordinátákat, a degenerált háromszögeket, valamint a nyitott/túlhasznált/irányhibás éleket.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] STL export után a validátor visszaolvassa a tényleges Blobot, ellenőrzi a bináris STL fejléc szerinti fájlméretet, háromszögszámot, koordinátákat és degenerált háromszögeket.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] 3MF export után a meglévő ZIP/CRC/XML/háló/anyagindex-validátor visszaolvassa a Blobot; a diagnosztika megjeleníti a visszaolvasott csúcs-, háromszög- és anyagszámot.
+- [MEGVALÓSÍTOTT] Az STL és 3MF exportmotorok támogatják a Blob előállítását azonnali letöltés nélkül. A diagnosztikai UI a fájlt csak a visszaellenőrzés után tölti le; blokkoló hiba esetén a letöltés elmarad.
+- [MEGVALÓSÍTOTT] Új `js/exportDiagnosticsUI.js` felugró ablakban soronként mutatja a vizsgálat nevét, állapotát és számszerű eredményét.
+- [KORLÁT] A nyitott háló diagnosztikai figyelmeztetés, nem automatikus blokkolás, mert egyes jelenlegi keret nélküli módok ilyen geometriát eredményezhetnek. A 3MF validátor saját zártsági ellenőrzése változatlan.
+- [ELLENŐRZÉS KORLÁTJA] A GitHub-forráskód commitolva és visszaolvasva; böngészős futtatás, STL/3MF tényleges export, mobilos megjelenés és szeletelőkompatibilitás még nincs igazolva. ELLENŐRZÖTT státusz nem adható.
