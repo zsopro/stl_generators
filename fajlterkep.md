@@ -51,3 +51,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A keret színe külön anyagindexet kap a 3MF-ben, a 3D előnézet pedig az aktuális anyagpreset színét használja.
 - Az alapminta középső díszjele eltávolítva; a második, félreérthető 2D maszk-előnézeti kártya rejtve.
 - A mobil toolbar, 3D nézet és beállítási mezők méretezése finomítva.
+
+- [MEGVALÓSÍTOTT] A 3MF ZIP-validátor a központi könyvtárat és az EOCD rekordot is ellenőrzi.
