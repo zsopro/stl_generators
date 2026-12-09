@@ -537,9 +537,35 @@ class StudioAppShell {
     c.width = 256;
     c.height = 256;
     const ctx = c.getContext("2d");
-    // Semleges, egyszínű próbaminta: ne jelenjen meg kicsinyített jel a modell közepén.
+
+    // Látható, semleges körmedál-minta az első betöltéshez.
+    // A kontrasztos koncentrikus gyűrűk valódi magasságkülönbséget adnak
+    // a domborműnek, így az alapnézet nem üres, sík korongként jelenik meg.
     ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(0, 0, 256, 256);
+    ctx.save();
+    ctx.translate(128, 128);
+    ctx.beginPath();
+    ctx.arc(0, 0, 108, 0, Math.PI * 2);
+    ctx.fillStyle = "#424b5b";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 99, 0, Math.PI * 2);
+    ctx.fillStyle = "#dce3ed";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 78, 0, Math.PI * 2);
+    ctx.fillStyle = "#687487";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 68, 0, Math.PI * 2);
+    ctx.fillStyle = "#e8edf4";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "#aeb8c7";
+    ctx.fill();
+    ctx.restore();
     return c;
   }
 
