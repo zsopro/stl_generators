@@ -123,7 +123,7 @@ export function renderStudioInspector(app) {
         </select></label>
         <div id="paletteColorControls"></div>
         <label class="checkbox-row"><input id="ctrlPaletteDither" type="checkbox" ${app.state.paletteDither !== false ? "checked" : ""}/><span>Finom színkeverés (dithering)</span></label>
-        <button type="button" id="ctrlSuggestPalette" class="btn-export-stl">Automatikus színjavaslat</button>
+        <button type="button" id="ctrlSuggestPalette" class="btn-export-stl">Színjavaslat visszaállítása</button>
       </div>
 <label class="param-field">
         <span>Nyomtatási színmód</span>
