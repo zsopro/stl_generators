@@ -455,3 +455,11 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [KÖVETKEZŐ] Böngészőben futtatni a regressziós tesztet és mindkét exportot, majd szükség esetén javítani a diagnosztikai feltételeket. Ezután a vizsgálati sorok részletes magyarázata és geometriai eltérések javítási javaslatai bővíthetők.
 
 - [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A Studio Diagnostics ablak reszponzív méretezése javítva: desktopon széles, legfeljebb 980 px-es párbeszédablak, kétoszlopos kompakt eredménylista, külön görgethető tartalom és mindig látható fejléc/bezárás; mobilon egyoszlopos, kisebb térközű lista.
+
+## Studio Diagnostics – összetett vizsgálat és választható biztonságos javítás
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRIZENDŐ] A részletes diagnosztika kiegészült a duplikált háromszögek, nem használt csúcsok, befoglaló méret, éltúlhasználat és iránykonzisztencia vizsgálatával.
+- [MEGVALÓSÍTOTT, OPCIONÁLIS] Az export előtti diagnosztikai ablakban a felhasználó külön kapcsolóval kérheti a biztonságos automatikus javítást. Alapértelmezésben kikapcsolt; a projekt és az eredeti modellállapot nem módosul.
+- [MEGVALÓSÍTOTT] A javítás kizárólag degenerált/duplikált háromszögeket és nem hivatkozott csúcsokat távolít el. Topológiai hézagzárást, normálfordítást vagy önmetszés-javítást nem végez, és nem állítja, hogy minden hálóhibát megold.
+- [MEGVALÓSÍTOTT] A STL/3MF exportmotorok a javított ideiglenes hálót képesek használni; az eredeti Studio geometria változatlan marad.
+- [STABILITÁSI VÉDELEM] A részletes élvizsgálat 2 millió háromszög felett kihagyásra kerül figyelmeztetéssel, hogy a nagy háló ne okozzon korlátlan memóriahasználatot. Ez a limit később célzott teljesítményméréssel hangolható.
+- [TESZT] A regressziós készlet új hibafelismerési és javítási teszteket tartalmaz; böngészős futtatás és külső szeletelőpróba továbbra is szükséges.
