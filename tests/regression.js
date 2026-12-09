@@ -2,6 +2,7 @@ import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
 import { UndoManager } from "../js/undoManager.js";
 import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
 import { repairMeshConservatively } from "../js/meshRepair.js";
+import { import3DModel } from "../js/meshImport.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -65,6 +66,26 @@ function checkMesh(model, checkManifold = false) {
 }
 
 const tests = [
+  { name: "STL import – bináris háromszög", run: async () => {
+    const buffer = new ArrayBuffer(134), view = new DataView(buffer);
+    view.setUint32(80, 1, true);
+    const points = [[0,0,0],[1,0,0],[0,1,0]]; let offset = 96;
+    for (const point of points) for (const value of point) { view.setFloat32(offset, value, true); offset += 4; }
+    const file = new File([buffer], "triangle.stl");
+    const result = await import3DModel(file);
+    assert(result.mesh.vertexCount === 3 && result.mesh.triangleCount === 1, "A bináris STL háló elemszáma hibás.");
+    assert(result.mesh.format === "stl" && result.warnings.length === 1, "Az STL formátum- vagy mértékegység-metaadata hiányzik.");
+  } },
+  { name: "STL import – ASCII háromszög", run: async () => {
+    const ascii = "solid test\\n facet normal 0 0 1\\n outer loop\\n vertex 0 0 0\\n vertex 1 0 0\\n vertex 0 1 0\\n endloop\\n endfacet\\nendsolid test";
+    const result = await import3DModel(new File([ascii], "triangle-ascii.stl"));
+    assert(result.mesh.triangleCount === 1 && result.mesh.positions[3] === 1, "Az ASCII STL feldolgozása hibás.");
+  } },
+  { name: "STL import – csonka fájl elutasítása", run: async () => {
+    let rejected = false; try { await import3DModel(new File([new Uint8Array(100)], "broken.stl")); } catch { rejected = true; }
+    assert(rejected, "A csonka STL fájlt nem utasította el.");
+  } },
+
   { name: "Diagnosztika – hálóhibák felismerése", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2]),vertexCount:4,triangleCount:2}; const checks=inspectStudioMesh(mesh); assert(checks.some(x=>x.name==="Duplikált háromszögek"&&x.status==="warn"),"A duplikált háromszöget nem jelezte."); assert(checks.some(x=>x.name==="Fel nem használt csúcsok"&&x.status==="warn"),"A nem használt csúcsot nem jelezte."); } },
   { name: "STL bináris visszaolvasás – helyes fájl és csonka fájl", run: async () => { const buffer=new ArrayBuffer(134),view=new DataView(buffer); view.setUint32(80,1,true); const pts=[[0,0,0],[1,0,0],[0,1,0]]; let o=96; for(const p of pts)for(const v of p){view.setFloat32(o,v,true);o+=4;} const result=await validateBinarySTLBlob(new Blob([buffer])); assert(result.triangleCount===1&&result.byteLength===134,"A helyes STL visszaolvasása hibás."); let rejected=false;try{await validateBinarySTLBlob(new Blob([buffer.slice(0,100)]));}catch{rejected=true;}assert(rejected,"A csonka STL-t nem utasította el.");} },
   { name: "Opcionális javítás – csak biztonságos elemek eltávolítása", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2,0,0,1]),vertexCount:4,triangleCount:3}; const fixed=repairMeshConservatively(mesh); assert(fixed.mesh.triangleCount===1,"A duplikált/degenerált háromszögek eltávolítása hibás."); assert(fixed.mesh.vertexCount===3,"A nem használt csúcs nem tűnt el."); assert(mesh.triangleCount===3,"A javítás módosította az eredeti hálót."); } },
