@@ -97,6 +97,7 @@ export async function saveProject({ id, name, state, sourceImage = null }) {
 
   try {
     const transaction = database.transaction(PROJECT_STORE_NAME, "readwrite");
+    const done = transactionDone(transaction);
     const store = transaction.objectStore(PROJECT_STORE_NAME);
     const existing = id ? await requestResult(store.get(id)) : null;
     const record = {
@@ -110,7 +111,7 @@ export async function saveProject({ id, name, state, sourceImage = null }) {
       updatedAt: now
     };
     store.put(record);
-    await transactionDone(transaction);
+    await done;
     return { ...record };
   } finally {
     database.close();
@@ -122,8 +123,9 @@ export async function listProjects() {
   const database = await openDatabase();
   try {
     const transaction = database.transaction(PROJECT_STORE_NAME, "readonly");
+    const done = transactionDone(transaction);
     const records = await requestResult(transaction.objectStore(PROJECT_STORE_NAME).getAll());
-    await transactionDone(transaction);
+    await done;
     return records
       .map(({ id, schemaVersion, name, mode, createdAt, updatedAt, sourceImage }) => ({
         id, schemaVersion, name, mode, createdAt, updatedAt,
@@ -142,8 +144,9 @@ export async function loadProject(id) {
   const database = await openDatabase();
   try {
     const transaction = database.transaction(PROJECT_STORE_NAME, "readonly");
+    const done = transactionDone(transaction);
     const record = await requestResult(transaction.objectStore(PROJECT_STORE_NAME).get(id));
-    await transactionDone(transaction);
+    await done;
     if (!record) return null;
     if (record.schemaVersion !== PROJECT_SCHEMA_VERSION) {
       throw new Error(`Nem támogatott projektverzió: ${record.schemaVersion}.`);
@@ -160,8 +163,9 @@ export async function deleteProject(id) {
   const database = await openDatabase();
   try {
     const transaction = database.transaction(PROJECT_STORE_NAME, "readwrite");
+    const done = transactionDone(transaction);
     transaction.objectStore(PROJECT_STORE_NAME).delete(id);
-    await transactionDone(transaction);
+    await done;
     return true;
   } finally {
     database.close();
