@@ -382,3 +382,11 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [MEGVALÓSÍTOTT] A 3MF export eseménykezelése az Inspector vezérlőmodulban maradt, az exportmotor továbbra is a külön `threeMFExporter.js` modul.
 - [ELLENŐRZÉS KORLÁTJA] A modulok GitHubról történő visszaolvasása és a hivatkozások statikus ellenőrzése megtörtént; valódi böngészős futtatás és interakciós regresszióteszt még szükséges.
 - [KÖVETKEZŐ] A Litofán és Dombormű beállítási mezőinek külön generátorspecifikus konfigurációs/renderelő modulokba szervezése, majd automatikus tesztek és mobil böngészős ellenőrzés.
+
+
+## Hibajavítás – menü, anyagválasztás és kétoldalas színezés
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] A mobil menü nyitásakor a kezdeti `is-collapsed` állapot többé nem tartja nullaszélességen az oldalsávot; a nyitott mobil fiók explicit módon visszakapja a szélességét.
+- [MEGVALÓSÍTOTT] A hamburger menü és az Alakzatok navigáció ugyanazt a fióknyitó logikát használja; a menü eseményei a `studioNavigation.js` modulban vannak.
+- [MEGVALÓSÍTOTT] Az anyagválasztó (`ctrlMaterial`) és a nyomtatási színmód (`ctrlPrintColorMode`) eseményei állapotfrissítést és újrarajzolást indítanak.
+- [MEGVALÓSÍTOTT] A 3D előnézetben megszűnt az alsó oldali vertexek fehérre kényszerítése. Kétoldalas dombornál mindkét felület a kép színadatait kapja; tükrözött hátoldalnál a színmintavétel is tükrözött.
+- [ELLENŐRZÉS KORLÁTJA] A 3MF exportáló már korábban is külön kezelte a negatív normálú (hátoldali) háromszögeket, és kétoldalas modellnél engedte a színezésüket. Az új javítás ezt a 3D előnézetben teszi következetessé. Valós telefonos böngészőteszt és szeletelőpróba továbbra is szükséges.
