@@ -461,5 +461,5 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [MEGVALÓSÍTOTT, OPCIONÁLIS] Az export előtti diagnosztikai ablakban a felhasználó külön kapcsolóval kérheti a biztonságos automatikus javítást. Alapértelmezésben kikapcsolt; a projekt és az eredeti modellállapot nem módosul.
 - [MEGVALÓSÍTOTT] A javítás kizárólag degenerált/duplikált háromszögeket és nem hivatkozott csúcsokat távolít el. Topológiai hézagzárást, normálfordítást vagy önmetszés-javítást nem végez, és nem állítja, hogy minden hálóhibát megold.
 - [MEGVALÓSÍTOTT] A STL/3MF exportmotorok a javított ideiglenes hálót képesek használni; az eredeti Studio geometria változatlan marad.
-- [STABILITÁSI VÉDELEM] A részletes élvizsgálat 2 millió háromszög felett kihagyásra kerül figyelmeztetéssel, hogy a nagy háló ne okozzon korlátlan memóriahasználatot. Ez a limit később célzott teljesítményméréssel hangolható.
+- [STABILITÁSI VÉDELEM] A részletes élvizsgálat 250 ezer háromszög felett kihagyásra kerül figyelmeztetéssel, hogy a nagy háló ne okozzon korlátlan memóriahasználatot. Ez a limit később célzott teljesítményméréssel hangolható.
 - [TESZT] A regressziós készlet új hibafelismerési és javítási teszteket tartalmaz; böngészős futtatás és külső szeletelőpróba továbbra is szükséges.
