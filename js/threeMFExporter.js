@@ -3,6 +3,7 @@
  * Uses uncompressed ZIP entries so no third-party ZIP dependency is required.
  */
 import { buildSmoothSolidMeshArrays } from "./solidGeometryBuilder.js";
+import { validateThreeMFBlob } from "./threeMFValidator.js";
 
 const enc = new TextEncoder();
 const crcTable = (() => {
@@ -69,7 +70,7 @@ function faceColor(model, a, b, c, colorMode = "color") {
   }
   return quantizeColor(red,green,blue).index;
 }
-export function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color") {
+export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color") {
   if (!modelData) return;
   if (!modelData.rgbGrid) throw new Error("A modell nem tartalmaz színadatokat. Töltsd újra a képet.");
   const {positions,indices}=buildSmoothSolidMeshArrays(modelData);
@@ -96,7 +97,10 @@ export function exportSolidModelTo3MF(modelData, filename="model.3mf", target="b
   const contentTypes='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
   const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
   const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}]);
+  // Letöltés előtt ellenőrizzük a ZIP-csomagot és a benne lévő 3MF XML-modellt.
+  await validateThreeMFBlob(blob);
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=filename;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
+  return { blob, filename, target };
 }
