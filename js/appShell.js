@@ -16,6 +16,7 @@ import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
+import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -89,6 +90,7 @@ class StudioAppShell {
 
     bindStudioNavigation(this);
     bindThemeSettings();
+    this.bindProjectManagement();
 
     langSelect?.addEventListener("change", (e) => {
       setLanguage(e.target.value);
@@ -163,6 +165,178 @@ class StudioAppShell {
     });
 
     closeProfileBtn?.addEventListener("click", () => profileDialog?.close());
+  }
+
+
+  bindProjectManagement() {
+    const dialog = document.getElementById("projectsDialog");
+    const closeButton = document.getElementById("closeProjectsBtn");
+    const saveButton = document.getElementById("saveProjectBtn");
+    const nameInput = document.getElementById("projectNameInput");
+    const listHost = document.getElementById("projectsList");
+    const status = document.getElementById("projectsStatus");
+
+    const setStatus = (message, isError = false) => {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.error = String(isError);
+    };
+
+    closeButton?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    saveButton?.addEventListener("click", async () => {
+      if (this.projectBusy) return;
+      const name = nameInput?.value?.trim();
+      if (!name) {
+        setStatus(t("projects.nameRequired"), true);
+        nameInput?.focus();
+        return;
+      }
+      this.projectBusy = true;
+      saveButton.disabled = true;
+      setStatus(t("projects.saving"));
+      try {
+        const sourceImage = await this.sourceImageToBlob();
+        const record = await saveProject({
+          id: this.currentProjectId || undefined,
+          name,
+          state: this.state,
+          sourceImage
+        });
+        this.currentProjectId = record.id;
+        this.currentProjectName = record.name;
+        if (nameInput) nameInput.value = record.name;
+        setStatus(t("projects.saved"));
+        await this.renderProjectsList();
+      } catch (error) {
+        setStatus(error.message || t("projects.saveFailed"), true);
+      } finally {
+        this.projectBusy = false;
+        saveButton.disabled = false;
+      }
+    });
+
+    listHost?.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-project-action]");
+      if (!button || this.projectBusy) return;
+      const { projectAction, projectId, projectName } = button.dataset;
+      this.projectBusy = true;
+      listHost.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+      try {
+        if (projectAction === "open") {
+          await this.openProject(projectId);
+          if (nameInput) nameInput.value = this.currentProjectName;
+          setStatus(t("projects.opened"));
+          await this.renderProjectsList();
+        } else if (projectAction === "delete") {
+          const confirmed = window.confirm(t("projects.confirmDelete", { name: projectName || "" }));
+          if (!confirmed) return;
+          await deleteProject(projectId);
+          if (this.currentProjectId === projectId) {
+            this.currentProjectId = null;
+            this.currentProjectName = "";
+          }
+          setStatus(t("projects.deleted"));
+          await this.renderProjectsList();
+        }
+      } catch (error) {
+        setStatus(error.message || t("projects.operationFailed"), true);
+      } finally {
+        this.projectBusy = false;
+        listHost.querySelectorAll("button").forEach((item) => { item.disabled = false; });
+      }
+    });
+  }
+
+  async openProjects() {
+    const dialog = document.getElementById("projectsDialog");
+    const nameInput = document.getElementById("projectNameInput");
+    if (nameInput) nameInput.value = this.currentProjectName || "";
+    await this.renderProjectsList();
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  async renderProjectsList() {
+    const host = document.getElementById("projectsList");
+    if (!host) return;
+    try {
+      const projects = await listProjects();
+      if (!projects.length) {
+        host.innerHTML = '<p class="projects-empty">' + t("projects.empty") + '</p>';
+        return;
+      }
+      host.innerHTML = projects.map((project) => {
+        const safeName = this.escapeHtml(project.name);
+        const date = new Date(project.updatedAt).toLocaleString(getLanguage() === "hu" ? "hu-HU" : "en-US");
+        const mode = project.mode === "lithophane" ? t("tool.lithophane") : t("tool.emboss");
+        return `
+          <article class="project-list-item">
+            <div class="project-list-meta">
+              <strong>${safeName}</strong>
+              <small>${mode} · ${this.escapeHtml(date)}${project.hasSourceImage ? "" : " · " + t("projects.noImage")}</small>
+            </div>
+            <div class="project-list-actions">
+              <button type="button" class="ghost-btn compact-btn" data-project-action="open" data-project-id="${this.escapeHtml(project.id)}">${t("projects.open")}</button>
+              <button type="button" class="ghost-btn compact-btn" data-project-action="delete" data-project-id="${this.escapeHtml(project.id)}" data-project-name="${safeName}">${t("projects.delete")}</button>
+            </div>
+          </article>`;
+      }).join("");
+    } catch (error) {
+      host.textContent = error.message || t("projects.listFailed");
+    }
+  }
+
+  escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  sourceImageToBlob() {
+    if (!this.sourceImg) return Promise.resolve(null);
+    const canvas = document.createElement("canvas");
+    const width = this.sourceImg.naturalWidth || this.sourceImg.width;
+    const height = this.sourceImg.naturalHeight || this.sourceImg.height;
+    if (!width || !height) return Promise.reject(new Error(t("projects.invalidImage")));
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) return Promise.reject(new Error(t("projects.imageReadFailed")));
+    context.drawImage(this.sourceImg, 0, 0, width, height);
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error(t("projects.imageSaveFailed")));
+      }, "image/png");
+    });
+  }
+
+  async openProject(projectId) {
+    const record = await loadProject(projectId);
+    if (!record) throw new Error(t("projects.notFound"));
+    if (!record.sourceImage) throw new Error(t("projects.noImageToOpen"));
+
+    // Dekódolás a jelenlegi szerkesztési munkamenet módosítása előtt.
+    const image = await this.fileToImage(record.sourceImage);
+    if (!image) throw new Error(t("projects.imageDecodeFailed"));
+
+    const nextState = { ...createInitialStudioState(), ...record.state };
+    this.state = nextState;
+    this.sourceImg = image;
+    this.isUserImage = true;
+    this.currentProjectId = record.id;
+    this.currentProjectName = record.name;
+
+    const status = document.getElementById("imageStatusText");
+    if (status) status.textContent = `${record.name} (${image.naturalWidth}×${image.naturalHeight}px)`;
+    this.preview2D?.setSourceImage(image, true);
+    this.renderCatalog(document.getElementById("catalogSearchInput")?.value || "");
+    this.renderInspector();
+    this.updateHeaderBadges();
+    this.rebuildAndRender();
   }
 
   renderCatalog(queryText) {
