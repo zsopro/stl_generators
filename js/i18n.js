@@ -89,6 +89,8 @@ const TRANSLATIONS = {
     "param.frameEnabled": "Keret generálása az alakzat köré",
     "param.frameOuterDia": "Külső átmérő",
     "param.frameInnerDia": "Belső átmérő",
+    "param.frameInnerZ": "Belső keret Z-eltolás",
+    "param.frameOuterZ": "Külső keret Z-eltolás",
 
     "group.litho": "Litofán falvastagság",
     "param.minThick": "Legvékonyabb (világos)",
@@ -207,6 +209,8 @@ const TRANSLATIONS = {
     "param.frameEnabled": "Generate frame around shape",
     "param.frameOuterDia": "Outer diameter",
     "param.frameInnerDia": "Inner diameter",
+    "param.frameInnerZ": "Inner frame Z offset",
+    "param.frameOuterZ": "Outer frame Z offset",
 
     "group.litho": "Lithophane wall thickness",
     "param.minThick": "Thinnest (bright)",
