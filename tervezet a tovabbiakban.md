@@ -453,3 +453,5 @@ Mindhárom pillér közös 3D geometriai feldolgozó motorra, modellvalidálásr
 - [KORLÁT] A zárt háló ellenőrzése diagnosztikai figyelmeztetés, mert egyes jelenlegi keret nélküli geometriai módok nyitott felületet is adhatnak. A 3MF-validátor saját zártsági követelménye ettől függetlenül megmarad.
 - [ELLENŐRZÉS KORLÁTJA] A kód GitHubra került, de még nem futott böngészőben. A tesztoldal, a tényleges STL/3MF export, a mobilos modal és a szeletelőpróba ellenőrzése hátravan.
 - [KÖVETKEZŐ] Böngészőben futtatni a regressziós tesztet és mindkét exportot, majd szükség esetén javítani a diagnosztikai feltételeket. Ezután a vizsgálati sorok részletes magyarázata és geometriai eltérések javítási javaslatai bővíthetők.
+
+- [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A Studio Diagnostics ablak reszponzív méretezése javítva: desktopon széles, legfeljebb 980 px-es párbeszédablak, kétoszlopos kompakt eredménylista, külön görgethető tartalom és mindig látható fejléc/bezárás; mobilon egyoszlopos, kisebb térközű lista.
