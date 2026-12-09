@@ -53,7 +53,7 @@ function quantizeColor(r, g, b) {
   const channel = q => Math.round((q * 64 + 31.5));
   return { index, hex: [channel(qr), channel(qg), channel(qb)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() + "FF" };
 }
-function faceColor(model, a, b, c) {
+function faceColor(model, a, b, c, colorMode = "color") {
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nz=ux*vy-uy*vx;
@@ -62,9 +62,14 @@ function faceColor(model, a, b, c) {
   const col=Math.max(0,Math.min(model.cols-1,Math.round(((x/model.artWidthMm)+0.5)*(model.cols-1))));
   const row=Math.max(0,Math.min(model.rows-1,Math.round(((y/model.artHeightMm)+0.5)*(model.rows-1))));
   const i=(row*model.cols+col)*3;
-  return quantizeColor(model.rgbGrid[i],model.rgbGrid[i+1],model.rgbGrid[i+2]).index;
+  let red=model.rgbGrid[i], green=model.rgbGrid[i+1], blue=model.rgbGrid[i+2];
+  if (colorMode === "grayscale") {
+    const gray=Math.round(0.299*red+0.587*green+0.114*blue);
+    red=green=blue=gray;
+  }
+  return quantizeColor(red,green,blue).index;
 }
-export function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu") {
+export function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color") {
   if (!modelData) return;
   if (!modelData.rgbGrid) throw new Error("A modell nem tartalmaz színadatokat. Töltsd újra a képet.");
   const {positions,indices}=buildSmoothSolidMeshArrays(modelData);
@@ -80,7 +85,7 @@ export function exportSolidModelTo3MF(modelData, filename="model.3mf", target="b
     const a=[positions[ia*3],positions[ia*3+1],positions[ia*3+2]];
     const b=[positions[ib*3],positions[ib*3+1],positions[ib*3+2]];
     const c=[positions[ic*3],positions[ic*3+1],positions[ic*3+2]];
-    const p=faceColor(modelData,a,b,c);
+    const p=faceColor(modelData,a,b,c,colorMode);
     tris.push(`<triangle v1="${ia}" v2="${ib}" v3="${ic}" pid="2" p1="${p}"/>`);
   }
   const modelXml=`<?xml version="1.0" encoding="UTF-8"?>
