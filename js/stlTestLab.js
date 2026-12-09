@@ -1,5 +1,4 @@
-import { createStudioModelData } from "./modelBuilder.js";
-import { buildStudioMesh } from "./studioCore.js";
+import { createStudioModelData, buildStudioMesh } from "./studioCore.js";
 const $=id=>document.getElementById(id);
 let imageFile=null,imageUrl=null,modelData=null,mesh=null,files=null;
 const specs=[
