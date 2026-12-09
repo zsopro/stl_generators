@@ -9,47 +9,27 @@ export function exportSolidModelToBinarySTL(modelData, filename = "model.stl", {
   if (!modelData) return;
 
   const { positions, indices } = mesh || buildStudioMesh(modelData);
-  const triangles = [];
-
-  const getPt = (vIdx) => [
-    positions[vIdx * 3],
-    positions[vIdx * 3 + 1],
-    positions[vIdx * 3 + 2]
-  ];
-
-  const pushTri = (a, b, c) => {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy;
-    let ny = uz * vx - ux * vz;
-    let nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len; ny /= len; nz /= len;
-    triangles.push([nx, ny, nz, a, b, c]);
-  };
-
-  for (let i = 0; i < indices.length; i += 3) {
-    const a = getPt(indices[i]);
-    const b = getPt(indices[i + 1]);
-    const c = getPt(indices[i + 2]);
-    pushTri(a, b, c);
-  }
-
-  const bufLen = 84 + triangles.length * 50;
-  const buffer = new ArrayBuffer(bufLen);
+  if (!indices || indices.length % 3 !== 0) throw new Error("Az STL export háromszögindexei hibásak.");
+  const triangleCount = indices.length / 3;
+  const buffer = new ArrayBuffer(84 + triangleCount * 50);
   const view = new DataView(buffer);
-  view.setUint32(80, triangles.length, true);
-
+  view.setUint32(80, triangleCount, true);
   let offset = 84;
-  for (const tri of triangles) {
-    const [nx, ny, nz, a, b, c] = tri;
-    const vals = [nx, ny, nz, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]];
-    for (let i = 0; i < vals.length; i++) {
-      view.setFloat32(offset, vals[i], true);
-      offset += 4;
+  for (let i = 0; i < indices.length; i += 3) {
+    const ia = indices[i] * 3, ib = indices[i + 1] * 3, ic = indices[i + 2] * 3;
+    if (![ia, ib, ic].every(v => Number.isInteger(v) && v >= 0 && v + 2 < positions.length)) {
+      throw new Error("Az STL export érvénytelen csúcsindexet talált.");
     }
-    view.setUint16(offset, 0, true);
-    offset += 2;
+    const ax=positions[ia], ay=positions[ia+1], az=positions[ia+2];
+    const ux=positions[ib]-ax, uy=positions[ib+1]-ay, uz=positions[ib+2]-az;
+    const vx=positions[ic]-ax, vy=positions[ic+1]-ay, vz=positions[ic+2]-az;
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const length=Math.hypot(nx,ny,nz);
+    if (!Number.isFinite(length)) throw new Error("Nem véges felületi normál az STL exportban.");
+    if (length > 0) { nx/=length; ny/=length; nz/=length; }
+    const values=[nx,ny,nz,ax,ay,az,positions[ib],positions[ib+1],positions[ib+2],positions[ic],positions[ic+1],positions[ic+2]];
+    for (const value of values) { if (!Number.isFinite(value)) throw new Error("Nem véges koordináta az STL exportban."); view.setFloat32(offset,value,true); offset+=4; }
+    view.setUint16(offset,0,true); offset+=2;
   }
 
   const blob = new Blob([buffer], { type: "model/stl" });
