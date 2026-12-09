@@ -182,7 +182,7 @@ export class ThreeViewport {
     }
 
     const geometry = buildSmoothThreeGeometry(modelData);
-    if (modelData.rgbGrid && colorMode !== "off") {
+    if (modelData.rgbGrid && colorMode !== "off" && colorMode !== "material") {
       const pos = geometry.getAttribute("position");
       const colors = new Float32Array(pos.count * 3);
       const frameColor = new THREE.Color(({ pla_white: 0xe2e8f0, silk_white: 0xf8fafc, gold: 0xeab308, marble: 0xdbe2ec, bronze: 0xb45309 })[materialPreset] || 0xe2e8f0);
@@ -212,7 +212,7 @@ export class ThreeViewport {
     }
 
     const material = this.createMaterial(modelData.mode, materialPreset, backlit);
-    material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off");
+    material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off" && colorMode !== "material");
     material.side = THREE.DoubleSide;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
