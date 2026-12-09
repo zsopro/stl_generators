@@ -93,11 +93,12 @@ function checkMesh(model, checkManifold = false) {
 const tests = [
   { name: "3MF import – tárolt ZIP, egységátváltás és mesh", run: async () => {
     const rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel0"/></Relationships>';
-    const model = '<?xml version="1.0"?><model unit="centimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
+    const model = '<?xml version="1.0"?><model unit="centimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><colorgroup id="5"><color color="#FF0000FF"/></colorgroup><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2" pid="5" p1="0"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
     const blob = makeStoredZip([["_rels/.rels", rels], ["3D/3dmodel.model", model]]);
     const result = await import3DModel(new File([blob], "sample.3mf"));
     assert(result.mesh.vertexCount === 3 && result.mesh.triangleCount === 1, "A 3MF mesh elemszáma hibás.");
     assert(result.mesh.bounds.size[0] === 10 && result.mesh.unit === "millimeter", "A 3MF mértékegység-átváltása hibás.");
+    assert(result.mesh.materials.length === 1 && result.mesh.triangleMaterials[0] === 0, "A 3MF színcsoport vagy háromszög-hozzárendelés elveszett.");
   } },
 
   { name: "STL import – bináris háromszög", run: async () => {
