@@ -10,6 +10,9 @@ export function initAi3DStudioUI() {
   const toolbarInfo = document.querySelector(".toolbar-strip .active-selection-info");
   const toolbarProjects = document.getElementById("projectsToolbarBtn");
   const toolbarInspector = document.getElementById("toggleInspectorBtn");
+  const toolbarShapes = document.getElementById("navShapesBtn");
+  const dashboardHome = document.getElementById("dashboardHome");
+  const workspaceRoot = document.getElementById("workspaceRoot");
   const imageInput = document.getElementById("ai3dImageInput");
   const preview = document.getElementById("ai3dImagePreview");
   const fileName = document.getElementById("ai3dFileName");
@@ -19,9 +22,11 @@ export function initAi3DStudioUI() {
   let previewUrl = null;
 
   const setAiMode = (enabled) => {
+    if (dashboardHome) dashboardHome.hidden = true;
+    if (workspaceRoot) workspaceRoot.hidden = false;
     if (aiWorkspace) aiWorkspace.hidden = !enabled;
     if (classicWorkspace) classicWorkspace.hidden = enabled;
-    [toolbarUpload, toolbarInfo, toolbarProjects, toolbarInspector].forEach((el) => {
+    [toolbarUpload, toolbarInfo, toolbarProjects, toolbarInspector, toolbarShapes].forEach((el) => {
       if (el) el.hidden = enabled;
     });
     nav?.classList.toggle("is-active", enabled);
