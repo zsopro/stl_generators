@@ -119,6 +119,17 @@ class StudioAppShell {
       setAppMenu(false);
       profileBtn?.click();
     });
+    appMenu?.querySelectorAll("[data-open-tool]")?.forEach((button) => {
+      button.addEventListener("click", () => {
+        setAppMenu(false);
+        document.getElementById(button.dataset.openTool)?.click();
+      });
+    });
+    document.querySelectorAll("dialog").forEach((dialog) => {
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
 
     collapseBtn?.addEventListener("click", () => {
       sidebar?.classList.toggle("is-collapsed");
