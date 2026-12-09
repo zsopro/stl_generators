@@ -293,6 +293,20 @@ class StudioAppShell {
     });
 
     this.latestModelData = buildStudioModelData(this.sourceImg, this.state);
+    const paletteCount = Math.max(2, Math.min(16, Number(this.state.paletteCount) || 4));
+    if (!Array.isArray(this.state.paletteColors) || this.state.paletteColors.length !== paletteCount) {
+      this.state.paletteColors = suggestPalette(this.latestModelData.rgbGrid, paletteCount);
+    }
+    const optimized = quantizeImage(
+      this.latestModelData.rgbGrid,
+      this.latestModelData.cols,
+      this.latestModelData.rows,
+      this.state.paletteColors,
+      this.state.paletteDither !== false
+    );
+    this.latestModelData.paletteColors = optimized.palette;
+    this.latestModelData.paletteIndexGrid = optimized.indices;
+    this.latestModelData.displayRgbGrid = optimized.rgb;
     this.renderPaletteControls();
     this.latestModelData.materialPreset = this.state.materialPreset;
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
