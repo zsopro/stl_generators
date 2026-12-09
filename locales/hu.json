@@ -84,7 +84,7 @@
   "projects.title": "Projektek",
   "projects.name": "Projekt neve",
   "projects.namePlaceholder": "Adj nevet a projektnek",
-  "projects.save": "Mentés",
+  "projects.save": "Projekt mentése",
   "projects.savedProjects": "Mentett projektek",
   "projects.localOnly": "A projektek ezen a böngészőn, helyben tárolódnak. Másik eszközön nem jelennek meg automatikusan.",
   "projects.nameRequired": "Adj nevet a projektnek a mentéshez.",
@@ -106,6 +106,9 @@
   "projects.notFound": "A projekt nem található.",
   "projects.noImageToOpen": "Ehhez a projekthez nem tartozik forráskép, ezért nem nyitható meg.",
   "projects.imageDecodeFailed": "A projekt képe nem tölthető be. A jelenlegi munkamenet változatlan maradt.",
-  "projects.saveAsNew": "Mentés újként",
-  "projects.savedAsNew": "Új projektpéldány mentve."
+  "projects.saveAsNew": "Másolat mentése",
+  "projects.savedAsNew": "Új projektpéldány mentve.",
+  "projects.subtitle": "Mentsd el a munkádat, és folytasd később.",
+  "projects.saveCurrent": "Aktuális munka mentése",
+  "projects.saveHint": "Adj nevet a projektnek."
 }
