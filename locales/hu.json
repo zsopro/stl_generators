@@ -105,5 +105,7 @@
   "projects.imageSaveFailed": "A forráskép nem menthető.",
   "projects.notFound": "A projekt nem található.",
   "projects.noImageToOpen": "Ehhez a projekthez nem tartozik forráskép, ezért nem nyitható meg.",
-  "projects.imageDecodeFailed": "A projekt képe nem tölthető be. A jelenlegi munkamenet változatlan maradt."
+  "projects.imageDecodeFailed": "A projekt képe nem tölthető be. A jelenlegi munkamenet változatlan maradt.",
+  "projects.saveAsNew": "Mentés újként",
+  "projects.savedAsNew": "Új projektpéldány mentve."
 }
