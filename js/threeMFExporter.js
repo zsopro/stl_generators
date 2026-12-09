@@ -4,6 +4,7 @@
  */
 import { buildSmoothSolidMeshArrays } from "./solidGeometryBuilder.js";
 import { validateThreeMFBlob } from "./threeMFValidator.js";
+import { isPointInShape } from "./shapeMask.js";
 
 const enc = new TextEncoder();
 const crcTable = (() => {
@@ -35,7 +36,7 @@ function zipStore(files) {
     ]);
     local.push(header, data);
     const ch = new Uint8Array([
-      0x50,0x4b,0x01,0x02, 20,0, 20,0, 0,0, 0,0, 0,0, 0,0, 0,0,
+      0x50,0x4b,0x01,0x02, 20,0, 20,0, 0,0, 0,0, 0,0, 0,0,
       ...u32(crc), ...u32(data.length), ...u32(data.length),
       ...u16(name.length), 0,0, 0,0, 0,0, 0,0, ...u32(0), ...u32(offset), ...name
     ]);
@@ -45,6 +46,10 @@ function zipStore(files) {
   const centralSize = central.reduce((n, a) => n + a.length, 0);
   const end = new Uint8Array([0x50,0x4b,0x05,0x06, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(centralSize), ...u32(offset), 0,0]);
   return new Blob([...local, ...central, end], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+zip" });
+}
+function frameColorHex(preset) {
+  const colors = { pla_white: "E2E8F0", silk_white: "F8FAFC", gold: "EAB308", marble: "DBE2EC", bronze: "B45309" };
+  return (colors[preset] || colors.pla_white) + "FF";
 }
 function quantizeColor(r, g, b) {
   const qr = Math.min(3, Math.floor(r / 64));
@@ -60,6 +65,7 @@ function faceColor(model, a, b, c, colorMode = "color") {
   const nz=ux*vy-uy*vx;
   if (nz >= 0 || !model.rgbGrid) return 0;
   const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
+  if (model.frameEnabled && !isPointInShape(model.shapeId || "circle", x / (model.artWidthMm / 2), y / (model.artHeightMm / 2))) return 64;
   const col=Math.max(0,Math.min(model.cols-1,Math.round(((x/model.artWidthMm)+0.5)*(model.cols-1))));
   const row=Math.max(0,Math.min(model.rows-1,Math.round(((y/model.artHeightMm)+0.5)*(model.rows-1))));
   const i=(row*model.cols+col)*3;
@@ -76,8 +82,9 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
   const {positions,indices}=buildSmoothSolidMeshArrays(modelData);
   const vertices=[];
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
-  const colors=Array.from({length:64},(_,i)=>{
+  const colors=Array.from({length:65},(_,i)=>{
     const r=Math.floor(i/16),g=Math.floor(i/4)%4,b=i%4;
+    if (i === 64) return frameColorHex(modelData.materialPreset || "pla_white");
     return [r,g,b].map(q=>Math.round(q*64+31.5).toString(16).padStart(2,"0")).join("").toUpperCase()+"FF";
   });
   const tris=[];
