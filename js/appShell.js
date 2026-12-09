@@ -11,6 +11,7 @@ import { buildStudioModelData } from "./modelBuilder.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
+import { bindStudioNavigation } from "./studioNavigation.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
