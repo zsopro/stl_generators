@@ -60,6 +60,7 @@ function quantizeColor(r, g, b) {
   return { index, hex: [channel(qr), channel(qg), channel(qb)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() + "FF" };
 }
 function faceColor(model, a, b, c, colorMode = "color") {
+  if (colorMode === "material") return 64;
   const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
   const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
   const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
