@@ -479,7 +479,14 @@ class StudioAppShell {
     if (this._rebuildRaf) cancelAnimationFrame(this._rebuildRaf);
     this._rebuildRaf = requestAnimationFrame(() => {
       this._rebuildRaf = null;
-      this._performRebuildAndRender();
+      try {
+        this._performRebuildAndRender();
+      } catch (error) {
+        console.error("Studio model rebuild failed:", error);
+        const statusEl = document.getElementById("imageStatusText");
+        if (statusEl) statusEl.textContent = `A 3D modell frissítése nem sikerült: ${error?.message || "ismeretlen hiba"}`;
+        this.viewport?.showModelError?.(error);
+      }
     });
   }
 
