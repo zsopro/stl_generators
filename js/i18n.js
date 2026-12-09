@@ -9,7 +9,7 @@ const STORAGE_KEY = "studio_3d_lang_v1";
 const TRANSLATIONS = {
   hu: {
     "home.kicker": "3D STL STÚDIÓ / MUNKATÉR",
-    "home.title": "Mivel szeretnél<br>dolgozni?",
+    "home.title": "Mivel szeretnél dolgozni?",
     "home.description": "Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.",
     "home.categories": "Eszközkategóriák",
     "home.categoryCount": "7 fő kategória",
@@ -193,7 +193,7 @@ const TRANSLATIONS = {
 
   en: {
     "home.kicker": "3D STL STUDIO / WORKSPACE",
-    "home.title": "What would you like<br>to create?",
+    "home.title": "What would you like to create?",
     "home.description": "Choose a category, then open its 3D tool. The studio brings modeling, AI generation, and print preparation together in one place.",
     "home.categories": "Tool categories",
     "home.categoryCount": "7 main categories",
