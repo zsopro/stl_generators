@@ -218,12 +218,14 @@ export function buildSmoothSolidMeshArrays(modelData) {
         // helyezett, nulla szélességű átmeneti gyűrű.
         const ft = (k - radialSteps) / frameRings;
         const ix = innerPtsX[seg], iy = innerPtsY[seg];
-        const imageTop = sampleGridBilinear(frontZ, cols, rows, sampleW, sampleH, ix, iy);
-        const imageBot = sampleGridBilinear(backZ, cols, rows, sampleW, sampleH, ix, iy);
+        // A kép és a keret határán függőleges csatlakozást készítünk.
+        // A keret felső és alsó síkja minden gyűrűn állandó magasságú:
+        // így nem keletkezik a teljes belső peremen végigfutó ferde letörés,
+        // és a fotó szélső pixelértékeiből sem öröklődik sarokkiemelkedés.
         x = ix * (1 - ft) + outerPtsX[seg] * ft;
         y = iy * (1 - ft) + outerPtsY[seg] * ft;
-        zTop = imageTop * (1 - ft) + frameTopZ * ft;
-        zBot = imageBot * (1 - ft) + frameBotZ * ft;
+        zTop = frameTopZ;
+        zBot = frameBotZ;
       }
       positions.push(x, y, zTop, x, y, zBot);
     }
