@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D STL Stúdió – új főoldal látványterv</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d18;--panel:#151829;--line:#2a3048;--muted:#a2a9c0;--text:#f5f6ff;--a:#a78bfa;--b:#f0a35a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#30214b 0,transparent 36%),radial-gradient(ellipse at 90% 12%,#25304e 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+header{height:72px;border-bottom:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);background:#0b0d18b8;backdrop-filter:blur(16px);position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}.mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#b69aff,#e8a36d);color:#171321;font-size:23px}
+.tag{font-size:11px;letter-spacing:.14em;color:#c4b5fd;border:1px solid #8b72c955;padding:6px 10px;border-radius:99px}
+main{max-width:1120px;margin:auto;padding:clamp(38px,7vw,82px) 22px 64px}
+.kicker{color:#c4b5fd;font-size:12px;font-weight:800;letter-spacing:.2em}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.06;letter-spacing:-.045em;margin:14px 0}
+.intro{max-width:650px;color:var(--muted);font-size:17px;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{position:relative;overflow:hidden;min-height:245px;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#1b2035ed,#111525f2);text-decoration:none;color:inherit;display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:#a78bfa99}
+.art{height:112px;border-radius:15px;margin-bottom:18px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#a78bfa55,transparent 58%),linear-gradient(135deg,#292442,#171c30)}
+.art span{font-size:58px;filter:drop-shadow(0 8px 18px #0008)}
+.card:nth-child(2) .art{background:radial-gradient(circle at 50% 40%,#e6a46c55,transparent 58%),linear-gradient(135deg,#3a2a2a,#171c30)}
+.card:nth-child(3) .art{background:radial-gradient(circle at 50% 40%,#7d9cf855,transparent 58%),linear-gradient(135deg,#202c49,#171c30)}
+.card:nth-child(4) .art{background:radial-gradient(circle at 50% 40%,#65c9a555,transparent 58%),linear-gradient(135deg,#1d3b3a,#171c30)}
+.card h2{font-size:21px;margin:0 0 5px}.card p{font-size:14px;color:var(--muted);margin:0;max-width:340px}
+.open{display:flex;align-items:center;justify-content:space-between;margin-top:18px;color:#d8ccff;font-size:13px;font-weight:700}.arrow{font-size:20px}
+.note{margin-top:24px;padding:14px 16px;border:1px solid #ffffff12;border-radius:14px;color:var(--muted);font-size:13px;background:#ffffff06}
+footer{padding:20px;text-align:center;color:#747d98;font-size:12px}
+@media(max-width:640px){header{height:62px}.grid{grid-template-columns:1fr;gap:13px}.card{min-height:215px;padding:19px}.art{height:90px}main{padding-top:42px}.intro{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">⬡</span><span>3D STL STÚDIÓ</span></div><span class="tag">MODULÁRIS MUNKATÉR</span></header>
+<main>
+<div class="kicker">ÜDVÖZLÜNK A STÚDIÓBAN</div>
+<h1>Mit szeretnél<br>létrehozni?</h1>
+<p class="intro">Válassz egy eszközt a kezdéshez. A szerkesztők külön munkaterületként nyílnak meg, így mindig csak az éppen használt funkciók jelennek meg.</p>
+<section class="grid" aria-label="Generátorok">
+<a class="card" href="#lithophane"><div><div class="art"><span>▧</span></div><h2>Litofán készítő</h2><p>Fényképekből készíthető, fényáteresztő 3D modellek.</p></div><div class="open">Litofán munkaterület <span class="arrow">→</span></div></a>
+<a class="card" href="#emboss"><div><div class="art"><span>◈</span></div><h2>Dombormű</h2><p>Kiemelt és süllyesztett képi domborítások, egyedi méretekkel.</p></div><div class="open">Dombormű munkaterület <span class="arrow">→</span></div></a>
+<a class="card" href="#ai3d"><div><div class="art"><span>✦</span></div><h2>AI 3D Stúdió</h2><p>Képből és később szöveges irányítással készülő teljes 3D modellek.</p></div><div class="open">AI 3D munkaterület <span class="arrow">→</span></div></a>
+<a class="card" href="#shapes"><div><div class="art"><span>◇</span></div><h2>Alakzatok</h2><p>Paraméterezhető alapformák és szerkeszthető 3D testek.</p></div><div class="open">Alakzatok megnyitása <span class="arrow">→</span></div></a>
+</section>
+<div class="note">LÁTVÁNYTERV · A kártyák jelenleg bemutató elemek; a meglévő szerkesztők betöltését és az eszközváltást a jóváhagyás után kötjük be.</div>
+</main><footer>3D STL Stúdió · Új főoldal koncepció</footer>
+</body></html>
