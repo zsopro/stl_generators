@@ -35,6 +35,9 @@ export function createInitialStudioState() {
       invertRelief: false,
       materialPreset: "pla_white",
       printColorMode: "color",
+      paletteCount: 4,
+      paletteColors: [],
+      paletteDither: true,
       // Litofán paraméterek
       minThicknessMm: 0.8,
       maxThicknessMm: 3.2,
