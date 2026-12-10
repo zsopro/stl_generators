@@ -208,8 +208,8 @@ const tests = [
     assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
   } },
   { name: "Lézer rétegkezelés – létrehozás, sorrend, láthatóság, zárolás és törlés", run: () => {
-    const d=createDocument(),first=d.layers[0],object=addObject(d,{type:"rect",x:1,y:2,w:10,h:8});
-    const second=addLayer(d,{name:"Gravírozás",color:"#ff8800"});
+    const d=createDocument(),first=d.layers[0],second=addLayer(d,{name:"Gravírozás",color:"#ff8800"}),object=addObject(d,{type:"rect",x:1,y:2,w:10,h:8});
+    assert(object.layerId===second.id,"Az új objektum nem az aktív rétegre került.");
     assert(d.layers.length===2&&d.activeLayerId===second.id,"Az új réteg nem jött létre vagy nem lett aktív.");
     assert(reorderLayer(d,second.id,"up")&&d.layers[0].id===second.id,"A rétegsorrend nem módosítható.");
     updateLayer(d,second.id,{visible:false});assert(!canEditObject(d,object),"A rejtett réteg objektuma szerkeszthető maradt.");
@@ -226,8 +226,8 @@ const tests = [
     const originalMode=o.points[0].mode;resizeObjectToBounds(o,{x:20,y:30,w:60,h:40});
     assert(o.points[0].in&&o.points[0].out,"A Bézier-méretezés elvesztette a fogantyúkat.");
     assert(o.points[0].mode===originalMode,"A Bézier-méretezés elvesztette a csomópontmódot.");
-    assert(o.points[0].in.x===12&&o.points[0].out.x===32,"A fogantyúk nem a pontokkal együtt méreteződtek.");
-    translateObject(o,5,-5);assert(o.points[0].in.x===17&&o.points[0].in.y===34,"A Bézier-eltolás nem mozgatta a fogantyúkat.");
+    assert(o.points[0].in.x===20&&o.points[0].out.x===28,"A fogantyúk nem a pontokkal együtt méreteződtek.");
+    translateObject(o,5,-5);assert(o.points[0].in.x===25&&o.points[0].in.y===39,"A Bézier-eltolás nem mozgatta a fogantyúkat.");
   } },
   { name: "Lézer projekt – rétegek és objektumok mentése, visszatöltése", run: () => {
     const d=createDocument(),layer=addLayer(d,{name:"Vágás"});addObject(d,{type:"bezier",points:[{x:1,y:2,out:{x:3,y:4},mode:"smooth"},{x:8,y:9}]});
