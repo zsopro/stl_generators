@@ -31,3 +31,5 @@ jobs:
           node --check tests/editor-inline-syntax.test.js
           node --check js/editorHistory.js
           node --check js/keychain.js
+          node --check js/threeViewport.js
+          node --check js/appShell.js
