@@ -125,7 +125,7 @@ const tests = [
     assert(result.mesh.format === "stl" && result.warnings.length === 1, "Az STL formátum- vagy mértékegység-metaadata hiányzik.");
   } },
   { name: "STL import – ASCII háromszög", run: async () => {
-    const ascii = "solid test
+    const ascii = `solid test
  facet normal 0 0 1
  outer loop
  vertex 0 0 0
@@ -133,7 +133,7 @@ const tests = [
  vertex 0 1 0
  endloop
  endfacet
-endsolid test";
+endsolid test`;
     const result = await import3DModel(new File([ascii], "triangle-ascii.stl"));
     assert(result.mesh.triangleCount === 1 && result.mesh.positions[3] === 1, "Az ASCII STL feldolgozása hibás.");
   } },
