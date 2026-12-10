@@ -29,8 +29,8 @@ const FORMAT_DEFINITIONS = [
 
 const definitions = new Map(FORMAT_DEFINITIONS.map(item => [item.id, Object.freeze({ ...item, capabilities: Object.freeze([...item.capabilities]), extensions: Object.freeze([...item.extensions]), limitations: Object.freeze([...item.limitations]) })]));
 const exporters = new Map();
-exporters.set("obj", exportGenericAssetToOBJ);
-exporters.set("ply", exportGenericAssetToPLY);
+exporters.set("obj", ({ asset, options }) => exportGenericAssetToOBJ(asset, options));
+exporters.set("ply", ({ asset, options }) => exportGenericAssetToPLY(asset, options));
 
 function normalizeFormatId(id) {
   const value = String(id || "").trim().toLowerCase().replace(/^\./, "");
