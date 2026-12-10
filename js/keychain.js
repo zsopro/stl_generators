@@ -39,13 +39,15 @@ $("introToggle").addEventListener("click",()=>{const collapsed=$("intro").classL
 let lastScrollY=window.scrollY,upwardDistance=0;
 window.addEventListener("scroll",()=>{
  const currentY=window.scrollY,delta=currentY-lastScrollY;
- if(delta<0){
+ // A fejléc akkor csukódik, amikor az oldal felfelé halad (a görgetési pozíció csökken).
+ if(delta>0){upwardDistance=0;}
+ else if(delta<0){
   upwardDistance+=Math.abs(delta);
   if(upwardDistance>=8&&currentY>18&&!$("intro").classList.contains("collapsed")){
    $("intro").classList.add("collapsed");
    $("introToggle").setAttribute("aria-expanded","false");
   }
- }else if(delta>0){upwardDistance=0;}
+ }
  lastScrollY=currentY;
 },{passive:true});
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
