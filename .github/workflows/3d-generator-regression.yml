@@ -16,9 +16,11 @@ jobs:
         with:
           node-version: 22
       - name: Run generator regression tests
-        run: npm run test:generators
+        run: npm test
       - name: Check changed JavaScript modules
         run: |
+          node --check js/exportManager.js
+          node --check tests/export-manager.test.js
           node --check js/generatorRegistry.js
           node --check js/modelBuilder.js
           node --check js/inspectorRenderer.js
