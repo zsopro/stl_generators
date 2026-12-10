@@ -4,6 +4,7 @@ import { import3DModel } from "./meshImport.js";
 import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
+import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 
 const $ = id => document.getElementById(id);
 let imported = null, activeMesh = null, repaired = null, scene, camera, renderer, controls, modelObject = null;
@@ -69,8 +70,21 @@ $("runDiagnostics").addEventListener("click",runDiagnostics);
 $("repairToggle").addEventListener("change",()=>{if(imported)runDiagnostics();});
 $("exportStl").addEventListener("click",()=>{
   const mesh=repaired||imported?.mesh;if(!mesh)return;
-  try{const result=exportSolidModelToBinarySTL({},(imported.mesh.sourceName||"modell").replace(/\.[^.]+$/,"")+"_ellenorzott.stl",{mesh,download:false});if(result?.blob){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=result.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("Az ellenőrzött STL letöltése elindult.");}}
-  catch(error){setStatus("STL-export hiba: "+error.message,true);}
+  const sourceName=imported.mesh.sourceName||"modell";
+  const base=sourceName.replace(/\.[^.]+$/,"");
+  const extension=imported.mesh.format;
+  const suffix=repaired?"_javított":"_ellenőrzött";
+  const filename=base+suffix+"."+extension;
+  try{
+    if(extension==="stl"){
+      const result=exportSolidModelToBinarySTL({},filename,{mesh,download:false});
+      if(result?.blob){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("Az ellenőrzött STL letöltése elindult.");}
+    }else if(extension==="3mf"){
+      const modelData={rgbGrid:new Uint8Array(3),paletteColors:[]};
+      const result=await exportSolidModelTo3MF(modelData,filename,"generic","material",{download:false,mesh});
+      if(result?.blob){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("A javított 3MF letöltése elindult.");}
+    }else throw new Error("Nem támogatott exportformátum.");
+  }catch(error){setStatus("Export hiba: "+error.message,true);}
 });
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
