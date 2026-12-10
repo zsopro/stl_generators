@@ -7,20 +7,6 @@ export const createDocument=()=>({
   objects:[],nextId:1,nextGroupId:1
 });
 
-export function clone(value){return JSON.parse(JSON.stringify(value));}
-
-export function addObject(doc,obj){
-  const fallbackLayer=doc.layers?.[0]?.id||"l1";
-  const layerId=doc.layers?.some(layer=>layer.id===obj.layerId)?obj.layerId:(doc.activeLayerId||fallbackLayer);
-  const item={
-    id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,
-    points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
-    stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
-    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,layerId
-  };
-  doc.objects.push(item);return item;
-}
-
 const num=v=>Number.isFinite(+v)?+v:0;
 const clamp=(v,a,b,f)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:f));
 const safeColor=(v,f)=>typeof v==="string"&&(/^(#[0-9a-f]{3,8}|none|transparent)$/i.test(v))?v:f;
@@ -61,11 +47,4 @@ export function normalizeDocument(data){
   d.version=VERSION;return d;
 }
 
-export function bounds(o){
-  if(o.points?.length){
-    const pts=[];for(const p of o.points){pts.push(p);if(p.in)pts.push(p.in);if(p.out)pts.push(p.out);}
-    const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
-    return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
-  }
-  return{x:o.x,y:o.y,w:o.w,h:o.h};
-}
+export {clone,addObject,bounds} from "./objectModel.js";
