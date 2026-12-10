@@ -1,0 +1,30 @@
+name: 3D generator regression tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  generator-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run generator regression tests
+        run: npm run test:generators
+      - name: Check changed JavaScript modules
+        run: |
+          node --check js/generatorRegistry.js
+          node --check js/modelBuilder.js
+          node --check js/inspectorRenderer.js
+          node --check js/generators/lithophane/model.js
+          node --check js/generators/lithophane/inspector.js
+          node --check js/generators/emboss/model.js
+          node --check js/generators/emboss/inspector.js
+          node --check tests/regression.js
+          node --check tests/generator-modules.test.js
