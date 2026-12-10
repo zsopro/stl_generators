@@ -133,3 +133,31 @@ test("route optimizer reports and excludes non-finite path coordinates",()=>{
  assert.equal(result.paths.length,1);
  assert.equal(result.paths[0].objectId,"good");
 });
+
+import {normalizeImageOptions,rotatedImageDimensions,fitImageToBounds} from "../js/image/imagePipeline.js";
+
+test("image pipeline normalizes rotation, crop, tone and dithering options",()=>{
+ const options=normalizeImageOptions({rotation:91,brightness:140,contrast:-140,gamma:9,threshold:300,dither:"unknown",colorMode:"color",flipX:1,crop:{x:2,y:-1,width:0,height:.5}});
+ assert.equal(options.rotation,90);
+ assert.equal(options.brightness,100);
+ assert.equal(options.contrast,-100);
+ assert.equal(options.gamma,4);
+ assert.equal(options.threshold,255);
+ assert.equal(options.dither,"floyd-steinberg");
+ assert.equal(options.colorMode,"color");
+ assert.equal(options.flipX,false);
+ assert.deepEqual(options.crop,{x:.999,y:0,width:.001,height:.5});
+});
+
+test("image pipeline calculates rotated raster dimensions without resampling",()=>{
+ assert.deepEqual(rotatedImageDimensions(120,80,90),{width:80,height:120});
+ assert.deepEqual(rotatedImageDimensions(120,80,180),{width:120,height:80});
+ assert.deepEqual(rotatedImageDimensions(120,80,270),{width:80,height:120});
+});
+
+test("image pipeline fits imported artwork inside bounds without distorting aspect ratio",()=>{
+ const fit=fitImageToBounds(1600,800,120,100);
+ assert.equal(fit.width,120);
+ assert.equal(fit.height,60);
+ assert.equal(fit.scale,.075);
+});
