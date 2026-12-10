@@ -12,7 +12,7 @@ const status=s=>$("fileStatus").textContent=s;
 function snapshot(){history.record(doc);syncHistory();}
 function syncHistory(){$("undoBtn").disabled=!history.canUndo;$("redoBtn").disabled=!history.canRedo;}
 function resetSelection(){selected=null;selectedIds=[];selectedNode=null;drag=null;drawing=null;}
-function refresh(){for(const [id,mode] of [["nodeCornerBtn","corner"],["nodeSmoothBtn","smooth"],["nodeSymmetricBtn","symmetric"]])$(id).classList.toggle("node-mode-active",!!selectedNode&&doc.objects.find(o=>o.id===selectedNode.id)?.points[selectedNode.index]?.mode===mode);const active=doc.objects.find(o=>o.id===selected);$("closePathBtn").textContent=active?.closed?"◫ Görbe megnyitása":"◫ Görbe lezárása";$("closePathBtn").disabled=!active||!["polyline","bezier"].includes(active.type);$("deleteNodeBtn").disabled=!selectedNode;$("addNodeBtn").disabled=!active||!["polyline","bezier","freehand"].includes(active.type);svg.setAttribute("viewBox",`0 0 ${doc.width} ${doc.height}`);$("pageBg").setAttribute("width",doc.width);$("pageBg").setAttribute("height",doc.height);$("gridLayer").setAttribute("width",doc.width);$("gridLayer").setAttribute("height",doc.height);const step=+$("gridSize").value;for(const id of ["minorGrid","majorGrid"]){const p=$(id),s=id==="minorGrid"?step:step*5;p.setAttribute("width",s);p.setAttribute("height",s);p.firstElementChild?.setAttribute("d",`M ${s} 0 L 0 0 0 ${s}`);}render(doc,art,selection,selectedIds,selectedNode);$("objectCount").textContent=doc.objects.length+" objektum";$("projectName").value=doc.name;$("widthMm").value=doc.width;$("heightMm").value=doc.height;renderLayers();showProps();syncHistory();}
+function refresh(){for(const [id,mode] of [["nodeCornerBtn","corner"],["nodeSmoothBtn","smooth"],["nodeSymmetricBtn","symmetric"]])$(id).classList.toggle("node-mode-active",!!selectedNode&&doc.objects.find(o=>o.id===selectedNode.id)?.points[selectedNode.index]?.mode===mode);const active=doc.objects.find(o=>o.id===selected);$("closePathBtn").textContent=active?.closed?"◫ Görbe megnyitása":"◫ Görbe lezárása";$("closePathBtn").disabled=!active||!["polyline","bezier"].includes(active.type);$("deleteNodeBtn").disabled=!selectedNode;$("addNodeBtn").disabled=!active||!["polyline","bezier","freehand"].includes(active.type);svg.setAttribute("viewBox",`0 0 ${doc.width} ${doc.height}`);$("pageBg").setAttribute("width",doc.width);$("pageBg").setAttribute("height",doc.height);$("gridLayer").setAttribute("width",doc.width);$("gridLayer").setAttribute("height",doc.height);const step=+$("gridSize").value;for(const id of ["minorGrid","majorGrid"]){const p=$(id),s=id==="minorGrid"?step:step*5;p.setAttribute("width",s);p.setAttribute("height",s);p.firstElementChild?.setAttribute("d",`M ${s} 0 L 0 0 0 ${s}`);}render(doc,art,selection,selectedIds,selectedNode);$("objectCount").textContent=doc.objects.length+" objektum";$("projectName").value=doc.name;$("widthMm").value=doc.width;$("heightMm").value=doc.height;renderLayers();renderObjects();showProps();syncHistory();}
 function commit(){snapshot();refresh();}
 function renderLayers(){
  const list=$("layerList");list.replaceChildren();
@@ -26,6 +26,18 @@ function renderLayers(){
   list.append(row);
  }
  const select=$("objectLayerSelect");if(select){const value=select.value;select.replaceChildren();for(const layer of doc.layers){const option=document.createElement("option");option.value=layer.id;option.textContent=layer.name;select.append(option);}select.value=doc.layers.some(layer=>layer.id===value)?value:(doc.activeLayerId||doc.layers[0].id);}
+}
+function renderObjects(){
+ const list=$("objectList");if(!list)return;list.replaceChildren();
+ for(const object of [...doc.objects].reverse()){
+  const layer=getLayer(doc,object.layerId),button=document.createElement("button");
+  button.type="button";button.className="object-item"+(selectedIds.includes(object.id)?" selected":"");
+  button.disabled=!canEditObject(doc,object);
+  button.textContent=(object.visible?"◉ ":"○ ")+object.type+" · "+object.id+" · "+(layer?.name||"Réteg nélkül");
+  button.title=button.disabled?"A réteg rejtett vagy zárolt":"Objektum kijelölése";
+  button.onclick=()=>{const result=resolveSelection(doc,object.id,selectedIds,false);if(result.blocked)return;selectedIds=result.ids;selected=result.activeId;selectedNode=null;refresh();};
+  list.append(button);
+ }
 }
 function showProps(){const o=doc.objects.find(x=>x.id===selected);$("emptySelection").hidden=!!o;$("objectProps").hidden=!o;if(!o)return;$("objectId").value=o.id;const b=bounds(o);$("propX").value=b.x.toFixed(2);$("propY").value=b.y.toFixed(2);$("propW").value=b.w.toFixed(2);$("propH").value=b.h.toFixed(2);$("propFill").value=o.fill.startsWith("#")?o.fill:"#ffffff";$("propStroke").value=o.stroke.startsWith("#")?o.stroke:"#111827";$("propStrokeWidth").value=o.strokeWidth;$("propVisible").checked=o.visible;}
 function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let x=q.x,y=q.y;if($("snapToggle").checked){const s=+$("gridSize").value;x=Math.round(x/s)*s;y=Math.round(y/s)*s;}return{x:+x.toFixed(2),y:+y.toFixed(2)}}
