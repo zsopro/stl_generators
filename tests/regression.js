@@ -1,7 +1,7 @@
 import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
 import { createGenericAsset, validateGenericAsset } from "../js/genericAssetCore.js";
 import { createAssetFromStudioModel, createAssetFromImportedMesh, createAssetFromThreeObject } from "../js/studioAssetAdapters.js";
-import { registerGeneratorDefinition, unregisterGeneratorDefinition, getGeneratorDefinition, listGeneratorDefinitions } from "../js/generatorRegistry.js";
+import { GENERATOR_REGISTRY, registerGeneratorDefinition, unregisterGeneratorDefinition, getGeneratorDefinition, listGeneratorDefinitions } from "../js/generatorRegistry.js";
 import { UndoManager } from "../js/undoManager.js";
 import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
 import { repairMeshConservatively } from "../js/meshRepair.js";
@@ -182,7 +182,7 @@ const tests = [
   { name: "Generator Registry – dinamikus regisztráció és törlés", run: () => {
     const id = "regression-probe";
     const registered = registerGeneratorDefinition({ id, labelKey: "test.probe", capabilities: ["mesh", "stl"] });
-    assert(registered.id === id && getGeneratorDefinition(id)?.capabilities.includes("stl"), "A generátor regisztrálása hibás.");
+    assert(registered.id === id && getGeneratorDefinition(id)?.capabilities.includes("stl") && GENERATOR_REGISTRY[id]?.id === id, "A generátor regisztrálása hibás.");
     assert(listGeneratorDefinitions().some(item => item.id === id), "A regisztrált generátor nem szerepel a listában.");
     assert(unregisterGeneratorDefinition(id) && !getGeneratorDefinition(id), "A tesztgenerátor eltávolítása hibás.");
   } },
