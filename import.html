@@ -41,16 +41,16 @@
         </dl>
         <div id="warnings" class="iw-warnings" hidden></div>
         <div class="iw-actions"><button id="runDiagnostics" class="iw-button iw-primary" disabled>Háló ellenőrzése</button>
-          <label class="iw-repair"><input id="repairToggle" type="checkbox" checked> Biztonságos javítás engedélyezése (csak eltávolítás)</label>
+          <button id="repairMesh" class="iw-button iw-repair-action" disabled>Javítás</button>
           <button id="exportStl" class="iw-button iw-secondary" disabled>Javított háló letöltése</button>
         </div>
       </aside>
     </section>
     <section class="iw-panel iw-diagnostics">
       <div class="iw-panel-head"><div><span class="iw-kicker">VISSZAELLENŐRZÉS</span><h2>Tételes vizsgálati eredmények</h2></div><span class="iw-chip" id="diagnosticSummary">Még nem futott</span></div>
-      <p class="iw-muted">A vizsgálat az importált hálót ellenőrzi. A talált hibák tételesen, a javítás utáni állapot külön eredményként jelenik meg. A javítás külön példányon történik; az eredeti fájl nem változik. A letöltés az eredetivel azonos formátumban készül.</p>
+      <p class="iw-muted">A Háló ellenőrzése csak vizsgál: nem módosítja a modellt. A Javítás külön művelet, amely után ismét ellenőrizzük a hálót. Letölteni csak sikeres visszaellenőrzés után lehet; az eredeti fájl változatlan marad.</p>
       <ol id="diagnosticList" class="iw-check-list"><li class="iw-placeholder">Tölts be egy modellt, majd indítsd el az ellenőrzést.</li></ol>
-      <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A hézagok automatikus lezárása és a külső szeletelőprogramban végzett próba még nem része ennek a változatnak.</p>
+      <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A jelenlegi automatikus javítás nem rekonstruál tetszőleges hiányzó felületet. A nyitott élek megmaradása javítási hibaként jelenik meg, és letiltja a letöltést.</p>
     </section>
   </main>
   <script type="module" src="./js/importWorkspace.js"></script>
