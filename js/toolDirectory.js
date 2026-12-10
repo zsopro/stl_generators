@@ -38,8 +38,7 @@ async function init(){
  try{
   const res=await fetch("./data/toolDirectory.json");if(!res.ok)throw new Error("Directory unavailable");
   const data=await res.json();window.__toolDirectory=data;renderMenus(data);
-  document.addEventListener("click",e=>{if(e.target.closest("#mobileProjectsBtn")){$("appMenuDrawer")?.classList.remove("is-open");$("appMenuBackdrop")?.classList.remove("is-visible");$("desktopProjectsBtn")?.click();}});
   const langSelect=$("langSelect");langSelect?.addEventListener("change",()=>setTimeout(()=>renderMenus(data),0));
  }catch(error){console.error("Tool directory:",error);}
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+window.__toolDirectoryReady = (document.readyState==="loading" ? new Promise(resolve=>document.addEventListener("DOMContentLoaded",()=>resolve(init()),{once:true})) : init());
