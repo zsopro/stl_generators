@@ -1058,3 +1058,33 @@ Az első implementáció a formátumfüggetlen exportkeret alapjait hozza létre
 A `package.json` új `test:export` és összesített `test` parancsot kapott.
 
 **Következő fejlesztési lépés:** az első valódi, generikus assetből működő OBJ és PLY adapter. Ezek után jöhet a glTF/GLB. A legacy Litofán/Dombormű STL és 3MF exportot csak akkor vezetjük át, amikor az új adapterek stabilak; addig a jelenlegi exportút változatlanul megmarad.
+
+
+### 14.6. OBJ és PLY exportadapterek – első működő formátumok – 2026-12-10
+
+**Elkészült és regisztrálva:** `js/objExporter.js`, `js/plyExporter.js`.
+
+#### OBJ
+- Több mesh exportja egy OBJ fájlba, külön objektumnevekkel.
+- Pozíciók és indexelt háromszögek exportja.
+- Opcionális UV és normál attribútumok.
+- Mesh-transzformációk alkalmazása a kimeneti világkoordinátákra; normáloknál inverz-transzponált mátrixtranszformáció.
+- Anyagdefiníciók külön MTL kísérőfájlban, háromszög-anyaghozzárendelés `usemtl` utasításokkal.
+- Az eredmény a fő OBJ Blob mellett `companionFiles` mezőben adja vissza az MTL fájlt. A későbbi UI-nak a kísérőfájlokat együtt kell letölthető csomaggá alakítania vagy külön letöltésként kezelnie.
+
+#### PLY
+- ASCII és binary little-endian kimenet.
+- Több mesh egyetlen PLY fájlba fűzése.
+- Pozíciók, opcionális normálok és csúcsonkénti RGB/RGBA színek.
+- A mesh-transzformációk a kimeneti csúcskoordinátákba kerülnek.
+- Szín nélküli mesh esetén semleges szürke alapérték kerül a PLY csúcsszínmezőbe, ha az asset más részein már van csúcsszín.
+
+#### Generikus asset-szerződés
+A `js/genericAssetCore.js` bővült a `vertexColors` attribútummal. A szerződés most RGB vagy RGBA csatornát fogad csúcsonként, 0–255 tartományban; az értékeket validálja és Uint8Array formában tárolja. Ez nem változtatja meg a meglévő Litofán/Dombormű adatútvonalat.
+
+#### Tesztek és korlátok
+A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY kimenetet ellenőriz, továbbá több mesh, transzformáció és színadat is szerepel a tesztesetekben. A tesztfájl és az exportmodulok a CI-ben futó tesztkörbe kerültek.
+
+**Fontos:** az OBJ/PLY adapterek az Export Manager API-ján keresztül használhatók, de a jelenlegi alkalmazás exportfelülete még nincs hozzájuk kötve. OBJ esetén a fő OBJ és a hozzá tartozó MTL fájl együtt kezelése szükséges. A PLY nem exportál textúratérképeket, és a jelenlegi asset-szerződés nem tartalmaz textúraképeket.
+
+**Következő lépések:** CI eredmény ellenőrzése; OBJ/PLY fájlok független visszaolvasóval történő validálása; ezután glTF/GLB adapterek fejlesztése.
