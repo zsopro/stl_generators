@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { EditorHistory } from "./editorHistory.js";
+import { EditorHistory } from "./editorHistory.js?v=history-1";
 
 const $=id=>document.getElementById(id);
 const fontFiles={helvetiker_regular:"helvetiker_regular.typeface.json",helvetiker_bold:"helvetiker_bold.typeface.json",optimer_regular:"optimer_regular.typeface.json",optimer_bold:"optimer_bold.typeface.json",gentilis_regular:"gentilis_regular.typeface.json",gentilis_bold:"gentilis_bold.typeface.json",droid_sans_regular:"droid_sans_regular.typeface.json",droid_sans_bold:"droid_sans_bold.typeface.json",droid_serif_regular:"droid_serif_regular.typeface.json",droid_serif_bold:"droid_serif_bold.typeface.json"};
