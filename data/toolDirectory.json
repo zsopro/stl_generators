@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "ai",
+      "label": "AI 3D",
+      "icon": "✦",
+      "items": [
+        {
+          "id": "ai-image-to-3d",
+          "label": "Kép → 3D modell",
+          "desc": "Egyetlen képből kiinduló 3D modellterv és szerkeszthető geometria.",
+          "status": "planned"
+        },
+        {
+          "id": "ai-text-to-3d",
+          "label": "Szöveg → 3D modell",
+          "desc": "Szöveges leírásból készülő 3D modellterv.",
+          "status": "planned"
+        },
+        {
+          "id": "ai-model-splitting",
+          "label": "AI modellbontás",
+          "desc": "Szemantikus alkatrészfelismerés és jóváhagyható vágási javaslatok.",
+          "status": "planned"
+        },
+        {
+          "id": "ai-color-separation",
+          "label": "AI színszétválasztás (AMS / No AMS)",
+          "desc": "Színek szerinti nyomtatási előkészítés és alkatrészbontás.",
+          "status": "planned"
+        },
+        {
+          "id": "ai-printability",
+          "label": "AI nyomtathatóság-optimalizáló",
+          "desc": "Tájolás, falvastagság, túlnyúlás és támaszigény elemzése.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "generators",
+      "label": "Generátorok",
+      "icon": "◈",
+      "items": [
+        {
+          "id": "emboss",
+          "label": "Dombormű",
+          "desc": "Kép alapján kiemelt vagy süllyesztett dombormű készítése.",
+          "status": "live",
+          "action": "emboss"
+        },
+        {
+          "id": "lithophane",
+          "label": "Litofán készítő",
+          "desc": "Átvilágítható 3D kép készítése.",
+          "status": "live",
+          "action": "lithophane"
+        },
+        {
+          "id": "3d-text",
+          "label": "3D szöveg és felirat",
+          "desc": "Domború, vésett és ívelt 3D feliratok.",
+          "status": "planned"
+        },
+        {
+          "id": "keychains-nameplates",
+          "label": "Kulcstartók és névtáblák",
+          "desc": "Parametrikus feliratok, rögzítőfülek és táblák.",
+          "status": "planned"
+        },
+        {
+          "id": "cutters-stamps",
+          "label": "Kiszúrók és pecsétek",
+          "desc": "Kép- és SVG-kontúrból készülő kiszúrók és nyomópecsétek.",
+          "status": "planned"
+        },
+        {
+          "id": "texture-rollers",
+          "label": "Mintázó hengerek",
+          "desc": "Ismétlődő minták hengeres felületre tekerése.",
+          "status": "planned"
+        },
+        {
+          "id": "boxes-gears",
+          "label": "Dobozok, fogaskerekek és mechanikák",
+          "desc": "Parametrikus tárgyak, illesztések és mechanikai elemek.",
+          "status": "planned"
+        },
+        {
+          "id": "qr-braille",
+          "label": "QR-kód és Braille generátor",
+          "desc": "Tapintható és géppel olvasható 3D jelölések.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "textures",
+      "label": "Textúrák",
+      "icon": "◉",
+      "items": [
+        {
+          "id": "materials-library",
+          "label": "Anyagkönyvtár és felületek",
+          "desc": "Előnézeti anyagok, filament- és felületi megjelenések.",
+          "status": "planned"
+        },
+        {
+          "id": "color-painting",
+          "label": "Modell színezése",
+          "desc": "Felületek és alkatrészek színezése, színcsoportok kezelése.",
+          "status": "planned"
+        },
+        {
+          "id": "uv-tools",
+          "label": "UV és textúra-kezelés",
+          "desc": "UV-koordináták és textúrák vizsgálata, szerkesztése.",
+          "status": "planned"
+        },
+        {
+          "id": "engraving-patterns",
+          "label": "Gravírozási minták",
+          "desc": "Ismétlődő vektoros és raszteres gravírozási minták.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "mesh",
+      "label": "Háló",
+      "icon": "⌘",
+      "items": [
+        {
+          "id": "mesh-import",
+          "label": "3D modell importálás és előnézet",
+          "desc": "STL és 3MF fájlok megnyitása és megtekintése.",
+          "status": "live",
+          "href": "import.html"
+        },
+        {
+          "id": "mesh-repair",
+          "label": "3D Model Repair – hálójavítás",
+          "desc": "Diagnosztika, konzervatív javítás és visszaellenőrzés.",
+          "status": "live",
+          "href": "import.html"
+        },
+        {
+          "id": "mesh-convert",
+          "label": "Hálóformátum-konverzió",
+          "desc": "3D hálók átalakítása támogatott formátumok között.",
+          "status": "planned"
+        },
+        {
+          "id": "mesh-thickness",
+          "label": "Falvastagság és üregesítés",
+          "desc": "Falvastagság-vizsgálat, üregesítés és vízelvezető nyílások.",
+          "status": "planned"
+        },
+        {
+          "id": "mesh-section-layout",
+          "label": "Metszetek és lapra fektetés",
+          "desc": "Sík metszetek és 3D alkatrészek lézeres előkészítése.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "printing",
+      "label": "Nyomtatás",
+      "icon": "▧",
+      "items": [
+        {
+          "id": "print-preparation",
+          "label": "Nyomtatási előkészítés",
+          "desc": "Modellméretek, orientáció és gyártási ellenőrzések.",
+          "status": "planned"
+        },
+        {
+          "id": "print-calibration",
+          "label": "Kalibrációs tesztek",
+          "desc": "Hőmérséklet-, túlnyúlás-, tolerancia- és visszahúzási tesztek.",
+          "status": "planned"
+        },
+        {
+          "id": "print-materials",
+          "label": "Anyag- és filamentprofilok",
+          "desc": "Filamentek és nyomtatási paraméterek rendszerezése.",
+          "status": "planned"
+        },
+        {
+          "id": "print-multicolor",
+          "label": "Többszínű nyomtatás előkészítése",
+          "desc": "AMS és szín szerinti gyártási munkafolyamatok.",
+          "status": "planned"
+        },
+        {
+          "id": "print-fit-tests",
+          "label": "Illesztési és mérettesztek",
+          "desc": "Hézagok, tűrések és szerelhető kapcsolatok ellenőrzése.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "convert",
+      "label": "Konvertálás",
+      "icon": "⇄",
+      "items": [
+        {
+          "id": "convert-3d",
+          "label": "3D fájlkonverter",
+          "desc": "STL, OBJ, 3MF, GLB/glTF és PLY formátumok.",
+          "status": "planned"
+        },
+        {
+          "id": "convert-svg-dxf",
+          "label": "SVG ↔ DXF konverter",
+          "desc": "Vektoros rajzok importja és exportja.",
+          "status": "planned"
+        },
+        {
+          "id": "convert-raster-vector",
+          "label": "Raszter ↔ vektor",
+          "desc": "PNG/JPG képek vektorizálása és raszterizálása.",
+          "status": "planned"
+        },
+        {
+          "id": "convert-pdf-eps",
+          "label": "PDF és EPS eszközök",
+          "desc": "Dokumentum- és vektorgrafikai import/export.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "viewers",
+      "label": "Nézegetők",
+      "icon": "▱",
+      "items": [
+        {
+          "id": "viewer-3d",
+          "label": "3D modellnézegető",
+          "desc": "3D fájlok megnyitása, forgatása, nagyítása és adatainak megtekintése.",
+          "status": "planned"
+        },
+        {
+          "id": "viewer-svg-dxf",
+          "label": "SVG / DXF nézegető",
+          "desc": "Vektoros rajzok és rétegek áttekintése.",
+          "status": "planned"
+        },
+        {
+          "id": "viewer-toolpaths",
+          "label": "Útvonal- és sorrendnézegető",
+          "desc": "Gyártási útvonalak és műveleti sorrend vizualizálása.",
+          "status": "planned"
+        },
+        {
+          "id": "viewer-gcode",
+          "label": "G-code vizualizáló",
+          "desc": "Gépi mozgások és munkaterület megjelenítése.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "laser",
+      "label": "Lézer",
+      "icon": "⌁",
+      "items": [
+        {
+          "id": "laser-studio",
+          "label": "Lézer Studio – munkatér",
+          "desc": "Gépágy-méret, mm-es koordináták, rács, vonalzók és objektumkezelés.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-vector",
+          "label": "Vektoros rajzoló és szerkesztő",
+          "desc": "Alakzatok, görbék, csomópontok, igazítás és Boolean műveletek.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-text",
+          "label": "Lézeres szöveg és felirat",
+          "desc": "Betűtípusok, körív menti szöveg és vektoros útvonalak.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-raster",
+          "label": "Raszterkép-előkészítő",
+          "desc": "Szürkeárnyalat, küszöbérték, dithering, gamma és kontraszt.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-vectorize",
+          "label": "Kontúrkövetés és vektorizálás",
+          "desc": "Képekből szerkeszthető kontúrok és útvonalak kinyerése.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-layers",
+          "label": "Réteg- és műveletkezelő",
+          "desc": "Gravírozás, jelölés és vágás rétegek szerinti kezelése.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-parameters",
+          "label": "Lézerparaméterek",
+          "desc": "Sebesség, teljesítmény, menetszám, DPI és vezérlőfüggő beállítások.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-materials",
+          "label": "Anyagkönyvtár és tesztmátrix",
+          "desc": "Anyagprofilok és összehasonlítható sebesség/teljesítmény tesztek.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-layout",
+          "label": "Elrendezés és anyagkihasználás",
+          "desc": "Kiosztás, forgatás, nesting és maradékanyag-kezelés.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-kerf",
+          "label": "Kerf és illesztés kompenzáció",
+          "desc": "Kontúreltolás, mikrohidak, fülek és illesztési hézagok.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-machine",
+          "label": "Gép- és munkadarab-profilok",
+          "desc": "Gépágy, origó, fókusz, munkadarab és forgótengely paraméterek.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-simulation",
+          "label": "Útvonal-előnézet és szimuláció",
+          "desc": "Műveleti sorrend, keretezés és becsült feldolgozási idő.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-export",
+          "label": "Gépkimenet és G-code export",
+          "desc": "Dokumentált vezérlőprofilokhoz illesztett fájlexport és ellenőrzés.",
+          "status": "planned"
+        },
+        {
+          "id": "laser-generators",
+          "label": "Lézervágási generátorok",
+          "desc": "Ujjillesztéses dobozok, táblák, sablonok, díszek és kirakók.",
+          "status": "planned"
+        }
+      ]
+    }
+  ]
+}
