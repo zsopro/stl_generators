@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildStudioThreeGeometry } from "./studioCore.js";
+import { validateGenericAsset } from "./genericAssetCore.js";
 import { isPointInShape } from "./shapeMask.js";
 
 function getMaterialColorHex(preset) {
@@ -32,6 +33,7 @@ export class ThreeViewport {
     this.backLight = null;
     this.refGrid = null;
     this.lastModelData = null;
+    this.lastGenericAsset = null;
     this.lastMaterialPreset = "pla_white";
     this.lastBacklit = true;
     this._initialized = false;
@@ -107,7 +109,9 @@ export class ThreeViewport {
     this.meshGroup = new THREE.Group();
     this.scene.add(this.meshGroup);
 
-    if (this.lastModelData) {
+    if (this.lastGenericAsset) {
+      try { this.updateGenericAsset(this.lastGenericAsset); } catch (error) { this.showModelError(error); }
+    } else if (this.lastModelData) {
       try {
         this.updateSolidMesh(this.lastModelData, this.lastMaterialPreset, this.lastBacklit, this.lastColorMode);
       } catch (error) {
@@ -181,8 +185,105 @@ export class ThreeViewport {
     this.scene.add(grid);
   }
 
+  /**
+   * Render a versioned, generator-independent asset without changing the legacy
+   * Litofán/Dombormű updateSolidMesh() pipeline.
+   */
+  updateGenericAsset(asset) {
+    validateGenericAsset(asset);
+    this.lastGenericAsset = asset;
+    this.lastModelData = null;
+
+    if (!this.webglAvailable || !this.scene || !this.meshGroup) {
+      if (!this._initialized) return;
+      this.renderFallback2D();
+      return;
+    }
+
+    while (this.meshGroup.children.length > 0) {
+      const child = this.meshGroup.children[0];
+      child.geometry?.dispose();
+      if (Array.isArray(child.material)) child.material.forEach(material => material?.dispose());
+      else child.material?.dispose();
+      this.meshGroup.remove(child);
+    }
+
+    const boundsMin = [Infinity, Infinity, Infinity];
+    const boundsMax = [-Infinity, -Infinity, -Infinity];
+    for (const assetMesh of asset.meshes) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(assetMesh.positions, 3));
+      geometry.setIndex(new THREE.BufferAttribute(assetMesh.indices, 1));
+      if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(assetMesh.normals, 3));
+      else geometry.computeVertexNormals();
+      if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(assetMesh.uvs, 2));
+
+      if (assetMesh.transform) {
+        const transform = new THREE.Matrix4().fromArray(assetMesh.transform);
+        geometry.applyMatrix4(transform);
+        geometry.computeVertexNormals();
+      }
+
+      const sourceMaterials = assetMesh.materials?.length ? assetMesh.materials : [{ name: "Default", color: "#E2E8F0" }];
+      const materials = sourceMaterials.map((item, index) => new THREE.MeshStandardMaterial({
+        name: String(item.name || `Material ${index + 1}`),
+        color: item.color || "#E2E8F0",
+        roughness: Number.isFinite(Number(item.roughness)) ? Number(item.roughness) : 0.48,
+        metalness: Number.isFinite(Number(item.metalness)) ? Number(item.metalness) : 0.08,
+        side: THREE.DoubleSide
+      }));
+
+      if (assetMesh.triangleMaterials) {
+        let activeMaterial = Number(assetMesh.triangleMaterials[0]);
+        let groupStart = 0;
+        for (let triangle = 1; triangle <= assetMesh.triangleMaterials.length; triangle++) {
+          const nextMaterial = triangle < assetMesh.triangleMaterials.length
+            ? Number(assetMesh.triangleMaterials[triangle]) : -1;
+          if (nextMaterial !== activeMaterial) {
+            geometry.addGroup(groupStart * 3, (triangle - groupStart) * 3, activeMaterial);
+            groupStart = triangle;
+            activeMaterial = nextMaterial;
+          }
+        }
+      } else {
+        geometry.addGroup(0, assetMesh.indices.length, 0);
+      }
+
+      geometry.computeBoundingBox();
+      if (geometry.boundingBox) {
+        for (let axis = 0; axis < 3; axis++) {
+          boundsMin[axis] = Math.min(boundsMin[axis], geometry.boundingBox.min.getComponent(axis));
+          boundsMax[axis] = Math.max(boundsMax[axis], geometry.boundingBox.max.getComponent(axis));
+        }
+      }
+
+      const object = new THREE.Mesh(geometry, materials.length === 1 ? materials[0] : materials);
+      object.name = assetMesh.name || assetMesh.id;
+      object.castShadow = true;
+      object.receiveShadow = true;
+      this.meshGroup.add(object);
+    }
+
+    const center = boundsMin.map((value, axis) => (value + boundsMax[axis]) / 2);
+    const size = boundsMax.map((value, axis) => value - boundsMin[axis]);
+    const radius = Math.max(Math.hypot(...size) / 2, 1);
+    if (!this._hasFramedModel && this.camera && this.controls) {
+      this.controls.target.set(center[0], center[1], center[2]);
+      const distance = radius * 2.8;
+      this.camera.position.set(center[0] + distance * 0.72, center[1] - distance * 0.95, center[2] + distance * 0.72);
+      this.camera.near = Math.max(0.1, radius / 100);
+      this.camera.far = Math.max(2000, radius * 12);
+      this.camera.updateProjectionMatrix();
+      this.controls.update();
+      this._hasFramedModel = true;
+    }
+    if (this.refGrid) this.refGrid.position.z = Math.min(-8, boundsMin[2] - 6);
+    this.containerEl?.querySelector(".model-error-overlay")?.remove();
+  }
+
   updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color") {
     this.lastModelData = modelData;
+    this.lastGenericAsset = null;
     this.lastMaterialPreset = materialPreset;
     this.lastBacklit = backlit;
     this.lastColorMode = colorMode;
