@@ -53,6 +53,15 @@ function applyZoom(){if(!baseCanvasWidth||!baseCanvasHeight)return;svg.style.wid
 function setZoom(value){const wrap=$("canvasWrap"),old=zoom;zoom=Math.max(.25,Math.min(4,value));const ratio=zoom/old,cx=wrap.scrollLeft+wrap.clientWidth/2,cy=wrap.scrollTop+wrap.clientHeight/2;applyZoom();wrap.scrollLeft=cx*ratio-wrap.clientWidth/2;wrap.scrollTop=cy*ratio-wrap.clientHeight/2;}
 function fitCanvas(){const wrap=$("canvasWrap");if(!wrap)return;const availableWidth=Math.max(120,wrap.clientWidth-48),availableHeight=Math.max(120,wrap.clientHeight-48),aspect=doc.width/doc.height;let width=availableWidth,height=width/aspect;if(height>availableHeight){height=availableHeight;width=height*aspect;}baseCanvasWidth=width;baseCanvasHeight=height;zoom=1;applyZoom();wrap.scrollTo({left:0,top:0,behavior:"smooth"});}
 $("zoomInBtn").onclick=()=>setZoom(zoom*1.2);$("zoomOutBtn").onclick=()=>setZoom(zoom/1.2);$("zoomResetBtn").onclick=()=>setZoom(1);
+const canvasWrap=$("canvasWrap");
+canvasWrap.addEventListener("pointerdown",e=>{if(e.button!==1&&!spaceHeld)return;e.preventDefault();e.stopPropagation();panState={x:e.clientX,y:e.clientY,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop};canvasWrap.setPointerCapture(e.pointerId);canvasWrap.style.cursor="grabbing";},true);
+canvasWrap.addEventListener("pointermove",e=>{if(!panState)return;canvasWrap.scrollLeft=panState.left-(e.clientX-panState.x);canvasWrap.scrollTop=panState.top-(e.clientY-panState.y);},true);
+canvasWrap.addEventListener("pointerup",()=>{panState=null;canvasWrap.style.cursor="";},true);
+canvasWrap.addEventListener("pointercancel",()=>{panState=null;canvasWrap.style.cursor="";},true);
+canvasWrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));},{passive:false});
+window.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();spaceHeld=true;canvasWrap.style.cursor="grab";}});
+window.addEventListener("keyup",e=>{if(e.code==="Space"){spaceHeld=false;if(!panState)canvasWrap.style.cursor="";}});
+
 window.addEventListener("resize",fitCanvas);
 function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let x=q.x,y=q.y;if($("snapToggle").checked){const s=+$("gridSize").value;x=Math.round(x/s)*s;y=Math.round(y/s)*s;}return{x:+x.toFixed(2),y:+y.toFixed(2)}}
 function findTarget(e){return e.target.closest("[data-id]")?.dataset.id||null}
