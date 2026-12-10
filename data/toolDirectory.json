@@ -73,8 +73,9 @@
         {
           "id": "keychains-nameplates",
           "label": "Kulcstartók és névtáblák",
-          "desc": "Parametrikus feliratok, rögzítőfülek és táblák.",
-          "status": "planned"
+          "desc": "Személyre szabható 3D kulcstartók és névtáblák több betűtípussal, méretezéssel és STL/3MF exporttal.",
+          "status": "live",
+          "href": "keychain.html"
         },
         {
           "id": "cutters-stamps",
