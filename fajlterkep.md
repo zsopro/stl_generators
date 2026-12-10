@@ -207,3 +207,16 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/regression.js` – Új ellenőrzések az alapértékekre, paraméterhatárokra, többmenetes vágásra, kitöltési sorbecslésre és projekt-visszatöltésre.
 
 **Állapot:** a gépfüggetlen műveleti adatmodell és a szerkesztőpanel elkészült. A tervelőnézet becslés, nem G-code és nem valós gépsebesség-szimuláció. A képfeldolgozás/rasztergravírozás, szöveg- és egyéb rajzeszközök bővítése, valódi kitöltési útvonal-generálás, anyagteszt, valamint a böngészős és érintőképernyős elfogadási tesztek még hátravannak.
+
+
+## Generátorspecifikus modulok – első leválasztás
+- `js/generators/lithophane/model.js` – A Litofán saját vastagságtérképének előállítása, inverz fényességleképezés és hátoldali alapadatok.
+- `js/generators/lithophane/inspector.js` – Litofán-specifikus Inspector-vezérlők: minimum/maximum vastagság, inverz kiemelés és háttérvilágítás.
+- `js/generators/emboss/model.js` – Dombormű saját egy-/kétoldalas magasságmezője, tükrözött hátoldali mintavételezés és vastagságszámítás.
+- `js/generators/emboss/inspector.js` – Dombormű-specifikus Inspector-vezérlők: alapvastagság, domborítási mélység, oldalszám és anyagpreset.
+- `js/generatorRegistry.js` – A generátorregiszter a saját modellépítő és Inspector-renderelő függvényeket is tárolja; a közös `modelBuilder.js` a regiszteren keresztül választ generátorspecifikus magasságépítőt.
+- `js/inspectorRenderer.js` – A generátorspecifikus beállításkártyát a regisztrált renderer állítja elő; a közös méret-, keret-, képtranszformációs, paletta- és exportvezérlők közösek maradnak.
+- `package.json`, `tests/generator-modules.test.js`, `.github/workflows/3d-generator-regression.yml` – Node beépített tesztfuttató és GitHub Actions ellenőrzés a generátormodulokhoz.
+- `tests/regression.js` – Kiegészítve a Litofán és Dombormű generátormodulok célzott, szintetikus magasságmező-regressziós eseteivel.
+
+**Állapot:** a Litofán és Dombormű első generátorspecifikus modell- és Inspector-rétege külön modulokban van. A közös képmintavételezés, rács-előkészítés, simítás, geometriaépítés, színpaletta és export továbbra is közös. A teljes böngészős Studio-regresszió és valós STL/3MF export/szeletelőpróba még külön ellenőrzendő.
