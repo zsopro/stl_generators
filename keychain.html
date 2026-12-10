@@ -5,13 +5,13 @@
 <meta name="theme-color" content="#111827"><title>Kulcstartó generátor · 3D STL Stúdió</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Inter:wght@400;600;700;800&family=Lora:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@400;600;700&family=Pacifico&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/keychain.css?v=keychain-6">
+<link rel="stylesheet" href="./css/keychain.css?v=keychain-7">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top"><a href="./index.html">⬡ 3D STL Stúdió</a><a href="./category.html?category=generators">← Generátorok</a></header>
 <main class="app">
-<section class="intro" id="intro"><button class="intro-toggle" id="introToggle" aria-expanded="true" aria-controls="introBody"><span class="intro-copy"><span class="intro-kicker">3D NYOMTATÁSI GENERÁTOR</span><strong>Kulcstartó készítő</strong></span><span class="intro-chevron" aria-hidden="true">⌄</span></button><div class="intro-body" id="introBody"><p>Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</p></div></section>
+<section class="intro" id="intro"><button class="intro-toggle" id="introToggle" aria-expanded="true" aria-controls="introBody"><span class="intro-copy"><span class="intro-kicker">3D NYOMTATÁSI GENERÁTOR</span><strong>Kulcstartó készítő</strong></span><span class="intro-chevron" aria-hidden="true">⌄</span></button><div class="intro-body" id="introBody"><p>Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</p></div></div>
 <div class="workspace">
 <aside class="panel controls">
 <h2>Alak és méret</h2>
@@ -29,7 +29,11 @@
 <div class="actions"><button id="downloadStl" class="primary">STL letöltése</button><button id="download3mf">3MF letöltése</button></div>
 <p class="hint" id="status" role="status">A modell betöltése…</p>
 </aside>
+<div class="stage-group">
+<section class="intro" id="intro"><button class="intro-toggle" id="introToggle" aria-expanded="true" aria-controls="introBody"><span class="intro-copy"><span class="intro-kicker">3D NYOMTATÁSI GENERÁTOR</span><strong>Kulcstartó készítő</strong></span><span class="intro-chevron" aria-hidden="true">⌄</span></button><div class="intro-body" id="introBody"><p>Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</p></div></section>
 <section class="preview panel"><div class="preview-head"><div><h2>3D előnézet</h2><small>Húzd az egeret a forgatáshoz · görgő a nagyításhoz</small></div><button id="resetView" class="secondary">Nézet visszaállítása</button></div><div id="viewport" aria-label="Interaktív 3D kulcstartó előnézet"></div><div class="specs"><span id="dimensions">60 × 28 × 3 mm</span><span id="fontName">Helvetiker – klasszikus</span></div></section>
+</div>
+
 </div>
 <footer>Az export a megjelenített geometriát menti. Nyomtatás előtt ellenőrizd a szeletelőben a furatot, a falvastagságot és a felirat olvashatóságát.</footer>
 </main>
