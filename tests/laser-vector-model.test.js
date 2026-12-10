@@ -85,3 +85,11 @@ test("route optimizer checks full object bounds, not only generated scanlines",(
  assert.equal(result.stats.outOfBoundsCount,1);
  assert.equal(result.outOfBounds[0].objectId,"edge");
 });
+
+test("route optimizer never merges raster rows from separate image sources",()=>{
+ const paths=[{objectId:"photoA",mode:"image",pass:1,rasterRow:0,points:[{x:0,y:2},{x:10,y:2}]},{objectId:"photoB",mode:"image",pass:1,rasterRow:0,points:[{x:10,y:2},{x:0,y:2}]}];
+ const objects=[{id:"photoA",type:"image",operation:{mode:"image",speed:1000,power:30}},{id:"photoB",type:"image",operation:{mode:"image",speed:1000,power:30}}];
+ const result=optimizeToolpaths(objects,{paths},{width:20,height:20});
+ assert.equal(result.paths.length,2);
+ assert.equal(result.stats.duplicateCount,0);
+});
