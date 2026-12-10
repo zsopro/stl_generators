@@ -70,7 +70,10 @@ canvasWrap.addEventListener("pointerdown",e=>{
   if(touchPointers.size<2)return; // One finger is always reserved for drawing/editing.
   e.preventDefault();
   e.stopImmediatePropagation();
-  if(drawing||drag){drawing=null;drag=null;refresh();}
+  if(drawing){drawing=null;selection.replaceChildren();}
+  // Do not call refresh() here: it replaces the SVG nodes while the first
+  // touch may still hold pointer capture on a selected object, causing jumps.
+  if(drag)drag=null;
   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),rect=canvasWrap.getBoundingClientRect();
   touchGesture={distance:Math.max(1,touchDistance(pts[0],pts[1])),zoom,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop,localX:center.x-rect.left,localY:center.y-rect.top};
   for(const id of touchPointers.keys()){try{canvasWrap.setPointerCapture(id);}catch{}}
