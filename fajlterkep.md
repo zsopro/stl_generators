@@ -276,3 +276,6 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 
 - [KÓDBAN JAVÍTVA] Kétujjas gesztus kezdetekor a rajzolás/húzás megszakítása már nem hív teljes `refresh()`-t, mert az újrarajzolt SVG-elemek megszakíthatják a kijelölt alakzat pointer capture kapcsolatát, ami ugrálást okozhat. A folyamatban lévő előnézetet külön töröljük, az objektum aktuális helyzetét stabilan hagyjuk.
 - `laser-vector.html` – az editor modul cache-verziója `laser-touch-2` értékre frissítve.
+
+- [KÓDBAN JAVÍTVA] Kétujjas módba váltáskor a folyamatban lévő egyujjas rajzolás megszakad, a kijelölt objektum mozgatása pedig visszaáll a gesztus előtti pozícióra. A kétujjas navigáció alatt az SVG eredeti pointer-capture célpontját nem vesszük át a konténerrel; a `lostpointercapture` esemény nem törölheti tévesen az aktív ujjat. Ezzel megakadályozzuk, hogy a második ujj eseményei objektumszerkesztésként folytatódjanak.
+- `laser-vector.html` – editor cache-verzió `laser-touch-3`.
