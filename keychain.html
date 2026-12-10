@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#111827"><title>Kulcstartó generátor · 3D STL Stúdió</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Inter:wght@400;600;700;800&family=Lora:wght@400;700&family=Anton&family=Abril+Fatface&family=Righteous&family=Bangers&family=Graduate&family=Oswald:wght@400;600;700&family=Pacifico&family=Bungee&family=Cormorant+Garamond:wght@400;700&family=Lobster&family=Orbitron:wght@400;700&family=Playfair+Display:wght@400;700&family=Special+Elite&family=Roboto+Slab:wght@400;700&family=Droid+Sans:wght@400;700&family=Droid+Serif:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/keychain.css?v=keychain-22">
+<link rel="stylesheet" href="./css/keychain.css?v=keychain-23">
 <link rel="stylesheet" href="./css/sharedStudioSkin.css?v=studio-skin-2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
@@ -20,11 +20,12 @@
 <div class="pair"><label>Alapvastagság (mm)<input id="thickness" type="number" min="2" max="8" step=".2" value="3"></label><label>Összes felirat Z-magassága (mm)<input id="relief" type="number" min=".4" max="3" step=".1" value="1"></label></div>
 <h2>Furat pozíciója</h2>
 <label class="check"><input id="showHole" type="checkbox" checked> Kulcskarikának való furat</label>
-<div class="pair"><label>Vízszintes pozíció<output id="holeXValue">-60%</output><div class="range-input-row"><input id="holeX" type="range" min="-80" max="80" step="1" value="-60"><input id="holeXNumber" type="number" min="-80" max="80" step="1" value="-60" aria-label="Furat vízszintes pozíciója pontosan"></div></label><label>Függőleges pozíció<output id="holeYValue">0%</output><div class="range-input-row"><input id="holeY" type="range" min="-80" max="80" step="1" value="0"><input id="holeYNumber" type="number" min="-80" max="80" step="1" value="0" aria-label="Furat függőleges pozíciója pontosan"></div></label></div>
+<div class="pair"><label>Vízszintes pozíció<div class="range-input-row"><input id="holeX" type="range" min="-80" max="80" step="1" value="-60"><input id="holeXNumber" type="number" min="-80" max="80" step="1" value="-60" aria-label="Furat vízszintes pozíciója pontosan"></div></label><label>Függőleges pozíció<div class="range-input-row"><input id="holeY" type="range" min="-80" max="80" step="1" value="0"><input id="holeYNumber" type="number" min="-80" max="80" step="1" value="0" aria-label="Furat függőleges pozíciója pontosan"></div></label></div>
 <label>Furat átmérő (mm)<input id="holeDiameter" type="number" min="3" max="10" step=".5" value="6.2"></label>
 <h2>Feliratok</h2><div id="textRows" class="text-rows"></div><button id="addText" type="button" class="secondary add-text">＋ Felirat hozzáadása</button>
 <h2>Megjelenés</h2>
 <label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label>
+<h2>Felirat kialakítása</h2>
 <label>Felirat elhelyezése<select id="textMode"><option value="raised">Domború</option><option value="flat">Felületi felirat (éles éllel)</option><option value="recessed">Süllyesztett / gravírozott</option></select></label>
 <div class="actions"><button id="downloadStl" class="primary">STL letöltése</button><button id="download3mf">3MF letöltése</button></div>
 <p class="hint" id="status" role="status">A modell betöltése…</p>
@@ -37,5 +38,5 @@
 </div>
 <footer>Az export a megjelenített geometriát menti. Nyomtatás előtt ellenőrizd a szeletelőben a furatot, a falvastagságot és a felirat olvashatóságát.</footer>
 </main>
-<script type="module" src="./js/keychain.js?v=keychain-22"></script>
+<script type="module" src="./js/keychain.js?v=keychain-23"></script>
 </body></html>
