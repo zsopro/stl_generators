@@ -1035,3 +1035,26 @@ A közös STL és 3MF export közé új, önálló munkacsomag kerül: **generik
 8. SLDPRT és SLDASM – külön SOLIDWORKS-integrációs munkacsomag.
 
 **Tervezési státusz:** elfogadott bővítési javaslat a 2. szakasz exporttervéhez; a fenti formátumok egyike sem tekintendő ettől megvalósítottnak. Az elsődleges cél a közös exportkeret és a valós képességjelentés megépítése, majd a formátumok fokozatos, tesztelt bekötése.
+
+
+### 14.5. Export Manager – első fejlesztési alap – 2026-12-10
+
+Új modul: `js/exportManager.js`.
+
+Az első implementáció a formátumfüggetlen exportkeret alapjait hozza létre:
+
+- központi formátumregiszter a tervezett STL, OBJ, PLY, 3MF, AMF, glTF, GLB, FBX, USD, USDZ, BLEND, STEP, IGES, SLDPRT és SLDASM formátumokhoz;
+- formátumonkénti család, kiterjesztés, képességlista és korlátozás;
+- a tervezett és a ténylegesen bekötött formátum egyértelmű megkülönböztetése;
+- adapter-regisztráció `registerExporter()` segítségével;
+- generikus asset képességvizsgálata;
+- export előtti terv és figyelmeztetés a hiányzó adatokra (normál, UV, anyag, textúra, CAD B-rep, assembly);
+- közös `exportGenericAsset()` belépési pont, amely validálja az assetet és egységesíti az export eredmény metaadatait.
+
+**Fontos korlát:** ebben a commitban még egyetlen új formátumadapter sincs regisztrálva. A lista nem állítja, hogy az OBJ/PLY/glTF vagy más export már működik. Az Export Manager szándékosan „planned” státuszt ad mindaddig, amíg az adott adapter ténylegesen elkészül és teszteken átmegy.
+
+Új teszt: `tests/export-manager.test.js`, amely ellenőrzi a formátumregisztert, a képességvizsgálatot, a CAD/textúra figyelmeztetéseket, az adapter-regisztrációt és az implementálatlan formátumok biztonságos elutasítását.
+
+A `package.json` új `test:export` és összesített `test` parancsot kapott.
+
+**Következő fejlesztési lépés:** az első valódi, generikus assetből működő OBJ és PLY adapter. Ezek után jöhet a glTF/GLB. A legacy Litofán/Dombormű STL és 3MF exportot csak akkor vezetjük át, amikor az új adapterek stabilak; addig a jelenlegi exportút változatlanul megmarad.
