@@ -1,4 +1,4 @@
-import {bounds} from "./document.js";
+import {bounds} from "./objectModel.js";
 export function mapObjectPoints(object,mapPoint){object.points=(object.points||[]).map(point=>{const next={...point,...mapPoint(point)};if(point.in)next.in=mapPoint(point.in);if(point.out)next.out=mapPoint(point.out);if(point.mode)next.mode=point.mode;return next;});return object;}
 export function translateObject(object,dx,dy){object.x+=dx;object.y+=dy;return mapObjectPoints(object,p=>({x:p.x+dx,y:p.y+dy}));}
 export function resizeObjectToBounds(object,target){const source=bounds(object),sx=source.w?target.w/source.w:1,sy=source.h?target.h/source.h:1;const tx=p=>({x:target.x+(p.x-source.x)*sx,y:target.y+(p.y-source.y)*sy});if(object.points?.length)mapObjectPoints(object,tx);object.x=target.x;object.y=target.y;object.w=target.w;object.h=target.h;return object;}
