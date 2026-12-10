@@ -54,46 +54,7 @@
         <span class="brand-title" data-i18n="app.title">3D STL Stúdió</span>
       </a>
     </div>
-    <nav class="studio-nav" aria-label="3D eszközkategóriák">
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>✦</span><span data-i18n="nav.cat.ai">AI 3D</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu">
-          <button type="button" class="nav-subitem" id="navAi3DBtn">✦ <span data-i18n="ai3d.nav">AI 3D Stúdió</span></button>
-        </div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>◈</span><span data-i18n="nav.cat.generators">Generátorok</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu">
-          <button type="button" class="nav-subitem" id="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button>
-          <button type="button" class="nav-subitem" id="navLithophaneBtnGenerator">▧ <span data-i18n="tool.lithophane">Litofán készítő</span></button>
-          <button type="button" class="nav-subitem" disabled>▧ <span data-i18n="category.generatorItems">További generátorok</span> <small data-i18n="category.comingSoon">Hamarosan</small></button>
-        </div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>◉</span><span data-i18n="nav.cat.texture">Textúrák</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu"><button type="button" class="nav-subitem" disabled>◉ <span data-i18n="category.textureItems">Anyagok, színezés, UV</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>⌘</span><span data-i18n="nav.cat.mesh">Háló</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu"><a class="nav-subitem" href="./import.html">⌘ <span>Importálás / Hálóellenőrzés</span></a></div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>▧</span><span data-i18n="nav.cat.print">Nyomtatás</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu">
-          <button type="button" class="nav-subitem" id="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán készítő</span></button>
-          <button type="button" class="nav-subitem" id="navEmbossBtnPrint">◈ <span data-i18n="tool.emboss">Dombormű</span></button>
-          <button type="button" class="nav-subitem" disabled>⚙ <span data-i18n="category.printItems">További nyomtatási generátorok</span> <small data-i18n="category.comingSoon">Hamarosan</small></button>
-        </div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>⇄</span><span data-i18n="nav.cat.convert">Konvertálás</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu"><button type="button" class="nav-subitem" disabled>⇄ <span data-i18n="category.convertItems">STL · OBJ · 3MF · GLB</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div>
-      </div>
-      <div class="nav-category">
-        <button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>▱</span><span data-i18n="nav.cat.viewer">Nézegetők</span><span class="nav-chevron">⌄</span></button>
-        <div class="nav-category-menu"><button type="button" class="nav-subitem" disabled>▱ <span data-i18n="category.viewerItems">3D modellnézegető</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div>
-      </div>
-    </nav>
+    <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Eszközkategóriák"></nav>
     <div class="topbar-right">
       <div class="profile-menu-wrap"><button type="button" class="ghost-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span><span class="profile-menu-chevron">⌄</span></button><div class="desktop-profile-menu" id="desktopProfileMenu" hidden><div class="desktop-profile-menu-heading" data-i18n="menu.accountSettings">Fiók és beállítások</div><button type="button" id="desktopProfileAccountBtn">◉ <span data-i18n="menu.accountProfile">Fiók és profil</span></button><button type="button" id="desktopProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button><div class="desktop-profile-menu-divider"></div><button type="button" id="desktopSettingsBtn">⚙ <span data-i18n="menu.settings">Alapbeállítások</span></button><button type="button" id="desktopPersonalizeBtn" disabled>✦ <span data-i18n="menu.personalize">Személyre szabás</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div></div>
     </div>
@@ -105,16 +66,7 @@
       <strong data-i18n="menu.navigation">Eszközkategóriák</strong>
       <button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button>
     </div>
-    <div class="mobile-category-list" aria-label="3D eszközkategóriák">
-      <details class="mobile-nav-category"><summary>✦ <span data-i18n="nav.cat.ai">AI 3D</span></summary><button type="button" data-open-tool="navAi3DBtn">✦ <span data-i18n="ai3d.nav">AI 3D Stúdió</span></button></details>
-      <details class="mobile-nav-category"><summary>◈ <span data-i18n="nav.cat.generators">Generátorok</span></summary><button type="button" data-open-tool="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button><button type="button" data-open-tool="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán készítő</span></button></details>
-      <details class="mobile-nav-category"><summary>◉ <span data-i18n="nav.cat.texture">Textúrák</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
-      <details class="mobile-nav-category"><summary>⌘ <span data-i18n="nav.cat.mesh">Háló</span></summary><a class="app-menu-item" href="./import.html">Importálás / Hálóellenőrzés</a></details>
-      <details class="mobile-nav-category"><summary>▧ <span data-i18n="nav.cat.print">Nyomtatás</span></summary><button type="button" data-open-tool="navLithophaneBtn">▧ <span data-i18n="tool.lithophane">Litofán</span></button><button type="button" data-open-tool="navEmbossBtn">◈ <span data-i18n="tool.emboss">Dombormű</span></button></details>
-      <details class="mobile-nav-category"><summary>⇄ <span data-i18n="nav.cat.convert">Konvertálás</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
-      <details class="mobile-nav-category"><summary>▱ <span data-i18n="nav.cat.viewer">Nézegetők</span></summary><button type="button" disabled data-i18n="category.comingSoon">Hamarosan</button></details>
-      <button type="button" class="app-menu-item mobile-projects-link" id="mobileProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button>
-    </div>
+    <div class="mobile-category-list" id="dynamicMobileNav" aria-label="Eszközkategóriák"></div>
     
     <div class="app-menu-header mobile-menu-account-heading"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong></div>
     <button type="button" class="app-menu-item" id="appMenuProfileBtn" data-i18n="menu.accountProfile">Fiók és profil</button>
@@ -138,7 +90,7 @@
       <span class="dashboard-kicker" data-i18n="home.kicker">3D STL STÚDIÓ / MUNKATÉR</span>
       <h1 data-i18n="home.title">Mivel szeretnél<br>dolgozni?</h1>
       <p data-i18n="home.description">Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.</p>
-      <div class="dashboard-section-title"><h2 data-i18n="home.categories">Eszközkategóriák</h2><span data-i18n="home.categoryCount">7 fő kategória</span></div>
+      <div class="dashboard-section-title"><h2 data-i18n="home.categories">Eszközkategóriák</h2><span data-i18n="home.categoryCount">8 fő kategória</span></div>
       <div class="dashboard-grid">
         <button class="dashboard-card dashboard-featured" type="button" data-dashboard-action="ai">
           <span class="dashboard-icon">✦</span><span class="dashboard-card-copy"><strong data-i18n="category.ai">AI 3D modellgenerátorok</strong><small data-i18n="category.aiItems">Kép → 3D · Szöveg → 3D · Kép + szöveg · Több nézet · Karakterek · Állatok · Épületek</small><em data-i18n="category.openAi">AI 3D Stúdió megnyitása</em></span>
@@ -160,6 +112,9 @@
         </button>
         <button class="dashboard-card" type="button" data-dashboard-action="planned">
           <span class="dashboard-icon">▱</span><span class="dashboard-card-copy"><strong data-i18n="category.viewer">3D nézegetők</strong><small data-i18n="category.viewerItems">Modellmegnyitás · 360° forgatás · Nagyítás · Méretek és modelladatok</small><em data-i18n="category.planned">Tervezett kategória</em></span>
+        </button>
+        <button class="dashboard-card dashboard-laser-card" type="button" data-dashboard-action="laser">
+          <span class="dashboard-icon">⌁</span><span class="dashboard-card-copy"><strong>Lézer</strong><small>Vektoros tervezés · Gravírozás · Lézervágás · Anyagprofilok · Gép-előkészítés</small><em>Hamarosan – új eszközkategória</em></span>
         </button>
       </div>
       <p class="dashboard-footnote" id="dashboardNotice" role="status"><span data-i18n="home.notice">A meglévő Litofán és Dombormű eszközök már megnyithatók. A többi kategória fokozatosan kap működő generátorokat.</span></p>
@@ -350,7 +305,8 @@
     </div>
   </dialog>
 
-  <script type="module" src="./js/appShell.js?v=profile-menu-20261210-1"></script>
+  <script type="module" src="./js/toolDirectory.js?v=tool-directory-20261210-1"></script>
+  <script type="module" src="./js/appShell.js?v=tool-directory-20261210-1"></script>
 
   <script>
     (() => {
@@ -371,6 +327,7 @@
           if (action === "emboss") return openModule("navEmbossBtn");
           if (action === "lithophane") return openModule("navLithophaneBtn");
           if (action === "mesh") { window.location.href = "./import.html"; return; }
+          if (action === "laser") { window.location.href = "./tool.html?tool=laser-studio"; return; }
           if (notice) notice.textContent = "Ez a kategória már szerepel a fejlesztési tervben, de a hozzá tartozó eszköz még nincs bekötve.";
         });
       });
