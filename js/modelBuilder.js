@@ -94,8 +94,6 @@ export function buildStudioModelData(imgEl, state) {
   const smoothStrength = Math.max(0, Math.min(1, Number(state.edgeSmoothStrength ?? 0.45)));
   const smoothedLum = smoothGridFull(lumGrid, cols, rows, smoothStrength);
 
-  const baseThicknessMm = Math.max(0.6, Number(state.baseThicknessMm) || 1.8);
-  const reliefDepthMm = Math.max(0.2, Number(state.reliefDepthMm) || 2.2);
   const generator = getGeneratorDefinition(state.mode);
   if (!generator?.buildHeightData) throw new Error(`Studio: nincs magasságadat-építő a(z) ${state.mode} generátorhoz.`);
   const invertRelief = Boolean(state.invertRelief ?? false);
@@ -112,6 +110,7 @@ export function buildStudioModelData(imgEl, state) {
         invertRelief
       });
   const { frontZ, backZ, thicknessGrid, twoSided, mirrorBack } = generatorHeightData;
+  const fullMask = new Uint8Array(cols * rows).fill(1);
 
   const heightSmooth = Math.min(0.65, smoothStrength * 0.75);
   const finalFrontZ = smoothGridFull(frontZ, cols, rows, heightSmooth);
