@@ -27,7 +27,7 @@ function measurePath(object){
 export function estimateOperation(object,operation=object?.operation||DEFAULT_OPERATION){
  const op=normalizeOperation(operation),width=Math.abs(object?.w||0),height=Math.abs(object?.h||0),length=measurePath(object);
  const area=Math.max(0,width*height);
- if(op.mode==="image"||object?.type==="image"){const rows=Math.max(1,Math.round(object?.rasterHeight||height/op.lineInterval));const pathMm=width*rows;return {pathMm:+pathMm.toFixed(2),passes:op.passes,fillLines:rows,estimatedSeconds:Math.ceil(pathMm*op.passes/(op.speed/60)),areaMm2:+area.toFixed(2)};}
+ if(op.mode==="image"||object?.type==="image"||object?.type==="text"){const rows=Math.max(1,Math.round(object?.rasterHeight||(object?.type==="text"?height*4:height/op.lineInterval)));const pathMm=width*rows;return {pathMm:+pathMm.toFixed(2),passes:op.passes,fillLines:rows,estimatedSeconds:Math.ceil(pathMm*op.passes/(op.speed/60)),areaMm2:+area.toFixed(2)};}
  const horizontal=op.direction!=="vertical",fillLines=op.mode==="fill"?Math.ceil((horizontal?height:width)/op.lineInterval):0;
  const scanLength=horizontal?width:height;
  const pathMm=op.mode==="fill"?length+fillLines*scanLength:length;
