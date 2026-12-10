@@ -194,4 +194,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - Javítva a Bézier-méretezés: az objektum pontjai, fogantyúi és csomópontmódjai együtt transzformálódnak. Az eltolás, igazítás és duplikálás is a közös transzformációs modult használja.
 - A projektmodell 3-as verziójáról a 4-es verzióra történő migráció megőrzi a korábbi objektumokat és Bézier-adatokat.
 - `tests/regression.js` – Lézeres tesztek a régi projekt migrációjára, rétegkezelésre, Bézier-fogantyúk megőrzésére, projekt-mentés/visszatöltésre, zárolt réteg kijelölésére és előzményekre.
-- A forráskód és a modulhivatkozások statikus ellenőrzése megtörtént. A böngészős futtatás, érintőképernyős teszt, SVG-export-visszaolvasás és valós felhasználói interakciós ellenőrzés még hátravan; ezek nélkül a szakasz nem kap teljesen igazolt kész státuszt.
+- A forrásfájlok JavaScript-szintaktikai ellenőrzése sikeres; az önálló objektum-/réteg-/Bézier-/projekt-/előzmény tesztfuttatás 7/7 sikeres eredményt adott. A böngészős regressziós oldal 29 tesztesetet tartalmaz, ebből 7 célzott lézeres teszt.
+- A GitHub Pages valódi böngészős futtatása, érintőképernyős teszt, SVG-export-visszaolvasás és valós felhasználói interakciós ellenőrzés még hátravan; ezek nélkül a szakasz kódoldali alapja kész, de a teljes felhasználói elfogadás még nem igazolt.
