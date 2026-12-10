@@ -212,11 +212,11 @@ export class ThreeViewport {
     const boundsMax = [-Infinity, -Infinity, -Infinity];
     for (const assetMesh of asset.meshes) {
       const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.BufferAttribute(assetMesh.positions, 3));
-      geometry.setIndex(new THREE.BufferAttribute(assetMesh.indices, 1));
-      if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(assetMesh.normals, 3));
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(assetMesh.positions), 3));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(assetMesh.indices), 1));
+      if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(assetMesh.normals), 3));
       else geometry.computeVertexNormals();
-      if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(assetMesh.uvs, 2));
+      if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(assetMesh.uvs), 2));
 
       if (assetMesh.transform) {
         const transform = new THREE.Matrix4().fromArray(assetMesh.transform);
