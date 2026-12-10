@@ -5,17 +5,17 @@
 <meta name="theme-color" content="#111827"><title>Kulcstartó generátor · 3D STL Stúdió</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Inter:wght@400;600;700;800&family=Lora:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@400;600;700&family=Pacifico&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/keychain.css?v=keychain-1">
+<link rel="stylesheet" href="./css/keychain.css?v=keychain-2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top"><a href="./index.html">⬡ 3D STL Stúdió</a><a href="./category.html?category=generators">← Generátorok</a></header>
 <main class="app">
-<section class="intro"><span>3D NYOMTATÁSI GENERÁTOR</span><h1>Kulcstartó készítő</h1><p>Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</p></section>
+<section class="intro" id="intro"><button class="intro-toggle" id="introToggle" aria-expanded="true" aria-controls="introBody"><span class="intro-copy"><span class="intro-kicker">3D NYOMTATÁSI GENERÁTOR</span><strong>Kulcstartó készítő</strong><span class="intro-summary">Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</span></span><span class="intro-chevron" aria-hidden="true">⌄</span></button><div class="intro-body" id="introBody"><p>Készíts személyre szabható, nyomtatható kulcstartót vagy névtáblát. A modell valós méretben készül, és STL vagy 3MF formátumban exportálható.</p></div></section>
 <div class="workspace">
 <aside class="panel controls">
 <h2>Alak és méret</h2>
-<label>Forma<select id="shape"><option value="rounded">Lekerekített téglalap</option><option value="pill">Kapszula</option><option value="circle">Kör</option></select></label>
+<label>Forma<select id="shape"><option value="rounded">Lekerekített téglalap</option><option value="rectangle">Szögletes téglalap</option><option value="pill">Kapszula</option><option value="circle">Kör</option><option value="ellipse">Ellipszis</option><option value="hexagon">Hatszög</option><option value="octagon">Nyolcszög</option><option value="shield">Pajzs</option><option value="tag">Címke, levágott sarokkal</option><option value="diamond">Rombusz</option><option value="star">Ötágú csillag</option></select></label>
 <div class="pair"><label>Szélesség (mm)<input id="width" type="number" min="25" max="100" value="60"></label><label>Magasság (mm)<input id="height" type="number" min="18" max="70" value="28"></label></div>
 <div class="pair"><label>Alapvastagság (mm)<input id="thickness" type="number" min="2" max="8" step=".2" value="3"></label><label>Felirat magasság (mm)<input id="relief" type="number" min=".4" max="3" step=".1" value="1"></label></div>
 <h2>Felirat</h2>
@@ -38,5 +38,5 @@
 </div>
 <footer>Az export a megjelenített geometriát menti. Nyomtatás előtt ellenőrizd a szeletelőben a furatot, a falvastagságot és a felirat olvashatóságát.</footer>
 </main>
-<script type="module" src="./js/keychain.js?v=keychain-1"></script>
+<script type="module" src="./js/keychain.js?v=keychain-2"></script>
 </body></html>
