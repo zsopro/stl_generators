@@ -9,7 +9,7 @@ export const FONT_CATALOG = [
   { id: "droid_sans_bold", label: "Droid Sans – erős", category: "Alap", kind: "three", file: "droid/droid_sans_bold.typeface.json", preview: "Droid Sans, sans-serif" },
   { id: "droid_serif_regular", label: "Droid Serif – könyvszerű", category: "Alap", kind: "three", file: "droid/droid_serif_regular.typeface.json", preview: "Droid Serif, serif" },
   { id: "droid_serif_bold", label: "Droid Serif – hangsúlyos", category: "Alap", kind: "three", file: "droid/droid_serif_bold.typeface.json", preview: "Droid Serif, serif" },
-  { id: "bebas_neue", label: "Bebas Neue – plakát", category: "Modern", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue%5Bwght%5D.ttf", preview: "Bebas Neue, sans-serif" },
+  { id: "bebas_neue", label: "Bebas Neue – plakát", category: "Modern", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf", preview: "Bebas Neue, sans-serif" },
   { id: "oswald", label: "Oswald – keskeny", category: "Modern", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf", preview: "Oswald, sans-serif" },
   { id: "montserrat", label: "Montserrat – geometrikus", category: "Modern", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf", preview: "Montserrat, sans-serif" },
   { id: "orbitron", label: "Orbitron – futurisztikus", category: "Műszaki", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf", preview: "Orbitron, sans-serif" },
@@ -18,7 +18,7 @@ export const FONT_CATALOG = [
   { id: "lobster", label: "Lobster – retro script", category: "Kézírásos", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/Lobster-Regular.ttf", preview: "Lobster, cursive" },
   { id: "playfair_display", label: "Playfair Display – klasszikus", category: "Talpas", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf", preview: "Playfair Display, serif" },
   { id: "cormorant_garamond", label: "Cormorant Garamond – finom", category: "Talpas", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf", preview: "Cormorant Garamond, serif" },
-  { id: "special_elite", label: "Special Elite – írógép", category: "Vintage", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/specialelite/SpecialElite-Regular.ttf", preview: "Special Elite, monospace" }
+  { id: "special_elite", label: "Special Elite – írógép", category: "Vintage", kind: "opentype", file: "https://raw.githubusercontent.com/google/fonts/main/apache/specialelite/SpecialElite-Regular.ttf", preview: "Special Elite, monospace" }
 ];
 
 export const FONT_BY_ID = Object.fromEntries(FONT_CATALOG.map(font => [font.id, font]));
