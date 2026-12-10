@@ -26,9 +26,9 @@ function transformNormal(n, m) {
     B/det, (a*i-c*g)/det, (c*d-a*f)/det,
     C/det, (b*g-a*h)/det, (a*e-b*d)/det
   ];
-  const x=invT[0]*n[0]+invT[3]*n[1]+invT[6]*n[2];
-  const y=invT[1]*n[0]+invT[4]*n[1]+invT[7]*n[2];
-  const z=invT[2]*n[0]+invT[5]*n[1]+invT[8]*n[2];
+  const x=invT[0]*n[0]+invT[1]*n[1]+invT[2]*n[2];
+  const y=invT[3]*n[0]+invT[4]*n[1]+invT[5]*n[2];
+  const z=invT[6]*n[0]+invT[7]*n[1]+invT[8]*n[2];
   const len=Math.hypot(x,y,z)||1;
   return [x/len,y/len,z/len];
 }
