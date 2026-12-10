@@ -78,7 +78,8 @@ function makeMesh(positions, indices, metadata = {}) {
     sourceName: metadata.sourceName || "",
     triangleMaterials: metadata.triangleMaterials ? Uint32Array.from(metadata.triangleMaterials) : null,
     materials: metadata.materials || [],
-    importWarnings: metadata.importWarnings || [],\n    partial: metadata.partial === true
+    importWarnings: metadata.importWarnings || [],
+    partial: metadata.partial === true
   };
 }
 function checkBlob(blob, limits) {
