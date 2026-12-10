@@ -1225,3 +1225,20 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 
 .profile-menu-wrap{position:relative;flex-shrink:0}.profile-menu-chevron{font-size:.8rem;color:var(--text-muted);margin-left:2px}.desktop-profile-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:120;display:grid;gap:3px;width:232px;padding:8px;border:1px solid var(--border-subtle);border-radius:13px;background:var(--bg-panel);box-shadow:0 18px 44px rgba(0,0,0,.42)}.desktop-profile-menu[hidden]{display:none}.desktop-profile-menu-heading{padding:9px 10px 8px;color:var(--text-muted);font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.desktop-profile-menu button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--text-main);font:600 .84rem system-ui;text-align:left;cursor:pointer}.desktop-profile-menu button:hover:not(:disabled){background:var(--bg-hover)}.desktop-profile-menu button:disabled{opacity:.45;cursor:not-allowed}.desktop-profile-menu button small{margin-left:auto;color:var(--text-muted);font-size:.65rem}.desktop-profile-menu-divider{height:1px;margin:4px 5px;background:var(--border-subtle)}
 @media(max-width:900px){.profile-menu-wrap{display:none!important}}
+
+/* Unified eight-category directory navigation and tool status labels. */
+.nav-subitem { text-decoration:none; }
+.nav-subitem > span:first-child { min-width:0; }
+.nav-subitem small.tool-status-soon { color:#e7bd72; white-space:nowrap; }
+.nav-subitem small.tool-status-live { color:#78d8aa; white-space:nowrap; }
+.mobile-nav-category > a.app-menu-item { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; padding:7px 12px 7px 28px; border-top:1px solid var(--border-subtle); color:var(--text-main); text-decoration:none; font-size:.82rem; }
+.mobile-nav-category > a.app-menu-item small { color:#e7bd72; font-size:.68rem; white-space:nowrap; }
+.mobile-nav-category > a.app-menu-item small.tool-status-live { color:#78d8aa; }
+@media (min-width:901px) {
+  .studio-nav { gap:1px; }
+  .nav-category-toggle { gap:3px; padding:0 5px; font-size:.68rem; }
+}
+@media (max-width:1250px) and (min-width:901px) {
+  .nav-category-toggle { padding:0 3px; font-size:.64rem; }
+}
+.dashboard-laser-card { border-color:color-mix(in srgb,#f08a45 45%,var(--border-subtle)); }
