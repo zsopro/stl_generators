@@ -10,6 +10,7 @@ import { SnapshotHistory } from "../js/vector/history.js";
 import { resizeObjectToBounds,translateObject } from "../js/vector/transforms.js";
 import { parseProject,serializeProject } from "../js/vector/projectIO.js";
 import { resolveSelection } from "../js/vector/selection.js";
+import {normalizeOperation,validateOperation,estimateOperation,buildOperationPlan} from "../js/vector/operationModel.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -210,7 +211,7 @@ const tests = [
   } },
   { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
     const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
-    assert(legacy.version===4&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
+    assert(legacy.version===5&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
     assert(legacy.objects[0].layerId===legacy.layers[0].id,"A régi objektum nem került az alapértelmezett rétegbe.");
     assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
   } },
@@ -242,6 +243,31 @@ const tests = [
     const loaded=parseProject(serializeProject(d));
     assert(loaded.layers.length===2&&loaded.objects[0].layerId===layer.id,"A projekt mentése vagy réteg-hozzárendelése hibás.");
     assert(loaded.objects[0].points[0].out.x===3&&loaded.objects[0].points[0].mode==="smooth","A projektfájl elvesztette a Bézier-adatokat.");
+  } },
+
+  { name: "Lézer művelet – alapértékek és határérték-ellenőrzés", run: () => {
+    const d=createDocument(),o=addObject(d,{type:"rect",x:0,y:0,w:20,h:10});
+    assert(o.operation.mode==="line"&&o.operation.speed===1000&&o.operation.passes===1,"Az alapértelmezett művelet hibás.");
+    const invalid=validateOperation({mode:"cut",speed:0,power:130,passes:1.5,frequency:0,lineInterval:0});
+    assert(!invalid.valid&&invalid.errors.length>=4,"A hibás lézerparamétereket nem utasította el.");
+    const valid=validateOperation({mode:"fill",speed:1200,power:35,passes:3,frequency:20000,lineInterval:.12,airAssist:true,direction:"horizontal"});
+    assert(valid.valid&&valid.operation.passes===3&&valid.operation.airAssist,"Az érvényes lézerparaméterek ellenőrzése hibás.");
+  } },
+  { name: "Lézer műveleti terv – többlépéses vágás és kitöltési sorok", run: () => {
+    const d=createDocument(),cut=addObject(d,{type:"rect",x:0,y:0,w:20,h:10,operation:{mode:"cut",speed:600,power:70,passes:3}}),fill=addObject(d,{type:"rect",x:30,y:0,w:10,h:5,operation:{mode:"fill",speed:1000,power:25,passes:1,lineInterval:.5}});
+    const plan=buildOperationPlan(d.objects);
+    assert(plan.length===4,"A műveleti terv nem bontotta külön menetekre a többlépéses vágást.");
+    assert(plan.filter(item=>item.objectId===cut.id).length===3&&plan.find(item=>item.objectId===cut.id&&item.pass===3),"A vágás menetsorrendje hibás.");
+    assert(plan.find(item=>item.objectId===fill.id).fillLines===10,"A kitöltési sorok becslése hibás.");
+    assert(plan.every(item=>item.estimatedSeconds>=0&&item.pathMm>=0),"A műveleti idő- vagy útbecslés érvénytelen.");
+  } },
+  { name: "Lézer projekt – műveleti paraméterek mentése és migrációja", run: () => {
+    const d=createDocument(),o=addObject(d,{type:"rect",w:12,h:8,operation:{mode:"cut",speed:500,power:65,passes:4,airAssist:true}});
+    const loaded=parseProject(serializeProject(d));
+    assert(loaded.version===5&&loaded.objects[0].operation.mode==="cut","A projekt nem őrizte meg a művelettípust.");
+    assert(loaded.objects[0].operation.passes===4&&loaded.objects[0].operation.airAssist,"A projekt elvesztette a vágási paramétereket.");
+    const old=normalizeDocument({version:4,objects:[{id:"v1",type:"rect",w:5,h:5}]});
+    assert(old.objects[0].operation.mode==="line"&&old.objects[0].operation.passes===1,"A régi projekt nem kapott biztonságos alapértelmezett műveletet.");
   } },
   { name: "Lézer kijelölés – zárolt réteg objektuma nem jelölhető ki", run: () => {
     const d=createDocument(),o=addObject(d,{type:"rect"});updateLayer(d,o.layerId,{locked:true});
