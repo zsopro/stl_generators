@@ -303,3 +303,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A teljes alapvastagság megtartása a süllyesztett geometriában: alsó alap + felső fedőréteg összege továbbra is az eredeti vastagság.
 
 - Süllyesztett feliratnál a felső fedőréteg is megkapja a kulcskarikafurat kivágását; így a fedőréteg nem takarja el a furatot.
+
+
+## 4. lézeres fejlesztési szakasz – M05 Image Pipeline
+- `js/image/imagePipeline.js` – Közös, újrafelhasználható böngészős képfeldolgozó réteg: fájltípus-/méretellenőrzés, képdekódolás, kivágás, 90 fokos lépésekben történő forgatás, vízszintes/függőleges tükrözés, méretezés, tónuskorrekció, szürkeárnyalatos és színes feldolgozás, Floyd–Steinberg/Bayer/küszöbértékes dithering.
+- `js/vector/rasterImage.js` – Kompatibilitási adapter; a régi importnevek változatlanul elérhetők, a tényleges feldolgozást a közös pipeline végzi.
+- `js/vector/editor.js` – A lézeres szerkesztő közvetlenül a közös képfeldolgozó modult használja.
+- `tests/laser-vector-model.test.js` – M05 opció-normalizálási, forgatott méret- és aránytartó elhelyezési tesztek.
+- [MEGVALÓSÍTOTT] M05 első alaprétege: közös feldolgozó modul, korábbi API-kompatibilitás és tisztán tesztelhető geometriai segédfüggvények.
+- [ELLENŐRZÉS KORLÁTJA] A böngészős canvas-feldolgozás és a mobil/asztali képfeltöltési folyamat még felhasználói tesztet igényel. A képfeldolgozás színes módja már elérhető a belső API-ban, de a szerkesztőfelületen még nincs külön színmód-választó.
