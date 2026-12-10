@@ -38,14 +38,14 @@ $("textRows").addEventListener("change",e=>{const el=e.target;if(!el.dataset.fie
 $("textRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;rows.splice(Number(b.dataset.remove),1);renderRows();schedule();});
 $("introToggle").addEventListener("click",()=>{const collapsed=$("intro").classList.toggle("collapsed");$("introToggle").setAttribute("aria-expanded",String(!collapsed));});
 // A fejléc kattintással nyitható/csukható; felfelé görgetéskor automatikusan összecsukódik.
-let lastScrollY=window.scrollY,upwardDistance=0;
+let lastScrollY=window.scrollY,downwardDistance=0;
 window.addEventListener("scroll",()=>{
  const currentY=window.scrollY,delta=currentY-lastScrollY;
- // A fejléc akkor csukódik, amikor az oldal felfelé halad (a görgetési pozíció csökken).
- if(delta>0){upwardDistance=0;}
- else if(delta<0){
-  upwardDistance+=Math.abs(delta);
-  if(upwardDistance>=8&&currentY>18&&!$("intro").classList.contains("collapsed")){
+ // A fejléc csak akkor csukódik, ha a dokumentum lefelé mozdul (scrollY növekszik).
+ if(delta<0){downwardDistance=0;}
+ else if(delta>0){
+  downwardDistance+=delta;
+  if(downwardDistance>=8&&currentY>18&&!$("intro").classList.contains("collapsed")){
    $("intro").classList.add("collapsed");
    $("introToggle").setAttribute("aria-expanded","false");
   }
