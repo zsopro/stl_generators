@@ -2,7 +2,7 @@ import {normalizeOperation} from "./operationModel.js";
 const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 function sampleCurve(p0,p1,p2,p3,steps=16){const out=[];for(let i=1;i<=steps;i++){const t=i/steps,u=1-t;out.push({x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y});}return out;}
 function objectContour(o){
- if(o.type==="roundedRect")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}],closed:true};
+ if(o.type==="roundedRect"){const radius=Math.max(0,Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)),corners=[{cx:o.x+o.w-radius,cy:o.y+radius,start:-Math.PI/2},{cx:o.x+o.w-radius,cy:o.y+o.h-radius,start:0},{cx:o.x+radius,cy:o.y+o.h-radius,start:Math.PI/2},{cx:o.x+radius,cy:o.y+radius,start:Math.PI}];const points=[];for(const corner of corners)for(let i=0;i<=6;i++){const angle=corner.start+i*Math.PI/12;points.push({x:corner.cx+Math.cos(angle)*radius,y:corner.cy+Math.sin(angle)*radius});}return {points,closed:true};}
  if(o.type==="line")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}],closed:false};
  if(o.type==="rect")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}],closed:true};
  if(o.type==="ellipse"){const points=[];for(let i=0;i<64;i++){const a=i*Math.PI*2/64;points.push({x:o.x+o.w/2+Math.cos(a)*Math.abs(o.w/2),y:o.y+o.h/2+Math.sin(a)*Math.abs(o.h/2)});}return {points,closed:true};}
