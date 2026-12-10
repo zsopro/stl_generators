@@ -171,5 +171,5 @@ test("image pipeline document migration preserves transform and crop options",()
  const legacy=normalizeDocument({objects:[{id:"old",type:"image",rasterOptions:{brightness:12}}]}).objects[0].rasterOptions;
  assert.equal(legacy.colorMode,"grayscale");assert.equal(legacy.rotation,0);assert.deepEqual(legacy.crop,{x:0,y:0,width:1,height:1});
  const edge=normalizeDocument({objects:[{id:"edge",type:"image",rasterOptions:{crop:{x:.99,y:.99,width:1,height:1}}}]}).objects[0].rasterOptions.crop;
- assert.deepEqual(edge,{x:.99,y:.99,width:.01,height:.01});
+ assert.equal(edge.x,.99);assert.equal(edge.y,.99);assert.ok(Math.abs(edge.width-.01)<1e-12);assert.ok(Math.abs(edge.height-.01)<1e-12);
 });
