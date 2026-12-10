@@ -137,5 +137,9 @@
   "ai3d.units": "Units",
   "ai3d.printCheck": "Printability",
   "ai3d.printPending": "To be checked",
-  "ai3d.privacyNote": "The selected image is shown only in this browser for now; it is not uploaded and no processing starts."
+  "ai3d.privacyNote": "The selected image is shown only in this browser for now; it is not uploaded and no processing starts.",
+  "home.categoryCount": "8 main categories",
+  "category.laser": "Laser",
+  "category.laserItems": "Vector design · Engraving · Laser cutting · Material profiles · Machine setup",
+  "category.laserSoon": "Coming soon – new tool category"
 }
