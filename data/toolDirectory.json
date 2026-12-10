@@ -291,8 +291,9 @@
         {
           "id": "laser-vector",
           "label": "Vektoros rajzoló és szerkesztő",
-          "desc": "Alakzatok, görbék, csomópontok, igazítás és Boolean műveletek.",
-          "status": "planned"
+          "desc": "Milliméteres 2D vászon, alakzatok, görbék, csomópontok, rétegek, SVG import/export és szerkeszthető projektmentés.",
+          "status": "live",
+          "href": "laser-vector.html"
         },
         {
           "id": "laser-text",
