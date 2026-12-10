@@ -52,3 +52,64 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     metadata: { adapter: "imported-mesh-v1", originalUnit: mesh.unit || "unknown", partial: mesh.partial === true }
   });
 }
+
+/**
+ * Adapter for standalone Three.js generators (for example the keychain studio).
+ * World-space coordinates are baked into the resulting asset so no Three.js
+ * runtime objects leak into the generic contract.
+ */
+export function createAssetFromThreeObject(root, options = {}) {
+  if (!root || typeof root.traverse !== "function") {
+    throw new TypeError("Three.js adapter: an Object3D root is required.");
+  }
+  root.updateMatrixWorld?.(true);
+  const meshes = [];
+  root.traverse(object => {
+    if (!object?.isMesh || !object.geometry?.getAttribute) return;
+    const geometry = object.geometry;
+    const position = geometry.getAttribute("position");
+    if (!position || position.count < 3) return;
+    const matrix = object.matrixWorld?.elements;
+    const positions = new Float32Array(position.count * 3);
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+      if (matrix?.length === 16) {
+        positions[i * 3] = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
+        positions[i * 3 + 1] = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
+        positions[i * 3 + 2] = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14];
+      } else {
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+      }
+    }
+    const sourceIndex = geometry.getIndex?.();
+    const indices = sourceIndex
+      ? Uint32Array.from(sourceIndex.array)
+      : Uint32Array.from({ length: position.count }, (_, index) => index);
+    if (!indices.length || indices.length % 3 !== 0) {
+      throw new Error("Three.js adapter: mesh index count must contain complete triangles.");
+    }
+    const material = Array.isArray(object.material) ? object.material[0] : object.material;
+    const color = material?.color?.getHexString?.();
+    const materials = color ? [{ name: material.name || "Material", color: "#" + color }] : [];
+    meshes.push({
+      id: object.name || `three-mesh-${meshes.length + 1}`,
+      name: object.name || `Three.js mesh ${meshes.length + 1}`,
+      positions,
+      indices,
+      materials,
+      triangleMaterials: materials.length ? new Uint32Array(indices.length / 3) : null,
+      metadata: { source: "three-object3d" }
+    });
+  });
+  if (!meshes.length) throw new Error("Three.js adapter: the object contains no exportable mesh.");
+  return createGenericAsset({
+    id: options.id,
+    name: options.name || root.name || "Three.js generated asset",
+    source: { type: "generator", generatorId: options.generatorId || "threejs" },
+    unit: "mm",
+    meshes,
+    metadata: { adapter: "three-object3d-v1" }
+  });
+}
