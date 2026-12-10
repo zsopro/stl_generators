@@ -3,7 +3,8 @@ import { UndoManager } from "../js/undoManager.js";
 import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
 import { repairMeshConservatively } from "../js/meshRepair.js";
 import { import3DModel } from "../js/meshImport.js";
-import { createDocument,addObject,normalizeDocument } from "../js/vector/document.js";
+import { createDocument,normalizeDocument } from "../js/vector/document.js";
+import { addObject,bounds } from "../js/vector/objectModel.js";
 import { addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,canEditObject } from "../js/vector/layerManager.js";
 import { SnapshotHistory } from "../js/vector/history.js";
 import { resizeObjectToBounds,translateObject } from "../js/vector/transforms.js";
@@ -201,6 +202,12 @@ const tests = [
     assert(history.redoStack.length === 0, "Új módosítás után nem törlődött az újra ág.");
   } },
 
+  { name: "Lézer objektummodell – objektumazonosító és geometriai határolókeret", run: () => {
+    const d=createDocument(),o=addObject(d,{type:"bezier",points:[{x:10,y:10,in:{x:6,y:8},out:{x:14,y:12}},{x:30,y:20}]});
+    const box=bounds(o);
+    assert(o.id==="v1"&&o.layerId===d.activeLayerId,"Az objektumazonosító vagy réteg-hozzárendelés hibás.");
+    assert(box.x===6&&box.y===8&&box.w===24&&box.h===12,"Az objektum határolókerete hibás.");
+  } },
   { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
     const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
     assert(legacy.version===4&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
