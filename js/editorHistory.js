@@ -53,6 +53,8 @@ export class EditorHistory {
     return true;
   }
 
+  reset() { this.undoStack = []; this.redoStack = []; this.pending = null; this.current = this.snapshot(); this.update(); }
+
   bind() {
     if (this.bound) return;
     this.bound = true;
@@ -78,6 +80,7 @@ export class EditorHistory {
     this.root.addEventListener("focusout", e => {
       if (e.target.matches?.("input:not([type=range]),textarea")) this.commit("Szöveg módosítása");
     }, true);
+    document.addEventListener("editor-history-reset", () => this.reset());
     document.addEventListener("keydown", e => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const key = e.key.toLowerCase();
