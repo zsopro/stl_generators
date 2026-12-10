@@ -5,7 +5,7 @@
  * és a bináris STL exportot.
  */
 
-import { ThreeViewport } from "./threeViewport.js";
+import { ThreeViewport } from "./threeViewport.js?v=touch-grid-1";
 import { Preview2DPanel } from "./preview2D.js";
 import { createStudioModelData } from "./studioCore.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
