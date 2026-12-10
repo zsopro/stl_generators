@@ -20,6 +20,8 @@ jobs:
       - name: Check changed JavaScript modules
         run: |
           node --check js/exportManager.js
+          node --check js/objExporter.js
+          node --check js/plyExporter.js
           node --check tests/export-manager.test.js
           node --check js/generatorRegistry.js
           node --check js/modelBuilder.js
