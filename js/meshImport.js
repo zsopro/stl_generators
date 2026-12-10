@@ -103,7 +103,7 @@ function readAsciiSTL(text, metadata, limits, tolerant = false) {
   positions.length = completeVertices; indices.length = completeVertices;
   assertLimit(positions.length / 3, limits.maxVertices, "Az STL csúcsszáma");
   const welded = weldTriangleSoup(positions, indices);
-  const warnings = tolerant && (!/\\bendsolid\\b/i.test(text) || completeVertices / 3 !== facets.length) ? ["Részleges STL-helyreállítás: csak a teljesen kiolvasható háromszögek kerültek át; a hiányos adat kimaradt."] : [];
+  const warnings = tolerant && (!/\bendsolid\b/i.test(text) || completeVertices / 3 !== facets.length) ? ["Részleges STL-helyreállítás: csak a teljesen kiolvasható háromszögek kerültek át; a hiányos adat kimaradt."] : [];
   return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings:warnings, partial:warnings.length>0 });
 }
 async function readSTL(blob, metadata, limits, tolerant = false) {
