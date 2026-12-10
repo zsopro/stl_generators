@@ -379,7 +379,7 @@ endsolid";
     assert(old.objects[0].operation.mode==="line"&&old.objects[0].operation.passes===1,"A régi projekt nem kapott biztonságos alapértelmezett műveletet.");
   } },
 
-  { name: "Lézer útvonalak – zárt kontúr és kitöltési raszter", run: () => {
+  { name: "Lézer útvonalak – zárt kontúr és kitöltési raszter", run: async () => {
     const rect={id:"cut1",type:"rect",x:0,y:0,w:20,h:10,closed:true,visible:true,operation:{mode:"cut",speed:1000,power:40,passes:1}};
     const fill={id:"fill1",type:"polygon",x:0,y:0,w:20,h:10,closed:true,visible:true,points:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],operation:{mode:"fill",speed:1000,power:30,passes:1,lineInterval:1}};
     const result=await generateToolpaths([rect,fill]);
@@ -387,7 +387,7 @@ endsolid";
     assert(result.paths.filter(p=>p.objectId==="fill1").length===10,"A kitöltés nem generált tíz rasztersort.");
     assert(result.warnings.length===0,"A vektoros útvonalterv váratlan figyelmeztetést adott.");
   } },
-  { name: "Lézer útvonalak – képraszter sorok és több menet", run: () => {
+  { name: "Lézer útvonalak – képraszter sorok és több menet", run: async () => {
     const image={id:"img1",type:"image",x:5,y:7,w:30,h:20,rasterWidth:4,rasterHeight:3,imageData:"data:image/png;base64,AA==",visible:true,operation:{mode:"image",speed:1000,power:25,passes:2,lineInterval:.1}};
     const result=await generateToolpaths([image]);
     assert(result.rasters.length===1&&result.rasters[0].width===4,"A raszterforrás metaadata hiányzik.");
