@@ -182,3 +182,14 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT, MÉG NEM BÖNGÉSZŐBEN ELLENŐRZÖTT] A felhasználói képernyőképek alapján a desktop ablakot a globális `.modal-dialog` 440 px-es maximális szélessége korlátozta, miközben a belső kártya 760 px szélesnek volt beállítva. Ezt a méretütközést megszüntettük.
 - [MEGVALÓSÍTOTT] Desktopon legfeljebb 980 px-es, kétoszlopos eredménylista, külön görgethető tartalom, rögzített fejléc és jól látható bezárógomb. Mobilon kisebb margók/térközök és egyoszlopos, tömörebb vizsgálati sorok.
 - [ELLENŐRZÉS KORLÁTJA] A CSS/DOM módosítás GitHubra került, de a desktop és mobil böngészős ellenőrzés még hátravan.
+
+
+## Generátorspecifikus modulok leválasztása – első implementáció
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN ELLENŐRZÖTT] A Litofán és Dombormű saját magasságmező-számítása külön modulba került: `js/generators/lithophane/model.js`, illetve `js/generators/emboss/model.js`.
+- [MEGVALÓSÍTOTT] A Litofán és Dombormű Inspector-beállításkártyái külön renderelőmodulokba kerültek: `js/generators/lithophane/inspector.js` és `js/generators/emboss/inspector.js`.
+- [MEGVALÓSÍTOTT] A `js/generatorRegistry.js` már a generátorazonosító, képességek és asset-adapter mellett a saját magasságadat-építőt és Inspector-renderelőt is regisztrálja.
+- [MEGVALÓSÍTOTT] A közös `js/modelBuilder.js` a regiszterből kéri le a generátor saját magasságépítőjét. A képmintavételezés, RGB/fényességrács, simítás, keretadatok és közös kimeneti szerződés változatlan közös réteg maradt.
+- [MEGVALÓSÍTOTT] A közös `js/inspectorRenderer.js` a generátorspecifikus beállításkártyát a regisztrált rendererrel készítteti el; a közös méret-, keret-, képtranszformációs, paletta- és exportbeállítások nem duplikálódtak.
+- [MEGVALÓSÍTOTT] A `tests/regression.js` két célzott tesztet kapott a Litofán vastagságleképezésére/inverz módjára, valamint a Dombormű egy-/kétoldalas és tükrözött magasságaira.
+- [MEGVALÓSÍTOTT] Létrejött a `tests/generator-modules.test.js` Node beépített tesztfuttatóval, a `package.json` tesztparanccsal és a `.github/workflows/3d-generator-regression.yml` GitHub Actions munkafolyamattal.
+- [ELLENŐRZÉS] A generátormodulok matematikai logikáját helyi, izolált Node-ellenőrzéssel 5 tesztcsoportban sikeresen lefuttattuk. A GitHub Actions futásának eredménye ebben a munkamenetben még nem volt visszaolvasható; a teljes böngészős regressziós lista, a Studio interakciók és a tényleges STL/3MF szeletelőpróba még hátravan.
