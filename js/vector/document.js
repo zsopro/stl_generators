@@ -1,5 +1,5 @@
 import {normalizeOperation} from "./operationModel.js";
-export const VERSION=5;
+export const VERSION=6;
 
 const makeLayer=(id,name,color="#60a5fa")=>({id,name,color,visible:true,locked:false});
 export const createDocument=()=>({
