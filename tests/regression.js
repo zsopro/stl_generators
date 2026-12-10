@@ -13,7 +13,9 @@ import { SnapshotHistory } from "../js/vector/history.js";
 import { resizeObjectToBounds,translateObject } from "../js/vector/transforms.js";
 import { parseProject,serializeProject } from "../js/vector/projectIO.js";
 import { resolveSelection } from "../js/vector/selection.js";
-import {normalizeOperation,validateOperation,estimateOperation,buildOperationPlan} from "../js/vector/operationModel.js";\nimport {generateToolpaths} from "../js/vector/toolpathGenerator.js";\nimport {processRasterImage} from "../js/vector/rasterImage.js";
+import {normalizeOperation,validateOperation,estimateOperation,buildOperationPlan} from "../js/vector/operationModel.js";
+import {generateToolpaths} from "../js/vector/toolpathGenerator.js";
+import {processRasterImage} from "../js/vector/rasterImage.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -123,7 +125,15 @@ const tests = [
     assert(result.mesh.format === "stl" && result.warnings.length === 1, "Az STL formátum- vagy mértékegység-metaadata hiányzik.");
   } },
   { name: "STL import – ASCII háromszög", run: async () => {
-    const ascii = "solid test\n facet normal 0 0 1\n outer loop\n vertex 0 0 0\n vertex 1 0 0\n vertex 0 1 0\n endloop\n endfacet\nendsolid test";
+    const ascii = "solid test
+ facet normal 0 0 1
+ outer loop
+ vertex 0 0 0
+ vertex 1 0 0
+ vertex 0 1 0
+ endloop
+ endfacet
+endsolid test";
     const result = await import3DModel(new File([ascii], "triangle-ascii.stl"));
     assert(result.mesh.triangleCount === 1 && result.mesh.positions[3] === 1, "Az ASCII STL feldolgozása hibás.");
   } },
@@ -148,7 +158,18 @@ const tests = [
     assert(result.warnings.some(w=>w.includes("Részleges 3MF-helyreállítás")),"A részleges 3MF figyelmeztetés hiányzik.");
   } },
   { name: "Toleráns ASCII STL – hibás háromszög kihagyása, szigorú mód elutasítja", run: async () => {
-    const ascii = "solid test\\nfacet normal 0 0 1\\nvertex 0 0 0\\nvertex NaN 0 0\\nvertex 0 1 0\\nendfacet\\nfacet normal 0 0 1\\nvertex 0 0 0\\nvertex 1 0 0\\nvertex 0 1 0\\nendfacet\\nendsolid";
+    const ascii = "solid test\
+facet normal 0 0 1\
+vertex 0 0 0\
+vertex NaN 0 0\
+vertex 0 1 0\
+endfacet\
+facet normal 0 0 1\
+vertex 0 0 0\
+vertex 1 0 0\
+vertex 0 1 0\
+endfacet\
+endsolid";
     const result = await import3DModel(new File([ascii], "invalid-ascii.stl"), { tolerant: true });
     assert(result.mesh.triangleCount === 1 && result.mesh.partial, "A hibás ASCII STL-háromszög nem maradt ki.");
     let rejected = false; try { await import3DModel(new File([ascii], "invalid-ascii.stl")); } catch { rejected = true; }
