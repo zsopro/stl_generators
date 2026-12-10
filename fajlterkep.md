@@ -288,3 +288,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/routeOptimizer.js` – A duplikátumszűrés a műveleti iránybeállítást is figyelembe veszi; a nem véges koordinátájú útvonalszakaszok kihagyásra kerülnek, külön diagnosztikai számlálóval és figyelmeztetéssel.
 - `tests/laser-vector-model.test.js` – Regressziós tesztek a zárt útvonal utáni útvonalválasztásra, a többmenetes belső/külső vágási sorrendre, az eltérő iránybeállítású útvonalak megőrzésére és a hibás koordináták kiszűrésére.
 - [ELLENŐRZÉSI KORLÁT] A GitHub Actions automatikus tesztjei a kódlogikát ellenőrzik; a megnövelt kattintási/érintési célterület tényleges használhatóságát továbbra is asztali és mobil böngészőben kell elfogadási tesztelni.
+
+- `js/vector/editor.js` – Az optimalizált útvonal-előnézet és JSON-export összesítője külön jelzi a nem véges koordináták miatt kihagyott útvonalakat is; a diagnosztikai adat az optimalizált JSON-ban is szerepel.
