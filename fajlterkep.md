@@ -198,25 +198,18 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A GitHub Pages valódi böngészős futtatása, érintőképernyős teszt, SVG-export-visszaolvasás és valós felhasználói interakciós ellenőrzés még hátravan; ezek nélkül a szakasz kódoldali alapja kész, de a teljes felhasználói elfogadás még nem igazolt.
 
 
-## Lézeres szerkesztő – 2. fejlesztési szakasz (folyamatban)
-- `js/vector/operationModel.js` – Gépfüggetlen objektum-műveletmodell: Cut, Line és Fill; sebesség, teljesítmény, menetszám, frekvencia, vonaltávolság, Air Assist és kitöltési irány ellenőrzése; vektorút-hossz- és műveletiidő-becslés; menetekre bontott műveleti terv.
-- `js/vector/objectModel.js` – Az új objektumok alapértelmezett lézerműveletet kapnak.
-- `js/vector/document.js` – 5-ös dokumentumverzió; a régi projektek automatikusan alapértelmezett műveleti paramétereket kapnak.
-- `js/vector/editor.js` – Objektumhoz vagy kijelölt objektumcsoporthoz műveleti paraméterek rendelhetők; a műveleti terv élő összesítése és JSON-exportja.
-- `laser-vector.html`, `css/laserVector.css` – Lézerműveleti panel és részletes műveleti terv nézet.
-- `tests/regression.js` – Új ellenőrzések az alapértékekre, paraméterhatárokra, többmenetes vágásra, kitöltési sorbecslésre és projekt-visszatöltésre.
 
-**Állapot:** a gépfüggetlen műveleti adatmodell és a szerkesztőpanel elkészült. A tervelőnézet becslés, nem G-code és nem valós gépsebesség-szimuláció. A képfeldolgozás/rasztergravírozás, szöveg- és egyéb rajzeszközök bővítése, valódi kitöltési útvonal-generálás, anyagteszt, valamint a böngészős és érintőképernyős elfogadási tesztek még hátravannak.
+## Lézeres szerkesztő – 2. fejlesztési szakasz (megvalósítva, elfogadási teszt hátra)
+- `laser-vector.html` és `css/laserVector.css` – A rajzeszközök külön, állandóan elérhető, vízszintesen görgethető eszközsorba kerültek a vászon fölé. A rajzeszközök nem foglalnak többé külön oldalsó sávot, így a beállítások és a vászon közötti hely nem szűkül.
+- Rajzeszközök: kijelölés, csomópont-szerkesztés, téglalap, lekerekített téglalap, ellipszis, vonal, szabad sokszög, csillag, törtvonal, Bézier-görbe, szabadkézi rajz és szöveg.
+- Szövegobjektumok – A szöveg, betűméret és betűcsalád szerkeszthető; az objektum a projektben és SVG-exportban megmarad.
+- Vászonnavigáció – Nagyítás/kicsinyítés gombokkal, Ctrl/Meta + egérgörgővel; Space + húzás vagy középső egérgomb a pásztázáshoz. Vízszintes és függőleges milliméter-vonalzók követik a dokumentumméretet és a nagyítást.
+- `js/vector/rasterImage.js` – Képimport PNG/JPG/WEBP/GIF/BMP formátumból (20 MB korlát); böngészőoldali szürkeárnyalatos feldolgozás, fényerő, kontraszt, gamma, küszöbérték, Floyd–Steinberg és Bayer dithering, valamint feldolgozási felbontás. Az eredeti és a feldolgozott kép is menthető a projektben.
+- Képgravírozás – A képek külön Image műveletet kapnak, a rasterbeállítások az objektumhoz mentődnek; az SVG-export beágyazza a feldolgozott PNG-t.
+- `js/vector/toolpathGenerator.js` – Gépfüggetlen útvonal-előkészítés: vágási/vonalas kontúrok, Bézier-görbék közelítése, zárt alakzatok kitöltési rasztersorai, képek rasztersorai és többlépéses útvonalak. Az útvonalak külön JSON-fájlba exportálhatók.
+- Anyagteszt – 5×5-ös sebesség–teljesítmény próbaminta készíthető (500–2500 mm/perc, 10–50% teljesítmény), minden cella külön műveleti paramétert kap.
+- `js/vector/operationModel.js` – Cut, Line, Fill és Image műveletek; paraméterellenőrzés és idő-/útbecslés.
+- `js/vector/document.js` – 6-os dokumentumverzió; régebbi projektek automatikus migrációja, szöveg-, kép- és raszterbeállításokkal.
+- `tests/regression.js` – Külön regressziós esetek az útvonal-generálásra, rasztermenetekre és böngészős képfeldolgozásra.
 
-
-## Generátorspecifikus modulok – első leválasztás
-- `js/generators/lithophane/model.js` – A Litofán saját vastagságtérképének előállítása, inverz fényességleképezés és hátoldali alapadatok.
-- `js/generators/lithophane/inspector.js` – Litofán-specifikus Inspector-vezérlők: minimum/maximum vastagság, inverz kiemelés és háttérvilágítás.
-- `js/generators/emboss/model.js` – Dombormű saját egy-/kétoldalas magasságmezője, tükrözött hátoldali mintavételezés és vastagságszámítás.
-- `js/generators/emboss/inspector.js` – Dombormű-specifikus Inspector-vezérlők: alapvastagság, domborítási mélység, oldalszám és anyagpreset.
-- `js/generatorRegistry.js` – A generátorregiszter a saját modellépítő és Inspector-renderelő függvényeket is tárolja; a közös `modelBuilder.js` a regiszteren keresztül választ generátorspecifikus magasságépítőt.
-- `js/inspectorRenderer.js` – A generátorspecifikus beállításkártyát a regisztrált renderer állítja elő; a közös méret-, keret-, képtranszformációs, paletta- és exportvezérlők közösek maradnak.
-- `package.json`, `tests/generator-modules.test.js`, `.github/workflows/3d-generator-regression.yml` – Node beépített tesztfuttató és GitHub Actions ellenőrzés a generátormodulokhoz.
-- `tests/regression.js` – Kiegészítve a Litofán és Dombormű generátormodulok célzott, szintetikus magasságmező-regressziós eseteivel.
-
-**Állapot:** a Litofán és Dombormű első generátorspecifikus modell- és Inspector-rétege külön modulokban van. A közös képmintavételezés, rács-előkészítés, simítás, geometriaépítés, színpaletta és export továbbra is közös. A teljes böngészős Studio-regresszió és valós STL/3MF export/szeletelőpróba még külön ellenőrzendő.
+**Korlátozások és következő fejlesztési kör:** az útvonalterv gépfüggetlen JSON, nem G-code és nem vezérel lézert. A szövegobjektumokhoz a betűkörvonalak vektorizálása még szükséges; addig az útvonal-export figyelmeztetést ad, nem generál hamis kontúrt. A kitöltés egyelőre geometriai raszterútvonal, nem gépvezérlő-specifikus teljesítmény-/sebességmoduláció. A böngészős, mobilos és valós felhasználói elfogadási teszt még hátravan.
