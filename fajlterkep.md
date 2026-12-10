@@ -316,3 +316,14 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `laser-vector.html` – A Képgravírozás panelen színmód, 90°-os forgatás, vízszintes/függőleges tükrözés és százalékos kivágás állítható.
 - `js/vector/document.js` – A 7-es dokumentumséma a rasztertranszformációkat és kivágási beállításokat is megőrzi, régi projektek biztonságos alapértékekkel migrálnak.
 - `js/vector/editor.js` – A képfeldolgozó UI a közös Image Pipeline modult hívja; a forgatás a fizikai képarányt és a kép középpontját megőrzi.
+
+
+## Generikus Export Manager és első mesh-exportok
+
+- `js/exportManager.js` – közös formátumregiszter, képességvizsgálat, exporttervezés, adapter-regisztráció és egységes exportbelépési pont. Jelenleg OBJ és PLY adapter regisztrált.
+- `js/objExporter.js` – Wavefront OBJ export több mesh-sel, transzformációkkal, normálokkal, UV-kkal és MTL kísérőfájllal.
+- `js/plyExporter.js` – PLY ASCII és binary little-endian export, normálokkal és RGB/RGBA csúcsszínekkel.
+- `js/genericAssetCore.js` – a generikus mesh-szerződés része a csúcsonkénti `vertexColors` attribútum.
+- `tests/export-manager.test.js` – export-regiszter, képességvizsgálat, OBJ/MTL és ASCII/bináris PLY kimenet tesztjei.
+
+**Státusz:** a két exportadapter kódban megvalósítva; alkalmazás UI-integráció és független külső fájlvalidáció még hátravan.
