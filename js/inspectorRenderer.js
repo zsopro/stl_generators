@@ -56,48 +56,11 @@ export function renderStudioInspector(app) {
     const specificCard = document.createElement("div");
     specificCard.className = "control-group";
 
-    if (app.state.mode === "lithophane") {
-      specificCard.innerHTML = `
-        <h4>${t(getGeneratorDefinition(app.state.mode).settingsTitleKey)}</h4>
-        ${app.renderPairedParam({ idBase: "minThick", label: t("param.minThick"), unit: "mm", min: 0.4, max: 2.5, step: 0.1, value: app.state.minThicknessMm, decimals: 1 })}
-        ${app.renderPairedParam({ idBase: "maxThick", label: t("param.maxThick"), unit: "mm", min: 1.2, max: 6.0, step: 0.1, value: app.state.maxThicknessMm, decimals: 1 })}
-        <label class="checkbox-row">
-          <input id="ctrlInvertRelief" type="checkbox" ${app.state.invertRelief ? "checked" : ""} />
-          <span>${t("param.invertRelief")}</span>
-        </label>
-        <label class="checkbox-row">
-          <input id="ctrlBacklit" type="checkbox" ${app.state.backlit ? "checked" : ""} />
-          <span>${t("param.backlit")}</span>
-        </label>
-      `;
-    } else {
-      specificCard.innerHTML = `
-        <h4>${t(getGeneratorDefinition(app.state.mode).settingsTitleKey)}</h4>
-        ${app.renderPairedParam({ idBase: "baseThick", label: t("param.baseThick"), unit: "mm", min: 0.6, max: 8.0, step: 0.1, value: app.state.baseThicknessMm, decimals: 1 })}
-        ${app.renderPairedParam({ idBase: "reliefDepth", label: t("param.reliefDepth"), unit: "mm", min: 0.2, max: 6.0, step: 0.1, value: app.state.reliefDepthMm, decimals: 1 })}
-        <label class="param-field">
-          <span>${t("param.reliefSides")}</span>
-          <select id="ctrlReliefSides">
-            <option value="one" ${!app.state.twoSided ? "selected" : ""}>${t("param.reliefOneSide")}</option>
-            <option value="two" ${app.state.twoSided ? "selected" : ""}>${t("param.reliefTwoSides")}</option>
-          </select>
-        </label>
-        <label class="checkbox-row">
-          <input id="ctrlInvertRelief" type="checkbox" ${app.state.invertRelief ? "checked" : ""} />
-          <span>${t("param.invertRelief")}</span>
-        </label>
-        <label class="param-field">
-          <span>${t("param.material")}</span>
-          <select id="ctrlMaterial">
-            <option value="pla_white" ${app.state.materialPreset === "pla_white" ? "selected" : ""}>${t("mat.pla_white")}</option>
-            <option value="silk_white" ${app.state.materialPreset === "silk_white" ? "selected" : ""}>${t("mat.silk_white")}</option>
-            <option value="gold" ${app.state.materialPreset === "gold" ? "selected" : ""}>${t("mat.gold")}</option>
-            <option value="bronze" ${app.state.materialPreset === "bronze" ? "selected" : ""}>${t("mat.bronze")}</option>
-            <option value="marble" ${app.state.materialPreset === "marble" ? "selected" : ""}>${t("mat.marble")}</option>
-          </select>
-        </label>
-      `;
+    const generatorDefinition = getGeneratorDefinition(app.state.mode);
+    if (!generatorDefinition?.renderInspector) {
+      throw new Error(`Nincs Inspector-renderelő regisztrálva ehhez a generátorhoz: ${app.state.mode}`);
     }
+    specificCard.innerHTML = generatorDefinition.renderInspector(app);
 
     const extraCard = document.createElement("div");
     extraCard.className = "control-group";
