@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getGeneratorDefinition, listGeneratorDefinitions } from "../js/generatorRegistry.js";
+import { buildLithophaneHeightData } from "../js/generators/lithophane/model.js";
+import { buildEmbossHeightData } from "../js/generators/emboss/model.js";
+import { renderLithophaneInspector } from "../js/generators/lithophane/inspector.js";
+import { renderEmbossInspector } from "../js/generators/emboss/inspector.js";
+
+test("built-in generators expose independent model and Inspector modules", () => {
+  const litho = getGeneratorDefinition("lithophane");
+  const emboss = getGeneratorDefinition("emboss");
+  assert.equal(typeof litho.buildHeightData, "function");
+  assert.equal(typeof litho.renderInspector, "function");
+  assert.equal(typeof emboss.buildHeightData, "function");
+  assert.equal(typeof emboss.renderInspector, "function");
+  assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "lithophane"]);
+});
+
+test("lithophane maps luminance to thickness and supports inversion", () => {
+  const lumGrid = new Float32Array([0, 0.5, 1]);
+  const normal = buildLithophaneHeightData({ lumGrid, minThicknessMm: 1, maxThicknessMm: 3 });
+  assert.deepEqual([...normal.frontZ], [3, 2, 1]);
+  assert.deepEqual([...normal.backZ], [0, 0, 0]);
+  assert.deepEqual([...normal.thicknessGrid], [3, 2, 1]);
+  assert.equal(normal.twoSided, false);
+  const inverted = buildLithophaneHeightData({ lumGrid, minThicknessMm: 1, maxThicknessMm: 3, invertRelief: true });
+  assert.deepEqual([...inverted.frontZ], [1, 2, 3]);
+});
+
+test("emboss builds mirrored two-sided and single-sided relief", () => {
+  const lumGrid = new Float32Array([0, 0.25, 0.5, 1]);
+  const both = buildEmbossHeightData({
+    lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: true, mirrorBack: true
+  });
+  assert.deepEqual([...both.frontZ], [5, 4, 3, 1]);
+  assert.deepEqual([...both.backZ], [-1, -2, -3, -5]);
+  assert.deepEqual([...both.thicknessGrid], [6, 6, 6, 2]);
+  assert.equal(both.twoSided, true);
+  const one = buildEmbossHeightData({
+    lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: false
+  });
+  assert.deepEqual([...one.backZ], [0, 0, 0, 0]);
+  assert.deepEqual([...one.thicknessGrid], [5, 4, 3, 1]);
+});
+
+test("generator modules reject invalid data instead of creating NaN geometry", () => {
+  assert.throws(() => buildLithophaneHeightData({ lumGrid: [0, NaN], minThicknessMm: 1, maxThicknessMm: 2 }), /nem véges/);
+  assert.throws(() => buildLithophaneHeightData({ lumGrid: [0], minThicknessMm: 2, maxThicknessMm: 1 }), /vastagságtartomány/);
+  assert.throws(() => buildEmbossHeightData({ lumGrid: [0], cols: 2, rows: 2, baseThicknessMm: 1, reliefDepthMm: 1 }), /mérete hibás/);
+});
+
+test("generator-specific Inspector renderers keep their own controls", () => {
+  const app = {
+    state: {
+      minThicknessMm: 0.8, maxThicknessMm: 3.2, invertRelief: false, backlit: false,
+      baseThicknessMm: 1.8, reliefDepthMm: 2.2, twoSided: true, materialPreset: "gold"
+    },
+    renderPairedParam: ({ idBase }) => `<input id="${idBase}">`
+  };
+  const litho = renderLithophaneInspector(app);
+  const emboss = renderEmbossInspector(app);
+  assert.match(litho, /minThick/);
+  assert.match(litho, /ctrlBacklit/);
+  assert.doesNotMatch(litho, /ctrlMaterial/);
+  assert.match(emboss, /ctrlReliefSides/);
+  assert.match(emboss, /ctrlMaterial/);
+  assert.doesNotMatch(emboss, /ctrlBacklit/);
+});
