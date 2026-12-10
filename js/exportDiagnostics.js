@@ -23,7 +23,11 @@ export function inspectStudioMesh(mesh) {
   add("Duplikált háromszögek",duplicate?"warn":"pass",`${duplicate} ismétlődő háromszög`);
   add("Fel nem használt csúcsok",used.size<mesh.vertexCount?"warn":"pass",`${mesh.vertexCount-used.size} nem hivatkozott csúcs`);
   let open=0,overused=0,inconsistent=0;for(const e of edges.values()){if(e.count===1)open++;else if(e.count>2)overused++;if(e.count===2&&e.direction!==0)inconsistent++;}
-  add("Élzártság és iránykonzisztencia",open||overused||inconsistent?"warn":"pass",`${open} nyitott · ${overused} túlhasznált · ${inconsistent} irányhibás él`);
+  add("Nyitott élek",open?"warn":"pass",`${open} határél`);
+  add("Nem-manifold élek",overused?"fail":"pass",`${overused} olyan él, amelyhez kettőnél több háromszög kapcsolódik`);
+  add("Élirányok konzisztenciája",inconsistent?"warn":"pass",`${inconsistent} azonos irányban bejáratott közös él`);
+  add("Háromszögindex-lista teljessége",mesh.indices.length%3===0?"pass":"fail",`${mesh.indices.length} index · ${mesh.indices.length%3} maradék elem`);
+  add("Csúcsadatok teljessége",mesh.positions.length===mesh.vertexCount*3?"pass":"fail",`${mesh.positions.length} koordinátaelem · ${mesh.vertexCount} csúcs`);
   const p=mesh.positions;let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],p[i+k]);max[k]=Math.max(max[k],p[i+k]);}
   const size=min.map((v,k)=>max[k]-v);
