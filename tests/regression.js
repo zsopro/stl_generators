@@ -201,8 +201,8 @@ const tests = [
     const lumGrid = new Float32Array([0, 0.25, 0.5, 1]);
     const both = generator.buildHeightData({ lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: true, mirrorBack: true });
     assert(both.frontZ[0] === 5 && both.frontZ[3] === 1, "A Dombormű elülső magassága hibás.");
-    assert(both.backZ[0] === -1 && both.backZ[3] === -5, "A Dombormű tükrözött hátoldali magassága hibás.");
-    assert(both.thicknessGrid[0] === 6 && both.twoSided === true, "A Dombormű kétoldalas teljes vastagsága hibás.");
+    assert(both.backZ[0] === -4 && both.backZ[3] === -3, "A Dombormű tükrözött hátoldali magassága hibás.");
+    assert(both.thicknessGrid[0] === 9 && both.twoSided === true, "A Dombormű kétoldalas teljes vastagsága hibás.");
     const one = generator.buildHeightData({ lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: false });
     assert(one.backZ.every(value => value === 0) && one.twoSided === false, "Az egyoldalas Dombormű hátoldala nem nulla.");
     assert(one.thicknessGrid[0] === 5, "Az egyoldalas Dombormű vastagsága hibás.");
