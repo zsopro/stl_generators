@@ -6,7 +6,7 @@ import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import { EditorHistory } from "./editorHistory.js?v=history-1";
 import { getFontDefinition } from "./fonts/fontCatalog.js";
 import { renderFontPicker, updateFontPickerSamples, closeFontPickers } from "./fonts/fontPicker.js";
-import { createOpenTypeTextGeometry } from "./fonts/fontGeometry.js";
+import { createOpenTypeTextGeometry } from "./fonts/fontGeometry.js?v=font-geometry-2";
 
 const $=id=>document.getElementById(id);
 const loader=new FontLoader(),fontCache=new Map(),scene=new THREE.Scene();scene.background=new THREE.Color("#101a2a");
