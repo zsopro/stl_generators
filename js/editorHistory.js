@@ -87,6 +87,7 @@ export class EditorHistory {
     document.addEventListener("editor-history-reset", () => this.reset());
     document.addEventListener("keydown", e => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (e.target?.matches?.("input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]")) return;
       const key = e.key.toLowerCase();
       if (key !== "z" && key !== "y") return;
       e.preventDefault();
