@@ -71,6 +71,7 @@ export class EditorHistory {
       if (e.target.closest?.("button,[role=button]")) this.begin();
     }, true);
     this.root.addEventListener("click", e => {
+      if (this.restoring) return;
       if (e.target.closest?.("button,[role=button]") && !e.target.closest?.("#editorUndo,#editorRedo,[data-history-ignore]")) {
         queueMicrotask(() => this.commit("Szerkesztési művelet"));
       }
