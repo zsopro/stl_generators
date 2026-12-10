@@ -31,7 +31,7 @@ function showMesh(mesh){
   const span=Math.max(size.x,size.y,size.z,1),distance=span*2.35;
   camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.position.set(distance,-distance,distance*.78);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();
 }
-function showEmptyPreview(){if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
+function showEmptyPreview(){if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
