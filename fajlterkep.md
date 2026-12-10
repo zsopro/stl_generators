@@ -273,3 +273,6 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A rajzolás és objektummozgatás nagyított nézetben is egyujjas marad; a desktopos vezérlés változatlan.
 - A CSS és editor modul cache-verziója frissítve.
 - [ELLENŐRZÉS] Automatizált szintaxis- és modelltesztek futtatandók; telefonos elfogadási teszt szükséges a gesztusirány és a nagyított rajzolás megerősítésére.
+
+- [KÓDBAN JAVÍTVA] Kétujjas gesztus kezdetekor a rajzolás/húzás megszakítása már nem hív teljes `refresh()`-t, mert az újrarajzolt SVG-elemek megszakíthatják a kijelölt alakzat pointer capture kapcsolatát, ami ugrálást okozhat. A folyamatban lévő előnézetet külön töröljük, az objektum aktuális helyzetét stabilan hagyjuk.
+- `laser-vector.html` – az editor modul cache-verziója `laser-touch-2` értékre frissítve.
