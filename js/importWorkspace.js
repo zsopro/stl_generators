@@ -4,9 +4,10 @@ import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
+import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
 
 const $ = id => document.getElementById(id);
-let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false;
+let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
 const preview=$("preview");
 async function initViewer(){
   try{
@@ -81,10 +82,11 @@ function showMetadata(result){
   if(warnings.length){const ul=document.createElement("ul");for(const w of warnings){const li=document.createElement("li");li.textContent=w;ul.append(li);}host.append(ul);}
 }
 function renderChecks(checks,summary){
+  lastChecks=checks.slice();
   const list=$("diagnosticList");list.replaceChildren();let pass=0,warn=0,fail=0;
   for(const item of checks){if(item.status==="pass")pass++;else if(item.status==="warn")warn++;else fail++;
     const li=document.createElement("li");li.className=item.status;const strong=document.createElement("strong");strong.textContent=(item.status==="pass"?"✓ ":item.status==="warn"?"⚠ ":"✕ ")+item.name;
-    const detail=document.createElement("span");detail.textContent=item.detail||"";li.append(strong,detail);list.append(li);}
+    const detail=document.createElement("span");detail.textContent=item.detail||"";const help=document.createElement("button");help.type="button";help.className="iw-check-help";help.textContent="További információk";help.addEventListener("click",()=>openDiagnosticHelpCenter({title:item.name,checks:lastChecks,selected:item}));li.append(strong,detail,help);list.append(li);}
   $("diagnosticSummary").textContent=summary||`${pass} rendben · ${warn} figyelmeztetés · ${fail} hiba`;
 }
 async function loadFile(file){
@@ -154,4 +156,5 @@ $("exportStl").addEventListener("click",async()=>{
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
+$("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Háló importálás és javítás",checks:lastChecks,context:"3D STL Stúdió – Háló importálás és javítás"}));
 resetResults();initViewer();
