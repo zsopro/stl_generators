@@ -35,7 +35,19 @@ $("textRows").addEventListener("input",e=>{const el=e.target;if(!el.dataset.fiel
 $("textRows").addEventListener("change",e=>{const el=e.target;if(!el.dataset.field)return;const i=Number(el.dataset.index);rows[i][el.dataset.field]=el.value;schedule();});
 $("textRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;rows.splice(Number(b.dataset.remove),1);renderRows();schedule();});
 $("introToggle").addEventListener("click",()=>{const collapsed=$("intro").classList.toggle("collapsed");$("introToggle").setAttribute("aria-expanded",String(!collapsed));});
-// A fejléc kizárólag a nyíl gombbal válthat nyitott/csukott állapotot. Görgetés nem módosítja.
+// A fejléc kattintással nyitható/csukható; felfelé görgetéskor automatikusan összecsukódik.
+let lastScrollY=window.scrollY,upwardDistance=0;
+window.addEventListener("scroll",()=>{
+ const currentY=window.scrollY,delta=currentY-lastScrollY;
+ if(delta<0){
+  upwardDistance+=Math.abs(delta);
+  if(upwardDistance>=8&&currentY>18&&!$("intro").classList.contains("collapsed")){
+   $("intro").classList.add("collapsed");
+   $("introToggle").setAttribute("aria-expanded","false");
+  }
+ }else if(delta>0){upwardDistance=0;}
+ lastScrollY=currentY;
+},{passive:true});
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportScene(format){if(!built||!model.children.length){$("status").textContent="Előbb várd meg a modell elkészültét.";return;}try{model.updateMatrixWorld(true);if(format==="stl"){const data=new STLExporter().parse(model,{binary:true});download(new Blob([data],{type:"model/stl"}),"kulcstarto.stl");}else export3mf();$("status").textContent=format.toUpperCase()+" export elkészült.";}catch(e){console.error(e);$("status").textContent="Exporthiba: "+e.message;}}
 function crc32(bytes){let c=-1;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^-1)>>>0;}function u16(n){return[n&255,n>>>8&255]}function u32(n){return[n&255,n>>>8&255,n>>>16&255,n>>>24&255]}
