@@ -1,6 +1,6 @@
 import { buildStudioMesh, validateStudioModelData } from "../js/studioCore.js";
 import { createGenericAsset, validateGenericAsset } from "../js/genericAssetCore.js";
-import { createAssetFromStudioModel, createAssetFromImportedMesh } from "../js/studioAssetAdapters.js";
+import { createAssetFromStudioModel, createAssetFromImportedMesh, createAssetFromThreeObject } from "../js/studioAssetAdapters.js";
 import { registerGeneratorDefinition, unregisterGeneratorDefinition, getGeneratorDefinition, listGeneratorDefinitions } from "../js/generatorRegistry.js";
 import { UndoManager } from "../js/undoManager.js";
 import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
@@ -212,6 +212,28 @@ const tests = [
     const asset = createAssetFromStudioModel(makeModel({ mode: "lithophane" }), { id: "legacy-litho" });
     const report = validateGenericAsset(asset);
     assert(report.valid && report.meshCount === 1 && asset.source.generatorId === "lithophane", "A régi Studio modell adaptere hibás.");
+  } },
+  { name: "Three.js adapter – Object3D mesh és világkoordináta", run: () => {
+    const values = [0,0,0, 1,0,0, 0,1,0];
+    const mesh = {
+      isMesh: true, name: "probe",
+      matrixWorld: { elements: [1,0,0,0, 0,1,0,0, 0,0,1,0, 5,2,1,1] },
+      geometry: {
+        getAttribute: name => name === "position" ? {
+          count: 3,
+          getX: i => values[i * 3],
+          getY: i => values[i * 3 + 1],
+          getZ: i => values[i * 3 + 2]
+        } : null,
+        getIndex: () => null
+      },
+      material: { name: "Red", color: { getHexString: () => "ff0000" } }
+    };
+    mesh.traverse = callback => callback(mesh);
+    mesh.updateMatrixWorld = () => {};
+    const asset = createAssetFromThreeObject(mesh, { id: "three-probe", generatorId: "keychain" });
+    assert(asset.meshes.length === 1 && asset.meshes[0].positions[0] === 5, "A Three.js transzformáció nem került át a generikus assetbe.");
+    assert(asset.meshes[0].materials[0].color === "#ff0000" && asset.source.generatorId === "keychain", "A Three.js anyag vagy forrásmetaadat elveszett.");
   } },
   { name: "Import adapter – importált mesh generikus assetté alakítása", run: () => {
     const asset = createAssetFromImportedMesh({
