@@ -1,4 +1,4 @@
-export const OPERATION_MODES=["cut","line","fill"];
+export const OPERATION_MODES=["cut","line","fill","image"];
 export const DEFAULT_OPERATION=Object.freeze({mode:"line",speed:1000,power:30,passes:1,frequency:20000,lineInterval:0.1,airAssist:false,direction:"both"});
 const clamp=(value,min,max,fallback)=>Number.isFinite(+value)?Math.max(min,Math.min(max,+value)):fallback;
 export function normalizeOperation(value={}){
