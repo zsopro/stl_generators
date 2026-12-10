@@ -26,8 +26,7 @@ async function rebuild(){const token=++buildToken,status=$("status");status.text
 const active=rows.filter(r=>r.text.trim());const count=active.length;for(let i=0;i<count;i++){const row=active[i],font=await getFont(row.font);if(token!==buildToken)return;const fontSize=7;const geo=new TextGeometry(row.text.trim().slice(0,32),{font,size:fontSize,depth:$("textMode").value==="raised"?rh:.08,curveSegments:8,bevelEnabled:$("textMode").value==="raised",bevelThickness:.08,bevelSize:.035,bevelSegments:2});geo.computeBoundingBox();let b=geo.boundingBox;const tw=b.max.x-b.min.x,th=b.max.y-b.min.y;const holeReserve=$("showHole").checked?Math.max(0,Math.abs(holePosition(w,h,type).x)+number("holeDiameter",3,10,6.2)/2+2-w*.5):0;const maxW=Math.max(8,w-8-Math.max(0,holeReserve));const totalTextH=Math.min(h*.78,count*(h*.28));const scale=Math.min(1,maxW/Math.max(tw,.01),Math.max(5,totalTextH/count)/Math.max(th,.01));geo.scale(scale,scale,1);geo.computeBoundingBox();b=geo.boundingBox;const spacing=Math.min(h*.30,Math.max(th*scale+1,h*.22));const y=(count-1)*spacing/2-i*spacing;geo.translate(-(b.min.x+b.max.x)/2+(Number(row.x)||0)/100*w,-(b.min.y+b.max.y)/2+y+(Number(row.y)||0)/100*h,-b.min.z);const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:row.color,metalness:.08,roughness:.42}));mesh.position.z=$("textMode").value==="raised"?t/2+.18:t/2-.02;model.add(mesh);}
 if(token!==buildToken)return;model.rotation.set(0,0,0);$("dimensions").textContent=w+" × "+h+" × "+t+" mm";$("fontName").textContent=count+" külön felirat · "+(count?"egyedi betűtípusok":"nincs felirat");$("holeXValue").textContent=$("holeX").value+"%";$("holeYValue").textContent=$("holeY").value+"%";status.textContent="Előnézet kész. A furat a kiválasztott forma arányaihoz igazodik.";built=true;}catch(e){console.error(e);status.textContent="Nem sikerült elkészíteni a modellt: "+e.message;}}
 function resize(){const box=$("viewport").getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}new ResizeObserver(resize).observe($("viewport"));
-function syncIntroHeight(){document.documentElement.style.setProperty("--intro-height",$("intro").getBoundingClientRect().height+"px");}
-new ResizeObserver(syncIntroHeight).observe($("intro"));syncIntroHeight();resize();
+resize();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
 $("resetView").addEventListener("click",()=>{camera.position.set(0,-65,82);controls.target.set(0,0,0);controls.update();});
 let timer;function schedule(){clearTimeout(timer);timer=setTimeout(rebuild,180);}
@@ -36,22 +35,6 @@ $("addText").addEventListener("click",()=>{if(rows.length>=5){$("status").textCo
 $("textRows").addEventListener("input",e=>{const el=e.target;if(!el.dataset.field)return;const i=Number(el.dataset.index),field=el.dataset.field;rows[i][field]=field==="x"||field==="y"?Number(el.value):el.value;if(field==="x"||field==="y"){$("textRows").querySelector('output[data-value="'+field+'"][data-index="'+i+'"]').textContent=el.value+"%";}schedule();});
 $("textRows").addEventListener("change",e=>{const el=e.target;if(!el.dataset.field)return;const i=Number(el.dataset.index),field=el.dataset.field;rows[i][field]=field==="x"||field==="y"?Number(el.value):el.value;schedule();});
 $("textRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;rows.splice(Number(b.dataset.remove),1);renderRows();schedule();});
-$("introToggle").addEventListener("click",()=>{const collapsed=$("intro").classList.toggle("collapsed");$("introToggle").setAttribute("aria-expanded",String(!collapsed));});
-// A fejléc kattintással nyitható/csukható; felfelé görgetéskor automatikusan összecsukódik.
-let lastScrollY=window.scrollY,downwardDistance=0;
-window.addEventListener("scroll",()=>{
- const currentY=window.scrollY,delta=currentY-lastScrollY;
- // A fejléc csak akkor csukódik, ha a dokumentum lefelé mozdul (scrollY növekszik).
- if(delta<0){downwardDistance=0;}
- else if(delta>0){
-  downwardDistance+=delta;
-  if(downwardDistance>=8&&currentY>18&&!$("intro").classList.contains("collapsed")){
-   $("intro").classList.add("collapsed");
-   $("introToggle").setAttribute("aria-expanded","false");
-  }
- }
- lastScrollY=currentY;
-},{passive:true});
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportScene(format){if(!built||!model.children.length){$("status").textContent="Előbb várd meg a modell elkészültét.";return;}try{model.updateMatrixWorld(true);if(format==="stl"){const data=new STLExporter().parse(model,{binary:true});download(new Blob([data],{type:"model/stl"}),"kulcstarto.stl");}else export3mf();$("status").textContent=format.toUpperCase()+" export elkészült.";}catch(e){console.error(e);$("status").textContent="Exporthiba: "+e.message;}}
 function crc32(bytes){let c=-1;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^-1)>>>0;}function u16(n){return[n&255,n>>>8&255]}function u32(n){return[n&255,n>>>8&255,n>>>16&255,n>>>24&255]}
