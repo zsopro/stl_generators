@@ -1,0 +1,25 @@
+name: Laser vector editor checks
+on:
+  push:
+    branches:
+      - feature/multicolor-3mf
+  pull_request:
+    branches:
+      - feature/multicolor-3mf
+jobs:
+  laser-vector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in js/vector/*.js tests/regression.js tests/laser-vector-model.test.js; do
+            node --check "$file"
+          done
+      - name: Run laser vector model tests
+        run: node --test tests/laser-vector-model.test.js
+      - name: Run generator tests
+        run: npm run test:generators
