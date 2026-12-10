@@ -5,11 +5,12 @@
 <meta name="theme-color" content="#111827"><title>Kulcstartó generátor · 3D STL Stúdió</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Inter:wght@400;600;700;800&family=Lora:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@400;600;700&family=Pacifico&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/keychain.css?v=keychain-10">
+<link rel="stylesheet" href="./css/keychain.css?v=keychain-11">
+<link rel="stylesheet" href="./css/sharedStudioSkin.css?v=studio-skin-1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header class="top"><a class="top-back" href="./category.html?category=generators">← Generátorok</a><strong class="top-title">Kulcstartó készítő</strong><span class="top-meta">STL · 3MF</span></header>
+<header class="top"><a class="top-back" href="./category.html?category=generators">← Generátorok</a><strong class="top-title">Kulcstartó készítő</strong><div class="top-tools"><span class="top-meta">STL · 3MF</span><div class="editor-history" aria-label="Szerkesztési előzmények"><button type="button" id="editorUndo" title="Visszavonás (Ctrl+Z)" disabled>↶</button><button type="button" id="editorRedo" title="Újra (Ctrl+Y)" disabled>↷</button><output id="editorHistoryCount">0/20</output></div></div></header>
 <main class="app">
 <div class="workspace">
 <aside class="panel controls">
@@ -36,5 +37,5 @@
 </div>
 <footer>Az export a megjelenített geometriát menti. Nyomtatás előtt ellenőrizd a szeletelőben a furatot, a falvastagságot és a felirat olvashatóságát.</footer>
 </main>
-<script type="module" src="./js/keychain.js?v=keychain-10"></script>
+<script type="module" src="./js/keychain.js?v=keychain-11"></script>
 </body></html>
