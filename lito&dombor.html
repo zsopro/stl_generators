@@ -689,6 +689,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./css/sharedStudioSkin.css?v=studio-skin-1">
 </head>
 <body>
   <header>
@@ -702,7 +703,7 @@
         <button type="button" id="pageTabLit" class="tab-btn active">1. Litofán generátor</button>
         <button type="button" id="pageTabCoin" class="tab-btn">2. Érme / Medál dombormű</button>
       </nav>
-      <div id="meshStats" class="val-badge">Kép betöltésére vár...</div>
+      <div class="top-tools"><div id="meshStats" class="val-badge">Kép betöltésére vár...</div><div class="editor-history" aria-label="Szerkesztési előzmények"><button type="button" id="editorUndo" title="Visszavonás (Ctrl+Z)" disabled>↶</button><button type="button" id="editorRedo" title="Újra (Ctrl+Y)" disabled>↷</button><output id="editorHistoryCount">0/20</output></div></div>
     </div>
   </header>
 
@@ -2778,6 +2779,7 @@
           els.selectedFileName.className = 'file-name-loaded';
 
           applyRecommendedDefaultsOnLoad(img);
+          document.dispatchEvent(new Event('editor-history-reset'));
           els.generateBtn.disabled = false;
           els.generateCoinBtn.disabled = false;
           scheduleRender();
@@ -2879,6 +2881,23 @@
     initInfoIcons();
     updateBadges();
     renderActive3D();
+  </script>
+  <script type="module">
+    import { EditorHistory } from "./js/editorHistory.js";
+    const history = new EditorHistory({
+      root: document,
+      limit: 20,
+      captureExtra: () => ({ operation: document.getElementById("pageTabCoin")?.classList.contains("active") ? "coin" : "lit" }),
+      restoreExtra: state => {
+        const target = state?.operation === "coin" ? document.getElementById("pageTabCoin") : document.getElementById("pageTabLit");
+        target?.click();
+      },
+      onRestore: () => {
+        const coin = document.getElementById("pageTabCoin")?.classList.contains("active");
+        document.getElementById(coin ? "generateCoinBtn" : "generateBtn")?.click();
+      }
+    });
+    history.bind();
   </script>
 </body>
 </html>
