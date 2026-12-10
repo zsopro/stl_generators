@@ -48,7 +48,7 @@ test("registered adapter is invoked with validated asset and returns normalized 
   }));
   try {
     const result = await exportGenericAsset(asset, "amf", { filename: "cube.amf" });
-    assert.equal(result.filename, "cube.obj");
+    assert.equal(result.filename, "cube.amf");
     assert.equal(result.assetId, "test-cube");
     assert.equal(result.format, "amf");
     assert.equal(result.validation.triangleCount, 1);
