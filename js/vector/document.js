@@ -35,13 +35,13 @@ export function normalizeDocument(data){
   const validLayerIds=new Set(d.layers.map(layer=>layer.id));
   d.activeLayerId=validLayerIds.has(String(data.activeLayerId||""))?String(data.activeLayerId):d.layers[0].id;
   d.objects=data.objects.map((o,i)=>({
-    id:String(o.id||"v"+(i+1)),type:["rect","ellipse","line","polyline","freehand","bezier"].includes(o.type)?o.type:"rect",
+    id:String(o.id||"v"+(i+1)),type:["rect","ellipse","line","polyline","polygon","freehand","bezier","text","image"].includes(o.type)?o.type:"rect",
     x:num(o.x),y:num(o.y),w:num(o.w),h:num(o.h),
     points:Array.isArray(o.points)?o.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],
     fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
     layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
-    operation:normalizeOperation(o.operation)
+    operation:normalizeOperation(o.operation),\n    text:typeof o.text==="string"?o.text.slice(0,2000):"",fontSize:clamp(o.fontSize,1,500,12),fontFamily:typeof o.fontFamily==="string"?o.fontFamily.slice(0,80):"Arial",\n    imageSource:typeof o.imageSource==="string"&&/^data:image\\/(png|jpeg|webp|gif|bmp);base64,/i.test(o.imageSource)?o.imageSource:"",imageData:typeof o.imageData==="string"&&/^data:image\\/png;base64,/i.test(o.imageData)?o.imageData:"",rasterWidth:clamp(o.rasterWidth,1,4096,0),rasterHeight:clamp(o.rasterHeight,1,4096,0)
   }));
   d.nextId=Math.max(d.objects.length+1,...d.objects.map(o=>parseInt(o.id.slice(1),10)+1||1));
   d.nextGroupId=Math.max(1,...d.objects.map(o=>parseInt(String(o.groupId||"").replace("g",""),10)+1||1));
