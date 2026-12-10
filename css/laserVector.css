@@ -40,3 +40,13 @@
 .zoom-label{min-width:42px;text-align:center;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .lv-canvas-wrap{place-items:start center;cursor:default}
 .lv-canvas-wrap svg{flex:0 0 auto}
+
+.lv-canvas-wrap{position:relative;place-items:start center}
+.lv-ruler-top,.lv-ruler-left{position:absolute;z-index:2;pointer-events:none;background:#dbe4ef;color:#172131;font:9px/1 system-ui;border:1px solid #8999ad;overflow:hidden}
+.lv-ruler-top{top:3px;height:18px}
+.lv-ruler-left{top:24px;width:18px}
+.ruler-tick{position:absolute;display:block;font-size:8px;color:#172131}
+.lv-ruler-top .ruler-tick{top:0;height:6px;border-left:1px solid #52647a;padding-left:2px}
+.lv-ruler-top .ruler-tick.major{height:100%;border-left-color:#25364c;padding-top:7px}
+.lv-ruler-left .ruler-tick{left:0;width:6px;height:0;border-top:1px solid #52647a}
+.lv-ruler-left .ruler-tick.major{width:100%;border-top-color:#25364c;padding-left:2px;padding-top:2px}
