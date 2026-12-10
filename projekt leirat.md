@@ -204,3 +204,14 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - `css/sharedStudioSkin.css` – A kulcstartós sötétkék/narancs színrendszer közös témája a Kulcstartó, Litofán és Dombormű oldalakon.
 - [CI ELLENŐRZÉS] A GitHub Actions 3D generator regression tesztjei sikeresen lefutottak: generátorteszt-csomag és a megadott JavaScript-modulok szintaxisellenőrzése zöld. A különálló Litofán/Dombormű inline script szintaxisellenőrzése is bekerült a tesztparancsba.
 - [ELLENŐRZÉS KORLÁTJA] A böngészős mobilos/asztali interakcióteszt, a 3D előnézet vizuális ellenőrzése, valamint a tényleges STL/3MF export és szeletelőpróba továbbra is szükséges.
+
+
+## Lézeres szerkesztő – 4. szakasz, M05 Image Pipeline
+- [MEGVALÓSÍTOTT] Létrejött a közös `js/image/imagePipeline.js` modul, amely nem kötődik a lézeres szerkesztő dokumentummodelljéhez, így más generátorok is felhasználhatják.
+- [MEGVALÓSÍTOTT] A pipeline ellenőrzi a támogatott képtípust és a 20 MB-os feltöltési korlátot; dekódoláskor ellenőrzi a tényleges képméreteket is.
+- [MEGVALÓSÍTOTT] Képkivágás normalizált koordinátákkal, 90°-os lépésekben forgatás, vízszintes/függőleges tükrözés és maximális oldalméret szerinti méretezés.
+- [MEGVALÓSÍTOTT] Fényerő-, kontraszt- és gamma-korrekció; szürkeárnyalatos vagy színes kimenet; szürkeárnyalatos módban Floyd–Steinberg, Bayer 4×4 és küszöbértékes dithering.
+- [MEGVALÓSÍTOTT] A korábbi `js/vector/rasterImage.js` API kompatibilitási adapterként megmaradt, ezért a meglévő képfeldolgozási hívások nem törnek el.
+- [MEGVALÓSÍTOTT] A lézeres szerkesztő közvetlenül az új közös modult importálja.
+- [TESZTEKKEL LEFEDETT] Az opciók biztonságos normalizálása, a 90°/180°/270° forgatási méretek és az aránytartó elhelyezés tiszta Node-teszteket kapott.
+- [ELLENŐRZÉS KORLÁTJA] A canvas-alapú böngészős képfeldolgozás, a valódi PNG/JPG mintafájlokkal végzett ellenőrzés, valamint a telefonos és asztali felület tesztelése még hátravan. A színes feldolgozás jelenleg API-szinten érhető el, a felületi vezérlő későbbi M05 lépés.
