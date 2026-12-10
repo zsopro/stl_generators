@@ -163,7 +163,7 @@ async function inflateRaw(bytes, expectedSize) {
   for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
   return result;
 }
-async function readZip(blob, limits) {
+async function readZipStrict(blob, limits) {
   const buffer = await blob.arrayBuffer(), bytes = new Uint8Array(buffer), view = new DataView(buffer);
   const minEocd = Math.max(0, bytes.length - 22 - 65535);
   let eocd = -1;
@@ -204,6 +204,59 @@ async function readZip(blob, limits) {
   if (offset !== eocd) throw new Error("A 3MF ZIP központi könyvtár mérete hibás.");
   return entries;
 }
+
+async function readZip(blob, limits, tolerant = false) {
+  try { return await readZipStrict(blob, limits); }
+  catch (strictError) {
+    if (!tolerant) throw strictError;
+    const buffer = await blob.arrayBuffer(), bytes = new Uint8Array(buffer), view = new DataView(buffer);
+    const entries = new Map(); let offset = 0, expanded = 0;
+    while (offset + 30 <= bytes.length) {
+      if (view.getUint32(offset, true) !== 0x04034b50) { offset++; continue; }
+      const flags = view.getUint16(offset + 6, true), method = view.getUint16(offset + 8, true);
+      const compressed = view.getUint32(offset + 18, true), size = view.getUint32(offset + 22, true);
+      const nameLength = view.getUint16(offset + 26, true), extraLength = view.getUint16(offset + 28, true);
+      if ((flags & 9) || ![0, 8].includes(method) || compressed === 0xffffffff || size === 0xffffffff) { offset++; continue; }
+      const nameStart = offset + 30, dataStart = nameStart + nameLength + extraLength, dataEnd = dataStart + compressed;
+      if (dataEnd > bytes.length) { offset++; continue; }
+      let name; try { name = textDecoder.decode(bytes.subarray(nameStart, nameStart + nameLength)); } catch { offset++; continue; }
+      if (!name || name.startsWith("/") || name.split("/").includes("..")) { offset++; continue; }
+      let data;
+      try { data = method === 0 ? bytes.slice(dataStart, dataEnd) : await inflateRaw(bytes.subarray(dataStart, dataEnd), size); } catch { offset++; continue; }
+      if (data.length !== size) { offset++; continue; }
+      expanded += size; assertLimit(expanded, limits.maxExpandedBytes, "A 3MF kibontott mérete");
+      entries.set(name, data); offset = dataEnd;
+    }
+    if (!entries.size) throw strictError;
+    return entries;
+  }
+}
+function salvage3MFModel(xml, metadata, limits) {
+  const positions = [], indices = [];
+  const readAttr = (raw, key) => {
+    const re = new RegExp(key + "\\s*=\\s*([\"'])(.*?)\\1", "i"), match = re.exec(raw);
+    return match ? match[2] : null;
+  };
+  const vertexPattern = /<vertex\\b([^>]*)\\/?\\s*>/gi;
+  const trianglePattern = /<triangle\\b([^>]*)\\/?\\s*>/gi;
+  let match;
+  while ((match = vertexPattern.exec(xml))) {
+    const point = ["x","y","z"].map(k => Number(readAttr(match[1], k)));
+    if (!point.every(Number.isFinite)) continue;
+    positions.push(...point); assertLimit(positions.length / 3, limits.maxVertices, "A 3MF csúcsszáma");
+  }
+  while ((match = trianglePattern.exec(xml))) {
+    const face = ["v1","v2","v3"].map(k => Number(readAttr(match[1], k)));
+    if (!face.every(Number.isInteger) || face.some(v => v < 0 || v >= positions.length / 3)) continue;
+    indices.push(...face); assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF háromszögszáma");
+  }
+  if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült teljes csúcsokat és érvényes háromszögeket kinyerni.");
+  const unitMatch = /<model\\b[^>]*\\bunit\\s*=\\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(xml);
+  const scale = ({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unitMatch?.[1] || "millimeter"];
+  for (let i=0;i<positions.length;i++) positions[i] *= scale;
+  return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true,
+    importWarnings:["Részleges 3MF-helyreállítás: sérült XML-ből csak az érvényes csúcsok és háromszögek kerültek kinyerésre. A build-transzformációk és anyag-hozzárendelések nem garantáltak."] });
+}
 function xmlDocument(entries, path) {
   const data = entries.get(path);
   if (!data) throw new Error("A 3MF csomagból hiányzik: " + path);
@@ -223,15 +276,24 @@ function transformPoint(point, m) {
   const [x,y,z] = point;
   return [m[0]*x+m[1]*y+m[2]*z+m[9], m[3]*x+m[4]*y+m[5]*z+m[10], m[6]*x+m[7]*y+m[8]*z+m[11]];
 }
-async function read3MF(blob, metadata, limits) {
-  const entries = await readZip(blob, limits);
-  const rels = xmlDocument(entries, "_rels/.rels");
+async function read3MF(blob, metadata, limits, tolerant = false) {
+  const entries = await readZip(blob, limits, tolerant);
+  let rels;
+  try { rels = xmlDocument(entries, "_rels/.rels"); }
+  catch (error) {
+    const candidate = [...entries.entries()].find(([name]) => /(^|\/)3dmodel\.model$/i.test(name));
+    if (tolerant && candidate) return salvage3MFModel(probeDecoder.decode(candidate[1]), metadata, limits);
+    throw error;
+  }
   const relationship = Array.from(rels.getElementsByTagName("*")).find(node => node.localName === "Relationship" && /3dmodel$/i.test(node.getAttribute("Type") || ""));
   if (!relationship) throw new Error("A 3MF gyökérkapcsolat nem mutat modellfájlra.");
   const target = (relationship.getAttribute("Target") || "").replace(/^\//, "");
   if (!target || target.includes("\\") || target.split("/").includes("..")) throw new Error("A 3MF modellkapcsolat útvonala érvénytelen.");
   const modelPath = target;
-  const doc = xmlDocument(entries, modelPath), root = doc.documentElement;
+  let doc;
+  try { doc = xmlDocument(entries, modelPath); }
+  catch (error) { if (tolerant) return salvage3MFModel(probeDecoder.decode(entries.get(modelPath) || new Uint8Array()), metadata, limits); throw error; }
+  const root = doc.documentElement;
   if (root.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem model.");
   const unitName = root.getAttribute("unit") || "millimeter";
   const unitScale = ({ micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 })[unitName];
