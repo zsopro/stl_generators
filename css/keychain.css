@@ -112,3 +112,6 @@ button{border:0;border-radius:10px;padding:12px 10px;font:inherit;font-size:.82r
  }
  .preview{background:#111b2b}
 }
+
+/* Betutipus-valaszto: rovid nev es az aktualis felirat elo nezete. */
+.font-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px;border-radius:10px}.font-choice{min-width:0;min-height:58px;padding:7px 8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;border:1px solid #40536b;border-radius:9px;background:#111e30;color:var(--text);overflow:hidden}.font-choice.active{border-color:var(--accent);background:#28364a;box-shadow:inset 0 0 0 1px #f08a4555}.font-choice-name{max-width:100%;font-size:.62rem;font-weight:650;color:#aebdd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.font-choice-sample{display:block;width:100%;font-size:1rem;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}@media(max-width:480px){.font-picker{max-height:260px;gap:5px}.font-choice{min-height:54px;padding:6px}.font-choice-sample{font-size:.92rem}}
