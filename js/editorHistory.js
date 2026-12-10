@@ -35,9 +35,10 @@ export class EditorHistory {
 
   signature(snapshot) { return JSON.stringify(snapshot); }
 
-  begin() { this.pending = this.snapshot(); }
+  begin() { if (this.restoring) return; this.pending = this.snapshot(); }
 
   commit(label = "Szerkesztési művelet") {
+    if (this.restoring) return false;
     const next = this.snapshot();
     const before = this.pending || this.current;
     this.pending = null;
@@ -93,6 +94,7 @@ export class EditorHistory {
   }
 
   restore(snapshot) {
+    this.restoring = true;
     const controls = this.getControls();
     const byKey = new Map(controls.map((el, index) => [el.id || el.name || el.dataset.historyKey || String(index), el]));
     for (const item of snapshot.values) {
@@ -103,6 +105,7 @@ export class EditorHistory {
     }
     this.restoreExtra(snapshot.extra);
     this.onRestore();
+    this.restoring = false;
   }
 
   undo() {
