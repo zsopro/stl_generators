@@ -542,3 +542,76 @@ A két felület ugyanazt a formátumfüggetlen mesh-adatmodellt, diagnosztikai m
 - [SZÁNDÉKOS KORLÁT] A 3MF komponens-alapú objektumok, ZIP64 és többkötetes ZIP jelenleg nem támogatott; a beolvasó egyértelmű hibával leáll. Nem állítjuk, hogy a teljes 3MF specifikációt támogatja.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM FUTTATOTT] A regressziós tesztkészlet bináris STL, ASCII STL, csonka STL és egyszerű, tárolt ZIP-es 3MF mintát tartalmaz.
 - [KÖVETKEZŐ] Import UI, 3D előnézet, diagnosztikai motor bekötése, majd javítás és export. A tesztoldal böngészős futtatása és tömörített 3MF valós mintával történő ellenőrzése továbbra is szükséges.
+
+---
+
+## 8. kategória – Lézeres tervezés, gravírozás és vágás (LightBurn-jellegű munkakörnyezet)
+
+**Állapot:** [ELFOGADOTT TERMÉKIRÁNY / TERVEZETT FEJLESZTÉS] A lézerrel dolgozó felhasználók – lézergravírozással, lézervágással és kapcsolódó műhelymunkával foglalkozó hobbisták és szakemberek – a platform önálló célcsoportját alkotják. A platform ne kizárólag 3D nyomtatási eszköztár legyen: a 2D tervezés, a gravírozás és a vágási munkafolyamat is kapjon teljes értékű helyet.
+
+### 8.1. Termékcél és kategóriarendszer
+
+- [TERVEZETT] A főmenü bővüljön egy **8. kategóriával: Lézer** néven. Ez önálló belépési pontot adjon a lézeres munkafolyamatoknak, ne a 3D nyomtatási eszközök egyik rejtett almenüje legyen.
+- [TERVEZETT] A lézeres funkciók egy része a Lézer kategóriában kapjon teljes munkafolyamatot, más, általánosan használható eszközök pedig jelenjenek meg a meglévő kategóriákban is. Egy közös eszköz több kategóriából is elérhető lehet, de ugyanazt a modult és projektformátumot használja.
+- [TERVEZETT] A hét meglévő fő kategória megmarad; a nyolcadik kategória kiegészíti, nem lecseréli vagy átrendezi azokat. A kezdőlap, a kereső, a mobil drawer, a jogosultságok és a lokalizáció is kezelje az új kategóriát.
+- [TERVEZETT] A munkakörnyezet a **LightBurn által képviselt munkafolyamatokból** merítsen funkcionális inspirációt – vektoros és raszteres grafika előkészítése, rétegek, anyag- és lézerparaméterek, munkaterület, előnézet és gépkimenet –, de saját, moduláris felületet és saját implementációt kapjon. Nem cél a LightBurn felületének vagy védett megoldásainak másolása.
+- [TERVEZETT] A lézeres projekt legyen önállóan menthető, újranyitható és szerkeszthető. A projekt őrizze meg a forrásgrafikát, a rétegeket, a művelettípusokat, a gép-/anyagprofilt, a sebesség- és teljesítménybeállításokat, valamint a munkadarab elhelyezését.
+
+### 8.2. A Lézer kategória tervezett fő eszközei
+
+- [TERVEZETT] **Lézer Studio / munkatér:** méretezhető munkafelület valós gépágy-méretekkel, mm-alapú koordinátákkal, rácsozással, vonalzókkal, segédvonalakkal, igazítással, objektumkijelöléssel, csoportosítással, rétegsorrenddel és több objektum kezelésével.
+- [TERVEZETT] **Vektoros szerkesztő:** vonalak, polivonalak, téglalapok, körök, ellipszisek, sokszögek, ívek és szabad görbék rajzolása; csomópont-szerkesztés; méretezés, forgatás, tükrözés, igazítás, elosztás, csoportosítás és Boolean műveletek.
+- [TERVEZETT] **Szöveg és felirat:** szöveg elhelyezése, betűtípus- és méretválasztás, sorköz és igazítás, szöveg görbére illesztése, körív menti felirat, valamint a szöveg lézerbiztos vektoros útvonallá alakítása. A betűkészlet-licenceket és a hiányzó fontok kezelését figyelembe kell venni.
+- [TERVEZETT] **Raszterkép-előkészítés:** PNG/JPG/WebP és más indokolt képformátumok importja; szürkeárnyalatos, fekete-fehér, küszöbértékes, ditheringes és kontraszt-/gamma-alapú előfeldolgozás; féltónus- és rasztergravírozási előnézet.
+- [TERVEZETT] **Vektorizálás / kontúrkövetés:** raszterképből kontúrok és vonalak kinyerése, küszöbérték és simítás szabályozásával; a keletkező útvonalak szerkeszthetők és ellenőrizhetők legyenek.
+- [TERVEZETT] **Réteg- és műveletkezelés:** színekhez vagy külön rétegekhez rendelhető műveletek – gravírozás, vonaljelölés, vágás –, rétegsorrend, engedélyezés/letiltás, külön paraméterek és műveletenkénti előnézet.
+- [TERVEZETT] **Lézerparaméterek:** sebesség, teljesítmény, maximális/minimális teljesítmény, menetszám, vonalintervallum / DPI, raszterirány, légsegédlethez kapcsolódó jelölések, valamint az adott vezérlő által támogatott frekvencia- és impulzusparaméterek. A nem támogatott paramétereket a rendszer ne exportálja félrevezető módon.
+- [TERVEZETT] **Anyagkönyvtár és tesztmátrix:** anyag, vastagság, géptípus, lencse/fókusz és művelet szerint menthető profilok; anyagteszt-rács generálása több sebesség-/teljesítményértékkel, feliratozással és jól összehasonlítható előnézettel. A profilok ajánlásként szolgálnak, nem garantált gyártási értékek.
+- [TERVEZETT] **Elrendezés és anyagkihasználás:** objektumok elhelyezése, forgatása, másolása, tükrözése, kiosztása, egyszerű nesting és maradékanyag figyelembevétele; a vágási sorrend optimalizálása későbbi, külön ellenőrzött lépés legyen.
+- [TERVEZETT] **Vágási kompenzáció:** kerf-kompenzáció, belső/külső kontúrok eltolása, sarkok és kis részletek kezelése, fülek / mikrohidak (tabs) hozzáadása és eltávolítása, valamint alkatrészillesztési tesztek.
+- [TERVEZETT] **Gép- és munkadarab-beállítás:** gépágy mérete, origó, koordinátarendszer, munkadarab-pozíció, fókuszmagasság és – ahol releváns – forgótengelyes munkadarab paraméterei.
+- [TERVEZETT] **Szimuláció és keretezés:** a feldolgozási útvonalak, sorrend, becsült menet és munkaterület vizuális előnézete; gépkeretezéshez (frame) szükséges útvonal vagy vezérlőparancs csak támogatott vezérlőprofil esetén készülhet. A becsült időtartamot becslésként kell jelölni.
+- [TERVEZETT] **Gépkimenet és export:** első körben letölthető, vezérlőprofilhoz illesztett G-code vagy más dokumentált gépformátum; később további vezérlők és eszközök támogatása. A kimenet előtt méret-, határérték-, útvonal- és gépkompatibilitási ellenőrzés szükséges.
+
+### 8.3. Kapcsolódás a meglévő hét kategóriához
+
+A közös funkciók ne csak a Lézer kategóriából legyenek elérhetők. A kategóriák tervezett bővítése:
+
+- **AI 3D:** [TERVEZETT] Kép vagy szöveg alapján 3D dombormű / gravírozható domborzati modell készítése; 2D grafika 3D-s átalakítása, illetve lézergravírozásra alkalmas kép-előkészítési javaslatok. Az AI csak javasoljon és előkészítsen; a tényleges gépkimenetet determinisztikus ellenőrző réteg állítsa elő.
+- **Generátorok:** [TERVEZETT] Lézervágott dobozok és illesztett szerkezetek, ujjillesztéses doboztervező, táblák, névtáblák, kulcstartók, díszek, sablonok, stencilek, kirakók, mandalák, karácsonyi dekorációk és parametrikus 2D termékek generálása. A méretek, anyagvastagság, kerf és illesztési hézag legyen állítható.
+- **Textúrák:** [TERVEZETT] Gravírozási minták, ismétlődő vektoros ornamentikák, rasztergravírozáshoz optimalizált ditherelt képek, fa-/kő-/bőrhatású minták és felületkitöltések készítése.
+- **Háló:** [TERVEZETT] A lézeres 2D kontúrok és a 3D hálók közötti konverziós segédeszközök; kontúrokból extrudált 3D testek, 3D modellekből sík metszetek és lézervágási sablonok, alkatrész-szétterítési / lapra fektetési segédfunkciók. A 3D modell szeletelése és a síkbeli lézeres kontúrkészítés külön művelet maradjon.
+- **Nyomtatás:** [TERVEZETT] Közös anyag- és gyártási profilok, méret- és illesztési tesztek, több technológiát összehasonlító gyártási útmutatók. A 3D nyomtatási szeletelőbeállítások ne keveredjenek a lézer sebesség-/teljesítményparamétereivel.
+- **Konvertálás:** [TERVEZETT] SVG, DXF, PDF, EPS (ahol támogatott), PNG és JPG közötti import/export; vektoros útvonalak tisztítása, vonalak egyesítése, duplikált kontúrok eltávolítása, méret- és mértékegység-konverzió, raszterizálás és vektorizálás. A formátumonkénti korlátokat és a geometria megőrzését külön ellenőrizni kell.
+- **Nézegetők:** [TERVEZETT] SVG/DXF előnézet, rétegenkénti nézet, útvonal- és sorrendnézet, rasztergravírozási szimuláció, gépágy-előnézet és – később – G-code vizualizáló, amely megmutatja a mozgásokat, a művelettípusokat és a becsült munkaterületet.
+
+### 8.4. Import/export és közös technikai alapok
+
+- [TERVEZETT] A 2D vektoros geometria külön, formátumfüggetlen belső modellben tárolódjon (útvonalak, görbék, zárt kontúrok, rétegek, transzformációk és műveleti metaadatok). A raszterképek külön képadatként kapcsolódjanak hozzá.
+- [TERVEZETT] A formátumspecifikus import/export adapterek végezzék az SVG/DXF/PDF és a gépvezérlői formátumok közötti átalakítást. A belső szerkesztési modell ne függjön egyetlen gyártó vagy vezérlő formátumától.
+- [TERVEZETT] Elsőként az SVG legyen az alapvető vektoros projektcsere-formátum; a DXF import/export külön kompatibilitási tesztekkel készüljön. A PDF elsősorban dokumentum- és grafikaimport/export szerepet kapjon, nem tekintjük automatikusan szerkeszthető vektorforrásnak.
+- [TERVEZETT] A projektadatok őrizzék meg a réteg- és műveleti beállításokat akkor is, ha a sima SVG/DXF export ezeket nem tudja teljes egészében tárolni. A natív projektformátum legyen veszteségmentes a saját funkcióinkhoz.
+- [TERVEZETT] A lézeres modul is használja a platform közös fájlkezelési, lokalizációs, projektmentési, jogosultsági és diagnosztikai infrastruktúráját, de a 2D vektoros műveletek ne függjenek a 3D mesh motortól.
+- [TERVEZETT] A közös alakzatgenerátorok és szövegmodulok lehetőség szerint újrafelhasználhatók legyenek a 3D nyomtatható modellek és a lézeres 2D projektek között. A közös felhasználói élmény ne jelentse a geometriai és gyártási szabályok összemosását.
+
+### 8.5. Biztonság, gépvezérlés és ellenőrzés
+
+- [TERVEZETT] Első kiadásban a platform **fájl-előkészítő és exportáló munkakörnyezet** legyen; közvetlen lézerindítás, USB/Wi-Fi gépvezérlés vagy felügyelet nélküli futtatás ne legyen automatikusan része az első verziónak.
+- [TERVEZETT] Közvetlen gépkapcsolat csak külön architekturális és biztonsági felülvizsgálat, dokumentált vezérlőprotokoll, felhasználói jóváhagyás, vészleállítási és gépoldali védelmi feltételek mellett vizsgálható. A böngészős felület nem helyettesítheti a gép fizikai biztonsági reteszeit és felügyeletét.
+- [TERVEZETT] A szoftver figyelmeztesse a felhasználót a gép anyagkompatibilitásának, elszívásának, tűzvédelmének, fókuszának és védőburkolatának ellenőrzésére. Ismeretlen vagy tiltott anyaghoz ne adjon magabiztos gyártási ajánlást.
+- [TERVEZETT] G-code vagy más gépfájl exportja előtt ellenőrizze a munkaterületen kívüli koordinátákat, a nem támogatott parancsokat, a hiányzó gépprofilt és a szélsőséges paramétereket. A gép tényleges viselkedését csak megfelelő gépen, felügyelettel végzett próba igazolhatja.
+- [TERVEZETT] Legyen tesztprojekt és szimulált kimenet, amellyel a geometria, az útvonalak, a sorrend és a határérték-ellenőrzés gép nélkül is tesztelhető. A valós géppróba külön elfogadási szint maradjon.
+
+### 8.6. Javasolt fejlesztési sorrend
+
+1. A 8. kategória és a lézeres célcsoport felvétele a termék- és menütervbe; kategóriák, jogosultságok, keresés és HU/EN fordítás előkészítése.
+2. Közös 2D vektoros adatmodell és SVG import/export, alap munkatér, alakzatok, szöveg és rétegek.
+3. Raszterkép-előkészítés, dithering, kontúrkövetés és vektorizálás.
+4. Lézeres művelettípusok, sebesség-/teljesítményparaméterek, anyagprofilok és tesztmátrix-generátor.
+5. DXF és további grafikai formátumok import/export, kerf-kompenzáció, fülek és parametrikus generátorok.
+6. Gépágy-profilok, útvonal-előnézet, szimuláció és első, dokumentált vezérlőprofilhoz tartozó fájlexport.
+7. Automatizált geometriai és kimeneti tesztek, majd felügyelt valós géppróbák több géptípussal.
+8. Később nesting, kameraillesztés, forgótengelyes munkadarabok, további vezérlők és – külön biztonsági döntés után – közvetlen gépkapcsolat.
+
+**Elfogadási elv:** egy lézeres funkció csak akkor jelölhető megvalósítottnak vagy ellenőrzöttnek, ha a bemeneti grafika, a belső útvonalmodell, az előnézet és az exportált kimenet egymással összevethető teszteken megfelel. A géptípusonként eltérő viselkedést nem szabad általános kompatibilitásként feltüntetni.
+
