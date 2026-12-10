@@ -223,3 +223,6 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/regression.js` – Külön regressziós esetek az útvonal-generálásra, rasztermenetekre és böngészős képfeldolgozásra.
 
 **Korlátozások és következő fejlesztési kör:** az útvonalterv gépfüggetlen JSON, nem G-code és nem vezérel lézert. A szövegobjektumok a böngésző Canvas API-ján keresztül ideiglenes raszterforrássá alakulnak az útvonal-exporthoz; a projektben továbbra is szerkeszthető szövegként tárolódnak. A raszterútvonal vízszintes vagy függőleges irányban, több menetben is előállítható. A kitöltés egyelőre geometriai raszterútvonal, nem gépvezérlő-specifikus teljesítmény-/sebességmoduláció. A böngészős, mobilos és valós felhasználói elfogadási teszt még hátravan.
+
+- `tests/laser-vector-model.test.js` – Node.js alatt futtatható regressziós tesztek a dokumentummigrációra, műveleti validációra, többmenetes vágásra, zárt kontúr kitöltésére és képraszter útvonalaira.
+- `.github/workflows/laser-vector-checks.yml` – CI: a lézervektor-modulok és a böngészős regressziós script JavaScript-szintaxisellenőrzése, majd a vektoros és generátorteszt-csomag futtatása.
