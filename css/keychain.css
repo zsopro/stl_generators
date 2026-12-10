@@ -37,6 +37,6 @@
  .preview-head button{padding:7px;font-size:.68rem}
  .preview #viewport{min-height:0;flex:1;margin-top:8px}
  .specs{padding-top:7px}
- .controls{position:relative;z-index:5;order:1}
+ .controls{position:relative;z-index:2;order:1}
 }
-@media(min-width:851px){.intro-body{display:none}.intro-toggle{cursor:default}.intro-chevron{display:none}.intro-summary{display:block!important}}
+@media(min-width:851px){.intro-body{display:block}.intro-toggle{cursor:default}.intro-chevron{display:none}.intro-summary{display:block!important}}
