@@ -146,8 +146,10 @@ const tests = [
   { name: "Toleráns bináris STL – nem véges háromszög kihagyása", run: async () => {
     const buffer = new ArrayBuffer(84 + 100), view = new DataView(buffer); view.setUint32(80, 2, true);
     const triangles = [[[0,0,0],[1,0,0],[0,1,0]], [[0,0,0],[NaN,0,0],[0,1,0]]];
-    let offset = 96;
-    for (const triangle of triangles) { for (const point of triangle) for (const value of point) { view.setFloat32(offset, value, true); offset += 4; } offset += 2; }
+    for (let face = 0; face < triangles.length; face++) {
+      let offset = 84 + face * 50 + 12;
+      for (const point of triangles[face]) for (const value of point) { view.setFloat32(offset, value, true); offset += 4; }
+    }
     const result = await import3DModel(new File([buffer], "invalid-binary.stl"), { tolerant: true });
     assert(result.mesh.triangleCount === 1 && result.mesh.partial, "A hibás bináris STL-háromszög nem maradt ki.");
     let rejected = false; try { await import3DModel(new File([buffer], "invalid-binary.stl")); } catch { rejected = true; }
