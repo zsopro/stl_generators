@@ -928,3 +928,21 @@ Az első stabilizálási körben két konkrét forrásprobléma javítva, a megl
 
 **Állapot:** a 2. szakasz elkezdődött, de még nem tekinthető befejezettnek. A generikus asset jelenleg adapteren keresztül létrehozható; a teljes viewport-, export-, projekt- és kulcstartó-integráció még hátravan.
 
+---
+
+## 13. Kulcstartó oldal – fejléc és rögzített előnézet – 2026-12-10
+
+A mobilos és asztali kulcstartó-oldal felső leíró doboza megszűnt. A „Kulcstartó készítő” cím a lézer vektoros szerkesztőjének fejlécmintájához igazodó, önálló felső fejlécbe került. A fejléc bal oldalán a Generátorok visszalépés, jobb oldalán az STL · 3MF formátumjelzés látható.
+
+A 3D előnézet külön, önálló stage-konténerbe került. Ez a konténer már az oldal betöltésekor sticky pozíciót kap:
+- a felső fejléc alatt rögzül;
+- mobilon a beállítások elé kerül, és görgetéskor a beállítások mögött marad;
+- asztali nézetben a jobb oldali oszlopban rögzül, miközben a bal oldali beállítások görgethetők;
+- a viewport saját mérete a ResizeObserver alapján frissül, így a Three.js renderer a ténylegesen rendelkezésre álló helyhez igazodik.
+
+A régi bevezető doboz összecsukási és scroll-figyelő JavaScript-kódja eltávolítva, mert a cím már a fejléc része, nincs mit összecsukni.
+
+**Módosított fájlok:** `keychain.html`, `css/keychain.css`, `js/keychain.js`.
+
+**Ellenőrzés:** a módosított fájlokat GitHubról visszaolvastam; a régi intro elemre és eseménykezelőire mutató hivatkozás nem maradt a kulcstartó JavaScriptben. Valós mobilböngészős görgetési tesztet ebben a munkamenetben nem futtattam, ezért a tényleges eszközön való viselkedés még ellenőrzendő.
+
