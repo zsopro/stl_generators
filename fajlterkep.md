@@ -175,3 +175,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A kezdőlap nyolc kategóriacsempéje a megfelelő kategóriaoldalra vezet. Az eszközcsempék a működő eszközöknél a meglévő munkafelületre, a tervezetteknél a saját eszköz-előnézeti oldalra vezetnek.
 - `js/appShell.js`: kezeli a kategóriaoldalról érkező, már működő AI 3D, Dombormű és Litofán eszköz közvetlen megnyitását.
 
+## Lézeres 2D vektorszerkesztő – első moduláris alap
+- laser-vector.html – Önálló, reszponzív vektoros szerkesztő munkafelület.
+- css/laserVector.css – A vektorszerkesztő saját, a fő alkalmazástól független stílusai.
+- js/vector/document.js – Formátumfüggetlen 2D dokumentummodell, objektumkezelés, validált projektbetöltés és geometriai határolókeret.
+- js/vector/renderer.js – SVG-alapú megjelenítő és SVG-export adapter.
+- js/vector/editor.js – Szerkesztői interakciók, rajzeszközök, kijelölés, mozgatás, csomópont-szerkesztés, réteglista, előzmények, projekt- és SVG-fájlkezelés.
+- A vektormodell önálló, a lézeres gépprofiloktól és G-code-generálástól független; később a rasztervektorizáló és más modulok is ezt a dokumentumformátumot használhatják.
+- Jelenlegi korlát: SVG-importkor csak a közvetlenül gyökér alatt található rect, circle, ellipse, line és polyline elemeket dolgozza fel; path, görbe, csoport, transzformáció és CSS-stílus importja még nincs kész. Bézier-görbe rajzolás és fejlettebb csomópontkezelés következő iteráció.
+- A fájlba mentés és SVG-export elkészült; böngészős, érintőképernyős és valós SVG-kompatibilitási teszt még szükséges.
