@@ -211,10 +211,10 @@ const TRANSLATIONS = {
   en: {
     "home.kicker": "3D STL STUDIO / WORKSPACE",
     "home.title": "What would you like to create?",
-    "home.description": "Choose a category, then open its 3D tool. The studio brings modeling, AI generation, and print preparation together in one place.",
+    "home.description": "Choose a category and tool. The studio brings 3D modeling, AI generation, print preparation, and laser design together.",
     "home.categories": "Tool categories",
     "home.categoryCount": "8 main categories",
-    "home.notice": "Lithophane and Emboss tools are already available. Working generators will be added to the other categories gradually.",
+    "home.notice": "Lithophane, Emboss, and mesh import are available now. Other tools have dedicated preview pages and Coming soon labels in the roadmap.",
     "nav.cat.ai": "AI 3D",
     "nav.cat.generators": "Generators",
     "nav.cat.texture": "Textures",
