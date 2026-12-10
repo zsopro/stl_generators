@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
   <meta name="theme-color" content="#111827">
   <title>Háló importálás és javítás · 3D STL Stúdió</title>
-  <link rel="stylesheet" href="./css/importWorkspace.css?v=partial-import-recovery-20261210-1">
+  <link rel="stylesheet" href="./css/importWorkspace.css?v=diagnostic-help-center-20261210-1">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
   </script>
@@ -50,9 +50,10 @@
       <div class="iw-panel-head"><div><span class="iw-kicker">VISSZAELLENŐRZÉS</span><h2>Tételes vizsgálati eredmények</h2></div><span class="iw-chip" id="diagnosticSummary">Még nem futott</span></div>
       <p class="iw-muted">A Háló ellenőrzése csak vizsgál: nem módosítja a modellt. A Javítás külön művelet, amely után ismét ellenőrizzük a hálót. Letölteni csak sikeres visszaellenőrzés után lehet; az eredeti fájl változatlan marad.</p>
       <ol id="diagnosticList" class="iw-check-list"><li class="iw-placeholder">Tölts be egy modellt, majd indítsd el az ellenőrzést.</li></ol>
+      <button id="diagnosticHelp" class="iw-button iw-secondary" type="button">Diagnosztikai Segítségközpont megnyitása</button>
       <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A jelenlegi automatikus javítás nem rekonstruál tetszőleges hiányzó felületet. A nyitott élek megmaradása javítási hibaként jelenik meg, és letiltja a letöltést.</p>
     </section>
   </main>
-  <script type="module" src="./js/importWorkspace.js?v=tolerant-invalid-elements-20261210-1"></script>
+  <script type="module" src="./js/importWorkspace.js?v=diagnostic-help-center-20261210-1"></script>
 </body>
 </html>
