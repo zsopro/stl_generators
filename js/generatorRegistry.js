@@ -1,18 +1,19 @@
 /**
  * Shared generator registry.
- *
- * Definitions are declarative: generator engines remain separate modules and
- * the App Shell must not contain generator-specific implementation branches.
+ * Generator-specific algorithms and Inspector renderers are owned by generator modules.
  */
+import { buildLithophaneHeightData } from "./generators/lithophane/model.js";
+import { renderLithophaneInspector } from "./generators/lithophane/inspector.js";
+import { buildEmbossHeightData } from "./generators/emboss/model.js";
+import { renderEmbossInspector } from "./generators/emboss/inspector.js";
+
 const definitions = new Map();
 
 function normalizeDefinition(definition) {
   if (!definition || typeof definition !== "object") throw new TypeError("Generator Registry: definition is required.");
   const id = String(definition.id || "").trim();
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(id)) throw new Error("Generator Registry: invalid generator id.");
-  if (!definition.labelKey || typeof definition.labelKey !== "string") {
-    throw new Error(`Generator Registry: ${id} requires a labelKey.`);
-  }
+  if (!definition.labelKey || typeof definition.labelKey !== "string") throw new Error(`Generator Registry: ${id} requires a labelKey.`);
   return Object.freeze({
     ...definition,
     id,
@@ -20,64 +21,46 @@ function normalizeDefinition(definition) {
     capabilities: Object.freeze([...(definition.capabilities || [])]),
     parameterSchema: definition.parameterSchema || null,
     engine: definition.engine || null,
-    assetAdapter: definition.assetAdapter || null
+    assetAdapter: definition.assetAdapter || null,
+    buildHeightData: typeof definition.buildHeightData === "function" ? definition.buildHeightData : null,
+    renderInspector: typeof definition.renderInspector === "function" ? definition.renderInspector : null
   });
 }
 
-function addBuiltIn(definition) {
-  const normalized = normalizeDefinition(definition);
-  definitions.set(normalized.id, normalized);
-}
+function addBuiltIn(definition) { const normalized = normalizeDefinition(definition); definitions.set(normalized.id, normalized); }
 
 addBuiltIn({
-  id: "lithophane",
-  labelKey: "tool.lithophane",
-  settingsTitleKey: "group.litho",
+  id: "lithophane", labelKey: "tool.lithophane", settingsTitleKey: "group.litho",
   capabilities: ["image-input", "heightmap", "mesh", "stl", "3mf"],
-  engine: "legacy-studio",
-  assetAdapter: "studio-model-v1"
+  engine: "legacy-studio", assetAdapter: "studio-model-v1",
+  buildHeightData: buildLithophaneHeightData, renderInspector: renderLithophaneInspector
 });
 addBuiltIn({
-  id: "emboss",
-  labelKey: "tool.emboss",
-  settingsTitleKey: "group.emboss",
+  id: "emboss", labelKey: "tool.emboss", settingsTitleKey: "group.emboss",
   capabilities: ["image-input", "heightmap", "relief", "mesh", "stl", "3mf"],
-  engine: "legacy-studio",
-  assetAdapter: "studio-model-v1"
+  engine: "legacy-studio", assetAdapter: "studio-model-v1",
+  buildHeightData: buildEmbossHeightData, renderInspector: renderEmbossInspector
 });
 
 export const GENERATOR_REGISTRY = new Proxy(Object.create(null), {
   get: (_, id) => definitions.get(String(id)),
   ownKeys: () => [...definitions.keys()],
   getOwnPropertyDescriptor: (_, id) => definitions.has(String(id))
-    ? { enumerable: true, configurable: true, value: definitions.get(String(id)), writable: false }
-    : undefined,
+    ? { enumerable: true, configurable: true, value: definitions.get(String(id)), writable: false } : undefined,
   set: () => false,
   deleteProperty: () => false
 });
 
 export function registerGeneratorDefinition(definition, { replace = false } = {}) {
   const normalized = normalizeDefinition(definition);
-  if (definitions.has(normalized.id) && !replace) {
-    throw new Error(`Generator Registry: ${normalized.id} is already registered.`);
-  }
+  if (definitions.has(normalized.id) && !replace) throw new Error(`Generator Registry: ${normalized.id} is already registered.`);
   definitions.set(normalized.id, normalized);
   return normalized;
 }
-
 export function unregisterGeneratorDefinition(id) {
   if (id === "lithophane" || id === "emboss") return false;
   return definitions.delete(String(id));
 }
-
-export function getGeneratorDefinition(id) {
-  return definitions.get(String(id)) || null;
-}
-
-export function isRegisteredGenerator(id) {
-  return definitions.has(String(id));
-}
-
-export function listGeneratorDefinitions() {
-  return [...definitions.values()];
-}
+export function getGeneratorDefinition(id) { return definitions.get(String(id)) || null; }
+export function isRegisteredGenerator(id) { return definitions.has(String(id)); }
+export function listGeneratorDefinitions() { return [...definitions.values()]; }
