@@ -15,7 +15,7 @@ async function loadOpenTypeFont(definition) {
   return fontPromises.get(definition.id);
 }
 
-export async function createOpenTypeTextGeometry(THREE, definition, text, options = {}) {
+export async function createOpenTypeTextShapes(definition, text, options = {}) {
   const font = await loadOpenTypeFont(definition);
   const size = Number(options.size) || 7;
   const path = font.getPath(text, 0, 0, size);
@@ -42,6 +42,11 @@ export async function createOpenTypeTextGeometry(THREE, definition, text, option
   const outerIsCCW = signedArea > 0;
   const shapes = shapePath.toShapes(outerIsCCW);
   if (!shapes.length) throw new Error("A kiválasztott betűtípus nem tartalmaz használható körvonalat.");
+  return shapes;
+}
+
+export async function createOpenTypeTextGeometry(THREE, definition, text, options = {}) {
+  const shapes = await createOpenTypeTextShapes(definition, text, options);
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: Number(options.depth) || 1,
     bevelEnabled: Boolean(options.bevelEnabled),
