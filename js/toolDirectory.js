@@ -4,7 +4,7 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&am
 const english = {
  categories:{ai:"AI 3D",generators:"Generators",textures:"Textures",mesh:"Mesh",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"},
  labels:{
- "ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
+ "ai-studio":"AI 3D Studio","ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
  emboss:"Emboss","lithophane":"Lithophane generator","3d-text":"3D text and lettering","keychains-nameplates":"Keychains and nameplates","cutters-stamps":"Cutters and stamps","texture-rollers":"Texture rollers","boxes-gears":"Boxes, gears and mechanisms","qr-braille":"QR and Braille generator",
  "materials-library":"Materials and surface library","color-painting":"Model coloring","uv-tools":"UV and texture tools","engraving-patterns":"Engraving patterns",
  "mesh-import":"3D model import and preview","mesh-repair":"3D Model Repair","mesh-convert":"Mesh format conversion","mesh-thickness":"Wall thickness and hollowing","mesh-section-layout":"Sections and flat layout",
