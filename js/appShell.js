@@ -6,6 +6,7 @@
  */
 
 import { ThreeViewport } from "./threeViewport.js?v=touch-grid-1";
+import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { Preview2DPanel } from "./preview2D.js";
 import { createStudioModelData } from "./studioCore.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
@@ -43,6 +44,7 @@ class StudioAppShell {
   }
 
   async init() {
+    registerThreeGltfExporters();
     const vpContainer = document.getElementById("threeViewportContainer");
     this.viewport = new ThreeViewport(vpContainer);
 
