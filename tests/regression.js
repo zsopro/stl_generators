@@ -186,6 +186,27 @@ const tests = [
     assert(listGeneratorDefinitions().some(item => item.id === id), "A regisztrált generátor nem szerepel a listában.");
     assert(unregisterGeneratorDefinition(id) && !getGeneratorDefinition(id), "A tesztgenerátor eltávolítása hibás.");
   } },
+  { name: "Litofán modul – vastagság leképezése és inverz mód", run: () => {
+    const generator = getGeneratorDefinition("lithophane");
+    assert(typeof generator?.buildHeightData === "function" && typeof generator?.renderInspector === "function", "A Litofán modul nincs teljesen regisztrálva.");
+    const normal = generator.buildHeightData({ lumGrid: new Float32Array([0, 0.5, 1]), minThicknessMm: 1, maxThicknessMm: 3 });
+    assert(normal.frontZ[0] === 3 && normal.frontZ[1] === 2 && normal.frontZ[2] === 1, "A Litofán normál vastagságleképezése hibás.");
+    assert(normal.backZ.every(value => value === 0) && normal.twoSided === false, "A Litofán hátoldali alapállapota hibás.");
+    const inverted = generator.buildHeightData({ lumGrid: new Float32Array([0, 0.5, 1]), minThicknessMm: 1, maxThicknessMm: 3, invertRelief: true });
+    assert(inverted.frontZ[0] === 1 && inverted.frontZ[2] === 3, "A Litofán inverz vastagságleképezése hibás.");
+  } },
+  { name: "Dombormű modul – kétoldalas tükrözött és egyoldalas magasság", run: () => {
+    const generator = getGeneratorDefinition("emboss");
+    assert(typeof generator?.buildHeightData === "function" && typeof generator?.renderInspector === "function", "A Dombormű modul nincs teljesen regisztrálva.");
+    const lumGrid = new Float32Array([0, 0.25, 0.5, 1]);
+    const both = generator.buildHeightData({ lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: true, mirrorBack: true });
+    assert(both.frontZ[0] === 5 && both.frontZ[3] === 1, "A Dombormű elülső magassága hibás.");
+    assert(both.backZ[0] === -1 && both.backZ[3] === -5, "A Dombormű tükrözött hátoldali magassága hibás.");
+    assert(both.thicknessGrid[0] === 6 && both.twoSided === true, "A Dombormű kétoldalas teljes vastagsága hibás.");
+    const one = generator.buildHeightData({ lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: false });
+    assert(one.backZ.every(value => value === 0) && one.twoSided === false, "Az egyoldalas Dombormű hátoldala nem nulla.");
+    assert(one.thicknessGrid[0] === 5, "Az egyoldalas Dombormű vastagsága hibás.");
+  } },
   { name: "Generic Asset – több mesh és bounds", run: () => {
     const asset = createGenericAsset({
       id: "regression-multi-mesh",
