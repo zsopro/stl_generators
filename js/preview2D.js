@@ -35,7 +35,7 @@ export class Preview2DPanel {
         <h4 data-i18n="preview2d.title">2D előnézetek (Eredeti &amp; Maszk)</h4>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <span style="font-size:0.72rem;color:#9aa6bc;" data-i18n="preview2d.original">Eredeti kép</span>'
+            <span style="font-size:0.72rem;color:#9aa6bc;" data-i18n="preview2d.original">Eredeti kép</span>
             <div style="background:#0c0f14;border:1px solid #283246;border-radius:8px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;">
               <img id="restoredOriginalImg" alt="Eredeti kép" style="max-width:100%;max-height:100%;object-fit:contain;display:none;" />
               <span id="restoredOriginalEmpty" style="font-size:0.7rem;color:#64748b;padding:4px;text-align:center;" data-i18n="preview2d.empty">Alap minta</span>
