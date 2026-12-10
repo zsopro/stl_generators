@@ -615,3 +615,83 @@ A közös funkciók ne csak a Lézer kategóriából legyenek elérhetők. A kat
 
 **Elfogadási elv:** egy lézeres funkció csak akkor jelölhető megvalósítottnak vagy ellenőrzöttnek, ha a bemeneti grafika, a belső útvonalmodell, az előnézet és az exportált kimenet egymással összevethető teszteken megfelel. A géptípusonként eltérő viselkedést nem szabad általános kompatibilitásként feltüntetni.
 
+---
+
+## 9. Saját G-code generátorok és 3D nyomtatási szeletelő
+
+**Állapot:** [ELFOGADOTT HOSSZÚ TÁVÚ FEJLESZTÉSI IRÁNY / TERVEZETT FEJLESZTÉS] A platform célja, hogy a lézeres munkafolyamatokhoz saját, ellenőrizhető G-code generátort, hosszabb távon pedig a 3D nyomtatáshoz is saját, precíz szeletelőmotort készítsen. A cél nem egy meglévő szeletelő vagy lézerprogram felületének lemásolása, hanem a platform saját belső adatmodelljére, diagnosztikájára és gépprofiljaira épülő, moduláris gyártás-előkészítő rendszer.
+
+### 9.1. Közös architekturális alapelvek
+
+- [TERVEZETT] A lézeres G-code generátor és a 3D nyomtatási szeletelő külön feldolgozómotor legyen. A két gyártási technológia eltérő geometriát, mozgásokat, paramétereket és biztonsági szabályokat használ; ezeket nem szabad egyetlen összemosott algoritmusba kényszeríteni.
+- [TERVEZETT] Készüljön közös, formátumfüggetlen gépútvonal- és G-code köztes reprezentáció (IR), amely képes a mozgásokat, koordinátákat, sebességeket, művelettípusokat, eszközállapotokat és géphez kötött metaadatokat egyértelműen leírni.
+- [TERVEZETT] A technológiaspecifikus motorok ezt a köztes modellt állítsák elő; a gép-/firmware-specifikus postprocesszorok alakítsák át a kiválasztott vezérlő által támogatott G-code-változatra.
+- [TERVEZETT] A G-code ne közvetlenül a felhasználói felületből, elszórt string-összefűzésekkel készüljön. A generálás determinisztikus, verziózott és tesztelhető feldolgozási lépésekből álljon.
+- [TERVEZETT] Minden generált kimenethez tartozzon gépprofil, technológiai profil, beállítás-pillanatkép, motorverzió és diagnosztikai jelentés, hogy a későbbi reprodukálhatóság biztosítható legyen.
+- [TERVEZETT] Legyen közös G-code parser, statikus validátor, útvonal-vizualizáló, becsült idő- és anyag-/energiafelhasználás-számító, valamint gépágy- és határérték-ellenőrző infrastruktúra. A becslések mindig becslésként jelenjenek meg.
+- [TERVEZETT] A generálás és az ellenőrzés váljon szét: a generátor állítsa elő a kimenetet, a tőle független validátor olvassa vissza és ellenőrizze a parancsokat, koordinátákat, mozgási határértékeket és a technológiai szabályokat.
+- [TERVEZETT] A G-code modalitását és állapotát (például abszolút/relatív pozicionálás, mértékegység, sík, koordinátarendszer, előtolás, orsó/lézer állapot, extruder mód) a parser és a szimulátor explicit állapotgéppel kezelje; ismeretlen vagy nem támogatott parancsot ne értelmezzen csendben félre.
+- [TERVEZETT] A gépvezérlői eltérések adapterekben és postprocesszorokban legyenek kezelve. A támogatott vezérlők listája és a kompatibilitás határai legyenek dokumentáltak; általános G-code kompatibilitást nem szabad automatikusan állítani.
+
+### 9.2. Lézeres G-code generátor
+
+- [TERVEZETT] A Lézer Studio 2D belső geometriai modelljéből közvetlenül generáljon gépútvonalat és vezérlőprofil szerinti G-code-ot.
+- [TERVEZETT] Kezelje külön a rasztergravírozási sorokat, vektoros gravírozást, vonaljelölést és kontúrvágást; minden művelettípushoz saját útvonal-stratégia és paraméterkészlet tartozzon.
+- [TERVEZETT] A vektoros útvonalak feldolgozásánál legyen kontúrzárás-ellenőrzés, duplikált vagy önmetsző szakaszok diagnosztikája, belső/külső kontúrok felismerése, útvonal-összefűzés, belépési/kilépési pont és sorrendoptimalizálás.
+- [TERVEZETT] A rasztergenerátor kezelje a sorirányt, ditheringet, vonalintervallumot/DPI-t, szürkeárnyalatból teljesítményérték képzését és a lézer kikapcsolt állapotában végzett átállásokat.
+- [TERVEZETT] A lézer teljesítményét és engedélyezését a kiválasztott vezérlő dokumentált parancsai szerint állítsa; a gyorsjárat, munkasebesség, lézerbe-/kikapcsolás és irányváltás során ne keletkezhessen nem kívánt sugárzás.
+- [TERVEZETT] A generátor kezelje a gép origóját, munkaterületét, koordináta-irányait, eltolásait, keretezési útvonalát és – támogatott gépeknél – a forgótengelyt.
+- [TERVEZETT] A kimenet előtt ellenőrizze a gépágyon kívülre eső pontokat, a nulla vagy negatív sebességet, a szélsőséges teljesítményt, a hiányzó lézer-off állapotot, a nem támogatott parancsokat és a veszélyes mozgási átmeneteket.
+- [TERVEZETT] Készüljön szimulátor, amely színekkel vagy más jól megkülönböztethető jelöléssel mutatja a gyorsjáratot, gravírozást, vágást, lézerállapotot, sorrendet és a gép munkaterületét.
+- [TERVEZETT] Elsőként egy dokumentált, jól tesztelhető vezérlőprofil-család támogatása készüljön el; további vezérlők csak külön postprocesszorral és kompatibilitási tesztekkel kerüljenek be.
+- [TERVEZETT] A lézeres G-code export kezdetben letölthető fájl legyen. Közvetlen gépkapcsolat és lézerindítás csak külön biztonsági és architekturális döntés után vizsgálható.
+
+### 9.3. Saját 3D nyomtatási szeletelő
+
+- [TERVEZETT] Készüljön saját 3D szeletelőmotor, amely STL/3MF és később további támogatott 3D formátumok belső hálómodelljéből rétegeket, kontúrokat, kitöltéseket és nyomtatási útvonalakat állít elő.
+- [TERVEZETT] A szeletelő a platform közös hálódiagnosztikájára épüljön, de a hibás háló automatikus javítása ne történjen észrevétlenül. A javítás legyen külön, naplózott és visszaellenőrzött lépés.
+- [TERVEZETT] Alap geometriai funkciók: síkkal történő rétegmetszés, kontúrok összerendezése, lyukak és belső szigetek felismerése, nyitott/önmetsző kontúrok kezelése, vékony falak és kis részletek diagnosztikája.
+- [TERVEZETT] Alap útvonalstratégiák: külső és belső falak, felső/alsó rétegek, kitöltés, perem (brim), szoknya (skirt), támaszok és utazó mozgások. Minden stratégia legyen külön tesztelhető és kapcsolható.
+- [TERVEZETT] Legyen változó rétegmagasság és adaptív rétegezés, ha a geometria és a nyomtatóprofil ezt indokolja; a rétegváltás, első réteg és felső/alsó zárás külön ellenőrzést kapjon.
+- [TERVEZETT] A falak és kitöltések találkozásánál a szeletelő kezelje a vonalszélességet, átfedést, hézagokat, vékony falakat, apró szigeteket és az útvonalak folytonosságát.
+- [TERVEZETT] A támaszgenerálás külön modul legyen: túlnyúlásvizsgálat, támasz-elhelyezés, érintkezési hézag, interfészrétegek, fa-/tree support későbbi lehetőségként. A támasz ne fedjen el szükségtelenül fontos felületeket vagy üregeket.
+- [TERVEZETT] A nyomtatási útvonalakhoz tartozzon sebesség, gyorsulás, jerk vagy firmware-specifikus mozgásparaméter, hűtés, hőmérséklet, visszahúzás, wipe/coast és egyéb extruderbeállítás; csak a kiválasztott gépprofil által támogatott parancs készüljön.
+- [TERVEZETT] A motor kezelje az egy- és többextruderes, valamint a későbbi többanyag-/többszínű munkafolyamatokat. A szín-/anyagváltás, purge tower, purge line és filamentcsere gépfüggő művelet legyen.
+- [TERVEZETT] A 3MF anyag- és színcsoportokat a szeletelési folyamat lehetőség szerint őrizze meg, és az anyag-hozzárendeléseket ellenőrizhető módon alakítsa nyomtatási extruder-/eszköz-hozzárendeléssé.
+- [TERVEZETT] Legyen nyomtató- és firmware-profil: gépkinematika, tengelyhatárok, munkatér, origó, extruderek, fúvóka, filament, hőmérsékleti és mozgási korlátok, start/end G-code és támogatott funkciók.
+- [TERVEZETT] A szeletelés után legyen rétegenkénti vizualizáló, amely megmutatja a falakat, kitöltést, támaszokat, utazó mozgásokat, extruder-/színváltásokat, rétegidőt és becsült anyagfelhasználást.
+- [TERVEZETT] A kimenet előtt ellenőrizze a munkatér-határokat, a réteg- és útvonalgeometriát, a nem támogatott parancsokat, az extruderállapotot, a filamentmennyiséget és a gépprofil-korlátokat.
+- [TERVEZETT] A saját szeletelő fokozatosan készüljön: először egyszerű, egyfúvókás FDM és alap geometriák, utána összetettebb támaszok, többanyagú/többszínű nyomtatás és speciális firmware-funkciók.
+
+### 9.4. Közös G-code ellenőrzés és vizualizáció
+
+- [TERVEZETT] A G-code parser soronként és parancsonként értelmezze a modalitásokat, a koordinátákat, az előtolást, a lézer-/extruderállapotot és a gépállapotot; a parser ne hajtson végre gépmozgást.
+- [TERVEZETT] A validátor külön ellenőrizze a szintaktikai helyességet, a gép-/firmware-kompatibilitást, a koordináta-határokat, a sebesség- és teljesítménykorlátokat, a technológiai állapotátmeneteket és a veszélyes vagy ismeretlen parancsokat.
+- [TERVEZETT] A G-code visszaolvasása és vizualizálása független legyen a generátortól, hogy a generátor hibái ne maradjanak rejtve a saját előnézetben.
+- [TERVEZETT] A felhasználó tételes jelentést kapjon: melyik parancs vagy útvonalszakasz hibás, miért, milyen következménnyel járhat, és milyen javítási lehetőség van.
+- [TERVEZETT] Legyen összehasonlítás a tervezett útvonalmodell és a visszaolvasott G-code útvonal között; a geometriai eltérés, kihagyott művelet vagy nem támogatott utasítás exportblokkoló hiba lehessen.
+- [TERVEZETT] A G-code megtekintő ugyanazt a közös parser/állapotgépet használja mindkét technológiához, de a lézeres és 3D nyomtatási mozgások eltérő vizuális rétegeket és magyarázatokat kapjanak.
+
+### 9.5. Tesztelési és elfogadási szintek
+
+- [TERVEZETT] Minden geometriai algoritmushoz kis, kézzel ellenőrizhető referenciaeset, regressziós teszt és határesetkészlet tartozzon.
+- [TERVEZETT] A generált G-code-ot független parserrel is vissza kell olvasni; a generátor saját belső adatai önmagukban nem igazolják a kimenet helyességét.
+- [TERVEZETT] Készüljön determinisztikus tesztkészlet: azonos bemenet és beállítás azonos útvonalat és G-code-ot eredményezzen, kivéve a dokumentált, szándékos változó adatokat.
+- [TERVEZETT] A referenciafájlokat ismert szeletelőkkel, G-code elemzőkkel vagy szimulátorokkal is össze kell vetni, ahol ez jogilag és technikailag megengedett; az eltéréseket dokumentálni kell.
+- [TERVEZETT] A gép nélküli szimuláció és statikus ellenőrzés nem helyettesíti a valós géppróbát. A hardveres elfogadási teszt csak felügyelt, biztonságos körülmények között történhet.
+- [TERVEZETT] Egy gép-/firmware-profil csak a saját tesztmátrixán sikeresen ellenőrzött funkciókra kaphat támogatott státuszt.
+
+### 9.6. Javasolt fejlesztési sorrend
+
+1. Közös G-code parser, modalitás-állapotgép, útvonal-köztes modell és független validátor megtervezése.
+2. G-code vizualizáló és visszaellenőrző eszköz elkészítése tesztfájlokkal.
+3. Lézeres 2D útvonal-generátor első vezérlőprofilhoz, előnézettel, statikus validálással és letölthető G-code-dal.
+4. Lézeres rasztergravírozási útvonalak, műveleti sorrend és további vezérlőprofilok.
+5. Egyszerű, egyfúvókás 3D FDM szeletelő alap külső/belső falakkal, kitöltéssel és utazó mozgásokkal.
+6. Nyomtatóprofilok, hőmérséklet- és extruderkezelés, start/end G-code, rétegenkénti vizualizáció.
+7. Támaszok, adaptív rétegek, vékony falak és összetettebb geometriai esetek.
+8. Többanyagú/többszínű nyomtatás, 3MF anyag-hozzárendelés és speciális firmware-funkciók.
+9. Kiterjedt regressziós, független parseres és szimulátoros tesztelés, majd felügyelt valós géppróbák.
+
+**Elfogadási elv:** saját szeletelő vagy G-code generátor csak akkor tekinthető használhatónak, ha az előállított útvonalat egy tőle független visszaolvasó is helyesen értelmezi, a gépprofil korlátait betartja, és a referencia- illetve hardveres teszteken igazoltan megfelel. A „G-code elkészült” önmagában nem jelent gépkompatibilitást vagy biztonságos végrehajthatóságot.
+
