@@ -88,3 +88,27 @@ button{border:0;border-radius:10px;padding:12px 10px;font:inherit;font-size:.82r
  .actions{grid-template-columns:1fr}
  .specs{font-size:.64rem}
 }
+
+
+/* Mobilon a sticky előnézet teljesen takarja a mögötte görgetett beállításokat. */
+@media(max-width:850px){
+ .stage-group{
+  position:sticky;
+  top:var(--topbar-height);
+  z-index:120;
+  isolation:isolate;
+  background:#101a2a;
+ }
+ .stage-group::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:-1px;
+  right:-1px;
+  top:-10px;
+  height:10px;
+  background:var(--bg);
+  pointer-events:none;
+ }
+ .preview{background:#111b2b}
+}
