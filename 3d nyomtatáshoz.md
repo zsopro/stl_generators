@@ -879,7 +879,7 @@ A forrásellenőrzés nem helyettesíti a böngészős, mobilos vagy külső sze
 Új modulok:
 
 - `js/genericAssetCore.js`: verziózott, milliméter-alapú, több mesh-t támogató asset-szerződés.
-- `js/studioAssetAdapters.js`: adapter a jelenlegi Litofán/Dombormű Studio mesh és az importált STL/3MF mesh generikus assetté alakítására.
+- `js/studioAssetAdapters.js`: adapter a jelenlegi Litofán/Dombormű Studio mesh, az importált STL/3MF mesh és az önálló Three.js `Object3D` mesh-ek generikus assetté alakítására. A Three.js adapter a világtranszformációt a pozíciókba süti, így nem ad át Three.js objektumot a Core-nak.
 
 A generikus asset első szerződésverziója tartalmazza:
 
@@ -896,7 +896,7 @@ A generikus asset első szerződésverziója tartalmazza:
 
 A régi Studio Core szerződése változatlan maradt. A Litofán/Dombormű adapter a meglévő `buildStudioMesh()` eredményéből készít generikus assetet; nem írja át a régi generátor algoritmusait. Az import adapter az importáló által már milliméterre normalizált mesh-adatot fogadja.
 
-A generátorregiszter kibővült deklaratív képességmezőkkel és dinamikus regisztrációs API-val. A két beépített generátor továbbra is a legacy Studio motorhoz és az új `studio-model-v1` adapterhez van rendelve.
+A generátorregiszter kibővült deklaratív képességmezőkkel és dinamikus regisztrációs API-val. A regiszter élő, csak olvasható nézetet ad, így az újonnan regisztrált definíciók a lekérdezhető objektumban is megjelennek. A két beépített generátor továbbra is a legacy Studio motorhoz és az új `studio-model-v1` adapterhez van rendelve.
 
 ### 12.4. Új regressziós esetek
 
@@ -907,14 +907,14 @@ A `tests/regression.js` fájlban új esetek szerepelnek:
 3. nem létező háromszög-anyag hivatkozás elutasítása;
 4. Litofán/Dombormű Studio adapter;
 5. importált mesh adapter;
-6. dinamikus generátor-regisztráció és eltávolítás.
+6. dinamikus generátor-regisztráció, élő regiszternézet és eltávolítás;\n7. Three.js Object3D adapter, világkoordináták és anyagmetaadat.
 
 **Ezeket a teszteket még nem szabad sikeresnek jelölni:** a böngészős tesztfuttatás ebben a munkamenetben nem történt meg.
 
 ### 12.5. Nyitott feladatok a generikus 3D alap befejezéséhez
 
 1. A generikus asset-séma külön JSON-séma vagy géppel ellenőrizhető szerződésdokumentum formájában történő rögzítése.
-2. A kulcstartó saját Three.js mesh-ének adaptere és integrációs próbája.
+2. A kulcstartó tényleges modellobjektumának adapteren keresztüli bekötése és integrációs próbája (az általános Three.js Object3D adapter már elkészült).
 3. A ThreeViewport generikus asset fogadására alkalmas, a legacy belépési pontot megőrző API-ja.
 4. Generikus asset alapú STL/3MF export adapterek; a legacy exportok visszafelé kompatibilis megőrzésével.
 5. Projektmentési séma bővítése generátorazonosítóval, asset-forrásmetaadattal és verzióval.
