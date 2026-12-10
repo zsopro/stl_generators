@@ -1,4 +1,4 @@
-import {bounds} from "./document.js";
+import {bounds} from "./objectModel.js";
 const NS="http://www.w3.org/2000/svg";
 const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
 export function pathData(points,closed=false){if(!points.length)return"";let d="M "+points[0].x+" "+points[0].y;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}else d+=` L ${b.x} ${b.y}`;}if(closed&&points.length>2){const a=points.at(-1),b=points[0];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}d+=" Z";}return d;}
