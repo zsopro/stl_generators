@@ -14,16 +14,21 @@ export function validateOperation(value){
  if(!Number.isFinite(+value?.lineInterval)||+value.lineInterval<.01||+value.lineInterval>10)errors.push("A vonaltávolság 0,01–10 mm közötti legyen.");
  return {valid:errors.length===0,errors,operation:op};
 }
+function measurePath(object){
+ const points=object?.points||[];let length=0;
+ const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+ const cubic=(p0,p1,p2,p3)=>{let total=0,previous=p0;for(let step=1;step<=16;step++){const t=step/16,u=1-t,next={x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y};total+=distance(previous,next);previous=next;}return total;};
+ if(points.length>1){const segments=points.length-1+(object.closed?1:0);for(let i=0;i<segments;i++){const a=points[i%points.length],b=points[(i+1)%points.length];length+=a.out||b.in?cubic(a,a.out||a,b.in||b,b):distance(a,b);}return length;}
+ if(object?.type==="line")return Math.hypot(object.w,object.h);
+ if(object?.type==="ellipse"){const a=Math.abs(object.w)/2,b=Math.abs(object.h)/2;return Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));}
+ return object?2*(Math.abs(object.w)+Math.abs(object.h)):0;
+}
 export function estimateOperation(object,operation=object?.operation||DEFAULT_OPERATION){
- const op=normalizeOperation(operation),points=object?.points||[];
- let length=0;
- if(points.length>1)for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
- else if(object?.type==="line")length=Math.hypot(object.w,object.h);
- else if(object?.type==="ellipse")length=Math.PI*(3*(Math.abs(object.w)+Math.abs(object.h))-Math.sqrt((3*Math.abs(object.w)+Math.abs(object.h))*(Math.abs(object.w)+3*Math.abs(object.h))));
- else if(object)length=2*(Math.abs(object.w)+Math.abs(object.h));
- const area=Math.max(0,Math.abs(object?.w||0)*Math.abs(object?.h||0));
- const fillLines=op.mode==="fill"?Math.ceil(Math.max(Math.abs(object?.h||0),Math.abs(object?.w||0))/op.lineInterval):0;
- const pathMm=op.mode==="fill"?length+fillLines*Math.max(Math.abs(object?.w||0),Math.abs(object?.h||0)):length;
+ const op=normalizeOperation(operation),width=Math.abs(object?.w||0),height=Math.abs(object?.h||0),length=measurePath(object);
+ const area=Math.max(0,width*height);
+ const horizontal=op.direction!=="vertical",fillLines=op.mode==="fill"?Math.ceil((horizontal?height:width)/op.lineInterval):0;
+ const scanLength=horizontal?width:height;
+ const pathMm=op.mode==="fill"?length+fillLines*scanLength:length;
  return {pathMm:+pathMm.toFixed(2),passes:op.passes,fillLines,estimatedSeconds:Math.ceil(pathMm*op.passes/(op.speed/60)),areaMm2:+area.toFixed(2)};
 }
 export function buildOperationPlan(objects){
