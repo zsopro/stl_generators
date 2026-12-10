@@ -3,7 +3,8 @@
 > A térkép a feature/multicolor-3mf ág aktuális GitHub-fájlszerkezete alapján készült. A modulok szerepét a fájlnevek és az ellenőrzött import-/hívási kapcsolatok alapján foglalja össze. Ahol a pontos szerep nem volt teljesen ellenőrizhető, a leírás általános.
 
 ## Gyökér
-- index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.\n- import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
+- index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.
+- import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
 - catalog.json – Gyökérszintű katalógusadat.
 - styles.css – Gyökérszintű stílusfájl.
 - README.md – Rövid projekt-azonosító.
@@ -14,12 +15,14 @@
 - projekt leirat.md – A megvalósult rendszer műszaki leírása.
 
 ## CSS, adatok és lokalizáció
-- css/layout.css – Fő alkalmazás felületi elrendezése.\n- css/importWorkspace.css – Az önálló import/javítás oldal reszponzív stílusai.
+- css/layout.css – Fő alkalmazás felületi elrendezése.
+- css/importWorkspace.css – Az önálló import/javítás oldal reszponzív stílusai.
 - data/catalog.json – Katalógusadat-fájl; az aktív felhasználási útvonalát külön ellenőrizni kell.
 - locales/hu.json, locales/en.json – Magyar és angol fordítási szótárak.
 
 ## JavaScript – aktív alkalmazás és nézet
-- js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.\n- js/importWorkspace.js – Az import.html felület fájlfeltöltése, Three.js előnézete, diagnosztika, opcionális mesh-javítás és STL-export.
+- js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.
+- js/importWorkspace.js – Az import.html felület fájlfeltöltése, Three.js előnézete, diagnosztika, opcionális mesh-javítás és STL-export.
 - js/threeViewport.js – Three.js WebGL 3D nézet, kamera/vezérlés, anyagok és fallback.
 - js/preview2D.js – Korábbi 2D maszk-előnézet modul; a félreérthető második előnézeti kártya jelenleg nem jelenik meg.
 - js/i18n.js – Nyelvválasztás és fordítási segédrendszer.
@@ -160,7 +163,14 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - Az importáló az eredeti File/Blob referenciát visszaadja, de nem módosítja és nem írja felül a forrásfájlt.
 - `tests/regression.js` – bináris STL, ASCII STL, csonka STL és egyszerű tárolt ZIP-es 3MF import regressziós esetek.
 - Korlát: a fájlimport API elkészült, de még nincs felhasználói feltöltőfelület, 3D előnézeti bekötés vagy javítási/export munkafolyamat. Böngészős tesztfuttatás még szükséges.
-\n\n## Importáló munkafelület\n- [MEGVALÓSÍTOTT] Az `import.html` közvetlenül elérhető, és a főoldal Háló kategóriájából, mobilmenüjéből, valamint a Háló dashboard-kártyáról is megnyitható.\n- STL (bináris/ASCII) és a `meshImport.js` által támogatott 3MF fájlok feltöltése, forgatható Three.js előnézete és hálódiagnosztikája.\n- Opcionális, konzervatív javítás után STL-letöltés. A 3MF-be exportálás, komponens-alapú 3MF objektumok és automatikus hézagzárás nem része ennek az első UI-változatnak.\n- A felület böngészős runtime- és mobiltesztje még szükséges; a GitHub-commit önmagában nem igazolja a futtatást.\n
+
+
+## Importáló munkafelület
+- [MEGVALÓSÍTOTT] Az `import.html` közvetlenül elérhető, és a főoldal Háló kategóriájából, mobilmenüjéből, valamint a Háló dashboard-kártyáról is megnyitható.
+- STL (bináris/ASCII) és a `meshImport.js` által támogatott 3MF fájlok feltöltése, forgatható Three.js előnézete és hálódiagnosztikája.
+- Opcionális, konzervatív javítás után STL-letöltés. A 3MF-be exportálás, komponens-alapú 3MF objektumok és automatikus hézagzárás nem része ennek az első UI-változatnak.
+- A felület böngészős runtime- és mobiltesztje még szükséges; a GitHub-commit önmagában nem igazolja a futtatást.
+
 
 ## Eszközkatalógus és előkészített aloldalak
 - `data/toolDirectory.json`: a nyolc fő kategória közös adatforrása, az eszközök címeivel, leírásaival, státuszával és útvonalával.
@@ -212,4 +222,4 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/document.js` – 6-os dokumentumverzió; régebbi projektek automatikus migrációja, szöveg-, kép- és raszterbeállításokkal.
 - `tests/regression.js` – Külön regressziós esetek az útvonal-generálásra, rasztermenetekre és böngészős képfeldolgozásra.
 
-**Korlátozások és következő fejlesztési kör:** az útvonalterv gépfüggetlen JSON, nem G-code és nem vezérel lézert. A szövegobjektumok a böngésző Canvas API-ján keresztül ideiglenes raszterforrássá alakulnak az útvonal-exporthoz; a projektben továbbra is szerkeszthető szövegként tárolódnak. A kitöltés egyelőre geometriai raszterútvonal, nem gépvezérlő-specifikus teljesítmény-/sebességmoduláció. A böngészős, mobilos és valós felhasználói elfogadási teszt még hátravan.
+**Korlátozások és következő fejlesztési kör:** az útvonalterv gépfüggetlen JSON, nem G-code és nem vezérel lézert. A szövegobjektumok a böngésző Canvas API-ján keresztül ideiglenes raszterforrássá alakulnak az útvonal-exporthoz; a projektben továbbra is szerkeszthető szövegként tárolódnak. A raszterútvonal vízszintes vagy függőleges irányban, több menetben is előállítható. A kitöltés egyelőre geometriai raszterútvonal, nem gépvezérlő-specifikus teljesítmény-/sebességmoduláció. A böngészős, mobilos és valós felhasználói elfogadási teszt még hátravan.
