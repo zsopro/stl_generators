@@ -54,6 +54,7 @@ class StudioAppShell {
       langSelect.value = getLanguage();
     }
     applyTranslationsToDOM(document);
+    await (window.__toolDirectoryReady || Promise.resolve());
     this.bindShellChrome();
     initAi3DStudioUI(this);
     await this.loadCatalog();
