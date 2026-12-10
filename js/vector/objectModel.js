@@ -8,7 +8,7 @@ export function addObject(doc,obj){
     id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,
     points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
     stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
-    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,operation:normalizeOperation(obj.operation),layerId
+    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,operation:normalizeOperation(obj.operation),text:obj.text??"",fontSize:obj.fontSize??12,fontFamily:obj.fontFamily??"Arial",imageSource:obj.imageSource??"",imageData:obj.imageData??"",rasterWidth:obj.rasterWidth??0,rasterHeight:obj.rasterHeight??0,layerId
   };
   doc.objects.push(item);return item;
 }
