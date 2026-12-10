@@ -6,7 +6,7 @@ export async function processRasterImage(source,options={}){
  const width=Math.max(1,Math.round(image.naturalWidth*scale)),height=Math.max(1,Math.round(image.naturalHeight*scale));
  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw new Error("A böngésző nem támogatja a képfeldolgozást.");
  ctx.drawImage(image,0,0,width,height);const frame=ctx.getImageData(0,0,width,height),data=frame.data;
- const brightness=clamp(+options.brightness||0,-100,100),contrast=clamp(+options.contrast||0,-100,100),gamma=clamp(+options.gamma||1,.1,4),threshold=clamp(+options.threshold||128,0,255);
+ const brightness=clamp(+options.brightness||0,-100,100),contrast=clamp(+options.contrast||0,-100,100),gamma=clamp(+options.gamma||1,.1,4),threshold=clamp(Number.isFinite(+options.threshold)?+options.threshold:128,0,255);
  const factor=(259*(contrast+255))/(255*(259-contrast)),gray=new Float32Array(width*height);
  for(let i=0,p=0;i<data.length;i+=4,p++){const alpha=data[i+3]/255;let lum=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];lum=clamp(factor*(lum-128)+128+brightness*2.55,0,255);lum=255*Math.pow(lum/255,1/gamma);gray[p]=lum*alpha+255*(1-alpha);}
  const mode=["none","threshold","floyd-steinberg","bayer"].includes(options.dither)?options.dither:"floyd-steinberg";
