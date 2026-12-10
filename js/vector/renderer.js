@@ -14,11 +14,21 @@ function makeObjectNode(o){
 }
 function styleObject(n,o){if(o.type!=="image"&&o.type!=="text"){n.setAttribute("fill",["polygon","star"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill));n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);n.setAttribute("stroke-linejoin","round");n.setAttribute("stroke-linecap","round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
 export function render(doc,art,selection,selectedIds=[],activeNode=null){
+ const hitLayer=document.getElementById("hitLayer");
  const selected=new Set(Array.isArray(selectedIds)?selectedIds:[selectedIds]),layers=doc.layers||[],layerMap=new Map(layers.map((layer,index)=>[layer.id,{...layer,index}]));
- art.replaceChildren();selection.replaceChildren();
+ art.replaceChildren();selection.replaceChildren();hitLayer?.replaceChildren();
  const objects=[...doc.objects].sort((a,b)=>(layerMap.get(a.layerId)?.index??0)-(layerMap.get(b.layerId)?.index??0));
- for(const o of objects){const layer=layerMap.get(o.layerId);if(!o.visible||layer?.visible===false)continue;const n=styleObject(makeObjectNode(o),o);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
-  if(selected.has(o.id)){const b=bounds(o);selection.append(el("rect",{x:b.x-1,y:b.y-1,width:Math.max(2,b.w+2),height:Math.max(2,b.h+2),fill:"none",stroke:"#1683ff","stroke-width":.7,"stroke-dasharray":"2 1","pointer-events":"none"}));
+ for(const o of objects){
+  const layer=layerMap.get(o.layerId);if(!o.visible||layer?.visible===false)continue;
+  const n=styleObject(makeObjectNode(o),o);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
+  if(hitLayer){
+   const hit=["image","text"].includes(o.type)?el("rect",{x:o.x,y:o.y,width:Math.max(.01,Math.abs(o.w||0)),height:Math.max(.01,Math.abs(o.h||0))}):makeObjectNode(o);
+   const closed=["rect","roundedRect","ellipse","polygon","star"].includes(o.type)||(o.closed&&["polyline","bezier","freehand"].includes(o.type));
+   hit.setAttribute("fill",closed||["image","text"].includes(o.type)?"transparent":"none");
+   hit.setAttribute("stroke","transparent");hit.setAttribute("stroke-width","14");hit.setAttribute("stroke-linecap","round");hit.setAttribute("stroke-linejoin","round");hit.setAttribute("vector-effect","non-scaling-stroke");hit.setAttribute("pointer-events","all");hit.dataset.id=o.id;hit.dataset.hitTarget="true";hitLayer.append(hit);
+  }
+  if(selected.has(o.id)){
+   const b=bounds(o);selection.append(el("rect",{x:b.x-1,y:b.y-1,width:Math.max(2,b.w+2),height:Math.max(2,b.h+2),fill:"none",stroke:"#1683ff","stroke-width":.7,"stroke-dasharray":"2 1","pointer-events":"none"}));
    if(["polyline","polygon","star","freehand","bezier"].includes(o.type))for(let i=0;i<o.points.length;i++){const p=o.points[i];if(o.type==="bezier")for(const side of ["in","out"])if(p[side]){const h=p[side];selection.append(el("line",{x1:p.x,y1:p.y,x2:h.x,y2:h.y,stroke:"#1683ff","stroke-width":.45,"pointer-events":"none"}));const handle=el("circle",{cx:h.x,cy:h.y,r:1.5,fill:"#60a5fa",stroke:"#0756a5","stroke-width":.5});handle.dataset.handle=side;handle.dataset.node=i;handle.dataset.id=o.id;selection.append(handle);}
     const isActive=activeNode&&activeNode.id===o.id&&activeNode.index===i,h=el("circle",{cx:p.x,cy:p.y,r:isActive?2.8:2.1,fill:isActive?"#f59e0b":"#fff",stroke:"#0878e8","stroke-width":.8});h.dataset.node=i;h.dataset.id=o.id;selection.append(h);
    }
