@@ -87,8 +87,8 @@ async function loadFile(file){
   if(!file||busy)return;
   resetResults();busy=true;$("modelFile").disabled=true;setStatus("Fájl beolvasása folyamatban…");
   try{
-    const result=await import3DModel(file);imported=result;showMesh(result.mesh);showMetadata(result);
-    $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setStatus("Sikeres import: "+file.name+" · indítsd el az ellenőrzést.");
+    const result=await import3DModel(file,{tolerant:true});imported=result;showMesh(result.mesh);showMetadata(result);
+    $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setStatus((result.mesh.partial?"Részleges helyreállítás":"Sikeres import")+": "+file.name+" · indítsd el az ellenőrzést.",!!result.mesh.partial);
   }catch(error){resetResults();$("formatChip").textContent="Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
   finally{busy=false;$("modelFile").disabled=false;}
 }
