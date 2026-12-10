@@ -13,7 +13,7 @@ import { SnapshotHistory } from "../js/vector/history.js";
 import { resizeObjectToBounds,translateObject } from "../js/vector/transforms.js";
 import { parseProject,serializeProject } from "../js/vector/projectIO.js";
 import { resolveSelection } from "../js/vector/selection.js";
-import {normalizeOperation,validateOperation,estimateOperation,buildOperationPlan} from "../js/vector/operationModel.js";
+import {normalizeOperation,validateOperation,estimateOperation,buildOperationPlan} from "../js/vector/operationModel.js";\nimport {generateToolpaths} from "../js/vector/toolpathGenerator.js";\nimport {processRasterImage} from "../js/vector/rasterImage.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -356,6 +356,30 @@ const tests = [
     assert(loaded.objects[0].operation.passes===4&&loaded.objects[0].operation.airAssist,"A projekt elvesztette a vágási paramétereket.");
     const old=normalizeDocument({version:4,objects:[{id:"v1",type:"rect",w:5,h:5}]});
     assert(old.objects[0].operation.mode==="line"&&old.objects[0].operation.passes===1,"A régi projekt nem kapott biztonságos alapértelmezett műveletet.");
+  } },
+
+  { name: "Lézer útvonalak – zárt kontúr és kitöltési raszter", run: () => {
+    const rect={id:"cut1",type:"rect",x:0,y:0,w:20,h:10,closed:true,visible:true,operation:{mode:"cut",speed:1000,power:40,passes:1}};
+    const fill={id:"fill1",type:"polygon",x:0,y:0,w:20,h:10,closed:true,visible:true,points:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],operation:{mode:"fill",speed:1000,power:30,passes:1,lineInterval:1}};
+    const result=generateToolpaths([rect,fill]);
+    assert(result.paths.some(p=>p.objectId==="cut1"&&p.closed&&p.points.length===4),"A vágási kontúr útvonala hibás.");
+    assert(result.paths.filter(p=>p.objectId==="fill1").length===10,"A kitöltés nem generált tíz rasztersort.");
+    assert(result.warnings.length===0,"A vektoros útvonalterv váratlan figyelmeztetést adott.");
+  } },
+  { name: "Lézer útvonalak – képraszter sorok és több menet", run: () => {
+    const image={id:"img1",type:"image",x:5,y:7,w:30,h:20,rasterWidth:4,rasterHeight:3,imageData:"data:image/png;base64,AA==",visible:true,operation:{mode:"image",speed:1000,power:25,passes:2,lineInterval:.1}};
+    const result=generateToolpaths([image]);
+    assert(result.rasters.length===1&&result.rasters[0].width===4,"A raszterforrás metaadata hiányzik.");
+    assert(result.paths.length===6&&result.paths[0].pass===1&&result.paths[3].pass===2,"A képraszter nem bontódott sorokra és menetekre.");
+  } },
+  { name: "Raszterfeldolgozás – szürkeárnyalat és dithering PNG előnézet", run: async () => {
+    const canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
+    const ctx=canvas.getContext("2d"),pixels=ctx.createImageData(2,2);
+    const values=[0,80,170,255];for(let i=0;i<4;i++){pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=values[i];pixels.data[i*4+3]=255;}
+    ctx.putImageData(pixels,0,0);
+    const processed=await processRasterImage(canvas.toDataURL("image/png"),{dither:"floyd-steinberg",threshold:128,maxSide:64});
+    assert(processed.width===2&&processed.height===2,"A feldolgozott kép mérete hibás.");
+    assert(processed.grayscale&&processed.dataUrl.startsWith("data:image/png;base64,"),"A szürkeárnyalatos PNG előnézet nem készült el.");
   } },
   { name: "Lézer kijelölés – zárolt réteg objektuma nem jelölhető ki", run: () => {
     const d=createDocument(),o=addObject(d,{type:"rect"});updateLayer(d,o.layerId,{locked:true});
