@@ -168,3 +168,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tool.html` + `js/toolPage.js` + `css/toolPage.css`: egyedi eszközazonosító alapján külön aloldalt jelenít meg; a még el nem készült funkciókat Hamarosan státusszal mutatja.
 - A működő Litofán, Dombormű és hálóimport/javítás eszközök a meglévő munkafelületre mutatnak.
 
+## Kategóriaoldalak és vizuális eszközcsempék
+- `category.html`: kategóriaoldal, a `?category=<id>` paraméter alapján.
+- `js/categoryPage.js`: a közös `data/toolDirectory.json` katalógusból felépíti az adott kategória eszközcsempéit, rövid leírással, státusszal és témához illő SVG-miniatúrával.
+- `css/categoryPage.css`: reszponzív, mobilon egyoszlopos csemperács.
+- A kezdőlap nyolc kategóriacsempéje a megfelelő kategóriaoldalra vezet. Az eszközcsempék a működő eszközöknél a meglévő munkafelületre, a tervezetteknél a saját eszköz-előnézeti oldalra vezetnek.
+- `js/appShell.js`: kezeli a kategóriaoldalról érkező, már működő AI 3D, Dombormű és Litofán eszköz közvetlen megnyitását.
+
