@@ -236,3 +236,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `laser-vector.html` – Új Optimalizált útvonalterv előnézete gomb; a sorrend, a munka-/üresjárati távolság, időbecslés, duplikátumok és munkaterületen kívüli elemek összesítése megjeleníthető. Az export ugyanazt az optimalizált útvonaltervet menti JSON-ba.
 - `tests/laser-vector-model.test.js` – Tesztek a belső kontúrok előresorolására, duplikátumok kiszűrésére, eltérő lézerparaméterek megőrzésére, határellenőrzésre és idő-/üresjárati becslésre.
 - Korlát: ez továbbra is gépfüggetlen útvonal-optimalizálás. A sebességváltások, gyorsulás/jerk, kerf-kompenzáció, tabs/bridges, lead-in/lead-out és a gép firmware sajátosságai még nem részei; ezek a későbbi gépprofil/G-code réteg feladatai.
+
+
+## Kulcstartó szerkesztési teljesítmény, Z-pozíció és közös előzmények
+- `js/keychain.js` – A feliratok X/Y/Z pozíciója a már létrehozott 3D objektum transzformációjával frissül; a mozgatás nem építi újra a betűgeometriát.
+- `js/keychain.js` – A furat X/Y/átmérő húzás közben könnyített kör-előnézetet használ, a tényleges alaptest-furat csak a beállítás rögzítésekor épül újra.
+- `keychain.html` – Feliratonkénti Z-pozíció (mm) és Z-magasság (mm) vezérlők; a Z-pozíció a kulcstartó felső felületéhez viszonyított. A szöveg Z-magassága domború és sík elhelyezési módban is érvényes.
+- `js/editorHistory.js` – Közös, 20 lépéses előzménykezelő a különálló szerkesztőoldalakhoz; visszavonás/újra, Ctrl+Z/Ctrl+Y, új kép betöltésekor előzmény-újrakezdés.
+- `keychain.html` és `lito&dombor.html` – Közös előzményvezérlők; a Litofán/Dombormű oldal a generátor megfelelő újragenerálásával állítja vissza a beállításokat.
+- `css/sharedStudioSkin.css` – A kulcstartós sötétkék/narancs színrendszer közös témája a Kulcstartó, Litofán és Dombormű oldalakon.
+- [ELLENŐRZÉS KORLÁTJA] A forrásfájlok GitHubon visszaolvasva; a CI szintaxis- és generátortesztjeinek eredménye, mobilos/asztali interakcióteszt, valamint STL/3MF export és szeletelőpróba még szükséges.
