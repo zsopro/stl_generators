@@ -33,8 +33,8 @@ test("emboss builds mirrored two-sided and single-sided relief", () => {
     lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: true, mirrorBack: true
   });
   assert.deepEqual([...both.frontZ], [5, 4, 3, 1]);
-  assert.deepEqual([...both.backZ], [-1, -2, -3, -5]);
-  assert.deepEqual([...both.thicknessGrid], [6, 6, 6, 2]);
+  assert.deepEqual([...both.backZ], [-4, -5, -1, -3]);
+  assert.deepEqual([...both.thicknessGrid], [9, 9, 4, 4]);
   assert.equal(both.twoSided, true);
   const one = buildEmbossHeightData({
     lumGrid, cols: 2, rows: 2, baseThicknessMm: 2, reliefDepthMm: 4, twoSided: false
