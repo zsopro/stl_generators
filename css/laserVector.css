@@ -12,3 +12,8 @@
 .layer-move select{width:100%;min-width:0;background:#0e1724;border:1px solid var(--line);border-radius:5px;color:var(--text);padding:7px}
 @media(max-width:850px){.layers-section{grid-column:1/-1}.layer-list{grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:6px}}
 @media(max-width:520px){.layer-list{grid-template-columns:1fr}}
+
+.object-list{display:grid;gap:5px;max-height:240px;overflow:auto}
+.object-item{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:30px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#111b29;color:var(--text);font-size:11px;text-align:left;cursor:pointer}
+.object-item.selected{border-color:var(--accent);background:#20324a}
+.object-item:disabled{opacity:.42;cursor:not-allowed}
