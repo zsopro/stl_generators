@@ -178,6 +178,12 @@
       "icon": "▧",
       "items": [
         {
+          "id": "print-slicer",
+          "label": "Saját 3D szeletelő és G-code generátor",
+          "desc": "Saját FDM szeletelő rétegezéssel, falakkal, kitöltéssel, támaszokkal, gépprofilokkal és ellenőrzött G-code exporttal.",
+          "status": "planned"
+        },
+        {
           "id": "print-preparation",
           "label": "Nyomtatási előkészítés",
           "desc": "Modellméretek, orientáció és gyártási ellenőrzések.",
@@ -351,7 +357,7 @@
         {
           "id": "laser-export",
           "label": "Gépkimenet és G-code export",
-          "desc": "Dokumentált vezérlőprofilokhoz illesztett fájlexport és ellenőrzés.",
+          "desc": "Saját lézeres útvonal- és G-code generátor, vezérlőprofilok, szimuláció és független kimenetellenőrzés.",
           "status": "planned"
         },
         {
