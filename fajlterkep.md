@@ -247,3 +247,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `css/sharedStudioSkin.css` – A kulcstartós sötétkék/narancs színrendszer közös témája a Kulcstartó, Litofán és Dombormű oldalakon.
 - [CI ELLENŐRZÉS] A GitHub Actions 3D generator regression tesztjei sikeresen lefutottak: generátorteszt-csomag és a megadott JavaScript-modulok szintaxisellenőrzése zöld. A különálló Litofán/Dombormű inline script szintaxisellenőrzése is bekerült a tesztparancsba.
 - [ELLENŐRZÉS KORLÁTJA] A böngészős mobilos/asztali interakcióteszt, a 3D előnézet vizuális ellenőrzése, valamint a tényleges STL/3MF export és szeletelőpróba továbbra is szükséges.
+
+
+## Közös 3D rácsnézet – mobilos navigáció
+- `js/threeViewport.js` – A közös 3D munkaterület érintéses vezérlése: egy ujjal pásztázás (a nézet kézi mozgatása), két ujjal pásztázás és csippentéses nagyítás/kicsinyítés. Az asztali egérvezérlés változatlan.
+- A WebGL vásznon a `touch-action: none` megakadályozza, hogy a böngésző saját görgetése/gesztuskezelése elvegye az interakciót.
+- `js/appShell.js` és `index.html` – Modulverzió frissítve a böngészőcache biztos érvénytelenítéséhez.
+- A GitHub Actions szintaxisellenőrzése most a `threeViewport.js` és `appShell.js` fájlokra is kiterjed.
+- Mobilos valós eszközös elfogadási teszt még szükséges.
