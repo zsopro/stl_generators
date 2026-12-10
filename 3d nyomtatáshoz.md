@@ -924,7 +924,7 @@ A `tests/regression.js` fájlban új esetek szerepelnek:
 
 ### 12.6. Munkamenet-eredmény
 
-Az első stabilizálási körben két konkrét forrásprobléma javítva, a meglévő Studio Core és viewport viselkedése megőrizve. A második szakasz első valódi kódalapja elkészült: generikus asset-szerződés, két forrásadapter, bővíthető generátorregiszter és hozzáadott regressziós esetek.
+Az első stabilizálási körben két konkrét forrásprobléma javítva, a meglévő Studio Core és viewport viselkedése megőrizve. A második szakasz első valódi kódalapja elkészült: generikus asset-szerződés, legacy/import/Three.js adapterek, bővíthető generátorregiszter és hozzáadott regressziós esetek.
 
 **Állapot:** a 2. szakasz elkezdődött, de még nem tekinthető befejezettnek. A generikus asset jelenleg adapteren keresztül létrehozható; a teljes viewport-, export-, projekt- és kulcstartó-integráció még hátravan.
 
