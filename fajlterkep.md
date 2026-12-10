@@ -175,20 +175,22 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A kezdőlap nyolc kategóriacsempéje a megfelelő kategóriaoldalra vezet. Az eszközcsempék a működő eszközöknél a meglévő munkafelületre, a tervezetteknél a saját eszköz-előnézeti oldalra vezetnek.
 - `js/appShell.js`: kezeli a kategóriaoldalról érkező, már működő AI 3D, Dombormű és Litofán eszköz közvetlen megnyitását.
 
-## Lézeres 2D vektorszerkesztő – első moduláris alap
-- laser-vector.html – Önálló, reszponzív vektoros szerkesztő munkafelület.
-- css/laserVector.css – A vektorszerkesztő saját, a fő alkalmazástól független stílusai.
-- js/vector/document.js – Formátumfüggetlen 2D dokumentummodell, objektumkezelés, validált projektbetöltés és geometriai határolókeret.
-- js/vector/renderer.js – SVG-alapú megjelenítő és SVG-export adapter.
-- js/vector/editor.js – Szerkesztői interakciók, rajzeszközök, kijelölés, mozgatás, csomópont-szerkesztés, réteglista, előzmények, projekt- és SVG-fájlkezelés.
-- A vektormodell önálló, a lézeres gépprofiloktól és G-code-generálástól független; később a rasztervektorizáló és más modulok is ezt a dokumentumformátumot használhatják.
-- Jelenlegi korlát: SVG-importkor csak a közvetlenül gyökér alatt található rect, circle, ellipse, line és polyline elemeket dolgozza fel; path, görbe, csoport, transzformáció és CSS-stílus importja még nincs kész.
-- A fájlba mentés és SVG-export elkészült; böngészős, érintőképernyős és valós SVG-kompatibilitási teszt még szükséges.
-- [FRISSÍTVE] A vektormodell támogatja a köbös Bézier-görbe csomópontjait és be-/kimenő fogantyúit; az SVG-renderer és export `path` elemmel őrzi meg a görbéket.
-- [FRISSÍTVE] Shift+kattintásos többes kijelölés, csoportosítás/felbontás, csoporttagra kattintáskor teljes csoport kijelölése, valamint balra/középre/felülre igazítás került a szerkesztőbe.
-- A projektmodell verziója 3; a régebbi dokumentumok betöltésekor a hiányzó csomópontmódok, zártsági adatok biztonságos alapértéket kapnak.
-- [FRISSÍTVE] Csomóponttípusok: sarokpont, sima pont és szimmetrikus fogantyú. A sima pont fogantyúi egy egyenesbe rendeződnek, a szimmetrikus pont fogantyúi azonos hosszúak és ellentétes irányúak.
-- [FRISSÍTVE] Csomópont hozzáadása a kijelölt szakasz közepére és törlése; Bézier-szakasz esetén a De Casteljau-féle felezés megőrzi az eredeti görbe alakját.
-- [FRISSÍTVE] Törtvonalak és Bézier-görbék zárhatók és újra megnyithatók; a zárt állapot az SVG-exportban is megmarad (`Z`).
-- [FRISSÍTVE] A csomópontműveletek külön gombokat kaptak a bal oldali csomópont-eszközcsoportban; az aktív pont és csomópontmód vizuális visszajelzést kap.
-- A forráskód-ellenőrzés megtörtént; böngészős interakciós, érintőképernyős és export-visszaolvasási teszt még szükséges.
+## Lézeres 2D vektorszerkesztő – első fejlesztési szakasz
+
+- `laser-vector.html` – Önálló, reszponzív lézeres vektorszerkesztő.
+- `css/laserVector.css` – A szerkesztő külön stílusai; a vászon, objektumlista és rétegpanel mobilon is átrendeződik.
+- `js/vector/document.js` – 4-es verziójú, visszafelé kompatibilis dokumentummodell. A régi, rétegek nélküli projektek betöltéskor automatikusan alapértelmezett réteget kapnak. Objektumokhoz rétegazonosító, dokumentumhoz aktív réteg és következő rétegazonosító tartozik.
+- `js/vector/layerManager.js` – Réteg létrehozása, átnevezése, színezése, láthatósága, zárolása, sorrendezése, törlése és objektumok rétegek közötti mozgatása.
+- `js/vector/selection.js` – Kijelölési szabályok és a zárolt/rejtett rétegek védelme.
+- `js/vector/transforms.js` – Objektumeltolás és méretezés; a Bézier-pontok mellett a be-/kimenő fogantyúkat és csomópontmódokat is megőrzi.
+- `js/vector/history.js` – Különálló, korlátozott méretű dokumentum-pillanatkép előzménykezelő.
+- `js/vector/projectIO.js` – Projekt JSON/.lvp szerializálása és validált, verziómigrációt végző betöltése.
+- `js/vector/renderer.js` – Rétegsorrend szerinti SVG-megjelenítés, rejtett rétegek kihagyása és réteg-láthatóságot figyelembe vevő SVG-export.
+- `js/vector/editor.js` – Az UI eseményeinek összekötése a fenti modulokkal; az editor már nem tartalmazza közvetlenül a réteg-, előzmény-, transzformációs és projektkezelési logikát.
+- A munkafelület valódi rétegpanelt és külön objektumlistát tartalmaz. Rétegek létrehozhatók, átnevezhetők, törölhetők (az utolsó réteg megtartásával), színezhetők, elrejthetők, zárolhatók és sorrendezhetők. Az objektumok másik rétegbe helyezhetők.
+- A rejtett rétegek nem jelennek meg az előnézetben és az SVG-exportban; a zárolt réteg objektumai nem módosíthatók. A rejtett objektumok az objektumlistából továbbra is kijelölhetők és visszakapcsolhatók.
+- Javítva az `Új dokumentum` gomb eseménykezelése és a `Teljes vászon` gomb működése.
+- Javítva a Bézier-méretezés: az objektum pontjai, fogantyúi és csomópontmódjai együtt transzformálódnak. Az eltolás, igazítás és duplikálás is a közös transzformációs modult használja.
+- A projektmodell 3-as verziójáról a 4-es verzióra történő migráció megőrzi a korábbi objektumokat és Bézier-adatokat.
+- `tests/regression.js` – Lézeres tesztek a régi projekt migrációjára, rétegkezelésre, Bézier-fogantyúk megőrzésére, projekt-mentés/visszatöltésre, zárolt réteg kijelölésére és előzményekre.
+- A forráskód és a modulhivatkozások statikus ellenőrzése megtörtént. A böngészős futtatás, érintőképernyős teszt, SVG-export-visszaolvasás és valós felhasználói interakciós ellenőrzés még hátravan; ezek nélkül a szakasz nem kap teljesen igazolt kész státuszt.
