@@ -851,3 +851,80 @@ Minden funkcióhoz a fejlesztési naplóban az alábbi mezőket kell vezetni:
 | Következő lépés | Egyetlen konkrét, végrehajtható feladat |
 
 **Kötelező szabály:** ne jelöljünk egy teljes termékfunkciót késznek azért, mert a felülete vagy az első működő prototípusa elkészült. A motor, az integráció, a diagnosztika, a teszt és a dokumentáció külön állapotot kapjon.
+
+---
+
+## 12. Stabilizálási eredmények és a generikus 3D alap megkezdése – 2026-12-10
+
+### 12.1. Hatókör és ellenőrzési korlát
+
+A felülvizsgálat a `feature/multicolor-3mf` ágon történt. A `main` ág és az éles weboldal nem módosult. A forrásfájlokat a GitHub aktuális ágáról újra lekértem; a korábbi dokumentumállapotot nem tekintettem bizonyítéknak.
+
+A forrásellenőrzés nem helyettesíti a böngészős, mobilos vagy külső szeletelőben végzett tesztet. Ebben a munkamenetben a böngészős regressziós tesztoldal tényleges futtatása nem történt meg; az új tesztek a tesztfájlba kerültek, de futtatási eredményük még nincs.
+
+### 12.2. Első szakasz – stabilizálási munkák
+
+| Terület | Megállapítás / elvégzett munka | Státusz |
+|---|---|---|
+| `js/edgeRefinement.js` | A függvény után egy oda nem tartozó, idézőjeles példa-kódblokk állt, ami érvénytelen JavaScript-forrást eredményezett. A függvény utáni idegen tartalom eltávolítva. | Javítva, GitHubról visszaolvasva |
+| `js/preview2D.js` | Az eredeti kép feliratának HTML-részletében egy felesleges aposztróf maradt. Eltávolítva. | Javítva, GitHubról visszaolvasva |
+| `js/appShell.js` | Továbbra is központi, több felelősséget összefogó vezérlő. A projekt-, export-, generátor- és felület-életciklus különválasztása szükséges. Ebben a körben nem történt kockázatos, nagy átírás. | Feltérképezendő / későbbi kis lépések |
+| `js/studioCore.js` | A szerződés továbbra is Litofán/Dombormű heightmap-adatmodellhez kötött. Ez nem generikus mesh-szerződés. | Megőrizve, adapterrel bővítendő |
+| `js/threeViewport.js` | Jelenleg a legacy Studio modelladatból építi a Three.js geometriát. Generikus asset fogadása még nincs bekötve. | Megőrizve, következő integrációs lépés |
+| `js/generatorRegistry.js` | A korábbi regiszter csak két statikus módot tartalmazott, és ismeretlen ID esetén csendben Domborműre esett vissza. Bővített, deklaratív regisztrációs API került be; az ismeretlen ID most `null`. | Kódban megvalósítva |
+| `tests/regression.js` | A tesztfájl a 3D tesztek mellett lézeres regressziókat is tartalmaz. Ezeket nem töröltük, és a lézeres ág nem lett módosítva. A generikus asset és registry tesztek hozzáadva. | Tesztek hozzáadva, futtatásra vár |
+
+### 12.3. Második szakasz – generikus 3D alap, első implementáció
+
+Új modulok:
+
+- `js/genericAssetCore.js`: verziózott, milliméter-alapú, több mesh-t támogató asset-szerződés.
+- `js/studioAssetAdapters.js`: adapter a jelenlegi Litofán/Dombormű Studio mesh és az importált STL/3MF mesh generikus assetté alakítására.
+
+A generikus asset első szerződésverziója tartalmazza:
+
+- `schemaVersion`, stabil asset ID, név és forrásmetaadat;
+- egységes mm koordinátarendszer;
+- egy vagy több indexelt mesh;
+- pozíciók és háromszögindexek;
+- opcionális normálok és UV-k;
+- anyaglista és háromszög-anyaghozzárendelés;
+- opcionális 4×4 mesh-transzformáció;
+- mesh-szintű csúcs-/háromszögszám és befoglaló méret;
+- metaadatok;
+- validáció véges koordinátákra, tömbhosszakra, indexhatárokra és anyaghivatkozásokra.
+
+A régi Studio Core szerződése változatlan maradt. A Litofán/Dombormű adapter a meglévő `buildStudioMesh()` eredményéből készít generikus assetet; nem írja át a régi generátor algoritmusait. Az import adapter az importáló által már milliméterre normalizált mesh-adatot fogadja.
+
+A generátorregiszter kibővült deklaratív képességmezőkkel és dinamikus regisztrációs API-val. A két beépített generátor továbbra is a legacy Studio motorhoz és az új `studio-model-v1` adapterhez van rendelve.
+
+### 12.4. Új regressziós esetek
+
+A `tests/regression.js` fájlban új esetek szerepelnek:
+
+1. több mesh és bounds összesítése;
+2. érvénytelen index elutasítása;
+3. nem létező háromszög-anyag hivatkozás elutasítása;
+4. Litofán/Dombormű Studio adapter;
+5. importált mesh adapter;
+6. dinamikus generátor-regisztráció és eltávolítás.
+
+**Ezeket a teszteket még nem szabad sikeresnek jelölni:** a böngészős tesztfuttatás ebben a munkamenetben nem történt meg.
+
+### 12.5. Nyitott feladatok a generikus 3D alap befejezéséhez
+
+1. A generikus asset-séma külön JSON-séma vagy géppel ellenőrizhető szerződésdokumentum formájában történő rögzítése.
+2. A kulcstartó saját Three.js mesh-ének adaptere és integrációs próbája.
+3. A ThreeViewport generikus asset fogadására alkalmas, a legacy belépési pontot megőrző API-ja.
+4. Generikus asset alapú STL/3MF export adapterek; a legacy exportok visszafelé kompatibilis megőrzésével.
+5. Projektmentési séma bővítése generátorazonosítóval, asset-forrásmetaadattal és verzióval.
+6. Registry és App Shell integráció; az új generátor hozzáadásához ne kelljen App Shell-specifikus elágazás.
+7. A teljes regressziós oldal tényleges böngészős futtatása, különösen a Litofán/Dombormű és import/export tesztek.
+8. Külső 3MF szeletelőteszt és mobilos ellenőrzés külön tesztkapuként.
+
+### 12.6. Munkamenet-eredmény
+
+Az első stabilizálási körben két konkrét forrásprobléma javítva, a meglévő Studio Core és viewport viselkedése megőrizve. A második szakasz első valódi kódalapja elkészült: generikus asset-szerződés, két forrásadapter, bővíthető generátorregiszter és hozzáadott regressziós esetek.
+
+**Állapot:** a 2. szakasz elkezdődött, de még nem tekinthető befejezettnek. A generikus asset jelenleg adapteren keresztül létrehozható; a teljes viewport-, export-, projekt- és kulcstartó-integráció még hátravan.
+
