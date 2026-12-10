@@ -86,7 +86,9 @@ function renderChecks(checks,summary){
   const list=$("diagnosticList");list.replaceChildren();let pass=0,warn=0,fail=0;
   for(const item of checks){if(item.status==="pass")pass++;else if(item.status==="warn")warn++;else fail++;
     const li=document.createElement("li");li.className=item.status;const strong=document.createElement("strong");strong.textContent=(item.status==="pass"?"✓ ":item.status==="warn"?"⚠ ":"✕ ")+item.name;
-    const detail=document.createElement("span");detail.textContent=item.detail||"";const help=document.createElement("button");help.type="button";help.className="iw-check-help";help.textContent="További információk";help.addEventListener("click",()=>openDiagnosticHelpCenter({title:item.name,checks:lastChecks,selected:item}));li.append(strong,detail,help);list.append(li);}
+    const detail=document.createElement("span");detail.textContent=item.detail||"";li.append(strong,detail);
+    if(item.status==="fail"){const help=document.createElement("button");help.type="button";help.className="iw-check-help";help.textContent="További információk";help.addEventListener("click",()=>openDiagnosticHelpCenter({title:item.name,checks:lastChecks,selected:item}));li.append(help);}
+    list.append(li);}
   $("diagnosticSummary").textContent=summary||`${pass} rendben · ${warn} figyelmeztetés · ${fail} hiba`;
 }
 async function loadFile(file){
