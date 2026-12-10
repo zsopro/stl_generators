@@ -41,7 +41,7 @@ export function normalizeDocument(data){
   const rawLayers=Array.isArray(data.layers)?data.layers:[];
   const ids=new Set();
   d.layers=rawLayers.map((layer,index)=>{
-    let id=String(layer.id||"l"+(index+1));if(ids.has(id))id="l"+(index+1);ids.add(id);
+    let id=String(layer.id||"l"+(index+1));if(ids.has(id)){id="l"+(index+1);while(ids.has(id))id="l"+(ids.size+1);}ids.add(id);
     return {id,name:String(layer.name||("Réteg "+(index+1))).slice(0,60),color:safeColor(layer.color,"#60a5fa"),visible:layer.visible!==false,locked:layer.locked===true};
   });
   if(!d.layers.length)d.layers=[makeLayer("l1","1. réteg")];
