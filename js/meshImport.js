@@ -85,8 +85,8 @@ function checkBlob(blob, limits) {
   if (!(blob instanceof Blob)) throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
   assertLimit(blob.size, limits.maxFileBytes, "A fájlméret");
 }
-function readAsciiSTL(text, metadata, limits) {
-  if (!/^\s*solid(?:\s|$)/i.test(text) || !/\bendsolid\b/i.test(text)) throw new Error("Az STL nem felismerhető érvényes ASCII STL szerkezetként.");
+function readAsciiSTL(text, metadata, limits, tolerant = false) {
+  if (!/^\s*solid(?:\s|$)/i.test(text) || (!tolerant && !/\bendsolid\b/i.test(text))) throw new Error("Az STL nem felismerhető érvényes ASCII STL szerkezetként.");
   const positions = [], indices = [];
   const facets = text.match(/\bfacet\s+normal\b/gi) || [];
   assertLimit(facets.length, limits.maxTriangles, "Az STL háromszögszáma");
@@ -98,14 +98,15 @@ function readAsciiSTL(text, metadata, limits) {
     const index = positions.length / 3;
     positions.push(...xyz); indices.push(index);
   }
-  if (positions.length / 9 !== facets.length || positions.length === 0) {
-    throw new Error("Az ASCII STL háromszög- és csúcsadatai hiányosak vagy nem egyeznek.");
-  }
+  const completeVertices = Math.floor(indices.length / 3) * 3;
+  if ((!tolerant && positions.length / 9 !== facets.length) || completeVertices === 0) throw new Error("Az ASCII STL háromszög- és csúcsadatai hiányosak vagy nem egyeznek.");
+  positions.length = completeVertices; indices.length = completeVertices;
   assertLimit(positions.length / 3, limits.maxVertices, "Az STL csúcsszáma");
   const welded = weldTriangleSoup(positions, indices);
-  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
+  const warnings = tolerant && (!/\\bendsolid\\b/i.test(text) || completeVertices / 3 !== facets.length) ? ["Részleges STL-helyreállítás: csak a teljesen kiolvasható háromszögek kerültek át; a hiányos adat kimaradt."] : [];
+  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings:warnings, partial:warnings.length>0 });
 }
-async function readSTL(blob, metadata, limits) {
+async function readSTL(blob, metadata, limits, tolerant = false) {
   const buffer = await blob.arrayBuffer();
   if (buffer.byteLength < 15) throw new Error("Az STL fájl túl rövid.");
   const bytes = new Uint8Array(buffer);
@@ -116,13 +117,15 @@ async function readSTL(blob, metadata, limits) {
   const prefix = probeDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 512))).trimStart();
   const looksAscii = /^solid(?:\s|$)/i.test(prefix) && /\bvertex\b/i.test(probeDecoder.decode(bytes.subarray(0, Math.min(bytes.length, 8192))));
   if (!binaryLengthMatches && looksAscii) {
-    return readAsciiSTL(textDecoder.decode(bytes), metadata, limits);
+    return readAsciiSTL(probeDecoder.decode(bytes), metadata, limits, tolerant);
   }
-  if (!binaryLengthMatches) throw new Error("Az STL fájl hossza nem egyezik a bináris fejléc háromszögszámával, és ASCII STL-ként sem olvasható.");
-  assertLimit(count, limits.maxTriangles, "Az STL háromszögszáma");
-  assertLimit(count * 3, limits.maxVertices, "Az STL csúcsszáma");
-  const positions = new Float32Array(count * 9), indices = new Uint32Array(count * 3);
-  for (let face = 0; face < count; face++) {
+  if (!binaryLengthMatches && !(tolerant && binaryPossible && buffer.byteLength > 84 && Math.floor((buffer.byteLength - 84) / 50) > 0 && Math.floor((buffer.byteLength - 84) / 50) < count)) throw new Error("Az STL fájl hossza nem egyezik a bináris fejléc háromszögszámával, és ASCII STL-ként sem olvasható.");
+  const availableCount = binaryLengthMatches ? count : Math.floor((buffer.byteLength - 84) / 50);
+  if (!availableCount) throw new Error("A csonka bináris STL-ben nem maradt teljes háromszög.");
+  assertLimit(count, limits.maxTriangles, "Az STL fejléc szerinti háromszögszáma");
+  assertLimit(availableCount * 3, limits.maxVertices, "Az STL csúcsszáma");
+  const positions = new Float32Array(availableCount * 9), indices = new Uint32Array(availableCount * 3);
+  for (let face = 0; face < availableCount; face++) {
     const offset = 84 + face * 50 + 12;
     for (let corner = 0; corner < 3; corner++) {
       const vertex = face * 3 + corner;
@@ -135,7 +138,8 @@ async function readSTL(blob, metadata, limits) {
     }
   }
   const welded = weldTriangleSoup(positions, indices);
-  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
+  const warnings = !binaryLengthMatches ? ["Csonka bináris STL: a fejléc " + count + " háromszöget jelez, de csak " + availableCount + " teljes háromszög olvasható ki."] : [];
+  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings:warnings, partial:warnings.length>0 });
 }
 
 async function inflateRaw(bytes, expectedSize) {
@@ -316,8 +320,8 @@ export async function import3DModel(file, options = {}) {
   const extension = name.split(".").pop().toLowerCase();
   const metadata = { sourceName: name };
   let mesh;
-  if (extension === "stl") mesh = await readSTL(file, metadata, limits);
-  else if (extension === "3mf") mesh = await read3MF(file, metadata, limits);
+  if (extension === "stl") mesh = await readSTL(file, metadata, limits, options.tolerant === true);
+  else if (extension === "3mf") mesh = await read3MF(file, metadata, limits, options.tolerant === true);
   else throw new Error("Nem támogatott fájlformátum. Jelenleg STL (bináris/ASCII) és 3MF importálható.");
   return { mesh, source: file, warnings: [...(mesh.unitWarning ? [mesh.unitWarning] : []), ...mesh.importWarnings] };
 }
