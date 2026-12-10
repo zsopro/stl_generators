@@ -93,3 +93,43 @@ test("route optimizer never merges raster rows from separate image sources",()=>
  assert.equal(result.paths.length,2);
  assert.equal(result.stats.duplicateCount,0);
 });
+
+
+test("route optimizer resumes from the start of a closed contour",()=>{
+ const paths=[
+  {objectId:"closed",mode:"line",pass:1,closed:true,points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]},
+  {objectId:"nearStart",mode:"line",pass:1,points:[{x:0,y:1},{x:2,y:1}]},
+  {objectId:"nearEnd",mode:"line",pass:1,points:[{x:0,y:9},{x:2,y:9}]}
+ ];
+ const result=optimizeToolpaths(paths.map(p=>({id:p.objectId,operation:{speed:1000}})),{paths},{width:20,height:20});
+ assert.equal(result.paths[1].objectId,"nearStart");
+});
+
+test("route optimizer completes all inner cut passes before outer contour passes",()=>{
+ const outer=[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}],inner=[{x:5,y:5},{x:10,y:5},{x:10,y:10},{x:5,y:10}];
+ const paths=[
+  {objectId:"outer",mode:"cut",pass:1,closed:true,points:outer},
+  {objectId:"inner",mode:"cut",pass:1,closed:true,points:inner},
+  {objectId:"outer",mode:"cut",pass:2,closed:true,points:outer},
+  {objectId:"inner",mode:"cut",pass:2,closed:true,points:inner}
+ ];
+ const result=optimizeToolpaths([{id:"outer",operation:{speed:500}},{id:"inner",operation:{speed:500}}],{paths},{width:30,height:30});
+ assert.deepEqual(result.paths.map(p=>p.objectId+":"+p.pass),["inner:1","inner:2","outer:1","outer:2"]);
+});
+
+test("route optimizer keeps identical geometry when direction settings differ",()=>{
+ const path={objectId:"horizontal",mode:"fill",pass:1,points:[{x:1,y:1},{x:9,y:1}]};
+ const duplicate={...path,objectId:"vertical"};
+ const objects=[{id:"horizontal",operation:{speed:1000,power:30,direction:"horizontal"}},{id:"vertical",operation:{speed:1000,power:30,direction:"vertical"}}];
+ const result=optimizeToolpaths(objects,{paths:[path,duplicate]},{width:20,height:20});
+ assert.equal(result.paths.length,2);
+ assert.equal(result.stats.duplicateCount,0);
+});
+
+test("route optimizer reports and excludes non-finite path coordinates",()=>{
+ const paths=[{objectId:"bad",mode:"line",pass:1,points:[{x:0,y:0},{x:NaN,y:2}]},{objectId:"good",mode:"line",pass:1,points:[{x:1,y:1},{x:2,y:2}]}];
+ const result=optimizeToolpaths([{id:"bad"},{id:"good"}],{paths},{width:10,height:10});
+ assert.equal(result.stats.invalidCoordinateCount,1);
+ assert.equal(result.paths.length,1);
+ assert.equal(result.paths[0].objectId,"good");
+});
