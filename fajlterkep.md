@@ -196,3 +196,14 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/regression.js` – Lézeres tesztek a régi projekt migrációjára, rétegkezelésre, Bézier-fogantyúk megőrzésére, projekt-mentés/visszatöltésre, zárolt réteg kijelölésére és előzményekre.
 - A forrásfájlok JavaScript-szintaktikai ellenőrzése sikeres; az önálló objektum-/réteg-/Bézier-/projekt-/előzmény tesztfuttatás 7/7 sikeres eredményt adott. A böngészős regressziós oldal 29 tesztesetet tartalmaz, ebből 7 célzott lézeres teszt.
 - A GitHub Pages valódi böngészős futtatása, érintőképernyős teszt, SVG-export-visszaolvasás és valós felhasználói interakciós ellenőrzés még hátravan; ezek nélkül a szakasz kódoldali alapja kész, de a teljes felhasználói elfogadás még nem igazolt.
+
+
+## Lézeres szerkesztő – 2. fejlesztési szakasz (folyamatban)
+- `js/vector/operationModel.js` – Gépfüggetlen objektum-műveletmodell: Cut, Line és Fill; sebesség, teljesítmény, menetszám, frekvencia, vonaltávolság, Air Assist és kitöltési irány ellenőrzése; vektorút-hossz- és műveletiidő-becslés; menetekre bontott műveleti terv.
+- `js/vector/objectModel.js` – Az új objektumok alapértelmezett lézerműveletet kapnak.
+- `js/vector/document.js` – 5-ös dokumentumverzió; a régi projektek automatikusan alapértelmezett műveleti paramétereket kapnak.
+- `js/vector/editor.js` – Objektumhoz vagy kijelölt objektumcsoporthoz műveleti paraméterek rendelhetők; a műveleti terv élő összesítése és JSON-exportja.
+- `laser-vector.html`, `css/laserVector.css` – Lézerműveleti panel és részletes műveleti terv nézet.
+- `tests/regression.js` – Új ellenőrzések az alapértékekre, paraméterhatárokra, többmenetes vágásra, kitöltési sorbecslésre és projekt-visszatöltésre.
+
+**Állapot:** a gépfüggetlen műveleti adatmodell és a szerkesztőpanel elkészült. A tervelőnézet becslés, nem G-code és nem valós gépsebesség-szimuláció. A képfeldolgozás/rasztergravírozás, szöveg- és egyéb rajzeszközök bővítése, valódi kitöltési útvonal-generálás, anyagteszt, valamint a böngészős és érintőképernyős elfogadási tesztek még hátravannak.
