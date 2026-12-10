@@ -46,7 +46,15 @@ addBuiltIn({
   assetAdapter: "studio-model-v1"
 });
 
-export const GENERATOR_REGISTRY = Object.freeze(Object.fromEntries(definitions));
+export const GENERATOR_REGISTRY = new Proxy(Object.create(null), {
+  get: (_, id) => definitions.get(String(id)),
+  ownKeys: () => [...definitions.keys()],
+  getOwnPropertyDescriptor: (_, id) => definitions.has(String(id))
+    ? { enumerable: true, configurable: true, value: definitions.get(String(id)), writable: false }
+    : undefined,
+  set: () => false,
+  deleteProperty: () => false
+});
 
 export function registerGeneratorDefinition(definition, { replace = false } = {}) {
   const normalized = normalizeDefinition(definition);
