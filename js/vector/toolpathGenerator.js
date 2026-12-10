@@ -2,7 +2,7 @@ import {normalizeOperation} from "./operationModel.js";
 const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 function sampleCurve(p0,p1,p2,p3,steps=16){const out=[];for(let i=1;i<=steps;i++){const t=i/steps,u=1-t;out.push({x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y});}return out;}
 function objectContour(o){
- if(o.type==="line")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}],closed:false};
+ if(o.type==="roundedRect")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}],closed:true};\n if(o.type==="line")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}],closed:false};
  if(o.type==="rect")return {points:[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}],closed:true};
  if(o.type==="ellipse"){const points=[];for(let i=0;i<64;i++){const a=i*Math.PI*2/64;points.push({x:o.x+o.w/2+Math.cos(a)*Math.abs(o.w/2),y:o.y+o.h/2+Math.sin(a)*Math.abs(o.h/2)});}return {points,closed:true};}
  const src=o.points||[],points=[];if(!src.length)return {points,closed:false};points.push({x:src[0].x,y:src[0].y});
@@ -19,7 +19,7 @@ export function generateToolpaths(objects){
  const paths=[],warnings=[];
  for(const o of objects||[]){if(o.visible===false)continue;const op=normalizeOperation(o.operation);
   if(o.type==="text"){warnings.push({objectId:o.id,reason:"A szöveg lézerútvonallá alakításához betűkörvonal-konvertálás szükséges."});continue;}
-  if(o.type==="image"||op.mode==="image"){const rows=Math.max(1,Math.round(o.rasterHeight||o.h/op.lineInterval)),step=o.h/rows;for(let i=0;i<rows;i++){const y=o.y+(i+.5)*step,reverse=op.direction==="both"&&i%2===1;paths.push({objectId:o.id,mode:"image",pass:1,points:reverse?[{x:o.x+o.w,y},{x:o.x,y}]:[{x:o.x,y},{x:o.x+o.w,y}],rasterRow:i});}continue;}
+  if(o.type==="image"||op.mode==="image"){const rows=Math.max(1,Math.round(o.rasterHeight||o.h/op.lineInterval)),step=o.h/rows;for(let pass=1;pass<=op.passes;pass++)for(let i=0;i<rows;i++){const y=o.y+(i+.5)*step,reverse=op.direction==="both"&&i%2===1;paths.push({objectId:o.id,mode:"image",pass,points:reverse?[{x:o.x+o.w,y},{x:o.x,y}]:[{x:o.x,y},{x:o.x+o.w,y}],rasterRow:i,rasterData:o.imageData});}continue;}
   const contour=objectContour(o);if(contour.points.length<2)continue;
   for(let pass=1;pass<=op.passes;pass++){
    if(op.mode==="fill"&&contour.closed){const fills=fillScanlines(contour.points,op.lineInterval,op.direction);for(let i=0;i<fills.length;i++)paths.push({objectId:o.id,mode:"fill",pass,points:op.direction==="both"&&i%2?[...fills[i]].reverse():fills[i]});}
