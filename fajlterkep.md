@@ -295,3 +295,9 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 ## Lézeres szerkesztő – asztali kijelölés és egérzoom (2026-12-10)
 - `js/vector/editor.js` – Asztali egérrel a kurzor alatti összes kijelölhető objektumot összegyűjti; egymásra fedő alakzatoknál az azonos helyre történő ismételt kattintás sorban vált a találatok között. Érintéses kijelölés változatlan maradt.
 - `js/vector/editor.js` – Az egérgörgő normál használata most a munkarácsot nagyítja/kicsinyíti, a kurzor pozícióját megtartva. A Ctrl/Meta+görgő is zoomol; az űrlapmezők görgetése érintetlen marad.
+
+
+## Kulcstartó felirat-geometria javítás (2026-12-10)
+- A felületi felirat külön, 0,2 mm-es vékony színrétegként kerül az alap felső síkjára; a domború mód megtartja a felhasználó által megadott Z-magasságot és a peremképzést.
+- A süllyesztett mód felső fedőrétegének anyagszín-beállításában javítva a hibás DOM-azonosító lekérés (`#baseColor` helyett `baseColor`). Ez korábban kivételt okozott a felső réteg létrehozásakor, így csak a csökkentett vastagságú alsó alap maradt látható, a felirat pedig eltűnt.
+- A teljes alapvastagság megtartása a süllyesztett geometriában: alsó alap + felső fedőréteg összege továbbra is az eredeti vastagság.
