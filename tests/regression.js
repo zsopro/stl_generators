@@ -121,6 +121,21 @@ const tests = [
     assert(rejected, "A csonka STL fájlt nem utasította el.");
   } },
 
+  { name: "STL részleges helyreállítás – csonka bináris fájl", run: async () => {
+    const buffer=new ArrayBuffer(84+50+12),view=new DataView(buffer);view.setUint32(80,2,true);
+    const pts=[[0,0,0],[1,0,0],[0,1,0]];let o=96;for(const p of pts)for(const v of p){view.setFloat32(o,v,true);o+=4;}
+    const result=await import3DModel(new File([buffer],"partial.stl"),{tolerant:true});
+    assert(result.mesh.triangleCount===1&&result.mesh.partial===true,"A csonka STL-ből nem állt helyre az elérhető teljes háromszög.");
+    assert(result.warnings.some(w=>w.includes("Csonka bináris STL")),"A részleges helyreállítás figyelmeztetése hiányzik.");
+  } },
+  { name: "3MF részleges helyreállítás – hibás modell XML", run: async () => {
+    const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel0"/></Relationships>';
+    const broken='<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/><vertex';
+    const blob=makeStoredZip([["_rels/.rels",rels],["3D/3dmodel.model",broken]]);
+    const result=await import3DModel(new File([blob],"partial.3mf"),{tolerant:true});
+    assert(result.mesh.triangleCount===1&&result.mesh.partial===true,"A hibás XML-ből nem sikerült a teljes háromszöget kinyerni.");
+    assert(result.warnings.some(w=>w.includes("Részleges 3MF-helyreállítás")),"A részleges 3MF figyelmeztetés hiányzik.");
+  } },
   { name: "Diagnosztika – hálóhibák felismerése", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2]),vertexCount:4,triangleCount:2}; const checks=inspectStudioMesh(mesh); assert(checks.some(x=>x.name==="Duplikált háromszögek"&&x.status==="warn"),"A duplikált háromszöget nem jelezte."); assert(checks.some(x=>x.name==="Fel nem használt csúcsok"&&x.status==="warn"),"A nem használt csúcsot nem jelezte."); } },
   { name: "STL bináris visszaolvasás – helyes fájl és csonka fájl", run: async () => { const buffer=new ArrayBuffer(134),view=new DataView(buffer); view.setUint32(80,1,true); const pts=[[0,0,0],[1,0,0],[0,1,0]]; let o=96; for(const p of pts)for(const v of p){view.setFloat32(o,v,true);o+=4;} const result=await validateBinarySTLBlob(new Blob([buffer])); assert(result.triangleCount===1&&result.byteLength===134,"A helyes STL visszaolvasása hibás."); let rejected=false;try{await validateBinarySTLBlob(new Blob([buffer.slice(0,100)]));}catch{rejected=true;}assert(rejected,"A csonka STL-t nem utasította el.");} },
   { name: "Opcionális javítás – csak biztonságos elemek eltávolítása", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2,0,0,1]),vertexCount:4,triangleCount:3}; const fixed=repairMeshConservatively(mesh); assert(fixed.mesh.triangleCount===1,"A duplikált/degenerált háromszögek eltávolítása hibás."); assert(fixed.mesh.vertexCount===3,"A nem használt csúcs nem tűnt el."); assert(mesh.triangleCount===3,"A javítás módosította az eredeti hálót."); } },
