@@ -223,11 +223,11 @@ const tests = [
       {x:10,y:10,in:{x:6,y:12},out:{x:16,y:8},mode:"symmetric"},
       {x:40,y:30,in:{x:35,y:27},out:{x:44,y:33},mode:"smooth"}
     ]});
-    const originalMode=o.points[0].mode;resizeObjectToBounds(o,{x:20,y:30,w:60,h:40});
+    const originalMode=o.points[0].mode;resizeObjectToBounds(o,{x:20,y:30,w:76,h:50});
     assert(o.points[0].in&&o.points[0].out,"A Bézier-méretezés elvesztette a fogantyúkat.");
     assert(o.points[0].mode===originalMode,"A Bézier-méretezés elvesztette a csomópontmódot.");
-    assert(o.points[0].in.x===20&&o.points[0].out.x===28,"A fogantyúk nem a pontokkal együtt méreteződtek.");
-    translateObject(o,5,-5);assert(o.points[0].in.x===25&&o.points[0].in.y===39,"A Bézier-eltolás nem mozgatta a fogantyúkat.");
+    assert(o.points[0].in.x===20&&o.points[0].out.x===40,"A fogantyúk nem a pontokkal együtt méreteződtek.");
+    translateObject(o,5,-5);assert(o.points[0].in.x===25&&o.points[0].in.y===33,"A Bézier-eltolás nem mozgatta a fogantyúkat.");
   } },
   { name: "Lézer projekt – rétegek és objektumok mentése, visszatöltése", run: () => {
     const d=createDocument(),layer=addLayer(d,{name:"Vágás"});addObject(d,{type:"bezier",points:[{x:1,y:2,out:{x:3,y:4},mode:"smooth"},{x:8,y:9}]});
