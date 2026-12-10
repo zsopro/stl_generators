@@ -22,14 +22,14 @@ export async function createOpenTypeTextGeometry(THREE, definition, text, option
   const shapePath = new ShapePath();
   for (const command of path.commands) {
     switch (command.type) {
-      case "M": shapePath.moveTo(command.x, command.y); break;
-      case "L": shapePath.lineTo(command.x, command.y); break;
-      case "Q": shapePath.quadraticCurveTo(command.x1, command.y1, command.x, command.y); break;
-      case "C": shapePath.bezierCurveTo(command.x1, command.y1, command.x2, command.y2, command.x, command.y); break;
+      case "M": shapePath.moveTo(command.x, -command.y); break;
+      case "L": shapePath.lineTo(command.x, -command.y); break;
+      case "Q": shapePath.quadraticCurveTo(command.x1, -command.y1, command.x, -command.y); break;
+      case "C": shapePath.bezierCurveTo(command.x1, -command.y1, command.x2, -command.y2, command.x, -command.y); break;
       case "Z": shapePath.currentPath?.closePath(); break;
     }
   }
-  const shapes = shapePath.toShapes(false);
+  // OpenType.js emits SVG-style coordinates (Y grows downward). Convert to Three.js Y-up.\n  // The Y inversion also reverses contour winding, so tell ShapePath to treat clockwise\n  // contours as outer contours; otherwise some fonts become mirrored or lose counters.\n  const shapes = shapePath.toShapes(true);
   if (!shapes.length) throw new Error("A kiválasztott betűtípus nem tartalmaz használható körvonalat.");
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: Number(options.depth) || 1,
