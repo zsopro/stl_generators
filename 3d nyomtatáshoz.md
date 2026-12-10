@@ -983,3 +983,55 @@ Következő lépések:
 4. Projektadat-séma bővítése generátorazonosítóval és asset-séma verzióval.
 
 **Státusz:** a 2. szakasz folytatódik. A generikus asset-szerződés után a közös viewport első kódintegrációja elkészült; böngészős teszt és a generátorok tényleges bekötése még szükséges.
+
+
+### 14.4. Bővített, többcélú exportformátum-terv
+
+A közös STL és 3MF export közé új, önálló munkacsomag kerül: **generikus 3D és CAD exportadapterek**. A cél nem az, hogy minden formátum ugyanazt az adattartalmat ígérje, hanem hogy a generikus assetből az adott formátum által ténylegesen támogatott információt exportáljuk, és a veszteségeket előre jelezzük.
+
+#### A. Háló- és jelenetcsere-formátumok
+
+| Formátum | Kiterjesztés | Elsődleges cél | Megjegyzés |
+|---|---|---|---|
+| Wavefront OBJ | `.obj` (+ opcionális `.mtl`) | Geometria és alapanyagok | Az alap Three.js OBJ exporter geometria-központú; MTL/anyag-export külön ellenőrzendő. |
+| Additive Manufacturing Format | `.amf` | 3D nyomtatás, színek és anyagok | Külön AMF-író és séma-validátor szükséges. |
+| FBX | `.fbx` | Jelenet, objektumok, anyagok, animáció | Dedikált exporter vagy köztes konverziós szolgáltatás szükséges. |
+| PLY | `.ply` | Háló, pontfelhő, csúcsszínek | ASCII/bináris; a textúrák és UV-k támogatása korlátozott vagy nincs az alap exporterben. |
+| glTF 2.0 | `.gltf` (+ erőforrások) | Valós idejű 3D, anyagok, textúrák, animáció | Elsődleges általános jelenetcsere-formátum. |
+| GLB | `.glb` | Önálló, bináris glTF-csomag | Elsődleges ajánlott letölthető 3D eszközformátum. |
+| USD | `.usd`, `.usda`, `.usdc` | Komplex jelenetek és pipeline-ok | USD-kompatibilis könyvtár vagy konverziós szolgáltatás szükséges. |
+| USDZ | `.usdz` | Apple ökoszisztéma, AR-megjelenítés | Csomagolási és kompatibilitási validáció szükséges. |
+| Blender | `.blend` | Natív Blender-projekt | Nem egyszerű mesh-export: Blender futtatása és automatizált import/scene-építés/mentés szükséges. |
+
+#### B. CAD és műszaki adatcsere
+
+| Formátum | Kiterjesztés | Elsődleges cél | Megjegyzés |
+|---|---|---|---|
+| STEP | `.step`, `.stp` | CAD geometria és műszaki adatcsere | Open CASCADE-alapú CAD/B-rep exportút. A háromszögháló nem válik automatikusan szerkeszthető parametrikus modellé. |
+| IGES | `.iges`, `.igs` | CAD geometria adatcsere | CAD-kernel adapter szükséges; a támogatott geometriai entitásokat és veszteségeket külön jelezni kell. |
+| SOLIDWORKS Part | `.sldprt` | Natív alkatrészfájl | A felhasználó által írt `.sldpr5` valószínűleg `.sldprt`; ezt a kiterjesztést munkahipotézisként rögzítjük, véglegesítés előtt megerősítendő. Natív exporthoz SOLIDWORKS-kompatibilis integráció/licencelt automatizálási környezet szükséges. |
+| SOLIDWORKS Assembly | `.sldasm` | Natív összeállítás | Alkatrész-hierarchia, elhelyezések és hivatkozott part fájlok kezelése szükséges; egyetlen háló önmagában nem jelent valódi CAD-összeállítást. |
+
+#### C. Kötelező export-architekturális szabályok
+
+1. **Egy közös Export Manager:** formátumazonosító, képességek, opciók, fájlcsomag és eredményjelentés.
+2. **Formátumadapterek:** minden exportáló külön modul; az App Shell nem tartalmazhat formátumonkénti geometriakódot.
+3. **Képességmátrix:** formátumonként jelezni kell, hogy megmarad-e a több objektum, hierarchia, transzformáció, szín, anyag, textúra, UV, animáció, egység és CAD-topológia.
+4. **Veszteségjelentés:** export előtt a felület közölje, ha például a textúra, animáció, anyagstruktúra vagy parametrikus szerkeszthetőség nem vihető át.
+5. **Egység- és koordinátakezelés:** mm alapú belső adatmodellből dokumentált célformátum-konverzió; tengelyirányok és origó kezelése.
+6. **Független validáció:** ahol lehetséges, export után visszaolvasás és szerkezeti ellenőrzés; CAD esetén kernel-validáció.
+7. **Tesztmátrix:** több mesh, több anyag, színes modell, textúra, transzformáció, nagy háló és hibás bemenet.
+8. **Külön kezelendő a mesh és a CAD:** STL/OBJ/PLY/glTF exportnál a háromszögháló a forrás; STEP/IGES esetén CAD-kernel és B-rep adatmodell szükséges. A meshből készített facettált CAD nem azonos a natív parametrikus modellel.
+
+#### D. Javasolt megvalósítási sorrend
+
+1. OBJ és PLY – egyszerű, közvetlen hálóexport.
+2. glTF és GLB – általános, modern jelenetcsere és anyagkezelés.
+3. AMF – nyomtatási fókuszú anyag-/színexport.
+4. FBX – külön exporter vagy konverziós út.
+5. USD és USDZ – jelenet- és AR-pipeline.
+6. STEP és IGES – Open CASCADE-alapú CAD munkacsomag.
+7. BLEND – Blender automatizált projektépítés és mentés.
+8. SLDPRT és SLDASM – külön SOLIDWORKS-integrációs munkacsomag.
+
+**Tervezési státusz:** elfogadott bővítési javaslat a 2. szakasz exporttervéhez; a fenti formátumok egyike sem tekintendő ettől megvalósítottnak. Az elsődleges cél a közös exportkeret és a valós képességjelentés megépítése, majd a formátumok fokozatos, tesztelt bekötése.
