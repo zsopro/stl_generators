@@ -6,6 +6,8 @@
  *   így a belső határnál a bilineáris mintavételezés soha nem keveri össze a keret és a kép magasságát.
  */
 
+import { getGeneratorDefinition } from "./generatorRegistry.js";
+
 export function buildStudioModelData(imgEl, state) {
   const res = Math.max(128, Math.min(512, Math.round(state.resolution || 320)));
   const widthMm = Math.max(15, Number(state.widthMm) || 80);
@@ -94,51 +96,22 @@ export function buildStudioModelData(imgEl, state) {
 
   const baseThicknessMm = Math.max(0.6, Number(state.baseThicknessMm) || 1.8);
   const reliefDepthMm = Math.max(0.2, Number(state.reliefDepthMm) || 2.2);
-  const twoSided = state.mode === "emboss" ? Boolean(state.twoSided ?? true) : false;
-  const mirrorBack = state.mode === "emboss" ? Boolean(state.mirrorBack ?? true) : false;
+  const generator = getGeneratorDefinition(state.mode);
+  if (!generator?.buildHeightData) throw new Error(`Studio: nincs magasságadat-építő a(z) ${state.mode} generátorhoz.`);
   const invertRelief = Boolean(state.invertRelief ?? false);
-
+  const baseThicknessMm = Math.max(0.6, Number(state.baseThicknessMm) || 1.8);
+  const reliefDepthMm = Math.max(0.2, Number(state.reliefDepthMm) || 2.2);
   const minLithoMm = Math.max(0.4, Number(state.minThicknessMm) || 0.8);
   const maxLithoMm = Math.max(minLithoMm + 0.2, Number(state.maxThicknessMm) || 3.2);
-
-  const frontZ = new Float32Array(n);
-  const backZ = new Float32Array(n);
-  const thicknessGrid = new Float32Array(n);
-  const fullMask = new Uint8Array(n).fill(1);
-
-  const halfCore = baseThicknessMm / 2;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const idx = r * cols + c;
-      const lFront = smoothedLum[idx];
-      const heightFactorFront = invertRelief ? lFront : (1.0 - lFront);
-
-      if (state.mode === "lithophane") {
-        const lithoFactor = invertRelief ? lFront : (1.0 - lFront);
-        const lithoThick = minLithoMm + lithoFactor * (maxLithoMm - minLithoMm);
-        frontZ[idx] = lithoThick;
-        backZ[idx] = 0;
-        thicknessGrid[idx] = lithoThick;
-      } else {
-        const embossFront = heightFactorFront * reliefDepthMm;
-        frontZ[idx] = halfCore + embossFront;
-
-        if (twoSided) {
-          const backC = mirrorBack ? (cols - 1 - c) : c;
-          const backIdx = r * cols + backC;
-          const lBack = smoothedLum[backIdx];
-          const heightFactorBack = invertRelief ? lBack : (1.0 - lBack);
-          const embossBack = heightFactorBack * reliefDepthMm;
-          backZ[idx] = -(halfCore + embossBack);
-          thicknessGrid[idx] = baseThicknessMm + embossFront + embossBack;
-        } else {
-          backZ[idx] = 0;
-          thicknessGrid[idx] = halfCore + embossFront;
-        }
-      }
-    }
-  }
+  const generatorHeightData = state.mode === "lithophane"
+    ? generator.buildHeightData({ lumGrid: smoothedLum, minThicknessMm: minLithoMm, maxThicknessMm: maxLithoMm, invertRelief })
+    : generator.buildHeightData({
+        lumGrid: smoothedLum, cols, rows, baseThicknessMm, reliefDepthMm,
+        twoSided: Boolean(state.twoSided ?? true),
+        mirrorBack: Boolean(state.mirrorBack ?? true),
+        invertRelief
+      });
+  const { frontZ, backZ, thicknessGrid, twoSided, mirrorBack } = generatorHeightData;
 
   const heightSmooth = Math.min(0.65, smoothStrength * 0.75);
   const finalFrontZ = smoothGridFull(frontZ, cols, rows, heightSmooth);
