@@ -237,8 +237,8 @@ function salvage3MFModel(xml, metadata, limits) {
     const re = new RegExp(key + "\\s*=\\s*([\"'])(.*?)\\1", "i"), match = re.exec(raw);
     return match ? match[2] : null;
   };
-  const vertexPattern = /<vertex\\b([^>]*)\\/?\\s*>/gi;
-  const trianglePattern = /<triangle\\b([^>]*)\\/?\\s*>/gi;
+  const vertexPattern = /<vertex\b([^>]*)\/?\s*>/gi;
+  const trianglePattern = /<triangle\b([^>]*)\/?\s*>/gi;
   let match;
   while ((match = vertexPattern.exec(xml))) {
     const point = ["x","y","z"].map(k => Number(readAttr(match[1], k)));
@@ -251,7 +251,7 @@ function salvage3MFModel(xml, metadata, limits) {
     indices.push(...face); assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF háromszögszáma");
   }
   if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült teljes csúcsokat és érvényes háromszögeket kinyerni.");
-  const unitMatch = /<model\\b[^>]*\\bunit\\s*=\\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(xml);
+  const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(xml);
   const scale = ({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unitMatch?.[1] || "millimeter"];
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true,
