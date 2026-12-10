@@ -1,4 +1,4 @@
-import opentype from "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.js";
+import { parse as parseOpenType } from "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.js";
 import { ShapePath } from "three";
 
 const fontPromises = new Map();
@@ -8,7 +8,7 @@ async function loadOpenTypeFont(definition) {
     const promise = fetch(definition.file).then(response => {
       if (!response.ok) throw new Error("A betűfájl nem tölthető le: " + definition.label);
       return response.arrayBuffer();
-    }).then(buffer => opentype.parse(buffer));
+    }).then(buffer => parseOpenType(buffer));
     fontPromises.set(definition.id, promise);
     promise.catch(() => fontPromises.delete(definition.id));
   }
