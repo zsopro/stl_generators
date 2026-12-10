@@ -223,7 +223,7 @@ async function readZip(blob, limits, tolerant = false) {
       if (!name || name.startsWith("/") || name.split("/").includes("..")) { offset++; continue; }
       let data;
       try { data = method === 0 ? bytes.slice(dataStart, dataEnd) : await inflateRaw(bytes.subarray(dataStart, dataEnd), size); } catch { offset++; continue; }
-      if (data.length !== size) { offset++; continue; }
+      if (data.length !== size || crc32(data) !== view.getUint32(offset + 14, true)) { offset++; continue; }
       expanded += size; assertLimit(expanded, limits.maxExpandedBytes, "A 3MF kibontott mérete");
       entries.set(name, data); offset = dataEnd;
     }
@@ -232,6 +232,10 @@ async function readZip(blob, limits, tolerant = false) {
   }
 }
 function salvage3MFModel(xml, metadata, limits) {
+  const sourceXml = xml;
+  const meshMatch = /<mesh\b([\s\S]*?)(?:<\/mesh>|$)/i.exec(sourceXml);
+  if (!meshMatch) throw new Error("A sérült 3MF XML-ben nem található kinyerhető mesh elem.");
+  xml = meshMatch[1];
   const positions = [], indices = [];
   const readAttr = (raw, key) => {
     const re = new RegExp(key + "\\s*=\\s*([\"'])(.*?)\\1", "i"), match = re.exec(raw);
@@ -251,7 +255,7 @@ function salvage3MFModel(xml, metadata, limits) {
     indices.push(...face); assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF háromszögszáma");
   }
   if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült teljes csúcsokat és érvényes háromszögeket kinyerni.");
-  const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(xml);
+  const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(sourceXml);
   const scale = ({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unitMatch?.[1] || "millimeter"];
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true,
