@@ -4,8 +4,8 @@ import { repairMeshConservatively } from "./meshRepair.js";
 function faceAreaSquared(p,a,b,c){const ia=a*3,ib=b*3,ic=c*3;const ux=p[ib]-p[ia],uy=p[ib+1]-p[ia+1],uz=p[ib+2]-p[ia+2],vx=p[ic]-p[ia],vy=p[ic+1]-p[ia+1],vz=p[ic+2]-p[ia+2];const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;return x*x+y*y+z*z;}
 export function inspectStudioMesh(mesh) {
   const checks=[],add=(name,status,detail)=>checks.push({name,status,detail});
-  add("Csúcsok létrejöttek",mesh.vertexCount>0?"pass":"fail",`${mesh.vertexCount.toLocaleString("hu-HU")} csúcs`);
-  add("Háromszögek létrejöttek",mesh.triangleCount>0?"pass":"fail",`${mesh.triangleCount.toLocaleString("hu-HU")} háromszög`);
+  add("Csúcsok száma",mesh.vertexCount>0?"data":"fail",`${mesh.vertexCount.toLocaleString("hu-HU")} csúcs`);
+  add("Háromszögek száma",mesh.triangleCount>0?"data":"fail",`${mesh.triangleCount.toLocaleString("hu-HU")} háromszög`);
   if(mesh.triangleCount>250000) { add("Részletes topológiai vizsgálat","warn","A háló túl nagy a részletes él- és duplikátumvizsgálathoz; a böngésző védelmében ez a lépés kimaradt."); return checks; }
   let invalid=0,nonFinite=0,degenerate=0,duplicate=0;const faceSet=new Set(),edges=new Map(),used=new Set();
   for(const v of mesh.positions)if(!Number.isFinite(v))nonFinite++;
@@ -31,7 +31,7 @@ export function inspectStudioMesh(mesh) {
   const p=mesh.positions;let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],p[i+k]);max[k]=Math.max(max[k],p[i+k]);}
   const size=min.map((v,k)=>max[k]-v);
-  add("Befoglaló méret",size.every(Number.isFinite)?"pass":"fail",size.map(v=>v.toFixed(2)+" mm").join(" × "));
+  add("Befoglaló méret",size.every(Number.isFinite)?"data":"fail",size.map(v=>Number.isFinite(v)?v.toFixed(2)+" mm":"nem véges").join(" × "));
   return checks;
 }
 export async function validateBinarySTLBlob(blob) {
