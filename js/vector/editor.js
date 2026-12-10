@@ -7,8 +7,8 @@ import {resolveSelection,selectedObjects as getSelectedObjects} from "./selectio
 import {translateObject,resizeObjectToBounds,cloneOffsetObject} from "./transforms.js";
 import {serializeProject,parseProject} from "./projectIO.js";
 import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
-import {fileToDataUrl,processRasterImage} from "./rasterImage.js";
-import {generateToolpaths} from "./toolpathGenerator.js";
+import {fileToDataUrl,processRasterImage} from "./rasterImage.js?v=laser-raster-1";
+import {generateToolpaths} from "./toolpathGenerator.js?v=laser-paths-1";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 let doc=createDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
 const history=new SnapshotHistory(100);
