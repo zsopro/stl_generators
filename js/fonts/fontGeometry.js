@@ -29,7 +29,18 @@ export async function createOpenTypeTextGeometry(THREE, definition, text, option
       case "Z": shapePath.currentPath?.closePath(); break;
     }
   }
-  // OpenType.js emits SVG-style coordinates (Y grows downward). Convert to Three.js Y-up.\n  // The Y inversion also reverses contour winding, so tell ShapePath to treat clockwise\n  // contours as outer contours; otherwise some fonts become mirrored or lose counters.\n  const shapes = shapePath.toShapes(true);
+  // OpenType.js emits SVG-style coordinates (Y grows downward). Convert to Three.js Y-up.
+  // Font formats do not all use the same outer-contour winding. Detect the first contour's
+  // orientation instead of assuming one convention, so counters (A, B, O, P, etc.) stay holes.
+  const firstContour = shapePath.subPaths[0]?.getPoints(16) || [];
+  let signedArea = 0;
+  for (let i = 0; i < firstContour.length; i++) {
+    const a = firstContour[i];
+    const b = firstContour[(i + 1) % firstContour.length];
+    signedArea += a.x * b.y - b.x * a.y;
+  }
+  const outerIsCCW = signedArea > 0;
+  const shapes = shapePath.toShapes(outerIsCCW);
   if (!shapes.length) throw new Error("A kiválasztott betűtípus nem tartalmaz használható körvonalat.");
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: Number(options.depth) || 1,
