@@ -2894,7 +2894,8 @@
       },
       onRestore: () => {
         const coin = document.getElementById("pageTabCoin")?.classList.contains("active");
-        document.getElementById(coin ? "generateCoinBtn" : "generateBtn")?.click();
+        const control = document.getElementById(coin ? "coinReliefSign" : "colorMode");
+        control?.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
     history.bind();
