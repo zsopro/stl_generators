@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:generators": "node --test tests/generator-modules.test.js tests/editor-inline-syntax.test.js"
+    "test:generators": "node --test tests/generator-modules.test.js tests/editor-inline-syntax.test.js tests/font-system.test.js"
   }
 }
