@@ -184,3 +184,6 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A vektormodell önálló, a lézeres gépprofiloktól és G-code-generálástól független; később a rasztervektorizáló és más modulok is ezt a dokumentumformátumot használhatják.
 - Jelenlegi korlát: SVG-importkor csak a közvetlenül gyökér alatt található rect, circle, ellipse, line és polyline elemeket dolgozza fel; path, görbe, csoport, transzformáció és CSS-stílus importja még nincs kész. Bézier-görbe rajzolás és fejlettebb csomópontkezelés következő iteráció.
 - A fájlba mentés és SVG-export elkészült; böngészős, érintőképernyős és valós SVG-kompatibilitási teszt még szükséges.
+- [FRISSÍTVE] A vektormodell támogatja a köbös Bézier-görbe csomópontjait és be-/kimenő fogantyúit; az SVG-renderer és export `path` elemmel őrzi meg a görbéket.
+- [FRISSÍTVE] Shift+kattintásos többes kijelölés, csoportosítás/felbontás, csoporttagra kattintáskor teljes csoport kijelölése, valamint balra/középre/felülre igazítás került a szerkesztőbe.
+- A projektmodell verziója 2-re emelkedett; a betöltő az előző, fogantyú nélküli projektfájlokat is alapértelmezett Bézier-fogantyúkkal tölti be.
