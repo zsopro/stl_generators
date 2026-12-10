@@ -199,7 +199,7 @@ const tests = [
     app.state.value = 99;
     history.record("Új szerkesztési ág");
     assert(history.redoStack.length === 0, "Új módosítás után nem törlődött az újra ág.");
-  } }
+  } },
 
   { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
     const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
