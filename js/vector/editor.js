@@ -1,6 +1,6 @@
 import {createDocument} from "./document.js";
 import {addObject,clone,bounds} from "./objectModel.js";
-import {render,exportSvg} from "./renderer.js";
+import {render,exportSvg} from "./renderer.js?v=laser-hit-1";
 import {SnapshotHistory} from "./history.js";
 import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject} from "./layerManager.js";
 import {resolveSelection,selectedObjects as getSelectedObjects} from "./selection.js";
