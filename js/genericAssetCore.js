@@ -67,6 +67,15 @@ function normalizeMesh(mesh, meshIndex) {
   if (mesh.uvs != null) {
     finiteArray(mesh.uvs, `meshes[${meshIndex}].uvs`, vertexCount * 2);
   }
+  if (mesh.vertexColors != null) {
+    if (!isArrayLike(mesh.vertexColors) || ![vertexCount * 3, vertexCount * 4].includes(mesh.vertexColors.length)) {
+      throw new TypeError(`Generic Asset: meshes[${meshIndex}].vertexColors must contain RGB or RGBA values per vertex.`);
+    }
+    finiteArray(mesh.vertexColors, `meshes[${meshIndex}].vertexColors`);
+    for (const value of mesh.vertexColors) {
+      if (Number(value) < 0 || Number(value) > 255) throw new RangeError(`Generic Asset: meshes[${meshIndex}].vertexColors values must be between 0 and 255.`);
+    }
+  }
 
   const materials = Array.isArray(mesh.materials) ? mesh.materials.map((material, i) => {
     if (!material || typeof material !== "object") {
@@ -98,6 +107,7 @@ function normalizeMesh(mesh, meshIndex) {
   const indices = Uint32Array.from(mesh.indices);
   const normals = mesh.normals == null ? null : Float32Array.from(mesh.normals);
   const uvs = mesh.uvs == null ? null : Float32Array.from(mesh.uvs);
+  const vertexColors = mesh.vertexColors == null ? null : Uint8Array.from(mesh.vertexColors, value => Math.round(Number(value)));
 
   return {
     id: String(mesh.id || `mesh-${meshIndex + 1}`),
@@ -106,6 +116,7 @@ function normalizeMesh(mesh, meshIndex) {
     indices,
     normals,
     uvs,
+    vertexColors,
     materials,
     triangleMaterials,
     transform,
@@ -146,6 +157,15 @@ export function validateGenericAsset(asset) {
     }
     if (mesh.normals != null) finiteArray(mesh.normals, `meshes[${index}].normals`, vertexCount * 3);
     if (mesh.uvs != null) finiteArray(mesh.uvs, `meshes[${index}].uvs`, vertexCount * 2);
+    if (mesh.vertexColors != null) {
+      if (!isArrayLike(mesh.vertexColors) || ![vertexCount * 3, vertexCount * 4].includes(mesh.vertexColors.length)) {
+        throw new TypeError(`Generic Asset: mesh ${index} has an invalid vertex color buffer.`);
+      }
+      finiteArray(mesh.vertexColors, `meshes[${index}].vertexColors`);
+      for (const value of mesh.vertexColors) {
+        if (Number(value) < 0 || Number(value) > 255) throw new RangeError(`Generic Asset: mesh ${index} has a vertex color outside 0..255.`);
+      }
+    }
     if (mesh.triangleMaterials != null) {
       if (!isArrayLike(mesh.triangleMaterials) || mesh.triangleMaterials.length !== mesh.indices.length / 3) {
         throw new TypeError(`Generic Asset: mesh ${index} has an invalid triangle material buffer.`);
