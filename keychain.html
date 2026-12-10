@@ -18,8 +18,11 @@
 <label>Forma<select id="shape"><option value="rounded">Lekerekített téglalap</option><option value="rectangle">Szögletes téglalap</option><option value="pill">Kapszula</option><option value="circle">Kör</option><option value="ellipse">Ellipszis</option><option value="hexagon">Hatszög</option><option value="octagon">Nyolcszög</option><option value="shield">Pajzs</option><option value="tag">Címke, levágott sarokkal</option><option value="diamond">Rombusz</option><option value="star">Ötágú csillag</option></select></label>
 <div class="pair"><label>Szélesség (mm)<input id="width" type="number" min="25" max="100" value="60"></label><label>Magasság (mm)<input id="height" type="number" min="18" max="70" value="28"></label></div>
 <div class="pair"><label>Alapvastagság (mm)<input id="thickness" type="number" min="2" max="8" step=".2" value="3"></label><label>Felirat magasság (mm)<input id="relief" type="number" min=".4" max="3" step=".1" value="1"></label></div>
-<h2>Felirat</h2>
-<label>Szöveg<input id="caption" maxlength="24" value="A TE NEVED" placeholder="Írd ide a feliratot"></label>
+<h2>Furat pozíciója</h2>
+<label class="check"><input id="showHole" type="checkbox" checked> Kulcskarikának való furat</label>
+<div class="pair"><label>Vízszintes pozíció<input id="holeX" type="range" min="-80" max="80" value="-60"><output id="holeXValue">-60%</output></label><label>Függőleges pozíció<input id="holeY" type="range" min="-80" max="80" value="0"><output id="holeYValue">0%</output></label></div>
+<label>Furat átmérő (mm)<input id="holeDiameter" type="number" min="3" max="10" step=".5" value="6.2"></label>
+<h2>Feliratok</h2><div id="textRows" class="text-rows"></div><button id="addText" type="button" class="secondary add-text">＋ Felirat hozzáadása</button>
 <label>Betűtípus<select id="font">
 <option value="helvetiker_regular">Helvetiker – klasszikus</option><option value="helvetiker_bold">Helvetiker – vastag</option>
 <option value="optimer_regular">Optimer – elegáns</option><option value="optimer_bold">Optimer – karakteres</option>
@@ -29,8 +32,7 @@
 </select></label>
 <label>Felirat elhelyezése<select id="textMode"><option value="raised">Domború</option><option value="flat">Sík, felületi felirat</option></select></label>
 <h2>Megjelenés</h2>
-<div class="pair"><label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label><label>Felirat színe<input id="textColor" type="color" value="#ef8b45"></label></div>
-<label class="check"><input id="showHole" type="checkbox" checked> Kulcskarikának való furat</label>
+<div class="pair"><label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label><label>Felirat elhelyezése<select id="textMode"><option value="raised">Domború</option><option value="flat">Sík felületi</option></select></label></div>
 <div class="actions"><button id="downloadStl" class="primary">STL letöltése</button><button id="download3mf">3MF letöltése</button></div>
 <p class="hint" id="status" role="status">A modell betöltése…</p>
 </aside>
