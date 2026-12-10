@@ -1,3 +1,4 @@
+import {normalizeOperation} from "./operationModel.js";
 export function clone(value){return JSON.parse(JSON.stringify(value));}
 
 export function addObject(doc,obj){
@@ -7,7 +8,7 @@ export function addObject(doc,obj){
     id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,
     points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
     stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
-    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,layerId
+    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,operation:normalizeOperation(obj.operation),layerId
   };
   doc.objects.push(item);return item;
 }
