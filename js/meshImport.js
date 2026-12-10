@@ -87,10 +87,10 @@ function checkBlob(blob, limits) {
   assertLimit(blob.size, limits.maxFileBytes, "A fájlméret");
 }
 function readAsciiSTL(text, metadata, limits, tolerant = false) {
-  if (!/^\\s*solid(?:\\s|$)/i.test(text) || (!tolerant && !/\\bendsolid\\b/i.test(text))) throw new Error("Az STL nem felismerhető érvényes ASCII STL szerkezetként.");
-  const facets = text.match(/\\bfacet\\s+normal\\b/gi) || [];
+  if (!/^\s*solid(?:\s|$)/i.test(text) || (!tolerant && !/\bendsolid\b/i.test(text))) throw new Error("Az STL nem felismerhető érvényes ASCII STL szerkezetként.");
+  const facets = text.match(/\bfacet\s+normal\b/gi) || [];
   assertLimit(facets.length, limits.maxTriangles, "Az STL háromszögszáma");
-  const vertexPattern = /\\bvertex\\s+([^\\s]+)\\s+([^\\s]+)\\s+([^\\s]+)/gi;
+  const vertexPattern = /\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi;
   const positions = [], indices = [];
   let match, vertexBuffer = [], skippedInvalid = 0;
   while ((match = vertexPattern.exec(text))) {
@@ -109,7 +109,7 @@ function readAsciiSTL(text, metadata, limits, tolerant = false) {
   assertLimit(positions.length / 3, limits.maxVertices, "Az STL csúcsszáma");
   const welded = weldTriangleSoup(positions, indices);
   const warnings = [];
-  if (tolerant && (!/\\bendsolid\\b/i.test(text) || completeTriangles + skippedInvalid !== facets.length || vertexBuffer.length)) warnings.push("Részleges STL-helyreállítás: csak a teljes és véges koordinátájú háromszögek kerültek át. Kihagyott hibás háromszögek: " + skippedInvalid + "; hiányos záró csúcsadatok: " + vertexBuffer.length + ".");
+  if (tolerant && (!/\bendsolid\b/i.test(text) || completeTriangles + skippedInvalid !== facets.length || vertexBuffer.length)) warnings.push("Részleges STL-helyreállítás: csak a teljes és véges koordinátájú háromszögek kerültek át. Kihagyott hibás háromszögek: " + skippedInvalid + "; hiányos záró csúcsadatok: " + vertexBuffer.length + ".");
   return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings: warnings, partial: warnings.length > 0 });
 }
 async function readSTL(blob, metadata, limits, tolerant = false) {
@@ -151,7 +151,6 @@ async function readSTL(blob, metadata, limits, tolerant = false) {
   if (!binaryLengthMatches) warnings.push("Csonka bináris STL: a fejléc " + count + " háromszöget jelez, de csak " + availableCount + " teljes háromszög olvasható ki.");
   if (skippedInvalid) warnings.push("Részleges STL-helyreállítás: " + skippedInvalid + " háromszög kimaradt, mert nem véges (NaN vagy végtelen) koordinátát tartalmazott.");
   return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings: warnings, partial: warnings.length > 0 });
-}
 }
 
 async function inflateRaw(bytes, expectedSize) {
@@ -245,17 +244,17 @@ async function readZip(blob, limits, tolerant = false) {
 }
 function salvage3MFModel(xml, metadata, limits) {
   const sourceXml = xml;
-  const meshMatch = /<mesh\\b([\\s\\S]*?)(?:<\\/mesh>|$)/i.exec(sourceXml);
+  const meshMatch = /<mesh\b([\s\S]*?)(?:<\/mesh>|$)/i.exec(sourceXml);
   if (!meshMatch) throw new Error("A sérült 3MF XML-ben nem található kinyerhető mesh elem.");
   xml = meshMatch[1];
   const positions = [], indices = [], originalToCompact = [];
   let skippedVertices = 0, skippedTriangles = 0;
   const readAttr = (raw, key) => {
-    const re = new RegExp(key + "\\\\s*=\\\\s*([\"'])(.*?)\\\\1", "i"), match = re.exec(raw);
+    const re = new RegExp(key + "\\s*=\\s*([\"'])(.*?)\\1", "i"), match = re.exec(raw);
     return match ? match[2] : null;
   };
-  const vertexPattern = /<vertex\\b([^>]*)\\/?\\s*>/gi;
-  const trianglePattern = /<triangle\\b([^>]*)\\/?\\s*>/gi;
+  const vertexPattern = /<vertex\b([^>]*)\/?\s*>/gi;
+  const trianglePattern = /<triangle\b([^>]*)\/?\s*>/gi;
   let match;
   while ((match = vertexPattern.exec(xml))) {
     const point = ["x","y","z"].map(k => Number(readAttr(match[1], k)));
@@ -270,7 +269,7 @@ function salvage3MFModel(xml, metadata, limits) {
     assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF háromszögszáma");
   }
   if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült érvényes csúcsokból álló teljes háromszöghálót kinyerni.");
-  const unitMatch = /<model\\b[^>]*\\bunit\\s*=\\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(sourceXml);
+  const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(sourceXml);
   const scale = ({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unitMatch?.[1] || "millimeter"];
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   const warnings = ["Részleges 3MF-helyreállítás: sérült XML-ből történt adatkinyerés; a build-transzformációk és anyag-hozzárendelések nem garantáltak."];
