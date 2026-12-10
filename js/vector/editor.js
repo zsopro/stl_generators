@@ -1,4 +1,5 @@
-import {createDocument,addObject,clone,bounds} from "./document.js";
+import {createDocument} from "./document.js";
+import {addObject,clone,bounds} from "./objectModel.js";
 import {render,exportSvg} from "./renderer.js";
 import {SnapshotHistory} from "./history.js";
 import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject} from "./layerManager.js";
