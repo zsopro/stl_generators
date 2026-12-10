@@ -215,15 +215,16 @@ const tests = [
     assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
   } },
   { name: "Lézer rétegkezelés – létrehozás, sorrend, láthatóság, zárolás és törlés", run: () => {
-    const d=createDocument(),first=d.layers[0],second=addLayer(d,{name:"Gravírozás",color:"#ff8800"}),object=addObject(d,{type:"rect",x:1,y:2,w:10,h:8});
-    assert(object.layerId===second.id,"Az új objektum nem az aktív rétegre került.");
+    const d=createDocument(),first=d.layers[0],firstObject=addObject(d,{type:"rect",x:1,y:2,w:10,h:8}),second=addLayer(d,{name:"Gravírozás",color:"#ff8800"}),object=addObject(d,{type:"ellipse",x:3,y:4,w:8,h:6});
+    assert(firstObject.layerId===first.id&&object.layerId===second.id,"Az objektum nem az aktív rétegre került.");
     assert(d.layers.length===2&&d.activeLayerId===second.id,"Az új réteg nem jött létre vagy nem lett aktív.");
     assert(reorderLayer(d,second.id,"up")&&d.layers[0].id===second.id,"A rétegsorrend nem módosítható.");
     updateLayer(d,second.id,{visible:false});assert(!canEditObject(d,object),"A rejtett réteg objektuma szerkeszthető maradt.");
     updateLayer(d,second.id,{visible:true,locked:true});assert(!canEditObject(d,object),"A zárolt réteg objektuma szerkeszthető maradt.");
-    updateLayer(d,second.id,{locked:false});assert(moveObjectsToLayer(d,[object.id],second.id)===1&&object.layerId===second.id,"Az objektum áthelyezése nem sikerült.");
-    const removed=removeLayer(d,first.id);assert(removed.ok&&d.layers.length===1,"A réteg törlése hibás.");
-    assert(!removeLayer(d,second.id).ok,"Az utolsó réteg törölhető volt.");
+    updateLayer(d,second.id,{locked:false});assert(moveObjectsToLayer(d,[firstObject.id],second.id)===1&&firstObject.layerId===second.id,"Az objektum áthelyezése nem sikerült.");
+    const removed=removeLayer(d,second.id);assert(removed.ok&&d.layers.length===1,"A réteg törlése hibás.");
+    assert(firstObject.layerId===first.id&&object.layerId===first.id,"A törölt réteg objektumai nem kerültek át a megmaradó rétegbe.");
+    assert(!removeLayer(d,first.id).ok,"Az utolsó réteg törölhető volt.");
   } },
   { name: "Lézer Bézier – méretezés megőrzi a fogantyúkat és csomópontmódot", run: () => {
     const d=createDocument(),o=addObject(d,{type:"bezier",x:10,y:10,w:30,h:20,points:[
