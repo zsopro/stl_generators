@@ -67,6 +67,11 @@ export class EditorHistory {
       if (e.target.closest?.("[data-history-ignore],#editorUndo,#editorRedo")) return;
       if (e.target.closest?.("button,[role=button]")) this.begin();
     }, true);
+    this.root.addEventListener("click", e => {
+      if (e.target.closest?.("button,[role=button]") && !e.target.closest?.("#editorUndo,#editorRedo,[data-history-ignore]")) {
+        queueMicrotask(() => this.commit("Szerkesztési művelet"));
+      }
+    });
     this.root.addEventListener("change", e => {
       if (e.target.matches?.("input,select,textarea") && e.target.type !== "file") this.commit("Beállítás módosítása");
     }, true);
