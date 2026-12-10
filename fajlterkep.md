@@ -279,3 +279,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 
 - [KÓDBAN JAVÍTVA] Kétujjas módba váltáskor a folyamatban lévő egyujjas rajzolás megszakad, a kijelölt objektum mozgatása pedig visszaáll a gesztus előtti pozícióra. A kétujjas navigáció alatt az SVG eredeti pointer-capture célpontját nem vesszük át a konténerrel; a `lostpointercapture` esemény nem törölheti tévesen az aktív ujjat. Ezzel megakadályozzuk, hogy a második ujj eseményei objektumszerkesztésként folytatódjanak.
 - `laser-vector.html` – editor cache-verzió `laser-touch-3`.
+
+
+## Lézeres szerkesztő – kijelölés és 3. szakasz finomítása (2026-12-10)
+- `js/vector/renderer.js` + `laser-vector.html` – Külön, láthatatlan `hitLayer` került a rajzobjektumok fölé. A vonalas elemek 14 SVG-képpont széles, nem méreteződő kattintási/érintési célterületet kapnak; a zárt alakzatok, képek és szövegek belső területe is kijelölhető. A tényleges megjelenítés, a kijelölési fogantyúk és az SVG-export geometriája nem változik.
+- `js/vector/routeOptimizer.js` – A zárt útvonal befejezési pontja most a kontúr kezdőpontja, mert a lézer a zárt kontúr végén oda tér vissza. A következő útvonal kiválasztása és az üresjárati távolság ennek megfelelően számol.
+- `js/vector/routeOptimizer.js` – A zárt kontúrok kezdőpont- és irányválasztása javítva; a belső vágási kontúrok valamennyi menete megelőzi a külső kontúrok meneteit.
+- `js/vector/routeOptimizer.js` – A duplikátumszűrés a műveleti iránybeállítást is figyelembe veszi; a nem véges koordinátájú útvonalszakaszok kihagyásra kerülnek, külön diagnosztikai számlálóval és figyelmeztetéssel.
+- `tests/laser-vector-model.test.js` – Regressziós tesztek a zárt útvonal utáni útvonalválasztásra, a többmenetes belső/külső vágási sorrendre, az eltérő iránybeállítású útvonalak megőrzésére és a hibás koordináták kiszűrésére.
+- [ELLENŐRZÉSI KORLÁT] A GitHub Actions automatikus tesztjei a kódlogikát ellenőrzik; a megnövelt kattintási/érintési célterület tényleges használhatóságát továbbra is asztali és mobil böngészőben kell elfogadási tesztelni.
