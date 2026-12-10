@@ -202,4 +202,5 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - `js/editorHistory.js` – Közös, 20 lépéses előzménykezelő a különálló szerkesztőoldalakhoz; visszavonás/újra, Ctrl+Z/Ctrl+Y, új kép betöltésekor előzmény-újrakezdés.
 - `keychain.html` és `lito&dombor.html` – Közös előzményvezérlők; a Litofán/Dombormű oldal a generátor megfelelő újragenerálásával állítja vissza a beállításokat.
 - `css/sharedStudioSkin.css` – A kulcstartós sötétkék/narancs színrendszer közös témája a Kulcstartó, Litofán és Dombormű oldalakon.
-- [ELLENŐRZÉS KORLÁTJA] A forrásfájlok GitHubon visszaolvasva; a CI szintaxis- és generátortesztjeinek eredménye, mobilos/asztali interakcióteszt, valamint STL/3MF export és szeletelőpróba még szükséges.
+- [CI ELLENŐRZÉS] A GitHub Actions 3D generator regression tesztjei sikeresen lefutottak: generátorteszt-csomag és a megadott JavaScript-modulok szintaxisellenőrzése zöld. A különálló Litofán/Dombormű inline script szintaxisellenőrzése is bekerült a tesztparancsba.
+- [ELLENŐRZÉS KORLÁTJA] A böngészős mobilos/asztali interakcióteszt, a 3D előnézet vizuális ellenőrzése, valamint a tényleges STL/3MF export és szeletelőpróba továbbra is szükséges.
