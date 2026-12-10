@@ -62,28 +62,18 @@ const touchCenter=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 function finishTouchPointer(e){
  touchPointers.delete(e.pointerId);
  if(touchPointers.size===0){touchGesture=null;canvasWrap.style.cursor="";}
- else if(touchPointers.size===1){
-  const remaining=[...touchPointers.values()][0];
-  touchGesture={kind:"pan",x:remaining.x,y:remaining.y,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop};
- }
+ else if(touchPointers.size===1){touchGesture=null;canvasWrap.style.cursor="";}
 }
 canvasWrap.addEventListener("pointerdown",e=>{
  if(e.pointerType==="touch"){
-  const onCanvas=e.target===svg||e.target.closest?.("#vectorCanvas");
-  const blankCanvas=onCanvas&&!e.target.closest?.("[data-id]");
-  const startsSinglePan=tool==="select"&&blankCanvas;
-  if(touchPointers.size===0&&!startsSinglePan)return;
+  touchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touchPointers.size<2)return; // One finger is always reserved for drawing/editing.
   e.preventDefault();
   e.stopImmediatePropagation();
-  touchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{canvasWrap.setPointerCapture(e.pointerId);}catch{}
-  if(touchPointers.size>=2){
-   if(drawing||drag){drawing=null;drag=null;refresh();}
-   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]);
-   touchGesture={kind:"pinch",distance:Math.max(1,touchDistance(pts[0],pts[1])),zoom,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop,centerX:center.x,centerY:center.y,localX:center.x-canvasWrap.getBoundingClientRect().left,localY:center.y-canvasWrap.getBoundingClientRect().top};
-  }else{
-   touchGesture={kind:"pan",x:e.clientX,y:e.clientY,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop};
-  }
+  if(drawing||drag){drawing=null;drag=null;refresh();}
+  const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),rect=canvasWrap.getBoundingClientRect();
+  touchGesture={distance:Math.max(1,touchDistance(pts[0],pts[1])),zoom,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop,localX:center.x-rect.left,localY:center.y-rect.top};
+  for(const id of touchPointers.keys()){try{canvasWrap.setPointerCapture(id);}catch{}}
   canvasWrap.style.cursor="grabbing";
   return;
  }
@@ -92,32 +82,35 @@ canvasWrap.addEventListener("pointerdown",e=>{
 },true);
 canvasWrap.addEventListener("pointermove",e=>{
  if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){
-  e.preventDefault();e.stopImmediatePropagation();
   touchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(!touchGesture)return;
-  if(touchPointers.size>=2){
-   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),distance=Math.max(1,touchDistance(pts[0],pts[1]));
-   const nextZoom=Math.max(.25,Math.min(4,touchGesture.zoom*distance/touchGesture.distance));
-   const ratio=nextZoom/touchGesture.zoom;
-   zoom=nextZoom;applyZoom();
-   canvasWrap.scrollLeft=(touchGesture.left+touchGesture.localX)*ratio-touchGesture.localX+(center.x-touchGesture.centerX);
-   canvasWrap.scrollTop=(touchGesture.top+touchGesture.localY)*ratio-touchGesture.localY+(center.y-touchGesture.centerY);
-  }else if(touchGesture.kind==="pan"){
-   const point=[...touchPointers.values()][0];
-   canvasWrap.scrollLeft=touchGesture.left-(point.x-touchGesture.x);
-   canvasWrap.scrollTop=touchGesture.top-(point.y-touchGesture.y);
-  }
+  if(!touchGesture||touchPointers.size<2)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),distance=Math.max(1,touchDistance(pts[0],pts[1]));
+  const nextZoom=Math.max(.25,Math.min(4,touchGesture.zoom*distance/touchGesture.distance));
+  const ratio=nextZoom/touchGesture.zoom,rect=canvasWrap.getBoundingClientRect();
+  const localX=center.x-rect.left,localY=center.y-rect.top;
+  zoom=nextZoom;applyZoom();
+  // Keep the content under the fingers anchored; the work grid follows
+  // the midpoint movement in the same direction as the fingers.
+  canvasWrap.scrollLeft=(touchGesture.left+touchGesture.localX)*ratio-localX;
+  canvasWrap.scrollTop=(touchGesture.top+touchGesture.localY)*ratio-localY;
   return;
  }
  if(!panState)return;
  canvasWrap.scrollLeft=panState.left-(e.clientX-panState.x);canvasWrap.scrollTop=panState.top-(e.clientY-panState.y);
 },true);
 canvasWrap.addEventListener("pointerup",e=>{
- if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){e.preventDefault();e.stopImmediatePropagation();finishTouchPointer(e);return;}
+ if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){
+  if(touchGesture){e.preventDefault();e.stopImmediatePropagation();}
+  finishTouchPointer(e);return;
+ }
  panState=null;canvasWrap.style.cursor="";
 },true);
 canvasWrap.addEventListener("pointercancel",e=>{
- if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){e.preventDefault();e.stopImmediatePropagation();finishTouchPointer(e);return;}
+ if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){
+  if(touchGesture){e.preventDefault();e.stopImmediatePropagation();}
+  finishTouchPointer(e);return;
+ }
  panState=null;canvasWrap.style.cursor="";
 },true);
 canvasWrap.addEventListener("lostpointercapture",e=>{if(touchPointers.has(e.pointerId))finishTouchPointer(e);},true);
