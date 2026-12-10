@@ -264,3 +264,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `laser-vector.html` – A CSS és az editor modul cache-verziója frissült.
 - A desktop Space + húzás, középső egérgombos pásztázás, Ctrl/Meta + görgős nagyítás és a képernyőgombok változatlanul megmaradnak.
 - [ELFOGADÁSI TESZT HÁTRA] Valós telefonon ellenőrizni kell a kétujjas nagyítást/pásztázást, az egyujjas üres területi mozgatást, valamint hogy a rajzolás és az objektummozgatás nem sérült.
+
+
+## Lézeres munkarács – kétujjas navigáció finomítása
+- [KÓDBAN MÓDOSÍTVA] Egyujjas érintés kizárólag a rajzoló/kijelölő/szerkesztő eszközöké; egy ujjal nincs munkarács-pásztázás és nincs érintéses zoom.
+- Két ujjal a munkarács egyszerre pásztázható és pinch gesztussal nagyítható/kicsinyíthető. A pásztázás iránya a két ujj középpontjának mozgását követi: a munkarács a húzás irányába mozdul.
+- Kétujjas gesztus kezdetekor az esetlegesen elindult egyujjas rajz/húzás megszakad, hogy ne keletkezzen véletlen objektum vagy elmozdítás.
+- A rajzolás és objektummozgatás nagyított nézetben is egyujjas marad; a desktopos vezérlés változatlan.
+- A CSS és editor modul cache-verziója frissítve.
+- [ELLENŐRZÉS] Automatizált szintaxis- és modelltesztek futtatandók; telefonos elfogadási teszt szükséges a gesztusirány és a nagyított rajzolás megerősítésére.
