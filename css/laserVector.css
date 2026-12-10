@@ -62,3 +62,6 @@
 /* One-finger input belongs to drawing/editing; two-finger gestures navigate the work grid. */
 .lv-canvas-wrap{touch-action:none;overscroll-behavior:contain}
 .lv-canvas-wrap svg{touch-action:none}
+
+/* Invisible hit geometry improves mouse and touch selection without changing exported paths. */
+#hitLayer [data-hit-target]{cursor:pointer;}
