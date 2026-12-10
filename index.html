@@ -92,28 +92,28 @@
       <p data-i18n="home.description">Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.</p>
       <div class="dashboard-section-title"><h2 data-i18n="home.categories">Eszközkategóriák</h2><span data-i18n="home.categoryCount">8 fő kategória</span></div>
       <div class="dashboard-grid">
-        <button class="dashboard-card dashboard-featured" type="button" data-dashboard-action="ai">
+        <button class="dashboard-card dashboard-featured" type="button" data-dashboard-action="ai" data-dashboard-category="ai">
           <span class="dashboard-icon">✦</span><span class="dashboard-card-copy"><strong data-i18n="category.ai">AI 3D modellgenerátorok</strong><small data-i18n="category.aiItems">Kép → 3D · Szöveg → 3D · Kép + szöveg · Több nézet · Karakterek · Állatok · Épületek</small><em data-i18n="category.openAi">AI 3D Stúdió megnyitása</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="emboss">
+        <button class="dashboard-card" type="button" data-dashboard-action="emboss" data-dashboard-category="generators">
           <span class="dashboard-icon">◇</span><span class="dashboard-card-copy"><strong data-i18n="category.generators">3D generátorok</strong><small data-i18n="category.generatorItems">Dombormű · 3D szöveg · Logó · Figurák · Paraméteres alakzatok · Tárgyak</small><em data-i18n="category.openEmboss">Dombormű megnyitása</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="planned">
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="textures">
           <span class="dashboard-icon">◉</span><span class="dashboard-card-copy"><strong data-i18n="category.texture">Textúrázás és UV-eszközök</strong><small data-i18n="category.textureItems">Anyagok · Színezés · Textúrázás · UV-kezelés</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="mesh">
+        <button class="dashboard-card" type="button" data-dashboard-action="mesh" data-dashboard-category="mesh">
           <span class="dashboard-icon">⌘</span><span class="dashboard-card-copy"><strong data-i18n="category.mesh">Háló és nyomtatás-előkészítés</strong><small data-i18n="category.meshItems">Háló javítása · Manifold ellenőrzés · Méretezés · Üregesítés · Falvastagság · Optimalizálás</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="lithophane">
+        <button class="dashboard-card" type="button" data-dashboard-action="lithophane" data-dashboard-category="printing">
           <span class="dashboard-icon">▧</span><span class="dashboard-card-copy"><strong data-i18n="category.print">3D nyomtatási generátorok</strong><small data-i18n="category.printItems">Litofán · Fogaskerék · Doboz · Lámpa · Kulcstartó · Kiszúróforma</small><em data-i18n="category.openLitho">Litofán készítő megnyitása</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="planned">
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="convert">
           <span class="dashboard-icon">⇄</span><span class="dashboard-card-copy"><strong data-i18n="category.convert">3D fájlkonverterek</strong><small data-i18n="category.convertItems">STL · OBJ · 3MF · GLB / glTF · PLY</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
-        <button class="dashboard-card" type="button" data-dashboard-action="planned">
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="viewers">
           <span class="dashboard-icon">▱</span><span class="dashboard-card-copy"><strong data-i18n="category.viewer">3D nézegetők</strong><small data-i18n="category.viewerItems">Modellmegnyitás · 360° forgatás · Nagyítás · Méretek és modelladatok</small><em data-i18n="category.planned">Tervezett kategória</em></span>
         </button>
-        <button class="dashboard-card dashboard-laser-card" type="button" data-dashboard-action="laser">
+        <button class="dashboard-card dashboard-laser-card" type="button" data-dashboard-action="laser" data-dashboard-category="laser">
           <span class="dashboard-icon">⌁</span><span class="dashboard-card-copy"><strong data-i18n="category.laser">Lézer</strong><small data-i18n="category.laserItems">Vektoros tervezés · Gravírozás · Lézervágás · Anyagprofilok · Gép-előkészítés</small><em data-i18n="category.laserSoon">Hamarosan – új eszközkategória</em></span>
         </button>
       </div>
@@ -322,13 +322,8 @@
       };
       document.querySelectorAll("[data-dashboard-action]").forEach((card) => {
         card.addEventListener("click", () => {
-          const action = card.dataset.dashboardAction;
-          if (action === "ai") return openModule("navAi3DBtn");
-          if (action === "emboss") return openModule("navEmbossBtn");
-          if (action === "lithophane") return openModule("navLithophaneBtn");
-          if (action === "mesh") { window.location.href = "./import.html"; return; }
-          if (action === "laser") { window.location.href = "./tool.html?tool=laser-studio"; return; }
-          if (notice) notice.textContent = "Ez a kategória már szerepel a fejlesztési tervben, de a hozzá tartozó eszköz még nincs bekötve.";
+          const category = card.dataset.dashboardCategory;
+          if (category) { window.location.href = "./category.html?category=" + encodeURIComponent(category); return; }
         });
       });
       document.querySelector(".brand-lockup")?.addEventListener("click", (event) => {
