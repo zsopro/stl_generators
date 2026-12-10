@@ -301,3 +301,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A felületi felirat külön, 0,2 mm-es vékony színrétegként kerül az alap felső síkjára; a domború mód megtartja a felhasználó által megadott Z-magasságot és a peremképzést.
 - A süllyesztett mód felső fedőrétegének anyagszín-beállításában javítva a hibás DOM-azonosító lekérés (`#baseColor` helyett `baseColor`). Ez korábban kivételt okozott a felső réteg létrehozásakor, így csak a csökkentett vastagságú alsó alap maradt látható, a felirat pedig eltűnt.
 - A teljes alapvastagság megtartása a süllyesztett geometriában: alsó alap + felső fedőréteg összege továbbra is az eredeti vastagság.
+
+- Süllyesztett feliratnál a felső fedőréteg is megkapja a kulcskarikafurat kivágását; így a fedőréteg nem takarja el a furatot.
