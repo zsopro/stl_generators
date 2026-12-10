@@ -4,7 +4,7 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import { EditorHistory } from "./editorHistory.js?v=history-1";
-import { FONT_CATALOG, getFontDefinition } from "./fonts/fontCatalog.js";
+import { getFontDefinition } from "./fonts/fontCatalog.js";
 import { renderFontPicker, updateFontPickerSamples, closeFontPickers } from "./fonts/fontPicker.js";
 import { createOpenTypeTextGeometry } from "./fonts/fontGeometry.js";
 
