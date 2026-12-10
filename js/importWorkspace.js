@@ -61,14 +61,18 @@ function runDiagnostics(){
     catch(error){checks.push({name:"Biztonságos javítás",status:"fail",detail:error.message});}
   }else{repaired=null;checks.push({name:"Biztonságos javítás",status:"pass",detail:"Kikapcsolva – az importált háló változatlan marad."});}
   if(checks.some(x=>x.status==="fail")){$("exportStl").disabled=true;renderChecks(checks);return;}
-  if(repaired){showMesh(repaired);$("vertexCount").textContent=fmt(repaired.vertexCount);$("triangleCount").textContent=fmt(repaired.triangleCount);$("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · javított nézet";}
-  else showMesh(imported.mesh);
-  renderChecks(checks);$("exportStl").disabled=false;
+  if(repaired){
+    showMesh(repaired);$("vertexCount").textContent=fmt(repaired.vertexCount);$("triangleCount").textContent=fmt(repaired.triangleCount);$("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · javított nézet";
+    const after=inspectStudioMesh(repaired);
+    checks.push({name:"Javítás utáni visszaellenőrzés",status:after.some(x=>x.status==="fail")?"fail":after.some(x=>x.status==="warn")?"warn":"pass",detail:"A javított háló újbóli vizsgálata:"});
+    for(const item of after)checks.push({name:"Javítás után · "+item.name,status:item.status,detail:item.detail});
+  }else showMesh(imported.mesh);
+  renderChecks(checks);$("exportStl").disabled=checks.some(x=>x.status==="fail");
 }
 $("modelFile").addEventListener("change",e=>loadFile(e.target.files?.[0]));
 $("runDiagnostics").addEventListener("click",runDiagnostics);
 $("repairToggle").addEventListener("change",()=>{if(imported)runDiagnostics();});
-$("exportStl").addEventListener("click",()=>{
+$("exportStl").addEventListener("click",async()=>{
   const mesh=repaired||imported?.mesh;if(!mesh)return;
   const sourceName=imported.mesh.sourceName||"modell";
   const base=sourceName.replace(/\.[^.]+$/,"");
