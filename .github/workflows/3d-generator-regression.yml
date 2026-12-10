@@ -28,5 +28,6 @@ jobs:
           node --check js/generators/emboss/inspector.js
           node --check tests/regression.js
           node --check tests/generator-modules.test.js
+          node --check tests/editor-inline-syntax.test.js
           node --check js/editorHistory.js
           node --check js/keychain.js
