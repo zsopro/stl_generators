@@ -1,0 +1,8 @@
+{
+  "name": "stl-generators",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:generators": "node --test tests/generator-modules.test.js"
+  }
+}
