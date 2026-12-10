@@ -1,0 +1,23 @@
+export function clone(value){return JSON.parse(JSON.stringify(value));}
+
+export function addObject(doc,obj){
+  const fallbackLayer=doc.layers?.[0]?.id||"l1";
+  const layerId=doc.layers?.some(layer=>layer.id===obj.layerId)?obj.layerId:(doc.activeLayerId||fallbackLayer);
+  const item={
+    id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,
+    points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
+    stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
+    visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,layerId
+  };
+  doc.objects.push(item);return item;
+}
+
+export function bounds(object){
+  if(object.points?.length){
+    const points=[];
+    for(const point of object.points){points.push(point);if(point.in)points.push(point.in);if(point.out)points.push(point.out);}
+    const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
+    return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+  }
+  return{x:object.x,y:object.y,w:object.w,h:object.h};
+}
