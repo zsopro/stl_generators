@@ -1,4 +1,5 @@
-export const VERSION=4;
+import {normalizeOperation} from "./operationModel.js";
+export const VERSION=5;
 
 const makeLayer=(id,name,color="#60a5fa")=>({id,name,color,visible:true,locked:false});
 export const createDocument=()=>({
@@ -39,7 +40,8 @@ export function normalizeDocument(data){
     points:Array.isArray(o.points)?o.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],
     fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
-    layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id
+    layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
+    operation:normalizeOperation(o.operation)
   }));
   d.nextId=Math.max(d.objects.length+1,...d.objects.map(o=>parseInt(o.id.slice(1),10)+1||1));
   d.nextGroupId=Math.max(1,...d.objects.map(o=>parseInt(String(o.groupId||"").replace("g",""),10)+1||1));
