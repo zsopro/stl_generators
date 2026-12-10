@@ -218,7 +218,7 @@ const tests = [
     const d=createDocument(),first=d.layers[0],firstObject=addObject(d,{type:"rect",x:1,y:2,w:10,h:8}),second=addLayer(d,{name:"Gravírozás",color:"#ff8800"}),object=addObject(d,{type:"ellipse",x:3,y:4,w:8,h:6});
     assert(firstObject.layerId===first.id&&object.layerId===second.id,"Az objektum nem az aktív rétegre került.");
     assert(d.layers.length===2&&d.activeLayerId===second.id,"Az új réteg nem jött létre vagy nem lett aktív.");
-    assert(reorderLayer(d,second.id,"up")&&d.layers.at(-1).id===second.id,"A rétegsorrend nem módosítható.");
+    assert(reorderLayer(d,first.id,"up")&&d.layers.at(-1).id===first.id,"A rétegsorrend nem módosítható.");
     updateLayer(d,second.id,{visible:false});assert(!canEditObject(d,object),"A rejtett réteg objektuma szerkeszthető maradt.");
     updateLayer(d,second.id,{visible:true,locked:true});assert(!canEditObject(d,object),"A zárolt réteg objektuma szerkeszthető maradt.");
     updateLayer(d,second.id,{locked:false});assert(moveObjectsToLayer(d,[firstObject.id],second.id)===1&&firstObject.layerId===second.id,"Az objektum áthelyezése nem sikerült.");
