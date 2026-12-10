@@ -59,6 +59,8 @@ export class EditorHistory {
   bind() {
     if (this.bound) return;
     this.bound = true;
+    document.getElementById("editorUndo")?.addEventListener("click", () => this.undo());
+    document.getElementById("editorRedo")?.addEventListener("click", () => this.redo());
     this.root.addEventListener("pointerdown", e => {
       if (e.target.closest?.("[data-history-ignore],#editorUndo,#editorRedo")) return;
       this.begin();
