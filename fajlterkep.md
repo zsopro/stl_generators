@@ -182,8 +182,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - js/vector/renderer.js – SVG-alapú megjelenítő és SVG-export adapter.
 - js/vector/editor.js – Szerkesztői interakciók, rajzeszközök, kijelölés, mozgatás, csomópont-szerkesztés, réteglista, előzmények, projekt- és SVG-fájlkezelés.
 - A vektormodell önálló, a lézeres gépprofiloktól és G-code-generálástól független; később a rasztervektorizáló és más modulok is ezt a dokumentumformátumot használhatják.
-- Jelenlegi korlát: SVG-importkor csak a közvetlenül gyökér alatt található rect, circle, ellipse, line és polyline elemeket dolgozza fel; path, görbe, csoport, transzformáció és CSS-stílus importja még nincs kész. Bézier-görbe rajzolás és fejlettebb csomópontkezelés következő iteráció.
+- Jelenlegi korlát: SVG-importkor csak a közvetlenül gyökér alatt található rect, circle, ellipse, line és polyline elemeket dolgozza fel; path, görbe, csoport, transzformáció és CSS-stílus importja még nincs kész.
 - A fájlba mentés és SVG-export elkészült; böngészős, érintőképernyős és valós SVG-kompatibilitási teszt még szükséges.
 - [FRISSÍTVE] A vektormodell támogatja a köbös Bézier-görbe csomópontjait és be-/kimenő fogantyúit; az SVG-renderer és export `path` elemmel őrzi meg a görbéket.
 - [FRISSÍTVE] Shift+kattintásos többes kijelölés, csoportosítás/felbontás, csoporttagra kattintáskor teljes csoport kijelölése, valamint balra/középre/felülre igazítás került a szerkesztőbe.
-- A projektmodell verziója 2-re emelkedett; a betöltő az előző, fogantyú nélküli projektfájlokat is alapértelmezett Bézier-fogantyúkkal tölti be.
+- A projektmodell verziója 3; a régebbi dokumentumok betöltésekor a hiányzó csomópontmódok, zártsági adatok biztonságos alapértéket kapnak.
+- [FRISSÍTVE] Csomóponttípusok: sarokpont, sima pont és szimmetrikus fogantyú. A sima pont fogantyúi egy egyenesbe rendeződnek, a szimmetrikus pont fogantyúi azonos hosszúak és ellentétes irányúak.
+- [FRISSÍTVE] Csomópont hozzáadása a kijelölt szakasz közepére és törlése; Bézier-szakasz esetén a De Casteljau-féle felezés megőrzi az eredeti görbe alakját.
+- [FRISSÍTVE] Törtvonalak és Bézier-görbék zárhatók és újra megnyithatók; a zárt állapot az SVG-exportban is megmarad (`Z`).
+- [FRISSÍTVE] A csomópontműveletek külön gombokat kaptak a bal oldali csomópont-eszközcsoportban; az aktív pont és csomópontmód vizuális visszajelzést kap.
+- A forráskód-ellenőrzés megtörtént; böngészős interakciós, érintőképernyős és export-visszaolvasási teszt még szükséges.
