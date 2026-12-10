@@ -17,3 +17,4 @@
 .object-item{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:30px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#111b29;color:var(--text);font-size:11px;text-align:left;cursor:pointer}
 .object-item.selected{border-color:var(--accent);background:#20324a}
 .object-item:disabled{opacity:.42;cursor:not-allowed}
+\n.operation-plan{padding-left:20px;max-height:180px;overflow:auto;color:#c5d0df;font-size:11px;line-height:1.55}.operation-plan li{padding:3px 0}.lv-inspector button:disabled{opacity:.4;cursor:not-allowed}\n
