@@ -7,7 +7,7 @@ import {resolveSelection,selectedObjects as getSelectedObjects} from "./selectio
 import {translateObject,resizeObjectToBounds,cloneOffsetObject} from "./transforms.js";
 import {serializeProject,parseProject} from "./projectIO.js";
 import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
-import {fileToDataUrl,processRasterImage} from "./rasterImage.js?v=laser-raster-1";
+import {fileToDataUrl,processRasterImage} from "../image/imagePipeline.js?v=image-pipeline-1";
 import {generateToolpaths} from "./toolpathGenerator.js?v=laser-paths-2";
 import {optimizeToolpaths} from "./routeOptimizer.js?v=laser-routes-3";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
