@@ -19,7 +19,7 @@ test("export format registry lists planned formats without claiming they are imp
   assert.ok(formats.some(item => item.id === "obj"));
   assert.ok(formats.some(item => item.id === "step"));
   assert.equal(getExportFormat("glb").status, "planned");
-  assert.deepEqual(listExportFormats({ availableOnly: true }), []);
+  assert.deepEqual(listExportFormats({ availableOnly: true }).map(item => item.id).sort(), ["obj", "ply"]);
 });
 
 test("capability inspection validates the asset and reports absent data", () => {
@@ -41,23 +41,68 @@ test("export plan explains missing texture and CAD capabilities", () => {
 
 test("registered adapter is invoked with validated asset and returns normalized metadata", async () => {
   const asset = sampleAsset();
-  registerExporter("obj", async ({ asset: received, options }) => ({
+  registerExporter("amf", async ({ asset: received, options }) => ({
     blob: new Blob(["obj"], { type: "text/plain" }),
     filename: options.filename || "asset.obj",
     assetId: received.id
   }));
   try {
-    const result = await exportGenericAsset(asset, "obj", { filename: "cube.obj" });
+    const result = await exportGenericAsset(asset, "amf", { filename: "cube.amf" });
     assert.equal(result.filename, "cube.obj");
     assert.equal(result.assetId, "test-cube");
-    assert.equal(result.format, "obj");
+    assert.equal(result.format, "amf");
     assert.equal(result.validation.triangleCount, 1);
   } finally {
-    unregisterExporter("obj");
+    unregisterExporter("amf");
   }
 });
 
 test("export manager rejects unknown formats and unavailable adapters", async () => {
   assert.throws(() => getExportFormat("unknown"), /unknown format/);
-  await assert.rejects(() => exportGenericAsset(sampleAsset(), "ply"), /not implemented yet/);
+  await assert.rejects(() => exportGenericAsset(sampleAsset(), "amf"), /not implemented yet/);
+});
+
+test("OBJ adapter writes multiple meshes, transformed vertices, faces and companion MTL", async () => {
+  const asset = createGenericAsset({
+    id: "obj-scene", name: "OBJ scene", meshes: [
+      { name: "Part A", positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2], materials: [{ name: "Red", color: "#ff0000" }], triangleMaterials: [0] },
+      { name: "Part B", positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2], transform: [1,0,0,0, 0,1,0,0, 0,0,1,0, 5,0,0,1] }
+    ]
+  });
+  const result = await exportGenericAsset(asset, "obj");
+  const source = await result.blob.text();
+  assert.match(source, /mtllib OBJ_scene\.mtl/);
+  assert.match(source, /v 5\.0000000 0\.0000000 0\.0000000/);
+  assert.match(source, /f 4 5 6/);
+  assert.equal(result.companionFiles.length, 1);
+  assert.match(await result.companionFiles[0].blob.text(), /newmtl Red/);
+});
+
+test("PLY adapter writes ASCII geometry and per-vertex RGB colors", async () => {
+  const asset = createGenericAsset({
+    id: "ply-color", name: "Color mesh", meshes: [{
+      positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2],
+      vertexColors: [255,0,0, 0,255,0, 0,0,255]
+    }]
+  });
+  const result = await exportGenericAsset(asset, "ply", { encoding: "ascii" });
+  const source = await result.blob.text();
+  assert.match(source, /format ascii 1\.0/);
+  assert.match(source, /property uchar red/);
+  assert.match(source, /255 0 0/);
+  assert.match(source, /3 0 1 2/);
+  assert.equal(result.metadata.hasVertexColors, true);
+});
+
+test("PLY adapter writes valid binary little-endian records", async () => {
+  const asset = createGenericAsset({ id: "ply-binary", meshes: [{
+    positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2],
+    normals: [0,0,1, 0,0,1, 0,0,1], vertexColors: [255,0,0, 0,255,0, 0,0,255]
+  }] });
+  const result = await exportGenericAsset(asset, "ply", { encoding: "binary" });
+  const bytes = new Uint8Array(await result.blob.arrayBuffer());
+  const header = new TextDecoder().decode(bytes.slice(0, 400));
+  assert.match(header, /format binary_little_endian 1\.0/);
+  assert.match(header, /element vertex 3/);
+  assert.equal(result.metadata.faceCount, 1);
 });
