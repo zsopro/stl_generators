@@ -393,6 +393,13 @@ endsolid";
     assert(result.rasters.length===1&&result.rasters[0].width===4,"A raszterforrás metaadata hiányzik.");
     assert(result.paths.length===6&&result.paths[0].pass===1&&result.paths[3].pass===2,"A képraszter nem bontódott sorokra és menetekre.");
   } },
+
+  { name: "Lézer szöveg – raszteres gravírozási útvonal előállítása", run: async () => {
+    const textObject={id:"txt1",type:"text",x:2,y:3,w:24,h:12,text:"TESZT",fontSize:8,fontFamily:"Arial",visible:true,operation:{mode:"line",speed:900,power:25,passes:1,lineInterval:.1}};
+    const result=await generateToolpaths([textObject]);
+    assert(result.rasters.length===1&&result.rasters[0].sourceType==="text","A szöveg nem alakult raszteres gravírozási forrássá.");
+    assert(result.paths.length>0&&result.warnings.length===0,"A szöveg raszterútvonalai nem készültek el.");
+  } },
   { name: "Raszterfeldolgozás – szürkeárnyalat és dithering PNG előnézet", run: async () => {
     const canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
     const ctx=canvas.getContext("2d"),pixels=ctx.createImageData(2,2);
