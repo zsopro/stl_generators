@@ -70,13 +70,22 @@ canvasWrap.addEventListener("pointerdown",e=>{
   if(touchPointers.size<2)return; // One finger is always reserved for drawing/editing.
   e.preventDefault();
   e.stopImmediatePropagation();
+  // Two fingers switch the whole canvas into navigation mode. Cancel any
+  // one-finger operation before this pointerdown can reach the SVG editor.
   if(drawing){drawing=null;selection.replaceChildren();}
-  // Do not call refresh() here: it replaces the SVG nodes while the first
-  // touch may still hold pointer capture on a selected object, causing jumps.
-  if(drag)drag=null;
+  if(drag?.kind==="move"&&drag.origins){
+   for(const [id,origin] of Object.entries(drag.origins)){
+    const object=doc.objects.find(item=>item.id===id);
+    if(object)Object.assign(object,clone(origin));
+   }
+   render(doc,art,selection,selectedIds,selectedNode);
+  }
+  drag=null;
   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),rect=canvasWrap.getBoundingClientRect();
   touchGesture={distance:Math.max(1,touchDistance(pts[0],pts[1])),zoom,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop,localX:center.x-rect.left,localY:center.y-rect.top};
-  for(const id of touchPointers.keys()){try{canvasWrap.setPointerCapture(id);}catch{}}
+  // Keep the original pointer-capture target (the SVG for a one-finger edit).
+  // Re-capturing it on the wrapper emits lostpointercapture on the SVG and can
+  // prematurely remove a finger from touchPointers.
   canvasWrap.style.cursor="grabbing";
   return;
  }
@@ -116,7 +125,12 @@ canvasWrap.addEventListener("pointercancel",e=>{
  }
  panState=null;canvasWrap.style.cursor="";
 },true);
-canvasWrap.addEventListener("lostpointercapture",e=>{if(touchPointers.has(e.pointerId))finishTouchPointer(e);},true);
+canvasWrap.addEventListener("lostpointercapture",e=>{
+ // A two-finger gesture may replace the SVG's original pointer capture while
+ // the browser retargets the active touch. Do not treat that as finger-up.
+ if(touchGesture)return;
+ if(touchPointers.has(e.pointerId))finishTouchPointer(e);
+},true);
 canvasWrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));},{passive:false});
 window.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();spaceHeld=true;canvasWrap.style.cursor="grab";}});
 window.addEventListener("keyup",e=>{if(e.code==="Space"){spaceHeld=false;if(!panState)canvasWrap.style.cursor="";}});
