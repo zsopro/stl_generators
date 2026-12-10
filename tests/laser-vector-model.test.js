@@ -70,3 +70,18 @@ test("route optimizer detects work-area overflow and estimates travel",()=>{
  assert.ok(result.stats.travelMm>0);
  assert.ok(result.stats.estimatedSeconds>0);
 });
+
+test("route optimizer preserves duplicate geometry with different laser settings",()=>{
+ const paths=[{objectId:"low",mode:"cut",pass:1,closed:true,points:[{x:1,y:1},{x:8,y:1},{x:8,y:8},{x:1,y:8}]},{objectId:"high",mode:"cut",pass:1,closed:true,points:[{x:8,y:8},{x:8,y:1},{x:1,y:1},{x:1,y:8}]}];
+ const objects=[{id:"low",operation:{speed:500,power:20}},{id:"high",operation:{speed:500,power:80}}];
+ const result=optimizeToolpaths(objects,{paths},{width:20,height:20});
+ assert.equal(result.paths.length,2);
+ assert.equal(result.stats.duplicateCount,0);
+});
+
+test("route optimizer checks full object bounds, not only generated scanlines",()=>{
+ const object={id:"edge",type:"rect",x:-2,y:2,w:8,h:8,operation:{speed:1000}};
+ const result=optimizeToolpaths([object],{paths:[{objectId:"edge",mode:"fill",pass:1,points:[{x:1,y:3},{x:5,y:3}]}]},{width:20,height:20});
+ assert.equal(result.stats.outOfBoundsCount,1);
+ assert.equal(result.outOfBounds[0].objectId,"edge");
+});
