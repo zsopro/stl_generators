@@ -5,7 +5,8 @@ export function pathData(points,closed=false){if(!points?.length)return"";let d=
 function makeObjectNode(o){
  if(o.type==="image"&&o.imageData)return el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData,preserveAspectRatio:"none"});
  if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial",fill:o.fill==="none"?o.stroke:o.fill});n.textContent=o.text||"";return n;}
- if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});\n if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
+ if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});
+ if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
  if(o.type==="ellipse")return el("ellipse",{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:Math.abs(o.w/2),ry:Math.abs(o.h/2)});
  if(o.type==="line")return el("line",{x1:o.x,y1:o.y,x2:o.x+o.w,y2:o.y+o.h});
  if(o.type==="bezier"||o.type==="polygon"||o.type==="star"||o.type==="polyline"&&o.closed)return el("path",{d:pathData(o.points,o.closed||o.type==="polygon"||o.type==="star")});
