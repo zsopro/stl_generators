@@ -215,3 +215,11 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] A lézeres szerkesztő közvetlenül az új közös modult importálja.
 - [TESZTEKKEL LEFEDETT] Az opciók biztonságos normalizálása, a 90°/180°/270° forgatási méretek és az aránytartó elhelyezés tiszta Node-teszteket kapott.
 - [ELLENŐRZÉS KORLÁTJA] A canvas-alapú böngészős képfeldolgozás, a valódi PNG/JPG mintafájlokkal végzett ellenőrzés, valamint a telefonos és asztali felület tesztelése még hátravan. A színes feldolgozás jelenleg API-szinten érhető el, a felületi vezérlő későbbi M05 lépés.
+
+
+## Lézeres szerkesztő – M05 képfeldolgozás UI-integráció
+- [MEGVALÓSÍTOTT, CI-ELLENŐRZÉSRE VÁR] A Képgravírozás panel színmód-választót, 90°-os forgatást, két tengelyes tükrözést és százalékos X/Y/szélesség/magasság kivágást kapott.
+- [MEGVALÓSÍTOTT] Színes módban a szürkeárnyalatos dithering és küszöbérték vezérlő letiltott; szürkeárnyalatos módban továbbra is használható.
+- [MEGVALÓSÍTOTT] A rasztertranszformációk a dokumentumba mentődnek. A dokumentumséma 7-es verzióra frissült; régi projektek alapértelmezett transzformációs beállításokkal tölthetők be.
+- [MEGVALÓSÍTOTT] A forgatás a fizikai képarányt és a kép középpontját megőrzi; a feldolgozás nem nyújtja szét a rasztert.
+- [ELLENŐRZÉS KORLÁTJA] A GitHub Actions ellenőrzés és a böngészős canvas-feldolgozás, valódi képállományok, mobil/asztali vezérlés és lézeres útvonal-előnézet továbbra is szükséges.
