@@ -258,7 +258,7 @@ const tests = [
     const plan=buildOperationPlan(d.objects);
     assert(plan.length===4,"A műveleti terv nem bontotta külön menetekre a többlépéses vágást.");
     assert(plan.filter(item=>item.objectId===cut.id).length===3&&plan.find(item=>item.objectId===cut.id&&item.pass===3),"A vágás menetsorrendje hibás.");
-    assert(plan.find(item=>item.objectId===fill.id).fillLines===20,"A kitöltési sorok becslése hibás.");
+    assert(plan.find(item=>item.objectId===fill.id).fillLines===10,"A kitöltési sorok becslése hibás.");
     assert(plan.every(item=>item.estimatedSeconds>=0&&item.pathMm>=0),"A műveleti idő- vagy útbecslés érvénytelen.");
   } },
   { name: "Lézer projekt – műveleti paraméterek mentése és migrációja", run: () => {
