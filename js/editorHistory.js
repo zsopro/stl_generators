@@ -35,7 +35,7 @@ export class EditorHistory {
 
   signature(snapshot) { return JSON.stringify(snapshot); }
 
-  begin() { if (this.restoring) return; this.pending = this.snapshot(); }
+  begin() { if (this.restoring || this.pending) return; this.pending = this.snapshot(); }
 
   commit(label = "Szerkesztési művelet") {
     if (this.restoring) return false;
