@@ -1088,3 +1088,14 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 **Fontos:** az OBJ/PLY adapterek az Export Manager API-ján keresztül használhatók, de a jelenlegi alkalmazás exportfelülete még nincs hozzájuk kötve. OBJ esetén a fő OBJ és a hozzá tartozó MTL fájl együtt kezelése szükséges. A PLY nem exportál textúratérképeket, és a jelenlegi asset-szerződés nem tartalmaz textúraképeket.
 
 **Következő lépések:** CI eredmény ellenőrzése; OBJ/PLY fájlok független visszaolvasóval történő validálása; ezután glTF/GLB adapterek fejlesztése.
+
+
+### glTF és GLB exportadapter – első implementáció
+
+- `js/gltfExporter.js` – függőséginjektált Three.js scene-összeállító és glTF/GLB exportadapter. A Generic Asset több mesh-ét külön objektumként viszi át, kezeli a pozíciókat, normálokat (hiány esetén számítja), UV-kat, csúcsszíneket, anyagokat, háromszög-anyagcsoportokat és mesh-transzformációkat.
+- `js/threeGltfAdapter.js` – böngészős adapter a projekt importtérképében használt Three.js 0.169.0 hivatalos `GLTFExporter` moduljához; a glTF és GLB adaptereket az Export Managerbe regisztrálja.
+- `js/appShell.js` – az adapterek regisztrációja az alkalmazás inicializálásakor történik.
+- A Generic Asset milliméteres koordinátáit a glTF szabványnak megfelelő méterre váltjuk a jelenet gyökércsoportjának 0,001-es skálázásával; a forrásmesh-transzformációk külön megmaradnak.
+- `tests/gltf-exporter.test.js` – izolált teszt a scene-összeállításra, attribútumokra, transzformációkra, mértékegységváltásra, glTF JSON-ra és GLB fejlécére.
+
+**Megvalósítási korlátok:** a Generic Asset jelenleg nem tartalmaz textúraképeket, ezért a glTF/GLB adapter textúra-beágyazást még nem tud érdemben használni. Az RGBA csúcsszínből jelenleg az RGB csatornák kerülnek át; az alfa csatorna megőrzése külön fejlesztés. Az exportok az Export Manageren keresztül kódszinten elérhetők, de külön felületi exportablak és felhasználói letöltési folyamat még nincs bekötve. A böngészős Three.js exporter tényleges futtatását és külső glTF-validátorral történő ellenőrzését még el kell végezni.
