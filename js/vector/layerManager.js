@@ -6,6 +6,6 @@ export function removeLayer(doc,id){if(doc.layers.length<=1)return{ok:false,reas
 export function reorderLayer(doc,id,direction){const index=doc.layers.findIndex(layer=>layer.id===id);if(index<0)return false;const next=index+(direction==="up"?-1:1);if(next<0||next>=doc.layers.length)return false;[doc.layers[index],doc.layers[next]]=[doc.layers[next],doc.layers[index]];return true;}
 export function moveObjectsToLayer(doc,objectIds,layerId){const layer=getLayer(doc,layerId);if(!layer||layer.locked||!layer.visible)return 0;const ids=new Set(objectIds);let moved=0;for(const object of doc.objects)if(ids.has(object.id)&&canEditObject(doc,object)){object.layerId=layerId;moved++;}return moved;}
 export function layerForObject(doc,object){return getLayer(doc,object.layerId)||doc.layers[0]||null;}
-export function canEditObject(doc,object){const layer=layerForObject(doc,object);return!!layer&&layer.visible&&!layer.locked&&object.visible!==false;}
+export function canEditObject(doc,object){const layer=layerForObject(doc,object);return!!layer&&layer.visible&&!layer.locked;}
 export function visibleObjects(doc){return doc.objects.filter(object=>object.visible!==false&&layerForObject(doc,object)?.visible!==false);}
 export function cloneLayers(doc){return clone(doc.layers);}
