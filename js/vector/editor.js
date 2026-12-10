@@ -51,7 +51,14 @@ function renderOperationPlan(){const list=$("operationPlan");if(!list)return;try
 function showRaster(){const o=doc.objects.find(x=>x.id===selected&&x.type==="image");$("rasterProps").hidden=!o;if(!o)return;const options=o.rasterOptions||{};$("rasterBrightness").value=options.brightness??0;$("rasterContrast").value=options.contrast??0;$("rasterGamma").value=options.gamma??1;$("rasterThreshold").value=options.threshold??128;$("rasterDither").value=options.dither||"floyd-steinberg";$("rasterMaxSide").value=options.maxSide||1800;$("rasterSummary").textContent=`Forrás: ${o.sourceWidth||o.rasterWidth} × ${o.sourceHeight||o.rasterHeight} px · Feldolgozott: ${o.rasterWidth} × ${o.rasterHeight} px`; }
 function renderRulers(){const wrap=$("canvasWrap"),top=$("rulerTop"),left=$("rulerLeft");if(!wrap||!top||!left)return;const width=baseCanvasWidth*zoom,height=baseCanvasHeight*zoom,wrapRect=wrap.getBoundingClientRect(),svgRect=svg.getBoundingClientRect(),offset=svgRect.left-wrapRect.left+wrap.scrollLeft,topOffset=svgRect.top-wrapRect.top+wrap.scrollTop;top.style.width=width+"px";top.style.left=offset+"px";left.style.height=height+"px";left.style.left=Math.max(2,offset-20)+"px";left.style.top=topOffset+"px";top.replaceChildren();left.replaceChildren();const xStep=zoom<.6?50:zoom<1.2?20:10,yStep=xStep;for(let mm=0;mm<=doc.width;mm+=xStep){const tick=document.createElement("span");tick.className="ruler-tick";tick.style.left=(mm/doc.width*100)+"%";if(mm%50===0){tick.classList.add("major");tick.textContent=String(mm);}top.append(tick);}for(let mm=0;mm<=doc.height;mm+=yStep){const tick=document.createElement("span");tick.className="ruler-tick";tick.style.top=(mm/doc.height*100)+"%";if(mm%50===0){tick.classList.add("major");tick.textContent=String(mm);}left.append(tick);}}
 function applyZoom(){if(!baseCanvasWidth||!baseCanvasHeight)return;svg.style.width=(baseCanvasWidth*zoom)+"px";svg.style.height=(baseCanvasHeight*zoom)+"px";svg.style.maxHeight="none";$("zoomLabel").textContent=Math.round(zoom*100)+"%";renderRulers();}
-function setZoom(value){const wrap=$("canvasWrap"),old=zoom;zoom=Math.max(.25,Math.min(4,value));const ratio=zoom/old,cx=wrap.scrollLeft+wrap.clientWidth/2,cy=wrap.scrollTop+wrap.clientHeight/2;applyZoom();wrap.scrollLeft=cx*ratio-wrap.clientWidth/2;wrap.scrollTop=cy*ratio-wrap.clientHeight/2;}
+function setZoomAt(value,clientX,clientY){
+ const wrap=$("canvasWrap"),rect=wrap.getBoundingClientRect(),old=zoom,next=Math.max(.25,Math.min(4,value));
+ if(Math.abs(next-old)<1e-5)return;
+ const localX=clientX-rect.left,localY=clientY-rect.top,contentX=wrap.scrollLeft+localX,contentY=wrap.scrollTop+localY;
+ zoom=next;applyZoom();
+ wrap.scrollLeft=contentX*(next/old)-localX;wrap.scrollTop=contentY*(next/old)-localY;
+}
+function setZoom(value){const rect=$("canvasWrap").getBoundingClientRect();setZoomAt(value,rect.left+rect.width/2,rect.top+rect.height/2);}
 function fitCanvas(){const wrap=$("canvasWrap");if(!wrap)return;const availableWidth=Math.max(120,wrap.clientWidth-48),availableHeight=Math.max(120,wrap.clientHeight-48),aspect=doc.width/doc.height;let width=availableWidth,height=width/aspect;if(height>availableHeight){height=availableHeight;width=height*aspect;}baseCanvasWidth=width;baseCanvasHeight=height;zoom=1;applyZoom();wrap.scrollTo({left:0,top:0,behavior:"smooth"});}
 $("zoomInBtn").onclick=()=>setZoom(zoom*1.2);$("zoomOutBtn").onclick=()=>setZoom(zoom/1.2);$("zoomResetBtn").onclick=()=>setZoom(1);
 const canvasWrap=$("canvasWrap");
@@ -133,13 +140,41 @@ canvasWrap.addEventListener("lostpointercapture",e=>{
  if(touchGesture)return;
  if(touchPointers.has(e.pointerId))finishTouchPointer(e);
 },true);
-canvasWrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));},{passive:false});
+canvasWrap.addEventListener("wheel",e=>{
+ if(e.target.closest("input,select,button,textarea"))return;
+ e.preventDefault();
+ const unit=e.deltaMode===1?16:e.deltaMode===2?canvasWrap.clientHeight:1;
+ const factor=Math.exp(-e.deltaY*unit*.0015);
+ setZoomAt(zoom*factor,e.clientX,e.clientY);
+},{passive:false});
 window.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();spaceHeld=true;canvasWrap.style.cursor="grab";}});
 window.addEventListener("keyup",e=>{if(e.code==="Space"){spaceHeld=false;if(!panState)canvasWrap.style.cursor="";}});
 
 window.addEventListener("resize",fitCanvas);
 function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let x=q.x,y=q.y;if($("snapToggle").checked){const s=+$("gridSize").value;x=Math.round(x/s)*s;y=Math.round(y/s)*s;}return{x:+x.toFixed(2),y:+y.toFixed(2)}}
-function findTarget(e){return e.target.closest("[data-id]")?.dataset.id||null}
+let lastMouseHit={x:NaN,y:NaN,time:0,ids:[],index:0};
+function hitCandidatesAt(x,y){
+ const ids=[];
+ for(const node of document.elementsFromPoint(x,y)){
+  const hit=node.closest?.("[data-hit-target]"),id=hit?.dataset.id;
+  if(id&&svg.contains(hit)&&!ids.includes(id))ids.push(id);
+ }
+ return ids;
+}
+function findTarget(e){
+ const direct=e.target.closest("[data-id]")?.dataset.id||null;
+ if(e.pointerType!=="mouse"||tool!=="select")return direct;
+ const ids=hitCandidatesAt(e.clientX,e.clientY);
+ if(!ids.length&&direct)return direct;
+ if(!ids.length)return null;
+ const now=performance.now(),same=Math.hypot(e.clientX-lastMouseHit.x,e.clientY-lastMouseHit.y)<=7&&now-lastMouseHit.time<1400;
+ if(same&&ids.length>1){
+  const current=ids.indexOf(lastMouseHit.ids[lastMouseHit.index]);
+  lastMouseHit.index=current>=0?(current+1)%ids.length:(lastMouseHit.index+1)%ids.length;
+ }else lastMouseHit.index=0;
+ lastMouseHit={x:e.clientX,y:e.clientY,time:now,ids,index:lastMouseHit.index};
+ return ids[lastMouseHit.index]||direct;
+}
 function setTool(t){tool=t;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));$("hint").textContent=({select:"Objekt kijelölése és mozgatása.",node:"Húzd a csomópontot vagy a Bézier-fogantyút.",polygon:"Kattintással helyezd el a sokszög pontjait; dupla kattintás vagy Enter zárja le.",star:"Húzd ki a csillagot a vásznon.",roundedRect:"Húzd ki a lekerekített téglalapot.",text:"Kattints a vászonra a szöveg elhelyezéséhez.",bezier:"Kattints a görbe csomópontjaira; húzd az egeret a fogantyúk kialakításához. Enter: lezárás.",rect:"Húzd ki a téglalapot.",ellipse:"Húzd ki az ellipszist.",line:"Húzd meg a vonalat.",polyline:"Kattintással adj pontokat; dupla kattintás vagy Enter zárja le.",freehand:"Tartsd nyomva és rajzolj."})[t];}
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 svg.addEventListener("pointerdown",e=>{const p=point(e),id=findTarget(e);$("cursorPos").textContent=`X: ${p.x} · Y: ${p.y} mm`;
