@@ -107,10 +107,12 @@ async function repairMesh(){
     const nonManifold=after.find(x=>x.name==="Nem-manifold élek");
     const winding=after.find(x=>x.name==="Élirányok konzisztenciája");
     const blockers=after.filter(x=>x.status==="fail");
+    const topologySkipped=after.some(x=>x.name==="Részletes topológiai vizsgálat");
+    if(imported.mesh.format==="3mf"&&topologySkipped)blockers.push({name:"3MF topológiai visszaellenőrzés",status:"fail",detail:"A háló mérete miatt a részletes élvizsgálat kimaradt; zártság igazolása nélkül a 3MF-letöltés nem engedélyezett."});
     if(imported.mesh.format==="3mf"&&topology&&topology.status!=="pass")blockers.push({name:topology.name,status:"fail",detail:"A 3MF háló továbbra is nyitott; "+topology.detail});
     if(nonManifold&&nonManifold.status==="fail")blockers.push(nonManifold);
     if(imported.mesh.format==="3mf"&&winding&&winding.status!=="pass")blockers.push(winding);
-    const checks=[...after,{name:"Javítási művelet",status:result.changed?"pass":"warn",detail:result.changed?`Eltávolítva: ${result.changes.removedDegenerate} degenerált, ${result.changes.removedDuplicate} duplikált háromszög; ${result.changes.removedUnusedVertices} nem használt csúcs.`:"A javító nem talált olyan eltávolítható hibát, amelyet kezelni tud."}];
+    const checks=[...after,{name:"Javítási művelet",status:result.changed?"pass":"warn",detail:result.changed?`Eltávolítva: ${result.changes.removedDegenerate} degenerált, ${result.changes.removedDuplicate} duplikált háromszög; ${result.changes.removedUnusedVertices} nem használt csúcs; ${result.changes.filledLoops||0} kis síkbeli nyílás lezárva (${result.changes.filledTriangles||0} új háromszög), ${result.changes.skippedLoops||0} nyílás kihagyva.`:"A javító nem talált olyan eltávolítható hibát, amelyet kezelni tud."}];
     if(blockers.length){
       checks.push({name:"Javítás eredménye",status:"fail",detail:"A javítás nem igazolta a háló exportálhatóságát. A letöltés letiltva."});
       repaired=null;renderChecks(checks,"Javítás sikertelen");$("repairMesh").textContent="Javítás sikertelen";$("repairMesh").className="iw-button iw-repair-action is-failed";showMesh(result.mesh);
