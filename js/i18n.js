@@ -10,10 +10,10 @@ const TRANSLATIONS = {
   hu: {
     "home.kicker": "3D STL STÚDIÓ / MUNKATÉR",
     "home.title": "Mivel szeretnél dolgozni?",
-    "home.description": "Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.",
+    "home.description": "Válassz kategóriát és eszközt. A stúdió a 3D modellezést, az AI-generálást, a nyomtatás-előkészítést és a lézeres tervezést is egy helyen gyűjti.",
     "home.categories": "Eszközkategóriák",
     "home.categoryCount": "8 fő kategória",
-    "home.notice": "A meglévő Litofán és Dombormű eszközök már megnyithatók. A többi kategória fokozatosan kap működő generátorokat.",
+    "home.notice": "A Litofán, Dombormű és hálóimport eszközök már megnyithatók. A többi eszköz saját előnézeti oldallal és Hamarosan jelzéssel szerepel a fejlesztési tervben.",
     "nav.cat.ai": "AI 3D",
     "nav.cat.generators": "Generátorok",
     "nav.cat.texture": "Textúrák",
