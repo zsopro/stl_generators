@@ -1,5 +1,4 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+let THREE = null, OrbitControls = null;
 import { import3DModel } from "./meshImport.js";
 import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
@@ -9,8 +8,13 @@ import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 const $ = id => document.getElementById(id);
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false;
 const preview=$("preview");
-function initViewer(){
+async function initViewer(){
   try{
+  // A 3D nézet külső CDN-függőség. Ha nem tölthető le, az importfelület akkor is működjön.
+  const threeModule = await import("three");
+  const controlsModule = await import("three/addons/controls/OrbitControls.js");
+  THREE = threeModule;
+  OrbitControls = controlsModule.OrbitControls;
   const width=Math.max(1,preview.clientWidth),height=Math.max(1,preview.clientHeight);
   scene=new THREE.Scene();scene.background=new THREE.Color(0x101a29);
   camera=new THREE.PerspectiveCamera(42,width/height,.01,1e7);camera.position.set(100,-130,100);
