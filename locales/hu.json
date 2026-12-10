@@ -137,5 +137,9 @@
   "ai3d.units": "Mértékegység",
   "ai3d.printCheck": "Nyomtathatóság",
   "ai3d.printPending": "Ellenőrzés később",
-  "ai3d.privacyNote": "A kiválasztott kép egyelőre csak ebben a böngészőben jelenik meg; nem töltődik fel és nem indul feldolgozás."
+  "ai3d.privacyNote": "A kiválasztott kép egyelőre csak ebben a böngészőben jelenik meg; nem töltődik fel és nem indul feldolgozás.",
+  "home.categoryCount": "8 fő kategória",
+  "category.laser": "Lézer",
+  "category.laserItems": "Vektoros tervezés · Gravírozás · Lézervágás · Anyagprofilok · Gép-előkészítés",
+  "category.laserSoon": "Hamarosan – új eszközkategória"
 }
