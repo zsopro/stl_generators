@@ -226,3 +226,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 
 - `tests/laser-vector-model.test.js` – Node.js alatt futtatható regressziós tesztek a dokumentummigrációra, műveleti validációra, többmenetes vágásra, zárt kontúr kitöltésére és képraszter útvonalaira.
 - `.github/workflows/laser-vector-checks.yml` – CI: a lézervektor-modulok és a böngészős regressziós script JavaScript-szintaxisellenőrzése, majd a vektoros és generátorteszt-csomag futtatása.
+
+
+## Lézeres szerkesztő – 3. fejlesztési szakasz (első útvonaloptimalizáló réteg)
+- `js/vector/routeOptimizer.js` – A gépfüggetlen útvonalak külön optimalizálási rétege. A gravírozási műveleteket a vágások elé sorolja, a zárt vágási kontúrok beágyazottsága alapján a belső kontúrokat előre veszi, majd a csoportokon belül legközelebbi következő útvonal alapján csökkenti a fej üresjárati mozgását.
+- Pontos, irányfüggetlen geometriai útvonal-duplikátumok felismerése; a különböző sebességű/teljesítményű/frekvenciájú műveletek nem vonhatók össze.
+- Munkaterület-ellenőrzés az objektumok befoglaló mérete és az előállított útvonalpontok alapján.
+- Becsült megmunkálási idő: műveleti útvonalhossz és objektumsebesség, üresjárati távolság és konfigurálható gyorsjárati sebesség alapján. Ez becslés, nem gép- vagy gyorsulásmodell.
+- `laser-vector.html` – Új Optimalizált útvonalterv előnézete gomb; a sorrend, a munka-/üresjárati távolság, időbecslés, duplikátumok és munkaterületen kívüli elemek összesítése megjeleníthető. Az export ugyanazt az optimalizált útvonaltervet menti JSON-ba.
+- `tests/laser-vector-model.test.js` – Tesztek a belső kontúrok előresorolására, duplikátumok kiszűrésére, eltérő lézerparaméterek megőrzésére, határellenőrzésre és idő-/üresjárati becslésre.
+- Korlát: ez továbbra is gépfüggetlen útvonal-optimalizálás. A sebességváltások, gyorsulás/jerk, kerf-kompenzáció, tabs/bridges, lead-in/lead-out és a gép firmware sajátosságai még nem részei; ezek a későbbi gépprofil/G-code réteg feladatai.
