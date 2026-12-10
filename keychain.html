@@ -23,16 +23,8 @@
 <div class="pair"><label>Vízszintes pozíció<input id="holeX" type="range" min="-80" max="80" value="-60"><output id="holeXValue">-60%</output></label><label>Függőleges pozíció<input id="holeY" type="range" min="-80" max="80" value="0"><output id="holeYValue">0%</output></label></div>
 <label>Furat átmérő (mm)<input id="holeDiameter" type="number" min="3" max="10" step=".5" value="6.2"></label>
 <h2>Feliratok</h2><div id="textRows" class="text-rows"></div><button id="addText" type="button" class="secondary add-text">＋ Felirat hozzáadása</button>
-<label>Betűtípus<select id="font">
-<option value="helvetiker_regular">Helvetiker – klasszikus</option><option value="helvetiker_bold">Helvetiker – vastag</option>
-<option value="optimer_regular">Optimer – elegáns</option><option value="optimer_bold">Optimer – karakteres</option>
-<option value="gentilis_regular">Gentilis – talpas</option><option value="gentilis_bold">Gentilis – félkövér talpas</option>
-<option value="droid_sans_regular">Droid Sans – modern</option><option value="droid_sans_bold">Droid Sans – erős</option>
-<option value="droid_serif_regular">Droid Serif – könyvszerű</option><option value="droid_serif_bold">Droid Serif – hangsúlyos</option>
-</select></label>
-<label>Felirat elhelyezése<select id="textMode"><option value="raised">Domború</option><option value="flat">Sík, felületi felirat</option></select></label>
 <h2>Megjelenés</h2>
-<div class="pair"><label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label><label>Felirat elhelyezése<select id="textMode"><option value="raised">Domború</option><option value="flat">Sík felületi</option></select></label></div>
+<label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label>
 <div class="actions"><button id="downloadStl" class="primary">STL letöltése</button><button id="download3mf">3MF letöltése</button></div>
 <p class="hint" id="status" role="status">A modell betöltése…</p>
 </aside>
