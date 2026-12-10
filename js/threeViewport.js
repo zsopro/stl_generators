@@ -429,7 +429,11 @@ export class ThreeViewport {
     const canvas = this.containerEl.querySelector("#fallbackThicknessCanvas");
     if (!this.lastModelData && this.lastGenericAsset) {
       const message = this.containerEl.querySelector("div");
-      if (message) message.innerHTML = `<div style="font-size:0.9rem;font-weight:600;color:#93c5fd;">WebGL nem érhető el ezen a böngészőn</div><div>${String(this.lastGenericAsset.name || "3D modell")} – ${this.lastGenericAsset.meshes.length} háló</div>`;
+      if (message) {
+        const detail = document.createElement("div");
+        detail.textContent = `${String(this.lastGenericAsset.name || "3D modell")} – ${this.lastGenericAsset.meshes.length} háló`;
+        message.appendChild(detail);
+      }
       return;
     }
     if (!canvas || !this.lastModelData) return;
