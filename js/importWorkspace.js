@@ -66,7 +66,7 @@ function showEmptyPreview(){if(modelObject){scene.remove(modelObject);modelObjec
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
-  imported=null;repaired=null;
+  imported=null;repaired=null;lastChecks=[];$("diagnosticHelp").disabled=true;
   for(const id of ["fileName","fileFormat","vertexCount","triangleCount","bounds","materials"])$(id).textContent="—";
   $("formatChip").textContent="Nincs fájl";$("previewMeta").textContent="—";$("warnings").hidden=true;$("warnings").replaceChildren();
   $("diagnosticSummary").textContent="Még nem futott";
@@ -82,7 +82,7 @@ function showMetadata(result){
   if(warnings.length){const ul=document.createElement("ul");for(const w of warnings){const li=document.createElement("li");li.textContent=w;ul.append(li);}host.append(ul);}
 }
 function renderChecks(checks,summary){
-  lastChecks=checks.slice();
+  lastChecks=checks.slice();$("diagnosticHelp").disabled=false;
   const list=$("diagnosticList");list.replaceChildren();let pass=0,warn=0,fail=0;
   for(const item of checks){if(item.status==="pass")pass++;else if(item.status==="warn")warn++;else fail++;
     const li=document.createElement("li");li.className=item.status;const strong=document.createElement("strong");strong.textContent=(item.status==="pass"?"✓ ":item.status==="warn"?"⚠ ":"✕ ")+item.name;
