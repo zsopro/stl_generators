@@ -946,3 +946,40 @@ A régi bevezető doboz összecsukási és scroll-figyelő JavaScript-kódja elt
 
 **Ellenőrzés:** a módosított fájlokat GitHubról visszaolvastam; a régi intro elemre és eseménykezelőire mutató hivatkozás nem maradt a kulcstartó JavaScriptben. Valós mobilböngészős görgetési tesztet ebben a munkamenetben nem futtattam, ezért a tényleges eszközön való viselkedés még ellenőrzendő.
 
+
+
+## 14. Generikus 3D Core – generikus viewport első integrációja – 2026-12-10
+
+### 14.1. Elkészült
+
+A `ThreeViewport` új, különálló `updateGenericAsset(asset)` belépési pontot kapott. Ez a verziózott generikus asset-szerződést használja, és a következőket végzi:
+
+- validálja a generikus assetet a megjelenítés előtt;
+- több mesh-t képes egy közös nézetben megjeleníteni;
+- pozíció-, index-, normál- és UV-adatokat köt Three.js geometriához;
+- kezeli a mesh 4×4 transzformációját;
+- létrehozza az anyagokat és a háromszög-anyagcsoportokat;
+- a teljes asset befoglalómérete alapján állítja a referencia-rácsot;
+- az első generikus modellnél a kamera célpontját és távolságát a modellhez igazítja;
+- WebGL hiányában a generikus modell nevét és hálóinak számát jelzi.
+
+A meglévő `updateSolidMesh(modelData, ...)` Litofán/Dombormű belépési pont változatlanul megmaradt. A két út külön állapotot tárol, így a generikus asset megjelenítése nem alakítja át a régi modelladat-szerződést.
+
+### 14.2. Forrásellenőrzés
+
+- `js/threeViewport.js`: GitHubról visszaolvasva.
+- JavaScript szintaktikai ellenőrzés: sikeres.
+- A legacy `updateSolidMesh()` metódus jelenléte: ellenőrizve.
+- A generikus `updateGenericAsset()` metódus jelenléte: ellenőrizve.
+
+### 14.3. Még hátralévő tesztek és korlátok
+
+A generikus viewport API még nincs bekötve a kulcstartó oldalába vagy az App Shell általános asset-életciklusába. A vizuális renderelés, többanyagú csoportok, transzformációk, kameraillesztés és WebGL nélküli viselkedés böngészős tesztje még hátravan. A jelenlegi statikus/szintaktikai ellenőrzés nem bizonyítja a tényleges WebGL-megjelenítés helyességét.
+
+Következő lépések:
+1. Böngészős integrációs teszt a generikus viewporthoz (egyszerű egyhálós, többhálós, többanyagú és transzformált referenciaeszközökkel).
+2. A kulcstartó Three.js modelljének átadása a `createAssetFromThreeObject()` adapteren keresztül, és megjelenítése a generikus viewport API-val, úgy, hogy a jelenlegi kulcstartó előnézet és export ne sérüljön.
+3. Generikus STL exportadapter, majd a 3MF anyagcsoportokat is megőrző exportút kialakítása.
+4. Projektadat-séma bővítése generátorazonosítóval és asset-séma verzióval.
+
+**Státusz:** a 2. szakasz folytatódik. A generikus asset-szerződés után a közös viewport első kódintegrációja elkészült; böngészős teszt és a generátorok tényleges bekötése még szükséges.
