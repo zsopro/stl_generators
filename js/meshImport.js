@@ -38,6 +38,20 @@ function assertLimit(value, max, label) {
     throw new Error(`${label} túllépi a biztonsági korlátot (${max.toLocaleString("hu-HU")}).`);
   }
 }
+
+/** STL triangle soup -> indexed mesh: az azonos koordinátájú csúcsokat összevonja. */
+function weldTriangleSoup(positions, indices) {
+  const uniquePositions=[], remapped=new Uint32Array(indices.length), lookup=new Map();
+  for(let i=0;i<indices.length;i++){
+    const source=indices[i],offset=source*3,x=positions[offset],y=positions[offset+1],z=positions[offset+2];
+    const key=x+","+y+","+z;
+    let target=lookup.get(key);
+    if(target===undefined){target=uniquePositions.length/3;lookup.set(key,target);uniquePositions.push(x,y,z);}
+    remapped[i]=target;
+  }
+  return {positions:uniquePositions,indices:remapped};
+}
+
 function makeMesh(positions, indices, metadata = {}) {
   if (!positions.length || !indices.length || indices.length % 3) throw new Error("A fájl nem tartalmaz teljes, nem üres háromszöghálót.");
   const vertexCount = positions.length / 3, triangleCount = indices.length / 3;
@@ -88,7 +102,8 @@ function readAsciiSTL(text, metadata, limits) {
     throw new Error("Az ASCII STL háromszög- és csúcsadatai hiányosak vagy nem egyeznek.");
   }
   assertLimit(positions.length / 3, limits.maxVertices, "Az STL csúcsszáma");
-  return makeMesh(positions, indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
+  const welded = weldTriangleSoup(positions, indices);
+  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
 }
 async function readSTL(blob, metadata, limits) {
   const buffer = await blob.arrayBuffer();
@@ -119,7 +134,8 @@ async function readSTL(blob, metadata, limits) {
       }
     }
   }
-  return makeMesh(positions, indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
+  const welded = weldTriangleSoup(positions, indices);
+  return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük." });
 }
 
 async function inflateRaw(bytes, expectedSize) {
