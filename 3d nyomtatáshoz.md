@@ -530,3 +530,324 @@ A `main` ág és a különálló régi projekt-repository külön döntés nélk
 - A repositoryban található régebbi/alternatív kódutak pontos használatát csak további futásidejű és hivatkozásvizsgálat tudja véglegesen tisztázni.
 
 **Végső álláspont:** a projektnek már van elég működő alapja ahhoz, hogy ne különálló prototípusok halmazaként fejlődjön tovább. A következő nagy érték a stabil közös adatmodell, a generátor-adapterek, a független diagnosztika és a tesztelhető modulhatárok kialakítása. Ezzel minden új generátor, importáló, AI-eszköz és későbbi szeletelő ugyanazokat a megbízható alapokat használhatja, miközben a saját algoritmusai külön maradnak.
+
+
+---
+
+## 11. Funkciónkénti megvalósítási szakaszok – részletes munkabontás
+
+Ez a fejezet a fejlesztés tényleges végrehajtási terve. A 6. fejezet nagy szakaszai a munkák sorrendjét mutatják; az alábbi bontás azt rögzíti, hogy **az egyes funkciókat milyen konkrét lépésekben kell elkészíteni**. Egy funkció csak az elfogadási feltételeinek teljesülésekor léphet a következő státuszba.
+
+### 11.1. Közös fejlesztési kapuk minden funkcióhoz
+
+Minden új vagy jelentősen átalakított funkció azonos életciklust követ:
+
+- **F0 – Követelmény és határ:** cél, felhasználói esetek, nem célok, bemenetek, kimenetek, hibás bemenetek és elfogadási feltételek rögzítése.
+- **F1 – Adatkontraktus és modulhatár:** önálló bemeneti/kimeneti séma, verziózás, egységek, függőségek és hibajelzések meghatározása.
+- **F2 – Determinisztikus motor:** a geometriai vagy üzleti logika DOM és UI nélkül, tiszta függvényekben/modulokban elkészül.
+- **F3 – Validáció és diagnosztika:** a bemenet, a köztes eredmény és a kimenet ellenőrzése; tételes, érthető hibajelentés.
+- **F4 – Felületi integráció:** a funkció bekötése a közös Inspector/Viewport/Project/Export szolgáltatásokba, saját párhuzamos infrastruktúra nélkül.
+- **F5 – Automatizált teszt:** pozitív, negatív, határeset, regressziós és nagy bemenetes tesztek.
+- **F6 – Felhasználói és külső ellenőrzés:** böngésző, mobil, célformátum, külső szeletelő vagy hardver – attól függően, mit ígér a funkció.
+- **F7 – Dokumentált kész állapot:** fájltérkép, használati leírás, korlátok, teszteredmény és státusz frissítése.
+
+A funkciókészültség nem egyetlen „kész/nem kész” jelző. Külön kell vezetni: **tervezett → specifikált → kódban megvalósított → automatizáltan ellenőrzött → külső környezetben ellenőrzött → kiadható**.
+
+### 11.2. Studio Core és generikus 3D asset – elsődleges alapfunkció
+
+**Cél:** a Litofán/Dombormű algoritmusok megőrzése mellett minden generátor, importáló és későbbi AI-modul számára közös, általános 3D adatkapcsolat létrehozása.
+
+1. **Követelményrögzítés:** különítsük el a jelenlegi heightmap-alapú modelladatot a generikus mesh/asset adatoktól. A meglévő szerződés kompatibilitását regressziós tesztek védjék.
+2. **Asset-séma:** `schemaVersion`, azonosító, forrás, mértékegység, egy vagy több mesh, pozíciók, indexek, normálok, UV-k, anyagok/színek, transzformációk, bounds és metaadatok.
+3. **Validátor:** tömbhosszak, indexhatárok, véges koordináták, egységek, transzformációk, anyaghivatkozások, bounds és erőforráskorlátok ellenőrzése.
+4. **Adapterek:** Litofán/Dombormű → generikus asset adapter; STL/3MF import → generikus asset adapter; kulcstartó és más generátor → generikus asset adapter.
+5. **Közös szolgáltatások:** normalizálás, transzformáció, bounds, mesh-klónozás, anyag-hozzárendelés és diagnosztikai eredmény.
+6. **Regresszió:** az eredeti Litofán/Dombormű eredmény, méret, szín és export ne változzon észrevétlenül.
+7. **Elfogadás:** új próbagenerátor beköthető úgy, hogy a Litofán/Dombormű motorját és a központi App Shellt nem kell speciális esettel módosítani.
+
+### 11.3. Generátor-regiszter és új generátorok
+
+**Cél:** új eszköz hozzáadása konfigurálható, ismételhető művelet legyen.
+
+1. Generátor-kontraktus: egyedi ID, verzió, név/fordításkulcs, kategória, paraméterséma, alapértékek.
+2. Paraméter-validátor és egységkezelés; hibás vagy tartományon kívüli érték ne jusson a motorhoz.
+3. Generálási adapter: `create/update/dispose` életciklus, determinisztikus eredmény és megszakítási lehetőség.
+4. Inspector adapter: mezők deklaratív leírása, mezőcsoportok, feltételes mezők, súgó és diagnosztikai hivatkozások.
+5. Viewport adapter: a generátor csak a közös assetet adja át, ne építsen saját megjelenítőmotort.
+6. Exportképességek deklarálása: STL, 3MF, később más formátumok; csak valóban támogatott formátum jelölhető.
+7. Tesztcsomag és katalógusbejegyzés automatikus ellenőrzése.
+8. **Próba:** egy kicsi, egyszerű parametrikus tesztgenerátor hozzáadása; ezzel bizonyítsuk, hogy az új regiszter működik.
+9. **Elfogadás:** új generátor bekötése nem igényel új, generátorspecifikus elágazást az App Shellben.
+
+### 11.4. App Shell, Inspector, Viewport és projektkezelés
+
+**App Shell szakaszai**
+1. Függőségtérkép és esemény-/állapotfolyam dokumentálása.
+2. A session/project state elválasztása a nézet és a UI átmeneti állapotától.
+3. Projektvezérlő leválasztása.
+4. Exportvezérlő leválasztása.
+5. Generátor-életciklus vezérlő leválasztása.
+6. Viewport- és palettavezérlés leválasztása.
+7. Csak az összehangoló alkalmazáskompozíció maradjon az App Shellben.
+8. Minden leválasztás után regressziós teszt; egy nagy, egyszeri átírás helyett kis, visszaellenőrizhető lépések.
+
+**Inspector szakaszai**
+1. Paramétersémák és mezőkomponensek egységesítése.
+2. Renderer és controller felelősségének rögzítése.
+3. Validációs hibák mezőhöz kötése, fókuszálható hibajegyzék.
+4. Mobilos mezőelrendezés, érintési célméretek és billentyűzetkezelés.
+5. HU/EN hiányzó fordításkulcsok ellenőrzése.
+
+**Viewport szakaszai**
+1. Generátorfüggetlen asset megjelenítés.
+2. Kamera, fény, anyag, kijelölés és segédgeometria elkülönített szolgáltatásai.
+3. Erőforrás-életciklus: geometria/material/texture dispose, nézetváltás és ismételt generálás memóriaszivárgás nélkül.
+4. Nagy hálók teljesítménymérése és szükség esetén LOD/egyszerűsítés.
+5. Mobilos forgatás, pinch zoom, orientációváltás és WebGL-hiba/fallback teszt.
+
+**Projektkezelés szakaszai**
+1. Verziózott projekt-adatséma és migrációs függvény.
+2. Mentés, listázás, betöltés, átnevezés és törlés műveletek külön repository API-n.
+3. Dirty state, mentési állapot és felhasználói visszajelzés.
+4. Forrásképek és nagy bináris állományok kvóta-/hibakezelése.
+5. Újratöltés utáni visszaállítás és migrációs tesztek.
+6. Később remote repository adapter; a kliensoldali IndexedDB maradjon külön adapter.
+
+### 11.5. Import, hálódiagnosztika és javítás
+
+**Import**
+1. Formátumonkénti parseradapter és támogatott részhalmaz dokumentálása.
+2. Biztonságos fájlméret-, ZIP-, XML-, index- és koordinátakorlátok.
+3. Egység-, transzformáció-, szín- és anyagadatok normalizálása.
+4. Importált modell átadása a közös asset-szerződésnek.
+5. Hibás fájloknál tételes hiba és – ha támogatott – külön jelölt részleges import.
+6. Import → export → visszaimport tesztkör.
+
+**Diagnosztika**
+1. Geometriai alapszámok: csúcsok, lapok, bounds, méretek.
+2. Szerkezeti hibák: érvénytelen index, NaN/Infinity, degenerált és duplikált lap, fel nem használt csúcs.
+3. Topológia: nyitott élek, nem manifold élek/csúcsok, összefüggő komponensek és zártság.
+4. Nyomtathatósági vizsgálatok: vékony fal, kis részlet, önmetszés és normálkonzisztencia – külön, pontosan meghatározott algoritmusokkal.
+5. Tételes jelentés: hiba, hely, következmény, súlyosság, javítási lehetőség.
+6. Nagy hálók esetén idő-/memória-korlát és megszakítható feldolgozás.
+
+**Javítás**
+1. Eredeti háló változatlan megőrzése.
+2. Javítási műveletek külön, bekapcsolható lépésekben: duplikátumok, degenerált lapok, nem használt csúcsok.
+3. Határhurkok és lyukak felismerése; csak igazoltan biztonságos esetek automatikus javítása.
+4. Kockázatos esetek kihagyása és részletes magyarázata.
+5. Javítás utáni teljes diagnosztika és előtte/utána összehasonlítás.
+6. Elfogadás: csak akkor adható „javított” státusz, ha az újraellenőrzés sikeres; különben a fájl megmarad, de a hibák láthatóak.
+
+### 11.6. STL és 3MF – exportfunkciók elkészítési lépései
+
+**STL**
+1. Mesh-adatkontraktus és egységkezelés.
+2. Bináris STL kódolás és fájlméret-/háromszögszám-korlát.
+3. Független STL visszaolvasó és fejléc-/méret-/koordináta-ellenőrzés.
+4. Pozitív, negatív és határérték tesztek.
+5. Külső szeletelőben megnyitás és méretellenőrzés.
+
+**3MF**
+1. ZIP-csomag és kötelező fájlok előállítása.
+2. XML, relationship és modellgeometria validálása.
+3. BaseMaterials/ColorGroup/anyagindex hivatkozások validálása.
+4. Export → saját validátor → visszaimport regressziós kör.
+5. Egyszerű, többanyagú, többszínű, nagy és hibás referenciafájlok.
+6. Bambu Studio, OrcaSlicer és PrusaSlicer célteszt; szín- és filament-hozzárendelés külön ellenőrzése.
+7. A kompatibilitás csak az adott tesztmátrix által igazolt képességekre állítható.
+
+### 11.7. Meglévő és tervezett generátorok – funkciónkénti lépések
+
+Minden generátor ugyanazokat a közös alakzat-, szöveg-, mesh-, diagnosztikai és exportmodulokat használja. Az alábbi lépések a generátorspecifikus részeket sorolják fel.
+
+**A. Litofán**
+1. Képbeolvasás, szürkeárnyalat/RGB feldolgozás és bemeneti validáció.
+2. Minőségi/felbontási profilok és méretezés.
+3. Magasságrács és vastagságképzés.
+4. Alakzatmaszk, perem és élfinomítás.
+5. 2D átvilágított előnézet és 3D viewport.
+6. Mesh-diagnosztika, STL/3MF export.
+7. Referenciaképek és ismert méretű tesztmodellek összehasonlítása.
+
+**B. Dombormű**
+1. Kép-/szöveg-/forrásadat beolvasása és normalizálása.
+2. Dombormű magasság- és mélységgörbe, alaplap és kiemelkedés.
+3. Egy- és kétoldalas mód, tükrözés, perem és hordozóforma.
+4. Alakzatkövetés és simított háló.
+5. 2D/3D előnézet, anyag és szín.
+6. Diagnosztika és STL/3MF export.
+7. Referencia-geometriai és slicerpróba.
+
+**C. 3D szöveg és névtábla**
+1. Betűtípus-betöltés, karaktertámogatás és szövegkontúr.
+2. Méretezés, sortörés, igazítás, ívelt/körbefutó szöveg.
+3. Domború vagy vésett szöveg és alaptest.
+4. Kivágás, furat, akasztó és rögzítőelemek.
+5. Többsoros/többszínű anyag-hozzárendelés.
+6. Előnézet, diagnosztika, STL/3MF export.
+7. Betűtípus- és karakterkészlet-regresszió, külső szeletelőteszt.
+
+**D. Kulcstartó**
+1. Alakzat és méret paraméterezése.
+2. Furat geometriája, elhelyezése és perem-/szélbiztonság.
+3. Több szövegsor, font, szín és pozíció.
+4. Geometriaépítés és önálló mesh-diagnosztika.
+5. Mobilos felület és viewer/vezérlő elrendezés ellenőrzése.
+6. STL/3MF export és anyag-hozzárendelés.
+7. Külső slicerben méret, furat, szöveg és színek ellenőrzése.
+
+**E. QR-kódos biléta**
+1. QR-adat és hibajavítási szint validálása.
+2. Modulrács és minimális nyomtatható vonal-/résméret meghatározása.
+3. QR domború/süllyesztett geometria és alaptest.
+4. Szöveg, keret, furat és rögzítés.
+5. Kontraszt- és olvashatósági teszt nyomtatott mintán.
+6. STL/3MF export és külső szeletelőteszt.
+
+**F. Kiszúró, pecsét, sablon**
+1. SVG/kép kontúrbeolvasás és vektorizálás.
+2. Kontúr tisztítása, zártság, önmetszés és kis szigetek vizsgálata.
+3. Falvastagság, vágóél, fogóperem, mélységgörbe.
+4. Közép-szigetekhez hidak és összekötések.
+5. Párosított cutter/stamp geometria és illeszkedés.
+6. Mesh-diagnosztika, export és valós anyagpróba.
+
+**G. Poháralátét, dísztárgy és parametrikus generátorok**
+1. Paraméteres alakzat- és méretséma.
+2. Alaptest, perem, minta és dombormű.
+3. Szöveg, furat, rögzítő és anyagmodulok újrafelhasználása.
+4. Geometriai határértékek és nyomtathatósági diagnosztika.
+5. Előnézet és STL/3MF export.
+6. Paraméterkombinációs regressziós tesztek.
+
+### 11.8. AI 3D és AI Model Preparation Studio – funkciónkénti bontás
+
+**AI 3D modellgenerálás**
+1. Bemeneti módok és prompt-/képvalidáció.
+2. Szerveroldali job API, hitelesítés, jogosultság és kvóta.
+3. Tartós queue, worker, státusz és megszakítás/újracsatlakozás.
+4. Provider adapter és titokkezelés.
+5. Eredményfájl átvétele és generikus asset-konverzió.
+6. Hálódiagnosztika, előnézet és export.
+7. Költség-, hibaarány-, minőség- és terhelésteszt.
+
+**AI Guided Model Splitting**
+1. Kézi síkvágás és determinisztikus mesh-szétválasztás AI nélkül.
+2. Vágási sík és alkatrész-előnézet, zárófelületek létrehozása.
+3. Csatlakozócsap/furat és illesztési hézag modul.
+4. Alkatrészek külön diagnosztikája és összeszerelési ellenőrzése.
+5. AI szemantikus felismerés és vágásijavaslat csak ezután.
+6. Felhasználói jóváhagyás, módosítás és visszavonás.
+7. Többféle figurán és összetett modellen végzett teszt.
+
+**AI Color Separation – AMS / No AMS**
+1. Színforrások beolvasása: objektum/anyag, vertex/face szín, textúra/UV.
+2. Színadatok normalizálása és támogatott formátumok meghatározása.
+3. AMS mód: színpaletta és filament-hozzárendelési modell.
+4. Többszínű 3MF export és slicerben történő filament-hozzárendelés ellenőrzése.
+5. No AMS mód: színrégiók geometriai szétválasztása külön alkatrészekre.
+6. Illesztések, pozicionálás, alkatrészlista és összeszerelési útmutató.
+7. Vékony, lebegő, egymásba fonódó és nem önállóan nyomtatható színrégiók tesztje.
+
+**AI Printability Optimizer**
+1. Determinisztikus alapdiagnosztika: falvastagság, túlnyúlás, munkatér és kis részletek.
+2. Tájolási alternatívák és összehasonlító mérőszámok.
+3. Támaszigény és becsült anyag-/időhatás.
+4. AI csak magyarázható javaslatot készítsen a diagnosztika eredményeiből.
+5. A felhasználó jóváhagyása után determinisztikus geometriai művelet hajtsa végre a módosítást.
+6. Módosítás előtti/utáni diagnosztika és export-visszaellenőrzés.
+
+### 11.9. Saját 3D szeletelő – külön motor, fokozatos kiépítés
+
+1. **Szeletelő-adatmodell:** mesh bemenet, gép-/anyagprofil, beállítás-pillanatkép és réteg-/útvonal-kimenet.
+2. **Geometriai alap:** síkmetszés, metszésvonalak összerendezése, zárt kontúrok, lyukak és belső szigetek.
+3. **Alap FDM:** külső/belső fal, vonalszélesség, kitöltés, felső/alsó réteg.
+4. **Mozgástervezés:** utazó mozgások, visszahúzás, sebesség és gyorsulás profil szerint.
+5. **Első réteg és tapadás:** brim, skirt és alap gép-/anyagprofil.
+6. **Támaszok:** túlnyúlás, támaszgeometria, interfész és eltávolíthatóság.
+7. **Minőségjavítás:** vékony falak, kis szigetek, adaptív rétegmagasság.
+8. **Többanyag/többszín:** extruderhozzárendelés, anyagváltás és 3MF színcsoportok.
+9. **G-code IR és postprocesszor:** technológiától független útvonalmodell, majd firmware-adapter.
+10. **Független parser és validátor:** a generált G-code visszaolvasása, határértékek és állapotgép ellenőrzése.
+11. **Rétegenkénti nézet és becslés:** falak, kitöltés, támasz, travel, idő és anyag.
+12. **Külső összehasonlítás és hardverpróba:** referencia-szeletelő, szimulátor és felügyelt nyomtatási teszt.
+
+### 11.10. Platformfunkciók és közösségi szolgáltatások – külön munkacsomagok
+
+Ezek nem előfeltételei a helyi 3D generátorok fejlesztésének; a stabil Core és projektkezelés után, külön backend-termékszakaszként induljanak.
+
+**Fiók, belépés és előfizetés**
+1. Felhasználói és jogosultsági adatmodell.
+2. Magic Link/OTP belépés és biztonságos session.
+3. Szerveroldali jogosultság- és kvótaellenőrzés.
+4. Csomagok, előfizetési életciklus és fizetési webhookok.
+5. Profil, számláló, lemondás és lejárat kezelése.
+6. Biztonsági, visszaélési és fizetési tesztek.
+
+**CMS és tartalom**
+1. Tartalomtípusok és szerepkörök.
+2. Hírek, útmutatók, karbantartási üzenetek.
+3. Kategória- és lokalizált tartalomkezelés.
+4. Publikálási folyamat és auditnapló.
+5. Jogosultság- és XSS/bemenetbiztonsági tesztek.
+
+**Community Print Network**
+1. Profil és alkotói portfólió.
+2. Nyilvános projektek, galéria és megosztási jogosultság.
+3. Kommentek, értékelések, moderáció és jelentés.
+4. Nyomtatói/képességprofil és szolgáltatási ajánlat.
+5. Privát üzenet és adatmegőrzési/törlési szabály.
+6. Közös projektek, alkatrészfelosztás és vállalások.
+7. Visszaélés-, adatvédelmi és jogosultsági tesztek.
+
+**Creator Challenges**
+1. Versenysablon, kategória és időzítés.
+2. Nevezés és fájlfeltöltés.
+3. Előre közzétett értékelési kritériumok és zsűri.
+4. Szavazás, eredményhirdetés és díjnyilvántartás.
+5. Szponzoráció és átlátható kommunikáció.
+6. Jogi/adózási ellenőrzés és országkorlátozás az éles indulás előtt.
+
+**Innovation Challenges és piactér**
+1. Megrendelői kiírás és követelményrendszer.
+2. Díjazás, határidő, IP/licenc és titoktartás rögzítése.
+3. Pályázatkezelés, beadás, zsűrizés és elfogadás.
+4. Fizetési szolgáltató, eladói azonosítás és jutalék.
+5. Visszatérítés, vita, panasz és kifizetés.
+6. Jogi, adózási, GDPR, KYC/AML és DAC7 felülvizsgálat.
+7. Csak a megfelelési kapuk lezárása után élesíthető.
+
+### 11.11. Függőségi sorrend – mi minek az előfeltétele?
+
+1. Kód- és tesztalap stabilizálása.
+2. Generikus asset-szerződés és közös diagnosztika.
+3. Generátor-regiszter és App Shell moduláris szétválasztása.
+4. Projektkezelés és import/export megbízhatósága.
+5. Közös geometriai szolgáltatások (szöveg, alakzat, furat, mesh, anyag).
+6. A meglévő generátorok közös szolgáltatásokra átállítása.
+7. Új parametrikus generátorok.
+8. AI backend és Model Preparation Studio.
+9. Saját szeletelőmotor.
+10. Közösségi, előfizetési, piactéri és versenyfunkciók – külön backend és megfelelési munkacsomagokkal.
+
+A sorrend nem jelenti azt, hogy minden későbbi funkciót meg kell váratni: a független, kis kockázatú UI- és generátorfejlesztések párhuzamosíthatók, ha nem alakítanak ki új, duplikált Core-szolgáltatásokat.
+
+### 11.12. Funkciókészültségi nyilvántartás
+
+Minden funkcióhoz a fejlesztési naplóban az alábbi mezőket kell vezetni:
+
+| Mező | Tartalom |
+|---|---|
+| Funkcióazonosító | Stabil, egyedi ID |
+| Funkció neve | Felhasználó számára érthető név |
+| Felelős modul | Egyértelmű kódfájl vagy modulcsalád |
+| Előfeltételek | Mely Core/API/modul szükséges |
+| Szakasz | F0–F7 közül aktuális |
+| Kódállapot | Nincs / részleges / megvalósított |
+| Tesztállapot | Nincs / automatizált / mobil / külső / hardver |
+| Ismert korlátok | Nem támogatott esetek és technikai adósság |
+| Elfogadási feltétel | Objektíven ellenőrizhető kész kritérium |
+| Következő lépés | Egyetlen konkrét, végrehajtható feladat |
+
+**Kötelező szabály:** ne jelöljünk egy teljes termékfunkciót késznek azért, mert a felülete vagy az első működő prototípusa elkészült. A motor, az integráció, a diagnosztika, a teszt és a dokumentáció külön állapotot kapjon.
