@@ -6,6 +6,8 @@
  * a format becomes available only after a concrete adapter is registered.
  */
 import { validateGenericAsset } from "./genericAssetCore.js";
+import { exportGenericAssetToOBJ } from "./objExporter.js";
+import { exportGenericAssetToPLY } from "./plyExporter.js";
 
 const FORMAT_DEFINITIONS = [
   { id: "stl", label: "STL", family: "mesh", extensions: ["stl"], capabilities: ["geometry"], status: "planned", limitations: ["No color, material, or scene hierarchy support."] },
@@ -27,6 +29,8 @@ const FORMAT_DEFINITIONS = [
 
 const definitions = new Map(FORMAT_DEFINITIONS.map(item => [item.id, Object.freeze({ ...item, capabilities: Object.freeze([...item.capabilities]), extensions: Object.freeze([...item.extensions]), limitations: Object.freeze([...item.limitations]) })]));
 const exporters = new Map();
+exporters.set("obj", exportGenericAssetToOBJ);
+exporters.set("ply", exportGenericAssetToPLY);
 
 function normalizeFormatId(id) {
   const value = String(id || "").trim().toLowerCase().replace(/^\./, "");
@@ -71,6 +75,7 @@ export function getExportCapabilities(asset) {
     hasUvs: meshes.every(mesh => Boolean(mesh.uvs)),
     hasMaterials: meshes.some(mesh => mesh.materials?.length > 0),
     hasTriangleMaterials: meshes.some(mesh => mesh.triangleMaterials != null),
+    hasVertexColors: meshes.some(mesh => mesh.vertexColors != null),
     hasTransforms: meshes.some(mesh => mesh.transform != null),
     hasSceneHierarchy: meshes.length > 1,
     hasTextures: false,
@@ -86,6 +91,7 @@ export function planExport(asset, formatId) {
   if (format.capabilities.includes("uv") && !capabilities.hasUvs) missing.push("UV coordinates are absent.");
   if (format.capabilities.includes("materials") && !capabilities.hasMaterials) missing.push("Material definitions are absent.");
   if (format.capabilities.includes("colors") && !capabilities.hasMaterials) missing.push("Color/material assignments are absent.");
+  if (format.capabilities.includes("vertex-color") && !capabilities.hasVertexColors) missing.push("Per-vertex RGB/RGBA color data is absent.");
   if (format.capabilities.includes("textures") && !capabilities.hasTextures) missing.push("Texture images are not present in the Generic Asset contract yet.");
   if (format.capabilities.includes("cad-brep") && !capabilities.hasNativeCadData) missing.push("The asset contains triangle meshes, not native CAD B-rep geometry.");
   if (format.capabilities.includes("cad-native") && !capabilities.hasNativeCadData) missing.push("Native CAD feature data is not present.");
