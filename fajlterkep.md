@@ -327,3 +327,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/export-manager.test.js` – export-regiszter, képességvizsgálat, OBJ/MTL és ASCII/bináris PLY kimenet tesztjei.
 
 **Státusz:** a két exportadapter kódban megvalósítva; alkalmazás UI-integráció és független külső fájlvalidáció még hátravan.
+
+
+## Generikus export – glTF/GLB
+
+- `js/gltfExporter.js` – függőséginjektált glTF/GLB scene-összeállítás és exportlogika; Node-környezetben is tesztelhető.
+- `js/threeGltfAdapter.js` – böngészős híd a Three.js 0.169.0 hivatalos GLTFExporter moduljához; Export Manager regisztráció.
+- `js/appShell.js` – glTF/GLB adapterek regisztrációja alkalmazásindításkor.
+- `tests/gltf-exporter.test.js` – glTF JSON, GLB bináris fejléc, mesh-attribútumok, transzformációk és mm→m skála tesztje.
+- `js/exportManager.js` – a glTF/GLB adapterek böngészős regisztráció után válnak elérhetővé; a Node tesztkörben továbbra is csak az OBJ/PLY adapterek alapértelmezettek.
