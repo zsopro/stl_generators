@@ -43,3 +43,30 @@ test("image scanline paths honor multiple passes and source mapping",async()=>{
  assert.equal(result.rasters.length,1);
  assert.equal(result.paths.at(-1).pass,2);
 });
+
+import {optimizeToolpaths} from "../js/vector/routeOptimizer.js";
+
+test("route optimizer orders inner cut contours before outer contours",()=>{
+ const objects=[{id:"outer",operation:{speed:1000}},{id:"inner",operation:{speed:1000}}];
+ const outer={objectId:"outer",mode:"cut",pass:1,closed:true,points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]};
+ const inner={objectId:"inner",mode:"cut",pass:1,closed:true,points:[{x:5,y:5},{x:10,y:5},{x:10,y:10},{x:5,y:10}]};
+ const result=optimizeToolpaths(objects,{paths:[outer,inner]},{width:30,height:30});
+ assert.equal(result.paths[0].objectId,"inner");
+ assert.equal(result.stats.outOfBoundsCount,0);
+});
+
+test("route optimizer removes exact duplicate paths and reports them",()=>{
+ const path={objectId:"a",mode:"line",pass:1,points:[{x:1,y:1},{x:9,y:1}]};
+ const duplicate={...path,objectId:"b",points:[{x:9,y:1},{x:1,y:1}]};
+ const result=optimizeToolpaths([{id:"a"},{id:"b"}],{paths:[path,duplicate]},{width:20,height:20});
+ assert.equal(result.paths.length,1);
+ assert.equal(result.stats.duplicateCount,1);
+});
+
+test("route optimizer detects work-area overflow and estimates travel",()=>{
+ const paths=[{objectId:"a",mode:"line",pass:1,points:[{x:2,y:2},{x:12,y:2}]}];
+ const result=optimizeToolpaths([{id:"a",operation:{speed:600}}],{paths},{width:10,height:10});
+ assert.equal(result.stats.outOfBoundsCount,1);
+ assert.ok(result.stats.travelMm>0);
+ assert.ok(result.stats.estimatedSeconds>0);
+});
