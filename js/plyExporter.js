@@ -9,7 +9,8 @@ function point(p,m) {
   return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
 }
 function colorAt(colors,index,channels) {
-  const out=[0,0,0,255];
+  const out=[200,200,200,255];
+  if (!colors) return out;
   for(let c=0;c<channels;c++) out[c]=Math.max(0,Math.min(255,Math.round(colors[index*channels+c])));
   return out;
 }
@@ -41,7 +42,7 @@ export function exportGenericAssetToPLY(asset,{filename=`${safeName(asset.name)}
     for(let i=0;i<count;i++) {
       const p=point([mesh.positions[i*3],mesh.positions[i*3+1],mesh.positions[i*3+2]],mesh.transform);
       const n=mesh.normals?[mesh.normals[i*3],mesh.normals[i*3+1],mesh.normals[i*3+2]]:null;
-      const col=hasColors?colorAt(mesh.vertexColors,i,mesh.vertexColors.length===count*4?4:3):null;
+      const col=hasColors?colorAt(mesh.vertexColors,i,mesh.vertexColors?.length===count*4?4:3):null;
       vertices.push({p,n,col});
     }
     for(let i=0;i<mesh.indices.length;i+=3) faces.push([mesh.indices[i]+offset,mesh.indices[i+1]+offset,mesh.indices[i+2]+offset]);
