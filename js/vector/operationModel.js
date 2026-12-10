@@ -2,6 +2,7 @@ export const OPERATION_MODES=["cut","line","fill","image"];
 export const DEFAULT_OPERATION=Object.freeze({mode:"line",speed:1000,power:30,passes:1,frequency:20000,lineInterval:0.1,airAssist:false,direction:"both"});
 const clamp=(value,min,max,fallback)=>Number.isFinite(+value)?Math.max(min,Math.min(max,+value)):fallback;
 export function normalizeOperation(value={}){
+ value=value&&typeof value==="object"?value:{};
  const mode=OPERATION_MODES.includes(value.mode)?value.mode:DEFAULT_OPERATION.mode;
  return {mode,speed:clamp(value.speed,1,30000,DEFAULT_OPERATION.speed),power:clamp(value.power,0,100,DEFAULT_OPERATION.power),passes:Math.round(clamp(value.passes,1,100,DEFAULT_OPERATION.passes)),frequency:Math.round(clamp(value.frequency,1,1000000,DEFAULT_OPERATION.frequency)),lineInterval:clamp(value.lineInterval,.01,10,DEFAULT_OPERATION.lineInterval),airAssist:value.airAssist===true,direction:["both","horizontal","vertical"].includes(value.direction)?value.direction:DEFAULT_OPERATION.direction};
 }
@@ -26,6 +27,7 @@ function measurePath(object){
 export function estimateOperation(object,operation=object?.operation||DEFAULT_OPERATION){
  const op=normalizeOperation(operation),width=Math.abs(object?.w||0),height=Math.abs(object?.h||0),length=measurePath(object);
  const area=Math.max(0,width*height);
+ if(op.mode==="image"||object?.type==="image"){const rows=Math.max(1,Math.round(object?.rasterHeight||height/op.lineInterval));const pathMm=width*rows;return {pathMm:+pathMm.toFixed(2),passes:op.passes,fillLines:rows,estimatedSeconds:Math.ceil(pathMm*op.passes/(op.speed/60)),areaMm2:+area.toFixed(2)};}
  const horizontal=op.direction!=="vertical",fillLines=op.mode==="fill"?Math.ceil((horizontal?height:width)/op.lineInterval):0;
  const scanLength=horizontal?width:height;
  const pathMm=op.mode==="fill"?length+fillLines*scanLength:length;
