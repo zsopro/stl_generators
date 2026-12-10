@@ -1,5 +1,5 @@
 import {normalizeOperation} from "./operationModel.js";
-export const VERSION=6;
+export const VERSION=7;
 
 const makeLayer=(id,name,color="#60a5fa")=>({id,name,color,visible:true,locked:false});
 export const createDocument=()=>({
@@ -43,7 +43,7 @@ export function normalizeDocument(data){
     layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
     operation:normalizeOperation(o.operation),
     text:typeof o.text==="string"?o.text.slice(0,2000):"",fontSize:clamp(o.fontSize,1,500,12),fontFamily:typeof o.fontFamily==="string"?o.fontFamily.slice(0,80):"Arial",cornerRadius:clamp(o.cornerRadius,0,500,4),
-    imageSource:typeof o.imageSource==="string"&&/^data:image\/(png|jpeg|webp|gif|bmp);base64,/i.test(o.imageSource)?o.imageSource:"",imageData:typeof o.imageData==="string"&&/^data:image\/png;base64,/i.test(o.imageData)?o.imageData:"",rasterWidth:clamp(o.rasterWidth,1,4096,0),rasterHeight:clamp(o.rasterHeight,1,4096,0),sourceWidth:clamp(o.sourceWidth,1,100000,0),sourceHeight:clamp(o.sourceHeight,1,100000,0),rasterOptions:o.rasterOptions&&typeof o.rasterOptions==="object"?{brightness:clamp(o.rasterOptions.brightness,-100,100,0),contrast:clamp(o.rasterOptions.contrast,-100,100,0),gamma:clamp(o.rasterOptions.gamma,.1,4,1),threshold:clamp(o.rasterOptions.threshold,0,255,128),dither:["none","threshold","floyd-steinberg","bayer"].includes(o.rasterOptions.dither)?o.rasterOptions.dither:"floyd-steinberg",maxSide:clamp(o.rasterOptions.maxSide,64,4096,1800)}:null
+    imageSource:typeof o.imageSource==="string"&&/^data:image\/(png|jpeg|webp|gif|bmp);base64,/i.test(o.imageSource)?o.imageSource:"",imageData:typeof o.imageData==="string"&&/^data:image\/png;base64,/i.test(o.imageData)?o.imageData:"",rasterWidth:clamp(o.rasterWidth,1,4096,0),rasterHeight:clamp(o.rasterHeight,1,4096,0),sourceWidth:clamp(o.sourceWidth,1,100000,0),sourceHeight:clamp(o.sourceHeight,1,100000,0),rasterOptions:o.rasterOptions&&typeof o.rasterOptions==="object"?{brightness:clamp(o.rasterOptions.brightness,-100,100,0),contrast:clamp(o.rasterOptions.contrast,-100,100,0),gamma:clamp(o.rasterOptions.gamma,.1,4,1),threshold:clamp(o.rasterOptions.threshold,0,255,128),dither:["none","threshold","floyd-steinberg","bayer"].includes(o.rasterOptions.dither)?o.rasterOptions.dither:"floyd-steinberg",maxSide:clamp(o.rasterOptions.maxSide,64,4096,1800),colorMode:o.rasterOptions.colorMode==="color"?"color":"grayscale",rotation:((Math.round(clamp(o.rasterOptions.rotation,0,270,0)/90)*90)%360),flipX:o.rasterOptions.flipX===true,flipY:o.rasterOptions.flipY===true,crop:(()=>{const c=o.rasterOptions.crop||{};const x=clamp(c.x,0,.99,0),y=clamp(c.y,0,.99,0);return{x,y,width:clamp(c.width,.01,1-x,.01),height:clamp(c.height,.01,1-y,.01)};})()}:null
   }));
   d.nextId=Math.max(d.objects.length+1,...d.objects.map(o=>parseInt(o.id.slice(1),10)+1||1));
   d.nextGroupId=Math.max(1,...d.objects.map(o=>parseInt(String(o.groupId||"").replace("g",""),10)+1||1));
