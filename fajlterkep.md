@@ -255,3 +255,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/appShell.js` és `index.html` – Modulverzió frissítve a böngészőcache biztos érvénytelenítéséhez.
 - A GitHub Actions szintaxisellenőrzése most a `threeViewport.js` és `appShell.js` fájlokra is kiterjed.
 - Mobilos valós eszközös elfogadási teszt még szükséges.
+
+
+## Lézeres munkarács – mobilos érintéses navigáció
+- [KÓDBAN MEGVALÓSÍTVA, ESZKÖZÖN MÉG ELLENŐRIZENDŐ] A `js/vector/editor.js` saját Pointer Events gesztuskezelést használ a lézeres munkarácson: két ujjal folyamatos pinch zoom és a kétujjas középpont követésével pásztázás.
+- Kijelölés eszköznél az üres munkaterület egy ujjal is húzható; a meglévő objektumok egyujjas húzása továbbra is objektummozgatás marad. Rajzeszközöknél az egyujjas rajzolás megmarad, a kétujjas gesztus pedig megszakítja az aktuális rajzmozdulatot és navigál.
+- `css/laserVector.css` – A munkarács és az SVG `touch-action: none` beállítást kapott, hogy a böngésző ne vegye át a pinch/pan gesztusokat.
+- `laser-vector.html` – A CSS és az editor modul cache-verziója frissült.
+- A desktop Space + húzás, középső egérgombos pásztázás, Ctrl/Meta + görgős nagyítás és a képernyőgombok változatlanul megmaradnak.
+- [ELFOGADÁSI TESZT HÁTRA] Valós telefonon ellenőrizni kell a kétujjas nagyítást/pásztázást, az egyujjas üres területi mozgatást, valamint hogy a rajzolás és az objektummozgatás nem sérült.
