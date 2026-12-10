@@ -1,4 +1,4 @@
-import {clone} from "./document.js";
+import {clone} from "./objectModel.js";
 export function getLayer(doc,id){return doc.layers.find(layer=>layer.id===id)||null;}
 export function addLayer(doc,{name,color="#60a5fa"}={}){const layer={id:"l"+doc.nextLayerId++,name:String(name||("Réteg "+doc.nextLayerId)).slice(0,60),color,visible:true,locked:false};doc.layers.push(layer);doc.activeLayerId=layer.id;return layer;}
 export function updateLayer(doc,id,patch){const layer=getLayer(doc,id);if(!layer)return false;if(patch.name!==undefined)layer.name=String(patch.name||layer.name).slice(0,60);if(patch.color!==undefined&&/^#[0-9a-f]{3,8}$/i.test(patch.color))layer.color=patch.color;if(patch.visible!==undefined)layer.visible=!!patch.visible;if(patch.locked!==undefined)layer.locked=!!patch.locked;return true;}
