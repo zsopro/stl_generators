@@ -22,7 +22,10 @@ jobs:
           node --check js/exportManager.js
           node --check js/objExporter.js
           node --check js/plyExporter.js
+          node --check js/gltfExporter.js
+          node --check js/threeGltfAdapter.js
           node --check tests/export-manager.test.js
+          node --check tests/gltf-exporter.test.js
           node --check js/generatorRegistry.js
           node --check js/modelBuilder.js
           node --check js/inspectorRenderer.js
