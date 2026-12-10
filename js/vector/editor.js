@@ -78,11 +78,13 @@ canvasWrap.addEventListener("pointerdown",e=>{
     const object=doc.objects.find(item=>item.id===id);
     if(object)Object.assign(object,clone(origin));
    }
-   render(doc,art,selection,selectedIds,selectedNode);
   }
   drag=null;
   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),rect=canvasWrap.getBoundingClientRect();
   touchGesture={distance:Math.max(1,touchDistance(pts[0],pts[1])),zoom,left:canvasWrap.scrollLeft,top:canvasWrap.scrollTop,localX:center.x-rect.left,localY:center.y-rect.top};
+  // The gesture lock is active before re-rendering, so capture-loss events
+  // caused by replacing SVG nodes cannot be mistaken for a finger release.
+  render(doc,art,selection,selectedIds,selectedNode);
   // Keep the original pointer-capture target (the SVG for a one-finger edit).
   // Re-capturing it on the wrapper emits lostpointercapture on the SVG and can
   // prematurely remove a finger from touchPointers.
