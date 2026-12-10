@@ -180,6 +180,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `laser-vector.html` – Önálló, reszponzív lézeres vektorszerkesztő.
 - `css/laserVector.css` – A szerkesztő külön stílusai; a vászon, objektumlista és rétegpanel mobilon is átrendeződik.
 - `js/vector/document.js` – 4-es verziójú, visszafelé kompatibilis dokumentummodell. A régi, rétegek nélküli projektek betöltéskor automatikusan alapértelmezett réteget kapnak. Objektumokhoz rétegazonosító, dokumentumhoz aktív réteg és következő rétegazonosító tartozik.
+- `js/vector/objectModel.js` – Objektumazonosítók, objektum-létrehozás és geometriai határolókeretek külön adatmodulban.
 - `js/vector/layerManager.js` – Réteg létrehozása, átnevezése, színezése, láthatósága, zárolása, sorrendezése, törlése és objektumok rétegek közötti mozgatása.
 - `js/vector/selection.js` – Kijelölési szabályok és a zárolt/rejtett rétegek védelme.
 - `js/vector/transforms.js` – Objektumeltolás és méretezés; a Bézier-pontok mellett a be-/kimenő fogantyúkat és csomópontmódokat is megőrzi.
