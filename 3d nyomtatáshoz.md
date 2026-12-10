@@ -956,7 +956,7 @@ A `ThreeViewport` új, különálló `updateGenericAsset(asset)` belépési pont
 
 - validálja a generikus assetet a megjelenítés előtt;
 - több mesh-t képes egy közös nézetben megjeleníteni;
-- pozíció-, index-, normál- és UV-adatokat köt Three.js geometriához;
+- pozíció-, index-, normál- és UV-adatokat köt Three.js geometriához, az asset eredeti puffereinek másolásával, így a megjelenítés nem módosítja a forrásadatot;
 - kezeli a mesh 4×4 transzformációját;
 - létrehozza az anyagokat és a háromszög-anyagcsoportokat;
 - a teljes asset befoglalómérete alapján állítja a referencia-rácsot;
