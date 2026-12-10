@@ -15,7 +15,7 @@ const english = {
  },
  status:"Coming soon", live:"Open tool", soonNote:"This tool is part of the platform roadmap. Its dedicated workspace is being prepared; the feature is not available yet."
 };
-function language(){return document.documentElement.lang==="en"?"en":"hu";}
+function language(){try{const saved=localStorage.getItem("studio_3d_lang_v1");if(saved==="en"||saved==="hu")return saved;}catch(_){}return document.documentElement.lang==="en"?"en":"hu";}
 function label(item,lang){return lang==="en"?(english.labels[item.id]||item.label):item.label;}
 function categoryLabel(cat,lang){return lang==="en"?(english.categories[cat.id]||cat.label):cat.label;}
 function itemHref(item){return item.href||("tool.html?tool="+encodeURIComponent(item.id));}
