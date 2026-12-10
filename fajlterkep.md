@@ -312,3 +312,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/laser-vector-model.test.js` – M05 opció-normalizálási, forgatott méret- és aránytartó elhelyezési tesztek.
 - [MEGVALÓSÍTOTT] M05 első alaprétege: közös feldolgozó modul, korábbi API-kompatibilitás és tisztán tesztelhető geometriai segédfüggvények.
 - [ELLENŐRZÉS KORLÁTJA] A böngészős canvas-feldolgozás és a mobil/asztali képfeltöltési folyamat még felhasználói tesztet igényel. A képfeldolgozás színes módja már elérhető a belső API-ban, de a szerkesztőfelületen még nincs külön színmód-választó.
+
+- `laser-vector.html` – A Képgravírozás panelen színmód, 90°-os forgatás, vízszintes/függőleges tükrözés és százalékos kivágás állítható.
+- `js/vector/document.js` – A 7-es dokumentumséma a rasztertranszformációkat és kivágási beállításokat is megőrzi, régi projektek biztonságos alapértékekkel migrálnak.
+- `js/vector/editor.js` – A képfeldolgozó UI a közös Image Pipeline modult hívja; a forgatás a fizikai képarányt és a kép középpontját megőrzi.
