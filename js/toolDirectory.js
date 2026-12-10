@@ -1,0 +1,45 @@
+/* Közös eszközkatalógus: asztali és mobil navigáció, valamint az eszköz-előnézeti oldalak. */
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const english = {
+ categories:{ai:"AI 3D",generators:"Generators",textures:"Textures",mesh:"Mesh",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"},
+ labels:{
+ "ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
+ emboss:"Emboss","lithophane":"Lithophane generator","3d-text":"3D text and lettering","keychains-nameplates":"Keychains and nameplates","cutters-stamps":"Cutters and stamps","texture-rollers":"Texture rollers","boxes-gears":"Boxes, gears and mechanisms","qr-braille":"QR and Braille generator",
+ "materials-library":"Materials and surface library","color-painting":"Model coloring","uv-tools":"UV and texture tools","engraving-patterns":"Engraving patterns",
+ "mesh-import":"3D model import and preview","mesh-repair":"3D Model Repair","mesh-convert":"Mesh format conversion","mesh-thickness":"Wall thickness and hollowing","mesh-section-layout":"Sections and flat layout",
+ "print-preparation":"Print preparation","print-calibration":"Calibration tests","print-materials":"Material and filament profiles","print-multicolor":"Multicolor print preparation","print-fit-tests":"Fit and dimension tests",
+ "convert-3d":"3D file converter","convert-svg-dxf":"SVG ↔ DXF converter","convert-raster-vector":"Raster ↔ vector","convert-pdf-eps":"PDF and EPS tools",
+ "viewer-3d":"3D model viewer","viewer-svg-dxf":"SVG / DXF viewer","viewer-toolpaths":"Toolpath and order viewer","viewer-gcode":"G-code viewer",
+ "laser-studio":"Laser Studio workspace","laser-vector":"Vector drawing and editing","laser-text":"Laser text and lettering","laser-raster":"Raster image preparation","laser-vectorize":"Contour tracing and vectorization","laser-layers":"Layer and operation manager","laser-parameters":"Laser parameters","laser-materials":"Material library and test matrix","laser-layout":"Layout and material utilization","laser-kerf":"Kerf and fit compensation","laser-machine":"Machine and workpiece profiles","laser-simulation":"Toolpath preview and simulation","laser-export":"Machine output and G-code export","laser-generators":"Laser cutting generators"
+ },
+ status:"Coming soon", live:"Open tool", soonNote:"This tool is part of the platform roadmap. Its dedicated workspace is being prepared; the feature is not available yet."
+};
+function language(){return document.documentElement.lang==="en"?"en":"hu";}
+function label(item,lang){return lang==="en"?(english.labels[item.id]||item.label):item.label;}
+function categoryLabel(cat,lang){return lang==="en"?(english.categories[cat.id]||cat.label):cat.label;}
+function itemHref(item){return item.href||("tool.html?tool="+encodeURIComponent(item.id));}
+function itemMarkup(item,lang,mobile=false){
+ const name=esc(label(item,lang)),live=item.status==="live";
+ if(item.action==="ai")return mobile?'<button type="button" data-open-tool="navAi3DBtn">✦ '+name+'</button>':'<button type="button" class="nav-subitem" id="navAi3DBtn">✦ <span>'+name+'</span></button>';
+ if(item.action==="emboss")return mobile?'<button type="button" data-open-tool="navEmbossBtn">◈ '+name+'</button>':'<button type="button" class="nav-subitem" id="navEmbossBtn">◈ <span>'+name+'</span></button>';
+ if(item.action==="lithophane")return mobile?'<button type="button" data-open-tool="navLithophaneBtn">▧ '+name+'</button>':'<button type="button" class="nav-subitem" id="navLithophaneBtnGenerator">▧ <span>'+name+'</span></button>';
+ const icon=live?"⌘": "·";
+ const badge=live?(lang==="en"?"Open":"Megnyitás"):(lang==="en"?english.status:"Hamarosan");
+ const cls=mobile?"app-menu-item":"nav-subitem";
+ return '<a class="'+cls+'" href="'+esc(itemHref(item))+'"><span>'+icon+' '+name+'</span><small class="'+(live?"tool-status-live":"tool-status-soon")+'">'+badge+'</small></a>';
+}
+function renderMenus(data){
+ const lang=language(),desktop=$("dynamicDesktopNav"),mobile=$("dynamicMobileNav");
+ if(desktop)desktop.innerHTML=data.categories.map(cat=>'<div class="nav-category"><button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>'+esc(cat.icon)+'</span><span>'+esc(categoryLabel(cat,lang))+'</span><span class="nav-chevron">⌄</span></button><div class="nav-category-menu">'+cat.items.map(x=>itemMarkup(x,lang)).join("")+'</div></div>').join("");
+ if(mobile)mobile.innerHTML=data.categories.map(cat=>'<details class="mobile-nav-category"><summary>'+esc(cat.icon)+' <span>'+esc(categoryLabel(cat,lang))+'</span></summary>'+cat.items.map(x=>itemMarkup(x,lang,true)).join("")+'</details>').join("")+'<button type="button" class="app-menu-item mobile-projects-link" id="mobileProjectsBtn">▤ <span>'+(lang==="en"?"Projects":"Projektek")+'</span></button>';
+}
+async function init(){
+ try{
+  const res=await fetch("./data/toolDirectory.json");if(!res.ok)throw new Error("Directory unavailable");
+  const data=await res.json();window.__toolDirectory=data;renderMenus(data);
+  document.addEventListener("click",e=>{if(e.target.closest("#mobileProjectsBtn")){$("appMenuDrawer")?.classList.remove("is-open");$("appMenuBackdrop")?.classList.remove("is-visible");$("desktopProjectsBtn")?.click();}});
+  const langSelect=$("langSelect");langSelect?.addEventListener("change",()=>setTimeout(()=>renderMenus(data),0));
+ }catch(error){console.error("Tool directory:",error);}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
