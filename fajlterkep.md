@@ -311,7 +311,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/editor.js` – A lézeres szerkesztő közvetlenül a közös képfeldolgozó modult használja.
 - `tests/laser-vector-model.test.js` – M05 opció-normalizálási, forgatott méret- és aránytartó elhelyezési tesztek.
 - [MEGVALÓSÍTOTT] M05 első alaprétege: közös feldolgozó modul, korábbi API-kompatibilitás és tisztán tesztelhető geometriai segédfüggvények.
-- [ELLENŐRZÉS KORLÁTJA] A böngészős canvas-feldolgozás és a mobil/asztali képfeltöltési folyamat még felhasználói tesztet igényel. A képfeldolgozás színes módja már elérhető a belső API-ban, de a szerkesztőfelületen még nincs külön színmód-választó.
+- [ELLENŐRZÉS KORLÁTJA] A böngészős canvas-feldolgozás és a mobil/asztali képfeltöltési folyamat még felhasználói tesztet igényel; a színmód és a transzformációk felületi vezérlői a következő UI-integrációs bejegyzésben szerepelnek.
 
 - `laser-vector.html` – A Képgravírozás panelen színmód, 90°-os forgatás, vízszintes/függőleges tükrözés és százalékos kivágás állítható.
 - `js/vector/document.js` – A 7-es dokumentumséma a rasztertranszformációkat és kivágási beállításokat is megőrzi, régi projektek biztonságos alapértékekkel migrálnak.
