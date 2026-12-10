@@ -136,6 +136,33 @@ const tests = [
     assert(result.mesh.triangleCount===1&&result.mesh.partial===true,"A hibás XML-ből nem sikerült a teljes háromszöget kinyerni.");
     assert(result.warnings.some(w=>w.includes("Részleges 3MF-helyreállítás")),"A részleges 3MF figyelmeztetés hiányzik.");
   } },
+  { name: "Toleráns ASCII STL – hibás háromszög kihagyása, szigorú mód elutasítja", run: async () => {
+    const ascii = "solid test\\nfacet normal 0 0 1\\nvertex 0 0 0\\nvertex NaN 0 0\\nvertex 0 1 0\\nendfacet\\nfacet normal 0 0 1\\nvertex 0 0 0\\nvertex 1 0 0\\nvertex 0 1 0\\nendfacet\\nendsolid";
+    const result = await import3DModel(new File([ascii], "invalid-ascii.stl"), { tolerant: true });
+    assert(result.mesh.triangleCount === 1 && result.mesh.partial, "A hibás ASCII STL-háromszög nem maradt ki.");
+    let rejected = false; try { await import3DModel(new File([ascii], "invalid-ascii.stl")); } catch { rejected = true; }
+    assert(rejected, "A szigorú ASCII STL-import nem utasította el a hibás koordinátát.");
+  } },
+  { name: "Toleráns bináris STL – nem véges háromszög kihagyása", run: async () => {
+    const buffer = new ArrayBuffer(84 + 100), view = new DataView(buffer); view.setUint32(80, 2, true);
+    const triangles = [[[0,0,0],[1,0,0],[0,1,0]], [[0,0,0],[NaN,0,0],[0,1,0]]];
+    let offset = 96;
+    for (const triangle of triangles) { for (const point of triangle) for (const value of point) { view.setFloat32(offset, value, true); offset += 4; } offset += 2; }
+    const result = await import3DModel(new File([buffer], "invalid-binary.stl"), { tolerant: true });
+    assert(result.mesh.triangleCount === 1 && result.mesh.partial, "A hibás bináris STL-háromszög nem maradt ki.");
+    let rejected = false; try { await import3DModel(new File([buffer], "invalid-binary.stl")); } catch { rejected = true; }
+    assert(rejected, "A szigorú bináris STL-import nem utasította el a hibás koordinátát.");
+  } },
+  { name: "Toleráns 3MF – hibás csúcs és index remappelése", run: async () => {
+    const rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel0"/></Relationships>';
+    const model = '<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="NaN" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/><triangle v1="0" v2="2" v3="3"/><triangle v1="0" v2="2" v3="9"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
+    const blob = makeStoredZip([["_rels/.rels", rels], ["3D/3dmodel.model", model]]);
+    const result = await import3DModel(new File([blob], "invalid-elements.3mf"), { tolerant: true });
+    assert(result.mesh.triangleCount === 1 && result.mesh.vertexCount === 3 && result.mesh.partial, "A 3MF részleges beolvasása vagy csúcs-remappelése hibás.");
+    assert(result.mesh.indices.every(index => index < 3), "A 3MF remappelt indexe érvénytelen.");
+    let rejected = false; try { await import3DModel(new File([blob], "invalid-elements.3mf")); } catch { rejected = true; }
+    assert(rejected, "A szigorú 3MF-import nem utasította el a hibás elemeket.");
+  } },
   { name: "Diagnosztika – hálóhibák felismerése", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2]),vertexCount:4,triangleCount:2}; const checks=inspectStudioMesh(mesh); assert(checks.some(x=>x.name==="Duplikált háromszögek"&&x.status==="warn"),"A duplikált háromszöget nem jelezte."); assert(checks.some(x=>x.name==="Fel nem használt csúcsok"&&x.status==="warn"),"A nem használt csúcsot nem jelezte."); } },
   { name: "STL bináris visszaolvasás – helyes fájl és csonka fájl", run: async () => { const buffer=new ArrayBuffer(134),view=new DataView(buffer); view.setUint32(80,1,true); const pts=[[0,0,0],[1,0,0],[0,1,0]]; let o=96; for(const p of pts)for(const v of p){view.setFloat32(o,v,true);o+=4;} const result=await validateBinarySTLBlob(new Blob([buffer])); assert(result.triangleCount===1&&result.byteLength===134,"A helyes STL visszaolvasása hibás."); let rejected=false;try{await validateBinarySTLBlob(new Blob([buffer.slice(0,100)]));}catch{rejected=true;}assert(rejected,"A csonka STL-t nem utasította el.");} },
   { name: "Opcionális javítás – csak biztonságos elemek eltávolítása", run: () => { const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,2,2,2]),indices:new Uint32Array([0,1,2,0,1,2,0,0,1]),vertexCount:4,triangleCount:3}; const fixed=repairMeshConservatively(mesh); assert(fixed.mesh.triangleCount===1,"A duplikált/degenerált háromszögek eltávolítása hibás."); assert(fixed.mesh.vertexCount===3,"A nem használt csúcs nem tűnt el."); assert(mesh.triangleCount===3,"A javítás módosította az eredeti hálót."); } },
