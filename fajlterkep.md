@@ -161,3 +161,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/regression.js` – bináris STL, ASCII STL, csonka STL és egyszerű tárolt ZIP-es 3MF import regressziós esetek.
 - Korlát: a fájlimport API elkészült, de még nincs felhasználói feltöltőfelület, 3D előnézeti bekötés vagy javítási/export munkafolyamat. Böngészős tesztfuttatás még szükséges.
 \n\n## Importáló munkafelület\n- [MEGVALÓSÍTOTT] Az `import.html` közvetlenül elérhető, és a főoldal Háló kategóriájából, mobilmenüjéből, valamint a Háló dashboard-kártyáról is megnyitható.\n- STL (bináris/ASCII) és a `meshImport.js` által támogatott 3MF fájlok feltöltése, forgatható Three.js előnézete és hálódiagnosztikája.\n- Opcionális, konzervatív javítás után STL-letöltés. A 3MF-be exportálás, komponens-alapú 3MF objektumok és automatikus hézagzárás nem része ennek az első UI-változatnak.\n- A felület böngészős runtime- és mobiltesztje még szükséges; a GitHub-commit önmagában nem igazolja a futtatást.\n
+
+## Eszközkatalógus és előkészített aloldalak
+- `data/toolDirectory.json`: a nyolc fő kategória közös adatforrása, az eszközök címeivel, leírásaival, státuszával és útvonalával.
+- `js/toolDirectory.js`: ebből építi fel az asztali és mobil kategóriamenüt.
+- `tool.html` + `js/toolPage.js` + `css/toolPage.css`: egyedi eszközazonosító alapján külön aloldalt jelenít meg; a még el nem készült funkciókat Hamarosan státusszal mutatja.
+- A működő Litofán, Dombormű és hálóimport/javítás eszközök a meglévő munkafelületre mutatnak.
+
