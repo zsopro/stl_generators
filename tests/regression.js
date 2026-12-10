@@ -3,6 +3,12 @@ import { UndoManager } from "../js/undoManager.js";
 import { inspectStudioMesh, validateBinarySTLBlob } from "../js/exportDiagnostics.js";
 import { repairMeshConservatively } from "../js/meshRepair.js";
 import { import3DModel } from "../js/meshImport.js";
+import { createDocument,addObject,normalizeDocument } from "../js/vector/document.js";
+import { addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,canEditObject } from "../js/vector/layerManager.js";
+import { SnapshotHistory } from "../js/vector/history.js";
+import { resizeObjectToBounds,translateObject } from "../js/vector/transforms.js";
+import { parseProject,serializeProject } from "../js/vector/projectIO.js";
+import { resolveSelection } from "../js/vector/selection.js";
 
 const results = document.getElementById("results");
 const summary = document.getElementById("summary");
@@ -193,6 +199,51 @@ const tests = [
     app.state.value = 99;
     history.record("Új szerkesztési ág");
     assert(history.redoStack.length === 0, "Új módosítás után nem törlődött az újra ág.");
+  } }
+
+  { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
+    const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
+    assert(legacy.version===4&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
+    assert(legacy.objects[0].layerId===legacy.layers[0].id,"A régi objektum nem került az alapértelmezett rétegbe.");
+    assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
+  } },
+  { name: "Lézer rétegkezelés – létrehozás, sorrend, láthatóság, zárolás és törlés", run: () => {
+    const d=createDocument(),first=d.layers[0],object=addObject(d,{type:"rect",x:1,y:2,w:10,h:8});
+    const second=addLayer(d,{name:"Gravírozás",color:"#ff8800"});
+    assert(d.layers.length===2&&d.activeLayerId===second.id,"Az új réteg nem jött létre vagy nem lett aktív.");
+    assert(reorderLayer(d,second.id,"up")&&d.layers[0].id===second.id,"A rétegsorrend nem módosítható.");
+    updateLayer(d,second.id,{visible:false});assert(!canEditObject(d,object),"A rejtett réteg objektuma szerkeszthető maradt.");
+    updateLayer(d,second.id,{visible:true,locked:true});assert(!canEditObject(d,object),"A zárolt réteg objektuma szerkeszthető maradt.");
+    updateLayer(d,second.id,{locked:false});assert(moveObjectsToLayer(d,[object.id],second.id)===1&&object.layerId===second.id,"Az objektum áthelyezése nem sikerült.");
+    const removed=removeLayer(d,first.id);assert(removed.ok&&d.layers.length===1,"A réteg törlése hibás.");
+    assert(!removeLayer(d,second.id).ok,"Az utolsó réteg törölhető volt.");
+  } },
+  { name: "Lézer Bézier – méretezés megőrzi a fogantyúkat és csomópontmódot", run: () => {
+    const d=createDocument(),o=addObject(d,{type:"bezier",x:10,y:10,w:30,h:20,points:[
+      {x:10,y:10,in:{x:6,y:12},out:{x:16,y:8},mode:"symmetric"},
+      {x:40,y:30,in:{x:35,y:27},out:{x:44,y:33},mode:"smooth"}
+    ]});
+    const originalMode=o.points[0].mode;resizeObjectToBounds(o,{x:20,y:30,w:60,h:40});
+    assert(o.points[0].in&&o.points[0].out,"A Bézier-méretezés elvesztette a fogantyúkat.");
+    assert(o.points[0].mode===originalMode,"A Bézier-méretezés elvesztette a csomópontmódot.");
+    assert(o.points[0].in.x===12&&o.points[0].out.x===32,"A fogantyúk nem a pontokkal együtt méreteződtek.");
+    translateObject(o,5,-5);assert(o.points[0].in.x===17&&o.points[0].in.y===34,"A Bézier-eltolás nem mozgatta a fogantyúkat.");
+  } },
+  { name: "Lézer projekt – rétegek és objektumok mentése, visszatöltése", run: () => {
+    const d=createDocument(),layer=addLayer(d,{name:"Vágás"});addObject(d,{type:"bezier",points:[{x:1,y:2,out:{x:3,y:4},mode:"smooth"},{x:8,y:9}]});
+    const loaded=parseProject(serializeProject(d));
+    assert(loaded.layers.length===2&&loaded.objects[0].layerId===layer.id,"A projekt mentése vagy réteg-hozzárendelése hibás.");
+    assert(loaded.objects[0].points[0].out.x===3&&loaded.objects[0].points[0].mode==="smooth","A projektfájl elvesztette a Bézier-adatokat.");
+  } },
+  { name: "Lézer kijelölés – zárolt réteg objektuma nem jelölhető ki", run: () => {
+    const d=createDocument(),o=addObject(d,{type:"rect"});updateLayer(d,o.layerId,{locked:true});
+    const result=resolveSelection(d,o.id,[],false);
+    assert(result.blocked&&result.ids.length===0,"A zárolt réteg objektuma kijelölhető maradt.");
+  } },
+  { name: "Lézer előzmények – visszavonás és újra dokumentumállapottal", run: () => {
+    const d=createDocument(),history=new SnapshotHistory(10);history.record(d);d.name="Módosított";
+    const previous=history.undo(d);assert(previous.name==="Új vektorterv","A visszavonás nem állította vissza a dokumentumot.");
+    const next=history.redo(previous);assert(next.name==="Módosított","Az újra nem állította vissza a dokumentumot.");
   } }
 ];
 
