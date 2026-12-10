@@ -290,3 +290,8 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - [ELLENŐRZÉSI KORLÁT] A GitHub Actions automatikus tesztjei a kódlogikát ellenőrzik; a megnövelt kattintási/érintési célterület tényleges használhatóságát továbbra is asztali és mobil böngészőben kell elfogadási tesztelni.
 
 - `js/vector/editor.js` – Az optimalizált útvonal-előnézet és JSON-export összesítője külön jelzi a nem véges koordináták miatt kihagyott útvonalakat is; a diagnosztikai adat az optimalizált JSON-ban is szerepel.
+
+
+## Lézeres szerkesztő – asztali kijelölés és egérzoom (2026-12-10)
+- `js/vector/editor.js` – Asztali egérrel a kurzor alatti összes kijelölhető objektumot összegyűjti; egymásra fedő alakzatoknál az azonos helyre történő ismételt kattintás sorban vált a találatok között. Érintéses kijelölés változatlan maradt.
+- `js/vector/editor.js` – Az egérgörgő normál használata most a munkarácsot nagyítja/kicsinyíti, a kurzor pozícióját megtartva. A Ctrl/Meta+görgő is zoomol; az űrlapmezők görgetése érintetlen marad.
