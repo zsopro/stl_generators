@@ -56,6 +56,16 @@ class StudioAppShell {
     applyTranslationsToDOM(document);
     await (window.__toolDirectoryReady || Promise.resolve());
     this.bindShellChrome();
+    const requestedTool = new URLSearchParams(window.location.search).get("open");
+    if (requestedTool) {
+      const targets = { ai: "navAi3DBtn", emboss: "navEmbossBtn", lithophane: "navLithophaneBtnGenerator" };
+      const targetId = targets[requestedTool];
+      if (targetId) {
+        document.getElementById("dashboardHome")?.setAttribute("hidden", "");
+        document.getElementById("workspaceRoot")?.removeAttribute("hidden");
+        document.getElementById(targetId)?.click();
+      }
+    }
     initAi3DStudioUI(this);
     await this.loadCatalog();
     this.renderInspector();
