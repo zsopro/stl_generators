@@ -7,6 +7,13 @@
       "icon": "✦",
       "items": [
         {
+          "id": "ai-studio",
+          "label": "AI 3D Stúdió",
+          "desc": "Az AI 3D munkafelület jelenlegi előnézeti változata.",
+          "status": "live",
+          "action": "ai"
+        },
+        {
           "id": "ai-image-to-3d",
           "label": "Kép → 3D modell",
           "desc": "Egyetlen képből kiinduló 3D modellterv és szerkeszthető geometria.",
