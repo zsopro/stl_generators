@@ -91,6 +91,15 @@ export class ThreeViewport {
     this.controls = new OrbitControls(this.camera, dom);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
+    this.controls.enablePan = true;
+    this.controls.enableZoom = true;
+    this.controls.screenSpacePanning = true;
+    // Mobilon egy ujjal a munkaterület mozgatható, két ujjal pedig
+    // pásztázás + csippentéses nagyítás/kicsinyítés végezhető.
+    // Az OrbitControls TOUCH beállításai csak érintéses gesztusokra hatnak;
+    // az asztali egérforgatás és görgős zoom változatlan marad.
+    this.controls.touches.ONE = THREE.TOUCH.PAN;
+    this.controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
     this.controls.minDistance = 20;
     this.controls.maxDistance = 550;
 
