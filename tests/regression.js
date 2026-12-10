@@ -299,7 +299,7 @@ const tests = [
   } },
   { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
     const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
-    assert(legacy.version===5&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
+    assert(legacy.version===6&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
     assert(legacy.objects[0].layerId===legacy.layers[0].id,"A régi objektum nem került az alapértelmezett rétegbe.");
     assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
   } },
@@ -352,7 +352,7 @@ const tests = [
   { name: "Lézer projekt – műveleti paraméterek mentése és migrációja", run: () => {
     const d=createDocument(),o=addObject(d,{type:"rect",w:12,h:8,operation:{mode:"cut",speed:500,power:65,passes:4,airAssist:true}});
     const loaded=parseProject(serializeProject(d));
-    assert(loaded.version===5&&loaded.objects[0].operation.mode==="cut","A projekt nem őrizte meg a művelettípust.");
+    assert(loaded.version===6&&loaded.objects[0].operation.mode==="cut","A projekt nem őrizte meg a művelettípust.");
     assert(loaded.objects[0].operation.passes===4&&loaded.objects[0].operation.airAssist,"A projekt elvesztette a vágási paramétereket.");
     const old=normalizeDocument({version:4,objects:[{id:"v1",type:"rect",w:5,h:5}]});
     assert(old.objects[0].operation.mode==="line"&&old.objects[0].operation.passes===1,"A régi projekt nem kapott biztonságos alapértelmezett műveletet.");
