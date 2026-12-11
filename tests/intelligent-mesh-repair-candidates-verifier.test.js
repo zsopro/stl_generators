@@ -97,7 +97,9 @@ test("independent verifier rejects an open mesh and never marks it verified", as
   assert.equal(result.status, "fail");
   assert.ok(result.checks.some(item => item.id === "topology.closed" && item.status === "fail"));
   assert.equal(candidate.status, "failed");
-  assert.throws(() => candidate.getMesh().positions[0] = 999); // Getter returns an isolated copy.
+  const exposed = candidate.getMesh();
+  exposed.positions[0] = 999; // Getter returns an isolated copy.
+  assert.notEqual(candidate.getMesh().positions[0], 999);
   assert.equal(session.getSourceMesh().triangleCount, 4);
 });
 
