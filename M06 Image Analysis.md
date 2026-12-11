@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2 M05-adapter, M06.3 vizuális elemzőfelület és M06.4 adaptív/színalapú szegmentálás implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
+Állapot: M06.2 M05-adapter, M06.3 vizuális elemzőfelület, M06.4 adaptív/színalapú szegmentálás és M06.5 topológiai kontúrkezelés implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
 
 ## Cél és helye az architektúrában
 
@@ -83,13 +83,24 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 - A régiók az eddigi geometriai mezők mellett megőrzik az átlagos RGB színt (meanRgb), mind a régió felső szintjén, mind a statistics objektumban.
 - Az eredmény verziója m06.4; a ténylegesen használt küszöbölési és színcsoportosítási paraméterek a settings objektumban szerepelnek.
 
+
+## M06.5 – Topológia és kontúrkezelés
+
+- A kontúrkövetés irányított pixelhatár-éleket épít, majd az élek irányát és a fordulási prioritást figyelembe véve zárt hurkokká fűzi őket. Ez a csúcsban csak átlósan érintkező pixeleknél is különálló határhurkokat tart meg.
+- Minden régió geometry.rings[] tömbje külön kezeli a zárt gyűrűket. A régi contours[] tömb változatlanul elérhető a kompatibilitás miatt.
+- A gyűrűk metaadatai: azonosító, nyers pontok, egyszerűsített pontok, előjeles és abszolút terület, kerület, irányultság, szerep (külső kontúr vagy belső lyuk), valamint a lyuk befoglaló külső gyűrűjének azonosítója.
+- A külső kontúrok óramutató járásával egyező, a lyukak ellentétes irányú bejárást kapnak a képi koordinátarendszerben. A lyukak a befoglaló külső gyűrűhöz kapcsolódnak.
+- A régió topology mezője megadja a külső kontúrok és lyukak számát, az Euler-karakterisztikát és azt, hogy minden kontúr zárt-e. Az Euler-karakterisztika a régió egy összefüggő komponensét és a benne lévő lyukakat veszi figyelembe; átlósan érintkező 8-konnektivitású pixeleknél ezért a különálló külső határhurkok száma nem azonos a komponensek számával.
+- A Douglas–Peucker-alapú zárt kontúregyszerűsítés külön simplifiedPoints adatot ad. A nyers kontúr mindig megmarad; az egyszerűsítés nem írja felül a pontos pixelhatárt, és ellenőrzi a gyűrű irányultságát.
+- A felületen állítható a kontúregyszerűsítés tűrése, és a kijelölt régiónál látható a külső kontúrok, lyukak, Euler-karakterisztika, zártság és egyszerűsített pontok száma.
+- Az eredmény verziója m06.5. A kontúrlimit vagy nyitott határhurok esetén a contoursTruncated jelző figyelmeztet; a részleges kontúr nem tekinthető gyártásra kész geometriának.
+
 ## Következő fejlesztési lépések
 
-1. M06.5 – kontúrok topológiai javítása, belső lyukak és többhurkos alakzatok explicit kezelése, kontúregyszerűsítés.
-2. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
+1. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
 3. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
 4. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
 
 ## Korlátok
 
-A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít; nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; összetett, átlósan érintkező alakzatoknál a 8-konnektivitású komponens kontúr-topológiája további finomítást igényel. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
+A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít; nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; a topológiai gyűrűk már külön kezelik a lyukakat és az átlós érintkezéseket, de összetett 8-konnektivitású alakzatok gyártási célú validálása továbbra is szükséges. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
