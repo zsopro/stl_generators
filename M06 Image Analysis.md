@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.9 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a Vector Editor felületi átadás külön elfogadási lépés.
+Állapot: M06.2–M06.10 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
 
 ## Cél és helye az architektúrában
 
@@ -137,11 +137,44 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 - Fontos korlát: a jelenlegi Vector Document objektummodell nem kezel összetett, többgyűrűs kitöltött alakzatot/Boolean lyukat. Ezért az adapter minden gyűrűt külön, kitöltés nélküli zárt vonalobjektumként ad át, a lyuk szerepét és parent kapcsolatát metaadatként megőrizve. Ez kontúr-/lézerútvonal-alapnak használható, de nem állítja, hogy a lyuk már kivágott compound polygon.
 - Tesztfájl: tests/image-analysis-vector-adapter.test.js; ellenőrzi a mm skálázást, a lyuk-szülő kapcsolatot, a JSON projekt round-tripet és az érvénytelen topológia elutasítását.
 
-## Következő fejlesztési lépések
+## M06.10 – Vector Editor átadás, előnézet és visszavonás
 
-1. M06.10 – a Vector Document átadás bekötése a Vector Editor felületébe, import-előnézettel és visszavonható importművelettel.
-2. Eredeti litofán/dombor forrásfotókon végzett böngészős regresszió; a szintetikus M05 fixture-ök ezt nem helyettesítik.
-3. Compound path / Boolean lyukkezelés a Vector Engine-ben, mielőtt a régiókat kitöltött gyártási geometriaként használjuk.
+- Az M06 panelen megjelent a „Vektoros import előnézete” művelet. A párbeszédablak a forrásméretet, a vektorlap és rajzterület méretét, a régiók, kontúrok/objektumok és lyukak számát, valamint a topológiai korlátozásra figyelmeztető üzenetet mutatja.
+- Jóváhagyáskor a Vector Document verziózott, lejáró, egyszer használatos sessionStorage átadási rekordként kerül a Vector Editor új lapjára. Nem kerül globális window változóba és nem írja felül a meglévő projektfájlt.
+- A Vector Editor az adatot validálás után külön „M06 képelemzés” rétegbe importálja. A régiócsoportok külön csoportazonosítót kapnak, az analysisSource provenance mezőket az objektummodell megőrzi.
+- Az egész import egyetlen SnapshotHistory lépés. Az Undo visszaállítja az import előtti dokumentumot; a Redo újra alkalmazza a teljes importot.
+- Az átadási híd ellenőrzi a sémaverziót, a dokumentum alapadatait és az ötperces lejáratot; a rekord fogyasztáskor törlődik.
+- Új teszt: tests/m06-vector-import-bridge.test.js; ellenőrzi az egyszeri fogyasztást, a lejáratot és a sérült/verzióidegen payload elutasítását.
+- A projekt- és editor oldali import UI böngészős kézi ellenőrzése még szükséges. A Node teszt önmagában nem bizonyítja a popup/sessionStorage böngészőviselkedést.
+
+## M06.11–M06.14 – következő implementációs bontás
+
+A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.14 specifikációt. Az alábbi bontás ezért a meglévő M06 adatmodell és Vector Engine architektúra alapján rögzített fejlesztési sorrend, nem korábbi, már elfogadott specifikáció.
+
+### M06.11 – Régiószintű import és beállítások
+- Teljes elemzés vagy csak kijelölt régió(k) importálása.
+- Régiók külön szerkeszthető rétegre/csoportba rendezése, régiószínek és forrásazonosítók megőrzése.
+- Import-előnézetben régiónkénti objektum- és lyukszám, kihagyott régiók és validációs hibák jelzése.
+- Tesztek: kiválasztott régió, több kiválasztott régió, üres kijelölés, csoport- és provenance-megőrzés.
+
+### M06.12 – Compound path és lyukgeometria
+- A Vector Documentben natív, többgyűrűs compound path reprezentáció.
+- Külső gyűrűk és lyukak explicit szereppel és parent kapcsolattal; SVG-ben evenodd kitöltési szabály.
+- Megjelenítés, transzformáció, projektmentés és SVG export azonos topológiai eredménnyel.
+- Boolean/compound támogatás nélkül a kitöltött régió továbbra sem tekinthető gyártásra kész geometriának.
+
+### M06.13 – Gyártási geometria ellenőrzése
+- Ön-metszés, gyűrű-befoglalás, lyuk-szülő kapcsolat, irányultság, nullaterület és minimális részletméret vizsgálata.
+- Jelentés régiónként és gyűrűnként; a hibás geometriák biztonságos kizárása, automatikus javítás csak külön, visszavonható műveletként.
+- Egység- és regressziós tesztek határesetekkel; a validátor ne változtassa meg észrevétlenül a forrásgeometriát.
+
+### M06.14 – Generátor-integráció és végponttól végpontig regresszió
+- A validált régió/compound path adatok átadása a közös 3D generátor-alapnak, elsőként domborítási és litofán felhasználással.
+- Forráskép, M05 előkészítési metadata, M06 régiók, vektordokumentum és generált geometria közötti provenance-lánc megőrzése.
+- E2E regresszió: M05 → M06 → Vector Editor → mentés/visszatöltés → generátor/preview.
+- Eredeti, nyers litofán/dombor forrásfotókon végzett böngészős regresszió szükséges; a jelenlegi szintetikus fixture-ök ezt nem helyettesítik. Ehhez eredeti forrásképfájl szükséges.
+
+
 
 ## Korlátok
 
