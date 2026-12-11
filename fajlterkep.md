@@ -476,3 +476,14 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/intelligentMeshRepair/repairLifecycleAuthority.js` – Belső capability tokenek a munkamenet által vezérelt kiválasztáshoz, a verifier-eredmény elfogadásához és az alkalmazott állapot beállításához; nem publikus API.
 
 - **CI-visszaellenőrzés (2026-12-11):** a 3D generator regression workflow sikeres a `e8deebee24d853a166e2fda86e40120d72f142d3` commiton; `npm test`, export artifact validálás és JavaScript-szintaxisellenőrzés rendben.
+
+
+## Intelligens Mesh Repair – fingerprint és műveleti napló (2026-12-11)
+- `js/intelligentMeshRepair/meshFingerprint.js` – kanonikus SHA-256 forrásmesh-fingerprint; objektumkulcs-sorrendtől független, a geometriát, topológiát, attribútumokat, anyag-hozzárendelést és mesh-metaadatot is figyelembe veszi.
+- `js/intelligentMeshRepair/textEncoding.js` – platformfüggetlen UTF-8 encoder elérés.
+- `js/intelligentMeshRepair/operationJournal.js` – append-only memóriabeli eseménynapló, hash-lánc lezárás és ellenőrzés.
+- `js/intelligentMeshRepair/repairSession.js` – `RepairSession.create()` fingerprintet számít a védett forrásmásolatból; a session naplózza a forrásazonosítást és a jelölt-életciklus eseményeit.
+- `js/intelligentMeshRepair/repairCandidate.js` – a jelölt geometriája hitelesítés után nem módosítható; az előnézeti és életciklus események bekerülnek a naplóba.
+- `tests/intelligent-mesh-repair-provenance.test.js` – fingerprint, hash-lánc, manipulációészlelés, session események és verified candidate lock tesztek.
+- `js/intelligentMeshRepair/phase-1-provenance.md` – részletes provenance szerződés és korlátok.
+- `package.json` – a provenance teszt a `test:export` része.
