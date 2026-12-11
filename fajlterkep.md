@@ -567,3 +567,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 
 
 - `docs/platform-design-system.md` – a teljes platform kötelező, közös vizuális Design Systemje; globális márkaelemek, komponensek, szabályozott kategóriaszínek, reszponzív alapelvek és munkafolyamat-sablonok.
+
+
+## 2026-12-11 – Platform Design System első négy szakasza
+- `css/design-tokens.css` – közös globális szín-, tipográfia-, térköz-, méret-, lekerekítés-, árnyék- és rétegzési tokenek; kategóriahangsúlyok; legacy kompatibilitási aliasok.
+- `css/ui-components.css` – opt-in, újrahasználható alapkomponensek (gombok, mezők, kártyák, panelek, státuszjelvények, layout segédosztályok).
+- `css/platform-shell.css` – közös Platform Shell fejléc-, navigációs és mobil drawer szabályok.
+- `js/platformShell.js` – főoldali mobil navigációs fiók hozzáférhető vezérlése, Escape bezárás, fókuszkezelés.
+- `docs/design-system-audit.md` – a jelenlegi közös UI- és navigációs réteg forráskód-auditja és elfogadási feltételei.
+
+Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kategória oldalai, generátorlogikája és párhuzamos átalakítása nem módosult.
