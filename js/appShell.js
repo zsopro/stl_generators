@@ -53,6 +53,7 @@ class StudioAppShell {
     const panelContainer = document.getElementById("modePanelContainer");
     this.preview2D = new Preview2DPanel(panelContainer);
     this.imageAnalysisUI = new ImageAnalysisUI(panelContainer, () => this.preview2D?.getPreparedImageData());
+    this.preview2D.onPreparedImageChange = () => this.imageAnalysisUI?.setSourceImage();
 
     const langSelect = document.getElementById("langSelect");
     if (langSelect) {
