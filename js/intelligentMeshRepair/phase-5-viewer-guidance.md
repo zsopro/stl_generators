@@ -29,12 +29,13 @@
 
 - `guided.boundary.contour-cap.v1`: a felhasználó zárt kontúrral, egy vagy több ponttal, illetve vezetővonallal jelölheti ki a forrásmodell határhurkát.
 - A kontúrpontok a határhurok különböző élszakaszaira illeszthetők; nem kell minden csúcsot pontosan eltalálni. Legalább három különböző szakaszt kell a hurok körüli sorrendben megjelölni. Egy pont vagy pontcsoport csak egyértelműen azonosítható közeli hurkot választhat ki. A vezetővonal legalább két különböző határélszakaszt érintsen, és minden pontja ugyanarra a hurokra illeszkedjen. A rendszer a szakaszra vetítést és a modellátló 0,3%-ában korlátozott illesztési távolságot használ.
-- Csak egyszerű, zárt, közel síkbeli és önmetszésmentes hurkot triangulál.
+- Csak egyszerű, zárt, közel síkbeli és önmetszésmentes hurkot triangulál. Legfeljebb három, eltérő ear-clipping kezdőponttal létrehozott triangulációs változatot készít, az azonos eredményeket kiszűri.
 - A létrejövő geometria külön candidate mesh; alkalmazás csak a meglévő független verifier sikeres eredménye után lehetséges.
 - Tesztek: `tests/intelligent-mesh-repair-guided-strategy.test.js` (kontúr, pont, pontcsoport, vezetővonal, hibás és elavult jelölések).
 
-## Hátralévő munka
+## Lezárás előtti ellenőrzés
 
-- Nem síkbeli és összetettebb kontúrok kezelése.
-- Nagy mesh-eknél a delta összehasonlítás memória- és időoptimalizálása.
-- Böngészőben és mobil eszközön végzett teljes interakciós/regressziós teszt.
+- A kódoldali megvalósítás elkészült az első, korlátozott síkbeli határhurok-javítási körre.
+- A nem síkbeli és összetett felületi rekonstrukció a 7. szakasz bővített javítási stratégiái közé kerül.
+- A nagy mesh-ek delta- és viewer-optimalizálása a 10. szakasz teljesítményfeladatai közé kerül.
+- Az 5. szakasz végleges lezárásához böngészőben, asztali gépen és mobil eszközön végzett felhasználói ellenőrzés szükséges. Ezt a CI nem helyettesíti.
