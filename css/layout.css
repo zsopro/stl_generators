@@ -1258,3 +1258,39 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 .operation-feedback-progress>span{display:block;height:100%;border-radius:inherit;background:var(--accent-start);transition:width .18s ease}
 @keyframes operation-spin{to{transform:rotate(360deg)}}
 @media(max-width:700px){.operation-feedback{margin:0 9px 8px;padding:10px}.operation-feedback-progress{flex-basis:64px}}
+
+
+/* Unified Export Manager */
+.export-manager-dialog{width:min(620px,calc(100vw - 28px));max-width:620px;border:1px solid var(--border-subtle);border-radius:20px;padding:0;background:var(--bg-panel);color:var(--text-main);box-shadow:0 24px 80px rgba(0,0,0,.42)}
+.export-manager-dialog::backdrop{background:rgba(7,11,18,.68);backdrop-filter:blur(4px)}
+.export-manager-dialog .modal-card{width:100%;max-width:none;background:transparent}
+.export-manager-dialog .modal-header{align-items:flex-start;padding:22px 22px 16px}
+.export-manager-dialog .modal-header h3{margin:5px 0 4px;font-size:1.35rem}
+.export-manager-dialog .modal-header p{margin:0;color:var(--text-muted);font-size:.84rem;line-height:1.45}
+.export-manager-eyebrow{font-size:.65rem;font-weight:850;letter-spacing:.16em;color:var(--accent-start)}
+.export-manager-body{display:grid;gap:12px;padding:4px 22px 22px}
+.export-manager-label,.export-manager-option label{font-size:.78rem;font-weight:800;color:var(--text-main)}
+.export-format-select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:11px;background:var(--bg-elevated);color:var(--text-main);font:inherit}
+.export-manager-info{padding:13px 14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-main);font-size:.8rem;line-height:1.5;color:var(--text-muted)}
+.export-manager-info p{margin:0}
+.export-manager-description{color:var(--text-main)}
+.export-manager-warning-title{display:block;margin:10px 0 5px;color:var(--text-main)}
+.export-manager-warning-list{margin:0;padding-left:19px}
+.export-manager-warning-list li+li{margin-top:4px}
+.export-manager-ready{color:var(--accent-start)!important}
+.export-manager-message.is-error{color:#ef7777}
+.export-manager-option{display:grid;grid-template-columns:1fr minmax(180px,1.2fr);align-items:center;gap:12px}
+.export-manager-option[hidden]{display:none}
+.export-manager-option select{min-width:0;padding:9px;border:1px solid var(--border-subtle);border-radius:10px;background:var(--bg-elevated);color:var(--text-main)}
+.export-manager-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+.export-manager-footer>span{max-width:270px;color:var(--text-muted);font-size:.72rem;line-height:1.4}
+.export-manager-footer button{white-space:nowrap;min-height:42px}
+@media(max-width:600px){
+ .export-manager-dialog{width:calc(100vw - 18px);max-height:calc(100dvh - 24px);overflow:auto}
+ .export-manager-dialog .modal-header{padding:17px 16px 13px}
+ .export-manager-body{padding:4px 16px 17px}
+ .export-manager-footer{align-items:stretch;flex-direction:column}
+ .export-manager-footer>span{max-width:none}
+ .export-manager-footer button{width:100%}
+ .export-manager-option{grid-template-columns:1fr}
+}
