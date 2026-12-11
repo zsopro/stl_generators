@@ -112,6 +112,15 @@ export function createDefaultMeshPatternRegistry() {
       })
     })
     .register({
+      id: "topology.disconnected-components", version: "v1", family: "disconnected_components",
+      priority: 65, risk: "medium", strategyIds: ["topology.review_components"],
+      match: region => ({
+        score: region.componentCount > 10 ? 0.96 : 0.88,
+        uncertainty: "medium",
+        reasons: ["A háló több egymástól független összefüggő komponensből áll"]
+      })
+    })
+    .register({
       id: "topology.unused-vertex", version: "v1", family: "unused_vertex",
       priority: 40, risk: "low", strategyIds: ["topology.remove_unused_vertex"],
       match: region => ({
