@@ -1,5 +1,4 @@
 import { repairMeshConservatively } from "../meshRepair.js";
-import { inspectStudioMesh } from "../exportDiagnostics.js";
 import { fingerprintMesh } from "./meshFingerprint.js";
 import { analyzeMeshPatterns } from "./meshPatternAnalyzer.js";
 import { matchMeshPatterns } from "./meshPatternMatcher.js";
@@ -20,6 +19,22 @@ function checkCounts(checks = []) {
     else counts.unknown++;
   }
   return counts;
+}
+
+function inspectCandidateMesh(mesh) {
+  const analysis = analyzeMeshPatterns(mesh);
+  const stats = analysis.statistics;
+  const checks = [
+    { name: "Csúcsok száma", status: "data", detail: String(mesh.vertexCount) },
+    { name: "Háromszögek száma", status: "data", detail: String(mesh.triangleCount) },
+    { name: "Nyitott élek", status: stats.boundaryEdgeCount ? "warn" : "pass", detail: String(stats.boundaryEdgeCount) },
+    { name: "Nem-manifold élek", status: stats.nonManifoldEdgeCount ? "fail" : "pass", detail: String(stats.nonManifoldEdgeCount) },
+    { name: "Élirányok konzisztenciája", status: stats.windingConflictCount ? "warn" : "pass", detail: String(stats.windingConflictCount) },
+    { name: "Degenerált háromszögek", status: stats.degenerateFaceCount ? "warn" : "pass", detail: String(stats.degenerateFaceCount) },
+    { name: "Duplikált háromszögek", status: stats.duplicateFaceCount ? "warn" : "pass", detail: String(stats.duplicateFaceCount) },
+    { name: "Fel nem használt csúcsok", status: stats.unusedVertexCount ? "warn" : "pass", detail: String(stats.unusedVertexCount) }
+  ];
+  return { checks, analysis };
 }
 
 function compareAttribute(source, candidate, key) {
@@ -138,8 +153,8 @@ export async function generateRepairCandidates({
     };
   }
 
-  const beforeChecks = inspectStudioMesh(sourceMesh);
-  const afterChecks = inspectStudioMesh(repaired.mesh);
+  const beforeChecks = inspectCandidateMesh(sourceMesh).checks;
+  const afterChecks = inspectCandidateMesh(repaired.mesh).checks;
   const attributeReport = Object.fromEntries(
     ["vertexColors", "uvs", "normals", "triangleMaterials"].map(key =>
       [key, compareAttribute(sourceMesh, repaired.mesh, key)]
