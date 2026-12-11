@@ -1,3 +1,4 @@
+import { APPLY_AUTHORITY, SESSION_AUTHORITY, VERIFIER_AUTHORITY } from "../js/intelligentMeshRepair/repairLifecycleAuthority.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cloneMeshData } from "../js/intelligentMeshRepair/meshClone.js";
@@ -101,15 +102,19 @@ test("candidate lifecycle requires selection and a passing identified verifier b
   const candidate = session.createCandidate({ strategyId: "test" });
   session.selectCandidate(candidate.id);
 
-  assert.throws(() => candidate.markApplied(), /visszaellenőrzött/);
-  assert.throws(() => candidate.markVerified({ status: "pass", verifierId: "" }), /azonosított/);
+  assert.throws(() => candidate.markApplied(), /kizárólag/);
+  assert.throws(() => candidate.markApplied(APPLY_AUTHORITY), /visszaellenőrzött/);
+  assert.throws(() => candidate.markVerified({ status: "pass", verifierId: "" }), /kizárólag a belső verifier/);
+  assert.throws(() => candidate.markVerified({ status: "pass", verifierId: "" }, VERIFIER_AUTHORITY), /azonosított/);
   assert.equal(candidate.status, REPAIR_CANDIDATE_STATUS.FAILED);
-  assert.throws(() => candidate.markSelected(), /állapotváltás/);
+  assert.throws(() => candidate.markSelected(), /kizárólag a munkamenet/);
+  assert.throws(() => candidate.markSelected(SESSION_AUTHORITY), /állapotváltás/);
 
   const valid = session.createCandidate({ strategyId: "valid" });
   session.selectCandidate(valid.id);
-  valid.markVerified({ status: "pass", verifierId: "mesh-verifier-v1", checks: { topology: "pass" } });
-  valid.markApplied();
+  assert.throws(() => valid.markVerified({ status: "pass", verifierId: "mesh-verifier-v1" }), /kizárólag a belső verifier/);
+  valid.markVerified({ status: "pass", verifierId: "mesh-verifier-v1", checks: { topology: "pass" } }, VERIFIER_AUTHORITY);
+  valid.markApplied(APPLY_AUTHORITY);
   assert.equal(valid.status, REPAIR_CANDIDATE_STATUS.APPLIED);
   assert.equal(valid.getVerification().verifierId, "mesh-verifier-v1");
   assert.throws(() => valid.replaceMesh(fixture()), /lezárt/);
