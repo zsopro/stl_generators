@@ -83,3 +83,13 @@ A Parametrikus 3D Studio három saját dokumentuma a repository gyökerében tal
 - `parametric-3d-studio/fajlterkep.md` – a modul tényleges és tervezett fájljai, felelősségi határai.
 
 A dokumentáció külön mappában van, de a jelenlegi JavaScript-források továbbra is a közös `js/parametric3d/` könyvtárban maradnak. Ezek áthelyezése csak az importútvonalak és a build/deploy működésének együttes áttervezése után indokolt.
+
+## 2–3. szakasz implementációs állapota
+
+- [IMPLEMENTÁLVA, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Önálló `parametric-3d-studio.html` és főoldali dashboard belépési pont.
+- [IMPLEMENTÁLVA, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Hárompaneles katalógus/hierarchia – 3D viewport – Inspector elrendezés, mobil panelváltással.
+- [IMPLEMENTÁLVA, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Viewport/hierarchia kijelölés, Move/Rotate/Scale gizmo, numerikus transzformáció, rácsillesztés és kamera nézetek.
+- [IMPLEMENTÁLVA, AUTOMATIZÁLT TESZT HOZZÁADVA] Jelenetvezérlő 20 lépéses undo/redo-val és transzformációs tranzakcióval.
+- [IMPLEMENTÁLVA, AUTOMATIZÁLT TESZT HOZZÁADVA] Parametrikus jelenet → Generic Asset adapter.
+
+A közös Export Manager UI, tartós projektmentés/betöltés és a böngészős elfogadási teszt továbbra is hátravan. A 2–3. szakasz kódja nem tekinthető böngészőben igazolt, teljes kész állapotnak, amíg WebGL-es desktop és mobil teszt nem futott le.
