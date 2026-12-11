@@ -1,4 +1,4 @@
-import { SESSION_AUTHORITY, HISTORY_AUTHORITY } from "./repairLifecycleAuthority.js";
+import { SESSION_AUTHORITY, HISTORY_AUTHORITY, APPLY_AUTHORITY } from "./repairLifecycleAuthority.js";
 import { cloneMeshData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
 import { OperationJournal, verifyJournalSeal } from "./operationJournal.js";
@@ -179,6 +179,35 @@ export class RepairSession {
     });
     if (operation) this.#journal.append("operation.redone", operation);
     return operation;
+  }
+
+  async applyCandidate(candidateId = this.#selectedCandidateId) {
+    this.#assertOpen();
+    if (!candidateId || candidateId !== this.#selectedCandidateId) {
+      throw new Error("Csak az aktuálisan kiválasztott javítási jelölt alkalmazható.");
+    }
+    const candidate = this.getCandidate(candidateId);
+    if (!candidate || candidate.status !== "verified" || candidate.getVerification()?.status !== "pass") {
+      throw new Error("Csak sikeresen, függetlenül visszaellenőrzött jelölt alkalmazható.");
+    }
+    const sourceFingerprint = await fingerprintMesh(this.#sourceMesh);
+    if (!this.#sourceFingerprint || sourceFingerprint.digest !== this.#sourceFingerprint.digest) {
+      throw new Error("A forrásmodell fingerprintje megváltozott; az alkalmazás letiltva.");
+    }
+    const candidateMesh = candidate.getMesh();
+    const candidateFingerprint = await fingerprintMesh(candidateMesh);
+    const expected = candidate.getMetadata()?.candidateFingerprint;
+    if (expected?.digest && candidateFingerprint.digest !== expected.digest) {
+      throw new Error("A javítási jelölt fingerprintje megváltozott az ellenőrzés óta.");
+    }
+    const appliedMesh = cloneMeshData(candidateMesh);
+    candidate.markApplied(APPLY_AUTHORITY);
+    this.#journal.append("candidate.applied", {
+      candidateId: candidate.id,
+      sourceFingerprint: this.#sourceFingerprint,
+      candidateFingerprint
+    });
+    return appliedMesh;
   }
 
   async exportBundle() {
