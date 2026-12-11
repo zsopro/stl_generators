@@ -43,6 +43,16 @@ tests/
 - `package.json` – `test:parametric` parancs; a parametrikus teszt a fő tesztlánc része.
 - `.github/workflows/3d-generator-regression.yml` – a fő 3D regressziós munkafolyamat; az aktuális workflow futási eredményét külön kell ellenőrizni.
 
+## 3. Aktuális Studio-integrációs fájlok
+
+- `parametric-3d-studio.html` – önálló szerkesztő, helyi projektválasztó és Export Manager belépő.
+- `js/parametric3d/studioBootstrap.js` – Studio UI, helyi projektmentés/betöltés/törlés, Export Manager inicializálás.
+- `js/parametric3d/sceneController.js` – `replaceScene()` betöltési művelet; előzmények és kijelölés alaphelyzetbe állítása.
+- `js/projectRepository.js` – közös IndexedDB projekt-adattár.
+- `js/exportManagerUI.js` – közös Export Manager felület.
+- `css/parametric3d/studio.css` – helyi projektválasztó dialógus stílusa.
+- `tests/parametric-studio-controller.test.js` – jelenetbetöltés és előzményürítés regressziótesztje.
+
 ## 3. Tervezett Studio felületi modulok
 
 Az alábbiak célzott fájlhelyek, nem feltétlenül már létrehozott fájlok. A konkrét fájlneveket a 2. szakasz implementációja előtt a meglévő app- és UI-szerkezettel egyeztetni kell.
