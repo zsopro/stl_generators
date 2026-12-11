@@ -22,7 +22,7 @@ import { saveProject, listProjects, loadProject, deleteProject } from "./project
 import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 import { ExportManagerUI } from "./exportManagerUI.js";
-import { ImageAnalysisUI } from "./imageAnalysisUI.js?v=m06-12-20261211-1";
+import { ImageAnalysisUI } from "./imageAnalysisUI.js?v=m06-14-20261211-1";
 import { serializeAnalysisResult, deserializeAnalysisResult } from "./imageAnalysisPersistence.js";
 
 function getShapeLabel(shapeId) {
