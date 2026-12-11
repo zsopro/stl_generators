@@ -107,6 +107,22 @@ test("independent verifier promotes a selected, watertight repaired candidate to
   assert.equal(session.getSourceMesh().triangleCount, 5);
 });
 
+test("only a selected, verified candidate can be applied to an independent working mesh", async () => {
+  const source = tetrahedron({ duplicate: true });
+  const session = await RepairSession.create({ sourceMesh: source });
+  const generated = await generateRepairCandidates({ session });
+  const candidate = generated.candidates[0];
+  await assert.rejects(() => session.applyCandidate(candidate.id), /independently visszaellenőrzött/);
+  session.selectCandidate(candidate.id);
+  const verification = await verifyRepairCandidate({ session, candidateId: candidate.id });
+  assert.equal(verification.status, "pass");
+  const applied = await session.applyCandidate(candidate.id);
+  assert.equal(candidate.status, "applied");
+  assert.notEqual(applied.positions.buffer, session.getSourceMesh().positions.buffer);
+  assert.equal(session.getSourceMesh().triangleCount, source.triangleCount);
+  await assert.rejects(() => session.applyCandidate(candidate.id), /aktuálisan kiválasztott/);
+});
+
 test("independent verifier rejects an open mesh and never marks it verified", async () => {
   const session = await RepairSession.create({ sourceMesh: tetrahedron() });
   const candidate = session.createCandidate({ strategyId: "test.open-mesh", mesh: tetrahedron({ omitFace: true }) });
