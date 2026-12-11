@@ -309,3 +309,17 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [ELFOGADOTT ARCULAT] A jelenlegi sötét navy/kék alap, lila kiemelés, türkiz/kék ikonok és zöld sikerjelzések maradnak; új, versengő színpaletta nem kerül be.
 - Részletes műszaki terv: `docs/user-account-project-storage-plan.md`.
 - Részletes reszponzív UI-specifikáció: `docs/project-manager-responsive-design.md`.
+
+
+## Platformszintű Design System – egységes márka, eltérő munkafolyamatok
+
+**Állapot: ELFOGADOTT ALAPELV / a részletes specifikáció rögzítve a `docs/platform-design-system.md` dokumentumban.**
+
+- A platform minden kategóriája ugyanazt a felismerhető vizuális identitást használja. Nem készül kategóriánként külön alkalmazásdizájn.
+- Kötelezően egységes a fejléc, logó, navigáció, tipográfia, ikonrendszer, gombok, kapcsolók, kártyák, ablakok, értesítések, térközök, szegélyek, lekerekítések és a mobilos navigáció alapelve.
+- A kategóriák között csak szabályozott színtéma-eltérés engedélyezett. A hangsúlyszín változhat, de a globális háttér, felületi rétegek, kontraszt és márkaelemek nem.
+- A munkafolyamatok képernyő-elrendezése eltérhet: Studio, feldolgozó, konverter, elemző/Viewer, gyártás-előkészítő és 2D szerkesztő sablonok használhatók. Ez nem jelent eltérő vizuális márkát.
+- A Projektkezelő reszponzív terve csak a projektalapú munkafolyamatra érvényes; nem általános képernyősablon minden kategóriához.
+- A mentési életciklus a munkafolyamathoz igazodik: projektalapú, ideiglenes munkamenet, kötegelt feldolgozás vagy gyártási feladat. A projektmentés nem kötelező minden eszköz számára.
+
+A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is felismerje az STL Generators platformot, függetlenül attól, hogy éppen 3D-t szerkeszt, hálót javít, fájlt konvertál vagy lézeres munkát készít elő.
