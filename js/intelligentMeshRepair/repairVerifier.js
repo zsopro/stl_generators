@@ -1,4 +1,3 @@
-import { inspectStudioMesh } from "../exportDiagnostics.js";
 import { fingerprintMesh } from "./meshFingerprint.js";
 import { analyzeMeshPatterns } from "./meshPatternAnalyzer.js";
 import { RepairSession } from "./repairSession.js";
@@ -119,18 +118,18 @@ export async function verifyRepairCandidate({
     if (!arraysValid) throw new Error("A jelölt geometriai tömbjei vagy indexei érvénytelenek.");
     validateAttributes(candidateMesh, checks);
 
-    studioChecks = inspectStudioMesh(candidateMesh);
-    for (const item of studioChecks) {
-      if (item.name === "Csúcsok száma" || item.name === "Háromszögek száma" ||
-          item.name === "Befoglaló méret" || item.status === "data") continue;
-      if (item.name === "Részletes topológiai vizsgálat") continue;
-      addCheck(checks, "studio." + item.name, item.status === "pass" ? "pass" :
-        item.status === "fail" ? "fail" : item.status === "warn" ? "fail" : "unknown",
-      item.detail);
-    }
-
     analysis = analyzeMeshPatterns(candidateMesh, { limits: analysisLimits });
     const stats = analysis.statistics;
+    studioChecks = [
+      { name: "Csúcsok száma", status: "data", detail: String(candidateMesh.vertexCount) },
+      { name: "Háromszögek száma", status: "data", detail: String(candidateMesh.triangleCount) },
+      { name: "Nyitott élek", status: stats.boundaryEdgeCount ? "warn" : "pass", detail: String(stats.boundaryEdgeCount) },
+      { name: "Nem-manifold élek", status: stats.nonManifoldEdgeCount ? "fail" : "pass", detail: String(stats.nonManifoldEdgeCount) },
+      { name: "Élirányok konzisztenciája", status: stats.windingConflictCount ? "warn" : "pass", detail: String(stats.windingConflictCount) },
+      { name: "Degenerált háromszögek", status: stats.degenerateFaceCount ? "warn" : "pass", detail: String(stats.degenerateFaceCount) },
+      { name: "Duplikált háromszögek", status: stats.duplicateFaceCount ? "warn" : "pass", detail: String(stats.duplicateFaceCount) },
+      { name: "Fel nem használt csúcsok", status: stats.unusedVertexCount ? "warn" : "pass", detail: String(stats.unusedVertexCount) }
+    ];
     const topologyChecks = [
       ["topology.closed", stats.boundaryEdgeCount === 0, stats.boundaryEdgeCount, "nyitott határél"],
       ["topology.manifold", stats.nonManifoldEdgeCount === 0, stats.nonManifoldEdgeCount, "nem-manifold él"],
