@@ -20,3 +20,8 @@ test("converts transformed visible scene objects into Generic Asset meshes",()=>
 test("does not export an empty or fully hidden scene",()=>{
  const c=new ParametricSceneController();assert.throws(()=>createGenericAssetFromParametricScene(c.getState().scene),/Nincs exportálható/);c.add("cone");c.updateSelected({visible:false});assert.throws(()=>createGenericAssetFromParametricScene(c.getState().scene),/Nincs exportálható/);
 });
+
+test("replaces the scene on project load and clears stale history and selection",()=>{
+ const c=new ParametricSceneController();c.add("box");const loaded={schemaVersion:1,id:"loaded-scene",name:"Betöltött terv",unit:"mm",objects:[]};c.replaceScene(loaded);
+ assert.equal(c.getState().scene.id,"loaded-scene");assert.equal(c.getState().selectedId,null);assert.equal(c.getState().canUndo,false);assert.equal(c.getState().canRedo,false);
+});
