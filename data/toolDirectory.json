@@ -51,6 +51,13 @@
       "icon": "◈",
       "items": [
         {
+          "id": "parametric-3d-studio",
+          "label": "Parametrikus 3D Studio",
+          "desc": "Önálló 3D tervező munkatér alapprimitívekkel, pontos méretekkel és közvetlen objektumtranszformációval.",
+          "status": "live",
+          "href": "parametric-3d-studio.html"
+        },
+        {
           "id": "emboss",
           "label": "Dombormű",
           "desc": "Kép alapján kiemelt vagy süllyesztett dombormű készítése.",
