@@ -267,7 +267,8 @@ class StudioAppShell {
         this.currentProjectId = record.id;
         this.currentProjectName = record.name;
         if (nameInput) nameInput.value = record.name;
-        await clearRecovery().catch(() => {});\n        setStatus(forceNew ? t("projects.savedAsNew") : t("projects.saved"));
+        await clearRecovery().catch(() => {});
+        setStatus(forceNew ? t("projects.savedAsNew") : t("projects.saved"));
         await this.renderProjectsList();
       } catch (error) {
         setStatus(error.message || t("projects.saveFailed"), true);
@@ -486,7 +487,8 @@ class StudioAppShell {
     document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", this.state.mode === "lithophane");
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
     const studioTitle = document.getElementById("studioCurrentEditorTitle");
-    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";\n    const modeBadge = document.getElementById("activeModeBadge");
+    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";
+    const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
       modeBadge.textContent = this.state.mode === "lithophane" ? t("badge.lithophane") : t("badge.emboss");
     }
@@ -516,6 +518,7 @@ class StudioAppShell {
 
   renderInspector() {
     renderStudioInspector(this);
+    window.activateStudioCategory?.(document.getElementById("workspaceRoot")?.dataset.activeStudioCategory || "settings");
   }
 
 
