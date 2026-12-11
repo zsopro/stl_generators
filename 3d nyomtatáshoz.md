@@ -1131,3 +1131,17 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - Javítva `THREE.TOUCH.ROTATE` értékre: egy ujjal a modell körbeforgatható; két ujjal a korábbi `THREE.TOUCH.DOLLY_PAN` marad, tehát a pinch zoom és pásztázás nem változik.
 - A desktop egérvezérléshez nem nyúltunk.
 - Android készüléken végzett kézi ellenőrzés még szükséges.
+
+
+## 2026-12-11 – Export Manager kiterjesztése kulcstartóra és importált hálókra
+
+- `js/stlGenericExporter.js` – új, Generic Asset alapú bináris STL adapter. Több mesh-t kezel, alkalmazza a mesh-transzformációkat, a normálokat a háromszögekből számítja, és milliméteres koordinátákat ír a kimenetbe.
+- `js/exportManager.js` – az STL adapter bekerült a közös formátumregiszterbe; a formátum csak tényleges adapterregisztráció esetén jelenik meg elérhetőként.
+- `js/exportManagerUI.js` – a felület már képes külső asset-szolgáltatót fogadni, így nem kötődik kizárólag a Litofán/Dombor `latestModelData` állapotához. A standalone oldalakhoz dinamikusan létrehozható közös Export Manager párbeszédablak.
+- `js/keychain.js`, `keychain.html` – a kulcstartó Three.js modellje a `createAssetFromThreeObject()` adapteren keresztül kerül a Generic Asset rendszerbe. Az új „További exportformátumok” gomb a közös STL/OBJ/PLY/glTF/GLB exportfelületet nyitja meg; a meglévő közvetlen STL és 3MF gombok változatlanul megmaradtak.
+- `js/importWorkspace.js`, `import.html` – a sikeresen javított és visszaellenőrzött háló a `createAssetFromImportedMesh()` adapteren keresztül érhető el a közös Export Managerben. Az új exportgomb csak sikeres javítás után aktív; az eredeti fájl továbbra sem módosul.
+- `js/zipPackager.js` – egyszerű, tömörítés nélküli ZIP csomagoló a kísérőfájlok együttes letöltéséhez. Az OBJ és MTL mostantól egy ZIP-fájlba kerül.
+- `tests/export-packaging.test.js` – Generic STL transzformáció/mértékegység, elérhető formátumlista és OBJ+MTL ZIP-csomagolás regressziós tesztjei.
+- A CI szintaxisellenőrzése kiterjed az új STL és ZIP modulokra, valamint a csomagolási tesztekre.
+
+**Megmaradó korlátok / elfogadási teszt:** a kulcstartó meglévő közvetlen 3MF exportja külön legacy útvonal; a közös Export Manager generikus formátumai között a 3MF még nincs adapterrel regisztrálva. Az importált hálók közös exportja a sikeresen javított hálóra korlátozott. A böngészős kulcstartó/import exportfolyamat, a GLB tényleges letöltése, a ZIP megnyitása és külső szeletelő/CAD programban való ellenőrzése még kézi elfogadási tesztet igényel.
