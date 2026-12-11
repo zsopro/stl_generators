@@ -245,6 +245,6 @@ Elkészült kódban:
 
 
 ### Provenance CI-eredmény és független M06 eltérés (2026-12-11)
-- A fingerprint/journal célzott tesztjei a 3D workflow futásában mind sikeresek: 9 provenance teszt zöld.
-- A teljes 3D regression workflow jelenleg az M06 képelemző egyik külön tesztjén bukik: a teszt `m06.2` verziót vár, az aktuális elemző `m06.4` verziót ad vissza. Ez nem a provenance tesztcsoport hibája, de emiatt a teljes workflow nem minősíthető zöldnek.
-- A fingerprint/journal kódra külön CI-futtatás folyamatban van az aktuális branch HEAD-en; eredményt csak a befejezés után rögzítünk.
+- [SIKERES] A 3D workflow `npm run test:export` csoportja 47/47 teszttel zöld; ezen belül mind a 9 fingerprint/journal provenance teszt sikeres.
+- [KÜLÖNÁLLÓ M06 BLOKKOLÓ] A teljes `npm test` folyamat ezt követő `test:image-analysis` lépése hibázik: a `tests/image-analysis.test.js` még `m06.2` verziót vár, az aktuális elemző `m06.4` verziót ad vissza. Ez nem a provenance tesztcsoport hibája.
+- A legutóbbi 3D workflow: [48704497062](https://github.com/zsopro/stl_generators/actions/runs/48704497062); a provenance és export tesztcsoport zöld, a teljes workflow a fenti M06 eltérés miatt piros.
