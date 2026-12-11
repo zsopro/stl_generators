@@ -64,6 +64,6 @@ const colorXml=materials.map((c,i)=>'<base name="Material '+i+'" displaycolor="'
 $("downloadStl").addEventListener("click",()=>exportScene("stl"));$("download3mf").addEventListener("click",()=>exportScene("3mf"));renderRows();rebuild();updateHolePreview();
 registerThreeGltfExporters();
 mountExportManagerDialog();
-const keychainExportUI=new ExportManagerUI({}, { genericOnly:true, getAsset:()=>{model.updateMatrixWorld(true);return createAssetFromThreeObject(model,{name:"Kulcstartó",generatorId:"keychain"});} });
+const keychainExportUI=new ExportManagerUI({}, { genericOnly:true, getAsset:()=>{if(!built)throw new Error("Várd meg a kulcstartó modell elkészültét.");model.updateMatrixWorld(true);return createAssetFromThreeObject(model,{name:"Kulcstartó",generatorId:"keychain"});} });
 keychainExportUI.bind();
 const history=new EditorHistory({root:document,limit:20,captureExtra:()=>rows.map(r=>({...r})),restoreExtra:s=>{rows=(s||[]).map(r=>({...r}));renderRows();},onRestore:()=>{rebuild();updateHolePreview();}});history.bind();
