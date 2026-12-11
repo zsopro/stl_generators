@@ -1339,7 +1339,7 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 /* Dashboard category tiles: each listed subcategory inherits its live/planned status. */
 .dashboard-subcategory-list{display:flex;flex-wrap:wrap;gap:3px 0;line-height:1.55}
 .dashboard-subcategory{display:inline;color:#f0a04b;font-weight:650}
-.dashboard-subcategory.is-live{color:#78d8aa}
+.dashboard-subcategory.is-live{color:#78d8aa}.dashboard-subcategory.is-planned{color:#f0a04b}
 .dashboard-subcategory:not(:last-child)::after{content:" · ";color:var(--text-muted);white-space:pre}
 
 /* M06.6 worker controls */
