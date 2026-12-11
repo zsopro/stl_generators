@@ -111,7 +111,7 @@ async function loadFile(file){
 }
 function runDiagnostics(){
   if(!imported||busy)return;
-  repaired=null;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítás";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;
+  repaired=null;repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítás";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javításhoz külön nyomd meg a Javítás gombot.");
 }
