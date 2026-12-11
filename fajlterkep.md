@@ -343,3 +343,14 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/operationFeedback.js` – újrafelhasználható, nem modális folyamatállapot-vezérlő: indulás, futás, siker, hiba, opcionális valós százalékos előrehaladás.
 - `css/layout.css` – állapotsáv és animált futásjelző stílusai.
 - `tests/operation-feedback.test.js` – állapotátmenetek automatizált tesztjei.
+
+
+## Közös interakciós alap – lézer és későbbi 3D szerkesztő
+- `js/interaction/interactionCore.js` – koordinátarendszer- és renderer-független kijelölési/mozgatási/forgatási/méretezési vezérlő; adapteren keresztüli hit-test, képernyő–világ koordináta-konverzió és undo commit/cancel hook.
+- `js/interaction/selectionHandles.js` – közös kijelölési fogantyú-geometria; a méretük képernyőpixelben állandó, a zoomhoz igazított világkoordinátákkal.
+- `js/interaction/contextMenu.js` – közös, billentyűzettel és külső kattintással bezárható kontextusmenü; desktop jobbklikk és mobil műveletgomb ugyanazt a modult hívhatja.
+- `js/interaction/adapters/laser.js` – lézeres dokumentumadapter, milliméteres világkoordinátákkal és vektorobjektum-műveletekkel.
+- `js/interaction/adapters/3d.js` – a későbbi 3D adapter szerződésellenőrző hídja; nem tartalmaz Three.js-függőséget.
+- `tests/interaction-core.test.js` – kijelölés, mozgatás, visszavonás, fogantyúméret és 3D adapter-szerződés tesztjei.
+- `.github/workflows/laser-vector-checks.yml` – a közös interakciós modulok szintaxis- és egységtesztjei bekerültek a lézeres CI-be.
+- **Integrációs státusz:** az általános motor és adapter-szerződés elkészült; a lézeres vászonra kötés, a jobbklikk/mobil menügomb, a tényleges resize/rotate fogantyúk és a 3D felületi bekötés még külön lépés. A 3D adapter jelenleg szerződéses híd, nem kész 3D integráció.
