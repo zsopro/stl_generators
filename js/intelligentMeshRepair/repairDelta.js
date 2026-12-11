@@ -30,9 +30,9 @@ function triangleRecords(mesh, precision) {
       triangle.push([p[offset], p[offset + 1], p[offset + 2]]);
     }
     const key = triangle.map(vertex => vertex.map(quantize).join(",")).sort().join("|");
-    const bucket = records.get(key) ?? [];
-    bucket.push(triangle.flat());
-    records.set(key, bucket);
+    const record = records.get(key);
+    if (record) record.count++;
+    else records.set(key, { count: 1, triangle: triangle.flat() });
   }
   return records;
 }
@@ -48,12 +48,12 @@ export function computeTriangleDelta(sourceMesh, candidateMesh, { precision = 1e
   const removedPositions = [], addedPositions = [];
   const keys = new Set([...source.keys(), ...candidate.keys()]);
   for (const key of keys) {
-    const before = source.get(key) ?? [];
-    const after = candidate.get(key) ?? [];
-    if (before.length > after.length) {
-      for (let i = after.length; i < before.length; i++) removedPositions.push(...before[i]);
-    } else if (after.length > before.length) {
-      for (let i = before.length; i < after.length; i++) addedPositions.push(...after[i]);
+    const before = source.get(key) ?? { count: 0, triangle: null };
+    const after = candidate.get(key) ?? { count: 0, triangle: null };
+    if (before.count > after.count) {
+      for (let i = after.count; i < before.count; i++) removedPositions.push(...before.triangle);
+    } else if (after.count > before.count) {
+      for (let i = before.count; i < after.count; i++) addedPositions.push(...after.triangle);
     }
   }
   return Object.freeze({
