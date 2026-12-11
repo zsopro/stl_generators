@@ -283,3 +283,152 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     min-height:0 !important;
   }
 }
+
+
+/* Studio usability pass: category isolation, persistent model, readable controls,
+   and deterministic desktop workspace sizing. */
+#workspaceRoot #modePanelContainer [data-studio-section][hidden],
+#workspaceRoot .inspector-pane [hidden],
+#workspaceRoot [hidden] {
+  display:none !important;
+}
+#workspaceRoot #modePanelContainer .control-group {
+  padding:13px 14px;
+  margin:0 0 11px;
+  border:1px solid #3a4b65;
+  border-radius:12px;
+  background:linear-gradient(155deg,#1b2a40,#121e30);
+  box-shadow:0 5px 16px #0002;
+}
+#workspaceRoot #modePanelContainer .control-group h4 {
+  margin:0 0 12px;
+  padding:0 0 9px;
+  border-bottom:1px solid #35445a;
+  color:#f1f5fb;
+  font-size:.88rem;
+  font-weight:750;
+  letter-spacing:.01em;
+}
+#workspaceRoot #modePanelContainer .param-field,
+#workspaceRoot #modePanelContainer .checkbox-row {
+  color:#dce5f1;
+  font-size:.82rem;
+  line-height:1.4;
+}
+#workspaceRoot #modePanelContainer .param-field {
+  gap:7px;
+  margin:9px 0;
+}
+#workspaceRoot #modePanelContainer input:not([type="checkbox"]):not([type="range"]),
+#workspaceRoot #modePanelContainer select {
+  min-height:39px;
+  padding:7px 10px;
+  border:1px solid #465873;
+  border-radius:8px;
+  background:#0d1728;
+  color:#f3f6fb;
+  font-size:.82rem;
+}
+#workspaceRoot #modePanelContainer input[type="range"] {
+  min-height:28px;
+  accent-color:#f08a45;
+}
+#workspaceRoot #modePanelContainer .checkbox-row {
+  min-height:38px;
+  padding:6px 0;
+}
+#workspaceRoot .studio-category-btn[aria-pressed="true"] {
+  border-color:#f08a45;
+  background:linear-gradient(180deg,#493044,#25243a);
+  color:#ffbd80;
+  box-shadow:inset 0 0 0 1px #f08a4566,0 0 0 2px #f08a4518;
+}
+
+/* Desktop/tablet: the viewport-and-inspector row must consume the available
+   workspace height rather than collapsing to its contents. */
+@media (min-width:761px) {
+  #workspaceRoot.workspace:not([hidden]) {
+    display:block !important;
+    width:100%;
+    height:calc(100dvh - var(--topbar-h));
+    min-height:0;
+    overflow:hidden;
+  }
+  #workspaceRoot .editor-main {
+    display:grid !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    width:100%;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #workspaceRoot #classicStudioWorkspace.viewport-and-inspector {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) clamp(285px,26vw,360px) !important;
+    grid-template-rows:minmax(0,1fr);
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+  }
+  #workspaceRoot #classicStudioWorkspace .viewport-pane,
+  #workspaceRoot #classicStudioWorkspace .inspector-pane {
+    min-height:0;
+    height:100%;
+  }
+}
+
+/* Phone: keep the preview pinned below the two Studio tool rows while the
+   settings panel scrolls. No overflow clipping is allowed on its ancestors. */
+@media (max-width:760px) {
+  body.studio-app:has(#workspaceRoot:not([hidden])) {
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  #workspaceRoot.workspace:not([hidden]),
+  #workspaceRoot .editor-main,
+  #workspaceRoot #classicStudioWorkspace.viewport-and-inspector {
+    height:auto !important;
+    min-height:calc(100dvh - var(--topbar-h)) !important;
+    overflow:visible !important;
+  }
+  #workspaceRoot .editor-main {
+    display:flex !important;
+    flex-direction:column !important;
+  }
+  #workspaceRoot #classicStudioWorkspace.viewport-and-inspector {
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px;
+    padding:9px;
+  }
+  #workspaceRoot .viewport-pane {
+    position:sticky !important;
+    top:calc(var(--topbar-h) + 98px) !important;
+    z-index:25 !important;
+    order:0 !important;
+    flex:0 0 clamp(255px,39dvh,340px) !important;
+    width:100% !important;
+    height:clamp(255px,39dvh,340px) !important;
+    min-height:255px !important;
+    max-height:340px !important;
+    border:1px solid #536985;
+    box-shadow:0 10px 28px #0007;
+  }
+  #workspaceRoot .inspector-pane {
+    position:relative !important;
+    z-index:1;
+    order:1 !important;
+    width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    padding:9px !important;
+  }
+  #workspaceRoot #modePanelContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px !important;
+  }
+}
