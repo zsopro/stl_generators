@@ -323,3 +323,16 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - A mentési életciklus a munkafolyamathoz igazodik: projektalapú, ideiglenes munkamenet, kötegelt feldolgozás vagy gyártási feladat. A projektmentés nem kötelező minden eszköz számára.
 
 A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is felismerje az STL Generators platformot, függetlenül attól, hogy éppen 3D-t szerkeszt, hálót javít, fájlt konvertál vagy lézeres munkát készít elő.
+
+
+## Platform Design System – első négy szakasz (2026-12-11)
+
+- [ELLENŐRZÖTT FORRÁSKÓD-AUDIT] A közös CSS, téma- és főoldali navigációs réteg áttekintve; a megállapítások a `docs/design-system-audit.md` fájlban szerepelnek.
+- [MEGVALÓSÍTOTT] Központi tokenréteg: `css/design-tokens.css`. A korábbi CSS-változónevek kompatibilisek maradtak.
+- [MEGVALÓSÍTOTT] Közös opt-in komponenskészlet: `css/ui-components.css`.
+- [MEGVALÓSÍTOTT] Platform Shell stílusok: `css/platform-shell.css`.
+- [MEGVALÓSÍTOTT] A főoldali navigáció hozzáférhető vezérlőmodulja: `js/platformShell.js`; Escape bezárás, fókusz-visszaállítás és drawer-fókuszcsapda.
+- [MEGVALÓSÍTOTT] Az `index.html` betölti a közös token-, komponens- és shell-fájlokat; az `appShell.js` a közös shell-modult használja.
+- [BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A változtatások valós desktop és mobil böngészőben történő vizuális és interakciós regressziótesztje.
+
+**Kifejezett kizárás:** a Generátorok kategória és annak párhuzamos átalakítása nem lett módosítva. Nem történt generátoroldali HTML-, CSS- vagy JavaScript-migráció.
