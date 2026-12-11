@@ -88,7 +88,9 @@ export function updateParametricObject(scene, objectId, patch) {
 export function removeParametricObject(scene, objectId) {
   validateParametricScene(scene);
   if (!scene.objects.some(object => object.id === objectId)) return scene;
-  const objects = scene.objects.filter(object => object.id !== objectId);\n  const groups = (scene.groups || []).filter(group => objects.some(object => object.groupId === group.id));\n  return { ...scene, objects, groups };
+  const objects = scene.objects.filter(object => object.id !== objectId);
+  const groups = (scene.groups || []).filter(group => objects.some(object => object.groupId === group.id));
+  return { ...scene, objects, groups };
 }
 export function cloneParametricScene(scene) {
   validateParametricScene(scene);
