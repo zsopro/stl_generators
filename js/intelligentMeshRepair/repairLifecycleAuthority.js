@@ -5,3 +5,4 @@
 export const SESSION_AUTHORITY = Symbol("intelligent-mesh-repair-session");
 export const VERIFIER_AUTHORITY = Symbol("intelligent-mesh-repair-verifier");
 export const APPLY_AUTHORITY = Symbol("intelligent-mesh-repair-apply");
+export const HISTORY_AUTHORITY = Symbol("intelligent-mesh-repair-history");
