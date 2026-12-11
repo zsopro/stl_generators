@@ -87,3 +87,21 @@
 .lv-object-actions[hidden]{display:none!important}
 @media(max-width:850px){.lv-app{height:calc(100dvh - 52px);min-height:500px;grid-template-rows:minmax(0,1fr) auto}.lv-work{min-height:0}.lv-object-actions{display:block}.lv-inspector{max-height:42dvh;overflow:auto}}
 @media(max-width:520px){.lv-status{gap:7px;padding:7px 9px;font-size:10px}.lv-object-actions{right:12px;bottom:48px}}
+
+/* Shared Studio home brand in the laser editor header */
+.lv-top{justify-content:flex-start;gap:18px}
+.lv-brand{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;color:inherit;text-decoration:none}
+.lv-brand-mark{color:#16c7a2;font-size:1.9rem;line-height:1}
+.lv-brand-title{color:#f3f6fb;font-size:1rem;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.lv-back{flex:0 0 auto;color:#93c5fd;text-decoration:none}
+.lv-top>strong{font-size:14px;font-weight:600;white-space:nowrap}
+.lv-top>#saveState{margin-left:auto}
+@media(max-width:700px){
+ .lv-top{gap:10px;padding:0 10px}
+ .lv-brand{gap:6px}
+ .lv-brand-mark{font-size:1.55rem}
+ .lv-brand-title{font-size:.86rem}
+ .lv-back{font-size:.78rem}
+ .lv-top>strong{font-size:.72rem;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:430px){.lv-top{gap:7px}.lv-top>strong{display:none}.lv-brand-title{font-size:.82rem}}
