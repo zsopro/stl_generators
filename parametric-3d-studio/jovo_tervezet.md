@@ -165,3 +165,21 @@ Az első használható verzió akkor tekinthető MVP-nek, ha:
 ## 6. Következő konkrét feladat
 
 A 2. szakasz indítása előtt a meglévő ThreeViewport és az alkalmazásoldali stílusok kapcsolódási pontjait kell ellenőrizni. Ezután létrehozható az önálló Studio UI váz, a viewport tényleges megjelenítése nélkül is tesztelhető UI-állapottal és adapterhatárokkal. A következő iterációban a viewportot kell bekötni, majd a kijelölés és az Inspector következik.
+
+## Frissítés – 2. és 3. szakasz
+
+**2. szakasz – első implementáció elkészült, böngészős ellenőrzésre vár.**
+- Önálló `parametric-3d-studio.html` belépőpont és főoldali dashboard hivatkozás.
+- Hárompaneles UI: primitívkatalógus/hierarchia, 3D viewport, Inspector.
+- Közös arculatot használó, reszponzív desktop/mobil stílus.
+- Geometriai paraméterek, név, láthatóság, zárolás szerkesztése.
+
+**3. szakasz – első interakciós implementáció elkészült, böngészős ellenőrzésre vár.**
+- Viewport és hierarchia alapú kijelölés.
+- Move/Rotate/Scale gizmo.
+- Pontos transzformációs mezők.
+- Mozgatási rácsillesztés, kamera alapnézet/felülnézet és fókusz.
+- Billentyűparancsok és 20 lépéses undo/redo.
+- Jelenet → Generic Asset adapter és tesztek.
+
+**Még nem része a 2–3. szakasz lezárásának:** közös Export Manager bekötés, tartós projektmentés/betöltés, boolean/fillet/chamfer, csoportosítás, tengelyzárolás és egyenletes skálázás. Ezek külön szakaszok vagy további iterációk.
