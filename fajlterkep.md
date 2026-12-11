@@ -548,3 +548,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 ## M06.14 – Végponttól végpontig regresszió
 
 - `tests/m06-end-to-end.test.js` – M05 raszter → M06 elemzés → compoundPath → projekt round-trip → lézeres vonal/kitöltési útvonal regresszió.
+
+
+## Közös felületi rendszer
+- css/studioHeader.css – Közös márka-/fejlécstruktúra, eszközmód-címke és opcionális fejlécműveletek.
+- css/studioTheme.css – Közös navy–narancs Studio design tokenek és jövőbeli eszközoldalak alapstílusai.
+- docs/studio-ui-design-system.md – Fejléc-, témázási, panel-, mobilmunkaterület- és lézeres navigációs szabályok.
+- css/parametric3d/studio.css – Parametrikus Studio munkaterület, panelek és reszponzív szerkesztőelrendezés.
+- css/keychain.css – Kulcstartó készítő paneljei, rögzített 3D előnézete és kompakt mobilbeállításai.
+- css/laserVector.css – Lézeres vektorszerkesztő, rács, eszköztár, mobil görgetés és kontextusmenü megjelenítése.
+- js/vector/editor.js – Vektoros szerkesztő interakciói, egér- és érintéses rajzolás, kétujjas rácsnavigáció, kontextusmenü és mobil panelkapcsolók.
