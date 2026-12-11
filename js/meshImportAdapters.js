@@ -76,7 +76,7 @@ async function readOBJ(file) {
     }
   }
   if(!positions.length||!indices.length)throw new Error("Az OBJ nem tartalmaz feldolgozható háromszöghálót.");
-  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials:materialNames.map(name=>({name})),triangleMaterials,uvs:outUv.some(Boolean)?outUv:null,normals:outN.some(Boolean)?outN:null,importWarnings:["Az OBJ külső MTL- és textúrafájljai külön importálása még nem történik meg; az objektum- és anyagcsoport-nevek megmaradnak."]});
+  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials:materialNames.map(name=>({name})),triangleMaterials,uvs:texcoords.length?outUv:null,normals:normals.length?outN:null,importWarnings:["Az OBJ külső MTL- és textúrafájljai külön importálása még nem történik meg; az objektum- és anyagcsoport-nevek megmaradnak."]});
 }
 
 function parsePLYHeader(bytes) {
