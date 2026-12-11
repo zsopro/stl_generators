@@ -16,7 +16,7 @@ import { bindStudioNavigation } from "./studioNavigation.js?v=studio-nav-2026121
 import { bindUniversalStudioWorkspace } from "./studioWorkspace.js?v=studio-workspace-20261212-1";
 import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
-import { renderStudioInspector } from "./inspectorRenderer.js?v=studio-inspector-20261212-1";
+import { renderStudioInspector } from "./inspectorRenderer.js?v=studio-inspector-20261212-2";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
