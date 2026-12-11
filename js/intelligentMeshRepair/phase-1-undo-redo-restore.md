@@ -7,7 +7,7 @@
 ## Megvalósított elemek
 
 - `undoRedoHistory.js`: candidate-local, snapshot-alapú Undo/Redo. Minden művelet before/after mesh snapshotot és műveletazonosítót tárol.
-- A history korlátozott: alapértelmezésben legfeljebb 50 művelet és 128 MiB snapshot memória. A korlátok konfigurálhatók.
+- A history korlátozott: alapértelmezésben legfeljebb 50 művelet és 128 MiB snapshot memória. A korlátok konfigurálhatók. A restore dekódolási kerete alapértelmezésben 512 MiB, és a teljes bundle-re közös byte/node keretet alkalmaz.
 - Új szerkesztési művelet Undo után törli a Redo ágat.
 - A RepairSession `undo()` és `redo()` metódusai kizárólag a céljelölt geometriáját állítják vissza. A védett forrásmesh nem változik.
 - Az Undo és Redo nem töröl vagy ír át journal rekordokat: `operation.undone` és `operation.redone` eseményként új bejegyzések keletkeznek.
@@ -49,7 +49,7 @@ const restored = await RepairSession.restore(bundle);
 - Typed array round-trip, fingerprint és journal ellenőrzés, manipulált bundle elutasítása.
 - Lifecycle állapot biztonságos visszaállítása és lezárt session read-only viselkedése.
 
-## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- A `test:export` csoport 59/59 tesztje sikeres, benne mind az 5 Undo/Redo és session restore teszt.\n- A teljes `npm test` a külön `test:image-analysis` lépésben bukik: a teszt `m06.2`-t vár, az implementáció `m06.4`-et ad vissza. Ez nem Mesh Repair hiba.\n- A független export artifact validálás és a workflow végső szintaxislépése a korai M06 hiba miatt kimaradt.\n- A Laser vector editor workflow sikeres.\n\n## Még nincs megvalósítva
+## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- A `test:export` csoport 59/59 tesztje sikeres, benne mind a 6 Undo/Redo és session restore teszt. (Ez a korábbi CI-futás eredménye; az azóta hozzáadott dekódolási limit és többlépéses Redo sorrend tesztek új CI-futtatást igényelnek.)\n- A teljes `npm test` a külön `test:image-analysis` lépésben bukik: a teszt `m06.2`-t vár, az implementáció `m06.4`-et ad vissza. Ez nem Mesh Repair hiba.\n- A független export artifact validálás és a workflow végső szintaxislépése a korai M06 hiba miatt kimaradt.\n- A Laser vector editor workflow sikeres.\n\n## Még nincs megvalósítva
 
 - Automatikus fájlba/IndexedDB-be mentés, autosave és session listázó UI.
 - Cross-device restore és külső, megbízható seal anchoring.
