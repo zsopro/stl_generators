@@ -116,6 +116,7 @@ async function readPLY(file) {
 }
 
 async function readGLTF(file) {
+  const THREE=await import("three");
   const { GLTFLoader }=await import("three/addons/loaders/GLTFLoader.js");
   const loader=new GLTFLoader();const buffer=await file.arrayBuffer();
   const gltf=await new Promise((resolve,reject)=>{
@@ -127,7 +128,7 @@ async function readGLTF(file) {
   scene.traverse(object=>{
     if(!object.isMesh||!object.geometry?.attributes?.position)return;
     const geometry=object.geometry,index=geometry.index,position=geometry.attributes.position,color=geometry.attributes.color,base=positions.length/3;
-    for(let i=0;i<position.count;i++){const p=new (awaitVector3())();p.fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);positions.push(p.x,p.y,p.z);if(color){const c=new (awaitColor())();c.fromBufferAttribute(color,i);vertexColors.push(c.r,c.g,c.b);}else vertexColors.push(1,1,1);}
+    for(let i=0;i<position.count;i++){const p=new THREE.Vector3();p.fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);positions.push(p.x,p.y,p.z);if(color){const c=new THREE.Color();c.fromBufferAttribute(color,i);vertexColors.push(c.r,c.g,c.b);}else vertexColors.push(1,1,1);}
     const materialList=Array.isArray(object.material)?object.material:[object.material];
     for(const mat of materialList){const col=mat?.color;materials.push({name:mat?.name||"Material",color:col?"#"+col.getHexString():"#cccccc"});}
     const groups=geometry.groups?.length?geometry.groups:[{start:0,count:index?index.count:position.count,materialIndex:0}];
@@ -136,10 +137,6 @@ async function readGLTF(file) {
   if(!indices.length)throw new Error("A glTF/GLB fájl nem tartalmaz háromszöghálót.");
   return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,materials,triangleMaterials,vertexColors:vertexColors.length===positions.length?vertexColors:null,importWarnings:["A glTF/GLB jelenet geometriája és alapanyagai beolvasva. Textúrafájlok és csontozott animációk megőrzése a jelenlegi háló-javító adatmodellben még nem támogatott."]});
 }
-// Késleltetett Three.js import: a modul csak a glTF/GLB útvonalon töltődik be.
-let vectorCtor=null,colorCtor=null;
-function awaitVector3(){return vectorCtor||(vectorCtor=import("three").then(m=>m.Vector3));}
-function awaitColor(){return colorCtor||(colorCtor=import("three").then(m=>m.Color));}
 
 export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
