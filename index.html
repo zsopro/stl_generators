@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title data-i18n="app.title">3D STL Stúdió</title>
   <link rel="stylesheet" href="./css/layout.css?v=studio-ui-20261211-2" />
+  <link rel="stylesheet" href="./css/design-tokens.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/ui-components.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />
   <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2" />
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
   <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-1">
@@ -51,7 +54,7 @@
   <!-- Felső sáv: összecsukható/mobil menügomb, cím, nyelvválasztó, profil/csomag jelző -->
   <header class="topbar studio-site-header">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása"><span class="hamburger-icon">☰</span></button>
+      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása" aria-controls="appMenuDrawer" aria-expanded="false"><span class="hamburger-icon">☰</span></button>
       <a class="brand-lockup studio-brand" href="./index.html" aria-label="3D STL Stúdió főoldal">
         <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
         <span class="brand-title studio-brand-title" data-i18n="app.title">3D STL Stúdió</span>
@@ -64,7 +67,7 @@
   </header>
 
   <div class="app-menu-backdrop" id="appMenuBackdrop"></div>
-  <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Navigáció és fiók">
+  <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Navigáció és fiók" aria-hidden="true">
     <div class="app-menu-header">
       <strong data-i18n="menu.navigation">Eszközkategóriák</strong>
       <button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button>
