@@ -138,60 +138,75 @@ export async function generateRepairCandidates({
     };
   }
 
-  // The legacy adapter is deliberately executed once. Multiple pattern matches
-  // can describe the same repair operation; they must not create duplicate cards.
-  const repaired = repairMeshConservatively(sourceMesh);
-  const candidateFingerprint = await fingerprintMesh(repaired.mesh);
-  if (!repaired.changed || candidateFingerprint.digest === sourceFingerprint.digest) {
-    return {
-      schemaVersion: GENERATOR_SCHEMA,
-      deterministic: true,
-      sourceFingerprint,
-      candidates: [],
-      unsupportedStrategyIds,
-      skipped: [{ reason: "no-geometric-change", detail: "A rendelkezésre álló adapter nem állított elő ténylegesen eltérő geometriát." }]
-    };
-  }
-
-  const beforeChecks = inspectCandidateMesh(sourceMesh).checks;
-  const afterChecks = inspectCandidateMesh(repaired.mesh).checks;
-  const attributeReport = Object.fromEntries(
-    ["vertexColors", "uvs", "normals", "triangleMaterials"].map(key =>
-      [key, compareAttribute(sourceMesh, repaired.mesh, key)]
-    )
-  );
-  const metrics = candidateMetrics(sourceMesh, repaired.mesh, beforeChecks, afterChecks, attributeReport, repaired.changes);
-  const matchedPatternIds = [...new Set(supportedMatches.map(item => item.patternId))].sort();
-  const matchedRegionIds = [...new Set(supportedMatches.map(item => item.regionId))].sort();
-
-  const candidate = session.createCandidate({
-    strategyId: "legacy.conservative.v1",
-    mesh: repaired.mesh,
-    metadata: {
-      generatorSchema: GENERATOR_SCHEMA,
-      adapterId: "legacy.mesh-repair.conservative.v1",
-      sourceFingerprint,
-      candidateFingerprint,
-      matchedPatternIds,
-      matchedRegionIds,
-      suggestedStrategyIds,
-      unsupportedStrategyIds,
-      risk: metrics.risk,
-      changes: repaired.changes,
-      attributes: attributeReport,
-      ranking: metrics,
-      finalizationAllowed: false
+  // Generate only materially distinct, real variants. The same legacy
+  // adapter can preserve a defect for review or attempt a bounded planar cap.
+  const variants = [
+    {
+      strategyId: "legacy.conservative.cleanup-only.v1",
+      options: { capPlanarBoundaries: false }
     },
-    diagnostics: { beforeChecks, afterChecks, preliminary: true, authoritative: false }
-  });
+    {
+      strategyId: "legacy.conservative.planar-cap.v1",
+      options: { capPlanarBoundaries: true }
+    }
+  ];
+  const beforeChecks = inspectCandidateMesh(sourceMesh).checks;
+  const seenFingerprints = new Set([sourceFingerprint.digest]);
+  const candidates = [];
+  const skipped = [];
+
+  for (const variant of variants) {
+    const repaired = repairMeshConservatively(sourceMesh, variant.options);
+    const candidateFingerprint = await fingerprintMesh(repaired.mesh);
+    if (!repaired.changed || seenFingerprints.has(candidateFingerprint.digest)) {
+      skipped.push({
+        reason: !repaired.changed ? "no-geometric-change" : "duplicate-variant",
+        strategyId: variant.strategyId
+      });
+      continue;
+    }
+    seenFingerprints.add(candidateFingerprint.digest);
+
+    const afterChecks = inspectCandidateMesh(repaired.mesh).checks;
+    const attributeReport = Object.fromEntries(
+      ["vertexColors", "uvs", "normals", "triangleMaterials"].map(key =>
+        [key, compareAttribute(sourceMesh, repaired.mesh, key)]
+      )
+    );
+    const metrics = candidateMetrics(sourceMesh, repaired.mesh, beforeChecks, afterChecks, attributeReport, repaired.changes);
+    const matchedPatternIds = [...new Set(supportedMatches.map(item => item.patternId))].sort();
+    const matchedRegionIds = [...new Set(supportedMatches.map(item => item.regionId))].sort();
+
+    candidates.push(session.createCandidate({
+      strategyId: variant.strategyId,
+      mesh: repaired.mesh,
+      metadata: {
+        generatorSchema: GENERATOR_SCHEMA,
+        adapterId: "legacy.mesh-repair.conservative.v1",
+        adapterOptions: variant.options,
+        sourceFingerprint,
+        candidateFingerprint,
+        matchedPatternIds,
+        matchedRegionIds,
+        suggestedStrategyIds,
+        unsupportedStrategyIds,
+        risk: metrics.risk,
+        changes: repaired.changes,
+        attributes: attributeReport,
+        ranking: metrics,
+        finalizationAllowed: false
+      },
+      diagnostics: { beforeChecks, afterChecks, preliminary: true, authoritative: false }
+    }));
+  }
 
   return {
     schemaVersion: GENERATOR_SCHEMA,
     deterministic: true,
     sourceFingerprint,
-    candidates: rankRepairCandidates([candidate]),
+    candidates: rankRepairCandidates(candidates).slice(0, maxCandidates),
     unsupportedStrategyIds,
-    skipped: []
+    skipped
   };
 }
 
