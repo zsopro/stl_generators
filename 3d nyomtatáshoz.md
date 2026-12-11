@@ -1110,3 +1110,16 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 **UX-elv:** nincs felugró értesítési ablak és nincs hamis százalékos folyamatjelzés. Ha egy művelet nem tud pontos előrehaladást szolgáltatni, animált folyamatjelző és szöveges fázis látszik. Sikeres letöltésnél a visszajelzés a letöltés elindítását jelenti; a böngésző letöltési mappájának tényleges mentését a webalkalmazás nem tudja garantálni.
 
 **Következő integráció:** az Export Manager ablak, majd az exportálási folyamat bekötése az állapotvezérlőbe; ezután a mentés, javítás, generálás és más hosszabb műveletek fokozatos átvezetése.
+
+
+## 2026-12-11 – Egységes Export Manager UI (első integráció)
+
+- Új `js/exportManagerUI.js` vezérlő került be: közös formátumválasztó, formátumleírás, export előtti figyelmeztetések és egységes indítási folyamat.
+- Az Export Manager az editor felső eszköztárából nyitható meg; a felület reszponzív, mobilon egymás alá rendezi a műveleti elemeket.
+- A Litofán/Dombor aktuális modellje a `createAssetFromStudioModel()` adapteren keresztül kerül a Generic Asset export útvonalra.
+- A régi STL és színes 3MF export nem lett lecserélve: a felület ezeket a meglévő exportáló függvényekkel hívja, `download:false` módban, majd a közös letöltési segéddel indítja a letöltést.
+- A generikus exportok: OBJ, PLY, glTF és GLB. A PLY-nál választható ASCII vagy bináris little-endian kódolás. Az OBJ kísérő MTL fájlját külön letöltésként indítja el a felület.
+- Az export folyamat a nem modális `operationFeedback` rendszert használja. A befejezés szövege pontosítja, hogy a böngésző letöltése indult el, nem állítja, hogy a fájl biztosan mentésre került.
+- A UI teszt ellenőrzi a Node környezetben regisztrált elérhető formátumokat; a CI syntax check bővült az új UI modullal és teszttel.
+- Korlát: ez az első UI integráció a jelenlegi Litofán/Dombor modellhez. Importált mesh, kulcstartó/egyéb Three.js generátor és AI 3D asset bekötése még külön adapter-integrációt igényel. A glTF/GLB böngészős exporter regisztrációja az appShell inicializálásakor történik; Node tesztben a browser-only glTF adapter nem töltődik be.
+- Korlát: OBJ+MTL két külön letöltésként indul, ZIP csomagolás még nincs. A PLY/OBJ/glTF kimenetek tényleges slicer/CAD kompatibilitását külső alkalmazásban még ellenőrizni kell.
