@@ -213,8 +213,13 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
   const guidedItems=exported.items.filter(item=>
     ["point","path","closed-contour"].includes(item.type)&&(!contourId||item.id===contourId)
   );
-  if(guidedItems.length!==1)throw new Error("Pontosan egy pontot, vezetővonalat vagy zárt kontúrt válassz ki az irányított javításhoz. Több jelölés esetén töröld a feleslegeseket.");
-  const guidedItem=guidedItems[0];
+  let guidedItem;
+  if(guidedItems.length===1) guidedItem=guidedItems[0];
+  else if(guidedItems.length>1&&guidedItems.every(item=>item.type==="point")) {
+    guidedItem={id:guidedItems.map(item=>item.id).join("+"),type:"point",anchors:guidedItems.flatMap(item=>item.anchors)};
+  } else {
+    throw new Error("Az irányított javításhoz egy zárt kontúr, egy vezetővonal vagy pontjelölések csoportja szükséges. A különböző jelöléstípusokat külön használd.");
+  }
   const analysis=analyzeMeshPatterns(source);
   const loops=directedBoundaryLoops(source);
   const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*0.003);
