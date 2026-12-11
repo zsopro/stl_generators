@@ -20,12 +20,12 @@ function findBoundaryLoops(indices){
 }
 export function repairMeshConservatively(mesh){
   if(!mesh||!mesh.positions||!mesh.indices||mesh.indices.length%3)throw new Error("A javításhoz érvényes háromszögindex-lista szükséges.");
-  const kept=[],seen=new Set();let removedDegenerate=0,removedDuplicate=0;
+  const kept=[],keptFaceIds=[],seen=new Set();let removedDegenerate=0,removedDuplicate=0;
   for(let i=0;i<mesh.indices.length;i+=3){
     const a=mesh.indices[i],b=mesh.indices[i+1],c=mesh.indices[i+2];
     if(![a,b,c].every(v=>Number.isInteger(v)&&v>=0&&v<mesh.vertexCount)||![a,b,c].every(v=>Number.isFinite(mesh.positions[v*3])&&Number.isFinite(mesh.positions[v*3+1])&&Number.isFinite(mesh.positions[v*3+2])))throw new Error("Hibás index vagy nem véges koordináta miatt a biztonságos javítás leállt.");
     if(a===b||b===c||c===a||faceArea2(mesh.positions,a,b,c)<=1e-16){removedDegenerate++;continue;}
-    const key=[a,b,c].sort((x,y)=>x-y).join(":");if(seen.has(key)){removedDuplicate++;continue;}seen.add(key);kept.push(a,b,c);
+    const key=[a,b,c].sort((x,y)=>x-y).join(":");if(seen.has(key)){removedDuplicate++;continue;}seen.add(key);kept.push(a,b,c);keptFaceIds.push(i/3);
   }
   if(!kept.length)throw new Error("A javítás után nem maradna egyetlen érvényes háromszög sem.");
   const positions=Array.from(mesh.positions),indices=kept.slice(),boundary=findBoundaryLoops(indices);
@@ -44,11 +44,26 @@ export function repairMeshConservatively(mesh){
     for(let i=0;i<loop.length;i++){const from=loop[i],to=loop[(i+1)%loop.length];indices.push(to,from,centerIndex);filledTriangles++;}
     filledLoops++;
   }
+  const originalVertexCount=mesh.vertexCount;
   const used=[...new Set(indices)].sort((a,b)=>a-b),remap=new Map(used.map((v,i)=>[v,i])),compactPositions=new Float32Array(used.length*3);
   used.forEach((old,i)=>compactPositions.set(positions.slice(old*3,old*3+3),i*3));
   const compactIndices=new Uint32Array(indices.map(v=>remap.get(v)));
   const p=compactPositions,boundsMin=[Infinity,Infinity,Infinity],boundsMax=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){boundsMin[k]=Math.min(boundsMin[k],p[i+k]);boundsMax[k]=Math.max(boundsMax[k],p[i+k]);}
-  const resultMesh={...mesh,positions:compactPositions,indices:compactIndices,vertexCount:used.length,triangleCount:compactIndices.length/3,bounds:{min:boundsMin,max:boundsMax,size:boundsMax.map((x,k)=>x-boundsMin[k])}};
+  // Preserve vertex attributes and per-face material assignments during compaction.
+  const vertexAttributes={};
+  for(const key of ["vertexColors","uvs","normals"]){
+    const source=mesh[key];if(!source)continue;
+    const stride=source.length/originalVertexCount;
+    if(!Number.isInteger(stride)||stride<1)continue;
+    const target=new Float32Array(used.length*stride),sourceArray=Array.from(source);
+    used.forEach((old,i)=>{if(old<originalVertexCount)target.set(sourceArray.slice(old*stride,(old+1)*stride),i*stride);});
+    vertexAttributes[key]=target;
+  }
+  const compactTriangleMaterials=mesh.triangleMaterials?new Uint32Array([
+    ...keptFaceIds.map(face=>mesh.triangleMaterials[face]??0xffffffff),
+    ...Array(filledTriangles).fill(0xffffffff)
+  ]):null;
+  const resultMesh={...mesh,...vertexAttributes,positions:compactPositions,indices:compactIndices,triangleMaterials:compactTriangleMaterials||mesh.triangleMaterials,vertexCount:used.length,triangleCount:compactIndices.length/3,bounds:{min:boundsMin,max:boundsMax,size:boundsMax.map((x,k)=>x-boundsMin[k])}};
   return {mesh:resultMesh,changes:{removedDegenerate,removedDuplicate,removedUnusedVertices:mesh.vertexCount-used.length+filledLoops,filledLoops,filledTriangles,skippedLoops,unclosedBoundaryEdges:boundary.openBoundaryCount-filledTriangles},changed:removedDegenerate+removedDuplicate+filledTriangles+(mesh.vertexCount-used.length)>0};
 }
