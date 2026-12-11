@@ -2,7 +2,7 @@
 
 **Szakasz:** 1.2 – műveleti előzmények és session persistence  
 **Dátum:** 2026-12-11  
-**Állapot:** implementáció felkerült a `feature/multicolor-3mf` ágra; CI-visszaellenőrzés szükséges.
+**Állapot:** implementálva; a 3D workflow `test:export` csoportja 59/59 teszttel sikeres. A teljes `npm test` továbbra is egy külön M06 verzióelvárás miatt piros.
 
 ## Megvalósított elemek
 
@@ -49,7 +49,7 @@ const restored = await RepairSession.restore(bundle);
 - Typed array round-trip, fingerprint és journal ellenőrzés, manipulált bundle elutasítása.
 - Lifecycle állapot biztonságos visszaállítása és lezárt session read-only viselkedése.
 
-## Még nincs megvalósítva
+## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- A `test:export` csoport 59/59 tesztje sikeres, benne mind az 5 Undo/Redo és session restore teszt.\n- A teljes `npm test` a külön `test:image-analysis` lépésben bukik: a teszt `m06.2`-t vár, az implementáció `m06.4`-et ad vissza. Ez nem Mesh Repair hiba.\n- A független export artifact validálás és a workflow végső szintaxislépése a korai M06 hiba miatt kimaradt.\n- A Laser vector editor workflow sikeres.\n\n## Még nincs megvalósítva
 
 - Automatikus fájlba/IndexedDB-be mentés, autosave és session listázó UI.
 - Cross-device restore és külső, megbízható seal anchoring.
