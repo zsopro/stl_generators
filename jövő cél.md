@@ -248,3 +248,33 @@ Elkészült kódban:
 - [SIKERES] A 3D workflow `npm run test:export` csoportja 47/47 teszttel zöld; ezen belül mind a 9 fingerprint/journal provenance teszt sikeres.
 - [KÜLÖNÁLLÓ M06 BLOKKOLÓ] A teljes `npm test` folyamat ezt követő `test:image-analysis` lépése hibázik: a `tests/image-analysis.test.js` még `m06.2` verziót vár, az aktuális elemző `m06.4` verziót ad vissza. Ez nem a provenance tesztcsoport hibája.
 - A legutóbbi 3D workflow: [48704497062](https://github.com/zsopro/stl_generators/actions/runs/48704497062); a provenance és export tesztcsoport zöld, a teljes workflow a fenti M06 eltérés miatt piros.
+
+## 1. szakasz – Undo/Redo és Repair Session visszaállítás (2026-12-11)
+
+**Státusz: implementálva; az első CI-futásban két Float32 tesztelési pontossági elvárás javításra került, a megismételt CI-ellenőrzés szükséges.**
+
+- `js/intelligentMeshRepair/undoRedoHistory.js` – korlátozott, snapshot-alapú, jelöltenként izolált Undo/Redo; alapérték: 50 művelet és 128 MiB snapshot.
+- `RepairSession.undo()` / `redo()` – a forrásmesh érintetlen marad; új szerkesztés Undo után törli a Redo ágat.
+- A napló append-only marad; Undo és Redo külön eseményként kerül be.
+- `sessionSerialization.js` – verziózott bundle, typed-array típusok megőrzésével.
+- `RepairSession.exportBundle()` / `RepairSession.restore()` – forrás fingerprint és journal hash-lánc ellenőrzésével.
+- Restore után a candidate állapotok `proposed` állapotba kerülnek, a kiválasztás törlődik; a korábbi verified/applied jelző nem tekinthető hitelesnek.
+- Tesztek: `tests/intelligent-mesh-repair-undo-restore.test.js`.
+- Részletes szerződés: `js/intelligentMeshRepair/phase-1-undo-redo-restore.md`.
+
+## 2. szakasz – Determinisztikus mintafelismerés (2026-12-11)
+
+**Státusz: első elemző és szabályalapú matcher implementálva; CI-ellenőrzés szükséges.**
+
+- `meshPatternAnalyzer.js` – határhurkok, nyitott/elágazó határok, non-manifold élek, winding-konfliktusok, degenerált/duplikált lapok, nem használt csúcsok és összefüggő komponensek elemzése.
+- A határhurkok geometriai és statisztikai leírókat őriznek meg: kerület, terület, centroid, normál, síkbeli eltérés, PCA-alapú alakarány, kompakt­ság, élhossz- és fordulási/görbületi statisztika.
+- A normalizált jellemzők modellátlóhoz viszonyítottak; a cél a lépték- és orientációfüggetlen mintafelismerés.
+- `meshPatternMatcher.js` – verziózott determinisztikus szabályregiszter; magyarázatokat, kockázatot és lehetséges stratégiaazonosítókat ad.
+- A matcher pontszáma szabályilleszkedési erősség, nem valószínűség és nem javítási sikerígéret.
+- Tesztek: `tests/intelligent-mesh-repair-patterns.test.js`.
+- Részletes leírás: `js/intelligentMeshRepair/phase-2-pattern-recognition.md`.
+- **Korlát:** ebben a szakaszban még nincs javítási jelöltgenerálás vagy automatikus javítás. Ez a 3. szakasz feladata.
+
+## Következő: 3. szakasz – Javítási jelöltmotor és rangsorolás
+
+A mintafelismerő szabályokból különálló RepairCandidate példányokat kell előállítani. Elsőként a meglévő konzervatív javítóadaptert kötjük be, majd a biztonságos, egymástól különböző stratégiákat és paraméterváltozatokat. Minden jelölt előzetes validációt és kockázati besorolást kap; véglegesítés továbbra sem történhet automatikusan.
