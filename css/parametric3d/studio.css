@@ -34,3 +34,37 @@
 .boolean-tools .unavailable-tool{color:var(--text-muted);opacity:.48}
 .mesh-geometry-note{margin:10px 0 0;padding:10px;border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-muted);font-size:.68rem;line-height:1.5;background:var(--bg-elevated)}
 @media(max-width:760px){.boolean-tools{padding-left:4px}.boolean-tools .tool-btn{padding:0 6px}.boolean-tools .tool-btn span{display:none}}
+
+
+/* Unified navy/orange Studio palette and responsive work-area priorities. */
+.parametric-app{
+ --bg-app:#0b1220;--bg-panel:#172337;--bg-elevated:#1b2a40;--bg-hover:#26364d;
+ --border-subtle:#34445b;--text-main:#edf2fa;--text-muted:#a9b6c8;
+ --accent-start:#f08a45;--accent-end:#e66c46;--accent-soft:rgba(240,138,69,.16);
+ --topbar-h:68px;
+}
+.parametric-app .studio-site-header{height:68px;min-height:68px;display:flex;align-items:center}
+.parametric-app .topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.parametric-app .topbar-right button{min-height:38px;border:1px solid #34445b;border-radius:10px;background:#172337;color:#edf2fa}
+.parametric-app .topbar-right #openExportManagerBtn{background:linear-gradient(110deg,#f49a53,#e66c46);color:#201710;border-color:#f08a45}
+@media(max-width:1100px){
+ .parametric-app{--topbar-h:58px}
+ .parametric-app .studio-site-header{height:58px;min-height:58px;padding:0 9px;gap:8px}
+ .parametric-app .studio-brand-title{font-size:.86rem}
+ .parametric-app .topbar-right{gap:4px}
+ .parametric-app .topbar-right button{min-height:32px;padding:0 8px;font-size:.68rem}
+ .parametric-app .topbar-right #saveBtn{display:none}
+ .parametric-shell{height:calc(100dvh - var(--topbar-h));overflow:hidden}
+ .parametric-workspace{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:6px;gap:0}
+ .viewport-panel{grid-area:1/1;border-radius:12px}
+ .shape-panel,.inspector-panel{position:absolute;z-index:4;top:8px;bottom:8px;width:min(84vw,310px);max-width:calc(100% - 24px);box-shadow:0 12px 35px #0008;transition:transform .2s}
+ .shape-panel{left:8px;transform:translateX(calc(-100% - 15px))}
+ .shape-panel.mobile-open{transform:translateX(0)}
+ .inspector-panel{right:8px;transform:translateX(calc(100% + 15px))}
+ .inspector-panel.mobile-open{transform:translateX(0)}
+ .parametric-toolbar{min-height:44px;padding:4px 7px;gap:5px}
+ .tool-btn{height:34px;padding:0 7px}
+ .tool-btn span{display:none}
+ .scene-status{display:none}
+ .parametric-workspace:has(.shape-panel.mobile-open):after,.parametric-workspace:has(.inspector-panel.mobile-open):after{content:"";position:absolute;inset:0;background:#0006;z-index:3;pointer-events:none}
+}
