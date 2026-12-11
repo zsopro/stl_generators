@@ -7,6 +7,6 @@
     "test:export": "node --test tests/export-manager.test.js tests/gltf-exporter.test.js tests/operation-feedback.test.js tests/export-manager-ui.test.js tests/export-packaging.test.js tests/mesh-import-adapters.test.js tests/mesh-repair.test.js",
     "test": "npm run test:generators && npm run test:export && npm run test:image-analysis",
     "validate:exports": "node tests/export-validation-fixtures.js && python3 tests/validate-export-artifacts.py /tmp/stl-generators-export-validation",
-    "test:image-analysis": "node --test tests/image-analysis.test.js"
+    "test:image-analysis": "node --test tests/image-analysis.test.js tests/image-analysis-adapter.test.js"
   }
 }
