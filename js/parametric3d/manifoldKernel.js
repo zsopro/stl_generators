@@ -4,6 +4,7 @@
  * Manifold instances own WASM memory and are explicitly released after extraction.
  */
 import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
+import { validateClosedTriangleMesh } from "./geometryValidation.js";
 
 let defaultKernelPromise;
 async function loadDefaultModule() {
@@ -68,8 +69,10 @@ function extractManifoldMesh(result,operationLabel) {
   const output=result.getMesh(),stride=output.numProp||3,positions=[];
   for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
   const geometry=buildPrimitiveGeometry("mesh",{positions,indices:Array.from(output.triVerts)});
+  const verification=validateClosedTriangleMesh(geometry);
   const bounds=result.boundingBox(),volume=result.volume();
   if(!Number.isFinite(volume)||volume<=0)throw new Error(`${operationLabel}: az eredmény térfogata nem érvényes.`);
+  if(Math.abs(verification.volumeMm3-volume)>Math.max(1e-5,volume*1e-4))throw new Error(`${operationLabel}: a független térfogat-ellenőrzés eltér a kernel eredményétől.`);
   return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,triangleCount:geometry.triangleCount,
     bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
 }
