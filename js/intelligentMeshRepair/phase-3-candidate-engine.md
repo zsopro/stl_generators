@@ -15,7 +15,7 @@ Turn deterministic pattern matches into a small set of real, independent repair 
   - `geometry.remove_degenerate_face`
   - `topology.remove_duplicate_face`
 - These currently route through one explicit adapter to `repairMeshConservatively`.
-- Multiple pattern matches that describe the same legacy operation are consolidated into one candidate. A no-op result is not presented as a repair option.
+- The adapter can produce a cleanup-only candidate and a bounded planar-cap candidate. They are retained only when their fingerprints prove that their geometry differs; duplicate/no-op variants are omitted.
 - Unsupported strategies remain visible in `unsupportedStrategyIds`; the generator does not fabricate candidates for manual or unimplemented operations.
 - Each generated candidate is created through `RepairSession.createCandidate`, receives an independent mesh copy, source/candidate fingerprints, matched pattern/region IDs, change summary, attribute checks and preliminary diagnostics.
 - Preliminary diagnostics are explicitly marked non-authoritative.
@@ -23,7 +23,7 @@ Turn deterministic pattern matches into a small set of real, independent repair 
 
 ## Deliberate limits
 
-- There is currently one executable adapter, so one candidate is expected even if several supported patterns match.
+- There is currently one executable algorithm adapter with two meaningful policy variants. It can produce one or two candidates depending on the input; identical outputs are deduplicated.
 - Non-planar reconstruction, non-manifold repair, winding correction and disconnected-component decisions are not implemented by this phase.
 - The legacy cap operation retains its known geometric limits; it is not a general concave polygon triangulator.
 - Candidate generation never changes the session source mesh and never selects, verifies or applies a candidate.
