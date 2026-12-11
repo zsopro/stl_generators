@@ -95,6 +95,10 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 - A felületen állítható a kontúregyszerűsítés tűrése, és a kijelölt régiónál látható a külső kontúrok, lyukak, Euler-karakterisztika, zártság és egyszerűsített pontok száma.
 - Az eredmény verziója m06.5. A kontúrlimit vagy nyitott határhurok esetén a contoursTruncated jelző figyelmeztet; a részleges kontúr nem tekinthető gyártásra kész geometriának.
 
+### M06.5 regressziós tesztek
+
+A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions eredményét külön ellenőrizni kell, mert a commitra jelenleg nincs visszaigazolt CI-futtatás.
+
 ## Következő fejlesztési lépések
 
 1. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
