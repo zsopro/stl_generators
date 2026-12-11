@@ -43,7 +43,7 @@ test("segmentation detects connected components and returns contours", () => {
   assert.equal(result.segmentation.regions[0].statistics.areaPixels, 3);
   assert.equal(result.segmentation.regions[0].contoursTruncated, false);
   assert.equal(result.source.metadata.sourceWidth, 400);
-  assert.equal(result.version, "m06.2");
+  assert.equal(result.version, "m06.5");
   assert.equal(result.segmentation.regions[0].geometry.contours, result.segmentation.regions[0].contours);
 });
 
@@ -72,7 +72,7 @@ test("invalid image buffers are rejected", () => {
 test("local adaptive threshold uses neighborhood luminance and records its settings", () => {
   const source = image(3, 1, [[100,100,100],[120,120,120],[140,140,140]]);
   const result = analyzeImage(source, { thresholdMode: "local", localWindowSize: 3, localBias: -1 });
-  assert.equal(result.version, "m06.4");
+  assert.equal(result.version, "m06.5");
   assert.equal(result.settings.thresholdMode, "local");
   assert.equal(result.settings.localWindowSize, 3);
   assert.equal(result.statistics.detectedRegions, 1);
@@ -95,4 +95,53 @@ test("color grouping respects the selected connectivity", () => {
   const eight = analyzeImage(source, { colorMode: "color", colorDistance: 0, connectivity: 8 });
   assert.equal(four.statistics.detectedRegions, 2);
   assert.equal(eight.statistics.detectedRegions, 1);
+});
+
+
+test("topology identifies a closed outer contour and an enclosed hole", () => {
+  const pixels = [];
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+    const foreground = x === 0 || y === 0 || x === 4 || y === 4;
+    pixels.push(foreground ? [0,0,0] : [255,255,255]);
+  }
+  const result = analyzeImage(image(5, 5, pixels), { threshold: 127, invert: true, connectivity: 4 });
+  const region = result.segmentation.regions[0];
+  assert.equal(result.version, "m06.5");
+  assert.equal(region.contours.length, 2);
+  assert.equal(region.topology.outerContourCount, 1);
+  assert.equal(region.topology.holeCount, 1);
+  assert.equal(region.topology.eulerCharacteristic, 0);
+  assert.equal(region.topology.allContoursClosed, true);
+  const hole = region.geometry.rings.find(ring => ring.role === "hole");
+  assert.ok(hole);
+  assert.equal(hole.parentRingId, 1);
+  assert.equal(hole.orientation, "counterclockwise");
+  assert.equal(region.geometry.rings.find(ring => ring.role === "outer").orientation, "clockwise");
+});
+
+test("8-connected diagonal pixels remain separate outer boundary loops", () => {
+  const source = image(2, 2, [[0,0,0],[255,255,255],[255,255,255],[0,0,0]]);
+  const result = analyzeImage(source, { threshold: 127, invert: true, connectivity: 8 });
+  const region = result.segmentation.regions[0];
+  assert.equal(region.area, 2);
+  assert.equal(region.topology.outerContourCount, 2);
+  assert.equal(region.topology.holeCount, 0);
+  assert.equal(region.topology.eulerCharacteristic, 2);
+  assert.equal(region.contours.length, 2);
+});
+
+test("closed contour simplification reduces points without reversing winding", () => {
+  const pixels = Array.from({ length: 25 }, () => [0,0,0]);
+  const result = analyzeImage(image(5, 5, pixels), {
+    threshold: 127, invert: true, contourSimplifyTolerance: 1.5
+  });
+  const ring = result.segmentation.regions[0].geometry.rings[0];
+  assert.ok(ring.simplifiedPoints.length < ring.points.length);
+  assert.equal(Math.sign(ring.signedArea), Math.sign(
+    ring.simplifiedPoints.reduce((area, point, index, points) => {
+      const next = points[(index + 1) % points.length];
+      return area + point[0] * next[1] - next[0] * point[1];
+    }, 0)
+  ));
+  assert.equal(ring.simplifiedPoints.length, 4);
 });
