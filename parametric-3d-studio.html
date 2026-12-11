@@ -25,7 +25,7 @@
       <button class="ghost-btn compact-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶</button>
       <button class="ghost-btn compact-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷</button>
       <button class="ghost-btn compact-btn" id="saveBtn" type="button">Mentés</button>
-      <button class="btn-primary compact-btn" id="exportBtn" type="button">Export</button>
+      <button class="btn-primary compact-btn" id="exportBtn" type="button" title="Jelenet geometriai előnézetének ellenőrzése">Export előnézet</button>
     </div>
   </header>
 
@@ -73,7 +73,7 @@
         <div class="viewport-bottomline"><span id="selectionReadout">Nincs kijelölt objektum</span><span>MM · Z-UP</span></div>
       </section>
 
-      <aside class="parametric-panel inspector-panel" aria-label="Objektum tulajdonságai">
+      <aside class="parametric-panel inspector-panel" id="inspectorPanel" aria-label="Objektum tulajdonságai">
         <div class="panel-heading"><div><small>TULAJDONSÁGOK</small><h2 id="inspectorTitle">Nincs kijelölés</h2></div><button type="button" class="panel-icon-btn" id="inspectorCollapseBtn" title="Panel összecsukása">⌄</button></div>
         <div id="inspectorEmpty" class="inspector-empty"><span>◇</span><strong>Válassz ki egy objektumot</strong><p>A méretek, pozíciók és megjelenés itt lesznek szerkeszthetők.</p></div>
         <div id="inspectorContent" hidden>
