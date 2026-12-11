@@ -39,7 +39,7 @@ test("candidate generator creates one independent candidate for repeated support
   assert.equal(result.candidates.length, 1);
   const candidate = result.candidates[0];
   assert.equal(candidate.status, "proposed");
-  assert.equal(candidate.strategyId, "legacy.conservative.v1");
+  assert.equal(candidate.strategyId, "legacy.conservative.cleanup-only.v1");
   assert.ok(candidate.getMetadata().matchedPatternIds.includes("topology.duplicate-face"));
   assert.equal(candidate.getMetadata().finalizationAllowed, false);
   assert.deepEqual(Array.from(session.getSourceMesh().positions), originalPositions);
