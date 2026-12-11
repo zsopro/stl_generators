@@ -15,7 +15,7 @@ export class ImageAnalysisUI {
     const panel=document.createElement("section");
     panel.id="m06AnalysisPanel"; panel.className="control-group m06-analysis-panel";
     panel.innerHTML=`
-      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.12</span></div>
+      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.14</span></div>
       <div class="m06-controls">
         <label>Küszöbölés<select data-m06="threshold"><option value="otsu">Automatikus (Otsu)</option><option value="manual">Kézi</option><option value="local">Adaptív / lokális</option></select></label>
         <label class="m06-manual-threshold" hidden>Küszöbérték<input data-m06="thresholdValue" type="range" min="0" max="255" value="127"><output data-m06="thresholdOutput">127</output></label>
