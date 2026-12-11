@@ -25,3 +25,31 @@ test("replaces the scene on project load and clears stale history and selection"
  const c=new ParametricSceneController();c.add("box");const loaded={schemaVersion:1,id:"loaded-scene",name:"Betöltött terv",unit:"mm",objects:[]};c.replaceScene(loaded);
  assert.equal(c.getState().scene.id,"loaded-scene");assert.equal(c.getState().selectedId,null);assert.equal(c.getState().canUndo,false);assert.equal(c.getState().canRedo,false);
 });
+
+test("group membership survives scene cloning, loading, undo and ungrouping",()=>{
+ const c=new ParametricSceneController();const a=c.add("box"),b=c.add("cylinder");c.selectMany([a,b]);const groupId=c.groupSelected("Tartó");
+ const saved=c.getState().scene;assert.equal(saved.groups[0].id,groupId);assert.deepEqual(saved.objects.map(o=>o.groupId),[groupId,groupId]);
+ c.replaceScene(saved);assert.equal(c.getState().scene.groups[0].name,"Tartó");assert.deepEqual(c.getState().scene.objects.map(o=>o.groupId),[groupId,groupId]);
+ c.selectMany([a,b]);assert.equal(c.ungroupSelected(),true);assert.equal(c.getState().scene.groups.length,0);c.undo();assert.equal(c.getState().scene.groups.length,1);
+});
+test("alignment uses transformed geometric bounds rather than object origins",()=>{
+ const c=new ParametricSceneController();const a=c.add("box");const b=c.add("box");
+ c.update(a,{parameters:{widthMm:20},transform:{position:[0,0,0]}});
+ c.update(b,{parameters:{widthMm:10},transform:{position:[30,0,0]}});
+ c.selectMany([a,b]);c.alignSelected("x","min");
+ const objects=c.getState().scene.objects;
+ assert.equal(objects[0].transform.position[0],0);
+ assert.equal(objects[1].transform.position[0],15);
+});
+test("Boolean result becomes an editable derived mesh and undo restores operands",()=>{
+ const c=new ParametricSceneController();const a=c.add("box"),b=c.add("sphere");c.selectMany([a,b]);
+ const id=c.replaceSelectionWithMesh({positions:[0,0,0,10,0,0,0,10,0,0,0,10],indices:[0,1,2,0,2,3]},{operation:"union"});
+ assert.equal(c.getState().scene.objects.length,1);assert.equal(c.getState().scene.objects[0].type,"mesh");assert.equal(c.getState().selectedId,id);
+ const asset=createGenericAssetFromParametricScene(c.getState().scene);assert.equal(asset.meshes.length,1);assert.equal(asset.meshes[0].indices.length,6);
+ c.undo();assert.equal(c.getState().scene.objects.length,2);
+});
+test("invalid object edits do not create an undo checkpoint",()=>{
+ const c=new ParametricSceneController();c.add("box");const before=c.getState().canUndo;
+ assert.throws(()=>c.updateSelected({parameters:{widthMm:-5}}),/positive/);
+ assert.equal(c.getState().canUndo,before);
+});
