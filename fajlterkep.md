@@ -412,3 +412,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/importWorkspace.js`, `import.html` – javított, visszaellenőrzött importált háló közös Export Manager exportja.
 - `tests/export-packaging.test.js` – generikus STL, formátumlista és ZIP-csomagolás tesztje.
 - `package.json`, `.github/workflows/3d-generator-regression.yml` – az új teszt és modulok CI-integrációja.
+
+- `js/threeMFGenericExporter.js` – Generic Asset többmesh-es 3MF Core exportja, mm koordinátákkal és anyagszínekkel.
