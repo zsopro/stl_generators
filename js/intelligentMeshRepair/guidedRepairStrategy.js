@@ -1,0 +1,190 @@
+import { analyzeMeshPatterns } from "./meshPatternAnalyzer.js";
+import { fingerprintMesh } from "./meshFingerprint.js";
+import { RepairSession } from "./repairSession.js";
+
+const STRATEGY_ID = "guided.boundary.contour-cap.v1";
+
+function boundsDiagonal(mesh) {
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<mesh.positions.length;i+=3)for(let k=0;k<3;k++){
+    min[k]=Math.min(min[k],mesh.positions[i+k]);max[k]=Math.max(max[k],mesh.positions[i+k]);
+  }
+  return Math.hypot(max[0]-min[0],max[1]-min[1],max[2]-min[2]);
+}
+
+function directedBoundaryLoops(mesh) {
+  const edges=new Map();
+  for(let i=0;i<mesh.indices.length;i+=3){
+    const face=[mesh.indices[i],mesh.indices[i+1],mesh.indices[i+2]];
+    for(let k=0;k<3;k++){
+      const a=face[k],b=face[(k+1)%3],key=a<b?a+":"+b:b+":"+a;
+      const item=edges.get(key)||{count:0,a,b};
+      item.count++;edges.set(key,item);
+    }
+  }
+  const boundary=[...edges.values()].filter(edge=>edge.count===1);
+  const next=new Map(),incoming=new Map();
+  for(const edge of boundary){
+    if(next.has(edge.a))return [];
+    next.set(edge.a,edge.b);
+    incoming.set(edge.b,(incoming.get(edge.b)||0)+1);
+  }
+  if([...next.keys()].some(vertex=>incoming.get(vertex)!==1) ||
+     [...incoming.keys()].some(vertex=>!next.has(vertex)))return [];
+  const visited=new Set(),loops=[];
+  for(const start of next.keys()){
+    if(visited.has(start))continue;
+    const loop=[];let current=start;
+    for(let guard=0;guard<=boundary.length;guard++){
+      if(visited.has(current))break;
+      visited.add(current);loop.push(current);
+      current=next.get(current);
+      if(current===start)break;
+    }
+    if(current===start&&loop.length>=3)loops.push(loop);
+  }
+  return loops;
+}
+
+function sameCyclicLoop(a,b) {
+  if(a.length!==b.length)return false;
+  for(let start=0;start<b.length;start++){
+    if(b[start]!==a[0])continue;
+    let forward=true,reverse=true;
+    for(let i=0;i<a.length;i++){
+      if(a[i]!==b[(start+i)%b.length])forward=false;
+      if(a[i]!==b[(start-i+b.length)%b.length])reverse=false;
+    }
+    if(forward||reverse)return true;
+  }
+  return false;
+}
+
+function mapContourToBoundary(mesh, contour, loops, tolerance) {
+  if(!Array.isArray(contour?.anchors)||contour.anchors.length<3)throw new Error("A zárt kontúr legalább három felületi pontot igényel.");
+  const mapped=[];
+  for(const anchor of contour.anchors){
+    let best=-1,bestDistance=Infinity;
+    for(let vertex=0;vertex<mesh.vertexCount;vertex++){
+      const offset=vertex*3;
+      const distance=Math.hypot(
+        mesh.positions[offset]-anchor.position[0],
+        mesh.positions[offset+1]-anchor.position[1],
+        mesh.positions[offset+2]-anchor.position[2]
+      );
+      if(distance<bestDistance){bestDistance=distance;best=vertex;}
+    }
+    if(bestDistance>tolerance)throw new Error("A kontúr egyik pontja nem illeszkedik kellő pontossággal egy határhurok csúcsára. Jelöld újra a lyuk peremén.");
+    if(mapped.includes(best))throw new Error("A kontúr több pontja ugyanarra a határcsúcsra esik. Jelölj minden peremcsúcsot egyszer.");
+    mapped.push(best);
+  }
+  const matches=loops.filter(loop=>sameCyclicLoop(mapped,loop));
+  if(matches.length!==1)throw new Error("A kézi kontúr nem egyezik pontosan egy egyszerű, zárt hálóhatár-hurokkal.");
+  return matches[0];
+}
+
+function projectLoop(mesh, loop) {
+  const points=loop.map(id=>Array.from(mesh.positions.slice(id*3,id*3+3)));
+  const origin=points[0],normal=[0,0,0];
+  for(let i=0;i<points.length;i++){
+    const a=points[i],b=points[(i+1)%points.length];
+    normal[0]+=(a[1]-b[1])*(a[2]+b[2]);
+    normal[1]+=(a[2]-b[2])*(a[0]+b[0]);
+    normal[2]+=(a[0]-b[0])*(a[1]+b[1]);
+  }
+  const length=Math.hypot(...normal);
+  if(length<1e-12)throw new Error("A kézi kontúr területe túl kicsi.");
+  const n=normal.map(v=>v/length);
+  const maxDeviation=Math.max(...points.map(p=>Math.abs((p[0]-origin[0])*n[0]+(p[1]-origin[1])*n[1]+(p[2]-origin[2])*n[2])));
+  const diagonal=boundsDiagonal(mesh);
+  if(maxDeviation>Math.max(1e-7,diagonal*1e-4))throw new Error("Az irányított lezárás első változata csak közel síkbeli kontúrt támogat.");
+  let u=[points[1][0]-origin[0],points[1][1]-origin[1],points[1][2]-origin[2]];
+  const ul=Math.hypot(...u);if(ul<1e-12)throw new Error("A kontúr első éle degenerált.");
+  u=u.map(v=>v/ul);
+  const v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+  return {points:points.map(p=>{const d=p.map((x,i)=>x-origin[i]);return [d[0]*u[0]+d[1]*u[1]+d[2]*u[2],d[0]*v[0]+d[1]*v[1]+d[2]*v[2]];}),normal:n};
+}
+
+function cross2(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function segmentsIntersect(a,b,c,d,eps=1e-10){
+  const ab1=cross2(a,b,c),ab2=cross2(a,b,d),cd1=cross2(c,d,a),cd2=cross2(c,d,b);
+  return ((ab1>eps&&ab2< -eps)||(ab1< -eps&&ab2>eps))&&((cd1>eps&&cd2< -eps)||(cd1< -eps&&cd2>eps));
+}
+function triangulateSimplePolygon(points) {
+  const n=points.length;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    if(j===i||j===(i+1)%n||i===(j+1)%n)continue;
+    if(segmentsIntersect(points[i],points[(i+1)%n],points[j],points[(j+1)%n]))throw new Error("A kézi kontúr önmetsző; a lezárás nem biztonságos.");
+  }
+  let area=0;for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%n];area+=a[0]*b[1]-b[0]*a[1];}
+  if(Math.abs(area)<1e-10)throw new Error("A kézi kontúr vetületi területe túl kicsi.");
+  const orientation=Math.sign(area),remaining=Array.from({length:n},(_,i)=>i),triangles=[];
+  const inside=(p,a,b,c)=>{
+    const x=orientation*cross2(a,b,p),y=orientation*cross2(b,c,p),z=orientation*cross2(c,a,p);
+    return x>=-1e-9&&y>=-1e-9&&z>=-1e-9;
+  };
+  let guard=0;
+  while(remaining.length>3&&guard++<n*n){
+    let clipped=false;
+    for(let i=0;i<remaining.length;i++){
+      const prev=remaining[(i-1+remaining.length)%remaining.length],cur=remaining[i],next=remaining[(i+1)%remaining.length];
+      if(orientation*cross2(points[prev],points[cur],points[next])<=1e-10)continue;
+      if(remaining.some(id=>id!==prev&&id!==cur&&id!==next&&inside(points[id],points[prev],points[cur],points[next])))continue;
+      triangles.push([prev,cur,next]);remaining.splice(i,1);clipped=true;break;
+    }
+    if(!clipped)throw new Error("A kontúr nem triangulálható biztonságosan (önmetszés vagy degenerált szakasz).");
+  }
+  if(remaining.length!==3)throw new Error("A kontúr triangulációja nem fejeződött be.");
+  triangles.push(remaining);
+  // Reverse the contour's directed boundary orientation so each cap edge
+  // opposes the existing surface boundary edge.
+  return triangles.map(([a,b,c])=>[c,b,a]);
+}
+
+/**
+ * First conservative guided strategy: cap one user-selected, simple, planar
+ * boundary loop. The contour must map one-to-one to all boundary vertices.
+ */
+export async function generateGuidedBoundaryCandidate({session,guidance,contourId=null}={}) {
+  if(!(session instanceof RepairSession))throw new TypeError("An active RepairSession is required.");
+  if(session.status!=="open")throw new Error("Guided repair requires an open repair session.");
+  if(!guidance||typeof guidance.export!=="function")throw new TypeError("Source-bound RepairGuidance is required.");
+  const source=session.getSourceMesh(),fingerprint=session.sourceFingerprint;
+  const exported=guidance.export();
+  if(!fingerprint||exported.sourceFingerprint.digest!==fingerprint.digest)throw new Error("A kézi jelölések másik vagy módosult forrásmodellhez tartoznak.");
+  const contours=exported.items.filter(item=>item.type==="closed-contour"&&(!contourId||item.id===contourId));
+  if(contours.length!==1)throw new Error("Pontosan egy kiválasztott zárt kontúr szükséges az irányított lezáráshoz.");
+  const analysis=analyzeMeshPatterns(source);
+  const loops=directedBoundaryLoops(source);
+  const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*1e-5);
+  const loop=mapContourToBoundary(source,contours[0],loops,tolerance);
+  const projected=projectLoop(source,loop);
+  const faceIndices=triangulateSimplePolygon(projected.points).flatMap(face=>face.map(index=>loop[index]));
+  const positions=new Float32Array(source.positions);
+  const indices=new Uint32Array([...source.indices,...faceIndices]);
+  const triangleMaterials=source.triangleMaterials
+    ? new Uint32Array([...source.triangleMaterials,...Array(faceIndices.length/3).fill(0xffffffff)])
+    : source.triangleMaterials;
+  const mesh={...source,positions,indices,triangleMaterials,vertexCount:source.vertexCount,triangleCount:indices.length/3};
+  const candidateFingerprint=await fingerprintMesh(mesh);
+  const candidate=session.createCandidate({
+    strategyId:STRATEGY_ID,
+    mesh,
+    metadata:{
+      generatorSchema:"imr-guided-repair-v1",
+      adapterId:"guided.boundary.simple-planar-loop.v1",
+      sourceFingerprint:fingerprint,
+      candidateFingerprint,
+      guidanceId:contours[0].id,
+      matchedBoundaryVertices:loop.slice(),
+      matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length).map(region=>region.id),
+      risk:"medium",
+      changes:{filledLoops:1,filledTriangles:faceIndices.length/3,addedVertices:0},
+      finalizationAllowed:false
+    },
+    diagnostics:{preliminary:true,authoritative:false,afterChecks:[]}
+  });
+  return {candidate,loopVertexCount:loop.length,addedTriangleCount:faceIndices.length/3,strategyId:STRATEGY_ID};
+}
+
+export const GUIDED_BOUNDARY_STRATEGY_ID=STRATEGY_ID;
