@@ -4,9 +4,7 @@
 export function bindStudioNavigation(app) {
   const litho = document.getElementById("navLithophaneBtn");
   const emboss = document.getElementById("navEmbossBtn");
-  const shapes = document.getElementById("navShapesBtn");
   const projects = document.getElementById("navProjectsBtn");
-  const sidebar = document.getElementById("catalogSidebar");
   const backdrop = document.getElementById("mobileBackdrop");
   const home = document.getElementById("dashboardHome");
   const workspace = document.getElementById("workspaceRoot");
