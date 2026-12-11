@@ -1,0 +1,65 @@
+# Parametrikus 3D Studio – műszaki terv
+
+Állapot: **ELFOGADOTT FEJLESZTÉSI FELADAT – ALAPOZÁS FOLYAMATBAN**  
+Dátum: 2026-12-11  
+Célág: `feature/multicolor-3mf`
+
+## Cél és határok
+
+A Parametrikus 3D Studio önálló, generikus vizuális szerkesztőeszköz. Nem írja át a Litofán, Dombormű vagy Kulcstartó meglévő generátormotorját. A meglévő Generic Asset szerződés, ThreeViewport és Export Manager szolgáltatásokhoz adaptereken keresztül kapcsolódik.
+
+A szerkesztő elsődleges dokumentuma nem egy kész háromszögháló, hanem egy verziózott **parametrikus jelenetleírás**. Ez tárolja az objektumok típusát, méreteit és transzformációit; a háromszögháló ebből újraépíthető. Így a méret később is szerkeszthető marad, és nem veszítjük el a paramétereket egy mesh export/import során.
+
+## MVP
+
+1. Verziózott jelenetdokumentum és validáció.
+2. Alap primitívek: téglatest, henger, gömb, kúp.
+3. Paraméterek: méretek mm-ben, szegmensszámok, objektumnév.
+4. Objektumtranszformáció: pozíció, Euler-forgatás, skála.
+5. Objektumlista, kijelölés, láthatóság és zárolás.
+6. 3D viewport adapter, majd Inspector-alapú paraméterszerkesztés.
+7. Közös Export Managerhez kapcsolás Generic Asset adapterrel.
+
+## Architektúra
+
+- `sceneDocument.js`: tiszta, Three.js-független dokumentumséma és műveletek.
+- `primitiveGeometry.js`: determinisztikus primitív-hálóépítés mm koordinátákban.
+- UI és viewport integráció külön réteg; a jelenetdokumentum nem tartalmaz DOM- vagy Three.js objektumokat.
+- A paraméteres dokumentum marad a szerkesztés forrása; a Generic Asset csak export-/megjelenítési adapterkimenet.
+- A hálóépítés minden kimenetét véges koordinátákra, érvényes indexekre és háromszögszámra ellenőrizzük.
+
+## Koordinátarendszer és transzformáció
+
+- Egység: milliméter.
+- Jobbsodrású 3D koordinátarendszer, Z a függőleges tengely.
+- A primitívek lokális origója a geometriai középpont.
+- Transzformáció sorrendje a későbbi Three.js adapterben: lokális geometria → skála → forgatás → pozíció.
+- A forgatási paraméterek fokban tárolódnak, a renderelő adapter radiánra konvertál.
+
+## Tudatosan későbbre hagyott funkciók
+
+- Boolean egyesítés/kivonás, üregesítés, metszés.
+- Fillet/lekerekítés és chamfer/letörés.
+- Tetszőleges háló szerkesztése és CAD B-rep műveletek.
+- Parametrikus kényszerrendszer és vázlat-alapú CAD.
+- Mentés/szinkronizálás a meglévő projektrepozitóriumba csak a külön dokumentumséma és migráció megtervezése után.
+
+Ezekhez igazolt geometriai kernel kell; nem készítünk látszatműveletet, amely nem-manifold vagy hibás hálót eredményezhet.
+
+## Fejlesztési szakaszok
+
+- [FOLYAMATBAN] 0. szakasz – architektúra, adatmodell és felelősségi határok.
+- [KÖVETKEZŐ] 1. szakasz – jelenetdokumentum és primitív geometriák, egységtesztekkel.
+- [TERVEZETT] 2. szakasz – önálló Studio UI, objektumlista és paraméter-Inspector.
+- [TERVEZETT] 3. szakasz – kijelölés és transzformációs eszközök.
+- [TERVEZETT] 4. szakasz – ThreeViewport és Export Manager adapterek.
+- [TERVEZETT] 5. szakasz – első paraméteres termék-generátor (rugalmas tartó / konzol).
+- [KÉSŐBB] 6. szakasz – geometriai kernel kiválasztása és boolean/fillet/chamfer megvalósíthatósági vizsgálata.
+
+## Minőségi kapuk
+
+- A dokumentum és a primitív-építő Three.js és DOM nélkül tesztelhető.
+- Minden geometriai paraméter tartományellenőrzött.
+- A generált háló indexelt, véges koordinátájú, háromszögindex-száma 3-mal osztható.
+- A régi Litofán/Dombormű/Kulcstartó folyamatok regressziómentesek maradnak.
+- Minden új funkció külön jelzi: tervezett, implementált, automatizáltan tesztelt vagy böngészőben ellenőrzött.
