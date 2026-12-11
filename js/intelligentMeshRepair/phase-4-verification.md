@@ -14,7 +14,7 @@ Independently establish whether a selected repair candidate is structurally and 
 3. The candidate fingerprint matches the value recorded during generation when such a record exists.
 4. Vertex/index arrays, counts, coordinates and indices are structurally valid.
 5. Present vertex attributes have valid lengths and finite values; material references are checked when a material table is available.
-6. Existing Studio diagnostics are reviewed.
+6. Independent deterministic geometry/topology diagnostics are generated from the candidate itself; no viewer or Studio runtime is required.
 7. A fresh deterministic topology analysis is run independently of candidate-generation diagnostics.
 8. The candidate must have no boundary edges, non-manifold edges, winding conflicts, degenerate faces, duplicate faces or unused vertices.
 9. The candidate fingerprint must remain stable throughout verification.
