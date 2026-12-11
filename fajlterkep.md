@@ -513,6 +513,8 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - **CI:** [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842) – a `test:export` csoport 60/60 tesztje és a `test:image-analysis` 15/15 tesztje sikeres; a teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros (`tests/parametric-studio-controller.test.js:18`, 24 helyett undefined). A laser workflow zöld: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000). Az export artifact validálás és a végső syntax check a korábbi teszthiba miatt kimaradt.
 
 ## M06 – Image Analysis
+- `.github/workflows/m06-image-analysis.yml` – önálló M06 CI: a képelemző motor, M05 adapter, mentés, több-régiós vektorimport, compound path, geometriai validáció, átadási híd és E2E tesztek külön futtatása.
+- `js/imageAnalysis.js` – M06 képelemző motor: tónus, küszöbölés, színrégiók, topológiai kontúrok és lyukak.
 - `js/imageAnalysis.js` – M06 képelemző motor: tónus, küszöbölés, színrégiók, topológiai kontúrok és lyukak.
 - `js/imageAnalysisAdapter.js` – M05 előkészített RGBA raszterének izolált átadása az M06 motorhoz.
 - `js/imageAnalysisWorker.js` és `js/imageAnalysisWorkerClient.js` – elkülönített Worker-feldolgozás, valódi megszakítás és teljesítménymérés.
