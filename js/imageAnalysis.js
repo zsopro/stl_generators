@@ -160,6 +160,32 @@ function simplifyOpenPath(points, tolerance) {
   return points.filter((_, index) => keep[index]).map(point => [...point]);
 }
 
+function hasSelfIntersection(points) {
+  const count = points.length;
+  if (count > 2048) return true;
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const onSegment = (a, b, p) =>
+    p[0] >= Math.min(a[0], b[0]) && p[0] <= Math.max(a[0], b[0]) &&
+    p[1] >= Math.min(a[1], b[1]) && p[1] <= Math.max(a[1], b[1]);
+  const intersects = (a, b, c, d) => {
+    const abC = cross(a, b, c), abD = cross(a, b, d);
+    const cdA = cross(c, d, a), cdB = cross(c, d, b);
+    if (((abC > 0 && abD < 0) || (abC < 0 && abD > 0)) &&
+        ((cdA > 0 && cdB < 0) || (cdA < 0 && cdB > 0))) return true;
+    return (abC === 0 && onSegment(a, b, c)) || (abD === 0 && onSegment(a, b, d)) ||
+      (cdA === 0 && onSegment(c, d, a)) || (cdB === 0 && onSegment(c, d, b));
+  };
+  for (let i = 0; i < count; i++) {
+    const a = points[i], b = points[(i + 1) % count];
+    for (let j = i + 2; j < count; j++) {
+      if (i === 0 && j === count - 1) continue;
+      const c = points[j], d = points[(j + 1) % count];
+      if (intersects(a, b, c, d)) return true;
+    }
+  }
+  return false;
+}
+
 function simplifyClosedRing(points, tolerance) {
   if (points.length <= 4 || tolerance <= 0) return points.map(point => [...point]);
   let farthest = 1, maxDistance = -1;
@@ -173,7 +199,7 @@ function simplifyClosedRing(points, tolerance) {
   const simplified = simplifyOpenPath(firstArc, tolerance)
     .slice(0, -1)
     .concat(simplifyOpenPath(secondArc, tolerance).slice(0, -1));
-  if (simplified.length < 3 || Math.sign(signedPolygonArea(simplified)) !== Math.sign(signedPolygonArea(points))) {
+  if (simplified.length < 3 || Math.sign(signedPolygonArea(simplified)) !== Math.sign(signedPolygonArea(points)) || hasSelfIntersection(simplified)) {
     return points.map(point => [...point]);
   }
   return simplified;
@@ -255,8 +281,10 @@ function traceComponentContour(componentId, labels, width, height, maxPoints, bo
     topology: {
       outerContourCount: outerRings.length,
       holeCount: rings.filter(ring => ring.role === "hole").length,
+      unparentedHoleCount: rings.filter(ring => ring.role === "hole" && ring.parentRingId === null).length,
       eulerCharacteristic: 1 - rings.filter(ring => ring.role === "hole").length,
-      allContoursClosed: !truncated && rings.length > 0
+      allContoursClosed: !truncated && rings.length > 0,
+      isValid: !truncated && rings.length > 0 && rings.every(ring => ring.role !== "hole" || ring.parentRingId !== null)
     }
   };
 }
