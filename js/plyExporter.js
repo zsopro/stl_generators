@@ -19,8 +19,8 @@ export function exportGenericAssetToPLY(asset,{filename=`${safeName(asset.name)}
   const vertexCount=asset.meshes.reduce((n,m)=>n+m.positions.length/3,0);
   const faceCount=asset.meshes.reduce((n,m)=>n+m.indices.length/3,0);
   const hasNormals=asset.meshes.every(m=>Boolean(m.normals));
-  const colorChannels=asset.meshes.every(m=>m.vertexColors) ? (asset.meshes.some(m=>m.vertexColors.length===(m.positions.length/3)*4)?4:3) : 0;
-  const hasColors=colorChannels>0;
+  const hasColors=asset.meshes.some(m=>Boolean(m.vertexColors));
+  const colorChannels=hasColors && asset.meshes.some(m=>m.vertexColors?.length===(m.positions.length/3)*4)?4:(hasColors?3:0);
   const header=[
     "ply",
     encoding==="binary"?"format binary_little_endian 1.0":"format ascii 1.0",
@@ -43,6 +43,7 @@ export function exportGenericAssetToPLY(asset,{filename=`${safeName(asset.name)}
       const p=point([mesh.positions[i*3],mesh.positions[i*3+1],mesh.positions[i*3+2]],mesh.transform);
       const n=mesh.normals?[mesh.normals[i*3],mesh.normals[i*3+1],mesh.normals[i*3+2]]:null;
       const col=hasColors?colorAt(mesh.vertexColors,i,mesh.vertexColors?.length===count*4?4:3):null;
+      if(col && colorChannels===4 && (!mesh.vertexColors || mesh.vertexColors.length===count*3)) col[3]=255;
       vertices.push({p,n,col});
     }
     for(let i=0;i<mesh.indices.length;i+=3) faces.push([mesh.indices[i]+offset,mesh.indices[i+1]+offset,mesh.indices[i+2]+offset]);
