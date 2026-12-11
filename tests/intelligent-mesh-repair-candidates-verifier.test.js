@@ -120,7 +120,7 @@ test("only a selected, verified candidate can be applied to an independent worki
   assert.equal(candidate.status, "applied");
   assert.notEqual(applied.positions.buffer, session.getSourceMesh().positions.buffer);
   assert.equal(session.getSourceMesh().triangleCount, source.triangleCount);
-  await assert.rejects(() => session.applyCandidate(candidate.id), /aktuálisan kiválasztott/);
+  await assert.rejects(() => session.applyCandidate(candidate.id), /sikeresen, függetlenül visszaellenőrzött/);
 });
 
 test("independent verifier rejects an open mesh and never marks it verified", async () => {
