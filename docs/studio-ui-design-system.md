@@ -42,7 +42,7 @@ Minden jelenlegi és új eszközoldal ugyanazt a sötét, navy–narancs vizuál
 
 ## Aktuális bevezetési állapot
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Közös témafájl és fejlécstílus létrehozva.
-- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Index, kategóriaoldal, Kulcstartó, Parametrikus Studio, Litofán/Dombor alternatív oldal, hálóimport, tesztlabor, Lézer Studio és képelőkészítő bekötve.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Index, kategóriaoldal, általános eszköz-előnézet, Kulcstartó, Parametrikus Studio, Litofán/Dombor alternatív oldal, hálóimport, tesztlabor, Lézer Studio és képelőkészítő bekötve.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Lézeres mobil eszköztár- és beállításkapcsoló.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Lézeres mobil oldalgörgetés és kétujjas navigáció utáni véletlen rajzolás elleni védelem.
 - [TESZTELENDŐ] Android Chrome normál és asztali webhely nézetben; böngészőoldal-nagyítás + vászonnagyítás kombináció; jobb kattintás; objektum kijelölés és undo/redo; beállítás panel nyitás/zárás; export és mentés.
