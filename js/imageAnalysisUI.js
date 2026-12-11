@@ -107,7 +107,7 @@ export class ImageAnalysisUI {
   }
   renderSummary() {
     const {tone,statistics,segmentation,settings}=this.result;
-    this.summary.innerHTML=`<div><b>${statistics.detectedRegions}</b><span> régió</span></div><div><b>${segmentation.foregroundPixels.toLocaleString("hu-HU")}</b><span> előtérpixel</span></div><div><b>${settings.threshold}</b><span> küszöb</span></div><div><b>${tone.luminance.mean.toFixed(1)}</b><span> átlagos fényesség</span></div><div><b>${tone.luminance.standardDeviation.toFixed(1)}</b><span> tónusszórás</span></div>`;
+    this.summary.innerHTML=`<div><b>${statistics.detectedRegions}</b><span> régió</span></div><div><b>${settings.colorMode==="color"?"Szín":"Fényesség"}</b><span> mód</span></div><div><b>${segmentation.foregroundPixels.toLocaleString("hu-HU")}</b><span> előtérpixel</span></div><div><b>${settings.threshold}</b><span> küszöb</span></div><div><b>${tone.luminance.mean.toFixed(1)}</b><span> átlagos fényesség</span></div><div><b>${tone.luminance.standardDeviation.toFixed(1)}</b><span> tónusszórás</span></div>`;
   }
   renderRegions() {
     const regions=this.result.segmentation.regions;
@@ -118,7 +118,7 @@ export class ImageAnalysisUI {
   renderDetails() {
     const r=this.result?.segmentation.regions.find(item=>item.id===this.selectedRegionId);
     if(!r){this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót a listából vagy az előnézeten.</p>";return;}
-    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrkorlát elérve</dt><dd>${r.contoursTruncated ? "igen" : "nem"}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
+    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Átlagos RGB</dt><dd>${r.meanRgb.map(v=>Math.round(v)).join(", ")}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrkorlát elérve</dt><dd>${r.contoursTruncated ? "igen" : "nem"}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
   }
   selectAtCanvasPoint(event) {
     if(!this.result||!this.previewTransform)return;
