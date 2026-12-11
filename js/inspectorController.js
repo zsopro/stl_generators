@@ -6,8 +6,12 @@ import { bindExportDiagnostics } from "./exportDiagnosticsUI.js";
 
 export function bindStudioInspectorEvents(app) {
     document.getElementById("ctrlShapeSelect")?.addEventListener("change", (e) => {
-      app.state.shapeId = e.target.value;\n      app.updateHeaderBadges();\n      app.rebuildAndRender();\n      app.undoManager?.record("Alakzat módosítása");
-    });\n    document.getElementById("ctrlModeSelect")?.addEventListener("change", (e) => {
+      app.state.shapeId = e.target.value;
+      app.updateHeaderBadges();
+      app.rebuildAndRender();
+      app.undoManager?.record("Alakzat módosítása");
+    });
+    document.getElementById("ctrlModeSelect")?.addEventListener("change", (e) => {
       app.state.mode = e.target.value;
       app.updateHeaderBadges();
       app.renderInspector();
