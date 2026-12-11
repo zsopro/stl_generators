@@ -74,8 +74,8 @@ The test file is `tests/intelligent-mesh-repair-core.test.js` and is included in
 
 ## Explicitly not implemented yet
 
-- Content fingerprint/hash for source identity (current source ID is the session ID).
-- Undo/redo, operation history and session restore.
+- Persistent fingerprint migration for all legacy session-construction call sites (the async factory is now available).
+- Undo/redo replay engine and persistent session restore (the append-only operation journal is now implemented in memory).
 - Legacy repair adapter and candidate generation.
 - Pattern analysis, ranking, preview rendering and manual geometry guidance.
 - Independent production verifier and knowledge-base integration.
@@ -91,3 +91,8 @@ The GitHub Actions **3D generator regression tests** workflow passed on commit `
 - Changed JavaScript syntax checks — success.
 
 This confirms the automated branch regression suite only. It is not browser/mobile or slicer acceptance testing, and it does not mean the remaining Phase 1 items are complete.
+
+
+## Provenance follow-up
+
+See [phase-1-provenance.md](./phase-1-provenance.md) for the complete fingerprint and journal contract. The source fingerprint and append-only journal are implemented; persistent storage, external seal anchoring, and undo/redo replay remain future work.
