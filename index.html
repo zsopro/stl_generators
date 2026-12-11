@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title data-i18n="app.title">3D STL Stúdió</title>
   <link rel="stylesheet" href="./css/layout.css?v=export-manager-20261211-1" />
+  <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-1" />
   <script type="importmap">
     {
       "imports": {
@@ -46,12 +47,12 @@
 </head>
 <body class="app-body">
   <!-- Felső sáv: összecsukható/mobil menügomb, cím, nyelvválasztó, profil/csomag jelző -->
-  <header class="topbar">
+  <header class="topbar studio-site-header">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása"><span class="hamburger-icon">☰</span></button>
-      <a class="brand-lockup" href="./index.html" aria-label="3D STL Stúdió főoldal">
-        <span class="brand-mark" aria-hidden="true">⬡</span>
-        <span class="brand-title" data-i18n="app.title">3D STL Stúdió</span>
+      <a class="brand-lockup studio-brand" href="./index.html" aria-label="3D STL Stúdió főoldal">
+        <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
+        <span class="brand-title studio-brand-title" data-i18n="app.title">3D STL Stúdió</span>
       </a>
     </div>
     <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Eszközkategóriák"></nav>
