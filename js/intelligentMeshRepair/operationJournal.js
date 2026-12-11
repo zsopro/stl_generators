@@ -30,7 +30,7 @@ export class OperationJournal {
   append(type, payload = {}) {
     const eventType = requiredEventType(type);
     const safePayload = cloneMeshData(payload);
-    stableSerialize(safePayload);
+    stableSerialize(safePayload, { maxLength: 16 * 1024 * 1024 });
     const entry = freezePlain({
       sequence: ++this.#sequence,
       type: eventType,
