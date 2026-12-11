@@ -162,7 +162,7 @@ export function analyzeImage(image, options = {}) {
       }
     }
     if (tail < minRegionArea) {
-      for (let i = 0; i < tail; i++) labels[queue[i]] = 0;
+      for (let i = 0; i < tail; i++) labels[queue[i]] = -1;
       discardedComponents++;
       continue;
     }
@@ -170,6 +170,7 @@ export function analyzeImage(image, options = {}) {
       centroid: { x: sumX / tail, y: sumY / tail }, meanLuminance: sumLuminance / tail });
   }
 
+  for (let i = 0; i < labels.length; i++) if (labels[i] < 0) labels[i] = 0;
   const kept = components;
   const regions = kept.map(region => {
     let perimeter = 0;
