@@ -131,13 +131,27 @@
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
       <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
-        <div class="studio-editor-heading"><button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button><div class="studio-editor-heading-copy"><span class="studio-mode-pill">3D GENERÁTOR</span><h1 id="studioCurrentEditorTitle">Dombormű Studio</h1></div><label class="studio-editor-switch"><span class="sr-only">Szerkesztő kiválasztása</span><select id="studioEditorSelect" aria-label="Szerkesztő kiválasztása"><option value="lithophane">Litofán</option><option value="emboss">Dombormű</option></select></label><div class="studio-heading-actions"><span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span><button type="button" class="ghost-btn compact-btn" id="studioSaveBtn">Mentés</button><button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button><button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button></div></div><div class="studio-toolbar-main">
+        <div class="studio-editor-heading">
           <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
-          <div class="studio-tool-group" role="toolbar" aria-label="Szerkesztő eszközök">
-            <button type="button" class="studio-tool-btn is-active" data-studio-tool="select" title="Kijelölés" aria-label="Kijelölés"><span>↖</span></button>
-            <button type="button" class="studio-tool-btn" data-studio-tool="move" title="Mozgatás" aria-label="Mozgatás"><span>✥</span></button>
-            <button type="button" class="studio-tool-btn" data-studio-tool="rotate" title="Forgatás" aria-label="Forgatás"><span>⟳</span></button>
-            <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span></button>
+          <div class="studio-editor-heading-copy">
+            <span class="studio-mode-pill">3D GENERÁTOR</span>
+            <h1 id="studioCurrentEditorTitle">Dombormű Studio</h1>
+          </div>
+          <label class="studio-editor-switch"><span class="sr-only">Szerkesztő kiválasztása</span>
+            <select id="studioEditorSelect" aria-label="Szerkesztő kiválasztása">
+              <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
+            </select>
+          </label>
+          <div class="studio-heading-actions">
+            <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
+            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn">Mentés</button>
+            <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
+            <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
+          </div>
+        </div>
+        <div class="studio-toolbar-main">
+          <div class="studio-tool-group" role="toolbar" aria-label="Nézet eszközök">
+            <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
           </div>
           <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák">
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="image" title="Kép" aria-label="Kép"><span>▧</span><small>Kép</small></button>
@@ -153,11 +167,9 @@
               <button class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
               <button class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
             </div>
-            <button type="button" class="ghost-btn compact-btn projects-toolbar-btn" id="projectsToolbarBtn">Projektek</button>
-            <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
           </div>
         </div>
-        <nav class="studio-mobile-nav" aria-label="Mobil Studio navigáció"><button type="button" data-mobile-category="image">▧<small>Kép</small></button><button type="button" data-mobile-category="settings">☷<small>Beállítások</small></button><button type="button" data-mobile-category="mode">◈<small>Mód</small></button><button type="button" data-mobile-category="geometry">⬡<small>Geometria</small></button><button type="button" data-mobile-category="frame">▣<small>Keret</small></button><button type="button" data-mobile-category="material">◉<small>Anyag</small></button><button type="button" data-mobile-category="check">✓<small>Ellenőrzés</small></button></nav>\n        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
+        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
         <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
       </section>
 
