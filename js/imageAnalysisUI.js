@@ -43,7 +43,7 @@ export class ImageAnalysisUI {
       <small class="m06-footnote">Az eredeti kép változatlan. A koordináták az M05 előkészített raszterének pixelkoordinátái.</small>`;
     this.host.append(panel); this.panel=panel;
     const vectorDialog=document.createElement("dialog");vectorDialog.id="m06VectorImportDialog";vectorDialog.className="m06-vector-dialog";
-    vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
+    vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><label class="m06-region-import-option"><input type="checkbox" data-m06-selected-only> Csak a kijelölt régió importálása</label><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
     document.body.append(vectorDialog);this.vectorDialog=vectorDialog;
     vectorDialog.querySelectorAll("[data-m06-dialog-close]").forEach(button=>button.addEventListener("click",()=>vectorDialog.close()));
     vectorDialog.addEventListener("click",event=>{if(event.target===vectorDialog)vectorDialog.close();});
@@ -71,9 +71,11 @@ export class ImageAnalysisUI {
     if(!this.result||this.busy)return;
     try{
       const width=100,height=100,artWidth=80,artHeight=80;
-      this.pendingVectorImport=this.getVectorDocument({pageWidthMm:width,pageHeightMm:height,artWidthMm:artWidth,artHeightMm:artHeight});
+      const selectedOnly=this.vectorDialog.querySelector("[data-m06-selected-only]").checked;
+      if(selectedOnly&&!this.selectedRegionId)throw new Error("Előbb jelölj ki egy régiót az elemzési listában.");
+      this.pendingVectorImport=this.getVectorDocument({pageWidthMm:width,pageHeightMm:height,artWidthMm:artWidth,artHeightMm:artHeight,...(selectedOnly?{regionIds:[this.selectedRegionId]}:{})});
       const {summary,warnings}=this.pendingVectorImport;
-      this.vectorDialog.querySelector("[data-m06-vector-summary]").innerHTML=`<dl><dt>Forrásméret</dt><dd>${summary.sourceWidth} × ${summary.sourceHeight} px</dd><dt>Vektorlap</dt><dd>${summary.pageWidthMm} × ${summary.pageHeightMm} mm</dd><dt>Rajzterület</dt><dd>${summary.artWidthMm.toFixed(2)} × ${summary.artHeightMm.toFixed(2)} mm</dd><dt>Régiók</dt><dd>${summary.regionCount}</dd><dt>Kontúrok / objektumok</dt><dd>${summary.ringCount} / ${summary.objectCount}</dd><dt>Belső lyukak</dt><dd>${summary.holeCount}</dd><dt>Egyszerűsített kontúrok</dt><dd>${summary.useSimplified?"igen":"nem"}</dd></dl>`;
+      this.vectorDialog.querySelector("[data-m06-vector-summary]").innerHTML=`<dl><dt>Forrásméret</dt><dd>${summary.sourceWidth} × ${summary.sourceHeight} px</dd><dt>Vektorlap</dt><dd>${summary.pageWidthMm} × ${summary.pageHeightMm} mm</dd><dt>Rajzterület</dt><dd>${summary.artWidthMm.toFixed(2)} × ${summary.artHeightMm.toFixed(2)} mm</dd><dt>Importált régiók</dt><dd>${summary.regionCount}</dd><dt>Kihagyott régiók</dt><dd>${summary.skippedRegionCount}</dd><dt>Kontúrok / objektumok</dt><dd>${summary.ringCount} / ${summary.objectCount}</dd><dt>Belső lyukak</dt><dd>${summary.holeCount}</dd><dt>Egyszerűsített kontúrok</dt><dd>${summary.useSimplified?"igen":"nem"}</dd></dl>`;
       this.vectorDialog.querySelector("[data-m06-vector-warnings]").innerHTML=warnings.map(w=>`<p class="m06-vector-warning">${w}</p>`).join("");
       this.vectorDialog.showModal();
     }catch(error){this.summary.textContent="Vektoros előkészítési hiba: "+error.message;}
