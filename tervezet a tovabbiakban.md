@@ -728,3 +728,43 @@ Első munkacsomag: M07.1 nyilvános dokumentumszerződés és M07.2 vékony Engi
 - [MEGVALÓSÍTÁS ELINDÍTVA] Lézer rácsnál a vászon saját kétujjas nagyítása/pásztázása nem zárhatja el az oldal görgetését és a felső kezelősávokat.
 - [KÖVETKEZŐ] Mobil és asztali böngészős vizuális teszt minden aktív oldalon; különösen a böngészőoldal-zoom és a vászonzoom együttes használatakor.
 - Részletes szabályok: docs/studio-ui-design-system.md.
+
+
+---
+
+## 10. Felhasználói fiók, projektkezelés és felhőszinkron – új fejlesztési munkacsomag
+
+**Állapot:** [ELFOGADOTT FEJLESZTÉSI IRÁNY] A projektmentési és projekt-életciklus alapot a generátorok teljes Studio Core-integrációja előtt kell elkészíteni. Az új univerzális Studio és a későbbi generátorok ugyanazt a közös szolgáltatást használják.
+
+### 10.1. Jóváhagyott sorrend
+
+1. Felhasználói fiók és adatmodell.
+2. Közös, verziózott `.stlproj` projektformátum.
+3. Helyi automatikus mentési motor.
+4. Projektkezelő felület.
+5. Felhasználói profil és beállítások.
+6. Felhőszinkron és tárhelykezelés.
+
+Az előfizetés és fizetési rendszer külön, későbbi 7. szakasz; ebben a munkacsomagban nem kezdjük el.
+
+### 10.2. Meglévő alap, amelyet tovább kell használni
+
+- A `js/projectRepository.js` IndexedDB-alapú helyi repository már szerepel a fejlesztési ágban.
+- A projektkezelő első UI-integrációs részei is megjelentek a kódbázisban.
+- A következő fejlesztés előtt a meglévő adattár, projektműveletek és UI-kapcsolatok auditja szükséges; működő részeket nem duplikálunk és nem írunk újra indokolatlanul.
+- A generált STL/3MF kimenetek helyett a szerkeszthető projektforrást, paramétereket és szükséges asseteket kell megőrizni; az újraépíthető exportok nem kerülnek automatikusan a felhőtárba.
+
+### 10.3. Elfogadott reszponzív Projektkezelő
+
+- Desktop: többpaneles nézet, bal oldali projekt-navigáció, középső kártyarács és jobb oldali projekt-részletező.
+- Tablet: összevonható navigáció és adaptív kártyarács.
+- Mobil: külön mobilra tervezett felület, állandó alsó navigációval és hamburgerfiókkal.
+- Mobilon a projektlista teljes szélességű, függőlegesen egymás alá rendezett vízszintes kártyákból álljon. A bal oldali, kellő méretű előnézeti kép mellett jobb oldalon jelenjen meg a projekt neve, típusa/formátuma és módosítási ideje.
+- A kedvenc és mentési/szinkronállapot legyen könnyen felismerhető. A kártyák mérete és olvashatósága fontosabb, mint a képernyőn egyszerre látható projektek száma.
+- A desktop jobb oldali részletező paneljét mobilon külön részletező oldal váltsa fel, visszalépési lehetőséggel.
+- A jelenlegi sötét navy/kék, lila, türkiz/kék és zöld színpaletta változatlanul megőrzendő.
+
+### 10.4. Részletes specifikációk
+
+- Fiók, adatmodell, mentés, szinkron és tárhely: `docs/user-account-project-storage-plan.md`.
+- Desktop/tablet/mobil elrendezés, kártyák és állapotjelzések: `docs/project-manager-responsive-design.md`.
