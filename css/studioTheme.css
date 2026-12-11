@@ -23,3 +23,19 @@
 .studio-app select,.studio-app textarea{
   border-color:var(--studio-border);border-radius:9px;
 }
+
+.studio-app .primary,.studio-app .btn-primary,.studio-app button.primary{
+  background:linear-gradient(110deg,#f49a53,#e66c46)!important;
+  border-color:#f08a45!important;color:#201710!important;
+}
+.studio-app .tool-btn.active,.studio-app .lv-toolstrip button.active,
+.studio-app .lv-toolgroup button.active,.studio-app .lv-toolgroup button.node-mode-active,
+.studio-app .tab-btn.active{
+  background:rgba(240,138,69,.18)!important;border-color:#f08a45!important;color:#ffd2ae!important;
+}
+.studio-app .lv-toolstrip button:hover,.studio-app .lv-actiongroup .icon-action:hover:not(:disabled){
+  border-color:#f08a45!important;background:rgba(240,138,69,.12)!important;
+}
+.studio-app .studio-context-menu__item:hover,.studio-app .studio-context-menu__item:focus-visible{
+  background:#3b2b20!important;
+}
