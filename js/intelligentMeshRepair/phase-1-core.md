@@ -1,0 +1,85 @@
+# Intelligent Mesh Repair – Phase 1 core
+
+**Date:** 2026-12-11  
+**Branch:** `feature/multicolor-3mf`  
+**Status:** initial core implementation committed; CI verification pending.
+
+## Implemented modules
+
+### `meshClone.js`
+- Deep-copies typed arrays, ArrayBuffers, DataViews, arrays and plain objects.
+- Preserves shared ArrayBuffer relationships between views in the copied object graph.
+- Supports cyclic references in plain data.
+- Rejects class instances, host objects, accessors and functions instead of retaining unsafe references.
+- Does not accept Three.js objects, DOM nodes, File/Blob references or arbitrary application objects as mesh metadata.
+
+### `repairSession.js`
+- Owns a private source mesh snapshot and private source metadata/diagnostics snapshots.
+- Validates mesh array shape, counts, finite positions, index range and supported attribute cardinality at session creation.
+- Returns defensive copies from source getters.
+- Creates independent candidates with monotonically assigned session-local IDs.
+- Allows one selected candidate at a time; selecting another returns the previous selected candidate to previewed state.
+- A closed session cannot create or select candidates.
+
+### `repairCandidate.js`
+- Owns its own mesh copy; `getMesh()` returns a defensive copy and `replaceMesh()` stores another defensive copy.
+- Retains strategy ID, source/session ID, metadata and diagnostics.
+- Lifecycle:
+  - `proposed → previewed → selected → verified → applied`
+  - `proposed/previewed/selected/verified → rejected|failed`
+  - a selected candidate may return to `previewed` when another candidate is selected.
+- Verification requires `{ status: "pass", verifierId: "<non-empty id>" }`.
+- Application is blocked unless verification passed.
+- Applied, rejected and failed candidates cannot be edited.
+
+## Public API sketch
+
+```js
+import { RepairSession } from "./repairSession.js";
+
+const session = new RepairSession({
+  sourceMesh,
+  sourceMetadata: { sourceName: "part.stl" },
+  diagnostics: baselineDiagnostics
+});
+
+const candidate = session.createCandidate({
+  strategyId: "legacy-conservative",
+  mesh: proposedMesh,
+  diagnostics: candidateDiagnostics
+});
+
+session.selectCandidate(candidate.id);
+candidate.markVerified({
+  status: "pass",
+  verifierId: "mesh-verifier-v1"
+});
+candidate.markApplied();
+```
+
+This example documents the intended core contract. It does not imply that a production verifier or legacy repair adapter has already been implemented.
+
+## Test coverage added
+
+- Typed-array and nested metadata isolation.
+- Shared ArrayBuffer view relationship preservation.
+- Rejection of unsupported class/host objects.
+- Source isolation from both constructor input mutation and getter mutation.
+- Candidate A/B/source independence.
+- Exact preservation of positions, indices, vertex colors, UVs, normals, triangle materials, bounds and material metadata.
+- Invalid source mesh rejection.
+- Exclusive candidate selection and closed-session guard.
+- Verification and application lifecycle guard.
+
+The test file is `tests/intelligent-mesh-repair-core.test.js` and is included in `npm run test:export`.
+
+## Explicitly not implemented yet
+
+- Content fingerprint/hash for source identity (current source ID is the session ID).
+- Undo/redo, operation history and session restore.
+- Legacy repair adapter and candidate generation.
+- Pattern analysis, ranking, preview rendering and manual geometry guidance.
+- Independent production verifier and knowledge-base integration.
+- UI/import workspace integration, worker processing and AI adapter.
+
+The source snapshot contract and candidate isolation are in place first; later phases can build on these without modifying the existing legacy repair path.
