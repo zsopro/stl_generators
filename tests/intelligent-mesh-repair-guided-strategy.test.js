@@ -42,7 +42,7 @@ test("guided repair rejects a contour that does not match the source boundary",a
   const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
   const guidance=await RepairGuidance.create(source);
   guidance.addClosedContour([{vertexIndex:0},{vertexIndex:1},{vertexIndex:3}]);
-  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/does not match|nem egyezik/);
+  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/kontúr|határél|nem egyezik/i);
 });
 test("guided repair rejects stale source guidance and missing contours",async()=>{
   const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
