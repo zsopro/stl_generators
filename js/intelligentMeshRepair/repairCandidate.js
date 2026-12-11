@@ -35,17 +35,23 @@ export class RepairCandidate {
   #metadata;
   #diagnostics;
   #verification = null;
+  #status = REPAIR_CANDIDATE_STATUS.PROPOSED;
 
   constructor({ id, sourceId, strategyId, mesh, metadata = {}, diagnostics = null }) {
-    this.id = requiredText(id, "Candidate id");
-    this.sourceId = requiredText(sourceId, "Source id");
-    this.strategyId = requiredText(strategyId, "Strategy id");
-    this.status = REPAIR_CANDIDATE_STATUS.PROPOSED;
-    this.createdAt = new Date().toISOString();
+    Object.defineProperties(this, {
+      id: { value: requiredText(id, "Candidate id"), enumerable: true },
+      sourceId: { value: requiredText(sourceId, "Source id"), enumerable: true },
+      strategyId: { value: requiredText(strategyId, "Strategy id"), enumerable: true },
+      createdAt: { value: new Date().toISOString(), enumerable: true }
+    });
     this.updatedAt = this.createdAt;
     this.#mesh = cloneMeshData(mesh);
     this.#metadata = cloneMeshData(metadata);
     this.#diagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+  }
+
+  get status() {
+    return this.#status;
   }
 
   getMesh() {
@@ -134,7 +140,7 @@ export class RepairCandidate {
     if (!TRANSITIONS[this.status]?.has(nextStatus)) {
       throw new Error("Érvénytelen javítási jelölt állapotváltás: " + this.status + " → " + nextStatus);
     }
-    this.status = nextStatus;
+    this.#status = nextStatus;
     this.updatedAt = new Date().toISOString();
     return this;
   }
