@@ -77,7 +77,6 @@ class StudioAppShell {
       }
     }
     initAi3DStudioUI(this);
-    document.documentElement.removeAttribute("data-studio-boot");
     await this.loadCatalog();
     this.renderInspector();
 
@@ -89,6 +88,7 @@ class StudioAppShell {
     this.rebuildAndRender();
     await this.restoreRecoveryIfAvailable();
     this.undoManager.reset();
+    document.documentElement.removeAttribute("data-studio-boot");
   }
 
   async loadCatalog() {
