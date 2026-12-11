@@ -13,7 +13,7 @@ export class ImageAnalysisUI {
     const panel=document.createElement("section");
     panel.id="m06AnalysisPanel"; panel.className="control-group m06-analysis-panel";
     panel.innerHTML=`
-      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.4</span></div>
+      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.5</span></div>
       <div class="m06-controls">
         <label>Küszöbölés<select data-m06="threshold"><option value="otsu">Automatikus (Otsu)</option><option value="manual">Kézi</option><option value="local">Adaptív / lokális</option></select></label>
         <label class="m06-manual-threshold" hidden>Küszöbérték<input data-m06="thresholdValue" type="range" min="0" max="255" value="127"><output data-m06="thresholdOutput">127</output></label>
@@ -24,6 +24,7 @@ export class ImageAnalysisUI {
         <label>Elemzés módja<select data-m06="mode"><option value="luminance">Fényesség alapú</option><option value="color">Színalapú régiók</option></select></label>
         <label class="m06-color-setting" hidden>Színeltérés tűrése<input data-m06="colorDistance" type="range" min="0" max="442" value="36"><output data-m06="colorDistanceOutput">36</output></label>
         <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
+        <label>Kontúregyszerűsítés<input data-m06="simplifyTolerance" type="range" min="0" max="4" step="0.25" value="0.75"><output data-m06="simplifyOutput">0.75 px</output></label>
         <button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button>
       </div>
       <div class="m06-previews">
@@ -42,7 +43,7 @@ export class ImageAnalysisUI {
     this.histogramCanvas=panel.querySelector('[data-m06="histogram"]'); this.summary=panel.querySelector('[data-m06="summary"]');
     this.regionList=panel.querySelector('[data-m06="regions"]'); this.details=panel.querySelector('[data-m06="details"]');
     this.thresholdSelect=panel.querySelector('[data-m06="threshold"]'); this.thresholdValue=panel.querySelector('[data-m06="thresholdValue"]');
-    this.thresholdOutput=panel.querySelector('[data-m06="thresholdOutput"]'); this.manualThreshold=panel.querySelector(".m06-manual-threshold"); this.localSettings=panel.querySelectorAll(".m06-local-setting"); this.colorSetting=panel.querySelector(".m06-color-setting"); this.modeSelect=panel.querySelector('[data-m06="mode"]'); this.localWindow=panel.querySelector('[data-m06="localWindow"]'); this.localBias=panel.querySelector('[data-m06="localBias"]'); this.colorDistance=panel.querySelector('[data-m06="colorDistance"]'); this.colorDistanceOutput=panel.querySelector('[data-m06="colorDistanceOutput"]');
+    this.thresholdOutput=panel.querySelector('[data-m06="thresholdOutput"]'); this.manualThreshold=panel.querySelector(".m06-manual-threshold"); this.localSettings=panel.querySelectorAll(".m06-local-setting"); this.colorSetting=panel.querySelector(".m06-color-setting"); this.modeSelect=panel.querySelector('[data-m06="mode"]'); this.localWindow=panel.querySelector('[data-m06="localWindow"]'); this.localBias=panel.querySelector('[data-m06="localBias"]'); this.colorDistance=panel.querySelector('[data-m06="colorDistance"]'); this.colorDistanceOutput=panel.querySelector('[data-m06="colorDistanceOutput"]'); this.simplifyTolerance=panel.querySelector('[data-m06="simplifyTolerance"]'); this.simplifyOutput=panel.querySelector('[data-m06="simplifyOutput"]');
     this.thresholdSelect.addEventListener("change",()=>{this.manualThreshold.hidden=this.thresholdSelect.value!=="manual";this.localSettings.forEach(el=>el.hidden=this.thresholdSelect.value!=="local");this.run();});
     this.thresholdValue.addEventListener("input",()=>{this.thresholdOutput.value=this.thresholdValue.value;if(this.thresholdSelect.value==="manual")this.run();});
     panel.querySelector('[data-m06="invert"]').addEventListener("change",()=>this.run());
@@ -51,6 +52,7 @@ export class ImageAnalysisUI {
     this.modeSelect.addEventListener("change",()=>{this.colorSetting.hidden=this.modeSelect.value!=="color";this.run();});
     this.localWindow.addEventListener("change",()=>this.run());this.localBias.addEventListener("change",()=>this.run());
     this.colorDistance.addEventListener("input",()=>{this.colorDistanceOutput.value=this.colorDistance.value;if(this.modeSelect.value==="color")this.run();});
+    this.simplifyTolerance.addEventListener("input",()=>{this.simplifyOutput.value=this.simplifyTolerance.value+" px";this.run();});
     panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
   }
@@ -73,7 +75,7 @@ export class ImageAnalysisUI {
     const invert=this.panel.querySelector('[data-m06="invert"]').checked;
     const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
     try {
-      this.result=analyzeImage(this.source,{threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color",colorDistance:Number(this.colorDistance.value)});
+      this.result=analyzeImage(this.source,{threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color",colorDistance:Number(this.colorDistance.value),contourSimplifyTolerance:Number(this.simplifyTolerance.value)});
       if(!this.result.segmentation.regions.some(r=>r.id===this.selectedRegionId))this.selectedRegionId=null;
       this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     } catch(error){this.summary.textContent=`Elemzési hiba: ${error.message}`;this.clearCanvases();}
@@ -118,7 +120,7 @@ export class ImageAnalysisUI {
   renderDetails() {
     const r=this.result?.segmentation.regions.find(item=>item.id===this.selectedRegionId);
     if(!r){this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót a listából vagy az előnézeten.</p>";return;}
-    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Átlagos RGB</dt><dd>${r.meanRgb.map(v=>Math.round(v)).join(", ")}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrkorlát elérve</dt><dd>${r.contoursTruncated ? "igen" : "nem"}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
+    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Átlagos RGB</dt><dd>${r.meanRgb.map(v=>Math.round(v)).join(", ")}</dd><dt>Külső kontúrok</dt><dd>${r.topology.outerContourCount}</dd><dt>Belső lyukak</dt><dd>${r.topology.holeCount}</dd><dt>Euler-karakterisztika</dt><dd>${r.topology.eulerCharacteristic}</dd><dt>Kontúrok zártak</dt><dd>${r.topology.allContoursClosed ? "igen" : "nem / korlátozott"}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Egyszerűsített pontok</dt><dd>${r.geometry.simplifiedContours.reduce((n,points)=>n+points.length,0)}</dd><dt>Kontúrkorlát elérve</dt><dd>${r.contoursTruncated ? "igen" : "nem"}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
   }
   selectAtCanvasPoint(event) {
     if(!this.result||!this.previewTransform)return;
