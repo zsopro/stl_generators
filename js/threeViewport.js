@@ -461,7 +461,21 @@ export class ThreeViewport {
     ctx.putImageData(img, 0, 0);
   }
 
-  fitView() {\n    if (!this.camera || !this.controls) return false;\n    const width = Number(this.lastModelData?.widthMm) || 100;\n    const height = Number(this.lastModelData?.heightMm) || 100;\n    const span = Math.max(width, height, 40);\n    this.controls.target.set(0, 0, 0);\n    this.camera.position.set(0, -span * 1.65, span * 1.2);\n    this.camera.near = Math.max(0.1, span / 1000);\n    this.camera.far = Math.max(2000, span * 20);\n    this.camera.updateProjectionMatrix();\n    this.controls.update();\n    return true;\n  }\n\n  bindResize() {
+  fitView() {
+    if (!this.camera || !this.controls) return false;
+    const width = Number(this.lastModelData?.widthMm) || 100;
+    const height = Number(this.lastModelData?.heightMm) || 100;
+    const span = Math.max(width, height, 40);
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.set(0, -span * 1.65, span * 1.2);
+    this.camera.near = Math.max(0.1, span / 1000);
+    this.camera.far = Math.max(2000, span * 20);
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+    return true;
+  }
+
+  bindResize() {
     if (!this.renderer || !this.camera) return;
     const resize = () => {
       const w = Math.max(1, this.containerEl.clientWidth);
