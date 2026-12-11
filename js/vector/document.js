@@ -1,5 +1,5 @@
 import {normalizeOperation} from "./operationModel.js";
-export const VERSION=7;
+export const VERSION=8;
 
 const makeLayer=(id,name,color="#60a5fa")=>({id,name,color,visible:true,locked:false});
 export const createDocument=()=>({
@@ -11,6 +11,22 @@ export const createDocument=()=>({
 const num=v=>Number.isFinite(+v)?+v:0;
 const clamp=(v,a,b,f)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:f));
 const safeColor=(v,f)=>typeof v==="string"&&(/^(#[0-9a-f]{3,8}|none|transparent)$/i.test(v))?v:f;
+function normalizeAnalysisSource(value){
+  if(!value||typeof value!=="object"||value.kind!=="m06-image-analysis")return null;
+  const finite=(v,min,max,fallback)=>Number.isFinite(+v)?Math.max(min,Math.min(max,+v)):fallback;
+  const positiveId=v=>Number.isInteger(+v)&&+v>0?+v:null;
+  return {
+    kind:"m06-image-analysis",engineVersion:String(value.engineVersion||"").slice(0,32),
+    regionId:positiveId(value.regionId),ringId:positiveId(value.ringId),
+    role:["outer","hole"].includes(value.role)?value.role:"outer",parentRingId:positiveId(value.parentRingId),
+    sourceWidth:finite(value.sourceWidth,1,100000,1),sourceHeight:finite(value.sourceHeight,1,100000,1),
+    areaPixels:finite(value.areaPixels,0,1e12,0),meanLuminance:finite(value.meanLuminance,0,255,0),
+    meanRgb:Array.isArray(value.meanRgb)?[0,1,2].map(i=>finite(value.meanRgb[i],0,255,0)):[0,0,0],
+    topologyValid:value.topologyValid===true,contourSimplified:value.contourSimplified===true,
+    rawPointCount:Math.round(finite(value.rawPointCount,0,1000000,0)),
+    vectorPointCount:Math.round(finite(value.vectorPointCount,0,1000000,0))
+  };
+}
 function normalizePoint(p){
   return {
     x:num(p.x),y:num(p.y),
@@ -41,7 +57,7 @@ export function normalizeDocument(data){
     fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
     layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
-    operation:normalizeOperation(o.operation),
+    operation:normalizeOperation(o.operation),analysisSource:normalizeAnalysisSource(o.analysisSource),
     text:typeof o.text==="string"?o.text.slice(0,2000):"",fontSize:clamp(o.fontSize,1,500,12),fontFamily:typeof o.fontFamily==="string"?o.fontFamily.slice(0,80):"Arial",cornerRadius:clamp(o.cornerRadius,0,500,4),
     imageSource:typeof o.imageSource==="string"&&/^data:image\/(png|jpeg|webp|gif|bmp);base64,/i.test(o.imageSource)?o.imageSource:"",imageData:typeof o.imageData==="string"&&/^data:image\/png;base64,/i.test(o.imageData)?o.imageData:"",rasterWidth:clamp(o.rasterWidth,1,4096,0),rasterHeight:clamp(o.rasterHeight,1,4096,0),sourceWidth:clamp(o.sourceWidth,1,100000,0),sourceHeight:clamp(o.sourceHeight,1,100000,0),rasterOptions:o.rasterOptions&&typeof o.rasterOptions==="object"?{brightness:clamp(o.rasterOptions.brightness,-100,100,0),contrast:clamp(o.rasterOptions.contrast,-100,100,0),gamma:clamp(o.rasterOptions.gamma,.1,4,1),threshold:clamp(o.rasterOptions.threshold,0,255,128),dither:["none","threshold","floyd-steinberg","bayer"].includes(o.rasterOptions.dither)?o.rasterOptions.dither:"floyd-steinberg",maxSide:clamp(o.rasterOptions.maxSide,64,4096,1800),colorMode:o.rasterOptions.colorMode==="color"?"color":"grayscale",rotation:((Math.round(clamp(o.rasterOptions.rotation,0,270,0)/90)*90)%360),flipX:o.rasterOptions.flipX===true,flipY:o.rasterOptions.flipY===true,crop:(()=>{const c=o.rasterOptions.crop||{};const x=clamp(c.x,0,.99,0),y=clamp(c.y,0,.99,0);return{x,y,width:clamp(c.width,.01,1-x,1-x),height:clamp(c.height,.01,1-y,1-y)};})()}:null
   }));
