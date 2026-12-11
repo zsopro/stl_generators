@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Projektkezelő · STL Generators Studio</title>
+<link rel="stylesheet" href="./css/design-tokens.css?v=ds-20261212-3">
+<link rel="stylesheet" href="./css/ui-components.css?v=ds-20261212-3">
+<link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261212-3">
+<link rel="stylesheet" href="./css/project-manager.css?v=project-manager-20261212-1">
+</head>
+<body class="pm-app">
+<header class="pm-header">
+ <button class="pm-icon-btn pm-hamburger" id="pmMenuOpen" aria-label="Projektmenü megnyitása">☰</button>
+ <a class="pm-brand" href="./index.html"><span class="pm-logo">⬡</span><span><b>STL Generators</b><small>Studio <i>Beta</i></small></span></a>
+ <nav class="pm-primary-nav" aria-label="Fő navigáció">
+  <a href="./index.html"><span>⌂</span>Kezdőlap</a><a href="./category.html?category=generators"><span>⚙</span>Generátorok</a><a href="./index.html#studio"><span>✿</span>Studio</a><a class="active" href="./projects.html"><span>▱</span>Projektek</a><a href="./index.html#community"><span>♧</span>Közösség</a><a href="./index.html#knowledge"><span>▤</span>Tudásbázis</a>
+ </nav>
+ <div class="pm-header-actions"><button class="pm-icon-btn pm-notice" aria-label="Értesítések">♧<em></em></button><button class="pm-profile-trigger" id="pmProfileToggle" aria-expanded="false"><span class="pm-avatar">ZS</span><span class="pm-profile-name"><b>Nagy Zsolt</b><small>Pro fiók</small></span><span>⌄</span></button></div>
+ <div class="pm-profile-menu" id="pmProfileMenu" hidden>
+  <button data-account-page="profile">♙ <span>Profilom</span></button><button data-account-page="settings">⚙ <span>Beállítások</span></button><button data-account-page="storage">☁ <span>Tárhely és szinkron</span></button><button data-account-page="subscription">♛ <span>Előfizetés</span><b>Pro</b></button><button data-account-page="security">♢ <span>Fiók és biztonság</span></button><hr><button class="pm-logout" type="button">↪ <span>Kijelentkezés</span></button>
+ </div>
+</header>
+<div class="pm-mobile-backdrop" id="pmBackdrop"></div>
+<aside class="pm-sidebar" id="pmSidebar" aria-label="Projektmenü">
+ <div class="pm-drawer-brand"><span class="pm-logo">⬡</span><b>STL Generators</b><button id="pmMenuClose" class="pm-icon-btn" aria-label="Bezárás">×</button></div>
+ <a class="pm-new-project" href="./index.html">＋ <span>Új projekt</span></a>
+ <nav class="pm-project-nav"><a class="selected" href="#mine" data-filter="all">▱ <span>Saját projektek</span></a><a href="#recent" data-filter="recent">◷ <span>Legutóbbiak</span></a><a href="#favorites" data-filter="favorites">☆ <span>Kedvencek</span></a><a href="#shared" data-filter="shared">♧ <span>Megosztott velem</span></a><a href="#templates" data-filter="templates">▦ <span>Sablonok</span></a><a href="#trash" data-filter="trash">♜ <span>Kuka</span></a></nav>
+ <div class="pm-storage-mini"><div class="pm-storage-title">☁ <b>Tárhely</b></div><div class="pm-progress"><span></span></div><p>Helyi projekttár</p><small>A felhőszinkron még nincs csatlakoztatva.</small></div>
+ <div class="pm-sync-mini"><b>⟳　Szinkronizáció</b><strong>Helyben mentve</strong><small>Ez az eszköz · IndexedDB</small></div>
+</aside>
+<main class="pm-main">
+ <section class="pm-project-heading"><div class="pm-heading-icon">▱</div><div class="pm-heading-copy"><h1 id="pmTitle">Projektkezelő</h1><p>Az összes helyben mentett 3D és lézer projekt egy helyen.</p></div>
+  <div class="pm-heading-tools"><button class="pm-view-toggle active" id="pmGridView" aria-label="Rácsnézet">▦</button><button class="pm-view-toggle" id="pmListView" aria-label="Listanézet">☷</button><select id="pmSort" aria-label="Rendezés"><option value="updated">Módosítás dátuma ↓</option><option value="name">Név szerint</option><option value="created">Létrehozás dátuma</option></select><label class="pm-search"><span>⌕</span><input id="pmSearch" placeholder="Keresés a projektekben…"></label>
+ </div></section>
+ <div class="pm-filter-row" role="group" aria-label="Projekt szűrők"><button class="active" data-kind="all">Összes <b id="pmCount">0</b></button><button data-kind="3d">◇ 3D nyomtatás <b id="pm3dCount">0</b></button><button data-kind="laser">✳ Lézer <b>0</b></button><button data-kind="studio">▱ Közös Studio <b>0</b></button><button data-kind="template">▦ Sablon <b>0</b></button></div>
+ <div class="pm-content">
+  <section class="pm-project-grid" id="pmProjectGrid" aria-live="polite"><div class="pm-loading">Helyi projektek betöltése…</div></section>
+  <aside class="pm-details" id="pmDetails"><div class="pm-details-empty"><span>▱</span><b>Válassz ki egy projektet</b><p>A részletek, előnézet és műveletek itt jelennek meg.</p></div></aside>
+ </div>
+ <footer class="pm-benefits"><div><span class="benefit-icon blue">▣</span><b>Automatikus mentés</b><small>Helyi módosítások biztonságban</small></div><div><span class="benefit-icon green">☁</span><b>Felhőszinkron</b><small>Opcionális – későbbi szolgáltatás</small></div><div><span class="benefit-icon purple">◴</span><b>Verziókezelés</b><small>Helyi projektmentések</small></div><div><span class="benefit-icon violet">◇</span><b>Közös projektformátum</b><small>Modulok közötti átjárhatóság</small></div><div><span class="benefit-icon green">♢</span><b>Biztonságos tárhely</b><small>Helyi böngészőtár</small></div></footer>
+</main>
+<nav class="pm-bottom-nav" aria-label="Mobil fő navigáció"><a href="./index.html"><span>⌂</span>Kezdőlap</a><a href="./category.html?category=generators"><span>⚙</span>Generátorok</a><a href="./index.html#studio"><span>✿</span>Studio</a><a class="active" href="./projects.html"><span>▱</span>Projektek</a><button id="pmMobileProfile"><span>♙</span>Profil</button></nav>
+<section class="pm-account-view" id="pmAccountView" hidden><div class="pm-account-card"><button id="pmAccountBack" class="pm-back">← Vissza</button><h2 id="pmAccountTitle">Profilom</h2><div id="pmAccountContent"></div></div></section>
+<script type="module" src="./js/projectManagerPage.js?v=project-manager-20261212-1"></script>
+</body></html>
