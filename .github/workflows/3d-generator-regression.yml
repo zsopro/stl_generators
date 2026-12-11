@@ -17,7 +17,7 @@ jobs:
           node-version: 22
       - name: Run generator regression tests
         run: npm test
-      - name: Check changed JavaScript modules
+      - name: Independently validate exported files\n        run: npm run validate:exports\n      - name: Check changed JavaScript modules
         run: |
           node --check js/exportManager.js
           node --check js/stlGenericExporter.js
@@ -33,7 +33,7 @@ jobs:
           node --check tests/gltf-exporter.test.js
           node --check tests/operation-feedback.test.js
           node --check tests/export-manager-ui.test.js
-          node --check tests/export-packaging.test.js
+          node --check tests/export-packaging.test.js\n          node --check tests/export-validation-fixtures.js
           node --check js/generatorRegistry.js
           node --check js/modelBuilder.js
           node --check js/inspectorRenderer.js
