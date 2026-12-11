@@ -22,7 +22,7 @@ export class ImageAnalysisUI {
         <label class="m06-check"><input data-m06="invert" type="checkbox"> Sötét területek felismerése</label>
         <label>Minimális régióméret (pixel)<input data-m06="minArea" type="number" min="1" max="1000000" value="3"></label>
         <label>Elemzés módja<select data-m06="mode"><option value="luminance">Fényesség alapú</option><option value="color">Színalapú régiók</option></select></label>
-        <label class="m06-color-setting" hidden>Színeltérés tűrése<input data-m06="colorDistance" type="range" min="0" max="441" value="36"><output data-m06="colorDistanceOutput">36</output></label>
+        <label class="m06-color-setting" hidden>Színeltérés tűrése<input data-m06="colorDistance" type="range" min="0" max="442" value="36"><output data-m06="colorDistanceOutput">36</output></label>
         <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
         <button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button>
       </div>
