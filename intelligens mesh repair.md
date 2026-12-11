@@ -290,4 +290,7 @@ A korábban hibás teljes 3D workflow nem geometriai exporthibát jelzett. A `cr
 - `tests/intelligent-mesh-repair-preview-guidance.test.js`
 - `tests/intelligent-mesh-repair-knowledge-base.test.js`
 
-Mindhárom csomag a `npm run test:export` része. A 3–6. szakasz CI-eredményét a legutóbbi commit utáni GitHub Actions futások alapján kell véglegesíteni; a dokumentum nem tekinti sikeresnek a még le nem futott ellenőrzéseket.
+Mindhárom csomag a `npm run test:export` része. A 3–6. szakasz integrációja a jelenlegi branch headen sikeres CI-ellenőrzést kapott: 3D workflow 9/9 generátor-, 76/76 export-, 19/19 Image Analysis- és 10/10 Parametric Studio teszttel, független export artifact validálással és JavaScript szintaxisellenőrzéssel sikeres; a Laser workflow szintén sikeres. 3D futás: [48715544784](https://github.com/zsopro/stl_generators/actions/runs/48715544784), Laser futás: [48715544835](https://github.com/zsopro/stl_generators/actions/runs/48715544835).
+
+
+**Kiegészítő CI-javítás:** a Parametric Studio többkijelölési fejlesztése közben három fájlba (`sceneController.js`, `sceneDocument.js`, `studioBootstrap.js`) véletlenül szó szerinti `\\n` karakterpárok kerültek tényleges sortörés helyett; ezek szintaktikai hibát okoztak. A jelenséget a `node --check` és a teljes 3D workflow jelezte. A hibás sorokat valódi sortörésekre javítottuk. Az import workspace új jelöltkezelő változatában ugyanez a karakterezési hiba egyszer előfordult, azt is javítottuk. A jelenlegi 3D workflow már minden tesztet, export artifact ellenőrzést és syntax checket sikeresen teljesít.
