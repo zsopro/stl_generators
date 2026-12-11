@@ -116,7 +116,7 @@ function traceComponentContour(componentId, labels, width, height, maxPoints, bo
     }
     if (points.length >= 3) contours.push(points);
   }
-  return contours;
+  return { contours, truncated };
 }
 
 export function analyzeImage(image, options = {}) {
@@ -177,12 +177,14 @@ export function analyzeImage(image, options = {}) {
       if (py === height - 1 || labels[(py + 1) * width + px] !== region.id) perimeter++;
       if (px === 0 || labels[py * width + px - 1] !== region.id) perimeter++;
     }
-    const contourData = traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds);\n    const contours = contourData.contours;
+    const contourData = traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds);
+    const contours = contourData.contours;
     return {
       ...region,
       perimeter,
       contours,
-      geometry: { bounds: { ...region.bounds }, centroid: { ...region.centroid }, perimeterPixels: perimeter, contours },
+      contoursTruncated: contourData.truncated,
+      geometry: { bounds: { ...region.bounds }, centroid: { ...region.centroid }, perimeterPixels: perimeter, contours, contoursTruncated: contourData.truncated },
       statistics: { areaPixels: region.area, meanLuminance: region.meanLuminance }
     };
   });
