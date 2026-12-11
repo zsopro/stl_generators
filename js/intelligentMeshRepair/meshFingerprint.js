@@ -127,6 +127,9 @@ export async function fingerprintMesh(mesh, { maxBytes = 256 * 1024 * 1024 } = {
     throw new RangeError("maxBytes must be a positive safe integer.");
   }
   const prefix = VERSION + "\n";
+  if (maxBytes <= prefix.length) {
+    throw new RangeError("Canonical mesh fingerprint input exceeds the configured byte limit.");
+  }
   const canonical = prefix + stableSerialize(mesh, { maxLength: maxBytes - prefix.length });
   const bytes = new TextEncoder().encode(canonical);
   if (bytes.byteLength > maxBytes) {
