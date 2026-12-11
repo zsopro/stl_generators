@@ -58,6 +58,22 @@ export class ImageAnalysisUI {
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
   }
   getAnalysisResult() { return this.result; }
+  restoreAnalysisResult(result) {
+    if(!result||!result.segmentation?.regions||!result.segmentation?.mask||!result.segmentation?.labels) {
+      this.setSourceImage();
+      return false;
+    }
+    const prepared=this.getPreparedImage?.();
+    if(!prepared||prepared.width!==result.source?.width||prepared.height!==result.source?.height) {
+      this.setSourceImage();
+      return false;
+    }
+    this.source=createImageAnalysisInput(prepared);
+    this.result=result;
+    this.selectedRegionId=null;
+    this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
+    return true;
+  }
   getSelectedRegion() { return this.result?.segmentation.regions.find(region => region.id === this.selectedRegionId) || null; }
   setSourceImage() {
     try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.selectedRegionId=null;this.run();}
