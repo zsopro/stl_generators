@@ -1,6 +1,8 @@
 import { SESSION_AUTHORITY } from "./repairLifecycleAuthority.js";
 import { cloneMeshData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
+import { OperationJournal } from "./operationJournal.js";
+import { fingerprintMesh } from "./meshFingerprint.js";
 
 let sessionSequence = 0;
 
@@ -56,6 +58,8 @@ export class RepairSession {
   #candidateSequence = 0;
   #selectedCandidateId = null;
   #status = "open";
+  #sourceFingerprint = null;
+  #journal = new OperationJournal();
 
   constructor({ sourceMesh, sourceMetadata = {}, diagnostics = null, id = null } = {}) {
     validateSessionMesh(sourceMesh);
@@ -68,6 +72,24 @@ export class RepairSession {
     this.#sourceMesh = cloneMeshData(sourceMesh);
     this.#sourceMetadata = cloneMeshData(sourceMetadata);
     this.#baselineDiagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+    this.#journal.append("session.created", {
+      sessionId: this.id,
+      vertexCount: this.#sourceMesh.vertexCount,
+      triangleCount: this.#sourceMesh.triangleCount
+    });
+  }
+
+  static async create(options = {}) {
+    const session = new RepairSession(options);
+    session.#sourceFingerprint = await fingerprintMesh(session.#sourceMesh);
+    session.#journal.append("session.source.fingerprinted", {
+      fingerprint: session.#sourceFingerprint
+    });
+    return session;
+  }
+
+  get sourceFingerprint() {
+    return this.#sourceFingerprint === null ? null : cloneMeshData(this.#sourceFingerprint);
   }
 
   get status() {
@@ -84,6 +106,14 @@ export class RepairSession {
 
   getBaselineDiagnostics() {
     return this.#baselineDiagnostics === null ? null : cloneMeshData(this.#baselineDiagnostics);
+  }
+
+  getJournalEntries() {
+    return this.#journal.getEntries();
+  }
+
+  sealJournal() {
+    return this.#journal.seal();
   }
 
   get selectedCandidateId() {
@@ -107,9 +137,15 @@ export class RepairSession {
       strategyId,
       mesh: mesh ?? this.#sourceMesh,
       metadata,
-      diagnostics
+      diagnostics,
+      onEvent: (type, payload) => this.#journal.append(type, { candidateId: id, ...payload })
     });
     this.#candidates.set(id, candidate);
+    this.#journal.append("candidate.created", {
+      candidateId: id,
+      strategyId: candidate.strategyId,
+      sourceFingerprint: this.#sourceFingerprint
+    });
     return candidate;
   }
 
@@ -126,12 +162,14 @@ export class RepairSession {
     }
     if (candidate.status !== "selected") candidate.markSelected(SESSION_AUTHORITY);
     this.#selectedCandidateId = candidate.id;
+    this.#journal.append("candidate.selected", { candidateId: candidate.id });
     return candidate;
   }
 
   close() {
     this.#assertOpen();
     this.#status = "closed";
+    this.#journal.append("session.closed", { sessionId: this.id });
     return this;
   }
 
