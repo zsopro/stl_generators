@@ -399,3 +399,16 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A szendvicsmenü kizárólag a főoldali navigációban maradt, ahol mobilon ténylegesen megnyitja a kategória- és fiókmenüt. A többi önálló szerkesztőoldal nem kapott funkció nélküli menügombot.
 - A meglévő oldalspecifikus vissza, projektállapot, előzmény és műveleti vezérlők megmaradtak.
 - A fejléc közös CSS-rétege egységesíti a sötét felületet, a logó tipográfiáját, méretét és mobil töréspontját.
+
+
+## Közös Export Manager – STL, kulcstartó, import és ZIP
+
+- `js/stlGenericExporter.js` – Generic Asset bináris STL export, mesh-transzformációkkal és számított háromszög-normálokkal.
+- `js/zipPackager.js` – kísérő exportfájlok tömörítés nélküli ZIP-csomagolása.
+- `js/exportManager.js` – STL/OBJ/PLY közös adapter-regisztráció és formátumkezelés; glTF/GLB a böngészős Three.js adapter regisztrációja után elérhető.
+- `js/exportManagerUI.js` – közös Export Manager UI, amely asset-szolgáltatót is fogad; standalone oldalak számára `mountExportManagerDialog()`.
+- `js/studioAssetAdapters.js` – `createAssetFromThreeObject()` a kulcstartó Three.js jelenetéhez; `createAssetFromImportedMesh()` az importált hálóhoz.
+- `js/keychain.js`, `keychain.html` – kulcstartó exportkapcsolat és „További exportformátumok” gomb.
+- `js/importWorkspace.js`, `import.html` – javított, visszaellenőrzött importált háló közös Export Manager exportja.
+- `tests/export-packaging.test.js` – generikus STL, formátumlista és ZIP-csomagolás tesztje.
+- `package.json`, `.github/workflows/3d-generator-regression.yml` – az új teszt és modulok CI-integrációja.
