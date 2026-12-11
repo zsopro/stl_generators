@@ -474,3 +474,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - **Státusz:** az 1. szakasz adatmodelljének első magja kódban elkészült; a GitHub Actions visszaellenőrzése és a fennmaradó 1. szakasz feladatai még hátravannak.
 
 - `js/intelligentMeshRepair/repairLifecycleAuthority.js` – Belső capability tokenek a munkamenet által vezérelt kiválasztáshoz, a verifier-eredmény elfogadásához és az alkalmazott állapot beállításához; nem publikus API.
+
+- **CI-visszaellenőrzés (2026-12-11):** a 3D generator regression workflow sikeres a `e8deebee24d853a166e2fda86e40120d72f142d3` commiton; `npm test`, export artifact validálás és JavaScript-szintaxisellenőrzés rendben.
