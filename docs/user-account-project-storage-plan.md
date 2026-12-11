@@ -1,6 +1,6 @@
 # Felhasználói fiók, projektek és tárhely – műszaki és üzleti terv
 
-Állapot: **TERVEZÉSI ALAP – implementáció még nem kezdődött**
+Állapot: **ELFOGADOTT ARCHITEKTÚRAI IRÁNY – az IndexedDB-alapú helyi adattár első része már létezik; a teljes fiók-, mentési és felhőrendszer még nincs kész.**
 Dátum: 2026-12-11
 Célág: `feature/multicolor-3mf`
 
@@ -231,53 +231,86 @@ A végleges megoldás előtt adatvédelmi és jogi felülvizsgálat szükséges,
 
 ## 11. Fejlesztési szakaszok és elfogadási kritériumok
 
-### A. szakasz – Projektadat-séma
-- közös, verziózott projektformátum;
-- modulazonosító és migrációs stratégia;
-- eszközfüggetlen dokumentum API.
-**Elfogadás:** Litofán/Dombormű és Kulcstartó projekt paramétervesztés nélkül szerializálható és visszatölthető.
+A projektet hat egymásra épülő szakaszban valósítjuk meg. A sorrend szándékos: a mentési és projekt-életciklus alapnak a generátorok teljes Studio Core-integrációja előtt kell elkészülnie, hogy az új univerzális Studio és a későbbi generátorok már ugyanazt a szolgáltatást használják.
 
-### B. szakasz – Helyi mentési motor
-- IndexedDB repository;
-- automatikus mentés;
-- helyi projektlista;
-- helyi import/export archívum;
-- helyi tárhelyhiba kezelése.
-**Elfogadás:** oldalfrissítés, böngésző bezárása és újranyitása után az aktív projekt visszaáll; szimulált kvótahiba nem okoz adatvesztést.
+### 1. szakasz – Felhasználói fiók és adatmodell
 
-### C. szakasz – Projektkezelő UI
-- új, megnyitás, másolat, átnevezés, archiválás, törlés;
-- mentési állapotok;
-- szerkesztőváltás és projektváltás megerősítése.
-**Elfogadás:** mentetlen állapot nem dobható el csendben; inkompatibilis modulváltás figyelmeztet.
+- Felhasználói fiók, profil, hitelesítési állapot és jogosultsági modell megtervezése.
+- A felhasználói profil, alkalmazásbeállítások, projektek, fájl-eszközök és későbbi számlázási adatok külön adatdoménbe szervezése.
+- Eszköz- és munkamenet-nyilvántartás előkészítése; egy felhasználó több eszközről is dolgozhasson.
+- Tulajdonosi és hozzáférés-ellenőrzési szabályok rögzítése.
+- A szerveroldali fiókmodell előkészítése úgy, hogy a helyi, bejelentkezés nélküli használat se szűnjön meg.
 
-### D. szakasz – Fiók és beállítások
-- profil és nyelv;
-- alkalmazásbeállítások;
-- biztonság/adatvédelem;
-- előfizetési felület kezdeti adatmodellje.
-**Elfogadás:** a felhasználói beállítások külön tárolódnak a projektadatoktól, és bejelentkezés után visszaállnak.
+**Elfogadás:** dokumentált adatmodell és jogosultsági mátrix; a helyi projektek tulajdonosi/fiók-kapcsolata később biztonságosan kialakítható; a profil- és projektadatok nem keverednek.
 
-### E. szakasz – Felhőszinkron alap
-- fiókhoz kötött projekt API;
-- feltöltés/letöltés;
-- revíziók, konfliktusmásolat;
-- kvótakezelés.
-**Elfogadás:** munkahelyi gépen szinkronizált projekt otthoni gépen megnyitható; megszakadt feltöltés nem jelölődik sikeresnek.
+### 2. szakasz – Közös, verziózott projektformátum
 
-### F. szakasz – Tárhelykezelő és csomagok
-- kvótamérő;
-- 80/95/100%-os figyelmeztetés;
-- törlés/archiválás/bővítés;
-- csomag- és jogosultságkezelés.
-**Elfogadás:** kvótán felüli feltöltés biztonságosan blokkolódik, helyi mentés tovább működik, régi projekt nem íródik felül.
+- A generátorfüggetlen `.stlproj` dokumentumformátum véglegesítése.
+- Közös metaadatok: projektazonosító, név, létrehozás/módosítás ideje, séma- és szerkesztőverzió.
+- Generátorspecifikus névterek és adatok: paraméterek, objektumok, transzformációk, rétegek, szövegek és szerkesztési állapot.
+- Forrásképek és egyéb mellékletek manifestje, MIME-típussal, mérettel és ellenőrzőösszeggel.
+- Migrációs és kompatibilitási stratégia régebbi és újabb projektverziókhoz.
+- A generált STL/3MF fájlok ne legyenek kötelező részei a szerkeszthető projektnek; újraépíthető kimenetek alapértelmezésben ne duplázzák a tárhelyhasználatot.
 
-### G. szakasz – Üzemi élesítés
-- monitorozás, költségmérés;
-- adatvédelmi és biztonsági ellenőrzés;
-- terhelés- és helyreállítási tesztek;
-- számlázási és csomagváltási folyamat.
-**Elfogadás:** dokumentált helyreállítás, törlési és supportfolyamat; mért költségek alapján jóváhagyott csomagárak.
+**Elfogadás:** legalább a jelenlegi Litofán/Dombor és Kulcstartó projektek veszteség nélkül szerializálhatók és visszatölthetők; ismeretlen vagy újabb séma nem írható felül csendben.
+
+### 3. szakasz – Helyi automatikus mentési motor
+
+- A meglévő `js/projectRepository.js` IndexedDB-alapú adattár auditja és továbbfejlesztése; párhuzamos, második adattár nem készül.
+- A közös projektformátum bekötése a helyi repositoryba.
+- Automatikus, késleltetett/összevont mentés és tranzakciós írás.
+- Mentési állapotok: „Mentés folyamatban”, „Helyben mentve”, „Felhőszinkronra vár”, „Mentési hiba”.
+- Helyi pillanatképek, visszaállítás és korlátozott verzió-/undo előzmények.
+- Offline működés, tárhelykvóta- és íráshiba-kezelés.
+- Projekt-archívum export/import, hogy a felhasználó felhő nélkül is vihesse a munkáját.
+
+**Elfogadás:** újratöltés és böngésző-újraindítás után a projekt visszaállítható; szimulált írási vagy kvótahiba nem okoz csendes adatvesztést; a mentési hiba látható és újrapróbálható.
+
+### 4. szakasz – Projektkezelő felület
+
+- A meglévő projektműveletek és nézetek auditja; a már működő részeket tovább kell használni, nem újraírni.
+- Új projekt, megnyitás, mentés, „Mentés új projektként”, másolás, átnevezés, kedvencek, archiválás és törlés.
+- Keresés, típus szerinti szűrés, rendezés, legutóbbi projektek, megosztott elemek és sablonok előkészítése.
+- Projekt-részletező nézet előnézettel, fájl-/méretadatokkal, címkékkel és verziótörténettel.
+- Mentetlen módosítások és szerkesztő-/projektváltás biztonságos kezelése.
+- Reszponzív desktop, tablet és mobil felület a külön `docs/project-manager-responsive-design.md` dokumentumban rögzített szabályok szerint.
+
+**Elfogadás:** a felhasználó a projektet adatvesztés nélkül létrehozhatja, megnyithatja, másolhatja, átnevezheti és törölheti; minden művelet visszajelzést ad; mobilon a kártyák jól olvashatók és érintésre kényelmesek.
+
+### 5. szakasz – Felhasználói profil és beállítások
+
+- Profiladatok, megjelenített név, profilkép és nyelv.
+- Alkalmazásbeállítások: téma, mértékegység, alapértelmezett export és szerkesztői preferenciák.
+- Fiók és biztonság: hitelesítési mód, aktív munkamenetek/eszközök, kijelentkezés.
+- Adatvédelem, adatexport és fióktörlési folyamat előkészítése.
+- Szinkronpreferenciák és értesítési beállítások előkészítése; felhőfunkció csak a 6. szakaszban aktiválható.
+
+**Elfogadás:** a profil és alkalmazásbeállítások külön tárolódnak a projektadatoktól; bejelentkezett felhasználónál visszaállnak, helyi használat esetén pedig az alapvető szerkesztés és mentés továbbra is működik.
+
+### 6. szakasz – Felhőszinkron és tárhelykezelés
+
+- Hitelesített, fiókhoz kötött projekt API és felhő-asset tárolás.
+- Felhasználó által bekapcsolható automatikus szinkron és „Szinkronizálás most” művelet.
+- Feltöltés/letöltés, ellenőrzőösszeg, megszakadt feltöltés kezelése és szerveroldali kvóta-foglalás.
+- Eszközök közötti revíziókövetés és konfliktuskezelés; első verzióban konfliktus esetén külön másolat, nem vak felülírás.
+- Helyi és felhőpéldány külön állapotjelzése.
+- Tárhelykezelő: teljes/felhasznált/szabad kvóta, kategóriánkénti és projektenkénti méret, rendezés, archiválás, felhőből törlés a helyi példány megtartásával.
+- 80/95/100%-os kvótafigyelmeztetés; kvóta betelésekor a felhőfeltöltés blokkolódik, de a helyi mentés folytatódik.
+- Csomagonként eltérő, később bővíthető felhőkvóta; a végleges csomagméretek és árak mérés alapján rögzítendők.
+
+**Elfogadás:** egy eszközön feltöltött projekt egy másik bejelentkezett eszközön megnyitható; párhuzamos szerkesztés nem írja felül csendben a másik változatot; kvótatúllépés nem okoz adatvesztést; a helyi mentés felhőhiba esetén is működik.
+
+### Későbbi 7. szakasz – Előfizetés és fizetési rendszer
+
+Ez a jelenlegi munkacsomag hatókörén kívül esik. A csomag- és jogosultsági modell előkészítése megtörténhet, de fizetési szolgáltató, előfizetés-aktiválás, számlázás és webhook-integráció csak a hat szakasz lezárása és külön jóváhagyás után kezdhető el.
+
+### Közös minőségi kapuk minden szakaszhoz
+
+- A meglévő Litofán, Dombor, Kulcstartó és más generátorok működése nem romolhat.
+- A meglévő `js/projectRepository.js` és a már bekötött projektkezelő-funkciók felmérése kötelező; működő részt nem duplikálunk.
+- Minden adatmodell- és tárolási változáshoz migrációs és visszaállítási teszt tartozik.
+- A „MEGVALÓSÍTOTT” és „ELLENŐRZÖTT” státusz nem keverhető: a forráskód megléte önmagában nem bizonyít működést.
+- A `main` ág érintetlen marad; a fejlesztés a `feature/multicolor-3mf` ágon történik.
 
 ## 12. Mérőszámok
 
