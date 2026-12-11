@@ -56,8 +56,8 @@ test("mesh fingerprint changes when geometry, topology, attributes or metadata c
 });
 
 test("fingerprint rejects unsupported and oversized inputs", async () => {
-  assert.rejects(() => fingerprintMesh({ metadata: new Date() }), /plain objects/);
-  assert.rejects(() => fingerprintMesh(fixture(), { maxBytes: 8 }), /byte limit/);
+  await assert.rejects(() => fingerprintMesh({ metadata: new Date() }), /plain objects/);
+  await assert.rejects(() => fingerprintMesh(fixture(), { maxBytes: 8 }), /byte limit/);
 });
 
 test("repair session factory stores the fingerprint of its protected source snapshot", async () => {
