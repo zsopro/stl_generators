@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1 core and provenance layer implemented; focused provenance tests added.  
+**Status:** Phase 1 core, provenance, bounded undo/redo and validated session restore implemented; focused regression tests added.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
@@ -31,7 +31,7 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 - `repairCandidate.js` – independent candidate mesh, diagnostics/metadata, lifecycle and journal events.
 - `meshFingerprint.js` – canonical SHA-256 fingerprint for mesh geometry, topology, attributes and plain metadata.
 - `textEncoding.js` – browser/Node UTF-8 encoder access without Node-only imports.
-- `operationJournal.js` – append-only event log, sealed SHA-256 chain and chain verification.
+- `operationJournal.js` – append-only event log, sealed SHA-256 chain, chain verification and verified-seal restoration.\n- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.\n- `sessionSerialization.js` – typed-array-aware, versioned session bundle serialization and strict plain-data decoding.
 - `repairReport.js` – before/after repair-run report and skipped-check coverage.
 
 ## Planned modules
