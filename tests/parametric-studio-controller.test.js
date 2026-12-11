@@ -44,7 +44,7 @@ test("alignment uses transformed geometric bounds rather than object origins",()
 test("Boolean result becomes an editable derived mesh and undo restores operands",()=>{
  const c=new ParametricSceneController();const a=c.add("box"),b=c.add("sphere");c.selectMany([a,b]);
  const id=c.replaceSelectionWithMesh({positions:[0,0,0,10,0,0,0,10,0,0,0,10],indices:[0,1,2,0,2,3]},{operation:"union"});
- assert.equal(c.getState().scene.objects.length,1);assert.equal(c.getState().scene.objects[0].type,"mesh");assert.equal(c.getState().selectedId,id);
+ assert.equal(c.getState().scene.objects.length,1);assert.equal(c.getState().scene.objects[0].type,"mesh");assert.equal(c.getState().scene.objects[0].metadata.operation,"union");assert.equal(c.getState().selectedId,id);
  const asset=createGenericAssetFromParametricScene(c.getState().scene);assert.equal(asset.meshes.length,1);assert.equal(asset.meshes[0].indices.length,6);
  c.undo();assert.equal(c.getState().scene.objects.length,2);
 });
