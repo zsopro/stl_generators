@@ -38,6 +38,9 @@ test("segmentation detects connected components and returns contours", () => {
   assert.equal(result.segmentation.regions[0].area, 3);
   assert.ok(result.segmentation.regions[0].contours[0].length >= 4);
   assert.equal(result.segmentation.regions[0].perimeter, 8);
+  assert.deepEqual(result.segmentation.regions[0].geometry.bounds, result.segmentation.regions[0].bounds);
+  assert.equal(result.segmentation.regions[0].statistics.areaPixels, 3);
+  assert.equal(result.segmentation.regions[0].geometry.contours, result.segmentation.regions[0].contours);
 });
 
 test("noise filtering discards small regions without changing the source", () => {
