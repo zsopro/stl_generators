@@ -377,3 +377,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/editor.js` – A lézeres kijelölés, objektummozgatás, méretezés és forgatás most már a közös `InteractionCore` vezérlőn keresztül fut; a meglévő node-szerkesztés és rajzeszközök saját útvonala változatlan.
 - `js/interaction/adapters/laser.js` – A lézer adapter dinamikusan az aktuális dokumentumot használja, mm-alapú world transzformációkat ad, és a közös core számára biztosítja a move/resize/rotate leképezést.
 - `tests/interaction-core.test.js` – Külön teszteli a lézeradapter közös core-on keresztüli mozgatását, méretezését és forgatását.
+
+
+## CI-hiba javítása és lézeres fejléc arculat
+- `js/operationFeedback.js` – A DOM-renderelő réteg böngészőn kívül biztonságosan kihagyja a DOM-műveleteket; a folyamatállapot-kezelés Node.js tesztkörnyezetben is futtatható.
+- `tests/operation-feedback.test.js` – Külön teszteli a futás/siker/ürítés állapotát DOM nélküli környezetben.
+- `laser-vector.html` – A standard, balra rendezett „3D STL Stúdió” márkanév visszakerült a fejlécbe, és a főoldalra mutató Home linkként működik; a „Lézer” visszalépő link külön maradt.
+- `css/laserVector.css` – A fejléc márkajelzése asztali és mobil nézetben a Studio arculathoz igazodik.
