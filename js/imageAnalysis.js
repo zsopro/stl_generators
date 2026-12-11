@@ -191,8 +191,8 @@ export function analyzeImage(image, options = {}) {
   const keptMask = new Uint8Array(count);
   for (let i = 0; i < count; i++) keptMask[i] = labels[i] ? 1 : 0;
   return {
-    version: "m06.1",
-    source: { width, height },
+    version: "m06.2",
+    source: { width, height, metadata: { ...(image.metadata || {}) } },
     settings: { threshold, thresholdMode: requestedThreshold === "otsu" ? "otsu" : "fixed", invert, connectivity, minRegionArea },
     tone: analyzeToneDistribution(image),
     segmentation: { mask: keptMask, labels, foregroundPixels: keptMask.reduce((sum, value) => sum + value, 0), regions },
