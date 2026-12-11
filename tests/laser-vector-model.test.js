@@ -7,7 +7,7 @@ import {generateToolpaths} from "../js/vector/toolpathGenerator.js";
 
 test("laser document v8 migrates older objects and preserves text/raster metadata",()=>{
  const doc=normalizeDocument({version:5,objects:[{id:"v1",type:"text",x:2,y:3,w:20,h:8,text:"TEST",fontSize:8},{id:"v2",type:"image",imageSource:"data:image/png;base64,AA==",imageData:"data:image/png;base64,AA==",rasterWidth:2,rasterHeight:3,rasterOptions:{brightness:20,dither:"bayer"}}]});
- assert.equal(doc.version,8);
+ assert.equal(doc.version,9);
  assert.equal(doc.objects[0].text,"TEST");
  assert.equal(doc.objects[1].rasterWidth,2);
  assert.equal(doc.objects[1].rasterOptions.dither,"bayer");
@@ -167,7 +167,7 @@ test("image pipeline fits imported artwork inside bounds without distorting aspe
 test("image pipeline document migration preserves transform and crop options",()=>{
  const doc=normalizeDocument({objects:[{id:"i1",type:"image",w:20,h:10,rasterOptions:{colorMode:"color",rotation:90,flipX:true,flipY:true,crop:{x:.1,y:.2,width:.5,height:.4}}}]});
  const options=doc.objects[0].rasterOptions;
- assert.equal(doc.version,8);assert.equal(options.colorMode,"color");assert.equal(options.rotation,90);assert.equal(options.flipX,true);assert.equal(options.flipY,true);
+ assert.equal(doc.version,9);assert.equal(options.colorMode,"color");assert.equal(options.rotation,90);assert.equal(options.flipX,true);assert.equal(options.flipY,true);
  assert.deepEqual(options.crop,{x:.1,y:.2,width:.5,height:.4});
  const legacy=normalizeDocument({objects:[{id:"old",type:"image",rasterOptions:{brightness:12}}]}).objects[0].rasterOptions;
  assert.equal(legacy.colorMode,"grayscale");assert.equal(legacy.rotation,0);assert.deepEqual(legacy.crop,{x:0,y:0,width:1,height:1});
