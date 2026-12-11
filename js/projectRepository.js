@@ -104,6 +104,7 @@ export async function saveProject({ id, name, state, sourceImage = null, analysi
     const record = {
       id: existing?.id || id || createProjectId(),
       schemaVersion: PROJECT_SCHEMA_VERSION,
+      recordType: existing?.recordType || recordType,
       name: normalizedName,
       mode: typeof normalizedState.mode === "string" ? normalizedState.mode : "unknown",
       state: normalizedState,
@@ -129,6 +130,7 @@ export async function listProjects() {
     const records = await requestResult(transaction.objectStore(PROJECT_STORE_NAME).getAll());
     await done;
     return records
+      .filter(record => record.recordType !== "recovery" && record.id !== STUDIO_RECOVERY_ID)
       .map(({ id, schemaVersion, name, mode, createdAt, updatedAt, sourceImage }) => ({
         id, schemaVersion, name, mode, createdAt, updatedAt,
         hasSourceImage: Boolean(sourceImage),
