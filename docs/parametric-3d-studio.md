@@ -1,6 +1,6 @@
 # Parametrikus 3D Studio – műszaki terv
 
-Állapot: **ELFOGADOTT FEJLESZTÉSI FELADAT – ALAPOZÁS FOLYAMATBAN**  
+Állapot: **0. SZAKASZ ALAPOZÁSA ELKÉSZÜLT; 1. SZAKASZ MAGJA IMPLEMENTÁLVA, CI-ELLENŐRZÉSRE VÁR**  
 Dátum: 2026-12-11  
 Célág: `feature/multicolor-3mf`
 
@@ -48,13 +48,22 @@ Ezekhez igazolt geometriai kernel kell; nem készítünk látszatműveletet, ame
 
 ## Fejlesztési szakaszok
 
-- [FOLYAMATBAN] 0. szakasz – architektúra, adatmodell és felelősségi határok.
-- [KÖVETKEZŐ] 1. szakasz – jelenetdokumentum és primitív geometriák, egységtesztekkel.
+- [ELKÉSZÜLT] 0. szakasz – architektúra, adatmodell és felelősségi határok.
+- [IMPLEMENTÁLVA, AUTOMATIZÁLT TESZT A CI-BEN FUT] 1. szakasz – jelenetdokumentum és primitív geometriák: téglatest, henger, gömb, kúp; egységtesztek.
 - [TERVEZETT] 2. szakasz – önálló Studio UI, objektumlista és paraméter-Inspector.
 - [TERVEZETT] 3. szakasz – kijelölés és transzformációs eszközök.
 - [TERVEZETT] 4. szakasz – ThreeViewport és Export Manager adapterek.
 - [TERVEZETT] 5. szakasz – első paraméteres termék-generátor (rugalmas tartó / konzol).
 - [KÉSŐBB] 6. szakasz – geometriai kernel kiválasztása és boolean/fillet/chamfer megvalósíthatósági vizsgálata.
+
+## Megvalósított alapmodulok
+
+- `js/parametric3d/sceneDocument.js`: v1 jelenetdokumentum, mm egység, egyedi objektumazonosítók, primitívparaméterek és transzformációk validálása; objektum hozzáadás/frissítés/törlés és klónozás.
+- `js/parametric3d/primitiveGeometry.js`: Three.js-független, indexelt háromszöghálók a négy MVP primitívhez.
+- `tests/parametric-3d-studio.test.js`: dokumentumműveletek, hibás paraméterek és geometriai kimenetek regressziótesztje.
+- `npm run test:parametric`; a fő `npm test` folyamat is meghívja.
+
+A viewport/UI integráció még nem készült el; az eddigi eredmény nem tekinthető kész, használható Studio-felületnek.
 
 ## Minőségi kapuk
 
