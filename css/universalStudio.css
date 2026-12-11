@@ -189,3 +189,11 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
 #workspaceRoot .studio-save-status{font-size:.62rem;color:#9ce8c3;white-space:nowrap}
 #workspaceRoot .studio-editor-heading-copy h1{max-width:min(36vw,420px)}
 @media(max-width:760px){#workspaceRoot .studio-save-status{display:none}}
+
+@media(max-width:760px){
+ #workspaceRoot .studio-editor-heading{flex-wrap:nowrap}
+ #workspaceRoot .studio-toolbar-main{flex-wrap:nowrap}
+ #workspaceRoot .studio-category-tools{flex:1 1 auto;order:initial;justify-content:flex-start}
+ #workspaceRoot .studio-category-btn{flex:0 0 46px;width:46px}
+ #workspaceRoot .studio-heading-actions #studioSaveBtn{display:none}
+}
