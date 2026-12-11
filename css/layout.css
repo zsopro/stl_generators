@@ -1242,3 +1242,19 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
   .nav-category-toggle { padding:0 3px; font-size:.64rem; }
 }
 .dashboard-laser-card { border-color:color-mix(in srgb,#f08a45 45%,var(--border-subtle)); }
+
+/* Persistent, non-modal operation feedback: visible in the workspace, never a popup. */
+.operation-feedback{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:11px 14px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-elevated);color:var(--text-main);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.operation-feedback[hidden]{display:none}
+.operation-feedback-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-start);font-weight:850}
+.operation-feedback[data-state=running] .operation-feedback-icon{width:18px;height:18px;flex-basis:18px;margin:0 5px;border:2px solid var(--border-subtle);border-top-color:var(--accent-start);border-radius:50%;animation:operation-spin .8s linear infinite}
+.operation-feedback[data-state=success] .operation-feedback-icon{background:rgba(48,170,112,.14);color:#269b68}
+.operation-feedback[data-state=error] .operation-feedback-icon{background:rgba(214,74,74,.14);color:#d64a4a}
+.operation-feedback-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.operation-feedback-title{font-size:.82rem;font-weight:750}
+.operation-feedback-detail{color:var(--text-muted);font-size:.74rem;line-height:1.4;overflow-wrap:anywhere}
+.operation-feedback-progress{display:block;flex:0 1 140px;height:5px;overflow:hidden;border-radius:99px;background:var(--border-subtle)}
+.operation-feedback-progress[hidden]{display:none}
+.operation-feedback-progress>span{display:block;height:100%;border-radius:inherit;background:var(--accent-start);transition:width .18s ease}
+@keyframes operation-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.operation-feedback{margin:0 9px 8px;padding:10px}.operation-feedback-progress{flex-basis:64px}}
