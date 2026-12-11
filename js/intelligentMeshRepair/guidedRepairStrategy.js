@@ -64,23 +64,36 @@ function mapContourToBoundary(mesh, contour, loops, tolerance) {
   if(!Array.isArray(contour?.anchors)||contour.anchors.length<3)throw new Error("A zárt kontúr legalább három felületi pontot igényel.");
   const mapped=[];
   for(const anchor of contour.anchors){
-    let best=-1,bestDistance=Infinity;
-    for(let vertex=0;vertex<mesh.vertexCount;vertex++){
-      const offset=vertex*3;
-      const distance=Math.hypot(
-        mesh.positions[offset]-anchor.position[0],
-        mesh.positions[offset+1]-anchor.position[1],
-        mesh.positions[offset+2]-anchor.position[2]
-      );
-      if(distance<bestDistance){bestDistance=distance;best=vertex;}
+    let best=null,bestDistance=Infinity;
+    for(let loopIndex=0;loopIndex<loops.length;loopIndex++){
+      const loop=loops[loopIndex];
+      if(Number.isInteger(anchor.vertexIndex)){
+        const edgeIndex=loop.indexOf(anchor.vertexIndex);
+        if(edgeIndex>=0){best={loopIndex,edgeIndex};bestDistance=0;break;}
+      }
+      for(let edgeIndex=0;edgeIndex<loop.length;edgeIndex++){
+        const a=loop[edgeIndex]*3,b=loop[(edgeIndex+1)%loop.length]*3;
+        const ab=[mesh.positions[b]-mesh.positions[a],mesh.positions[b+1]-mesh.positions[a+1],mesh.positions[b+2]-mesh.positions[a+2]];
+        const ap=[anchor.position[0]-mesh.positions[a],anchor.position[1]-mesh.positions[a+1],anchor.position[2]-mesh.positions[a+2]];
+        const length2=ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2];
+        if(length2<=1e-20)continue;
+        const t=Math.max(0,Math.min(1,(ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/length2));
+        const dx=ap[0]-ab[0]*t,dy=ap[1]-ab[1]*t,dz=ap[2]-ab[2]*t;
+        const distance=Math.hypot(dx,dy,dz);
+        if(distance<bestDistance){bestDistance=distance;best={loopIndex,edgeIndex};}
+      }
     }
-    if(bestDistance>tolerance)throw new Error("A kontúr egyik pontja nem illeszkedik kellő pontossággal egy határhurok csúcsára. Jelöld újra a lyuk peremén.");
-    if(mapped.includes(best))throw new Error("A kontúr több pontja ugyanarra a határcsúcsra esik. Jelölj minden peremcsúcsot egyszer.");
+    if(!best||bestDistance>tolerance)throw new Error("A kontúr egyik pontja nem illeszkedik kellő pontossággal egy határélre. Jelöld újra a lyuk peremén.");
     mapped.push(best);
   }
-  const matches=loops.filter(loop=>sameCyclicLoop(mapped,loop));
-  if(matches.length!==1)throw new Error("A kézi kontúr nem egyezik pontosan egy egyszerű, zárt hálóhatár-hurokkal.");
-  return matches[0];
+  const loopIds=new Set(mapped.map(item=>item.loopIndex));
+  if(loopIds.size!==1)throw new Error("A kontúr pontjai több különböző határhurokra esnek.");
+  const loopIndex=mapped[0].loopIndex,loop=loops[loopIndex],edgeIds=mapped.map(item=>item.edgeIndex);
+  if(new Set(edgeIds).size!==edgeIds.length)throw new Error("A kontúr több pontja ugyanarra a határszakaszra esik. Jelölj legalább három különböző peremszakaszt.");
+  const forward=edgeIds.reduce((sum,value,index)=>sum+(edgeIds[(index+1)%edgeIds.length]-value+loop.length)%loop.length,0);
+  const reverse=edgeIds.reduce((sum,value,index)=>sum+(value-edgeIds[(index+1)%edgeIds.length]+loop.length)%loop.length,0);
+  if(forward!==loop.length&&reverse!==loop.length)throw new Error("A kontúrpontokat a határvonal mentén, megszakítás nélküli sorrendben kell megadni.");
+  return loop;
 }
 
 function projectLoop(mesh, loop) {
@@ -156,7 +169,7 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
   if(contours.length!==1)throw new Error("Pontosan egy kiválasztott zárt kontúr szükséges az irányított lezáráshoz.");
   const analysis=analyzeMeshPatterns(source);
   const loops=directedBoundaryLoops(source);
-  const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*1e-5);
+  const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*0.003);
   const loop=mapContourToBoundary(source,contours[0],loops,tolerance);
   const projected=projectLoop(source,loop);
   const faceIndices=triangulateSimplePolygon(projected.points).flatMap(face=>face.map(index=>loop[index]));
@@ -177,7 +190,7 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
       candidateFingerprint,
       guidanceId:contours[0].id,
       matchedBoundaryVertices:loop.slice(),
-      matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length).map(region=>region.id),
+      matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length&&region.vertexIds.every(vertex=>loop.includes(vertex))).map(region=>region.id),
       risk:"medium",
       changes:{filledLoops:1,filledTriangles:faceIndices.length/3,addedVertices:0},
       finalizationAllowed:false
