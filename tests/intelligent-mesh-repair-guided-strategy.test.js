@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { RepairSession } from "../js/intelligentMeshRepair/repairSession.js";
+import { RepairGuidance } from "../js/intelligentMeshRepair/repairGuidance.js";
+import { generateGuidedBoundaryCandidate } from "../js/intelligentMeshRepair/guidedRepairStrategy.js";
+import { verifyRepairCandidate } from "../js/intelligentMeshRepair/repairVerifier.js";
+
+function openTetrahedron(){
+  return {
+    positions:new Float32Array([0,0,0, 1,0,0, 0,1,0, 0,0,1]),
+    indices:new Uint32Array([0,1,3, 1,2,3, 2,0,3]),
+    vertexCount:4,triangleCount:3
+  };
+}
+test("guided closed contour creates an independent cap candidate and verifier accepts the repaired tetrahedron",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addClosedContour([{vertexIndex:0},{vertexIndex:1},{vertexIndex:2}]);
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.loopVertexCount,3);
+  assert.equal(result.addedTriangleCount,1);
+  assert.equal(result.candidate.strategyId,"guided.boundary.contour-cap.v1");
+  assert.equal(result.candidate.getMesh().triangleCount,4);
+  assert.equal(session.getSourceMesh().triangleCount,3);
+  session.selectCandidate(result.candidate.id);
+  const verified=await verifyRepairCandidate({session,candidateId:result.candidate.id});
+  assert.equal(verified.status,"pass");
+});
+test("guided repair rejects a contour that does not match the source boundary",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addClosedContour([{vertexIndex:0},{vertexIndex:1},{vertexIndex:3}]);
+  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/does not match|nem egyezik/);
+});
+test("guided repair rejects stale source guidance and missing contours",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create({...source,positions:new Float32Array([0,0,0,2,0,0,0,1,0,0,0,1])});
+  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/másik vagy módosult/);
+  const empty=await RepairGuidance.create(source);
+  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance:empty}),/zárt kontúr/);
+});
