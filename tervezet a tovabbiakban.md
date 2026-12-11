@@ -787,3 +787,15 @@ Következő feladatok:
 6. Desktop-, tablet- és mobil-ellenőrzés; megosztható képernyőképeken is legyen azonnal felismerhető a platform.
 
 A kategóriaszínek és munkafolyamatok csak a közös Design Systemen keresztül vezethetők be; önálló, a platform arculatától eltérő dizájn nem fogadható el.
+
+
+## Platform Design System – első négy szakasz állapota (2026-12-11)
+
+- [ELKÉSZÜLT] 1. szakasz – a meglévő közös UI, téma, navigáció és shell forráskód-auditja; részletek: `docs/design-system-audit.md`.
+- [ELKÉSZÜLT] 2. szakasz – közös Design Token alap: `css/design-tokens.css`.
+- [ELKÉSZÜLT] 3. szakasz – opt-in közös UI-komponensek: `css/ui-components.css`.
+- [ELKÉSZÜLT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] 4. szakasz – Platform Shell és főoldali navigáció: `css/platform-shell.css`, `js/platformShell.js`, bekötve az `index.html` és `appShell.js` fájlokba.
+- [KÖVETKEZŐ] 5. szakasz – kategóriaszínek és témakezelés teljes összehangolása.
+- [KÉSŐBB] A Generátorok kategória külön auditja és átvezetése, kizárólag a párhuzamos generátorátalakítás lezárulta után.
+
+A mostani munkacsomag nem módosította a Generátorok kategória oldalait, generátorlogikáját vagy Studio munkafelületét. A főoldali kategóriacsempék csak a Platform Shell részeként maradtak érintetlenül.
