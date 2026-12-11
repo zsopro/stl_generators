@@ -1,0 +1,124 @@
+import { ParametricSceneController } from "./sceneController.js";
+import { ParametricViewportAdapter } from "./viewportAdapter.js";
+import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
+import { saveProject, listProjects, loadProject, deleteProject } from "../projectRepository.js";
+import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
+
+const $=id=>document.getElementById(id);
+const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
+const icons={box:"▰",cylinder:"◯",sphere:"●",cone:"△"};
+const geometryFields={
+  box:[["widthMm","Szélesség"],["depthMm","Mélység"],["heightMm","Magasság"]],
+  cylinder:[["radiusTopMm","Felső sugár"],["radiusBottomMm","Alsó sugár"],["heightMm","Magasság"],["radialSegments","Szegmensek"]],
+  sphere:[["radiusMm","Sugár"],["widthSegments","Vízszintes szegmens"],["heightSegments","Függőleges szegmens"]],
+  cone:[["radiusMm","Sugár"],["heightMm","Magasság"],["radialSegments","Szegmensek"]]
+};
+let state,controller,viewport,transformBefore=null,currentProjectId=null;
+const toast=message=>{const el=$("studioToast");el.textContent=message;el.classList.add("visible");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("visible"),2100);};
+const selected=()=>state.scene.objects.find(item=>item.id===state.selectedId)||null;
+const fmt=value=>Number(value.toFixed(3));
+function render(next,reason){
+  state=next;
+  $("objectCount").textContent=String(state.scene.objects.length);
+  $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
+  $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
+  $("undoBtn").disabled=!state.canUndo;$("redoBtn").disabled=!state.canRedo;
+  const treeNodes=[];
+  const groups=state.scene.groups||[];
+  for(const group of groups){
+    const members=state.scene.objects.filter(item=>item.groupId===group.id);
+    if(!members.length)continue;
+    const heading=document.createElement("div");heading.className="tree-group-heading";heading.textContent="▤ "+group.name;treeNodes.push(heading);
+    for(const item of members)treeNodes.push(makeTreeRow(item,true));
+  }
+  for(const item of state.scene.objects.filter(item=>!item.groupId))treeNodes.push(makeTreeRow(item,false));
+  $("objectTree").replaceChildren(...treeNodes);
+  function makeTreeRow(item,inGroup){
+    const selectedIds=state.selectedIds|| (state.selectedId?[state.selectedId]:[]);
+    const button=document.createElement("button");button.type="button";button.className=`tree-row${selectedIds.includes(item.id)?" selected":""}${inGroup?" in-group":""}`;button.setAttribute("role","treeitem");button.setAttribute("aria-selected",String(selectedIds.includes(item.id)));button.dataset.id=item.id;
+    const glyph=document.createElement("span");glyph.className="tree-glyph";glyph.textContent=icons[item.type]||"◇";
+    const name=document.createElement("span");name.className="tree-name";name.textContent=item.name;
+    const status=document.createElement("span");status.className="tree-state";status.textContent=item.locked?"▣":(!item.visible?"◌":"");
+    button.append(glyph,name,status);
+    button.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey){const ids=new Set(state.selectedIds||[]);ids.has(item.id)?ids.delete(item.id):ids.add(item.id);controller.selectMany([...ids]);}else controller.select(item.id);});
+    return button;
+  }
+  viewport?.syncScene(state.scene);viewport?.select(state.selectedIds?.length?state.selectedIds:state.selectedId);
+  renderInspector();
+  $("selectionReadout").textContent=selected()?.name||"Nincs kijelölt objektum";
+  $("viewportHint").textContent=selected()?"Kijelölve: "+selected().name:"Objektum kijelöléséhez kattints rá";
+}
+function field(label,key,value,onChange,{step="0.1",min="0.001"}={}){
+  const wrap=document.createElement("label");wrap.className="param-field";const title=document.createElement("span");title.textContent=label;const input=document.createElement("input");input.type="number";input.step=step;input.min=min;input.value=String(value);input.dataset.field=key;
+  input.addEventListener("change",()=>{const number=Number(input.value);if(!Number.isFinite(number)){toast("Érvényes számot adj meg.");return;}try{onChange(number);}catch(error){toast(error.message);render(state,"invalid");}});wrap.append(title,input);return wrap;
+}
+function vectorFields(containerId,values,axis,minimum){
+  const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);if(axis==="scale"&&$("uniformScaleToggle")?.checked)next.fill(next[index]);try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
+}
+function renderInspector(){
+  const item=selected();$("inspectorEmpty").hidden=Boolean(item);$("inspectorContent").hidden=!item;$("inspectorTitle").textContent=item?item.name:"Nincs kijelölés";
+  if(!item)return;
+  $("geometryFields").replaceChildren(...geometryFields[item.type].map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
+  vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
+  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;\n  $("uniformScaleToggle").checked=false;\n  for(const axis of ["X","Y","Z"])$("lockAxis"+axis).checked=false;\n  if(viewport?.transform){viewport.transform.showX=true;viewport.transform.showY=true;viewport.transform.showZ=true;}
+}
+function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
+controller=new ParametricSceneController({onChange:render,historyLimit:20});
+try{
+  viewport=new ParametricViewportAdapter($("parametricViewport"),{
+    onSelect:(id,additive)=>{if(additive){const ids=new Set(state.selectedIds||[]);if(id){ids.has(id)?ids.delete(id):ids.add(id);}controller.selectMany([...ids]);}else controller.select(id);},
+    onTransformStart:()=>{transformBefore=controller.getState().scene;},
+    onTransformPreview:updateTransformFromViewport,
+    onTransformCommit:(id,before,after)=>{if(transformBefore)controller.commitPreview(transformBefore);transformBefore=null;}
+  });
+  $("viewportLoading").remove();
+  viewport.syncScene(state.scene);
+}catch(error){$("viewportLoading").textContent="A 3D nézet nem indítható el: "+error.message;toast("WebGL inicializálási hiba.");}
+$("shapeCatalog").addEventListener("click",event=>{const button=event.target.closest("[data-add-shape]");if(button){controller.add(button.dataset.addShape);toast(labels[button.dataset.addShape]+" hozzáadva.");}});
+$("shapeSearch").addEventListener("input",event=>{const query=event.target.value.toLocaleLowerCase("hu");for(const tile of $("shapeCatalog").children)tile.hidden=!tile.textContent.toLocaleLowerCase("hu").includes(query);});
+$("objectTree").addEventListener("dblclick",event=>{const row=event.target.closest(".tree-row");if(row)viewport?.focus(row.dataset.id);});
+$("duplicateBtn").addEventListener("click",()=>{if(controller.duplicateSelected())toast("Objektum duplikálva.");});
+$("deleteBtn").addEventListener("click",()=>{controller.removeSelected();toast("Objektum törölve.");});
+$("focusBtn").addEventListener("click",()=>viewport?.focus(state.selectedId));
+$("groupBtn").addEventListener("click",()=>{try{const name=window.prompt("Csoport neve:","Új csoport");if(name===null)return;controller.groupSelected(name.trim()||"Csoport");toast("Objektumok csoportosítva.");}catch(error){toast(error.message);}});
+$("ungroupBtn").addEventListener("click",()=>{if(controller.ungroupSelected())toast("Csoport felbontva.");else toast("A kijelölés nem tartozik csoporthoz.");});
+for(const axis of ["X","Y","Z"])$("align"+axis+"Btn").addEventListener("click",()=>{try{controller.alignSelected(axis.toLowerCase(),"center");toast("Objektum-origók igazítva a "+axis+" tengelyen.");}catch(error){toast(error.message);}});
+for(const axis of ["X","Y","Z"])$("lockAxis"+axis).addEventListener("change",()=>{if(viewport?.transform)viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;});
+
+$("viewHomeBtn").addEventListener("click",()=>viewport?.home());$("viewTopBtn").addEventListener("click",()=>viewport?.top());
+$("undoBtn").addEventListener("click",()=>controller.undo());$("redoBtn").addEventListener("click",()=>controller.redo());
+$("snapToggle").addEventListener("change",event=>{if(viewport)viewport.transform.setTranslationSnap(event.target.checked?Number($("snapSize").value):null);});
+$("snapSize").addEventListener("change",()=>{if($("snapToggle").checked)viewport?.transform.setTranslationSnap(Number($("snapSize").value));});
+document.querySelectorAll("[data-tool]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-tool]").forEach(item=>item.classList.toggle("active",item===button));const tool=button.dataset.tool;viewport?.setTool(tool==="select"?"select":tool);}));
+$("objectName").addEventListener("change",event=>{if(selected())controller.updateSelected({name:event.target.value.trim()||selected().name});});
+$("objectVisible").addEventListener("change",event=>{if(selected())controller.updateSelected({visible:event.target.checked});});
+$("objectLocked").addEventListener("change",event=>{if(selected())controller.updateSelected({locked:event.target.checked});});
+$("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("collapsed"));
+$("openShapesBtn").addEventListener("click",()=>$("shapePanel").classList.toggle("mobile-open"));
+$("openInspectorBtn").addEventListener("click",()=>$("inspectorPanel").classList.toggle("mobile-open"));
+async function persistCurrentProject(){
+  try{
+    const name=window.prompt("A projekt neve:",state.scene.name||"Új parametrikus terv");
+    if(name===null)return;
+    const record=await saveProject({id:currentProjectId||undefined,name,state:{mode:"parametric",scene:state.scene}});
+    currentProjectId=record.id;toast("Projekt mentve ezen az eszközön.");
+  }catch(error){toast(error.message||"A projekt mentése nem sikerült.");}
+}
+async function refreshProjectPicker(){
+  const select=$("projectSelect"),empty=$("projectDialogEmpty");
+  const projects=(await listProjects()).filter(item=>item.mode==="parametric");
+  select.replaceChildren(...projects.map(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name+" · "+new Date(project.updatedAt).toLocaleString("hu-HU");return option;}));
+  empty.hidden=projects.length>0;$("loadProjectBtn").disabled=projects.length===0;$("deleteProjectBtn").disabled=projects.length===0;
+  if(currentProjectId&&projects.some(item=>item.id===currentProjectId))select.value=currentProjectId;
+}
+$("saveBtn").addEventListener("click",persistCurrentProject);
+$("openProjectBtn").addEventListener("click",async()=>{try{await refreshProjectPicker();$("projectDialog").showModal();}catch(error){toast(error.message||"A projektek nem tölthetők be.");}});
+$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");currentProjectId=record.id;controller.replaceScene(record.state.scene);viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
+$("deleteProjectBtn").addEventListener("click",async()=>{try{const id=$("projectSelect").value;if(!id)return;if(!window.confirm("Biztosan törlöd ezt a helyi projektet?"))return;await deleteProject(id);if(currentProjectId===id)currentProjectId=null;await refreshProjectPicker();toast("Projekt törölve.");}catch(error){toast(error.message||"A projekt törlése nem sikerült.");}});
+$("projectDialog").addEventListener("click",event=>{if(event.target===$("projectDialog"))$("projectDialog").close();});
+mountExportManagerDialog();
+const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
+exportManager.bind();
+
+document.addEventListener("keydown",event=>{if(event.ctrlKey||event.metaKey){if(event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?controller.redo():controller.undo();}if(event.key.toLowerCase()==="y"){event.preventDefault();controller.redo();}return;}if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const key=event.key.toLowerCase();const tool={q:"select",w:"translate",e:"rotate",r:"scale"}[key];if(tool)document.querySelector(`[data-tool="${tool}"]`)?.click();if(key==="delete"||key==="backspace")controller.removeSelected();if(key==="escape")controller.select(null);});
+window.addEventListener("beforeunload",()=>viewport?.dispose());
