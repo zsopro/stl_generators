@@ -90,6 +90,7 @@ test("color mode groups adjacent similar colors and retains mean RGB per region"
 
 test("color grouping respects the selected connectivity", () => {
   const source = image(2, 2, [[255,0,0],[0,0,0],[0,0,0],[255,0,0]]);
+  source.data[7] = 0; source.data[11] = 0;
   const four = analyzeImage(source, { colorMode: "color", colorDistance: 0, connectivity: 4 });
   const eight = analyzeImage(source, { colorMode: "color", colorDistance: 0, connectivity: 8 });
   assert.equal(four.statistics.detectedRegions, 2);
