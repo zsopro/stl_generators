@@ -1,6 +1,6 @@
 # Phase 3 – Repair candidate generation and ranking
 
-**Status:** Implemented. New candidate/verifier tests: 6/6 passed; export suite: 66/66 passed. Full 3D workflow still reports the pre-existing Parametric Studio controller regression (expected 24 transformed vertices, received undefined).  
+**Status:** Implemented. New candidate/verifier tests: 7/7 passed; export suite: 67/67 passed; Image Analysis: 19/19 passed. Full 3D workflow still reports the pre-existing Parametric Studio controller regression (expected 24 transformed vertices, received undefined).  
 **Branch:** `feature/multicolor-3mf`
 
 ## Purpose
