@@ -495,3 +495,19 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/parametric3d/primitiveGeometry.js` – Téglatest, henger, gömb és kúp determinisztikus indexelt hálóépítése mm-ben.
 - `tests/parametric-3d-studio.test.js` – A jelenetmodell és a primitív geometria automatizált tesztjei.
 - [KORLÁT] A vizuális Studio UI, viewport adapter és Export Manager bekötés még nem készült el.
+
+## Intelligens Mesh Repair – Undo/Redo, session restore és mintafelismerés (2026-12-11)
+
+- `js/intelligentMeshRepair/undoRedoHistory.js` – bounded snapshot-alapú candidate Undo/Redo előzmény, redo-ág kezelése és snapshot restore.
+- `js/intelligentMeshRepair/sessionSerialization.js` – verziózott, typed-array-aware Repair Session bundle encode/decode.
+- `js/intelligentMeshRepair/repairSession.js` – Undo/Redo, bundle export, fingerprint- és journal-ellenőrzött restore.
+- `js/intelligentMeshRepair/repairCandidate.js` – tranzakciós mesh-csere és session által engedélyezett history restore.
+- `js/intelligentMeshRepair/repairLifecycleAuthority.js` – belső history capability.
+- `js/intelligentMeshRepair/phase-1-undo-redo-restore.md` – Undo/Redo és session restore szerződés, korlátok és API.
+- `tests/intelligent-mesh-repair-undo-restore.test.js` – undo/redo, forrásvédelem, branch törlés, typed-array round-trip, fingerprint/journal manipuláció és lifecycle reset tesztek.
+- `js/intelligentMeshRepair/meshPatternAnalyzer.js` – determinisztikus geometriai/topológiai hibaminta-elemzés és régióstatisztikák.
+- `js/intelligentMeshRepair/meshPatternMatcher.js` – verziózott szabályregiszter és stratégiajavaslatok; nem javít és nem alkalmaz mesh-t.
+- `js/intelligentMeshRepair/phase-2-pattern-recognition.md` – a mintafelismerés specifikációja és korlátai.
+- `tests/intelligent-mesh-repair-patterns.test.js` – normalizálás, topológiai hibacsaládok, komponensek, matcher és bemeneti validáció tesztjei.
+- A két új tesztfájl a `npm run test:export` csoport része.
+- **Státusz:** a kód és dokumentáció a `feature/multicolor-3mf` ágra került; a CI-futtatás végleges eredménye szükséges a szakaszok lezárásához.
