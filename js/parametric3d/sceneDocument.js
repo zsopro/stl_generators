@@ -34,7 +34,7 @@ function normalizeObject(object,index) {
   const normalized={id,name:String(object.name||`Object ${index+1}`),type:object.type,groupId:object.groupId==null?null:String(object.groupId),
     parameters:object.type==="mesh"?{}:normalizeParameters(object.type,object.parameters),
     transform:{position:[...transform.position],rotationDeg:[...transform.rotationDeg],scale:[...transform.scale]},
-    visible:object.visible!==false,locked:object.locked===true,color:object.color||"#B7C94A"};
+    visible:object.visible!==false,locked:object.locked===true,color:object.color||"#B7C94A",metadata:object.metadata?JSON.parse(JSON.stringify(object.metadata)):undefined};
   if(object.type==="mesh")normalized.meshData=normalizeMeshData(object.meshData,id);
   return normalized;
 }
