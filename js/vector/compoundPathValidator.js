@@ -15,6 +15,7 @@ export function validateCompoundPath(compound,options={}){
  if(compound?.type!=="compoundPath")errors.push("A vizsgált objektum nem compoundPath.");
  if(!rings.length)errors.push("A compound path nem tartalmaz gyűrűt.");
  const byId=new Map(rings.map(ring=>[String(ring.id),ring]));
+ const outerRings=rings.filter(ring=>ring.role==="outer"),holeRings=rings.filter(ring=>ring.role==="hole");
  const reports=[];
  for(const ring of rings){
   const points=ring.points||[],valid=points.length>=3&&points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
@@ -27,8 +28,16 @@ export function validateCompoundPath(compound,options={}){
    const parent=byId.get(String(ring.parentRingId));
    if(!parent||parent.role!=="outer")errors.push("A(z) "+ring.id+" lyukhoz nem tartozik külső szülőgyűrű.");
    else if(parent.points?.length>=3&&!pointInPolygon(points[0],parent.points))errors.push("A(z) "+ring.id+" lyuk a megadott külső kontúron kívül található.");
+   const containers=outerRings.filter(outer=>outer.points?.length>=3&&pointInPolygon(points[0],outer.points));
+   if(containers.length!==1)errors.push("A(z) "+ring.id+" lyukat pontosan egy külső kontúrnak kell befoglalnia.");
+   else if(String(containers[0].id)!==String(ring.parentRingId))errors.push("A(z) "+ring.id+" lyuk szülőazonosítója nem a befoglaló külső kontúrra mutat.");
+   if(holeRings.some(other=>other!==ring&&other.points?.length>=3&&pointInPolygon(points[0],other.points)))errors.push("A(z) "+ring.id+" lyuk nem ágyazódhat másik lyukba.");
   }
   reports.push({id:ring.id,role:ring.role,area,pointCount:points.length,selfIntersectionCount:intersections.length,valid:Math.abs(area)>EPSILON&&!intersections.length});
+ }
+ for(let i=0;i<outerRings.length;i++)for(let j=i+1;j<outerRings.length;j++){
+  const a=outerRings[i],b=outerRings[j];
+  if(a.points?.length>=3&&b.points?.length>=3&&(pointInPolygon(a.points[0],b.points)||pointInPolygon(b.points[0],a.points)))errors.push("Külső kontúrok nem ágyazódhatnak egymásba egy compound path objektumon belül.");
  }
  for(let i=0;i<rings.length;i++)for(let j=i+1;j<rings.length;j++){
   const a=rings[i],b=rings[j];if(a.points?.length<3||b.points?.length<3)continue;
