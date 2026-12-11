@@ -97,7 +97,7 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 
 ### M06.5 regressziós tesztek
 
-A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions eredményét külön ellenőrizni kell; a forráskódba bekerült tesztek száma jelenleg 19 (13 motor, 2 adapter, 2 szerializálás, 2 teljesítmény smoke). A böngészős Worker-elfogadási teszt még hátravan.
+A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions 2026-12-11-i futásában az M06 tesztcsomag 19/19 teszttel sikeres volt. A teljes 3D regressziós workflow ettől függetlenül egy meglévő parametric-studio-controller teszten elbukott (a 8. tesztben a várt 24 érték undefined lett); a lézeres workflow sikeres. A böngészős Worker-elfogadási teszt még hátravan.
 
 ## M06.6 – Web Worker, megszakítás és teljesítmény
 
@@ -107,7 +107,7 @@ A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső l
 - A request ID védi a felületet az elavult válaszoktól. A Workerben futó szinkron algoritmus nem próbál üzenetből megszakítást feldolgozni: a tényleges leállítás a Worker terminálásával történik.
 - Worker nélküli környezetben a kliens szinkron fallbacket használ. Ebben a fallback módban a futó JS-számítás megszakítása nem garantálható; a felület jelzi, hogy a feldolgozás a főszálon történt.
 - A felület mutatja a feldolgozási időt és a végrehajtási módot, valamint külön Megszakítás gombot ad.
-- A tests/image-analysis-performance.test.js 256×256 és 512×512 determinisztikus mintaképen futtat teljes motoros smoke/performance mérést. Ezek nem merev időkorlátos benchmarkok; az időt kiírják, a kimenet szerkezeti épségét ellenőrzik.
+- A tests/image-analysis-performance.test.js 256×256 és 512×512 determinisztikus mintaképen futtat teljes motoros smoke/performance mérést. Ezek nem merev időkorlátos benchmarkok; az időt kiírják, a kimenet szerkezeti épségét ellenőrzik. A GitHub Actions mért eredménye 84,2 ms (256×256) és 146,4 ms (512×512) volt az adott futtatókörnyezetben.
 
 ## M06.7 – Verziózott régióadatok és projektmentés
 
