@@ -221,3 +221,9 @@ Elkészült kódban:
 - A `verified` állapot csak azonosított, sikeres verifier-eredménnyel érhető el; az `applied` állapot csak ezt követően engedélyezett.
 - A CI sikeréről csak a GitHub Actions futás befejezése után számolunk be.
 
+
+### 1. szakasz – CI-visszaellenőrzés (2026-12-11)
+- [AUTOMATIZÁLT CI SIKERES] A 3D generator regression workflow a `e8deebee24d853a166e2fda86e40120d72f142d3` commiton sikeresen lefutott.
+- `npm test`, a független exportfájl-validálás és a workflow által futtatott JavaScript-szintaxisellenőrzések sikeresek.
+- Ez az 1. szakasz első core implementációját igazolja; a fingerprint, undo/redo, session restore, memória-/méretkorlátok és a legacy adapter továbbra is hátravan.
+- Böngészős, mobilos és szeletelő elfogadási teszt nem történt.
