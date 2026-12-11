@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1 core implemented; automated CI verification pending.  
+**Status:** Phase 1 core implemented; 3D regression workflow passed on 2026-12-11.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
