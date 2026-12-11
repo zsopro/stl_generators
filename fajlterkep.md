@@ -541,3 +541,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/toolpathGenerator.js` – külön külső/lyuk vonalútvonalak és even-odd kitöltés.
 - `js/imageAnalysisVectorAdapter.js` – régiónkénti compound path létrehozás és import előtti validálás.
 - `tests/m06-compound-path.test.js`, `tests/m06-compound-path-validator.test.js` – compound path és validáció regressziók.
+
+## M06.14 – Végponttól végpontig regresszió
+
+- `tests/m06-end-to-end.test.js` – M05 raszter → M06 elemzés → compoundPath → projekt round-trip → lézeres vonal/kitöltési útvonal regresszió.
