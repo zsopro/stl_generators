@@ -1,0 +1,225 @@
+# STL Generators – Platform Design System
+
+Állapot: **ELFOGADOTT PLATFORMALAPELV – részletes UI-implementáció és kategória-audit követendő feladat.**
+Dátum: 2026-12-11
+Célág: `feature/multicolor-3mf`
+
+## 1. Alapvető márkaelv
+
+Az STL Generators egyetlen, egységesen felismerhető platform. A nyolc fő kategória nem nyolc külön alkalmazásdizájnt kap. A felhasználónak bármelyik eszközben ugyanazt a márkát, minőséget és kezelési logikát kell felismernie – akár 3D modellt szerkeszt, hálót javít, fájlt konvertál, nyomtatásra készít elő vagy lézeres munkát végez.
+
+A felismerhetőségnek egy megosztott képernyőképen is működnie kell. A fejléc, logó, navigáció, tipográfia, komponensek és felületi stílus együtt alkotja a platform állandó vizuális aláírását.
+
+**Kötelező szabály: egységes márka, szabályozott kategóriaszínek, munkafolyamatonként eltérő elrendezés.**
+
+## 2. A globálisan állandó elemek
+
+Minden kategória és minden eszköz ugyanazt a közös rendszert használja:
+
+- fejléc, logó, márkajelzés és fő navigáció;
+- profilmenü, értesítések és globális navigációs viselkedés;
+- betűcsaládok, betűméretek, súlyok és tipográfiai hierarchia;
+- ikoncsalád, ikonméretek és ikonhasználati szabályok;
+- gombok, kapcsolók, beviteli mezők, legördülők, fülek és állapotjelzések;
+- kártyák, panelek, csoportdobozok, dialógusok, popoverek és értesítések;
+- szegélyek, lekerekítések, árnyékok, térközök és rétegzési szabályok;
+- fókusz-, hover-, kijelölési, letiltott, betöltési, siker- és hibaállapotok;
+- akadálymentességi, billentyűzetes és érintéses alapelvek;
+- reszponzív töréspontok és mobilos navigációs konvenciók.
+
+Egyetlen kategória sem hozhat létre saját, a közös fejléctől, logótól vagy navigációtól eltérő márkaelemet. Az eszközoldal címe, ikonja és műveletei változhatnak, de a fejléc szerkezete és vizuális nyelve nem.
+
+## 3. Színrendszer és kategóriatémák
+
+### 3.1. Közös alappaletta
+
+A jelenlegi sötét navy/kék alap és a meglévő lila, türkiz/kék, illetve zöld kiemelések maradnak a platform közös arculatának alapjai. A meglévő oldalak jelenlegi vizuális alapját nem cseréljük le új, kategóriánként eltérő palettákra.
+
+A globális háttérszínek, panelrétegek, szövegszínek, szegélyek és kontrasztértékek minden kategóriában közösek. A státuszszínek jelentése globálisan rögzített:
+
+- sikeres művelet / mentés / naprakész állapot: zöld;
+- hiba / veszélyes művelet: piros;
+- figyelmeztetés / részleges vagy bizonytalan állapot: narancs vagy borostyán;
+- információ / navigáció: kék vagy türkiz;
+- aktív interakció: a közös platform kiemelőszíne, alapértelmezésben lila/ibolya.
+
+A státuszszínek szemantikai jelentését kategóriaszín nem írhatja felül. Például a zöld nem válhat egy kategória általános márkaszínévé úgy, hogy közben a sikerjelzések elveszítik egyértelműségüket.
+
+### 3.2. Kategóriánkénti hangsúlyszínek
+
+A kategóriák kaphatnak saját hangsúlyárnyalatot, de csak a közös Design System által engedélyezett tokeneken keresztül. Ilyen felhasználás lehet az aktív kategóriajelölő, kisebb ikonkiemelés, kijelölt elem, fókuszkeret, kategóriacsempe részlete vagy egyes vizuális jelölők.
+
+A kategóriaszín nem módosíthatja:
+- a globális fejléc vagy logó szerkezetét;
+- a teljes oldal háttérszínét vagy a panelrétegek alapszínét;
+- a globális szövegszíneket és kontrasztrendszert;
+- a közös komponensek alakját, méretét vagy elhelyezését;
+- a siker/hiba/figyelmeztetés szemantikai színeit.
+
+A nyolc kategória hangsúlyszíneinek pontos értékei későbbi kontraszt- és használhatósági ellenőrzéssel véglegesítendők. A lehetséges színirányok nem végleges tokenértékek:
+
+| Kategória | Lehetséges hangsúlyirány | Megjegyzés |
+|---|---|---|
+| AI 3D | lila / ibolya | Kreatív, generatív eszközök |
+| Generátorok | türkiz / kék | A jelenlegi Studio-vonalhoz illeszkedjen |
+| Textúrák | kék | Anyag- és felületi eszközök |
+| Háló | visszafogott narancs | Diagnosztika és javítás; a hiba piros marad |
+| Nyomtatás | visszafogott zöld vagy türkiz | Gyártási állapotok zöld jelentését nem írhatja felül |
+| Konvertálás | lila | Műveleti és formátumváltási hangsúly |
+| Nézegetők | acélkék | Megtekintési és elemzési eszközök |
+| Lézer | sötét narancs / borostyán | A jelenlegi lézeres eszközök vizuális vonalához igazítandó |
+
+A fenti táblázat irány, nem kész színpaletta. A végleges színeket a közös háttéren, világos/sötét állapotokon, fókuszon és mobil kijelzőn is ellenőrizni kell.
+
+## 4. Közös komponenskészlet
+
+A közös komponenseket egyszer kell megtervezni és karbantartani. Kategóriák nem másolhatják le és nem alakíthatják át önállóan ugyanazokat az alapelemeket.
+
+Közös komponenscsaládok:
+
+1. **Navigáció:** globális fejléc, főmenü, hamburgerfiók, mobil alsó navigáció, profilmenü, visszalépés.
+2. **Műveletek:** elsődleges/másodlagos gomb, ikon-gomb, menü, megerősítő dialógus.
+3. **Adatbevitel:** szövegmező, számmező, legördülő, kereső, kapcsoló, jelölőnégyzet, csúszka, színválasztó.
+4. **Tartalom:** kártya, panel, csoportdoboz, lista, táblázat, fülek, összecsukható szekció.
+5. **Állapotok:** folyamatjelző, üres állapot, betöltés, siker, figyelmeztetés, hiba, offline, mentés és szinkronállapot.
+6. **Fájlműveletek:** fájlbehúzó, fájllista, import-állapot, exportkezelő és letöltési eredmény.
+7. **Megjelenítők környezete:** közös keret, eszköztár-elhelyezés, nézetvezérlők és panelkapcsolatok. A konkrét Viewer-motor és eszközök munkafolyamat-specifikusak maradnak.
+
+A közös komponensek vizuális és interakciós állapota minden kategóriában azonos. Kategóriatéma csak az engedélyezett színtokeneket módosíthatja.
+
+## 5. Munkafolyamat-sablonok – eltérő elrendezés, azonos arculat
+
+A kategóriák nem kötelesek azonos képernyőfelépítést használni. Az elrendezést a feladat határozza meg, a közös Design System keretein belül.
+
+### 5.1. Studio / projektalapú szerkesztő
+
+Használat: Generátorok, parametrikus 3D Studio, szerkeszthető Textúra-munkafolyamatok és Lézer Studio.
+
+- központi Viewer vagy munkavászon;
+- objektum-/réteglista és eszközpanel;
+- Inspector a kiválasztott objektumhoz vagy művelethez;
+- mentési állapot, undo/redo és projektműveletek;
+- szükség szerint verziók és projekt-előzmények.
+
+### 5.2. AI-asszisztált létrehozás
+
+Használat: AI 3D.
+
+- prompt, kép vagy más bemenet;
+- generálási beállítások és folyamatállapot;
+- eredményváltozatok és nagy előnézet;
+- kiválasztás, újragenerálás és átadás Studio-projektbe.
+
+### 5.3. Feldolgozó / diagnosztikai felület
+
+Használat: Háló/Mesh Repair és hasonló javítóeszközök.
+
+- fájlimport és munkamenet-lista;
+- központi modellnézet;
+- tételes diagnosztika és hibajegyzék;
+- javítási műveletek, napló és független visszaellenőrzés;
+- eredményletöltés.
+
+### 5.4. Kötegelt konverter
+
+Használat: Konvertálás.
+
+- többfájlos behúzás;
+- bemeneti/kimeneti formátum és konverziós beállítások;
+- kötegelt feldolgozási sor, fájlonkénti állapot és hiba;
+- egyedi és csoportos letöltés.
+
+### 5.5. Elemző / Viewer
+
+Használat: Nézegetők, 3D modellnézegető, SVG/DXF és G-code nézetek.
+
+- domináns megjelenítő;
+- nézet-, metszet- és mérőeszközök;
+- metaadatok, rétegek, alkatrészek és vizsgálati eredmények;
+- opcionális jelentés- vagy adat-export.
+
+### 5.6. Gyártás-előkészítő
+
+Használat: Nyomtatás, lézeres gyártás-előkészítés.
+
+- munkaterület vagy gépágy;
+- gép-, anyag- és technológiai profilok;
+- műveleti sorrend és előnézet/szimuláció;
+- becsült idő és anyagfelhasználás;
+- export előtti validálás.
+
+### 5.7. 2D szerkesztő
+
+Használat: Lézeres vektoros szerkesztő és kapcsolódó grafikai eszközök.
+
+- koordinátás munkavászon, rács és vonalzók;
+- rajzeszközök és csomópontkezelés;
+- objektum-/réteglista és tulajdonságpanel;
+- műveleti beállítások és export/gyártás-előkészítés.
+
+Ezek a sablonok nem külön témák. Mindegyik ugyanazt a fejlécet, logót, navigációt, tipográfiát, komponenskészletet és vizuális állapotnyelvet használja.
+
+## 6. Kategóriák és elsődleges munkafolyamatuk
+
+| Kategória | Elsődleges sablon | Alapvető adat-életciklus |
+|---|---|---|
+| AI 3D | AI-asszisztált létrehozás | Munkamenet és generálási változatok; kiválasztás után opcionális projekt |
+| Generátorok | Studio | Helyi projektmentés, opcionális felhőszinkron |
+| Textúrák | Studio / vizuális szerkesztő | Szerkeszthető projekt és újrahasználható anyagkönyvtár |
+| Háló | Feldolgozó / diagnosztikai | Ideiglenes munkamenet, letölthető eredmény; mentés opcionális |
+| Nyomtatás | Gyártás-előkészítő | Gyártási feladat és gép-/anyagprofil; projektmentés a feladat szerint |
+| Konvertálás | Kötegelt konverter | Ideiglenes köteg és letöltések; nem kötelező projekt |
+| Nézegetők | Elemző / Viewer | Ideiglenes megtekintési munkamenet; jelentés opcionálisan menthető |
+| Lézer | 2D szerkesztő / Gyártás-előkészítő / varázsló | Szerkeszthető lézerprojekt, vagy egyszerű képelőkészítő munkamenet a választott eszköztől függően |
+
+A közös fiók- és tárhelyszolgáltatás nem jelenti azt, hogy minden kategória tartós projektet hoz létre. A mentési modellt az adott eszköz felhasználói értéke és munkafolyamata határozza meg.
+
+## 7. Reszponzív és mobil alapelvek
+
+- A globális fejléc és márkajelzés minden kategóriában azonos marad; a rendelkezésre álló szélességhez igazodó megjelenítése lehet adaptív.
+- Mobilon a közös hamburgeres navigáció és az elfogadott platformos mobilnavigáció használatos; kategória nem vezethet be külön, saját navigációs rendszert.
+- A munkaterület elrendezése mobilon a feladat szerint változhat: a Studio Viewer, a diagnosztikai eredmények, a konverziós sor vagy a lézeres vászon más-más prioritást kaphat.
+- A mobilos eszközpanelek lehetnek lapozhatók, összecsukhatók vagy külön nézetbe helyezhetők, de azonos komponens- és interakciós szabályokat kell követniük.
+- A vászon-/Viewer-gesztusok nem akadályozhatják a navigációt és az oldal görgetését; az eszközspecifikus gesztusokat külön kell dokumentálni.
+- A megosztható képernyőképen lehetőség szerint maradjanak láthatók a platform márkaelemei és a kategória azonosítója.
+
+## 8. Akadálymentesség és használhatóság
+
+- A szín önmagában soha nem lehet az egyetlen állapotjelző; ikon vagy szöveges címke is szükséges.
+- A szöveg és interaktív elemek kontrasztja minden kategóriatémában ellenőrzendő.
+- A fókuszjelzés, billentyűzetes navigáció, érintési célpontok és hibavisszajelzések közösek.
+- A kategóriaszín nem ronthatja a kijelölt, fókuszált vagy letiltott állapotok felismerhetőségét.
+- A hibaüzenetek legyenek konkrétak, és ahol lehetséges, adjanak további részleteket vagy javítási lehetőséget.
+
+## 9. Új kategória vagy eszköz hozzáadásának szabályai
+
+Új eszköz csak akkor kapcsolható a platformhoz, ha:
+
+1. a közös fejlécet, navigációt és Design Systemet használja;
+2. a meglévő komponenseket újrahasználja, nem készít párhuzamos változatokat;
+3. besorolja magát egy munkafolyamat-sablonba, vagy indokolja egy új sablon szükségességét;
+4. dokumentálja az adat-életciklust (projekt, ideiglenes munkamenet, köteg vagy gyártási feladat);
+5. megadja a kategória hangsúlyszínét kizárólag a megengedett tokenekhez;
+6. desktop/tablet/mobil nézetben ellenőrzött;
+7. a képernyőképeken is felismerhető marad a platform közös arculata.
+
+## 10. Kapcsolódó specifikációk
+
+- Projektkezelő konkrét reszponzív terve: `docs/project-manager-responsive-design.md`.
+- Fiók, projektformátum, helyi mentés, felhőszinkron és tárhely: `docs/user-account-project-storage-plan.md`.
+- A kategóriák és eszközök aktuális jegyzéke: `data/toolDirectory.json`.
+
+A Projektkezelő specifikációja egy konkrét projektalapú felületet ír le; nem írhatja felül ezt a platformszintű Design Systemet, és nem kötelezheti a konvertert, diagnosztikai eszközt vagy Viewer-t Studio-elrendezésre.
+
+## 11. Megvalósítási és ellenőrzési státusz
+
+A dokumentum elfogadott tervezési szabályokat rögzít. Nem jelenti azt, hogy a teljes platform már egységesítve vagy minden kategória megvalósítva van.
+
+A tényleges bevezetés során:
+- fel kell mérni az aktív oldalak eltérő fejléc-, logó-, navigáció-, betű- és komponensmegoldásait;
+- a közös design tokeneket és komponenseket kell forrásként használni;
+- kategóriánként csak a megengedett hangsúlyszín-tokeneket szabad beállítani;
+- a munkafolyamat-elrendezéseket a közös komponenskészletből kell összeállítani;
+- minden aktív oldalt desktopon és mobilon vizuálisan ellenőrizni kell.
+
+Státuszjelölések a kapcsolódó dokumentumokban: **TERVEZETT** = elfogadott terv, implementáció nincs; **MEGVALÓSÍTOTT** = kód bekerült, működés nem feltétlenül tesztelt; **ELLENŐRZÖTT** = konkrét teszttel igazolt működés.
