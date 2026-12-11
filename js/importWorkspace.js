@@ -111,7 +111,7 @@ function showEmptyPreview(){clearRepairDeltaOverlay();if(modelObject){scene.remo
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
 function setGuidanceButtonsEnabled(enabled){
   for(const id of ["guidancePoint","guidancePath","guidanceContour","guidanceFinish","guidanceUndo","guidanceClear"])$(id).disabled=!enabled;
-  $("guidanceGenerate").disabled=!enabled||!repairSession||!repairGuidance?.getItems().some(item=>item.type==="closed-contour");
+  $("guidanceGenerate").disabled=!enabled||!repairSession||!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
 }
 function renderGuidanceStatus(state=viewerTools?.getState()){
   const host=$("guidanceStatus");if(!host)return;
@@ -119,7 +119,7 @@ function renderGuidanceStatus(state=viewerTools?.getState()){
   host.textContent="Rögzített jelölések: "+state.itemCount+" · folyamatban: "+state.draftAnchorCount;
   $("guidanceFinish").disabled=!["path","closed-contour"].includes(state.mode)||state.draftAnchorCount<(state.mode==="path"?2:3);
   $("guidanceUndo").disabled=state.itemCount===0&&state.draftAnchorCount===0;
-  $("guidanceGenerate").disabled=!repairSession||!repairGuidance?.getItems().some(item=>item.type==="closed-contour");
+  $("guidanceGenerate").disabled=!repairSession||!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
 }
 function clearGuidanceModeUI(){
   for(const id of ["guidancePoint","guidancePath","guidanceContour"]){
@@ -244,19 +244,19 @@ async function generateGuidedRepairUI(){
     const candidates=repairSession.getCandidates().filter(item=>["proposed","previewed","selected"].includes(item.status));
     repairPreview=new RepairPreviewController(repairSession,candidates);
     renderCandidateState(repairPreview.show(candidates.length-1));
-    $("candidateStatus").textContent="Az irányított kontúrjavítás külön jelöltként elkészült. Válaszd ki, majd futtasd a független ellenőrzést.";
-    setStatus("Irányított javítási jelölt készült: "+result.addedTriangleCount+" új háromszög. Az eredeti modell változatlan.");
+    $("candidateStatus").textContent="Az irányított javítás külön jelöltként elkészült. Válaszd ki, majd futtasd a független ellenőrzést.";
+    setStatus("Irányított javítási jelölt készült ("+result.guidanceType+"): "+result.addedTriangleCount+" új háromszög. Az eredeti modell változatlan.");
   }catch(error){
     setStatus("Az irányított javítás nem készült el: "+(error.message||String(error)),true);
     $("guidanceStatus").textContent=error.message||String(error);
   }finally{
     busy=false;
-    $("guidanceGenerate").disabled=!repairSession||!repairGuidance?.getItems().some(item=>item.type==="closed-contour");
+    $("guidanceGenerate").disabled=!repairSession||!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
   }
 }
 function candidateStrategyLabel(strategyId){
   return ({
-    "guided.boundary.contour-cap.v1":"Kézi kontúr alapján – síkbeli határ lezárása",
+    "guided.boundary.contour-cap.v1":"Kézi útmutatás alapján – síkbeli határ lezárása",
     "legacy.conservative.cleanup-only.v1":"Biztonságos tisztítás",
     "legacy.conservative.planar-cap.v1":"Tisztítás és síkbeli lezárás"
   })[strategyId]||strategyId;
@@ -300,7 +300,7 @@ async function generateRepairCandidatesUI(){
       diagnostics:inspectStudioMesh(imported.mesh)
     });
     const result=await generateRepairCandidates({session:repairSession,maxCandidates:8});
-    $("guidanceGenerate").disabled=!repairGuidance?.getItems().some(item=>item.type==="closed-contour");
+    $("guidanceGenerate").disabled=!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
     if(!result.candidates.length){
       repairPreview=null;$("candidatePanel").hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);
       const detail=result.skipped?.map(item=>item.detail||item.reason).join(" · ")||"Nem találtam biztonságosan végrehajtható javítási változatot.";
