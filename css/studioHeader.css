@@ -1,0 +1,24 @@
+/* Shared Studio header identity: consistent brand, alignment and surface on every page. */
+.studio-site-header{
+  min-height:72px; box-sizing:border-box; display:flex; align-items:center;
+  gap:18px; padding:10px 24px; background:#0b1220!important;
+  color:#f1f5f9; border-bottom:1px solid #344155!important;
+}
+.studio-site-header .studio-brand{
+  display:inline-flex; align-items:center; gap:14px; flex:0 0 auto;
+  color:#f1f5f9!important; text-decoration:none; white-space:nowrap;
+  font:750 clamp(1.05rem,2vw,1.35rem)/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.01em;
+}
+.studio-site-header .studio-brand-mark{color:#f1f5f9!important;font-size:2rem;line-height:1}
+.studio-site-header .studio-brand-title{color:#f1f5f9!important}
+.studio-site-header .studio-header-spacer{flex:1 1 auto}
+.studio-site-header a:not(.studio-brand){flex:0 0 auto}
+.studio-site-header .studio-header-title{min-width:0;margin:0;color:#e2e8f0;font-size:.95rem;font-weight:650}
+.studio-site-header .studio-header-meta{margin-left:auto}
+@media(max-width:700px){
+ .studio-site-header{min-height:58px;padding:8px 12px;gap:10px}
+ .studio-site-header .studio-brand{gap:9px;font-size:1rem}
+ .studio-site-header .studio-brand-mark{font-size:1.65rem}
+ .studio-site-header .studio-header-title{font-size:.8rem}
+}
