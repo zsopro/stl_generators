@@ -5,6 +5,7 @@ const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v
 export function pathData(points,closed=false){if(!points?.length)return"";let d="M "+points[0].x+" "+points[0].y;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}else d+=` L ${b.x} ${b.y}`;}if(closed&&points.length>2){const a=points.at(-1),b=points[0];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}d+=" Z";}return d;}
 function makeObjectNode(o){
  if(o.type==="image"&&o.imageData)return el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData,preserveAspectRatio:"none"});
+ if(o.type==="compoundPath"){const rings=o.rings||[];return el("path",{d:rings.map(ring=>pathData(ring.points,true)).join(" "), "fill-rule":"evenodd"});}
  if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial",fill:o.fill==="none"?o.stroke:o.fill});n.textContent=o.text||"";return n;}
  if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});
  if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
@@ -13,7 +14,7 @@ function makeObjectNode(o){
  if(o.type==="bezier"||o.type==="polygon"||o.type==="star"||o.type==="polyline"&&o.closed)return el("path",{d:pathData(o.points,o.closed||o.type==="polygon"||o.type==="star")});
  return el("polyline",{points:(o.points||[]).map(p=>p.x+","+p.y).join(" ")});
 }
-function styleObject(n,o){if(o.type!=="image"&&o.type!=="text"){n.setAttribute("fill",["polygon","star"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill));n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);n.setAttribute("stroke-linejoin","round");n.setAttribute("stroke-linecap","round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
+function styleObject(n,o){if(o.type!=="image"&&o.type!=="text"){n.setAttribute("fill",["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill));n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);n.setAttribute("stroke-linejoin","round");n.setAttribute("stroke-linecap","round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
 export function render(doc,art,selection,selectedIds=[],activeNode=null){
  const hitLayer=document.getElementById("hitLayer");
  const selected=new Set(Array.isArray(selectedIds)?selectedIds:[selectedIds]),layers=doc.layers||[],layerMap=new Map(layers.map((layer,index)=>[layer.id,{...layer,index}]));
@@ -24,7 +25,7 @@ export function render(doc,art,selection,selectedIds=[],activeNode=null){
   const n=styleObject(makeObjectNode(o),o);if(o.rotation)n.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
   if(hitLayer){
    const hit=["image","text"].includes(o.type)?el("rect",{x:o.x,y:o.y,width:Math.max(.01,Math.abs(o.w||0)),height:Math.max(.01,Math.abs(o.h||0))}):makeObjectNode(o);if(o.rotation)hit.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);
-   const closed=["rect","roundedRect","ellipse","polygon","star"].includes(o.type)||(o.closed&&["polyline","bezier","freehand"].includes(o.type));
+   const closed=["rect","roundedRect","ellipse","polygon","star","compoundPath"].includes(o.type)||(o.closed&&["polyline","bezier","freehand"].includes(o.type));
    hit.setAttribute("fill",closed||["image","text"].includes(o.type)?"transparent":"none");
    hit.setAttribute("stroke","transparent");hit.setAttribute("stroke-width","14");hit.setAttribute("stroke-linecap","round");hit.setAttribute("stroke-linejoin","round");hit.setAttribute("vector-effect","non-scaling-stroke");hit.setAttribute("pointer-events","all");hit.dataset.id=o.id;hit.dataset.hitTarget="true";hitLayer.append(hit);
   }
