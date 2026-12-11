@@ -43,7 +43,7 @@ export class ParametricViewportAdapter {
       let mesh=this.objects.get(item.id);
       if(!mesh||mesh.userData.geometryKey!==JSON.stringify([item.type,item.parameters])){
         if(mesh){this.world.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
-        const raw=buildPrimitiveGeometry(item.type,item.parameters),geometry=new THREE.BufferGeometry();
+        const raw=item.type==="mesh"?buildPrimitiveGeometry("mesh",item.meshData):buildPrimitiveGeometry(item.type,item.parameters),geometry=new THREE.BufferGeometry();
         geometry.setAttribute("position",new THREE.BufferAttribute(new Float32Array(raw.positions),3));geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(raw.indices),1));geometry.computeVertexNormals();
         const material=new THREE.MeshStandardMaterial({color:0xb7c94a,roughness:.48,metalness:.08});mesh=new THREE.Mesh(geometry,material);mesh.userData.parametricId=item.id;mesh.userData.geometryKey=JSON.stringify([item.type,item.parameters]);mesh.castShadow=true;mesh.receiveShadow=true;this.world.add(mesh);this.objects.set(item.id,mesh);
       }
