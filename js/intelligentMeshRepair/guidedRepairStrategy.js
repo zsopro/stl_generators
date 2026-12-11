@@ -122,8 +122,8 @@ function selectBoundaryLoopForGuidance(mesh, item, loops, tolerance) {
   if (item.type === "path" && (!Array.isArray(item.anchors) || item.anchors.length < 2)) {
     throw new Error("A vezetővonalhoz legalább két felületi pont szükséges.");
   }
-  const anchors = item.type === "point" ? item.anchors.slice(0, 1) : item.anchors;
-  if (item.type === "point" && anchors.length !== 1) throw new Error("Pontvezérelt javításhoz pontosan egy pontjelölés szükséges.");
+  const anchors = item.anchors;
+  if (item.type === "point" && (!Array.isArray(anchors) || anchors.length < 1)) throw new Error("Pontvezérelt javításhoz legalább egy pontjelölés szükséges.");
   const mapped = anchors.map(anchor => {
     const best = nearestBoundaryEdge(mesh, anchor, loops);
     if (!best || best.distance > tolerance) {
