@@ -57,15 +57,21 @@ export class RepairCandidate {
     }
     const beforeMesh = cloneMeshData(this.#mesh);
     const afterMesh = cloneMeshData(mesh);
+    const previousMesh = this.#mesh;
     this.#mesh = afterMesh;
     this.updatedAt = new Date().toISOString();
-    this.#record("candidate.mesh.replaced", {
-      beforeMesh, afterMesh: cloneMeshData(this.#mesh),
-      positionsLength: this.#mesh.positions?.length ?? null,
-      indicesLength: this.#mesh.indices?.length ?? null,
-      vertexCount: this.#mesh.vertexCount ?? null,
-      triangleCount: this.#mesh.triangleCount ?? null
-    });
+    try {
+      this.#record("candidate.mesh.replaced", {
+        beforeMesh, afterMesh: cloneMeshData(this.#mesh),
+        positionsLength: this.#mesh.positions?.length ?? null,
+        indicesLength: this.#mesh.indices?.length ?? null,
+        vertexCount: this.#mesh.vertexCount ?? null,
+        triangleCount: this.#mesh.triangleCount ?? null
+      });
+    } catch (error) {
+      this.#mesh = previousMesh;
+      throw error;
+    }
     return this;
   }
 
