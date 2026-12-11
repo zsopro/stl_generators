@@ -23,7 +23,7 @@ export function renderStudioInspector(app) {
 
     const modeCard = document.createElement("div");
     modeCard.className = "control-group";
-    modeCard.dataset.studioSection = "mode";
+    modeCard.dataset.studioSection = "mode geometry";
     modeCard.innerHTML = `
       <h4>${t("group.modeSize")}</h4>
       <label class="param-field">
@@ -68,7 +68,7 @@ export function renderStudioInspector(app) {
 
     const extraCard = document.createElement("div");
     extraCard.className = "control-group";
-    extraCard.dataset.studioSection = "image material";
+    extraCard.dataset.studioSection = "image material check";
     extraCard.innerHTML = `
       <h4>${t("group.extra")}</h4>
       ${app.renderPairedParam({ idBase: "zoomPct", label: t("param.zoomPct"), unit: "%", min: 50, max: 300, step: 5, value: app.state.zoomPct })}
