@@ -43,7 +43,7 @@ export class ParametricSceneController{
   update(id,patch,{history=true,reason="update"}={}){
     const current=this.scene.objects.find(o=>o.id===id);if(!current)throw new Error(`Object ${id} not found.`);
     if(current.locked&&patch.locked!==false)throw new Error(`A(z) „${current.name}” objektum zárolva van.`);
-    if(history)this.checkpoint();this.scene=updateParametricObject(this.scene,id,patch);this.emit(reason);
+    const nextScene=updateParametricObject(this.scene,id,patch);if(history)this.checkpoint();this.scene=nextScene;this.emit(reason);
   }
   updateSelected(patch,options){if(this.selectedId)this.update(this.selectedId,patch,options);}
   previewTransform(id,transform){const current=this.scene.objects.find(o=>o.id===id);if(!current||current.locked)return;this.scene=updateParametricObject(this.scene,id,{transform});this.emit("transform-preview");}
@@ -66,7 +66,7 @@ export class ParametricSceneController{
     if(ids.length<2)throw new Error("Csoportosításhoz legalább két objektumot jelölj ki.");
     const groupId=`group-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`;
     this.checkpoint();
-    const selected=new Set(ids),groups=(this.scene.groups||[]).filter(g=>!this.scene.objects.some(o=>selected.has(o.id)&&o.groupId===g.id));
+    const selected=new Set(ids),groups=(this.scene.groups||[]).filter(g=>this.scene.objects.some(o=>o.groupId===g.id&&!selected.has(o.id)));
     this.scene={...this.scene,groups:[...groups,{id:groupId,name}],objects:this.scene.objects.map(o=>selected.has(o.id)?{...o,groupId}:o)};
     this.emit("group");return groupId;
   }
@@ -96,9 +96,11 @@ export class ParametricSceneController{
     if(ids.some(id=>this.scene.objects.find(o=>o.id===id)?.locked))throw new Error("A kijelölt objektumok egyikét zárolás miatt nem lehet lecserélni.");
     const id=`mesh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
     const object={id,name,type:"mesh",parameters:{},meshData,transform:{position:[0,0,0],rotationDeg:[0,0,0],scale:[1,1,1]},visible:true,locked:false,metadata:{operation,sourceIds:[...ids]}};
-    this.checkpoint();const keep=this.scene.objects.filter(o=>!ids.includes(o.id));
+    const keep=this.scene.objects.filter(o=>!ids.includes(o.id));
     const groups=(this.scene.groups||[]).filter(g=>keep.some(o=>o.groupId===g.id));
-    this.scene={...this.scene,objects:[...keep,object],groups};this.selectedId=id;this.selectedIds=[id];this.emit("boolean");return id;
+    const base={...this.scene,objects:keep,groups};
+    const nextScene=addParametricObject(base,object);
+    this.checkpoint();this.scene=nextScene;this.selectedId=id;this.selectedIds=[id];this.emit("boolean");return id;
   }
   undo(){if(!this.undoStack.length)return false;this.redoStack.push(this.snapshot());this.scene=this.undoStack.pop();this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(o=>o.id===id));if(!this.scene.objects.some(o=>o.id===this.selectedId))this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id||null);if(this.selectedId&&!this.selectedIds.length)this.selectedIds=[this.selectedId];this.emit("undo");return true;}
   redo(){if(!this.redoStack.length)return false;this.undoStack.push(this.snapshot());this.scene=this.redoStack.pop();this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(o=>o.id===id));if(!this.scene.objects.some(o=>o.id===this.selectedId))this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id||null);if(this.selectedId&&!this.selectedIds.length)this.selectedIds=[this.selectedId];this.emit("redo");return true;}
