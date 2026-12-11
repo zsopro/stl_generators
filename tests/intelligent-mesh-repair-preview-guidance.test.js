@@ -14,7 +14,7 @@ function tetrahedron() {
 }
 
 test("preview navigates independent candidates without mutating source or selecting automatically", async () => {
-  const source = tetrahedron();
+  const source = { ...tetrahedron(), indices: new Uint32Array([0,2,1, 0,1,3, 1,2,3, 2,0,3, 0,2,1]), triangleCount: 5 };
   const session = await RepairSession.create({ sourceMesh: source });
   const result = await generateRepairCandidates({ session });
   assert.equal(result.candidates.length, 2);
