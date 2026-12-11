@@ -67,3 +67,31 @@ test("8-connectivity joins diagonal pixels while 4-connectivity keeps them separ
 test("invalid image buffers are rejected", () => {
   assert.throws(() => analyzeImage({ width: 2, height: 2, data: new Uint8Array(4) }), /RGBA/);
 });
+
+
+test("local adaptive threshold uses neighborhood luminance and records its settings", () => {
+  const source = image(3, 1, [[100,100,100],[120,120,120],[140,140,140]]);
+  const result = analyzeImage(source, { thresholdMode: "local", localWindowSize: 3, localBias: -1 });
+  assert.equal(result.version, "m06.4");
+  assert.equal(result.settings.thresholdMode, "local");
+  assert.equal(result.settings.localWindowSize, 3);
+  assert.equal(result.statistics.detectedRegions, 1);
+  assert.equal(result.segmentation.foregroundPixels, 2);
+});
+
+test("color mode groups adjacent similar colors and retains mean RGB per region", () => {
+  const source = image(4, 1, [[255,0,0],[250,2,0],[0,0,255],[2,0,250]]);
+  const result = analyzeImage(source, { colorMode: "color", colorDistance: 10 });
+  assert.equal(result.settings.colorMode, "color");
+  assert.equal(result.statistics.detectedRegions, 2);
+  assert.deepEqual(result.segmentation.regions[0].statistics.meanRgb, [252.5,1,0]);
+  assert.deepEqual(result.segmentation.regions[1].statistics.meanRgb, [1,0,252.5]);
+});
+
+test("color grouping respects the selected connectivity", () => {
+  const source = image(2, 2, [[255,0,0],[0,0,0],[0,0,0],[255,0,0]]);
+  const four = analyzeImage(source, { colorMode: "color", colorDistance: 0, connectivity: 4 });
+  const eight = analyzeImage(source, { colorMode: "color", colorDistance: 0, connectivity: 8 });
+  assert.equal(four.statistics.detectedRegions, 2);
+  assert.equal(eight.statistics.detectedRegions, 1);
+});
