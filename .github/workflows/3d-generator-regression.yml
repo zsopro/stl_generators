@@ -25,9 +25,11 @@ jobs:
           node --check js/gltfExporter.js
           node --check js/threeGltfAdapter.js
           node --check js/operationFeedback.js
+          node --check js/exportManagerUI.js
           node --check tests/export-manager.test.js
           node --check tests/gltf-exporter.test.js
           node --check tests/operation-feedback.test.js
+          node --check tests/export-manager-ui.test.js
           node --check js/generatorRegistry.js
           node --check js/modelBuilder.js
           node --check js/inspectorRenderer.js
