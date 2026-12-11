@@ -134,6 +134,7 @@ export class Preview2DPanel {
     this.settings = { ...this.settings, ...next };
     if (this.hostEl) applyTranslationsToDOM(this.hostEl);
     this.render();
+    if (preparedImageChanged) this.onPreparedImageChange?.();
   }
 
   render() {
