@@ -3,7 +3,7 @@
  * IndexedDB stores project metadata, generator settings and the optional source image Blob.
  * Generated meshes are intentionally not persisted; they are rebuilt from the source image + settings.
  */
-export const PROJECT_SCHEMA_VERSION = 1;
+export const PROJECT_SCHEMA_VERSION = 2;
 export const PROJECT_DATABASE_NAME = "stl-studio-projects";
 export const PROJECT_STORE_NAME = "projects";
 
@@ -88,7 +88,7 @@ function validateSourceImage(sourceImage) {
 }
 
 /** Save a new project or update an existing project. Returns the persisted record. */
-export async function saveProject({ id, name, state, sourceImage = null }) {
+export async function saveProject({ id, name, state, sourceImage = null, analysis = undefined }) {
   const database = await openDatabase();
   const now = new Date().toISOString();
   const normalizedState = cloneSerializableState(state);
@@ -107,6 +107,7 @@ export async function saveProject({ id, name, state, sourceImage = null }) {
       mode: typeof normalizedState.mode === "string" ? normalizedState.mode : "unknown",
       state: normalizedState,
       sourceImage: normalizedImage ?? existing?.sourceImage ?? null,
+      analysis: analysis === undefined ? (existing?.analysis ?? null) : analysis,
       createdAt: existing?.createdAt || now,
       updatedAt: now
     };
@@ -148,9 +149,10 @@ export async function loadProject(id) {
     const record = await requestResult(transaction.objectStore(PROJECT_STORE_NAME).get(id));
     await done;
     if (!record) return null;
-    if (record.schemaVersion !== PROJECT_SCHEMA_VERSION) {
+    if (![1, PROJECT_SCHEMA_VERSION].includes(record.schemaVersion)) {
       throw new Error(`Nem támogatott projektverzió: ${record.schemaVersion}.`);
     }
+    if (record.schemaVersion === 1) return { ...record, analysis: null, legacySchemaVersion: 1 };
     return record;
   } finally {
     database.close();
