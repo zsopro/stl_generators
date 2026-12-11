@@ -131,12 +131,12 @@ async function repairMesh(){
     }else{
       repaired=result.mesh;const advanced=$("openExportManagerBtn");if(advanced)advanced.disabled=false;checks.push({name:"Javítás utáni visszaellenőrzés",status:"pass",detail:"A geometriai és él-topológiai ellenőrzés sikeres."});
       renderChecks(checks,"Javítás sikeres");showMesh(repaired);$("vertexCount").textContent=fmt(repaired.vertexCount);$("triangleCount").textContent=fmt(repaired.triangleCount);$("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · javított nézet";
-      $("repairMesh").textContent="✓ Javítva";$("repairMesh").className="iw-button iw-repair-action is-success";$("exportStl").disabled=false;setStatus("A javítás és a visszaellenőrzés sikeres. A letöltés engedélyezve.");
+      $("repairMesh").textContent="✓ Javítva";$("repairMesh").className="iw-button iw-repair-action is-success";$("exportStl").disabled=!(imported.mesh.format==="stl"||imported.mesh.format==="3mf");setStatus("A javítás és a visszaellenőrzés sikeres. A további formátumok az Export Managerben érhetők el.");
     }
   }catch(error){
     repaired=null;renderChecks([{name:"Javítás",status:"fail",detail:error.message||String(error)}],"Javítás sikertelen");
     $("repairMesh").textContent="Javítás sikertelen";$("repairMesh").className="iw-button iw-repair-action is-failed";setStatus("Javítási hiba: "+(error.message||String(error)),true);
-  }finally{busy=false;$("runDiagnostics").disabled=false;$("repairMesh").disabled=!imported;$("exportStl").disabled=!repaired;}
+  }finally{busy=false;$("runDiagnostics").disabled=false;$("repairMesh").disabled=!imported;$("exportStl").disabled=!repaired||!(imported?.mesh?.format==="stl"||imported?.mesh?.format==="3mf");}
 }
 $("modelFile").addEventListener("change",e=>{loadFile(e.target.files?.[0]);e.target.value="";});
 $("runDiagnostics").addEventListener("click",runDiagnostics);
