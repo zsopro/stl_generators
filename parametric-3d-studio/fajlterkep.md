@@ -177,3 +177,13 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - A sugár/letörés méretét a rendszer a téglatest legkisebb félméretéhez viszonyítva korlátozza.
 - A létrejövő eredmény származtatott mesh objektum lesz, amelynek metaadatai megőrzik a művelet típusát. A forrásprimitív helyére kerül, Undo-val visszaállítható.
 - **Korlát:** ez nem tetszőleges háló bármelyik élének kijelölhető fillet/chamfer művelete. Jelenleg kizárólag parametrikus téglatest minden élére alkalmazható; a felületi felbontás az implicit felület mintavételezéséből ered, ezért a böngészős minőség/terhelés ellenőrzése szükséges.
+
+## Felzárkóztatási iteráció – új fájlok és frissítések
+
+- `js/parametric3d/geometryValidation.js` – független indexelt háromszögháló-ellenőrzés: véges koordináták, indexhatárok, degenerált/duplikált háromszögek, zárt élek, nem-manifold élek, élirány-konzisztencia és térfogat.
+- `tests/parametric-geometry-validation.test.js` – zárt tetraéder elfogadása és hibás hálók elutasításának tesztjei.
+- `js/parametric3d/manifoldKernel.js` – a Boolean és élkezelési eredmények független ellenőrzőn mennek át; a hálóból számolt térfogat a kernel térfogatával is összevetésre kerül.
+- `js/parametric3d/assetAdapter.js` – az objektumszínt átadja a Generic Asset anyaglistájába; megőrzi a forrástípust és a csoportazonosítót a mesh metaadataiban.
+- `parametric-3d-studio.html` és `studioBootstrap.js` – objektumszín Inspector vezérlő.
+- `tests/parametric-studio-controller.test.js` – színmegőrzési export-regresszió.
+- `package.json` és `.github/workflows/3d-generator-regression.yml` – az új hálóellenőrző teszt és szintaxisellenőrzés bekerült a CI tesztláncába.
