@@ -43,8 +43,9 @@ function render(next,reason){
   }
   viewport?.syncScene(state.scene);viewport?.select(state.selectedIds?.length?state.selectedIds:state.selectedId);
   renderInspector();
-  $("selectionReadout").textContent=selected()?.name||"Nincs kijelölt objektum";
-  $("viewportHint").textContent=selected()?"Kijelölve: "+selected().name:"Objektum kijelöléséhez kattints rá";
+  const selectedItems=(state.selectedIds||[]).map(id=>state.scene.objects.find(item=>item.id===id)).filter(Boolean);
+  $("selectionReadout").textContent=selectedItems.length>1?`${selectedItems.length} objektum kijelölve · ${selectedItems.map(item=>item.name).join(" → ")}`:selectedItems[0]?.name||"Nincs kijelölt objektum";
+  $("viewportHint").textContent=selectedItems.length>1?"Boolean: a sorrend számít (első − második)":selectedItems[0]?"Kijelölve: "+selectedItems[0].name:"Objektum kijelöléséhez kattints rá";
 }
 function field(label,key,value,onChange,{step="0.1",min="0.001"}={}){
   const wrap=document.createElement("label");wrap.className="param-field";const title=document.createElement("span");title.textContent=label;const input=document.createElement("input");input.type="number";input.step=step;input.min=min;input.value=String(value);input.dataset.field=key;
