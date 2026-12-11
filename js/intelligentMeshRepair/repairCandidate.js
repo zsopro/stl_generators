@@ -38,6 +38,8 @@ export class RepairCandidate {
   #verification = null;
   #status = REPAIR_CANDIDATE_STATUS.PROPOSED;
   #onEvent;
+  #rejectionReason = null;
+  #failureReason = null;
 
   constructor({ id, sourceId, strategyId, mesh, metadata = {}, diagnostics = null, onEvent = null }) {
     Object.defineProperties(this, {
@@ -92,6 +94,14 @@ export class RepairCandidate {
     return this.#verification === null ? null : cloneMeshData(this.#verification);
   }
 
+  get rejectionReason() {
+    return this.#rejectionReason;
+  }
+
+  get failureReason() {
+    return this.#failureReason;
+  }
+
   markPreviewed(authority) {
     if (authority !== SESSION_AUTHORITY) throw new Error("Az előnézeti állapotot kizárólag a munkamenet vezérelheti.");
     return this.#transition("previewed");
@@ -134,13 +144,19 @@ export class RepairCandidate {
   }
 
   reject(reason = "") {
-    this.rejectionReason = String(reason);
-    return this.#transition("rejected");
+    const detail = String(reason);
+    this.#transition("rejected");
+    this.#rejectionReason = detail;
+    this.#record("candidate.rejected", { reason: detail });
+    return this;
   }
 
   fail(reason = "") {
-    this.failureReason = String(reason);
-    return this.#transition("failed");
+    const detail = String(reason);
+    this.#transition("failed");
+    this.#failureReason = detail;
+    this.#record("candidate.failed", { reason: detail });
+    return this;
   }
 
   toJSON() {
@@ -154,8 +170,8 @@ export class RepairCandidate {
       metadata: this.getMetadata(),
       diagnostics: this.getDiagnostics(),
       verification: this.getVerification(),
-      rejectionReason: this.rejectionReason ?? null,
-      failureReason: this.failureReason ?? null
+      rejectionReason: this.#rejectionReason,
+      failureReason: this.#failureReason
     };
   }
 
