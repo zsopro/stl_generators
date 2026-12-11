@@ -1,0 +1,64 @@
+/* STL Generators – shared design tokens.
+   Compatibility aliases intentionally preserve existing page styles. */
+:root {
+  color-scheme: dark;
+  --ds-bg-canvas: #0b1220;
+  --ds-bg-surface: #172337;
+  --ds-bg-raised: #1b2a40;
+  --ds-bg-hover: #26364d;
+  --ds-border: #34445b;
+  --ds-text: #edf2fa;
+  --ds-text-muted: #a9b6c8;
+  --ds-text-subtle: #8190a6;
+  --ds-brand-accent: #f08a45;
+  --ds-brand-accent-hover: #e66c46;
+  --ds-brand-accent-soft: rgba(240,138,69,.16);
+  --ds-status-success: #42c58a;
+  --ds-status-danger: #ef6464;
+  --ds-status-warning: #e9ad55;
+  --ds-status-info: #63b8e8;
+  --ds-focus-ring: 0 0 0 3px rgba(240,138,69,.28);
+  --ds-radius-sm: 7px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-radius-xl: 18px;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-control-height: 40px;
+  --ds-shadow-panel: 0 14px 36px rgba(0,0,0,.20);
+  --ds-font-sans: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ds-z-header: 40;
+  --ds-z-drawer: 80;
+  --ds-z-overlay: 70;
+
+  /* Category accents are deliberately separate from semantic status colors. */
+  --ds-category-ai: #a78bfa;
+  --ds-category-generators: #54b9d4;
+  --ds-category-textures: #6ea8e8;
+  --ds-category-mesh: #d99a63;
+  --ds-category-print: #58b99a;
+  --ds-category-convert: #a78bfa;
+  --ds-category-viewers: #8ca9c8;
+  --ds-category-laser: #e69a52;
+
+  /* Legacy variable compatibility. */
+  --studio-bg: var(--ds-bg-canvas);
+  --studio-panel: var(--ds-bg-surface);
+  --studio-panel-raised: var(--ds-bg-raised);
+  --studio-border: var(--ds-border);
+  --studio-text: var(--ds-text);
+  --studio-muted: var(--ds-text-muted);
+  --studio-accent: var(--ds-brand-accent);
+}
+:root[data-category="ai"] { --ds-category-accent: var(--ds-category-ai); }
+:root[data-category="generators"] { --ds-category-accent: var(--ds-category-generators); }
+:root[data-category="textures"] { --ds-category-accent: var(--ds-category-textures); }
+:root[data-category="mesh"] { --ds-category-accent: var(--ds-category-mesh); }
+:root[data-category="printing"] { --ds-category-accent: var(--ds-category-print); }
+:root[data-category="convert"] { --ds-category-accent: var(--ds-category-convert); }
+:root[data-category="viewers"] { --ds-category-accent: var(--ds-category-viewers); }
+:root[data-category="laser"] { --ds-category-accent: var(--ds-category-laser); }
