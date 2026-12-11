@@ -13,6 +13,7 @@ import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 import { bindStudioNavigation } from "./studioNavigation.js";
+import { bindUniversalStudioWorkspace } from "./studioWorkspace.js";
 import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
@@ -114,6 +115,8 @@ class StudioAppShell {
     const closeProfileBtn = document.getElementById("closeProfileBtn");
 
     bindStudioNavigation(this);
+    bindUniversalStudioWorkspace(this);
+    document.getElementById("studioSaveBtn")?.addEventListener("click", () => this.openProjects());
     this.exportManagerUI = new ExportManagerUI(this);
     this.exportManagerUI.bind();
     bindThemeSettings();
@@ -481,7 +484,7 @@ class StudioAppShell {
   updateHeaderBadges() {
     document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", this.state.mode === "lithophane");
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
-    const modeBadge = document.getElementById("activeModeBadge");
+    const studioTitle = document.getElementById("studioCurrentEditorTitle");\n    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";\n    const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
       modeBadge.textContent = this.state.mode === "lithophane" ? t("badge.lithophane") : t("badge.emboss");
     }
