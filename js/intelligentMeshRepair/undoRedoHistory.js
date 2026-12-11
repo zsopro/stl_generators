@@ -113,29 +113,35 @@ export class UndoRedoHistory {
     });
     const all = [...snapshot.undo, ...snapshot.redo];
     if (all.length > history.#maxOperations) throw new RangeError("Restored undo/redo history exceeds its operation limit.");
-    let previousSequence = 0;
-    for (const raw of all) {
-      if (!raw || !Number.isSafeInteger(raw.sequence) || raw.sequence <= previousSequence ||
-          typeof raw.operationId !== "string" || typeof raw.candidateId !== "string" ||
-          typeof raw.operationType !== "string" || !raw.beforeMesh || !raw.afterMesh) {
-        throw new TypeError("Malformed undo/redo operation.");
+    let maxSequence = 0;
+    const restoreStack = (items, target, label, descending = false) => {
+      let previous = descending ? Number.POSITIVE_INFINITY : 0;
+      for (const raw of items) {
+        if (!raw || !Number.isSafeInteger(raw.sequence) ||
+            (descending ? raw.sequence >= previous : raw.sequence <= previous) ||
+            typeof raw.operationId !== "string" || typeof raw.candidateId !== "string" ||
+            typeof raw.operationType !== "string" || !raw.beforeMesh || !raw.afterMesh) {
+          throw new TypeError("Malformed undo/redo operation in " + label + ".");
+        }
+        const operation = Object.freeze({
+          sequence: raw.sequence, operationId: raw.operationId,
+          candidateId: raw.candidateId, operationType: raw.operationType,
+          beforeMesh: cloneMeshData(raw.beforeMesh),
+          afterMesh: cloneMeshData(raw.afterMesh),
+          snapshotBytes: estimateBytes(raw.beforeMesh) + estimateBytes(raw.afterMesh)
+        });
+        if (operation.snapshotBytes > history.#maxSnapshotBytes) {
+          throw new RangeError("Restored snapshot exceeds the memory limit.");
+        }
+        history.#snapshotBytes += operation.snapshotBytes;
+        maxSequence = Math.max(maxSequence, operation.sequence);
+        previous = operation.sequence;
+        target.push(operation);
       }
-      const operation = Object.freeze({
-        sequence: raw.sequence,
-        operationId: raw.operationId,
-        candidateId: raw.candidateId,
-        operationType: raw.operationType,
-        beforeMesh: cloneMeshData(raw.beforeMesh),
-        afterMesh: cloneMeshData(raw.afterMesh),
-        snapshotBytes: estimateBytes(raw.beforeMesh) + estimateBytes(raw.afterMesh)
-      });
-      if (operation.snapshotBytes > history.#maxSnapshotBytes) throw new RangeError("Restored snapshot exceeds the memory limit.");
-      history.#snapshotBytes += operation.snapshotBytes;
-      previousSequence = operation.sequence;
-      if (snapshot.undo.includes(raw)) history.#undo.push(operation);
-      else history.#redo.push(operation);
-    }
-    if (history.#snapshotBytes > history.#maxSnapshotBytes || previousSequence > snapshot.nextSequence) {
+    };
+    restoreStack(snapshot.undo, history.#undo, "undo");
+    restoreStack(snapshot.redo, history.#redo, "redo", true);
+    if (history.#snapshotBytes > history.#maxSnapshotBytes || maxSequence > snapshot.nextSequence) {
       throw new RangeError("Restored undo/redo history exceeds its declared limits.");
     }
     history.#nextSequence = snapshot.nextSequence;
