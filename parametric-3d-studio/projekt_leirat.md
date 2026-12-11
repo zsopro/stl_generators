@@ -124,6 +124,17 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - `js/parametric3d/assetAdapter.js` – parametrikus jelenetből validált Generic Asset mesh-ek előállítása.
 - `tests/parametric-studio-controller.test.js` – objektum-életciklus, előzmény, transzformáció és asset adapter tesztek.
 
+### 4. szakasz – mentés, betöltés és export első integrációja (2026-12-11)
+
+- A Studio mentése a közös `ProjectRepository` IndexedDB-alapú tárolóját használja.
+- A projektrekord `mode: "parametric"` értékkel és a verziózott parametrikus jelenetdokumentummal mentődik.
+- A „Megnyitás” párbeszédablak a helyben tárolt Parametrikus 3D Studio projekteket listázza; a kiválasztott terv betölthető és törölhető.
+- Betöltéskor a vezérlő validált jelenetpéldányra vált, a régi undo/redo előzményeket és kijelölést üríti.
+- Az export gomb a közös Export Manager felületet nyitja meg.
+- Az Export Manager a parametrikus jelenetből frissen előállított, validált Generic Asset objektumot kapja.
+- A felület csak a regisztrált, elérhető formátumokat kínálja; az STL/3MF/OBJ/PLY export a közös adaptereken keresztül történik. A glTF/GLB elérhetősége a böngészős exporter-regisztrációtól függ.
+- A helyi projektmentés nem felhőszinkron és nem automatikus biztonsági mentés; a projekt az adott böngésző tárhelyéhez kötődik.
+
 ### Korlátok és ellenőrzési státusz
 
 - Az export gomb jelenleg csak a parametrikus asset-adapter kimenetének diagnosztikai JSON-előnézetét készíti; a közös Export Manager tényleges bekötése még nincs kész.
