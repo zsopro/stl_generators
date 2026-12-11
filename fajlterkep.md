@@ -454,3 +454,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A tényleges új javítási logika a `js/intelligentMeshRepair/` könyvtárban épül majd fel. A jelenlegi `meshRepair.js` és az import/export modulok közös legacy infrastruktúraként maradnak; az új alrendszer ezeket adapteren keresztül használja.
 - [0. SZAKASZ – KÓDAUDIT ELKÉSZÜLT] A jelenlegi kódútvonalak és ismert korlátok dokumentálva; a branch head CI-baseline sikeres. Böngészős és szeletelőteszt nem történt.
 - [KÖVETKEZŐ] 1. szakasz: Repair Session, forrásmesh-snapshot, független Repair Candidate és typed-array/metadata klónozás, regressziós tesztekkel.
+
+
+## Mesh Repair – frissítés (2026-12-11)
+- js/meshRepair.js: javítás előtti csúcs-/háromszögszám, index, koordináta és attribútum-hossz ellenőrzés.
+- Síkbeli határhurok lezárásakor az új középcsúcs RGB/RGBA, UV és normál attribútumai a peremcsúcsokból interpolálódnak; a normál normalizált.
+- Az új fedőlapok nem kapnak kitalált anyagot: 0xFFFFFFFF jelöli az ismeretlen háromszög-anyagindexet.
+- A bemeneti mesh és typed array-k változatlanságát külön regresszióteszt ellenőrzi.
+- Új tesztfájl: tests/mesh-repair.test.js; a test:export parancs része.
