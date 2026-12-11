@@ -160,7 +160,7 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.14 specifikációt. Az alábbi bontás ezért a meglévő M06 adatmodell és Vector Engine architektúra alapján rögzített fejlesztési sorrend, nem korábbi, már elfogadott specifikáció.
 
 ### M06.11 – Régiószintű import és beállítások
-<badge>Implementálva</badge>
+**Állapot: implementálva**
 - Teljes elemzés vagy csak egy kijelölt régió importálása.
 - A régióazonosító és a gyűrűproveniencia megőrzése; az előnézet külön jelzi a kihagyott régiók számát.
 - Több régió együttes kijelölése és külön rétegre bontása a következő bővítés része.
