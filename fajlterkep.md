@@ -423,3 +423,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - data/toolDirectory.json – a Lézer kategória Raszterkép-előkészítő eszköze a gyors képelőkészítő oldalra mutat, elérhető státusszal.
 - .github/workflows/laser-vector-checks.yml – a varázsló JavaScript-szintaxisellenőrzése és egységtesztje bekerült a lézeres CI-be.
 - Korlát: az első verzió PNG-t készít elő és exportál; nem generál gépspecifikus G-code-ot és nem vezérli közvetlenül a lézert. A sebesség/teljesítmény mezők jelenleg felhasználói jegyzetként/ellenőrzési adatként működnek, nem hitelesített gép-anyag presetként.
+
+
+## Export validálás és regressziós fixture-ek
+
+- `tests/export-validation-fixtures.js` – tényleges STL, 3MF, OBJ/MTL, bináris PLY és ASCII PLY exportfájlokat állít elő.
+- `tests/validate-export-artifacts.py` – független ZIP/CRC, XML, STL, OBJ/MTL és PLY szerkezeti ellenőrzés Python standard library használatával.
+- `tests/export-packaging.test.js` – Generic STL/3MF, ZIP-csomagolás és vegyes PLY színcsatorna regressziós tesztek.
+- `package.json` – `validate:exports` parancs.
+- `.github/workflows/3d-generator-regression.yml` – a generikus tesztek után a független exportfájl-validálást is futtatja.
