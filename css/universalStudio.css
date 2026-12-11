@@ -197,3 +197,13 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
  #workspaceRoot .studio-category-btn{flex:0 0 46px;width:46px}
  #workspaceRoot .studio-heading-actions #studioSaveBtn{display:none}
 }
+
+/* In generator editing mode the platform category navigation yields to the Studio header. */
+body:has(#workspaceRoot:not([hidden])){--topbar-h:68px}
+body:has(#workspaceRoot:not([hidden])) .studio-nav,
+body:has(#workspaceRoot:not([hidden])) .topbar-right{display:none!important}
+body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:flex-start}
+@media(max-width:700px){
+ body:has(#workspaceRoot:not([hidden])){--topbar-h:58px}
+ body:has(#workspaceRoot:not([hidden])) .topbar-left #menuToggleBtn{display:none!important}
+}
