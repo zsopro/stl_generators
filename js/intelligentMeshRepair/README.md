@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1 core/provenance, bounded Undo/Redo, validated session restore and Phase 2 deterministic pattern analysis/matching implemented; automated tests pass.  
+**Status:** Phase 1 core/provenance, bounded Undo/Redo, validated session restore, Phase 2 deterministic pattern analysis/matching, Phase 3 candidate generation/ranking and Phase 4 independent verification implemented; CI validation pending.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
@@ -36,12 +36,12 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 - `sessionSerialization.js` – versioned, typed-array-aware session bundle serialization with a shared decoded-byte budget.
 - `meshPatternAnalyzer.js` – deterministic topology/geometry defect regions and normalized loop descriptors.
 - `meshPatternMatcher.js` – versioned deterministic pattern rules and repair-strategy suggestions (not a repair engine).
-- `repairReport.js` – before/after repair-run report and skipped-check coverage.
+- `repairReport.js` – before/after repair-run report and skipped-check coverage.\n- `repairCandidateGenerator.js` – deterministic candidate generation through explicit legacy repair adapter; duplicate proposals are collapsed.\n- `repairVerifier.js` – independent geometry, topology, attribute and provenance checks; only a passing result can move a selected candidate to `verified`.
 
 ## Planned modules
 
 - `legacyRepairAdapter.js` – controlled access to existing repair functions.
-- Candidate generator, guided repair, preview renderer, independent verifier, knowledge base and optional AI adapter.
+- Guided/manual repair, preview renderer, application adapter, knowledge base and optional AI adapter.
 
 ## Provenance usage
 
@@ -61,4 +61,4 @@ The legacy synchronous constructor remains for compatibility but does not calcul
 - Fingerprint/journal tests: `tests/intelligent-mesh-repair-provenance.test.js`.
 - Undo/Redo and restore tests: `tests/intelligent-mesh-repair-undo-restore.test.js`.
 - Pattern analysis/matching tests: `tests/intelligent-mesh-repair-patterns.test.js`.
-- All are included in `npm run test:export`.
+- Candidate generation and independent verification: `tests/intelligent-mesh-repair-candidates-verifier.test.js`.\n- All are included in `npm run test:export`.
