@@ -149,6 +149,19 @@ export class RepairSession {
     return candidate;
   }
 
+  previewCandidate(candidateId) {
+    this.#assertOpen();
+    const candidate = this.getCandidate(candidateId);
+    if (!candidate) throw new Error("Az előnézeti javítási jelölt nem található ebben a munkamenetben.");
+    if (candidate.status !== "proposed" && candidate.status !== "selected") {
+      throw new Error("Ez a javítási jelölt nem tehető előnézeti állapotba.");
+    }
+    candidate.markPreviewed(SESSION_AUTHORITY);
+    if (this.#selectedCandidateId === candidate.id) this.#selectedCandidateId = null;
+    this.#journal.append("candidate.previewed", { candidateId: candidate.id });
+    return candidate;
+  }
+
   selectCandidate(candidateId) {
     this.#assertOpen();
     const candidate = this.getCandidate(candidateId);
