@@ -347,3 +347,16 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 **GENERÁTOROK KIZÁRÁSA:** A Litofán, Dombormű, Kulcstartó, parametrikus Studio és a generátorok belső munkafelületei nem lettek módosítva. Csak a kategória navigációs megjelenítése maradt a főoldalon és a kategóriaoldalon.
 
 **ELLENŐRZÉS:** A `tests/platform-design-system.test.js` teszt elkészült és bekerült az `npm test` folyamatba. A GitHub Actions `Platform UI regression` workflow sikeresen lefutott (run: https://github.com/zsopro/stl_generators/actions/runs/48897198123). A böngészős vizuális és Android érintéses ellenőrzés még nem történt meg.
+
+
+## Projektkezelő – látványterv szerinti implementáció (2026-12-12)
+
+**MEGVALÓSÍTOTT:** Új, önálló `projects.html` projektkezelő oldal készült a felhasználó által pontosított referencia szerint. Desktopon az első kép elrendezése az irányadó (felső globális navigáció, bal oldali projektmenü, középső projektkártyák, jobb oldali részletező panel, alsó információs sáv). Mobilon a második kép elrendezése az irányadó (hamburgeres drawer, keresés/szűrés, egymás alatti projektkártyák, alsó öt elemű navigáció).
+
+**MEGLÉVŐ ADATTÁR ÚJRAFELHASZNÁLÁSA:** A projektlista és a részletek a `js/projectRepository.js` IndexedDB adattárából érkeznek. Keresés, rendezés, 3D szűrés, kedvencek, előnézeti kép és helyi törlés elkészült. A kiválasztott projekt megnyitása minimális URL-azonosító átadással történik a meglévő Studio app shell felé.
+
+**Fiókoldalak:** Profil, Beállítások, Tárhely és szinkron, Előfizetés és Fiók és biztonság navigációs felülete elkészült. A még nem létező backend funkciókat (hitelesítés, fizetés, felhőszinkron, kvóta, megosztás és verziótörténet) a UI nem állítja működőnek; a hiányuk látható.
+
+**GENERÁTOROK HATÁRA:** A Litofán/Dombormű/Kulcstartó generátorlogika és belső Studio munkafelülete nem lett átalakítva. Az app shell csak a projektazonosító visszaadásához szükséges minimális hídmódosítást kapta.
+
+**TESZTELÉS:** A projektkezelőhöz statikus regressziós teszt készült, a platform UI CI workflow futtatja. Böngészős vizuális/érintéses ellenőrzés még szükséges.
