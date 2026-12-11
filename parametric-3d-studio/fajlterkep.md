@@ -155,3 +155,17 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - A Generic Asset adapter elkészült, de a közös Export Manager UI még nincs bekötve.
 - A mentés jelenleg JSON letöltés; a ProjectRepository integráció még hátravan.
 - Böngészős/mobilos elfogadási teszt és CI-eredmény még nem igazolt.
+
+
+## Geometriai műveletek – új és módosított fájlok
+
+- `js/parametric3d/manifoldKernel.js` – lusta Manifold WASM betöltés és Boolean adapter.
+- `js/parametric3d/sceneDocument.js` – csoportok validálása/megőrzése és származtatott mesh objektumtípus.
+- `js/parametric3d/sceneController.js` – csoporttagság, zárolás, világkoordinátás bounding box igazítás, Boolean eredmény csere és Undo/Redo.
+- `js/parametric3d/primitiveGeometry.js` – származtatott mesh pufferek validálása.
+- `js/parametric3d/viewportAdapter.js` – Boolean mesh viewport-megjelenítése és cache-frissítése.
+- `js/parametric3d/assetAdapter.js` – Boolean mesh Generic Asset exportja.
+- `js/parametric3d/studioBootstrap.js` – kétobjektumos Boolean vezérlők és visszajelzések.
+- `tests/parametric-boolean.test.js` – izolált Manifold API adaptertesztek.
+- `tests/parametric-studio-controller.test.js` – csoport, igazítás, mesh csere, Undo és validáció regressziók.
+- `THIRD_PARTY_NOTICES.md` – Manifold Apache-2.0 licenc- és forrásmegjelölés.
