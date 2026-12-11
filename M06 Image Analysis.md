@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.11 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
+Állapot: M06.2–M06.13 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
 
 ## Cél és helye az architektúrában
 
@@ -130,11 +130,11 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 
 - Új js/imageAnalysisVectorAdapter.js: createVectorDocumentFromAnalysis() az M06 strukturált régió- és gyűrűadataiból a meglévő js/vector/ Vector Document modellbe készít szerkeszthető geometriát.
 - A raszterkoordinátákat aránytartó módon milliméterre skálázza, a megadott lapméret közepére helyezi, és az eredeti képarányt megtartja.
-- Minden külső kontúr és belső lyuk külön zárt polyline objektumként kerül át; az azonos régióhoz tartozó gyűrűk csoportazonosítót kapnak.
+- M06.12 óta minden régió egy natív compoundPath objektumként kerül át; a külső és lyukgyűrűk egy objektumon belül, külön szereppel és szülőkapcsolattal maradnak meg.
 - A forrásproveniencia az objektum analysisSource mezőjében megmarad: M06 engine-verzió, régió- és gyűrűazonosító, külső/lyuk szerep, szülőgyűrű, forrásméret, terület, szín/tónus és egyszerűsítési statisztika.
 - A Vector Document sémaverzió 7-ről 8-ra emelkedett; a régi dokumentumok továbbra is normalizálhatók, az új analysisSource mező hiányában null értéket kap.
 - A hibás, csonka vagy topológiailag érvénytelen régiókat az adapter elutasítja; nem készít részleges, gyártásra alkalmatlan útvonalat.
-- Fontos korlát: a jelenlegi Vector Document objektummodell nem kezel összetett, többgyűrűs kitöltött alakzatot/Boolean lyukat. Ezért az adapter minden gyűrűt külön, kitöltés nélküli zárt vonalobjektumként ad át, a lyuk szerepét és parent kapcsolatát metaadatként megőrizve. Ez kontúr-/lézerútvonal-alapnak használható, de nem állítja, hogy a lyuk már kivágott compound polygon.
+- M06.12 natív compoundPath modellt vezetett be. Az SVG-megjelenítés az even-odd kitöltési szabályt használja, a lézeres útvonal-generálás pedig a külső és lyukgyűrűket külön vonalként vagy közös even-odd scanline kitöltésként dolgozza fel.
 - Tesztfájl: tests/image-analysis-vector-adapter.test.js; ellenőrzi a mm skálázást, a lyuk-szülő kapcsolatot, a JSON projekt round-tripet és az érvénytelen topológia elutasítását.
 
 ## M06.10 – Vector Editor átadás, előnézet és visszavonás
@@ -146,6 +146,21 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 - Az átadási híd ellenőrzi a sémaverziót, a dokumentum alapadatait és az ötperces lejáratot; a rekord fogyasztáskor törlődik.
 - Új teszt: tests/m06-vector-import-bridge.test.js; ellenőrzi az egyszeri fogyasztást, a lejáratot és a sérült/verzióidegen payload elutasítását.
 - A projekt- és editor oldali import UI böngészős kézi ellenőrzése még szükséges. A Node teszt önmagában nem bizonyítja a popup/sessionStorage böngészőviselkedést.
+
+## M06.12 – Natív compound path és lyukgeometria
+
+- A Vector Document sémaverzió 8-ról 9-re emelkedett; a régi projektek továbbra is normalizálhatók.
+- Új objektumtípus: compoundPath. Egy régió egyetlen szerkeszthető objektum, amely több, külön azonosított gyűrűt tartalmaz. Minden gyűrű megőrzi a külső/lyuk szerepet, a parentRingId kapcsolatot és a gyűrűszintű M06 provenance adatot.
+- Az SVG renderer az összes gyűrűt egy path elembe rajzolja, even-odd kitöltési szabállyal. A rétegek, kijelölés, mozgatás, méretezés és projekt-JSON round-trip az egész compound objektumot együtt kezeli.
+- A lézeres toolpath generator vonalas módban külön útvonalat készít minden gyűrűhöz; kitöltéses módban az összes gyűrű metszéspontját együtt párosítja, így a lyukak nem kapnak gravírozási kitöltést.
+- Teszt: tests/m06-compound-path.test.js – sémamentés, transzformáció, külső/lyuk vonalútvonal és even-odd scanline kitöltés.
+
+## M06.13 – Gyártási geometria validálása
+
+- Új js/vector/compoundPathValidator.js validálja a compoundPath gyűrűit: véges koordináták és legalább három pont, nem nulla terület, önmetszés, érvényes szerep, lyuk-szülő kapcsolat, lyuk befoglalása és gyűrűk közötti határmetszés.
+- Az M06 adapter minden létrehozott compound path objektumot import előtt validál. Hibás geometria esetén az import megszakad; nem készül részleges vagy csendben javított útvonal.
+- Opcionális minimális élhossz figyelmeztetés kérhető. A validátor nem módosítja a bemeneti geometriát; automatikus javítás külön, visszavonható fejlesztés marad.
+- Teszt: tests/m06-compound-path-validator.test.js – érvényes lyuk, önmetsző kontúr, szülőn kívüli lyuk és nem módosító figyelmeztetés.
 
 ## M06.11 – Régiószintű import
 
@@ -166,15 +181,10 @@ A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.
 - Több régió együttes kijelölése és külön rétegre bontása a következő bővítés része.
 
 ### M06.12 – Compound path és lyukgeometria
-- A Vector Documentben natív, többgyűrűs compound path reprezentáció.
-- Külső gyűrűk és lyukak explicit szereppel és parent kapcsolattal; SVG-ben evenodd kitöltési szabály.
-- Megjelenítés, transzformáció, projektmentés és SVG export azonos topológiai eredménnyel.
-- Boolean/compound támogatás nélkül a kitöltött régió továbbra sem tekinthető gyártásra kész geometriának.
+**Állapot: implementálva.** A Vector Document v9 compoundPath objektumot, even-odd SVG renderelést és lyukérzékeny lézeres útvonal-generálást használ.
 
 ### M06.13 – Gyártási geometria ellenőrzése
-- Ön-metszés, gyűrű-befoglalás, lyuk-szülő kapcsolat, irányultság, nullaterület és minimális részletméret vizsgálata.
-- Jelentés régiónként és gyűrűnként; a hibás geometriák biztonságos kizárása, automatikus javítás csak külön, visszavonható műveletként.
-- Egység- és regressziós tesztek határesetekkel; a validátor ne változtassa meg észrevétlenül a forrásgeometriát.
+**Állapot: implementálva.** A validátor önmetszést, területet, lyukbefoglalást, parent kapcsolatot és gyűrűhatár-metszést ellenőriz; a hibás geometriát elutasítja, és nem javítja át észrevétlenül.
 
 ### M06.14 – Generátor-integráció és végponttól végpontig regresszió
 - A validált régió/compound path adatok átadása a közös 3D generátor-alapnak, elsőként domborítási és litofán felhasználással.
