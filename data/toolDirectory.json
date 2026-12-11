@@ -304,9 +304,10 @@
         },
         {
           "id": "laser-raster",
-          "label": "Raszterkép-előkészítő",
-          "desc": "Szürkeárnyalat, küszöbérték, dithering, gamma és kontraszt.",
-          "status": "planned"
+          "label": "Gyors képelőkészítés – varázsló",
+          "desc": "Egyszerű, lépésenkénti képelőkészítés automatikus és kézi finomhangolással, élő előnézettel és PNG-exporttal.",
+          "status": "live",
+          "href": "laser-image-wizard.html"
         },
         {
           "id": "laser-vectorize",
