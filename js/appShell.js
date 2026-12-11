@@ -86,6 +86,7 @@ class StudioAppShell {
     this.preview2D.setSourceImage(demoImg, false);
     this.imageAnalysisUI?.setSourceImage();
     this.rebuildAndRender();
+    await this.restoreRecoveryIfAvailable();
     this.undoManager.reset();
   }
 
@@ -486,6 +487,8 @@ class StudioAppShell {
   updateHeaderBadges() {
     document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", this.state.mode === "lithophane");
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
+    const editorSelect = document.getElementById("studioEditorSelect");
+    if (editorSelect) editorSelect.value = this.state.mode;
     const studioTitle = document.getElementById("studioCurrentEditorTitle");
     if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";
     const modeBadge = document.getElementById("activeModeBadge");
@@ -536,6 +539,7 @@ class StudioAppShell {
 
   rebuildAndRender() {
     if (!this.sourceImg) return;
+    this.scheduleRecoverySave();
     if (this._rebuildRaf) cancelAnimationFrame(this._rebuildRaf);
     this._rebuildRaf = requestAnimationFrame(() => {
       this._rebuildRaf = null;
