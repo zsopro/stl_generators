@@ -49,10 +49,9 @@ export class OperationJournal {
     return this.#entries.length;
   }
 
-  static fromSeal(seal) {
-    if (!seal || seal.schemaVersion !== SCHEMA_VERSION || seal.algorithm !== "SHA-256" ||
-        !Array.isArray(seal.entries) || seal.entryCount !== seal.entries.length) {
-      throw new TypeError("Cannot restore an invalid operation journal seal.");
+  static async fromSeal(seal) {
+    if (!(await verifyJournalSeal(seal))) {
+      throw new TypeError("Cannot restore an invalid or tampered operation journal seal.");
     }
     const journal = new OperationJournal();
     journal.#entries = seal.entries.map(entry => {
