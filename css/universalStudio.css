@@ -207,3 +207,79 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
  body:has(#workspaceRoot:not([hidden])){--topbar-h:58px}
  body:has(#workspaceRoot:not([hidden])) .topbar-left #menuToggleBtn{display:none!important}
 }
+
+/* Mobile layout hotfix: the final desktop shell override must not constrain
+   the flex-based phone workspace to a percentage height of an auto-height parent. */
+@media (max-width:760px) {
+  body.studio-app:has(#workspaceRoot:not([hidden])) {
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  #workspaceRoot.workspace:not([hidden]) {
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:calc(100dvh - var(--topbar-h)) !important;
+    overflow:visible !important;
+  }
+  #workspaceRoot .editor-main {
+    display:flex !important;
+    flex:1 0 auto !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:calc(100dvh - var(--topbar-h)) !important;
+    overflow:visible !important;
+  }
+  #workspaceRoot .universal-toolbar {
+    position:sticky !important;
+    top:var(--topbar-h) !important;
+    flex:0 0 auto !important;
+    z-index:40 !important;
+  }
+  #workspaceRoot .viewport-and-inspector {
+    display:flex !important;
+    flex:1 0 auto !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    padding:8px !important;
+  }
+  #workspaceRoot .viewport-pane {
+    position:relative !important;
+    inset:auto !important;
+    order:0 !important;
+    display:block !important;
+    flex:0 0 clamp(260px,42dvh,390px) !important;
+    width:100% !important;
+    height:clamp(260px,42dvh,390px) !important;
+    min-height:260px !important;
+    max-height:390px !important;
+    overflow:hidden !important;
+  }
+  #workspaceRoot .three-container {
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+  }
+  #workspaceRoot .inspector-pane {
+    position:relative !important;
+    order:1 !important;
+    display:block !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:180px !important;
+    overflow:visible !important;
+  }
+  #workspaceRoot #modePanelContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    min-height:0 !important;
+  }
+}
