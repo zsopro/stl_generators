@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1–4 core implemented. New candidate/verifier tests pass (7/7), export suite passes (67/67), Image Analysis passes (19/19). The full 3D workflow remains red only because the existing Parametric Studio controller regression still expects 24 transformed vertices but receives undefined; Laser workflow passes.  
+**Status:** Phases 1–6 implemented at API/core level; phases 3–5 are integrated into the import workspace candidate flow. Latest known full 3D and Laser workflows passed before the phase 5–6 integration; validation of the latest commits is pending.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
@@ -41,7 +41,7 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 ## Planned modules
 
 - `legacyRepairAdapter.js` – controlled access to existing repair functions.
-- Guided/manual repair, preview renderer, application adapter, knowledge base and optional AI adapter.
+- Viewer raycast drawing tools, visual geometry-delta overlays, guided candidate strategies, advanced surface reconstruction and optional AI adapter.
 
 ## Provenance usage
 
