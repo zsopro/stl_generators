@@ -44,6 +44,8 @@ export class RepairViewerTools {
     this.pointerIds = new Set();
     this.multiTouch = false;
     this.pendingAnchor = null;
+    this.pointerStarts = new Map();
+    this.pointerMoveThreshold = 8;
     this.draft = [];
     this.overlay = new THREE.Group();
     this.overlay.name = "repair-guidance-overlay";
@@ -51,10 +53,12 @@ export class RepairViewerTools {
     this.raycaster = new THREE.Raycaster();
     this._previousEnableRotate = controls?.enableRotate;
     this._onPointerDown = event => this.handlePointerDown(event);
+    this._onPointerMove = event => this.handlePointerMove(event);
     this._onPointerUp = event => this.handlePointerUp(event);
     this._onPointerCancel = event => this.handlePointerCancel(event);
     const element = renderer.domElement;
     element.addEventListener("pointerdown", this._onPointerDown);
+    element.addEventListener("pointermove", this._onPointerMove);
     element.addEventListener("pointerup", this._onPointerUp);
     element.addEventListener("pointercancel", this._onPointerCancel);
     element.addEventListener("lostpointercapture", this._onPointerCancel);
@@ -78,7 +82,8 @@ export class RepairViewerTools {
   handlePointerDown(event) {
     if (this.mode === "none" || event.button !== 0) return;
     this.pointerIds.add(event.pointerId);
-    if (this.pointerIds.size > 1 || event.pointerType === "touch" && this.pointerIds.size > 1) {
+    this.pointerStarts.set(event.pointerId, { x: event.clientX, y: event.clientY, moved: false });
+    if (this.pointerIds.size > 1) {
       this.multiTouch = true;
       this.pendingAnchor = null;
       return;
@@ -86,10 +91,22 @@ export class RepairViewerTools {
     this.pendingAnchor = this.pick(event);
   }
 
+  handlePointerMove(event) {
+    const start = this.pointerStarts.get(event.pointerId);
+    if (!start || start.moved) return;
+    const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (distance > this.pointerMoveThreshold) {
+      start.moved = true;
+      this.pendingAnchor = null;
+    }
+  }
+
   handlePointerUp(event) {
     if (!this.pointerIds.has(event.pointerId)) return;
-    const canCommit = !this.multiTouch && this.pointerIds.size === 1;
+    const start = this.pointerStarts.get(event.pointerId);
+    const canCommit = !this.multiTouch && this.pointerIds.size === 1 && start && !start.moved;
     this.pointerIds.delete(event.pointerId);
+    this.pointerStarts.delete(event.pointerId);
     if (canCommit && this.pendingAnchor) this.commit(this.pendingAnchor);
     this.pendingAnchor = null;
     if (this.pointerIds.size === 0) this.multiTouch = false;
@@ -97,6 +114,7 @@ export class RepairViewerTools {
 
   handlePointerCancel(event) {
     this.pointerIds.delete(event.pointerId);
+    this.pointerStarts.delete(event.pointerId);
     this.pendingAnchor = null;
     if (this.pointerIds.size === 0) this.multiTouch = false;
   }
@@ -213,6 +231,7 @@ export class RepairViewerTools {
   dispose() {
     const element = this.renderer.domElement;
     element.removeEventListener("pointerdown", this._onPointerDown);
+    element.removeEventListener("pointermove", this._onPointerMove);
     element.removeEventListener("pointerup", this._onPointerUp);
     element.removeEventListener("pointercancel", this._onPointerCancel);
     element.removeEventListener("lostpointercapture", this._onPointerCancel);
