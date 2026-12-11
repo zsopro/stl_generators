@@ -13,13 +13,14 @@ export class ParametricSceneController {
   constructor({ scene, onChange = () => {}, historyLimit = 20 } = {}) {
     this.scene = scene ? cloneParametricScene(scene) : createParametricScene({ name: "Új parametrikus terv" });
     this.selectedId = null;
+    this.selectedIds = [];
     this.onChange = onChange;
     this.historyLimit = Math.max(1, Number(historyLimit) || 20);
     this.undoStack = [];
     this.redoStack = [];
     this.onChange(this.getState(), "init");
   }
-  getState() { return { scene: clone(this.scene), selectedId: this.selectedId, canUndo: this.undoStack.length > 0, canRedo: this.redoStack.length > 0 }; }
+  getState() { return { scene: clone(this.scene), selectedId: this.selectedId, selectedIds: [...this.selectedIds], canUndo: this.undoStack.length > 0, canRedo: this.redoStack.length > 0 }; }
   replaceScene(scene) {
     const next = cloneParametricScene(scene);
     this.scene = next;
@@ -93,11 +94,43 @@ export class ParametricSceneController {
     this.emit("duplicate");
     return id;
   }
+
+  selectMany(ids) {
+    const unique=[...new Set(ids)].filter(id=>this.scene.objects.some(object=>object.id===id));
+    this.selectedIds=unique;this.selectedId=unique.length===1?unique[0]:null;this.emit("select-many");return [...this.selectedIds];
+  }
+  groupSelected(name="Új csoport") {
+    const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
+    if(ids.length<2)throw new Error("Csoportosításhoz legalább két objektumot jelölj ki.");
+    const groupId=`group-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`;
+    this.checkpoint();
+    this.scene={...this.scene,groups:[...(this.scene.groups||[]),{id:groupId,name}],objects:this.scene.objects.map(object=>ids.includes(object.id)?{...object,groupId}:object)};
+    this.selectedIds=ids;this.selectedId=null;this.emit("group");return groupId;
+  }
+  ungroupSelected() {
+    const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
+    const groupIds=new Set(this.scene.objects.filter(object=>ids.includes(object.id)&&object.groupId).map(object=>object.groupId));
+    if(!groupIds.size)return false;
+    this.checkpoint();
+    this.scene={...this.scene,groups:(this.scene.groups||[]).filter(group=>!groupIds.has(group.id)),objects:this.scene.objects.map(object=>groupIds.has(object.groupId)?{...object,groupId:null}:object)};
+    this.emit("ungroup");return true;
+  }
+  alignSelected(axis, mode="center") {
+    const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
+    const objects=this.scene.objects.filter(object=>ids.includes(object.id));
+    if(objects.length<2)throw new Error("Igazításhoz legalább két objektumot jelölj ki.");
+    const index={x:0,y:1,z:2}[axis];if(index===undefined)throw new TypeError("Ismeretlen igazítási tengely.");
+    const centers=objects.map(object=>object.transform.position[index]);
+    const target=mode==="min"?Math.min(...centers):mode==="max"?Math.max(...centers):(Math.min(...centers)+Math.max(...centers))/2;
+    this.checkpoint();
+    const set=new Set(ids);this.scene={...this.scene,objects:this.scene.objects.map(object=>set.has(object.id)?{...object,transform:{...object.transform,position:object.transform.position.map((value,i)=>i===index?target:value)}}:object)};
+    this.emit("align");return target;
+  }
   undo() {
     if (!this.undoStack.length) return false;
     this.redoStack.push(this.snapshot());
     this.scene = this.undoStack.pop();
-    if (!this.scene.objects.some(object => object.id === this.selectedId)) this.selectedId = this.scene.objects.at(-1)?.id || null;
+    this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(object=>object.id===id));\n    if (!this.scene.objects.some(object => object.id === this.selectedId)) this.selectedId = this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id || null);
     this.emit("undo");
     return true;
   }
