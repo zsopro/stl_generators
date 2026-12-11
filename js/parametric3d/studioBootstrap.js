@@ -23,14 +23,14 @@ function render(next,reason){
   $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
   $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
   $("undoBtn").disabled=!state.canUndo;$("redoBtn").disabled=!state.canRedo;
-  $("objectTree").replaceChildren(...state.scene.objects.map(item=>{
-    const button=document.createElement("button");button.type="button";button.className=`tree-row${item.id===state.selectedId?" selected":""}`;button.setAttribute("role","treeitem");button.setAttribute("aria-selected",String(item.id===state.selectedId));button.dataset.id=item.id;
+  const treeNodes=[];\n  const groups=state.scene.groups||[];\n  for(const group of groups){const members=state.scene.objects.filter(item=>item.groupId===group.id);if(!members.length)continue;const heading=document.createElement("div");heading.className="tree-group-heading";heading.textContent="▤ "+group.name;treeNodes.push(heading);for(const item of members)treeNodes.push(makeTreeRow(item,true));}\n  for(const item of state.scene.objects.filter(item=>!item.groupId))treeNodes.push(makeTreeRow(item,false));\n  $("objectTree").replaceChildren(...treeNodes);\n  function makeTreeRow(item,inGroup){
+    const button=document.createElement("button");button.type="button";button.className=`tree-row${(state.selectedIds||[state.selectedId]).includes(item.id)?" selected":""}${inGroup?" in-group":""}`;button.setAttribute("role","treeitem");button.setAttribute("aria-selected",String((state.selectedIds||[state.selectedId]).includes(item.id)));button.dataset.id=item.id;
     const glyph=document.createElement("span");glyph.className="tree-glyph";glyph.textContent=icons[item.type]||"◇";
     const name=document.createElement("span");name.className="tree-name";name.textContent=item.name;
     const status=document.createElement("span");status.className="tree-state";status.textContent=item.locked?"▣":(!item.visible?"◌":"");
     button.append(glyph,name,status);button.addEventListener("click",()=>controller.select(item.id));return button;
   }));
-  viewport?.syncScene(state.scene);viewport?.select(state.selectedId);
+  viewport?.syncScene(state.scene);viewport?.select(state.selectedIds?.length?state.selectedIds:state.selectedId);
   renderInspector();
   $("selectionReadout").textContent=selected()?.name||"Nincs kijelölt objektum";
   $("viewportHint").textContent=selected()?"Kijelölve: "+selected().name:"Objektum kijelöléséhez kattints rá";
@@ -40,20 +40,20 @@ function field(label,key,value,onChange,{step="0.1",min="0.001"}={}){
   input.addEventListener("change",()=>{const number=Number(input.value);if(!Number.isFinite(number)){toast("Érvényes számot adj meg.");return;}try{onChange(number);}catch(error){toast(error.message);render(state,"invalid");}});wrap.append(title,input);return wrap;
 }
 function vectorFields(containerId,values,axis,minimum){
-  const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
+  const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);if(axis==="scale"&&$("uniformScaleToggle")?.checked)next.fill(next[index]);try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
 }
 function renderInspector(){
   const item=selected();$("inspectorEmpty").hidden=Boolean(item);$("inspectorContent").hidden=!item;$("inspectorTitle").textContent=item?item.name:"Nincs kijelölés";
   if(!item)return;
   $("geometryFields").replaceChildren(...geometryFields[item.type].map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
-  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
+  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;\n  $("uniformScaleToggle").checked=false;\n  for(const axis of ["X","Y","Z"])$("lockAxis"+axis).checked=false;\n  if(viewport?.transform){viewport.transform.showX=true;viewport.transform.showY=true;viewport.transform.showZ=true;}
 }
 function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
 controller=new ParametricSceneController({onChange:render,historyLimit:20});
 try{
   viewport=new ParametricViewportAdapter($("parametricViewport"),{
-    onSelect:id=>controller.select(id),
+    onSelect:(id,additive)=>{if(additive){const ids=new Set(state.selectedIds||[]);if(id){ids.has(id)?ids.delete(id):ids.add(id);}controller.selectMany([...ids]);}else controller.select(id);},
     onTransformStart:()=>{transformBefore=controller.getState().scene;},
     onTransformPreview:updateTransformFromViewport,
     onTransformCommit:(id,before,after)=>{if(transformBefore)controller.commitPreview(transformBefore);transformBefore=null;}
@@ -67,6 +67,11 @@ $("objectTree").addEventListener("dblclick",event=>{const row=event.target.close
 $("duplicateBtn").addEventListener("click",()=>{if(controller.duplicateSelected())toast("Objektum duplikálva.");});
 $("deleteBtn").addEventListener("click",()=>{controller.removeSelected();toast("Objektum törölve.");});
 $("focusBtn").addEventListener("click",()=>viewport?.focus(state.selectedId));
+$("groupBtn").addEventListener("click",()=>{try{const name=window.prompt("Csoport neve:","Új csoport");if(name===null)return;controller.groupSelected(name.trim()||"Csoport");toast("Objektumok csoportosítva.");}catch(error){toast(error.message);}});
+$("ungroupBtn").addEventListener("click",()=>{if(controller.ungroupSelected())toast("Csoport felbontva.");else toast("A kijelölés nem tartozik csoporthoz.");});
+for(const axis of ["X","Y","Z"])$("align"+axis+"Btn").addEventListener("click",()=>{try{controller.alignSelected(axis.toLowerCase(),"center");toast("Objektum-origók igazítva a "+axis+" tengelyen.");}catch(error){toast(error.message);}});
+for(const axis of ["X","Y","Z"])$("lockAxis"+axis).addEventListener("change",()=>{if(viewport?.transform)viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;});
+
 $("viewHomeBtn").addEventListener("click",()=>viewport?.home());$("viewTopBtn").addEventListener("click",()=>viewport?.top());
 $("undoBtn").addEventListener("click",()=>controller.undo());$("redoBtn").addEventListener("click",()=>controller.redo());
 $("snapToggle").addEventListener("change",event=>{if(viewport)viewport.transform.setTranslationSnap(event.target.checked?Number($("snapSize").value):null);});
