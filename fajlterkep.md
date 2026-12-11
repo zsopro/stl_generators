@@ -521,3 +521,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/document.js` és `js/vector/objectModel.js` – Vector Document v8, M06 analysisSource metaadatok megőrzése.
 - `tests/m06-m05-fixtures.js` és `tests/image-analysis-m05-regression.test.js` – determinisztikus M05-kimeneti regressziós fixture-ök; valódi nyers forrásfotó még nincs a tesztanyagban.
 - `tests/image-analysis-vector-adapter.test.js` – Vector Document adapter, skálázás, lyukkapcsolat és projekt round-trip tesztjei.
+
+## M06.10 – Vector Editor átadás
+
+- `js/vector/m06ImportBridge.js` – egyszer használatos, lejáró sessionStorage átadási szerződés az M06 és a Vector Editor között.
+- `js/imageAnalysisUI.js` – M06 vektoros import előnézet és jóváhagyás.
+- `js/vector/editor.js` – M06 kontúrok importja külön rétegre, a meglévő SnapshotHistory használatával.
+- `tests/m06-vector-import-bridge.test.js` – átadási payload és lejárat regressziós tesztjei.
+- `css/layout.css` – M06 vektoros előnézeti párbeszédablak stílusai.
+- `M06 Image Analysis.md` – M06.10 megvalósítás és M06.11–M06.14 tervezett bontás.
