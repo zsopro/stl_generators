@@ -96,3 +96,21 @@ test("restored verified/applied states are never trusted and closed sessions sta
   assert.equal(restored.getCandidate(candidate.id).status, "proposed");
   assert.throws(() => restored.createCandidate({ strategyId: "blocked" }), /lezárt/);
 });
+
+test("restored redo stack preserves reverse chronological replay order", async () => {
+  const session = await RepairSession.create({ sourceMesh: fixture() });
+  const candidate = session.createCandidate({ strategyId: "redo-order" });
+  const first = candidate.getMesh(); first.positions[0] = 0.1; candidate.replaceMesh(first);
+  const second = candidate.getMesh(); second.positions[1] = 0.2; candidate.replaceMesh(second);
+  await session.undo();
+  await session.undo();
+  const restored = await RepairSession.restore(await session.exportBundle());
+  const restoredCandidate = restored.getCandidate(candidate.id);
+  assert.equal(restored.canRedo, true);
+  await restored.redo();
+  assert.ok(Math.abs(restoredCandidate.getMesh().positions[0] - 0.1) < 1e-6);
+  assert.equal(restoredCandidate.getMesh().positions[1], 0);
+  await restored.redo();
+  assert.ok(Math.abs(restoredCandidate.getMesh().positions[0] - 0.1) < 1e-6);
+  assert.ok(Math.abs(restoredCandidate.getMesh().positions[1] - 0.2) < 1e-6);
+});
