@@ -1,8 +1,10 @@
-import { SESSION_AUTHORITY } from "./repairLifecycleAuthority.js";
+import { SESSION_AUTHORITY, HISTORY_AUTHORITY } from "./repairLifecycleAuthority.js";
 import { cloneMeshData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
-import { OperationJournal } from "./operationJournal.js";
-import { fingerprintMesh } from "./meshFingerprint.js";
+import { OperationJournal, verifyJournalSeal } from "./operationJournal.js";
+import { fingerprintMesh, verifyMeshFingerprint } from "./meshFingerprint.js";
+import { UndoRedoHistory } from "./undoRedoHistory.js";
+import { encodeSessionData, decodeSessionData, createSessionBundle, assertSessionBundle } from "./sessionSerialization.js";
 
 let sessionSequence = 0;
 
@@ -35,8 +37,7 @@ function validateSessionMesh(mesh) {
   }
   const attributes = [
     ["vertexColors", [expectedVertices * 3, expectedVertices * 4]],
-    ["uvs", [expectedVertices * 2]],
-    ["normals", [expectedVertices * 3]],
+    ["uvs", [expectedVertices * 2]], ["normals", [expectedVertices * 3]],
     ["triangleMaterials", [expectedTriangles]]
   ];
   for (const [key, validLengths] of attributes) {
@@ -46,10 +47,6 @@ function validateSessionMesh(mesh) {
   }
 }
 
-/**
- * Owns an immutable source snapshot and independent repair candidates.
- * Source and candidate mesh access always returns defensive copies.
- */
 export class RepairSession {
   #sourceMesh;
   #sourceMetadata;
@@ -60,8 +57,9 @@ export class RepairSession {
   #status = "open";
   #sourceFingerprint = null;
   #journal = new OperationJournal();
+  #history = new UndoRedoHistory();
 
-  constructor({ sourceMesh, sourceMetadata = {}, diagnostics = null, id = null } = {}) {
+  constructor({ sourceMesh, sourceMetadata = {}, diagnostics = null, id = null, historyOptions = {} } = {}) {
     validateSessionMesh(sourceMesh);
     const sessionId = id == null ? "repair-session-" + (++sessionSequence) : String(id);
     if (!sessionId.trim()) throw new TypeError("Session id is required.");
@@ -72,9 +70,9 @@ export class RepairSession {
     this.#sourceMesh = cloneMeshData(sourceMesh);
     this.#sourceMetadata = cloneMeshData(sourceMetadata);
     this.#baselineDiagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+    this.#history = new UndoRedoHistory(historyOptions);
     this.#journal.append("session.created", {
-      sessionId: this.id,
-      vertexCount: this.#sourceMesh.vertexCount,
+      sessionId: this.id, vertexCount: this.#sourceMesh.vertexCount,
       triangleCount: this.#sourceMesh.triangleCount
     });
   }
@@ -82,68 +80,50 @@ export class RepairSession {
   static async create(options = {}) {
     const session = new RepairSession(options);
     session.#sourceFingerprint = await fingerprintMesh(session.#sourceMesh);
-    session.#journal.append("session.source.fingerprinted", {
-      fingerprint: session.#sourceFingerprint
-    });
+    session.#journal.append("session.source.fingerprinted", { fingerprint: session.#sourceFingerprint });
     return session;
   }
 
-  get sourceFingerprint() {
-    return this.#sourceFingerprint === null ? null : cloneMeshData(this.#sourceFingerprint);
-  }
+  get sourceFingerprint() { return this.#sourceFingerprint === null ? null : cloneMeshData(this.#sourceFingerprint); }
+  get status() { return this.#status; }
+  get selectedCandidateId() { return this.#selectedCandidateId; }
+  get canUndo() { return this.#history.canUndo; }
+  get canRedo() { return this.#history.canRedo; }
+  get undoCount() { return this.#history.undoCount; }
+  get redoCount() { return this.#history.redoCount; }
 
-  get status() {
-    return this.#status;
-  }
+  getSourceMesh() { return cloneMeshData(this.#sourceMesh); }
+  getSourceMetadata() { return cloneMeshData(this.#sourceMetadata); }
+  getBaselineDiagnostics() { return this.#baselineDiagnostics === null ? null : cloneMeshData(this.#baselineDiagnostics); }
+  getJournalEntries() { return this.#journal.getEntries(); }
+  sealJournal() { return this.#journal.seal(); }
+  getCandidates() { return [...this.#candidates.values()]; }
+  getCandidate(candidateId) { return this.#candidates.get(String(candidateId)) ?? null; }
 
-  getSourceMesh() {
-    return cloneMeshData(this.#sourceMesh);
-  }
-
-  getSourceMetadata() {
-    return cloneMeshData(this.#sourceMetadata);
-  }
-
-  getBaselineDiagnostics() {
-    return this.#baselineDiagnostics === null ? null : cloneMeshData(this.#baselineDiagnostics);
-  }
-
-  getJournalEntries() {
-    return this.#journal.getEntries();
-  }
-
-  sealJournal() {
-    return this.#journal.seal();
-  }
-
-  get selectedCandidateId() {
-    return this.#selectedCandidateId;
-  }
-
-  getCandidates() {
-    return [...this.#candidates.values()];
-  }
-
-  getCandidate(candidateId) {
-    return this.#candidates.get(String(candidateId)) ?? null;
+  #candidateEvent(id, type, payload) {
+    if (type === "candidate.mesh.replaced" && payload.beforeMesh && payload.afterMesh) {
+      const operation = this.#history.record({
+        candidateId: id, beforeMesh: payload.beforeMesh, afterMesh: payload.afterMesh
+      });
+      const { beforeMesh, afterMesh, ...details } = payload;
+      this.#journal.append(type, { candidateId: id, ...details });
+      this.#journal.append("operation.recorded", operation);
+      return;
+    }
+    this.#journal.append(type, { candidateId: id, ...payload });
   }
 
   createCandidate({ strategyId, mesh = null, metadata = {}, diagnostics = null } = {}) {
     this.#assertOpen();
     const id = this.id + "-candidate-" + (++this.#candidateSequence);
     const candidate = new RepairCandidate({
-      id,
-      sourceId: this.id,
-      strategyId,
-      mesh: mesh ?? this.#sourceMesh,
-      metadata,
-      diagnostics,
-      onEvent: (type, payload) => this.#journal.append(type, { candidateId: id, ...payload })
+      id, sourceId: this.id, strategyId, mesh: mesh ?? this.#sourceMesh,
+      metadata, diagnostics,
+      onEvent: (type, payload) => this.#candidateEvent(id, type, payload)
     });
     this.#candidates.set(id, candidate);
     this.#journal.append("candidate.created", {
-      candidateId: id,
-      strategyId: candidate.strategyId,
+      candidateId: id, strategyId: candidate.strategyId,
       sourceFingerprint: this.#sourceFingerprint
     });
     return candidate;
@@ -166,7 +146,7 @@ export class RepairSession {
     this.#assertOpen();
     const candidate = this.getCandidate(candidateId);
     if (!candidate) throw new Error("A kiválasztott javítási jelölt nem található ebben a munkamenetben.");
-    if (candidate.status !== "proposed" && candidate.status !== "previewed" && candidate.status !== "selected") {
+    if (!["proposed", "previewed", "selected"].includes(candidate.status)) {
       throw new Error("Ez a javítási jelölt már nem választható ki.");
     }
     if (this.#selectedCandidateId && this.#selectedCandidateId !== candidate.id) {
@@ -177,6 +157,111 @@ export class RepairSession {
     this.#selectedCandidateId = candidate.id;
     this.#journal.append("candidate.selected", { candidateId: candidate.id });
     return candidate;
+  }
+
+  async undo() {
+    this.#assertOpen();
+    const operation = await this.#history.undo(async (mesh, details) => {
+      const candidate = this.getCandidate(details.candidateId);
+      if (!candidate) throw new Error("Az undo művelethez tartozó javítási jelölt már nem található.");
+      candidate.restoreMeshFromHistory(mesh, HISTORY_AUTHORITY);
+    });
+    if (operation) this.#journal.append("operation.undone", operation);
+    return operation;
+  }
+
+  async redo() {
+    this.#assertOpen();
+    const operation = await this.#history.redo(async (mesh, details) => {
+      const candidate = this.getCandidate(details.candidateId);
+      if (!candidate) throw new Error("A redo művelethez tartozó javítási jelölt már nem található.");
+      candidate.restoreMeshFromHistory(mesh, HISTORY_AUTHORITY);
+    });
+    if (operation) this.#journal.append("operation.redone", operation);
+    return operation;
+  }
+
+  async exportBundle() {
+    if (!this.#sourceFingerprint) throw new Error("A munkamenet visszaállítható exportjához fingerprint szükséges; használd a RepairSession.create() factoryt.");
+    const candidates = [...this.#candidates.values()].map(candidate => ({
+      id: candidate.id, strategyId: candidate.strategyId,
+      mesh: encodeSessionData(candidate.getMesh()),
+      metadata: encodeSessionData(candidate.getMetadata()),
+      diagnostics: encodeSessionData(candidate.getDiagnostics()),
+      statusAtExport: candidate.status
+    }));
+    return createSessionBundle({
+      session: { id: this.id, createdAt: this.createdAt, status: this.#status },
+      sourceMesh: encodeSessionData(this.#sourceMesh),
+      sourceMetadata: encodeSessionData(this.#sourceMetadata),
+      baselineDiagnostics: encodeSessionData(this.#baselineDiagnostics),
+      sourceFingerprint: this.sourceFingerprint,
+      candidates,
+      selectedCandidateId: this.#selectedCandidateId,
+      history: encodeSessionData(this.#history.exportSnapshot()),
+      journalSeal: await this.#journal.seal()
+    });
+  }
+
+  static async restore(bundle, { maxBundleObjects = 512 * 1024 * 1024 } = {}) {
+    assertSessionBundle(bundle);
+    const sourceMesh = decodeSessionData(bundle.sourceMesh, { used: 0, max: maxBundleObjects });
+    validateSessionMesh(sourceMesh);
+    if (!(await verifyMeshFingerprint(sourceMesh, bundle.sourceFingerprint))) {
+      throw new Error("A visszaállított forrásmodell fingerprintje nem egyezik az elmentett azonosítóval.");
+    }
+    if (!(await verifyJournalSeal(bundle.journalSeal))) {
+      throw new Error("A javítási munkamenet műveleti naplójának integritásellenőrzése sikertelen.");
+    }
+    if (!bundle.session || typeof bundle.session.id !== "string" ||
+        !["open", "closed"].includes(bundle.session.status)) {
+      throw new TypeError("Malformed repair-session metadata.");
+    }
+    const session = new RepairSession({
+      sourceMesh,
+      sourceMetadata: decodeSessionData(bundle.sourceMetadata ?? {}),
+      diagnostics: bundle.baselineDiagnostics == null ? null : decodeSessionData(bundle.baselineDiagnostics),
+      id: bundle.session.id
+    });
+    session.#sourceFingerprint = cloneMeshData(bundle.sourceFingerprint);
+    session.#journal = OperationJournal.fromSeal(bundle.journalSeal);
+    const seenIds = new Set();
+    for (const item of bundle.candidates) {
+      if (!item || typeof item.id !== "string" || seenIds.has(item.id) ||
+          !item.id.startsWith(session.id + "-candidate-") || typeof item.strategyId !== "string") {
+        throw new TypeError("Malformed or duplicate repair candidate in session bundle.");
+      }
+      const mesh = decodeSessionData(item.mesh, { used: 0, max: maxBundleObjects });
+      validateSessionMesh(mesh);
+      const candidate = new RepairCandidate({
+        id: item.id, sourceId: session.id, strategyId: item.strategyId,
+        mesh, metadata: decodeSessionData(item.metadata ?? {}),
+        diagnostics: item.diagnostics == null ? null : decodeSessionData(item.diagnostics),
+        onEvent: (type, payload) => session.#candidateEvent(item.id, type, payload)
+      });
+      session.#candidates.set(item.id, candidate);
+      seenIds.add(item.id);
+      const suffix = Number(item.id.slice((session.id + "-candidate-").length));
+      if (Number.isSafeInteger(suffix)) session.#candidateSequence = Math.max(session.#candidateSequence, suffix);
+    }
+    session.#history = UndoRedoHistory.restore(decodeSessionData(bundle.history ?? {
+      schemaVersion: "imr-undo-redo-v1", nextSequence: 0, maxOperations: 50,
+      maxSnapshotBytes: 128 * 1024 * 1024, undo: [], redo: []
+    }));
+    for (const operation of [...session.#history.exportSnapshot().undo, ...session.#history.exportSnapshot().redo]) {
+      if (!seenIds.has(operation.candidateId)) throw new Error("Undo/redo history references an unknown candidate.");
+      validateSessionMesh(operation.beforeMesh);
+      validateSessionMesh(operation.afterMesh);
+    }
+    session.#selectedCandidateId = null;
+    session.#status = bundle.session.status;
+    session.#journal.append("session.restored", {
+      sessionId: session.id, sourceFingerprint: session.#sourceFingerprint,
+      candidateCount: session.#candidates.size,
+      candidateStatesReset: true,
+      previousSelectionDiscarded: bundle.selectedCandidateId ?? null
+    });
+    return session;
   }
 
   close() {
