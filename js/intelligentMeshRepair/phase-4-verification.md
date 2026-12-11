@@ -26,7 +26,7 @@ A skipped, failed or unknown required check cannot produce a passing result. If 
 - Only a currently selected candidate can be verified.
 - A complete passing result, with verifier ID `imr.independent-mesh-verifier.v1`, moves the candidate to `verified`.
 - A failed result moves it to the terminal `failed` state and records the reason.
-- Verification does not apply the candidate to the original mesh. A separate, future application step must require the verified state.
+- Verification does not apply the candidate to the original mesh. The separate guarded application step is implemented in Phase 5 through `RepairSession.applyCandidate()` and returns an independent working copy.
 - The verifier returns its full check list, counts, analysis statistics and fingerprints for audit.
 
 ## API
