@@ -76,6 +76,51 @@ Ezek logikai rétegek. Nem szükséges minden réteghez azonnal sok apró fájlt
 
 ---
 
+
+## 2.3. Univerzális Mesh Repair és formátumadapter-architektúra
+
+**Elfogadott fejlesztési döntés (2026-12-11):** a hálójavítás közös, formátumfüggetlen Mesh Repair motorra épül. A fájlformátumok külön importáló és exportáló adaptereken keresztül kapcsolódnak a közös geometriai adatmodellhez. A javítási algoritmusokat nem másoljuk formátumonként.
+
+### Adatfolyam
+
+1. Formátumfelismerés és biztonsági korlátok.
+2. Formátumspecifikus importáló adapter.
+3. Közös mesh-adatmodell (pozíciók, indexek, határok, anyag- és attribútum-metaadatok).
+4. Közös diagnosztika és javítási pipeline.
+5. Javítás utáni, lehetőség szerint független visszaellenőrzés.
+6. Formátumspecifikus exportáló adapter és új fájl létrehozása.
+
+Az eredeti bemeneti fájl változatlan marad. A javítás nem lehet észrevétlen: minden módosítás jelentésbe kerül, és csak sikeres visszaellenőrzés után engedélyezhető a letöltés.
+
+### Formátumállapot
+
+| Formátum | Import | Javítási adatmodell | Megjegyzés |
+|---|---|---|---|
+| STL | Megvalósított | Közös háló | Bináris és ASCII; mértékegység nem tárolódik |
+| 3MF | Megvalósított | Közös háló | Anyag-hozzárendelések részben megőrzöttek; komponens/textúra-korlátok dokumentálandók |
+| OBJ | Megvalósított | Közös háló | Geometria, UV, normál és anyagcsoport-nevek; külső MTL/textúra külön kezelendő |
+| PLY | Megvalósított | Közös háló | ASCII és bináris little/big endian; XYZ és RGB alaptámogatás |
+| glTF / GLB | Megvalósított adapter | Közös háló | Jelenet geometriája, transzformációk és alapanyagok; animáció/csontozás/textúra-visszaírás nem része a háló-javító adatmodellnek |
+| AMF | Tervezett | — | Következő adapterek egyikeként |
+| STEP / IGES | Tervezett | Tesszellálás után | CAD B-rep konverzió szükséges; nem közvetlen háromszögháló-import |
+| FBX / USD / USDZ | Tervezett | Adapter/tesszellálás után | Jelenet- és anyagkezelési különbségek miatt külön adapter |
+
+**Fontos:** az importálás és az exportálás támogatása külön képesség. Attól, hogy egy formátum beolvasható, még nem állíthatjuk, hogy veszteségmentesen vissza is exportálható. A formátumonkénti korlátokat a felületen és az exporttervben is jelezni kell.
+
+### Javítási adatmegőrzés
+
+A javító pipeline-nak a geometriai topológia módosításakor is összehangoltan kell kezelnie a vertex attribútumokat (színek, UV-k, normálok) és a háromszög-szintű anyagazonosítókat. Újonnan létrehozott javítófelületek attribútumai csak dokumentált, biztonságos alapértéket kaphatnak; nem örökölhetnek véletlenszerű szomszédos anyagot.
+
+### Következő fejlesztési lépések
+
+- [MEGVALÓSÍTOTT, TESZTELENDŐ] Adapteralapú STL/3MF/OBJ/PLY/glTF/GLB importútvonal.
+- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT SZÜKSÉGES] Javításkor a vertex színek, UV-k, normálok és háromszög-anyagindexek megőrzése.
+- [KÖVETKEZŐ] AMF importadapter és teljes round-trip tesztkészlet.
+- [KÖVETKEZŐ] Javítás utáni visszaolvasás minden támogatott exportformátumnál.
+- [KÖVETKEZŐ] Nagy hálókhoz Web Worker-alapú javítás és megszakítható folyamat.
+- [KÉSŐBB] STEP/IGES tesszellálási szolgáltatás és CAD-specifikus ellenőrzés.
+
+
 ## 3. Jelenlegi repository és kódfelépítés
 
 Az audit a `feature/multicolor-3mf` ág aktuális fájlfáján alapult. A JavaScript-állományokat a fájllista és az import/export kapcsolatok szintjén áttekintettem; a főbb modulok forrását célzottan is megvizsgáltam. A lézeres `laser-vector.html`, `css/laserVector.css` és `js/vector/*` nem része a részletes értékelésnek.
