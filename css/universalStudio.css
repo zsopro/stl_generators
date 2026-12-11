@@ -123,7 +123,7 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
 }
 
 /* Universal Studio v2: one actual editor shell, no legacy shape/catalog rail. */
-#workspaceRoot.workspace{display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;height:calc(100dvh - var(--topbar-h));min-height:0;overflow:hidden}
+#workspaceRoot.workspace:not([hidden]){display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;height:calc(100dvh - var(--topbar-h));min-height:0;overflow:hidden}
 #workspaceRoot>.sidebar,#workspaceRoot #catalogSidebar{display:none!important;width:0!important;min-width:0!important}
 #workspaceRoot .editor-main{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;min-width:0;height:100%;min-height:0;overflow:hidden}
 #workspaceRoot .universal-toolbar{display:flex;flex-direction:column;gap:7px;padding:8px 12px;min-height:0;overflow:visible;background:#0d1727;border-bottom:1px solid #34445b}
