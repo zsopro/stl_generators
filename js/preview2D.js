@@ -90,7 +90,7 @@ export class Preview2DPanel {
     const sourceWidth = this.sourceImg.naturalWidth || this.sourceImg.width || 0;
     const sourceHeight = this.sourceImg.naturalHeight || this.sourceImg.height || 0;
     if (!sourceWidth || !sourceHeight) return null;
-    const maxDimension = Math.max(64, Math.min(4096, Number(options.maxDimension) || 1600));
+    const maxDimension = Math.max(64, Math.min(4096, Number(options.maxDimension) || 1024));
     const size = Math.max(1, Math.round(Math.min(maxDimension, Math.max(sourceWidth, sourceHeight))));
     const canvas = document.createElement("canvas");
     canvas.width = size; canvas.height = size;
