@@ -392,3 +392,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `css/layout.css` – Export Manager reszponzív felületstílusai.
 - `tests/export-manager-ui.test.js` – elérhető formátumlista alaptesztje.
 - `js/appShell.js` – Export Manager UI inicializálása az editor shellben.
+
+## Egységes Stúdió-fejléc
+- Új közös stílus: `css/studioHeader.css`.
+- A főoldal, kategória-, import-, kulcstartó-, litofán/dombormű-, lézeres vektorszerkesztő-, tesztlabor- és eszközoldal közös márkajelzést használ: hatszög ikon + „3D STL Stúdió”, balra igazítva, a főoldalra mutató hivatkozással.
+- A szendvicsmenü kizárólag a főoldali navigációban maradt, ahol mobilon ténylegesen megnyitja a kategória- és fiókmenüt. A többi önálló szerkesztőoldal nem kapott funkció nélküli menügombot.
+- A meglévő oldalspecifikus vissza, projektállapot, előzmény és műveleti vezérlők megmaradtak.
+- A fejléc közös CSS-rétege egységesíti a sötét felületet, a logó tipográfiáját, méretét és mobil töréspontját.
