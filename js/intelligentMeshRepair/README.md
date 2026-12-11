@@ -22,15 +22,16 @@ The subsystem is independent at the architectural level, but it must reuse the e
 6. No AI runtime dependency is allowed in the initial deterministic core.
 7. UI integration is performed by the existing import workspace only after the subsystem APIs and tests are stable.
 
-## Planned internal modules
+## Internal modules
 
-These are architectural targets, not files that already exist:
-
+Implemented in the Phase 1 core:
 - `meshClone.js` – defensive cloning for typed arrays, ArrayBuffers, DataViews, arrays and plain metadata objects.
 - `repairLifecycleAuthority.js` – internal capabilities that prevent ordinary callers from bypassing session selection, verification and application transitions.
 - `repairSession.js` – isolated session, private source snapshot, defensive getters and exclusive candidate selection.
 - `repairCandidate.js` – independent candidate mesh, metadata/diagnostics snapshots and guarded lifecycle.
-- `legacyRepairAdapter.js` – planned controlled access to existing repair functions; not implemented in Phase 1.
+
+Planned for later phases:
+- `legacyRepairAdapter.js` – controlled access to existing repair functions; not implemented in Phase 1.
 - Later phases: pattern analyzer, candidate generator, guided repair, preview, verifier, knowledge base and optional AI adapter.
 
 Exact module boundaries may be adjusted after Phase 1 tests, but the immutable-source and verification gates are fixed.
