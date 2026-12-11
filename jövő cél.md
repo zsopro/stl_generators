@@ -227,3 +227,18 @@ Elkészült kódban:
 - `npm test`, a független exportfájl-validálás és a workflow által futtatott JavaScript-szintaxisellenőrzések sikeresek.
 - Ez az 1. szakasz első core implementációját igazolja; a fingerprint, undo/redo, session restore, memória-/méretkorlátok és a legacy adapter továbbra is hátravan.
 - Böngészős, mobilos és szeletelő elfogadási teszt nem történt.
+
+
+## 1. szakasz – forrásazonosítás és műveleti napló (2026-12-11)
+
+**Státusz: implementálva, célzott tesztekkel lefedve; teljes CI-ellenőrzés folyamatban.**
+
+- `js/intelligentMeshRepair/meshFingerprint.js` – kanonikus, objektumkulcs-sorrendtől független SHA-256 fingerprint a teljes mesh-adatmodellre (geometria, topológia, csúcsattribútumok, anyag-hozzárendelések és plain metadata).
+- `RepairSession.create()` – aszinkron munkamenet-létrehozó, amely a védett forrásmásolatról számítja a fingerprintet. Az örökölt szinkron konstruktor kompatibilitásból megmaradt, de nem készít fingerprintet.
+- `js/intelligentMeshRepair/operationJournal.js` – append-only, memóriában tárolt eseménynapló; a napló lezárása SHA-256 hash-láncot ad, külön ellenőrző függvénnyel.
+- A session és candidate események rögzítik a létrehozást, fingerprintet, jelölt létrehozását/módosítását, előnézetet, kiválasztást, állapotváltást, ellenőrzési eredményt, elutasítási/hibaokot és a munkamenet lezárását.
+- A hitelesített jelölt hálója a hitelesítés után nem módosítható.
+- `tests/intelligent-mesh-repair-provenance.test.js` – fingerprint-stabilitás és érzékenység, session snapshot, hash-lánc és manipulációészlelés, naplóesemények, hitelesített jelölt védelme.
+- **Korlát:** a napló jelenleg memóriában él; tartós mentés/visszaállítás, külsőleg megbízható head-hash tárolás és undo/redo visszajátszás még nincs. A hash-lánc önmagában nem digitális aláírás.
+- **Korlát:** a SHA-256 Web Crypto API-t igényel; a kanonikus bemenet alapértelmezett korlátja 256 MiB.
+- Részletes szerződés: `js/intelligentMeshRepair/phase-1-provenance.md`.
