@@ -4,7 +4,7 @@ import { RepairCandidate } from "./repairCandidate.js";
 import { OperationJournal, verifyJournalSeal } from "./operationJournal.js";
 import { fingerprintMesh, verifyMeshFingerprint } from "./meshFingerprint.js";
 import { UndoRedoHistory } from "./undoRedoHistory.js";
-import { encodeSessionData, decodeSessionData, createSessionBundle, assertSessionBundle } from "./sessionSerialization.js";
+import { encodeSessionData, decodeSessionData, createDecodeBudget, createSessionBundle, assertSessionBundle } from "./sessionSerialization.js";
 
 let sessionSequence = 0;
 
@@ -203,9 +203,10 @@ export class RepairSession {
     });
   }
 
-  static async restore(bundle, { maxBundleObjects = 512 * 1024 * 1024 } = {}) {
+  static async restore(bundle, { maxBundleBytes = 512 * 1024 * 1024 } = {}) {
     assertSessionBundle(bundle);
-    const sourceMesh = decodeSessionData(bundle.sourceMesh, { used: 0, max: maxBundleObjects });
+    const decodeBudget = createDecodeBudget(maxBundleBytes);
+    const sourceMesh = decodeSessionData(bundle.sourceMesh, decodeBudget);
     validateSessionMesh(sourceMesh);
     if (!(await verifyMeshFingerprint(sourceMesh, bundle.sourceFingerprint))) {
       throw new Error("A visszaállított forrásmodell fingerprintje nem egyezik az elmentett azonosítóval.");
@@ -219,8 +220,8 @@ export class RepairSession {
     }
     const session = new RepairSession({
       sourceMesh,
-      sourceMetadata: decodeSessionData(bundle.sourceMetadata ?? {}),
-      diagnostics: bundle.baselineDiagnostics == null ? null : decodeSessionData(bundle.baselineDiagnostics),
+      sourceMetadata: decodeSessionData(bundle.sourceMetadata ?? {}, decodeBudget),
+      diagnostics: bundle.baselineDiagnostics == null ? null : decodeSessionData(bundle.baselineDiagnostics, decodeBudget),
       id: bundle.session.id
     });
     session.#sourceFingerprint = cloneMeshData(bundle.sourceFingerprint);
@@ -231,12 +232,12 @@ export class RepairSession {
           !item.id.startsWith(session.id + "-candidate-") || typeof item.strategyId !== "string") {
         throw new TypeError("Malformed or duplicate repair candidate in session bundle.");
       }
-      const mesh = decodeSessionData(item.mesh, { used: 0, max: maxBundleObjects });
+      const mesh = decodeSessionData(item.mesh, decodeBudget);
       validateSessionMesh(mesh);
       const candidate = new RepairCandidate({
         id: item.id, sourceId: session.id, strategyId: item.strategyId,
-        mesh, metadata: decodeSessionData(item.metadata ?? {}),
-        diagnostics: item.diagnostics == null ? null : decodeSessionData(item.diagnostics),
+        mesh, metadata: decodeSessionData(item.metadata ?? {}, decodeBudget),
+        diagnostics: item.diagnostics == null ? null : decodeSessionData(item.diagnostics, decodeBudget),
         onEvent: (type, payload) => session.#candidateEvent(item.id, type, payload)
       });
       session.#candidates.set(item.id, candidate);
@@ -247,7 +248,7 @@ export class RepairSession {
     session.#history = UndoRedoHistory.restore(decodeSessionData(bundle.history ?? {
       schemaVersion: "imr-undo-redo-v1", nextSequence: 0, maxOperations: 50,
       maxSnapshotBytes: 128 * 1024 * 1024, undo: [], redo: []
-    }));
+    }, decodeBudget));
     for (const operation of [...session.#history.exportSnapshot().undo, ...session.#history.exportSnapshot().redo]) {
       if (!seenIds.has(operation.candidateId)) throw new Error("Undo/redo history references an unknown candidate.");
       validateSessionMesh(operation.beforeMesh);
