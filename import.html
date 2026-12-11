@@ -42,9 +42,24 @@
         </dl>
         <div id="warnings" class="iw-warnings" hidden></div>
         <div class="iw-actions"><button id="runDiagnostics" class="iw-button iw-primary" disabled>Háló ellenőrzése</button>
-          <button id="repairMesh" class="iw-button iw-repair-action" disabled>Javítás</button>
+          <button id="repairMesh" class="iw-button iw-repair-action" disabled>Javítási lehetőségek keresése</button>
           <button id="exportStl" class="iw-button iw-secondary" disabled>Javított STL / 3MF letöltése</button><button id="openExportManagerBtn" class="iw-button iw-secondary" disabled>További exportformátumok</button>
         </div>
+        <section id="candidatePanel" class="iw-candidate-panel" hidden aria-live="polite">
+          <div class="iw-candidate-heading"><strong>Javítási javaslatok</strong><span id="candidateCounter">0 / 0</span></div>
+          <p id="candidateDescription" class="iw-muted">A jelöltek külön előnézetben jelennek meg.</p>
+          <div class="iw-candidate-actions">
+            <button id="candidatePrevious" class="iw-button iw-secondary" type="button">← Előző</button>
+            <button id="candidateNext" class="iw-button iw-secondary" type="button">Következő →</button>
+          </div>
+          <div class="iw-candidate-actions">
+            <button id="candidateSelect" class="iw-button iw-secondary" type="button">Jelölt kiválasztása</button>
+            <button id="candidateVerify" class="iw-button iw-secondary" type="button" disabled>Független ellenőrzés</button>
+            <button id="candidateApply" class="iw-button iw-primary" type="button" disabled>Javítás alkalmazása</button>
+          </div>
+          <button id="candidateReject" class="iw-button iw-secondary" type="button">Javaslat elutasítása</button>
+          <p id="candidateStatus" class="iw-muted">A jelölt még nincs kiválasztva.</p>
+        </section>
       </aside>
     </section>
     <section class="iw-panel iw-diagnostics">
