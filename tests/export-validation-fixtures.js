@@ -8,7 +8,7 @@ const asset=createGenericAsset({id:"validation-fixture",name:"Validation Fixture
   {name:"Base",positions:[0,0,0,20,0,0,0,20,0],indices:[0,1,2],materials:[{name:"Blue",color:"#3366CC"}],triangleMaterials:[0]},
   {name:"Accent",positions:[0,0,2,10,0,2,0,10,2],indices:[0,1,2],transform:[1,0,0,0,0,1,0,0,0,0,1,0,2,0,0,1],materials:[{name:"Orange",color:"#EF8844"}],triangleMaterials:[0]}
 ]});
-for(const [format,options] of [["stl",{}],["3mf",{}],["obj",{}],["ply",{encoding:"binary"}],["ply-ascii",{encoding:"ascii"}]]){
+for(const [format,options] of [["stl",{filename:"fixture.stl"}],["3mf",{filename:"fixture.3mf"}],["obj",{filename:"fixture.obj"}],["ply",{filename:"fixture.ply",encoding:"binary"}],["ply-ascii",{filename:"fixture.ascii.ply",encoding:"ascii"}]]){
   const id=format==="ply-ascii"?"ply":format;
   const result=await exportGenericAsset(asset,id,options);
   const ext=format==="ply-ascii"?"ply":id;
