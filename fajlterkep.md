@@ -598,3 +598,5 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 
 - `js/studioWorkspace.js` – közös generátor Studio eszköztár, panelkategória-váltás és mobil vezérlők.
 - `tests/studio-workspace.test.js` – Studio kategóriarendszer és panel-szűrés egységtesztje.
+
+- `docs/studio-ui-design-system.md` – a Generátorok közös Studio felületének vizuális és működési alapelvei, 0–7. szakasz státuszával.
