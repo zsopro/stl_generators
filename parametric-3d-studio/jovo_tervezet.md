@@ -1,0 +1,167 @@
+# Parametrikus 3D Studio – jövőbeli fejlesztési terv
+
+**Ág:** `feature/multicolor-3mf`  
+**Dátum:** 2026-12-11  
+**Státusz:** elfogadott termékirány; a szakaszok végrehajtása fokozatos.
+
+## 1. Termékvízió
+
+Egy modern, könnyen tanulható, de pontos 3D tervezőeszközt építünk. Az alapélmény közvetlen és vizuális: alakzatok elhelyezése, kijelölése, mozgatása és alakítása. A komolyabb képességet a pontos paraméterezés, a hierarchia, a reprodukálható objektumok és a gyártásorientált export adja.
+
+A cél nem egy Tinkercad-klón és nem is egy teljes, professzionális CAD-rendszer az első kiadásban. Egy saját, bővíthető 3D Studio készül, amely a platform többi generátorának is közös tervezési alapot adhat.
+
+## 2. Felületi koncepció
+
+### Desktop
+
+- Bal oldalt: kereső, primitívek, alakzatok, később komponens- és sablonkönyvtár.
+- Középen: nagy 3D viewport, munkasík, rács, tengelyek, kamera-nézetkocka.
+- Jobb oldalt: objektum Inspector, paraméterek, transzformáció, megjelenés.
+- Felső eszközsáv: kijelölés, move/rotate/scale, align, group, duplicate, delete, undo/redo, mentés és export.
+- Objektumhierarchia: név, típus, láthatóság, zárolás, csoportok.
+
+### Mobil
+
+- A viewport maradjon a fő munkaterület.
+- Az alakzatkatalógus és Inspector külön, összecsukható/felnyitható panelekben működjön.
+- A gesztusok ne ütközzenek: egyujjas kijelölés/objektumművelet és kétujjas kamera-navigáció világosan elkülönüljön.
+- A numerikus beállítások kényelmesen szerkeszthetők legyenek mobilon is.
+
+### Arculat
+
+A felhasználó által megadott referencia elrendezését kombináljuk a projekt jelenlegi alapértelmezett stílusával. A színkiemelések, kártyák, gombok, árnyékok, sarkok, tipográfia és fejléc a közös Studio arculathoz igazodjanak. A referencia elrendezési inspiráció, nem márka- vagy kódmásolási alap.
+
+## 3. Fejlesztési szakaszok
+
+### 0. szakasz – Architektúra és határok
+**Státusz: elkészült.**
+
+- Külön parametrikus jelenetdokumentum.
+- Forrásigazság és származtatott mesh szétválasztása.
+- mm és Z-up koordinátarendszer rögzítése.
+- A közös Generic Asset, ThreeViewport és Export Manager kapcsolódási pontjainak kijelölése.
+- Meglévő generátorok védelme.
+
+### 1. szakasz – Jelenetmodell és primitív geometria
+**Státusz: alapimplementáció elkészült.**
+
+- Verziózott jelenetdokumentum.
+- Téglatest, henger, gömb, kúp.
+- Paramétervalidáció és objektumműveletek.
+- Determinisztikus, indexelt primitív hálók.
+- Automatizált tesztek.
+
+### 2. szakasz – Önálló Studio UI
+**Következő fejlesztési szakasz.**
+
+- Önálló Studio oldal vagy elkülönített workspace-belépési pont.
+- Bal oldali primitívkatalógus keresővel.
+- Középső viewport panel.
+- Jobb oldali Inspector.
+- Objektumhierarchia.
+- Reszponzív desktop/mobil elrendezés.
+- Közös arculat és HU/EN lokalizáció.
+
+### 3. szakasz – Kijelölés és közvetlen szerkesztés
+
+- Kijelölés viewportból és hierarchiából.
+- Move, rotate, scale gizmo.
+- Pontos numerikus transzformációs mezők.
+- Tengelyenkénti zárolás és méretarány-megtartás.
+- Snap/rácsillesztés.
+- Kamera nézetek és munkasík.
+- Billentyűparancsok, kontextusmenü.
+
+### 4. szakasz – Parametrikus Inspector
+
+- Primitívenkénti méretparaméterek.
+- Szegmensszám és minőségi beállítások.
+- Numerikus mező és slider szinkronizálása.
+- Objektumnév, láthatóság, zárolás.
+- Szín/anyag és átlátszóság.
+- Paraméterváltozásra determinisztikus mesh-újraépítés.
+- Érvénytelen paraméterek érthető visszajelzése.
+
+### 5. szakasz – Műveleti előzmények és dokumentumkezelés
+
+- Undo/redo, kezdetben legalább 20 műveleti lépéssel.
+- Tranzakciós objektummódosítások: egy húzás egy előzménylépés.
+- Mentés, betöltés, verziózott dokumentummigráció.
+- Automatikus helyi munkamenet-helyreállítás.
+- Importált mesh és parametrikus objektum eltérő szerkesztési státusza.
+
+### 6. szakasz – Közös Core és export integráció
+
+- Parametrikus jelenetből Generic Asset adapter.
+- Több objektum, transzformáció, anyag és vertex color helyes átadása.
+- Közös ThreeViewport használata.
+- Export Manager bekötése.
+- STL/3MF/OBJ/PLY/glTF/GLB képességek és veszteségjelentés.
+- Export előtti és utáni validáció.
+- Külső slicerben végzett elfogadási tesztek.
+
+### 7. szakasz – Geometriai műveletek és kernel
+
+- Boolean union/difference/intersection.
+- Hole/üregesítés.
+- Fillet és chamfer.
+- Geometriai kernel kiválasztása és összehasonlítása.
+- Degenerált, nem-manifold és numerikusan instabil esetek kezelése.
+- Minden művelethez regressziós geometriai teszt és független validáció.
+
+**Fontos:** ez a szakasz nem kezdődhet pusztán látványos UI-gombokkal. Előbb a kernel képességeit és licencét kell igazolni. A felület csak a ténylegesen támogatott műveleteket engedélyezheti.
+
+### 8. szakasz – Csoportok, komponensek és újrafelhasználható paraméteres elemek
+
+- Hierarchikus csoportok.
+- Saját paraméteres komponens mentése.
+- Komponens újrafelhasználása más projektekben.
+- Paraméterkapcsolatok és függőségi gráf.
+- Első mintaprojekt: csavartartó vagy rugalmas tartó, méret-, furat- és falvastagság-paraméterekkel.
+- Komponensverziózás és kompatibilitás.
+
+### 9. szakasz – Haladó modellezési eszközök
+
+- Egyszerű 2D vázlat és kihúzás.
+- Revolve és sweep – csak megfelelő geometriai alappal.
+- Tükör, mintázat, tömbösítés.
+- Referenciasíkok és tengelyek.
+- Méret- és geometriai kényszerek későbbi, külön tervezett solverrel.
+
+### 10. szakasz – Gyártásorientált munkafolyamat
+
+- Falvastagság- és méretellenőrzés.
+- Nyomtathatósági figyelmeztetések.
+- Tájolási és alátámasztási előkészítés későbbi modulokkal.
+- Anyag- és színkezelés.
+- Több objektumos 3MF összeállítás.
+- Szeletelőben történő megnyitás és gyakorlati ellenőrzés.
+
+## 4. Első MVP elfogadási kritériumai
+
+Az első használható verzió akkor tekinthető MVP-nek, ha:
+
+1. A felhasználó létrehozhatja a négy alapprimitívet.
+2. A viewportban kijelölheti, mozgathatja, forgathatja és méretezheti őket.
+3. A hierarchia és a viewport kijelölése mindig szinkronban van.
+4. A jobb oldali Inspectorban a méretek és transzformációk pontosan megadhatók.
+5. A paraméter módosítása újraépíti a geometriát, nem veszíti el a forrásparamétereket.
+6. A láthatóság, zárolás, átnevezés, duplikálás és törlés működik.
+7. Az undo/redo a dokumentumműveleteket helyesen állítja vissza.
+8. A jelenet menthető és visszatölthető.
+9. A modell a közös Export Manageren keresztül exportálható.
+10. A meglévő Litofán/Dombormű/Kulcstartó funkciók regressziómentesek maradnak.
+
+## 5. Tudatosan kerülendő hibák
+
+- Ne építsünk egyetlen nagy, mindent kezelő UI-controller fájlt.
+- Ne tároljuk a Three.js objektumokat a jelenetdokumentumban.
+- Ne a generált mesh legyen az egyetlen szerkeszthető forrás.
+- Ne ígérjünk CAD-műveletet olyan kernel nélkül, amely azt ténylegesen elvégzi.
+- Ne keverjük a mesh-exportot a natív parametrikus CAD-exporttal.
+- Ne tegyük a mobil UI-t a desktop felület egyszerű lekicsinyített másolatává.
+- Ne nevezzünk egy funkciót késznek csak azért, mert a gomb vagy a panel megjelent.
+
+## 6. Következő konkrét feladat
+
+A 2. szakasz indítása előtt a meglévő ThreeViewport és az alkalmazásoldali stílusok kapcsolódási pontjait kell ellenőrizni. Ezután létrehozható az önálló Studio UI váz, a viewport tényleges megjelenítése nélkül is tesztelhető UI-állapottal és adapterhatárokkal. A következő iterációban a viewportot kell bekötni, majd a kijelölés és az Inspector következik.
