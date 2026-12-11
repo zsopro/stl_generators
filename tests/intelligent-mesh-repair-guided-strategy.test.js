@@ -83,3 +83,14 @@ test("guided point refuses anchors that are not near a boundary loop",async()=>{
   await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/nincs elég közel/);
 });
 
+test("multiple point marks may jointly identify the same boundary loop",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addPoint({vertexIndex:0},"Perem A");
+  guidance.addPoint({vertexIndex:1},"Perem B");
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.guidanceType,"point");
+  assert.equal(result.loopVertexCount,3);
+  assert.equal(result.candidate.getMetadata().guidanceId,"guidance-1+guidance-2");
+});
+
