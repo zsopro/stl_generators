@@ -3,6 +3,7 @@ import { ParametricViewportAdapter } from "./viewportAdapter.js";
 import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "../projectRepository.js";
 import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
+import { getManifoldKernel } from "./manifoldKernel.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -22,6 +23,8 @@ function render(next,reason){
   $("objectCount").textContent=String(state.scene.objects.length);
   $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
   $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
+  const booleanReady=(state.selectedIds||[]).length===2;
+  for(const id of ["booleanUnionBtn","booleanSubtractBtn","booleanIntersectBtn"])$(id).disabled=!booleanReady;
   $("undoBtn").disabled=!state.canUndo;$("redoBtn").disabled=!state.canRedo;
   const treeNodes=[];
   const groups=state.scene.groups||[];
@@ -33,7 +36,7 @@ function render(next,reason){
     const glyph=document.createElement("span");glyph.className="tree-glyph";glyph.textContent=icons[item.type]||"◇";
     const name=document.createElement("span");name.className="tree-name";name.textContent=item.name;
     const status=document.createElement("span");status.className="tree-state";status.textContent=item.locked?"▣":(!item.visible?"◌":"");
-    button.append(glyph,name,status);button.addEventListener("click",()=>controller.select(item.id));return button;
+    button.append(glyph,name,status);button.addEventListener("click",event=>{if(event.shiftKey){const ids=new Set(state.selectedIds||[]);ids.has(item.id)?ids.delete(item.id):ids.add(item.id);controller.selectMany([...ids]);}else controller.select(item.id);});return button;
   }
   viewport?.syncScene(state.scene);viewport?.select(state.selectedIds?.length?state.selectedIds:state.selectedId);
   renderInspector();
@@ -45,17 +48,18 @@ function field(label,key,value,onChange,{step="0.1",min="0.001"}={}){
   input.addEventListener("change",()=>{const number=Number(input.value);if(!Number.isFinite(number)){toast("Érvényes számot adj meg.");return;}try{onChange(number);}catch(error){toast(error.message);render(state,"invalid");}});wrap.append(title,input);return wrap;
 }
 function vectorFields(containerId,values,axis,minimum){
-  const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);if(axis==="scale"&&$("uniformScaleToggle")?.checked)next.fill(next[index]);try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
+  const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);if(axis==="scale"&&$("uniformScaleToggle")?.checked){const old=selected().transform.scale;const factor=next[index]/old[index];next.splice(0,3,...old.map(value=>value*factor));}try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
 }
 function renderInspector(){
   const item=selected();$("inspectorEmpty").hidden=Boolean(item);$("inspectorContent").hidden=!item;$("inspectorTitle").textContent=item?item.name:"Nincs kijelölés";
   if(!item)return;
-  $("geometryFields").replaceChildren(...geometryFields[item.type].map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
+  const isDerivedMesh=item.type==="mesh";
+  $("meshGeometryNote").hidden=!isDerivedMesh;
+  $("geometryFields").hidden=isDerivedMesh;
+  $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
   $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
-  $("uniformScaleToggle").checked=false;
-  for(const axis of ["X","Y","Z"])$("lockAxis"+axis).checked=false;
-  if(viewport?.transform){viewport.transform.showX=true;viewport.transform.showY=true;viewport.transform.showZ=true;}
+  if(viewport?.transform){for(const axis of ["X","Y","Z"])viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;}
 }
 function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
 controller=new ParametricSceneController({onChange:render,historyLimit:20});
@@ -77,7 +81,29 @@ $("deleteBtn").addEventListener("click",()=>{controller.removeSelected();toast("
 $("focusBtn").addEventListener("click",()=>viewport?.focus(state.selectedId));
 $("groupBtn").addEventListener("click",()=>{try{const name=window.prompt("Csoport neve:","Új csoport");if(name===null)return;controller.groupSelected(name.trim()||"Csoport");toast("Objektumok csoportosítva.");}catch(error){toast(error.message);}});
 $("ungroupBtn").addEventListener("click",()=>{if(controller.ungroupSelected())toast("Csoport felbontva.");else toast("A kijelölés nem tartozik csoporthoz.");});
-for(const axis of ["X","Y","Z"])$("align"+axis+"Btn").addEventListener("click",()=>{try{controller.alignSelected(axis.toLowerCase(),"center");toast("Objektum-origók igazítva a "+axis+" tengelyen.");}catch(error){toast(error.message);}});
+async function runBooleanOperation(operation){
+  const ids=state.selectedIds||[];
+  if(ids.length!==2){toast("Jelölj ki pontosan két objektumot Shift+kattintással.");return;}
+  const objects=ids.map(id=>state.scene.objects.find(item=>item.id===id));
+  if(objects.some(item=>!item||!item.visible)){toast("Boolean művelethez mindkét objektumnak láthatónak kell lennie.");return;}
+  if(objects.some(item=>item.locked)){toast("A kijelölt objektumok egyikét zárolás miatt nem lehet módosítani.");return;}
+  for(const id of ["booleanUnionBtn","booleanSubtractBtn","booleanIntersectBtn"])$(id).disabled=true;
+  toast("Geometriai művelet folyamatban…");
+  try{
+    const kernel=await getManifoldKernel();
+    const result=await kernel.booleanOperation(objects,operation);
+    controller.replaceSelectionWithMesh({positions:result.positions,indices:result.indices},{
+      name:operation==="union"?"Egyesített test":operation==="subtract"?"Kivont test":"Metszett test",operation
+    });
+    toast(`Boolean kész · ${result.triangleCount.toLocaleString("hu-HU")} háromszög · ${result.volumeMm3.toFixed(2)} mm³`);
+  }catch(error){toast(error.message||"A Boolean művelet nem sikerült.");}
+  finally{for(const id of ["booleanUnionBtn","booleanSubtractBtn","booleanIntersectBtn"])$(id).disabled=(state.selectedIds||[]).length!==2;}
+}
+$("booleanUnionBtn").addEventListener("click",()=>runBooleanOperation("union"));
+$("booleanSubtractBtn").addEventListener("click",()=>runBooleanOperation("subtract"));
+$("booleanIntersectBtn").addEventListener("click",()=>runBooleanOperation("intersect"));
+
+for(const axis of ["X","Y","Z"])$("align"+axis+"Btn").addEventListener("click",()=>{try{controller.alignSelected(axis.toLowerCase(),"center");toast("Objektumhatárolók középre igazítva a "+axis+" tengelyen.");}catch(error){toast(error.message);}});
 for(const axis of ["X","Y","Z"])$("lockAxis"+axis).addEventListener("change",()=>{if(viewport?.transform)viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;});
 
 $("viewHomeBtn").addEventListener("click",()=>viewport?.home());$("viewTopBtn").addEventListener("click",()=>viewport?.top());
