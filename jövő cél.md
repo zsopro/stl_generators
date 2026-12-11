@@ -251,7 +251,7 @@ Elkészült kódban:
 
 ## 1. szakasz – Undo/Redo és Repair Session visszaállítás (2026-12-11)
 
-**Státusz: implementálva; a 3D workflow `test:export` csoportja 59/59 teszttel sikeres.**
+**Státusz: implementálva; a 3D workflow `test:export` csoportja 60/60 teszttel sikeres.**
 
 - `js/intelligentMeshRepair/undoRedoHistory.js` – korlátozott, snapshot-alapú, jelöltenként izolált Undo/Redo; alapérték: 50 művelet és 128 MiB snapshot.
 - `RepairSession.undo()` / `redo()` – a forrásmesh érintetlen marad; új szerkesztés Undo után törli a Redo ágat.
@@ -264,7 +264,7 @@ Elkészült kódban:
 
 ## 2. szakasz – Determinisztikus mintafelismerés (2026-12-11)
 
-**Státusz: első elemző és szabályalapú matcher implementálva; a `test:export` csoport 59/59 teszttel sikeres.**
+**Státusz: első elemző és szabályalapú matcher implementálva; a `test:export` csoport 60/60 teszttel sikeres.**
 
 - `meshPatternAnalyzer.js` – határhurkok, nyitott/elágazó határok, non-manifold élek, winding-konfliktusok, degenerált/duplikált lapok, nem használt csúcsok és összefüggő komponensek elemzése.
 - A határhurkok geometriai és statisztikai leírókat őriznek meg: kerület, terület, centroid, normál, síkbeli eltérés, PCA-alapú alakarány, kompakt­ság, élhossz- és fordulási/görbületi statisztika.
@@ -273,7 +273,8 @@ Elkészült kódban:
 - A matcher pontszáma szabályilleszkedési erősség, nem valószínűség és nem javítási sikerígéret.
 - Tesztek: `tests/intelligent-mesh-repair-patterns.test.js`.
 - Részletes leírás: `js/intelligentMeshRepair/phase-2-pattern-recognition.md`.
-- **Korlát:** ebben a szakaszban még nincs javítási jelöltgenerálás vagy automatikus javítás. Ez a 3. szakasz feladata.\n- **CI:** [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802) – 59/59 `test:export` teszt sikeres; a teljes `npm test` a külön M06 `m06.2` vs `m06.4` verzióeltérés miatt piros. A laser workflow zöld.
+- **Korlát:** ebben a szakaszban még nincs javítási jelöltgenerálás vagy automatikus javítás. Ez a 3. szakasz feladata.
+- **CI:** [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944) – 60/60 `test:export` teszt és 14/14 image-analysis teszt sikeres; a teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros (`parametric-studio-controller.test.js:18`, 24 helyett undefined). A laser workflow zöld: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
 
 ## Következő: 3. szakasz – Javítási jelöltmotor és rangsorolás
 
