@@ -142,3 +142,35 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - A viewport a Three.js azonos 0.169.0 verzióját használja, de önálló parametrikus adaptert kapott. A meglévő Litofán/Dombormű ThreeViewport útvonalát nem módosítja.
 - Böngészős, mobilos és valós WebGL elfogadási teszt még szükséges. A GitHub Actions eredményét külön kell ellenőrizni.
 - Boolean, fillet, chamfer, csoportosítás, tengelyzárolás és egyenletes skálázási kényszer nincs kész; ezek nem jelennek meg működő funkcióként.
+
+
+## 2026-12-11 – Geometriai műveletek első implementációja
+
+### 1. Geometriai alapok stabilizálása
+- A jelenetdokumentum klónozása és projektbetöltése most megőrzi a csoportrekordokat és az objektumok csoporthivatkozásait.
+- A jelenetcsere a kijelölést, a többes kijelölést és az Undo/Redo előzményeket is üríti.
+- Csoportosításkor a korábbi csoportok nem kijelölt tagjai nem vesztik el a csoportjukat.
+- A zárolt objektumok közvetlen frissítése és törlése tiltott.
+- Az X/Y/Z igazítás a transzformált geometria világkoordinátás határoló dobozait használja, nem az objektum-origókat.
+- Az egyenletes méretezés numerikus Inspector mezőkből arányosan skálázza mindhárom tengelyt; a TransformControls skálázó fogantyújának teljes uniform viselkedése külön böngészős finomhangolást igényel.
+
+### 2. Geometriai műveleti rendszer és kernel
+- Kernel: `manifold-3d@3.5.5`, WASM, Apache-2.0.
+- A kernel az első Boolean műveletkor töltődik be a jsDelivr CDN-ről.
+- Támogatott műveletek: union, difference (első kijelölt mínusz második), intersection.
+- A primitív objektumok közvetlen Manifold primitívkonstruktorokkal készülnek; a korábbi Boolean eredmény mesh-ként újra felhasználható.
+- A művelet csak pontosan két, látható, nem zárolt objektumra indul.
+- A bemeneteket a Manifold validálja; a nem manifold vagy hibás bemenet hibaüzenetet ad, nem kap automatikus, rejtett javítást.
+- Az eredmény világkoordinátás, származtatott mesh objektumként kerül vissza a jelenetbe; a két operandus helyére lép, Undo-val visszaállíthatók.
+- A Generic Asset adapter és a viewport is támogatja a származtatott mesh objektumot.
+
+### 3. Lekerekítés és letörés státusza
+- A Lekerekítés és Letörés vezérlők megjelennek, de szándékosan le vannak tiltva.
+- A Manifold dokumentált `smoothByNormals` és `refine` műveletei nem valós él menti fillet/chamfer parancsok. Ezekből nem készítünk félrevezető helyettesítőt.
+- A tényleges fillet/chamfer külön algoritmust, élkijelölést, geometriateszteket és gyártási validálást igényel.
+
+### 4. Automatizált tesztelés és elfogadási státusz
+- Új tesztek: csoportmentés/betöltés, csoportbontás és Undo, határoló-doboz alapú igazítás, Boolean mesh létrehozás és Undo, hibás módosítás előzménymentessége.
+- A Manifold adapter külön izolált tesztben ellenőrzi a WASM inicializálás egyszeriségét, a három Boolean művelet API-hívását, az eredmény mesh-ellenőrzését és a hibás bemenetek elutasítását.
+- A GitHub CI JavaScript-szintaxisellenőrzése kiterjed a Manifold adapterre és az új tesztre.
+- **Korlát:** az adapterteszt mock WASM API-t használ; a valódi CDN/WASM betöltés, böngészős Boolean futás, mobil/WebGL viselkedés és Bambu Studio-ban történő exportmegnyitás még kézi elfogadási tesztet igényel.
