@@ -3,7 +3,7 @@
  * A kimenet a meshImport.js közös háló-adatmodelljét követi.
  * STL/3MF esetén a meglévő szigorú importert használja.
  */
-import { import3DModel as importCoreModel } from "./meshImport.js";
+import { import3DModel as importCoreModel, MESH_IMPORT_LIMITS } from "./meshImport.js";
 
 const FORMAT_INFO = Object.freeze({
   stl: { label: "STL", status: "available", family: "mesh" },
@@ -28,6 +28,7 @@ export function detectMeshImportFormat(file) {
 
 function makeMesh(positions, indices, metadata = {}) {
   if (!positions.length || !indices.length || indices.length % 3) throw new Error("A fájl nem tartalmaz teljes, nem üres háromszöghálót.");
+  if(positions.length/3>MESH_IMPORT_LIMITS.maxVertices||indices.length/3>MESH_IMPORT_LIMITS.maxTriangles)throw new Error("A modell túllépi a biztonsági csúcs- vagy háromszögkorlátot.");
   const vertexCount = positions.length / 3;
   for (const value of positions) if (!Number.isFinite(value)) throw new Error("A modell nem véges csúcskoordinátát tartalmaz.");
   for (const index of indices) if (!Number.isInteger(index) || index < 0 || index >= vertexCount) throw new Error("A modell érvénytelen háromszögindexet tartalmaz.");
@@ -140,6 +141,7 @@ async function readGLTF(file) {
 
 export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
+  if(file.size>MESH_IMPORT_LIMITS.maxFileBytes)throw new Error("A fájlméret túllépi a biztonsági korlátot ("+MESH_IMPORT_LIMITS.maxFileBytes.toLocaleString("hu-HU")+" bájt).");
   const format=detectMeshImportFormat(file);
   if(!format)throw new Error("Nem támogatott fájlkiterjesztés. Támogatott: STL, 3MF, OBJ, PLY, glTF és GLB.");
   if(format==="stl"||format==="3mf")return importCoreModel(file,options);
