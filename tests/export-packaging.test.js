@@ -54,3 +54,27 @@ test("Generic Asset 3MF exporter writes a ZIP package with material colors and m
   assert.equal(result.metadata.meshCount,2);
   assert.equal(result.metadata.triangleCount,2);
 });
+
+test("PLY preserves mixed RGB, RGBA and uncolored meshes with a consistent binary record layout", async () => {
+  const asset=createGenericAsset({id:"ply-mixed",name:"Mixed PLY",meshes:[
+    {name:"RGB",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],vertexColors:[255,0,0,0,255,0,0,0,255]},
+    {name:"RGBA",positions:[2,0,0,3,0,0,2,1,0],indices:[0,1,2],vertexColors:[10,20,30,40,50,60,70,80,90,100,110,120]},
+    {name:"Plain",positions:[4,0,0,5,0,0,4,1,0],indices:[0,1,2]}
+  ]});
+  const result=await exportGenericAsset(asset,"ply",{encoding:"binary"});
+  const bytes=new Uint8Array(await result.blob.arrayBuffer());
+  const marker=new TextEncoder().encode("end_header\n");
+  let headerEnd=-1;
+  outer:for(let i=0;i<=bytes.length-marker.length;i++){for(let j=0;j<marker.length;j++)if(bytes[i+j]!==marker[j])continue outer;headerEnd=i+marker.length;break;}
+  assert.ok(headerEnd>0);
+  const header=new TextDecoder().decode(bytes.slice(0,headerEnd));
+  assert.match(header,/property uchar alpha/);
+  const stride=12+4;
+  const firstColor=headerEnd+12;
+  assert.deepEqual([...bytes.slice(firstColor,firstColor+4)],[255,0,0,255]);
+  const secondMeshFirstColor=headerEnd+3*stride+12;
+  assert.deepEqual([...bytes.slice(secondMeshFirstColor,secondMeshFirstColor+4)],[10,20,30,40]);
+  const thirdMeshFirstColor=headerEnd+6*stride+12;
+  assert.deepEqual([...bytes.slice(thirdMeshFirstColor,thirdMeshFirstColor+4)],[200,200,200,255]);
+  assert.equal(bytes.length,headerEnd+9*stride+3*13);
+});
