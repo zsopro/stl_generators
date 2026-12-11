@@ -23,8 +23,11 @@ function render(next,reason){
   $("objectCount").textContent=String(state.scene.objects.length);
   $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
   $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
-  const booleanReady=(state.selectedIds||[]).length===2;
+  const selectedObjects=(state.selectedIds||[]).map(id=>state.scene.objects.find(item=>item.id===id)).filter(Boolean);
+  const booleanReady=selectedObjects.length===2;
   for(const id of ["booleanUnionBtn","booleanSubtractBtn","booleanIntersectBtn"])$(id).disabled=!booleanReady;
+  const edgeReady=selectedObjects.length===1&&selectedObjects[0].type==="box"&&!selectedObjects[0].locked;
+  $("filletBtn").disabled=!edgeReady;$("chamferBtn").disabled=!edgeReady;
   $("undoBtn").disabled=!state.canUndo;$("redoBtn").disabled=!state.canRedo;
   const treeNodes=[];
   const groups=state.scene.groups||[];
@@ -102,6 +105,30 @@ async function runBooleanOperation(operation){
 $("booleanUnionBtn").addEventListener("click",()=>runBooleanOperation("union"));
 $("booleanSubtractBtn").addEventListener("click",()=>runBooleanOperation("subtract"));
 $("booleanIntersectBtn").addEventListener("click",()=>runBooleanOperation("intersect"));
+async function runBoxEdgeTreatment(operation){
+  const item=selected();
+  if(!item||item.type!=="box"){toast("Az első élkezelési változat csak téglatest összes élére alkalmazható.");return;}
+  const label=operation==="fillet"?"Lekerekítési sugár":"Letörés mérete";
+  const raw=window.prompt(label+" (mm):","2");
+  if(raw===null)return;
+  $("filletBtn").disabled=true;$("chamferBtn").disabled=true;
+  toast(operation==="fillet"?"Téglatest lekerekítése…":"Téglatest éleinek letörése…");
+  try{
+    const kernel=await getManifoldKernel();
+    const result=await kernel.edgeTreatment(item,operation,Number(raw));
+    controller.replaceSelectionWithMesh({positions:result.positions,indices:result.indices},{
+      name:operation==="fillet"?item.name+" – lekerekített":item.name+" – letört",operation
+    });
+    toast(`${label} kész · ${result.triangleCount.toLocaleString("hu-HU")} háromszög · ${result.volumeMm3.toFixed(2)} mm³`);
+  }catch(error){toast(error.message||"Az élkezelés nem sikerült.");}
+  finally{
+    const ready=(state.selectedIds||[]).length===1&&selected()?.type==="box"&&!selected()?.locked;
+    $("filletBtn").disabled=!ready;$("chamferBtn").disabled=!ready;
+  }
+}
+$("filletBtn").addEventListener("click",()=>runBoxEdgeTreatment("fillet"));
+$("chamferBtn").addEventListener("click",()=>runBoxEdgeTreatment("chamfer"));
+
 
 for(const axis of ["X","Y","Z"])$("align"+axis+"Btn").addEventListener("click",()=>{try{controller.alignSelected(axis.toLowerCase(),"center");toast("Objektumhatárolók középre igazítva a "+axis+" tengelyen.");}catch(error){toast(error.message);}});
 for(const axis of ["X","Y","Z"])$("lockAxis"+axis).addEventListener("change",()=>{if(viewport?.transform)viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;});
