@@ -130,7 +130,8 @@ export class ParametricSceneController {
     if (!this.undoStack.length) return false;
     this.redoStack.push(this.snapshot());
     this.scene = this.undoStack.pop();
-    this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(object=>object.id===id));\n    if (!this.scene.objects.some(object => object.id === this.selectedId)) this.selectedId = this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id || null);
+    this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(object=>object.id===id));
+    if (!this.scene.objects.some(object => object.id === this.selectedId)) this.selectedId = this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id || null);
     this.emit("undo");
     return true;
   }
