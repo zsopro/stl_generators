@@ -69,13 +69,11 @@ function canonicalValue(value, active, budget) {
     }
   } else if (Array.isArray(value)) {
     const parts = [];
-    let innerLength = 0;
     for (let index = 0; index < value.length; index++) {
       const hasIndex = Object.prototype.hasOwnProperty.call(value, index);
       const part = hasIndex ? canonicalValue(value[index], active, budget) : "<hole>";
       if (!hasIndex) addBudget(budget, part.length);
       parts.push(part);
-      innerLength += part.length;
     }
     addBudget(budget, 7 + Math.max(0, value.length - 1));
     result = "Array[" + parts.join(",") + "]";
