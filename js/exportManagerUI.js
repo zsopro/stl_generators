@@ -3,9 +3,6 @@
  * Legacy STL/3MF exporters remain the source of truth for those formats.
  */
 import { listExportFormats, planExport, exportGenericAsset } from "./exportManager.js";
-import { createAssetFromStudioModel } from "./studioAssetAdapters.js";
-import { exportSolidModelToBinarySTL } from "./stlExporter.js";
-import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { startOperation } from "./operationFeedback.js";
 
 const LEGACY_FORMATS = [
@@ -90,7 +87,7 @@ export class ExportManagerUI {
     host.appendChild(item);
   }
 
-  renderFormatDetails() {
+  async renderFormatDetails() {
     const id = this.formatSelect?.value || "3mf";
     const format = getExportUiFormats().find(item => item.id === id);
     if (this.encodingRow) this.encodingRow.hidden = id !== "ply";
@@ -104,6 +101,7 @@ export class ExportManagerUI {
     }
     if (!format?.legacy && this.app.latestModelData) {
       try {
+        const { createAssetFromStudioModel } = await import("./studioAssetAdapters.js");
         const asset = createAssetFromStudioModel(this.app.latestModelData);
         const plan = planExport(asset, id);
         if (plan.warnings.length) {
@@ -145,10 +143,13 @@ export class ExportManagerUI {
       let result;
       operation.update({ title: "Exportálás folyamatban", detail: "A geometria előkészítése és ellenőrzése." });
       if (id === "stl") {
+        const { exportSolidModelToBinarySTL } = await import("./stlExporter.js");
         result = exportSolidModelToBinarySTL(model, `${base}.stl`, { download: false });
       } else if (id === "3mf") {
+        const { exportSolidModelTo3MF } = await import("./threeMFExporter.js");
         result = await exportSolidModelTo3MF(model, `${base}.3mf`, "bambu", "color", { download: false });
       } else {
+        const { createAssetFromStudioModel } = await import("./studioAssetAdapters.js");
         const asset = createAssetFromStudioModel(model);
         operation.update({ detail: `${id.toUpperCase()} exportáló futtatása és az eredmény ellenőrzése.` });
         result = await exportGenericAsset(asset, id, {
