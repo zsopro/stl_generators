@@ -58,6 +58,7 @@ export function bindStudioNavigation(app) {
     app.updateHeaderBadges();
     app.renderInspector();
     app.rebuildAndRender();
+    app.undoManager?.record("Generátor váltása");
     litho?.classList.toggle("is-active", mode === "lithophane");
     emboss?.classList.toggle("is-active", mode === "emboss");
     document.getElementById("navAi3DBtn")?.classList.remove("is-active");
