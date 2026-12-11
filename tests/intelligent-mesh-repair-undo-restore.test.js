@@ -59,6 +59,7 @@ test("session bundle restores typed arrays, source fingerprint and append-only j
   await session.undo();
   await session.redo();
   const bundle = await session.exportBundle();
+  await assert.rejects(() => RepairSession.restore(bundle, { maxBundleBytes: 64 }), /byte limit/);
   const restored = await RepairSession.restore(bundle);
 
   assert.equal(restored.id, session.id);
