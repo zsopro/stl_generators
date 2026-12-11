@@ -4,7 +4,7 @@
  */
 export function validateClosedTriangleMesh({positions,indices}, {areaEpsilon=1e-10,volumeEpsilon=1e-9}={}) {
   if(!positions||positions.length<12||positions.length%3)throw new Error("A háló csúcsponttömbje érvénytelen.");
-  if(!indices||indices.length<12||indices.length%3)throw new Error("A háló háromszögindex-tömbje érvénytelen.");
+  if(!indices||indices.length<3||indices.length%3)throw new Error("A háló háromszögindex-tömbje érvénytelen.");
   const vertexCount=positions.length/3;
   for(let i=0;i<positions.length;i++)if(!Number.isFinite(Number(positions[i])))throw new Error(`Nem véges koordináta: ${i}.`);
   const edges=new Map(),faces=new Set();let signedVolume6=0,degenerate=0;
