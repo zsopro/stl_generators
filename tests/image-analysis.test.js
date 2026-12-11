@@ -32,6 +32,7 @@ test("segmentation detects connected components and returns contours", () => {
     [255,255,255],[0,0,0],[255,255,255],[255,255,255],
     [255,255,255],[255,255,255],[255,255,255],[0,0,0]
   ]);
+  source.metadata = { stage: "M05-prepared", sourceWidth: 400, sourceHeight: 300, rasterScale: 0.6 };
   const result = analyzeImage(source, { threshold: 127, invert: true, minRegionArea: 1 });
   assert.equal(result.statistics.detectedRegions, 2);
   assert.equal(result.segmentation.foregroundPixels, 4);
@@ -40,6 +41,9 @@ test("segmentation detects connected components and returns contours", () => {
   assert.equal(result.segmentation.regions[0].perimeter, 8);
   assert.deepEqual(result.segmentation.regions[0].geometry.bounds, result.segmentation.regions[0].bounds);
   assert.equal(result.segmentation.regions[0].statistics.areaPixels, 3);
+  assert.equal(result.segmentation.regions[0].contoursTruncated, false);
+  assert.equal(result.source.metadata.sourceWidth, 400);
+  assert.equal(result.version, "m06.2");
   assert.equal(result.segmentation.regions[0].geometry.contours, result.segmentation.regions[0].contours);
 });
 
