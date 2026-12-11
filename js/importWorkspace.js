@@ -15,7 +15,8 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $ = id => document.getElementById(id);
-let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];\nlet repairSession=null, repairPreview=null;
+let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
+let repairSession=null, repairPreview=null;
 const preview=$("preview");
 async function initViewer(){
   try{
