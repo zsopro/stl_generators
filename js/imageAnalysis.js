@@ -114,42 +114,151 @@ function buildLocalThresholdMap(values, alpha, width, height, windowSize, bias) 
   return { thresholds, meanThreshold: valid ? sumThreshold / valid : 127 };
 }
 
-function traceComponentContour(componentId, labels, width, height, maxPoints, bounds) {
+function signedPolygonArea(points) {
+  let area = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  return area / 2;
+}
+
+function pointInPolygon(point, polygon) {
+  const [px, py] = point;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
+    const crosses = (yi > py) !== (yj > py) &&
+      px < ((xj - xi) * (py - yi)) / ((yj - yi) || Number.EPSILON) + xi;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function simplifyOpenPath(points, tolerance) {
+  if (points.length <= 2 || tolerance <= 0) return points.map(point => [...point]);
+  const keep = new Uint8Array(points.length);
+  keep[0] = 1; keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]], toleranceSquared = tolerance * tolerance;
+  while (stack.length) {
+    const [first, last] = stack.pop();
+    const a = points[first], b = points[last], dx = b[0] - a[0], dy = b[1] - a[1];
+    const lengthSquared = dx * dx + dy * dy;
+    let maxDistance = toleranceSquared, maxIndex = -1;
+    for (let i = first + 1; i < last; i++) {
+      const p = points[i];
+      const t = lengthSquared ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lengthSquared)) : 0;
+      const ex = p[0] - (a[0] + t * dx), ey = p[1] - (a[1] + t * dy);
+      const distance = ex * ex + ey * ey;
+      if (distance > maxDistance) { maxDistance = distance; maxIndex = i; }
+    }
+    if (maxIndex >= 0) {
+      keep[maxIndex] = 1;
+      stack.push([first, maxIndex], [maxIndex, last]);
+    }
+  }
+  return points.filter((_, index) => keep[index]).map(point => [...point]);
+}
+
+function simplifyClosedRing(points, tolerance) {
+  if (points.length <= 4 || tolerance <= 0) return points.map(point => [...point]);
+  let farthest = 1, maxDistance = -1;
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i][0] - points[0][0], dy = points[i][1] - points[0][1];
+    const distance = dx * dx + dy * dy;
+    if (distance > maxDistance) { maxDistance = distance; farthest = i; }
+  }
+  const firstArc = points.slice(0, farthest + 1);
+  const secondArc = points.slice(farthest).concat([points[0]]);
+  const simplified = simplifyOpenPath(firstArc, tolerance)
+    .slice(0, -1)
+    .concat(simplifyOpenPath(secondArc, tolerance).slice(0, -1));
+  if (simplified.length < 3 || Math.sign(signedPolygonArea(simplified)) !== Math.sign(signedPolygonArea(points))) {
+    return points.map(point => [...point]);
+  }
+  return simplified;
+}
+
+function traceComponentContour(componentId, labels, width, height, maxPoints, bounds, simplifyTolerance = 0.75) {
   const edges = [];
-  const add = (ax, ay, bx, by) => edges.push({ a: ay * (width + 1) + ax, b: by * (width + 1) + bx, ax, ay, bx, by });
+  const add = (ax, ay, bx, by, direction) => edges.push({
+    a: ay * (width + 1) + ax, b: by * (width + 1) + bx,
+    ax, ay, bx, by, direction
+  });
   const at = (x, y) => x >= 0 && y >= 0 && x < width && y < height && labels[y * width + x] === componentId;
   const minX = bounds.x, minY = bounds.y, maxX = minX + bounds.width, maxY = minY + bounds.height;
   for (let y = minY; y < maxY; y++) for (let x = minX; x < maxX; x++) {
     if (!at(x, y)) continue;
-    if (!at(x, y - 1)) add(x, y, x + 1, y);
-    if (!at(x + 1, y)) add(x + 1, y, x + 1, y + 1);
-    if (!at(x, y + 1)) add(x + 1, y + 1, x, y + 1);
-    if (!at(x - 1, y)) add(x, y + 1, x, y);
+    if (!at(x, y - 1)) add(x, y, x + 1, y, 0);
+    if (!at(x + 1, y)) add(x + 1, y, x + 1, y + 1, 1);
+    if (!at(x, y + 1)) add(x + 1, y + 1, x, y + 1, 2);
+    if (!at(x - 1, y)) add(x, y + 1, x, y, 3);
   }
   const outgoing = new Map();
   edges.forEach((edge, index) => {
     const list = outgoing.get(edge.a) || [];
     list.push(index); outgoing.set(edge.a, list);
   });
-  const used = new Uint8Array(edges.length), contours = [];
-  let truncated = false;
+  const used = new Uint8Array(edges.length), contours = [], rings = [];
+  let truncated = false, totalPoints = 0;
+  const turnPriority = [1, 0, 3, 2];
   for (let start = 0; start < edges.length; start++) {
     if (used[start]) continue;
-    const points = [], first = edges[start].a;
-    let current = start, guard = 0;
+    const points = [], firstVertex = edges[start].a;
+    let current = start, guard = 0, closed = false;
     while (!used[current] && guard++ <= edges.length) {
       const edge = edges[current]; used[current] = 1;
       points.push([edge.ax, edge.ay]);
-      if (edge.b === first) break;
+      if (edge.b === firstVertex) { closed = true; break; }
       const candidates = outgoing.get(edge.b) || [];
-      let next = candidates.find(index => !used[index]);
-      if (next === undefined) break;
+      let next = -1;
+      for (const turn of turnPriority) {
+        next = candidates.find(index => !used[index] && (edges[index].direction - edge.direction + 4) % 4 === turn);
+        if (next >= 0) break;
+      }
+      if (next < 0) break;
       current = next;
-      if (points.length >= maxPoints) { truncated = true; break; }
+      if (totalPoints + points.length >= maxPoints) { truncated = true; break; }
     }
-    if (points.length >= 3) contours.push(points);
+    if (truncated) break;
+    if (!closed) { truncated = true; continue; }
+    if (points.length < 3) continue;
+    totalPoints += points.length;
+    const area = signedPolygonArea(points);
+    const simplifiedPoints = simplifyClosedRing(points, simplifyTolerance);
+    contours.push(points);
+    rings.push({
+      id: rings.length + 1,
+      points,
+      simplifiedPoints,
+      signedArea: area,
+      area: Math.abs(area),
+      perimeter: points.reduce((sum, point, index) => {
+        const next = points[(index + 1) % points.length];
+        return sum + Math.hypot(next[0] - point[0], next[1] - point[1]);
+      }, 0),
+      orientation: area >= 0 ? "clockwise" : "counterclockwise",
+      role: area >= 0 ? "outer" : "hole",
+      parentRingId: null
+    });
   }
-  return { contours, truncated };
+  const outerRings = rings.filter(ring => ring.role === "outer");
+  for (const ring of rings) {
+    if (ring.role !== "hole") continue;
+    const centroid = ring.points.reduce((sum, point) => [sum[0] + point[0] / ring.points.length, sum[1] + point[1] / ring.points.length], [0, 0]);
+    const parents = outerRings.filter(parent => parent.area > ring.area && pointInPolygon(centroid, parent.points))
+      .sort((a, b) => a.area - b.area);
+    ring.parentRingId = parents[0]?.id ?? null;
+  }
+  return {
+    contours, rings, truncated,
+    topology: {
+      outerContourCount: outerRings.length,
+      holeCount: rings.filter(ring => ring.role === "hole").length,
+      eulerCharacteristic: outerRings.length - rings.filter(ring => ring.role === "hole").length,
+      allContoursClosed: !truncated && rings.length > 0
+    }
+  };
 }
 
 export function analyzeImage(image, options = {}) {
@@ -163,6 +272,7 @@ export function analyzeImage(image, options = {}) {
   const connectivity = options.connectivity === 8 ? 8 : 4;
   const minRegionArea = clampInt(options.minRegionArea ?? 1, 1, values.length);
   const maxContourPoints = clampInt(options.maxContourPoints ?? 20000, 100, 1000000);
+  const contourSimplifyTolerance = Number.isFinite(Number(options.contourSimplifyTolerance)) ? Math.max(0, Number(options.contourSimplifyTolerance)) : 0.75;
   const width = image.width, height = image.height, count = width * height;
   const localWindowSize = clampInt(options.localWindowSize ?? 31, 3, 501) | 1;
   const localBias = Number.isFinite(Number(options.localBias)) ? Number(options.localBias) : 0;
@@ -237,23 +347,25 @@ export function analyzeImage(image, options = {}) {
       if (py === height - 1 || labels[(py + 1) * width + px] !== region.id) perimeter++;
       if (px === 0 || labels[py * width + px - 1] !== region.id) perimeter++;
     }
-    const contourData = traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds);
+    const contourData = traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds, contourSimplifyTolerance);
     const contours = contourData.contours;
     return {
       ...region,
       perimeter,
       contours,
       contoursTruncated: contourData.truncated,
-      geometry: { bounds: { ...region.bounds }, centroid: { ...region.centroid }, perimeterPixels: perimeter, contours, contoursTruncated: contourData.truncated },
+      topology: contourData.topology,
+      holes: contourData.rings.filter(ring => ring.role === "hole"),
+      geometry: { bounds: { ...region.bounds }, centroid: { ...region.centroid }, perimeterPixels: perimeter, contours, rings: contourData.rings, simplifiedContours: contourData.rings.map(ring => ring.simplifiedPoints), topology: contourData.topology, contoursTruncated: contourData.truncated },
       statistics: { areaPixels: region.area, meanLuminance: region.meanLuminance, meanRgb: region.meanRgb }
     };
   });
   const keptMask = new Uint8Array(count);
   for (let i = 0; i < count; i++) keptMask[i] = labels[i] ? 1 : 0;
   return {
-    version: "m06.4",
+    version: "m06.5",
     source: { width, height, metadata: { ...(image.metadata || {}) } },
-    settings: { threshold, thresholdMode, localWindowSize, localBias, colorMode: colorMode ? "color" : "luminance", colorDistance, invert, connectivity, minRegionArea },
+    settings: { threshold, thresholdMode, localWindowSize, localBias, contourSimplifyTolerance, colorMode: colorMode ? "color" : "luminance", colorDistance, invert, connectivity, minRegionArea },
     tone: analyzeToneDistribution(image),
     segmentation: { mask: keptMask, labels, foregroundPixels: keptMask.reduce((sum, value) => sum + value, 0), regions },
     statistics: { detectedRegions: regions.length, discardedRegions: discardedComponents,
