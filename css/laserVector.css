@@ -73,3 +73,17 @@
 .lv-inspector #rasterProps input[type=number]{width:100%;min-width:0}
 .lv-inspector #rasterProps .check{display:flex;align-items:center;gap:6px;font-size:11px}
 .lv-inspector #rasterProps .check input{width:auto;flex:0 0 auto}
+
+/* Shared editor context menu and zoom-independent work status */
+.lv-work{height:100%;min-height:0;overflow:hidden;position:relative}
+.lv-canvas-wrap{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.lv-status{position:relative;z-index:6;flex:0 0 auto;min-height:34px;background:#121c2a}
+.studio-context-menu{z-index:10000;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:5px;border:1px solid #40516b;border-radius:9px;background:#172334;box-shadow:0 12px 32px #0009;color:#e8eef8}
+.studio-context-menu__item{display:block;width:100%;min-height:36px;padding:8px 11px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.studio-context-menu__item:hover,.studio-context-menu__item:focus-visible{outline:none;background:#29415e}
+.studio-context-menu__item:disabled{opacity:.4;cursor:not-allowed}
+.studio-context-menu__separator{height:1px;margin:5px 3px;background:#35465d}
+.lv-object-actions{display:none;position:absolute;z-index:8;right:14px;bottom:52px;min-height:42px;padding:8px 13px;border:1px solid #3986d4;border-radius:22px;background:#1d4e80;color:#fff;font-weight:650;box-shadow:0 5px 18px #0008}
+.lv-object-actions[hidden]{display:none!important}
+@media(max-width:850px){.lv-app{height:calc(100dvh - 52px);min-height:500px;grid-template-rows:minmax(0,1fr) auto}.lv-work{min-height:0}.lv-object-actions{display:block}.lv-inspector{max-height:42dvh;overflow:auto}}
+@media(max-width:520px){.lv-status{gap:7px;padding:7px 9px;font-size:10px}.lv-object-actions{right:12px;bottom:48px}}
