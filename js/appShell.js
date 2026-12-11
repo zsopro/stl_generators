@@ -5,22 +5,22 @@
  * és a bináris STL exportot.
  */
 
-import { ThreeViewport } from "./threeViewport.js?v=touch-orbit-20261211-1";
+import { ThreeViewport } from "./threeViewport.js?v=studio-fit-20261212-1";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { Preview2DPanel } from "./preview2D.js";
 import { createStudioModelData } from "./studioCore.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
-import { bindStudioNavigation } from "./studioNavigation.js";
-import { bindUniversalStudioWorkspace } from "./studioWorkspace.js";
+import { bindStudioNavigation } from "./studioNavigation.js?v=studio-nav-20261212-1";
+import { bindUniversalStudioWorkspace } from "./studioWorkspace.js?v=studio-workspace-20261212-1";
 import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
-import { renderStudioInspector } from "./inspectorRenderer.js";
+import { renderStudioInspector } from "./inspectorRenderer.js?v=studio-inspector-20261212-1";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
-import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, loadRecovery, clearRecovery } from "./projectRepository.js";
+import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, loadRecovery, clearRecovery } from "./projectRepository.js?v=studio-recovery-20261212-1";
 import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 import { ExportManagerUI } from "./exportManagerUI.js";
