@@ -127,3 +127,15 @@ test("session selection is exclusive and closing prevents new candidates", () =>
   session.close();
   assert.throws(() => session.createCandidate({ strategyId: "late" }), /lezárt/);
 });
+
+
+test("session and candidate identity/status cannot be overwritten by consumers", () => {
+  const session = new RepairSession({ sourceMesh: fixture() });
+  const candidate = session.createCandidate({ strategyId: "immutable-state" });
+  assert.throws(() => { session.status = "closed"; }, TypeError);
+  assert.throws(() => { session.id = "forged-session"; }, TypeError);
+  assert.throws(() => { candidate.status = "applied"; }, TypeError);
+  assert.throws(() => { candidate.sourceId = "other-session"; }, TypeError);
+  assert.equal(session.status, "open");
+  assert.equal(candidate.status, "proposed");
+});
