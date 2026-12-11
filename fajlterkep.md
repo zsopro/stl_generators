@@ -511,3 +511,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/intelligent-mesh-repair-patterns.test.js` – normalizálás, topológiai hibacsaládok, komponensek, matcher és bemeneti validáció tesztjei.
 - A két új tesztfájl a `npm run test:export` csoport része.
 - **CI:** [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842) – a `test:export` csoport 60/60 tesztje és a `test:image-analysis` 15/15 tesztje sikeres; a teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros (`tests/parametric-studio-controller.test.js:18`, 24 helyett undefined). A laser workflow zöld: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000). Az export artifact validálás és a végső syntax check a korábbi teszthiba miatt kimaradt.
+
+## M06 – Image Analysis
+- `js/imageAnalysis.js` – M06 képelemző motor: tónus, küszöbölés, színrégiók, topológiai kontúrok és lyukak.
+- `js/imageAnalysisAdapter.js` – M05 előkészített RGBA raszterének izolált átadása az M06 motorhoz.
+- `js/imageAnalysisWorker.js` és `js/imageAnalysisWorkerClient.js` – elkülönített Worker-feldolgozás, valódi megszakítás és teljesítménymérés.
+- `js/imageAnalysisPersistence.js` – verziózott elemzési eredmény szerializálása és visszaállítása.
+- `js/imageAnalysisVectorAdapter.js` – M06 régiók és gyűrűk átalakítása a Vector Document milliméteres, szerkeszthető polyline objektumaivá, provenance metaadatokkal.
+- `js/vector/document.js` és `js/vector/objectModel.js` – Vector Document v8, M06 analysisSource metaadatok megőrzése.
+- `tests/m06-m05-fixtures.js` és `tests/image-analysis-m05-regression.test.js` – determinisztikus M05-kimeneti regressziós fixture-ök; valódi nyers forrásfotó még nincs a tesztanyagban.
+- `tests/image-analysis-vector-adapter.test.js` – Vector Document adapter, skálázás, lyukkapcsolat és projekt round-trip tesztjei.
