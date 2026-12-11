@@ -242,3 +242,9 @@ Elkészült kódban:
 - **Korlát:** a napló jelenleg memóriában él; tartós mentés/visszaállítás, külsőleg megbízható head-hash tárolás és undo/redo visszajátszás még nincs. A hash-lánc önmagában nem digitális aláírás.
 - **Korlát:** a SHA-256 Web Crypto API-t igényel; a kanonikus bemenet alapértelmezett korlátja 256 MiB.
 - Részletes szerződés: `js/intelligentMeshRepair/phase-1-provenance.md`.
+
+
+### Provenance CI-eredmény és független M06 eltérés (2026-12-11)
+- A fingerprint/journal célzott tesztjei a 3D workflow futásában mind sikeresek: 9 provenance teszt zöld.
+- A teljes 3D regression workflow jelenleg az M06 képelemző egyik külön tesztjén bukik: a teszt `m06.2` verziót vár, az aktuális elemző `m06.4` verziót ad vissza. Ez nem a provenance tesztcsoport hibája, de emiatt a teljes workflow nem minősíthető zöldnek.
+- A fingerprint/journal kódra külön CI-futtatás folyamatban van az aktuális branch HEAD-en; eredményt csak a befejezés után rögzítünk.
