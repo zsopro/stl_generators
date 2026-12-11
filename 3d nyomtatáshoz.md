@@ -1123,3 +1123,11 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - A UI teszt ellenőrzi a Node környezetben regisztrált elérhető formátumokat; a CI syntax check bővült az új UI modullal és teszttel.
 - Korlát: ez az első UI integráció a jelenlegi Litofán/Dombor modellhez. Importált mesh, kulcstartó/egyéb Three.js generátor és AI 3D asset bekötése még külön adapter-integrációt igényel. A glTF/GLB böngészős exporter regisztrációja az appShell inicializálásakor történik; Node tesztben a browser-only glTF adapter nem töltődik be.
 - Korlát: OBJ+MTL két külön letöltésként indul, ZIP csomagolás még nincs. A PLY/OBJ/glTF kimenetek tényleges slicer/CAD kompatibilitását külső alkalmazásban még ellenőrizni kell.
+
+
+## 2026-12-11 – 3D viewer egyujjas forgatás javítása
+
+- A `js/threeViewport.js` OrbitControls érintéses beállításában az egyujjas gesztus tévesen `THREE.TOUCH.PAN` volt.
+- Javítva `THREE.TOUCH.ROTATE` értékre: egy ujjal a modell körbeforgatható; két ujjal a korábbi `THREE.TOUCH.DOLLY_PAN` marad, tehát a pinch zoom és pásztázás nem változik.
+- A desktop egérvezérléshez nem nyúltunk.
+- Android készüléken végzett kézi ellenőrzés még szükséges.
