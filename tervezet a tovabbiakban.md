@@ -710,3 +710,10 @@ A közös funkciók ne csak a Lézer kategóriából legyenek elérhetők. A kat
 
 **Elfogadási elv:** saját szeletelő vagy G-code generátor csak akkor tekinthető használhatónak, ha az előállított útvonalat egy tőle független visszaolvasó is helyesen értelmezi, a gépprofil korlátait betartja, és a referencia- illetve hardveres teszteken igazoltan megfelel. A „G-code elkészült” önmagában nem jelent gépkompatibilitást vagy biztonságos végrehajthatóságot.
 
+
+
+## 4. Lézeres fejlesztési szakasz – M07 Vector Engine
+
+Az M07 bevezető auditja elkészült a `M07 Vector Engine.md` dokumentumban. A cél a meglévő `js/vector/` és `js/interaction/` modulok egységes, DOM-független, újrafelhasználható motorba szervezése; nem új vektorszerkesztő és nem LightBurn-másolat.
+
+Első munkacsomag: M07.1 nyilvános dokumentumszerződés és M07.2 vékony Engine façade. A meglévő algoritmusokat első körben nem írjuk újra; a lézeres editor fokozatosan a közös API-t fogja használni. A DOM-alapú szöveg/raster feldolgozás és a renderelés adapterrétegbe kerül.
