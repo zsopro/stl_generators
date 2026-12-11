@@ -20,6 +20,15 @@ export class ParametricSceneController {
     this.onChange(this.getState(), "init");
   }
   getState() { return { scene: clone(this.scene), selectedId: this.selectedId, canUndo: this.undoStack.length > 0, canRedo: this.redoStack.length > 0 }; }
+  replaceScene(scene) {
+    const next = cloneParametricScene(scene);
+    this.scene = next;
+    this.selectedId = null;
+    this.undoStack = [];
+    this.redoStack = [];
+    this.emit("load");
+    return this.getState();
+  }
   emit(reason) { this.onChange(this.getState(), reason); }
   snapshot() { return clone(this.scene); }
   checkpoint() {
