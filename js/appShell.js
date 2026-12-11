@@ -20,7 +20,7 @@ import { renderStudioInspector } from "./inspectorRenderer.js";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
-import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
+import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, loadRecovery, clearRecovery } from "./projectRepository.js";
 import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 import { ExportManagerUI } from "./exportManagerUI.js";
@@ -45,7 +45,7 @@ class StudioAppShell {
     this.latestModelData = null;
 
     this.state = createInitialStudioState();
-    this.undoManager = new UndoManager(this, 20);
+    this.undoManager = new UndoManager(this, 20);\n    this.recoverySaveTimer = null;
   }
 
   async init() {
@@ -266,7 +266,7 @@ class StudioAppShell {
         this.currentProjectId = record.id;
         this.currentProjectName = record.name;
         if (nameInput) nameInput.value = record.name;
-        setStatus(forceNew ? t("projects.savedAsNew") : t("projects.saved"));
+        await clearRecovery().catch(() => {});\n        setStatus(forceNew ? t("projects.savedAsNew") : t("projects.saved"));
         await this.renderProjectsList();
       } catch (error) {
         setStatus(error.message || t("projects.saveFailed"), true);
@@ -576,6 +576,60 @@ class StudioAppShell {
     this.renderPaletteControls();
     this.latestModelData.materialPreset = this.state.materialPreset;
     this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
+  }
+
+  scheduleRecoverySave() {
+    if (!this.isUserImage || !this.sourceImg) return;
+    if (this.recoverySaveTimer) clearTimeout(this.recoverySaveTimer);
+    this.recoverySaveTimer = setTimeout(async () => {
+      this.recoverySaveTimer = null;
+      try {
+        const sourceImage = await this.sourceImageToBlob();
+        await saveRecovery({
+          state: this.state,
+          sourceImage,
+          analysis: this.imageAnalysisUI?.getAnalysisResult()
+            ? serializeAnalysisResult(this.imageAnalysisUI.getAnalysisResult()) : null
+        });
+        const status = document.getElementById("studioSaveStatus");
+        if (status) status.textContent = "Helyben mentve";
+      } catch (error) {
+        console.warn("Studio recovery save failed:", error);
+        const status = document.getElementById("studioSaveStatus");
+        if (status) status.textContent = "Helyi mentés sikertelen";
+      }
+    }, 900);
+  }
+
+  async restoreRecoveryIfAvailable() {
+    let recovery;
+    try { recovery = await loadRecovery(); }
+    catch (error) { console.warn("Studio recovery lookup failed:", error); return false; }
+    if (!recovery?.sourceImage || !recovery.state) return false;
+    const restore = window.confirm("Találtam egy korábban félbehagyott, helyben mentett munkamenetet. Szeretnéd visszaállítani?");
+    if (!restore) {
+      await clearRecovery().catch(() => {});
+      return false;
+    }
+    const image = await this.fileToImage(recovery.sourceImage);
+    if (!image) throw new Error("A helyreállítási kép nem olvasható.");
+    this.state = { ...createInitialStudioState(), ...recovery.state };
+    this.sourceImg = image;
+    this.isUserImage = true;
+    this.currentProjectId = null;
+    this.currentProjectName = "";
+    const status = document.getElementById("imageStatusText");
+    if (status) status.textContent = "Helyreállított munkamenet";
+    this.preview2D?.setSourceImage(image, true);
+    this.imageAnalysisUI?.setSourceImage();
+    if (recovery.analysis) {
+      try { this.imageAnalysisUI?.restoreAnalysisResult(deserializeAnalysisResult(recovery.analysis)); }
+      catch (error) { console.warn("A helyreállított képelemzés nem állítható vissza.", error); }
+    }
+    this.renderInspector();
+    this.updateHeaderBadges();
+    this.rebuildAndRender();
+    return true;
   }
 
   renderPaletteControls() {
