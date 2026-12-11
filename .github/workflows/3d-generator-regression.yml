@@ -69,6 +69,8 @@ jobs:
           node --check js/parametric3d/assetAdapter.js
           node --check js/parametric3d/studioBootstrap.js
           node --check js/parametric3d/manifoldKernel.js
+          node --check js/parametric3d/geometryValidation.js
+          node --check tests/parametric-geometry-validation.test.js
           node --check tests/parametric-boolean.test.js
           node --check tests/parametric-3d-studio.test.js
           node --check tests/parametric-studio-controller.test.js
