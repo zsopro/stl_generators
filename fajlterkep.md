@@ -532,3 +532,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `M06 Image Analysis.md` – M06.10 megvalósítás és M06.11–M06.14 tervezett bontás.
 
 - M06.11: `js/imageAnalysisVectorAdapter.js` támogatja a régióazonosító szerinti importot; `js/imageAnalysisUI.js` előnézeti kapcsolót és importált/kihagyott régiószámot jelenít meg; `tests/image-analysis-vector-adapter.test.js` ellenőrzi a részleges importot.
+
+## M06.12–M06.13 – Compound path és geometriai validáció
+
+- `js/vector/compoundPathValidator.js` – compound path gyűrűtopológia és gyártási geometria ellenőrzése.
+- `js/vector/document.js` – Vector Document schema v9, compoundPath gyűrűstruktúrával.
+- `js/vector/renderer.js` – even-odd compound path SVG-megjelenítés.
+- `js/vector/toolpathGenerator.js` – külön külső/lyuk vonalútvonalak és even-odd kitöltés.
+- `js/imageAnalysisVectorAdapter.js` – régiónkénti compound path létrehozás és import előtti validálás.
+- `tests/m06-compound-path.test.js`, `tests/m06-compound-path-validator.test.js` – compound path és validáció regressziók.
