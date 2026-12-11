@@ -1,5 +1,5 @@
 import {normalizeOperation} from "./operationModel.js";
-export const VERSION=8;
+export const VERSION=9;
 
 const makeLayer=(id,name,color="#60a5fa")=>({id,name,color,visible:true,locked:false});
 export const createDocument=()=>({
@@ -51,9 +51,10 @@ export function normalizeDocument(data){
   const validLayerIds=new Set(d.layers.map(layer=>layer.id));
   d.activeLayerId=validLayerIds.has(String(data.activeLayerId||""))?String(data.activeLayerId):d.layers[0].id;
   d.objects=data.objects.map((o,i)=>({
-    id:String(o.id||"v"+(i+1)),type:["rect","roundedRect","ellipse","line","polyline","polygon","star","freehand","bezier","text","image"].includes(o.type)?o.type:"rect",
+    id:String(o.id||"v"+(i+1)),type:["rect","roundedRect","ellipse","line","polyline","polygon","star","freehand","bezier","compoundPath","text","image"].includes(o.type)?o.type:"rect",
     x:num(o.x),y:num(o.y),w:num(o.w),h:num(o.h),rotation:clamp(o.rotation,-36000,36000,0),
     points:Array.isArray(o.points)?o.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],
+    rings:Array.isArray(o.rings)?o.rings.map((ring,index)=>({id:String(ring.id||index+1),role:ring.role==="hole"?"hole":"outer",parentRingId:ring.parentRingId??null,points:Array.isArray(ring.points)?ring.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],analysisSource:ring.analysisSource&&typeof ring.analysisSource==="object"?{...ring.analysisSource}:null})):[],
     fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
     layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
