@@ -77,7 +77,12 @@ export function buildConeGeometry({ radiusMm = 10, heightMm = 20, radialSegments
   if (!Number.isFinite(radiusMm) || radiusMm <= 0) throw new RangeError("Cone radiusMm must be positive.");
   return buildCylinderGeometry({ radiusTopMm: 0, radiusBottomMm: radiusMm, heightMm, radialSegments });
 }
+export function buildMeshGeometry({ positions = [], indices = [] } = {}) {
+  if ((!Array.isArray(positions) && !ArrayBuffer.isView(positions)) || (!Array.isArray(indices) && !ArrayBuffer.isView(indices))) throw new TypeError("Mesh buffers must be arrays.");
+  return mesh(Array.from(positions), Array.from(indices));
+}
 export function buildPrimitiveGeometry(type, parameters = {}) {
+  if (type === "mesh") return buildMeshGeometry(parameters);
   if (type === "box") return buildBoxGeometry(parameters);
   if (type === "cylinder") return buildCylinderGeometry(parameters);
   if (type === "sphere") return buildSphereGeometry(parameters);
