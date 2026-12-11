@@ -1332,3 +1332,9 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 .mobile-nav-category > button.app-menu-item { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:40px; padding:7px 12px 7px 28px; border:0; border-top:1px solid var(--border-subtle); background:transparent; color:var(--text-main); text-align:left; font:500 .84rem system-ui; }
 .mobile-nav-category > button.app-menu-item small { margin-left:auto; font-size:.68rem; }
 .nav-category-menu .nav-subitem:disabled { opacity:.75; }
+
+/* Dashboard category tiles: each listed subcategory inherits its live/planned status. */
+.dashboard-subcategory-list{display:flex;flex-wrap:wrap;gap:3px 0;line-height:1.55}
+.dashboard-subcategory{display:inline;color:#f0a04b;font-weight:650}
+.dashboard-subcategory.is-live{color:#78d8aa}
+.dashboard-subcategory:not(:last-child)::after{content:" · ";color:var(--text-muted);white-space:pre}
