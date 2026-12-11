@@ -174,3 +174,11 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - A Manifold adapter külön izolált tesztben ellenőrzi a WASM inicializálás egyszeriségét, a három Boolean művelet API-hívását, az eredmény mesh-ellenőrzését és a hibás bemenetek elutasítását.
 - A GitHub CI JavaScript-szintaxisellenőrzése kiterjed a Manifold adapterre és az új tesztre.
 - **Korlát:** az adapterteszt mock WASM API-t használ; a valódi CDN/WASM betöltés, böngészős Boolean futás, mobil/WebGL viselkedés és Bambu Studio-ban történő exportmegnyitás még kézi elfogadási tesztet igényel.
+
+## Kiegészítés – téglatest élkezelés (2026-12-11)
+
+- A korábban letiltott Lekerekítés és Letörés műveletek első, valós implementációja elkészült **téglatestek összes élére**.
+- A Manifold WASM `levelSet` implicit felületépítője hozza létre a lekerekített vagy letört téglatest zárt hálóját; a felhasználó mm-ben adja meg a sugarat/méretet.
+- A sugár/letörés méretét a rendszer a téglatest legkisebb félméretéhez viszonyítva korlátozza.
+- A létrejövő eredmény származtatott mesh objektum lesz, amelynek metaadatai megőrzik a művelet típusát. A forrásprimitív helyére kerül, Undo-val visszaállítható.
+- **Korlát:** ez nem tetszőleges háló bármelyik élének kijelölhető fillet/chamfer művelete. Jelenleg kizárólag parametrikus téglatest minden élére alkalmazható; a felületi felbontás az implicit felület mintavételezéséből ered, ezért a böngészős minőség/terhelés ellenőrzése szükséges.
