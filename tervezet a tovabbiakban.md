@@ -768,3 +768,22 @@ Az előfizetés és fizetési rendszer külön, későbbi 7. szakasz; ebben a mu
 
 - Fiók, adatmodell, mentés, szinkron és tárhely: `docs/user-account-project-storage-plan.md`.
 - Desktop/tablet/mobil elrendezés, kártyák és állapotjelzések: `docs/project-manager-responsive-design.md`.
+
+
+## Platformszintű Design System és kategóriadizájn – elfogadott irány
+
+**Állapot: ELFOGADOTT ALAPELV; implementációs és vizuális auditfeladatként ütemezendő.**
+
+A platform nyolc fő kategóriája nem nyolc külön dizájnt kap. Egyetlen, minden oldalon felismerhető márka és közös Design System kötelező. A kategóriák a közös rendszer szabályozott hangsúlyszíneit használhatják, miközben a fejléc, logó, navigáció, tipográfia, ikonok, komponensek, felületi rétegek és reszponzív alapelvek állandók.
+
+A munkafolyamatok eltérő képernyőelrendezést kaphatnak anélkül, hogy eltérő arculatot kapnának. Tervezendő sablonok: Studio, AI-asszisztált létrehozás, feldolgozó/diagnosztikai felület, kötegelt konverter, elemző/Viewer, gyártás-előkészítő és 2D szerkesztő.
+
+Következő feladatok:
+1. A `docs/platform-design-system.md` közös szabályainak alkalmazása a meglévő oldalakra.
+2. A jelenlegi aktív oldalak vizuális auditja: eltérő fejlécek, logók, menük, betűk, gombok, panelek és színkódok felderítése.
+3. Közös design tokenek és komponensek használatának ellenőrzése; párhuzamos, kategóriaspecifikus UI-stílusok megszüntetése.
+4. A kategóriák hangsúlyszíneinek meghatározása és kontrasztellenőrzése úgy, hogy a globális márkaarculat ne változzon.
+5. Minden munkafolyamat saját elrendezésének megtervezése a közös fejléc és komponenskészlet megtartásával.
+6. Desktop-, tablet- és mobil-ellenőrzés; megosztható képernyőképeken is legyen azonnal felismerhető a platform.
+
+A kategóriaszínek és munkafolyamatok csak a közös Design Systemen keresztül vezethetők be; önálló, a platform arculatától eltérő dizájn nem fogadható el.
