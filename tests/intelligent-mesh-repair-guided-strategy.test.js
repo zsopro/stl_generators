@@ -51,3 +51,35 @@ test("guided repair rejects stale source guidance and missing contours",async()=
   const empty=await RepairGuidance.create(source);
   await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance:empty}),/zárt kontúr/);
 });
+
+test("guided point selects one nearby boundary loop and creates an independent cap candidate",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addPoint({vertexIndex:0},"Lyuk kijelölése");
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.guidanceType,"point");
+  assert.equal(result.addedTriangleCount,1);
+  assert.equal(result.candidate.metadata.guidanceType,"point");
+  assert.equal(session.getSourceMesh().triangleCount,3);
+});
+
+test("guided path selects one boundary loop only when at least two distinct boundary edges are marked",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addPath([
+    {faceIndex:0,barycentric:[0.5,0.5,0]},
+    {faceIndex:1,barycentric:[0.5,0.5,0]}
+  ],"Sérülés peremének vezetővonala");
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.guidanceType,"path");
+  assert.equal(result.loopVertexCount,3);
+  assert.equal(result.addedTriangleCount,1);
+});
+
+test("guided point refuses anchors that are not near a boundary loop",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addPoint({faceIndex:0,barycentric:[0,0,1]},"Belső felületi pont");
+  await assert.rejects(()=>generateGuidedBoundaryCandidate({session,guidance}),/nincs elég közel/);
+});
+
