@@ -31,6 +31,20 @@
       <article class="iw-panel iw-preview-panel">
         <div class="iw-panel-head"><div><span class="iw-kicker">INTERAKTÍV NÉZET</span><h2>3D előnézet</h2></div><span class="iw-chip" id="formatChip">Nincs fájl</span></div>
         <div id="preview" class="iw-preview"><div class="iw-empty"><div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span></div></div>
+        <section class="iw-guidance-panel" aria-label="Kézi javítási útmutatás">
+          <div class="iw-guidance-heading"><strong>Kézi javítási jelölések</strong><span>Forrásmodellhez kötve</span></div>
+          <p class="iw-muted">Pontokat, vezetővonalakat és zárt kontúrokat rögzíthetsz a modell felületén. Egyujjas kattintás jelöl; kétujjas mozdulat továbbra is pásztázás és nagyítás.</p>
+          <div class="iw-guidance-actions">
+            <button id="guidancePoint" class="iw-button iw-secondary" type="button" disabled>Pont</button>
+            <button id="guidancePath" class="iw-button iw-secondary" type="button" disabled>Vezetővonal</button>
+            <button id="guidanceContour" class="iw-button iw-secondary" type="button" disabled>Zárt kontúr</button>
+            <button id="guidanceFinish" class="iw-button iw-secondary" type="button" disabled>Jelölés befejezése</button>
+            <button id="guidanceUndo" class="iw-button iw-secondary" type="button" disabled>Visszavonás</button>
+            <button id="guidanceClear" class="iw-button iw-secondary" type="button" disabled>Összes törlése</button>
+          </div>
+          <p id="guidanceStatus" class="iw-muted" aria-live="polite">A kézi jelöléshez WebGL nézet szükséges.</p>
+          <p class="iw-guidance-note">A jelölések jelenleg pontos, ellenőrizhető útmutatásként tárolódnak; a javítási stratégiák még nem használják fel automatikusan őket.</p>
+        </section>
         <div class="iw-preview-foot"><span>360°-os forgatható nézet</span><span id="previewMeta">—</span></div>
       </article>
       <aside class="iw-panel iw-info-panel">
@@ -59,6 +73,12 @@
           </div>
           <button id="candidateReject" class="iw-button iw-secondary" type="button">Javaslat elutasítása</button>
           <p id="candidateStatus" class="iw-muted">A jelölt még nincs kiválasztva.</p>
+          <section class="iw-knowledge-panel" aria-label="Ellenőrzött javítási tudásbázis">
+            <strong>Ellenőrzött javítási tudásbázis</strong>
+            <div id="knowledgeSuggestions" class="iw-muted">A hasonló, korábban ellenőrzött receptek itt jelennek meg.</div>
+            <button id="knowledgeSave" class="iw-button iw-secondary" type="button" disabled>Ellenőrzött recept mentése</button>
+            <small id="knowledgeStatus" class="iw-muted">A tudásbázis inicializálása folyamatban.</small>
+          </section>
         </section>
       </aside>
     </section>
@@ -70,6 +90,6 @@
       <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A jelenlegi automatikus javítás nem rekonstruál tetszőleges hiányzó felületet. A nyitott élek megmaradása javítási hibaként jelenik meg, és letiltja a letöltést.</p>
     </section>
   </main>
-  <script type="module" src="./js/importWorkspace.js?v=shared-export-20261211-1"></script>
+  <script type="module" src="./js/importWorkspace.js?v=repair-guidance-knowledge-20261211-1"></script>
 </body>
 </html>
