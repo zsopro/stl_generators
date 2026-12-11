@@ -37,8 +37,9 @@ export class RepairCandidate {
   #diagnostics;
   #verification = null;
   #status = REPAIR_CANDIDATE_STATUS.PROPOSED;
+  #onEvent;
 
-  constructor({ id, sourceId, strategyId, mesh, metadata = {}, diagnostics = null }) {
+  constructor({ id, sourceId, strategyId, mesh, metadata = {}, diagnostics = null, onEvent = null }) {
     Object.defineProperties(this, {
       id: { value: requiredText(id, "Candidate id"), enumerable: true },
       sourceId: { value: requiredText(sourceId, "Source id"), enumerable: true },
@@ -49,6 +50,11 @@ export class RepairCandidate {
     this.#mesh = cloneMeshData(mesh);
     this.#metadata = cloneMeshData(metadata);
     this.#diagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+    this.#onEvent = typeof onEvent === "function" ? onEvent : null;
+  }
+
+  #record(type, payload = {}) {
+    this.#onEvent?.(type, { strategyId: this.strategyId, ...payload });
   }
 
   get status() {
@@ -65,6 +71,12 @@ export class RepairCandidate {
     }
     this.#mesh = cloneMeshData(mesh);
     this.updatedAt = new Date().toISOString();
+    this.#record("candidate.mesh.replaced", {
+      positionsLength: this.#mesh.positions?.length ?? null,
+      indicesLength: this.#mesh.indices?.length ?? null,
+      vertexCount: this.#mesh.vertexCount ?? null,
+      triangleCount: this.#mesh.triangleCount ?? null
+    });
     return this;
   }
 
@@ -104,6 +116,11 @@ export class RepairCandidate {
       throw new Error("A jelölt csak azonosított, sikeres független ellenőrzéssel hitelesíthető.");
     }
     this.#verification = cloneMeshData(result);
+    this.#record("candidate.verification.accepted", {
+      verifierId: result.verifierId,
+      status: result.status,
+      checks: result.checks ?? null
+    });
     return this.#transition("verified");
   }
 
@@ -145,8 +162,10 @@ export class RepairCandidate {
     if (!TRANSITIONS[this.status]?.has(nextStatus)) {
       throw new Error("Érvénytelen javítási jelölt állapotváltás: " + this.status + " → " + nextStatus);
     }
+    const previousStatus = this.#status;
     this.#status = nextStatus;
     this.updatedAt = new Date().toISOString();
+    this.#record("candidate.status.changed", { from: previousStatus, to: nextStatus });
     return this;
   }
 }
