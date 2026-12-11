@@ -80,6 +80,54 @@ export class Preview2DPanel {
     this.render();
   }
 
+
+  /**
+   * M05 hand-off: returns the prepared/cropped/masked raster for downstream analysis.
+   * The original image element and its pixels are never modified.
+   */
+  getPreparedImageData(options = {}) {
+    if (!this.sourceImg) return null;
+    const sourceWidth = this.sourceImg.naturalWidth || this.sourceImg.width || 0;
+    const sourceHeight = this.sourceImg.naturalHeight || this.sourceImg.height || 0;
+    if (!sourceWidth || !sourceHeight) return null;
+    const maxDimension = Math.max(64, Math.min(4096, Number(options.maxDimension) || 1600));
+    const size = Math.max(1, Math.round(Math.min(maxDimension, Math.max(sourceWidth, sourceHeight))));
+    const canvas = document.createElement("canvas");
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("Az M05 előkészítő vászon nem érhető el.");
+    ctx.clearRect(0, 0, size, size);
+    const margin = Math.max(0, Number(this.settings.innerMarginPx) || 0) / 160 * size;
+    const inner = Math.max(1, size - margin * 2);
+    const zoom = Math.max(0.5, Math.min(3, (Number(this.settings.zoomPct) || 100) / 100));
+    const scale = Math.min(inner / sourceWidth, inner / sourceHeight) * zoom;
+    const drawWidth = sourceWidth * scale, drawHeight = sourceHeight * scale;
+    const panX = (Number(this.settings.offsetXPct) || 0) / 100 * inner;
+    const panY = (Number(this.settings.offsetYPct) || 0) / 100 * inner;
+    const dx = (size - drawWidth) / 2 + panX, dy = (size - drawHeight) / 2 + panY;
+    ctx.save();
+    if (this.settings.flipHorizontal) {
+      ctx.translate(size, 0); ctx.scale(-1, 1);
+      ctx.drawImage(this.sourceImg, size - dx - drawWidth, dy, drawWidth, drawHeight);
+    } else ctx.drawImage(this.sourceImg, dx, dy, drawWidth, drawHeight);
+    ctx.restore();
+    const pixels = ctx.getImageData(0, 0, size, size), data = pixels.data;
+    const cx = size / 2, cy = size / 2, radius = inner / 2;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (!isPointInShape(this.settings.shapeId || "circle", (x + .5 - cx) / radius, (y + .5 - cy) / radius)) {
+        data[(y * size + x) * 4 + 3] = 0;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return {
+      width: size, height: size, data: ctx.getImageData(0, 0, size, size).data,
+      metadata: { sourceWidth, sourceHeight, rasterScale: size / Math.max(sourceWidth, sourceHeight),
+        shapeId: this.settings.shapeId || "circle", innerMarginPx: this.settings.innerMarginPx,
+        zoomPct: this.settings.zoomPct, offsetXPct: this.settings.offsetXPct,
+        offsetYPct: this.settings.offsetYPct, flipHorizontal: Boolean(this.settings.flipHorizontal) }
+    };
+  }
+
   updateSettings(next) {
     this.settings = { ...this.settings, ...next };
     if (this.hostEl) applyTranslationsToDOM(this.hostEl);
