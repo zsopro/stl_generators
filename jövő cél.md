@@ -274,7 +274,7 @@ Elkészült kódban:
 - Tesztek: `tests/intelligent-mesh-repair-patterns.test.js`.
 - Részletes leírás: `js/intelligentMeshRepair/phase-2-pattern-recognition.md`.
 - **Korlát:** ebben a szakaszban még nincs javítási jelöltgenerálás vagy automatikus javítás. Ez a 3. szakasz feladata.
-- **CI:** [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944) – 60/60 `test:export` teszt és 14/14 image-analysis teszt sikeres; a teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros (`parametric-studio-controller.test.js:18`, 24 helyett undefined). A laser workflow zöld: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
+- **CI:** [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842) – 60/60 `test:export` teszt és 15/15 image-analysis teszt sikeres; a teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros (`parametric-studio-controller.test.js:18`, 24 helyett undefined). A laser workflow zöld: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000).
 
 ## Következő: 3. szakasz – Javítási jelöltmotor és rangsorolás
 
