@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Branch:** `feature/multicolor-3mf`  
-**Status:** initial core implementation committed; CI verification pending.
+**Status:** initial core implementation committed; 3D regression workflow passed on 2026-12-11.
 
 ## Implemented modules
 
@@ -82,3 +82,12 @@ The test file is `tests/intelligent-mesh-repair-core.test.js` and is included in
 - UI/import workspace integration, worker processing and AI adapter.
 
 The source snapshot contract and candidate isolation are in place first; later phases can build on these without modifying the existing legacy repair path.
+
+## CI result
+
+The GitHub Actions **3D generator regression tests** workflow passed on commit `e8deebee24d853a166e2fda86e40120d72f142d3`:
+- `npm test` — success.
+- Independent export artifact validation — success.
+- Changed JavaScript syntax checks — success.
+
+This confirms the automated branch regression suite only. It is not browser/mobile or slicer acceptance testing, and it does not mean the remaining Phase 1 items are complete.
