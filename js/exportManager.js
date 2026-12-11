@@ -9,6 +9,7 @@ import { validateGenericAsset } from "./genericAssetCore.js";
 import { exportGenericAssetToOBJ } from "./objExporter.js";
 import { exportGenericAssetToPLY } from "./plyExporter.js";
 import { exportGenericAssetToSTL } from "./stlGenericExporter.js";
+import { exportGenericAssetTo3MF } from "./threeMFGenericExporter.js";
 
 const FORMAT_DEFINITIONS = [
   { id: "stl", label: "STL", family: "mesh", extensions: ["stl"], capabilities: ["geometry"], status: "planned", limitations: ["No color, material, or scene hierarchy support."] },
@@ -31,6 +32,7 @@ const FORMAT_DEFINITIONS = [
 const definitions = new Map(FORMAT_DEFINITIONS.map(item => [item.id, Object.freeze({ ...item, capabilities: Object.freeze([...item.capabilities]), extensions: Object.freeze([...item.extensions]), limitations: Object.freeze([...item.limitations]) })]));
 const exporters = new Map();
 exporters.set("stl", ({ asset, options }) => exportGenericAssetToSTL(asset, options));
+exporters.set("3mf", ({ asset, options }) => exportGenericAssetTo3MF(asset, options));
 exporters.set("obj", ({ asset, options }) => exportGenericAssetToOBJ(asset, options));
 exporters.set("ply", ({ asset, options }) => exportGenericAssetToPLY(asset, options));
 
