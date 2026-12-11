@@ -12,3 +12,18 @@
 .iw-candidate-actions .iw-button{flex:1}
 .iw-candidate-panel p{font-size:.77rem}
 @media(max-width:520px){.iw-candidate-actions{display:grid;grid-template-columns:1fr 1fr}.iw-candidate-actions .iw-button{min-width:0;padding:10px 8px;font-size:.76rem}.iw-candidate-actions:last-of-type{grid-template-columns:1fr}}
+
+.iw-guidance-panel,.iw-knowledge-panel{margin-top:13px;padding:13px;border:1px solid #536780;border-radius:12px;background:#0d1726a6;display:grid;gap:9px}
+.iw-guidance-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.iw-guidance-heading strong,.iw-knowledge-panel>strong{font-size:.86rem}
+.iw-guidance-heading span{font-size:.7rem;color:#91a5bd}
+.iw-guidance-actions{display:flex;gap:7px;flex-wrap:wrap}
+.iw-guidance-actions .iw-button{padding:8px 10px;font-size:.74rem}
+.iw-guidance-actions .iw-button.is-active{background:#155c75;border-color:#38d9ff;color:#e7fbff}
+.iw-guidance-panel p,.iw-knowledge-panel{font-size:.75rem;line-height:1.45}
+.iw-guidance-note{color:#e6bd79!important}
+.iw-knowledge-panel ol{margin:8px 0;padding-left:20px;display:grid;gap:5px}
+.iw-knowledge-panel small{display:block;color:#9aa9bd;font-size:.7rem;line-height:1.45}
+.iw-knowledge-panel button{justify-self:start}
+.iw-preview canvas{touch-action:none}
+@media(max-width:520px){.iw-guidance-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.iw-guidance-actions .iw-button{min-width:0;padding:9px 6px;font-size:.7rem}}
