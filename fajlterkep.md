@@ -530,3 +530,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/m06-vector-import-bridge.test.js` – átadási payload és lejárat regressziós tesztjei.
 - `css/layout.css` – M06 vektoros előnézeti párbeszédablak stílusai.
 - `M06 Image Analysis.md` – M06.10 megvalósítás és M06.11–M06.14 tervezett bontás.
+
+- M06.11: `js/imageAnalysisVectorAdapter.js` támogatja a régióazonosító szerinti importot; `js/imageAnalysisUI.js` előnézeti kapcsolót és importált/kihagyott régiószámot jelenít meg; `tests/image-analysis-vector-adapter.test.js` ellenőrzi a részleges importot.
