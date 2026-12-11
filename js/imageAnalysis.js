@@ -197,6 +197,7 @@ export function analyzeImage(image, options = {}) {
     tone: analyzeToneDistribution(image),
     segmentation: { mask: keptMask, labels, foregroundPixels: keptMask.reduce((sum, value) => sum + value, 0), regions },
     statistics: { detectedRegions: regions.length, discardedRegions: components.length - kept.length,
-      largestRegionArea: regions.reduce((max, region) => Math.max(max, region.area), 0),\n      foregroundRatio: count ? keptMask.reduce((sum, value) => sum + value, 0) / count : 0 }
+      largestRegionArea: regions.reduce((max, region) => Math.max(max, region.area), 0),
+      foregroundRatio: count ? keptMask.reduce((sum, value) => sum + value, 0) / count : 0 }
   };
 }
