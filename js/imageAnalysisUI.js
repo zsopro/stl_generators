@@ -46,6 +46,7 @@ export class ImageAnalysisUI {
     vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><label class="m06-region-import-option"><input type="checkbox" data-m06-selected-only> Csak a kijelölt régió importálása</label><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
     document.body.append(vectorDialog);this.vectorDialog=vectorDialog;
     vectorDialog.querySelectorAll("[data-m06-dialog-close]").forEach(button=>button.addEventListener("click",()=>vectorDialog.close()));
+    vectorDialog.querySelector("[data-m06-selected-only]").addEventListener("change",()=>{if(vectorDialog.open)this.showVectorImportPreview();});
     vectorDialog.addEventListener("click",event=>{if(event.target===vectorDialog)vectorDialog.close();});
     panel.querySelector('[data-m06="vector-preview"]').addEventListener("click",()=>this.showVectorImportPreview());
     vectorDialog.querySelector('[data-m06-vector-import]').addEventListener("click",()=>this.openVectorEditorWithImport());
@@ -77,7 +78,7 @@ export class ImageAnalysisUI {
       const {summary,warnings}=this.pendingVectorImport;
       this.vectorDialog.querySelector("[data-m06-vector-summary]").innerHTML=`<dl><dt>Forrásméret</dt><dd>${summary.sourceWidth} × ${summary.sourceHeight} px</dd><dt>Vektorlap</dt><dd>${summary.pageWidthMm} × ${summary.pageHeightMm} mm</dd><dt>Rajzterület</dt><dd>${summary.artWidthMm.toFixed(2)} × ${summary.artHeightMm.toFixed(2)} mm</dd><dt>Importált régiók</dt><dd>${summary.regionCount}</dd><dt>Kihagyott régiók</dt><dd>${summary.skippedRegionCount}</dd><dt>Kontúrok / objektumok</dt><dd>${summary.ringCount} / ${summary.objectCount}</dd><dt>Belső lyukak</dt><dd>${summary.holeCount}</dd><dt>Egyszerűsített kontúrok</dt><dd>${summary.useSimplified?"igen":"nem"}</dd></dl>`;
       this.vectorDialog.querySelector("[data-m06-vector-warnings]").innerHTML=warnings.map(w=>`<p class="m06-vector-warning">${w}</p>`).join("");
-      this.vectorDialog.showModal();
+      if(!this.vectorDialog.open)this.vectorDialog.showModal();
     }catch(error){this.summary.textContent="Vektoros előkészítési hiba: "+error.message;}
   }
   openVectorEditorWithImport() {
