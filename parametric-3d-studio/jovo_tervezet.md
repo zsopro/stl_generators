@@ -232,3 +232,14 @@ A 2. szakasz indítása előtt a meglévő ThreeViewport és az alkalmazásoldal
 - A sugár/letörés méretét a rendszer a téglatest legkisebb félméretéhez viszonyítva korlátozza.
 - A létrejövő eredmény származtatott mesh objektum lesz, amelynek metaadatai megőrzik a művelet típusát. A forrásprimitív helyére kerül, Undo-val visszaállítható.
 - **Korlát:** ez nem tetszőleges háló bármelyik élének kijelölhető fillet/chamfer művelete. Jelenleg kizárólag parametrikus téglatest minden élére alkalmazható; a felületi felbontás az implicit felület mintavételezéséből ered, ezért a böngészős minőség/terhelés ellenőrzése szükséges.
+
+## Felzárkóztatási állapot – 2026-12-11
+
+A 4–6. szakasz első integrációs változata már a kódban van; a státusz nem „nincs meg”, hanem „első implementáció, felhasználói/böngészős elfogadási tesztre vár”. A 7. szakasz első változata is bekerült, de nem teljes CAD-kernelként kezeljük.
+
+- **4. szakasz:** numerikus geometriai paraméterek, név/láthatóság/zárolás és objektumszín Inspector vezérlő; a szín átmegy az export anyag-adatába. Hátra van a slideres paraméterezés, fejlettebb anyagbeállítások és a UX-ellenőrzés.
+- **5. szakasz:** 20 lépéses Undo/Redo, tranzakciós húzás, IndexedDB mentés/betöltés/törlés. Hátra van az automatikus helyreállítás és a dokumentummigrációs stratégia.
+- **6. szakasz:** Generic Asset adapter és Export Manager bekötés. Hátra van a böngészős fájlexport és a Bambu Studio/szeletelő elfogadási teszt.
+- **7. szakasz:** Manifold WASM Boolean union/subtract/intersect, téglatest összes élére fillet/chamfer első változat, valamint független zárt-háló ellenőrzés. Hátra van a valós WASM böngészős validáció, a geometriai minőség ellenőrzése és a kernel-alternatívák dokumentált összevetése.
+
+**Fontos:** a csoportok jelenleg hierarchikus címkék, nem valódi közös transzformációs parentek. A fillet/chamfer csak téglatest minden élére vonatkozik. A mock teszt nem egyenértékű a valódi Manifold WASM futással. A szakaszok „elkészült” jelölését csak a kód-, automatikus és felhasználói ellenőrzési szintek külön feltüntetésével használjuk.
