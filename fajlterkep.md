@@ -447,3 +447,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - A kézi útmutatás pontokat/pontpárokat, vezetővonalat és zárt kontúrt támogat; a jelöléseket modellkoordinátában kell tárolni.
 - A csonka 3MF fájlcsomag/XML-hibáját külön kell kezelni a visszanyerhető háló topológiai hibájától.
 - **Státusz:** elfogadott terv, implementáció még nem történt.
+
+## Intelligens Mesh Repair – különálló alrendszer
+- `js/intelligentMeshRepair/README.md` – Az új alrendszer saját belépési/boundary dokumentuma. Rögzíti a felelősségi határokat, a legacy adapter elvet és a tervezett belső modulokat.
+- `js/intelligentMeshRepair/phase-0-audit.md` – A 0. szakasz forráskód-auditja: meglévő import-, javító-, diagnosztikai és exportfolyamat, igazolt korlátok, CI-baseline és az 1. szakasz belépési pontja.
+- A tényleges új javítási logika a `js/intelligentMeshRepair/` könyvtárban épül majd fel. A jelenlegi `meshRepair.js` és az import/export modulok közös legacy infrastruktúraként maradnak; az új alrendszer ezeket adapteren keresztül használja.
+- [0. SZAKASZ – KÓDAUDIT ELKÉSZÜLT] A jelenlegi kódútvonalak és ismert korlátok dokumentálva; a branch head CI-baseline sikeres. Böngészős és szeletelőteszt nem történt.
+- [KÖVETKEZŐ] 1. szakasz: Repair Session, forrásmesh-snapshot, független Repair Candidate és typed-array/metadata klónozás, regressziós tesztekkel.
