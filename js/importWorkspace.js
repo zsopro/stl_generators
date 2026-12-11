@@ -113,7 +113,7 @@ function runDiagnostics(){
   if(!imported||busy)return;
   repaired=null;repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
-  setStatus("Ellenőrzés kész. A háló nem módosult; a javításhoz külön nyomd meg a Javítás gombot.");
+  setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
 }
 function candidateStrategyLabel(strategyId){
   return ({
