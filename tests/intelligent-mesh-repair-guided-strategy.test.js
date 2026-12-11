@@ -26,6 +26,18 @@ test("guided closed contour creates an independent cap candidate and verifier ac
   const verified=await verifyRepairCandidate({session,candidateId:result.candidate.id});
   assert.equal(verified.status,"pass");
 });
+test("guided contour accepts sparse surface points along boundary edges",async()=>{
+  const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addClosedContour([
+    {faceIndex:0,barycentric:[0.5,0.5,0]},
+    {faceIndex:1,barycentric:[0.5,0.5,0]},
+    {faceIndex:2,barycentric:[0.5,0.5,0]}
+  ]);
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.loopVertexCount,3);
+  assert.equal(result.addedTriangleCount,1);
+});
 test("guided repair rejects a contour that does not match the source boundary",async()=>{
   const source=openTetrahedron(),session=await RepairSession.create({sourceMesh:source});
   const guidance=await RepairGuidance.create(source);
