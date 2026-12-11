@@ -53,6 +53,26 @@ function assertStatus(wasm,solid,label) {
   const ok=wasm.ErrorStatus?.NoError??0;
   if(status!==undefined&&status!==ok&&status!=="NoError")throw new Error(`Manifold ${label}: geometriai kernel hiba (${String(status)}).`);
 }
+function applyObjectTransform(solid,object) {
+  let current=solid;
+  try {
+    const [sx,sy,sz]=object.transform.scale,[rx,ry,rz]=object.transform.rotationDeg,[tx,ty,tz]=object.transform.position;
+    for(const [method,args] of [["scale",[[sx,sy,sz]]],["rotate",[[rx,ry,rz]]],["translate",[[tx,ty,tz]]]]) {
+      const updated=current[method](...args);if(updated!==current)current.delete?.();current=updated;
+    }
+    return current;
+  } catch(error) { current.delete?.();throw error; }
+}
+function extractManifoldMesh(result,operationLabel) {
+  if(result.isEmpty())throw new Error("A geometriai művelet üres eredményt adott.");
+  const output=result.getMesh(),stride=output.numProp||3,positions=[];
+  for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
+  const geometry=buildPrimitiveGeometry("mesh",{positions,indices:Array.from(output.triVerts)});
+  const bounds=result.boundingBox(),volume=result.volume();
+  if(!Number.isFinite(volume)||volume<=0)throw new Error(`${operationLabel}: az eredmény térfogata nem érvényes.`);
+  return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,triangleCount:geometry.triangleCount,
+    bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
+}
 export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
   let wasmPromise;
   async function getWasm() {
@@ -71,18 +91,45 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         result=operation==="union"?solids[0].add(solids[1]):operation==="subtract"?solids[0].subtract(solids[1]):solids[0].intersect(solids[1]);
         assertStatus(wasm,result,"eredmény");
         if(result.isEmpty())throw new Error("A Boolean művelet üres eredményt adott. Ellenőrizd a két objektum metszését.");
-        const output=result.getMesh(),stride=output.numProp||3,positions=[];
-        for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
-        const indices=Array.from(output.triVerts);
-        const geometry=buildPrimitiveGeometry("mesh",{positions,indices});
-        const bounds=result.boundingBox(),volume=result.volume();
-        if(!Number.isFinite(volume)||volume<=0)throw new Error("A Boolean eredmény térfogata nem érvényes.");
-        return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,
-          triangleCount:geometry.triangleCount,bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
+        return extractManifoldMesh(result,"Boolean művelet");
       } finally {
         if(result&&result!==solids[0]&&result!==solids[1])result.delete?.();
         for(const solid of solids)solid.delete?.();
       }
+    },
+    async edgeTreatment(object,operation,distanceMm) {
+      if(!object||object.type!=="box")throw new Error("Az első élkezelési változat csak téglatest összes élére alkalmazható.");
+      if(!["fillet","chamfer"].includes(operation))throw new TypeError("Ismeretlen élkezelési művelet.");
+      const p=object.parameters,h=[p.widthMm/2,p.depthMm/2,p.heightMm/2],limit=Math.min(...h);
+      const distance=Number(distanceMm);
+      if(!Number.isFinite(distance)||distance<=0||distance>=limit*0.9)throw new RangeError(`A sugár/letörés mérete 0 és ${(limit*0.9).toFixed(2)} mm között legyen.`);
+      const wasm=await getWasm();
+      const bounds={min:[-h[0],-h[1],-h[2]],max:[h[0],h[1],h[2]]};
+      const edgeLength=Math.max(0.2,Math.min(distance/4,Math.min(...h)/24));
+      let solid;
+      if(operation==="fillet") {
+        solid=wasm.Manifold.levelSet(point=>{
+          const q=[Math.abs(point[0])-(h[0]-distance),Math.abs(point[1])-(h[1]-distance),Math.abs(point[2])-(h[2]-distance)];
+          const outside=Math.hypot(Math.max(q[0],0),Math.max(q[1],0),Math.max(q[2],0));
+          const inside=Math.min(Math.max(q[0],q[1],q[2]),0);
+          return -(outside+inside-distance);
+        },bounds,edgeLength);
+      } else {
+        const root2=Math.SQRT2;
+        solid=wasm.Manifold.levelSet(point=>{
+          const x=Math.abs(point[0]),y=Math.abs(point[1]),z=Math.abs(point[2]);
+          const planes=[x-h[0],y-h[1],z-h[2],
+            (x+y-h[0]-h[1]+distance*root2)/root2,
+            (x+z-h[0]-h[2]+distance*root2)/root2,
+            (y+z-h[1]-h[2]+distance*root2)/root2];
+          return -Math.max(...planes);
+        },bounds,edgeLength);
+      }
+      let result=null;
+      try {
+        result=applyObjectTransform(solid,object);assertStatus(wasm,result,operation);
+        return extractManifoldMesh(result,operation==="fillet"?"Lekerekítés":"Letörés");
+      } finally { result?.delete?.(); }
     }
   };
 }
