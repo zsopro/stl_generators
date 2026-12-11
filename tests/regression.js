@@ -320,7 +320,7 @@ endsolid";
   } },
   { name: "Lézer dokumentum – réteg nélküli régi projekt migrációja", run: () => {
     const legacy=normalizeDocument({version:3,name:"Régi projekt",width:120,height:80,objects:[{id:"v1",type:"bezier",points:[{x:10,y:10,in:{x:5,y:10},out:{x:15,y:10},mode:"smooth"},{x:40,y:20}],visible:true}]});
-    assert(legacy.version===6&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
+    assert(legacy.version===8&&legacy.layers.length===1,"A régi projekt nem kapott alapértelmezett réteget.");
     assert(legacy.objects[0].layerId===legacy.layers[0].id,"A régi objektum nem került az alapértelmezett rétegbe.");
     assert(legacy.objects[0].points[0].in.x===5&&legacy.objects[0].points[0].mode==="smooth","A migráció elvesztette a Bézier-fogantyút vagy csomópontmódot.");
   } },
