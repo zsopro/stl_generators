@@ -108,6 +108,7 @@ test("topology identifies a closed outer contour and an enclosed hole", () => {
   const region = result.segmentation.regions[0];
   assert.equal(result.version, "m06.5");
   assert.equal(region.contours.length, 2);
+  assert.equal(region.perimeter, region.geometry.rings.reduce((sum, ring) => sum + ring.perimeter, 0));
   assert.equal(region.topology.outerContourCount, 1);
   assert.equal(region.topology.holeCount, 1);
   assert.equal(region.topology.eulerCharacteristic, 0);
@@ -126,7 +127,7 @@ test("8-connected diagonal pixels remain separate outer boundary loops", () => {
   assert.equal(region.area, 2);
   assert.equal(region.topology.outerContourCount, 2);
   assert.equal(region.topology.holeCount, 0);
-  assert.equal(region.topology.eulerCharacteristic, 2);
+  assert.equal(region.topology.eulerCharacteristic, 1);
   assert.equal(region.contours.length, 2);
 });
 
