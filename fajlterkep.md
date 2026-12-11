@@ -363,3 +363,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `css/laserVector.css` – A státuszsáv külön flex-sávként a nagyított SVG viewportján kívül marad; a menü és a mobil műveletgomb stílusai elkészültek.
 - [KÓDBAN MEGVALÓSÍTOTT] A képfeldolgozás kézi gomb helyett automatikusan indul; a desktop és mobil kontextusmenü közös komponensre épül.
 - [MÉG HÁTRAVAN] A kijelölési keret resize/rotate fogantyúi és a közvetlen vászontranszformációk bekötése; a státuszsáv tényleges zoom alatti vizuális ellenőrzése; mobil/desktop böngészős elfogadási teszt.
+
+
+## Lézeres objektumtranszformációs fogantyúk
+- `js/interaction/selectionHandles.js` – A forgatott objektumok kijelölési befoglaló dobozának számítása; a fogantyúk képernyőn állandó méretűek.
+- `js/vector/renderer.js` – Egyetlen kijelölt objektum körül sarok/oldal méretező és külön forgató fogantyú jelenik meg; a node-szerkesztő mód ezeket elrejti. A rajzolt objektum és a hit-test réteg ugyanazt a forgatási transzformációt kapja.
+- `js/vector/editor.js` – Közvetlen vászonhúzással méretezés és forgatás; a művelet a meglévő SnapshotHistory előzményrendszerbe kerül, kétujjas navigációra váltáskor az aktív transzformáció visszaáll.
+- `js/vector/document.js`, `js/vector/objectModel.js` – Objektumforgatás mentése és visszatöltése; régi projektek 0°-os alapértéket kapnak.
+- `tests/laser-vector-model.test.js` – Forgatás migrációs alapérték és elforgatott kijelölési doboz tesztje.
