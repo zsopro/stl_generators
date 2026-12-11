@@ -6,6 +6,7 @@
 - M07 Vector Engine.md – A meglévő Vector Editor/Interaction modulokból kialakítandó közös, újrafelhasználható Vector Engine auditja, szerződése és megvalósítási terve.
 - index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.
 - import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
+- tool.html – A még tervezett eszközök egységes, státuszjelzett előnézeti oldala.
 - catalog.json – Gyökérszintű katalógusadat.
 - styles.css – Gyökérszintű stílusfájl.
 - README.md – Rövid projekt-azonosító.
@@ -18,6 +19,7 @@
 ## CSS, adatok és lokalizáció
 - css/layout.css – Fő alkalmazás felületi elrendezése.
 - css/importWorkspace.css – Az önálló import/javítás oldal reszponzív stílusai.
+- css/toolPage.css – A tervezett eszközök előnézeti oldalának stílusai.
 - data/catalog.json – Katalógusadat-fájl; az aktív felhasználási útvonalát külön ellenőrizni kell.
 - locales/hu.json, locales/en.json – Magyar és angol fordítási szótárak.
 
