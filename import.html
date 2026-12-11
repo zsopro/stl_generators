@@ -19,12 +19,12 @@
   <main class="iw-shell">
     <section class="iw-heading">
       <div><span class="iw-kicker">HÁLÓ / IMPORTÁLÁS</span><h1>Modell importálás és javítás</h1>
-      <p>Tölts fel STL vagy 3MF fájlt, nézd meg a modellt, majd ellenőrizd a háló szerkezetét.</p></div>
+      <p>Tölts fel támogatott 3D fájlt, nézd meg a modellt, majd ellenőrizd a háló szerkezetét.</p></div>
       <span class="iw-version">Első kipróbálható változat</span>
     </section>
     <section class="iw-upload" id="dropZone">
-      <div class="iw-upload-icon">⇧</div><div><strong>Húzd ide a 3D fájlt, vagy válassz a készülékedről</strong><small>STL (bináris / ASCII) · 3MF · legfeljebb 256 MB</small></div>
-      <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" accept=".stl,.3mf,model/stl,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
+      <div class="iw-upload-icon">⇧</div><div><strong>Húzd ide a 3D fájlt, vagy válassz a készülékedről</strong><small>STL · 3MF · OBJ · PLY · glTF · GLB · legfeljebb 256 MB</small></div>
+      <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" accept=".stl,.3mf,.obj,.ply,.gltf,.glb,model/stl,model/obj,model/ply,model/gltf-binary,model/gltf+json,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
     </section>
     <p class="iw-status" id="status" role="status" aria-live="polite">Még nincs betöltött modell.</p>
     <section class="iw-main-grid">
@@ -43,7 +43,7 @@
         <div id="warnings" class="iw-warnings" hidden></div>
         <div class="iw-actions"><button id="runDiagnostics" class="iw-button iw-primary" disabled>Háló ellenőrzése</button>
           <button id="repairMesh" class="iw-button iw-repair-action" disabled>Javítás</button>
-          <button id="exportStl" class="iw-button iw-secondary" disabled>Javított háló letöltése</button><button id="openExportManagerBtn" class="iw-button iw-secondary" disabled>További exportformátumok</button>
+          <button id="exportStl" class="iw-button iw-secondary" disabled>Javított STL / 3MF letöltése</button><button id="openExportManagerBtn" class="iw-button iw-secondary" disabled>További exportformátumok</button>
         </div>
       </aside>
     </section>
