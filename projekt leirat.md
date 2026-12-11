@@ -269,3 +269,10 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 ## Lézeres fejléc – közös Studio Home
 - [MEGVALÓSÍTOTT] A lézeres vektorszerkesztő fejlécébe visszakerült a balra igazított „3D STL Stúdió” márkajelzés. A márkanév a főoldalra navigáló Home link; a „Lézer” visszalépő link külön, mellette maradt.
 - [MEGVALÓSÍTOTT] A fejléc a Studio szín- és márkajelzéseit követi, mobilon pedig kompakt méretre vált.
+
+## Egységes Stúdió-fejléc
+- Új közös stílus: `css/studioHeader.css`.
+- A főoldal, kategória-, import-, kulcstartó-, litofán/dombormű-, lézeres vektorszerkesztő-, tesztlabor- és eszközoldal közös márkajelzést használ: hatszög ikon + „3D STL Stúdió”, balra igazítva, a főoldalra mutató hivatkozással.
+- A szendvicsmenü kizárólag a főoldali navigációban maradt, ahol mobilon ténylegesen megnyitja a kategória- és fiókmenüt. A többi önálló szerkesztőoldal nem kapott funkció nélküli menügombot.
+- A meglévő oldalspecifikus vissza, projektállapot, előzmény és műveleti vezérlők megmaradtak.
+- A fejléc közös CSS-rétege egységesíti a sötét felületet, a logó tipográfiáját, méretét és mobil töréspontját.
