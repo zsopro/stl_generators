@@ -33,6 +33,7 @@ export function bindStudioNavigation(app) {
   const goBack = () => {
     const previous = viewHistory.pop() || { view: "home", mode: app.state.mode };
     showView(previous);
+    if (previous.view === "home") { try { const url = new URL(window.location.href); url.searchParams.delete("open"); window.history.replaceState({}, "", url); } catch (_) {} }
     if (previous.view === "classic") {
       app.updateHeaderBadges();
       app.renderInspector();
@@ -47,6 +48,7 @@ export function bindStudioNavigation(app) {
     const current = currentView();
     if (current.view !== "classic" || current.mode !== nextMode) viewHistory.push(current);
     if (home) home.hidden = true;
+    try { const url = new URL(window.location.href); url.searchParams.set("open", nextMode); window.history.replaceState({}, "", url); } catch (_) {}
     if (workspace) workspace.hidden = false;
     if (aiWorkspace) aiWorkspace.hidden = true;
     if (classicWorkspace) classicWorkspace.hidden = false;
