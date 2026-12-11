@@ -23,6 +23,7 @@ export function renderStudioInspector(app) {
 
     const modeCard = document.createElement("div");
     modeCard.className = "control-group";
+    modeCard.dataset.studioSection = "mode";
     modeCard.innerHTML = `
       <h4>${t("group.modeSize")}</h4>
       <label class="param-field">
@@ -40,6 +41,7 @@ export function renderStudioInspector(app) {
 
     const frameCard = document.createElement("div");
     frameCard.className = "control-group";
+    frameCard.dataset.studioSection = "frame";
     frameCard.innerHTML = `
       <h4>${t("group.frame")}</h4>
       <label class="checkbox-row">
@@ -56,6 +58,7 @@ export function renderStudioInspector(app) {
 
     const specificCard = document.createElement("div");
     specificCard.className = "control-group";
+    specificCard.dataset.studioSection = "mode material";
 
     const generatorDefinition = getGeneratorDefinition(app.state.mode);
     if (!generatorDefinition?.renderInspector) {
@@ -65,6 +68,7 @@ export function renderStudioInspector(app) {
 
     const extraCard = document.createElement("div");
     extraCard.className = "control-group";
+    extraCard.dataset.studioSection = "image material";
     extraCard.innerHTML = `
       <h4>${t("group.extra")}</h4>
       ${app.renderPairedParam({ idBase: "zoomPct", label: t("param.zoomPct"), unit: "%", min: 50, max: 300, step: 5, value: app.state.zoomPct })}
@@ -107,7 +111,9 @@ export function renderStudioInspector(app) {
     container.appendChild(frameCard);
     container.appendChild(specificCard);
     container.appendChild(extraCard);
-    if (existingM06) container.appendChild(existingM06);
+    if (existingM06) { existingM06.dataset.studioSection = "check"; container.appendChild(existingM06); }
+    container.querySelectorAll("#restored2dPreviews, .preview-2d-panel, .image-preview-panel").forEach(el => { el.dataset.studioSection = "image"; });
+    container.querySelectorAll("[data-studio-section]").forEach(el => { el.hidden = false; });
 
     bindStudioInspectorEvents(app);
     app.renderPaletteControls?.();
