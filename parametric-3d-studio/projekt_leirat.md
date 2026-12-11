@@ -213,3 +213,11 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - A jelenlegi fillet/chamfer nem tetszőleges élkijelölés: kizárólag parametrikus téglatest összes élére alkalmazható.
 
 **Állapotjelölés:** az itt felsorolt „implementált” kifejezés forráskódba került funkciót jelent. A mock/Node teszt nem bizonyít valós böngészős WASM-, WebGL- vagy szeletelő-kompatibilitást.
+
+### Automatizált ellenőrzés – 2026-12-11
+- GitHub Actions: [3D generator regression tests – sikeres futás](https://github.com/zsopro/stl_generators/actions/runs/48824539401), commit: `5040bb33df239909dd64fa706a3ad475af4bc93f`.
+- Parametrikus Studio tesztek: 23/23 PASS.
+- Teljes generátor regresszió: 93/93 PASS.
+- Export/import és egyéb regressziós csomag: 44/44 PASS.
+- Független exportfájl-validálás és módosított JavaScript modulok szintaxisellenőrzése: sikeres.
+- Ezek automatizált Node/CI ellenőrzések; a böngészős WASM/WebGL, mobilos interakció és külső szeletelőteszt továbbra is felhasználói elfogadási tesztet igényel.
