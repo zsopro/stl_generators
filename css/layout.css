@@ -1338,3 +1338,8 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 .dashboard-subcategory{display:inline;color:#f0a04b;font-weight:650}
 .dashboard-subcategory.is-live{color:#78d8aa}
 .dashboard-subcategory:not(:last-child)::after{content:" · ";color:var(--text-muted);white-space:pre}
+
+/* M06.6 worker controls */
+.m06-actions{display:flex;flex-wrap:wrap;gap:8px}
+.m06-actions button:disabled{opacity:.5;cursor:not-allowed}
+.m06-summary{display:flex;flex-wrap:wrap;gap:8px 14px}
