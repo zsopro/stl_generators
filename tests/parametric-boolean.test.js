@@ -8,6 +8,7 @@ class FakeManifold {
   static cube(size,center){FakeManifold.calls.push(["cube",size,center]);return new FakeManifold();}
   static cylinder(...args){FakeManifold.calls.push(["cylinder",...args]);return new FakeManifold();}
   static sphere(...args){FakeManifold.calls.push(["sphere",...args]);return new FakeManifold();}
+  static levelSet(sdf,bounds,edgeLength){FakeManifold.calls.push(["levelSet",sdf([0,0,0]),sdf([100,100,100]),bounds,edgeLength]);return new FakeManifold();}
   scale(v){FakeManifold.calls.push(["scale",v]);return new FakeManifold();}
   rotate(v){FakeManifold.calls.push(["rotate",v]);return new FakeManifold();}
   translate(v){FakeManifold.calls.push(["translate",v]);return new FakeManifold();}
@@ -45,4 +46,23 @@ test("Manifold adapter supports intersection and rejects unsupported operations"
   assert.ok(FakeManifold.calls.some(call=>call[0]==="intersect"));
   await assert.rejects(()=>kernel.booleanOperation([object("a"),object("b")],"fillet"),/Ismeretlen Boolean művelet/);
   await assert.rejects(()=>kernel.booleanOperation([object("a")],"union"),/pontosan két/);
+});
+
+test("Manifold level-set edge treatment generates rounded and chamfered box meshes",async()=>{
+  FakeManifold.calls=[];
+  const kernel=createManifoldKernel({moduleFactory:async()=>({setup(){},Manifold:FakeManifold,Mesh:FakeMesh,ErrorStatus:{NoError:0}})});
+  const box={...object("box"),parameters:{widthMm:20,depthMm:16,heightMm:12}};
+  const fillet=await kernel.edgeTreatment(box,"fillet",2);
+  assert.equal(fillet.triangleCount,2);
+  const filletCall=FakeManifold.calls.find(call=>call[0]==="levelSet");
+  assert.ok(filletCall[1]>0,"rounded-box SDF must be positive inside");
+  assert.ok(filletCall[2]<0,"rounded-box SDF must be negative outside");
+  const chamfer=await kernel.edgeTreatment(box,"chamfer",2);
+  assert.equal(chamfer.volumeMm3,100);
+  assert.ok(FakeManifold.calls.filter(call=>call[0]==="levelSet").length===2);
+});
+test("edge treatment rejects unsupported shapes and unsafe radii",async()=>{
+  const kernel=createManifoldKernel({moduleFactory:async()=>({setup(){},Manifold:FakeManifold,Mesh:FakeMesh,ErrorStatus:{NoError:0}})});
+  await assert.rejects(()=>kernel.edgeTreatment({...object("sphere"),type:"sphere"},"fillet",2),/csak téglatest/);
+  await assert.rejects(()=>kernel.edgeTreatment(object("box"),"fillet",20),/mérete/);
 });
