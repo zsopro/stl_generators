@@ -276,3 +276,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - A szendvicsmenü kizárólag a főoldali navigációban maradt, ahol mobilon ténylegesen megnyitja a kategória- és fiókmenüt. A többi önálló szerkesztőoldal nem kapott funkció nélküli menügombot.
 - A meglévő oldalspecifikus vissza, projektállapot, előzmény és műveleti vezérlők megmaradtak.
 - A fejléc közös CSS-rétege egységesíti a sötét felületet, a logó tipográfiáját, méretét és mobil töréspontját.
+
+## Lézeres gyors képelőkészítő – első megvalósítás
+- [MEGVALÓSÍTOTT, FORRÁSKÓDBAN] Elkészült az önálló laser-image-wizard.html oldal négy lépéssel: képimport, fénykép/grafika mód, gép- és anyagadatok, finomhangolás, eredmény és PNG-export.
+- [KÖZÖS MOTOR] A varázsló a meglévő js/image/imagePipeline.js modult használja. A fénykép mód alapértelmezett Floyd–Steinberg ditheringet, a grafikai mód küszöbértékes javaslatot ad; a felhasználó a ditheringet kézzel is módosíthatja.
+- [MEGVALÓSÍTOTT] Eredeti és feldolgozott kép közötti váltás, felbontás, fényerő, kontraszt és gamma finomhangolás, előnézeti méretadatok és feldolgozott PNG-letöltés.
+- [NAVIGÁCIÓ] A Lézer kategória Raszterkép-előkészítő csempéje a gyors képelőkészítő oldalra mutat, elérhetőként jelölve.
+- [TESZT] Új Node tesztek ellenőrzik a módfüggő javaslatokat és a sebesség/teljesítmény mezők tartományvalidálását; a tesztek bekerültek a lézeres GitHub Actions workflow-ba.
+- [FONTOS KORLÁT] Ez az első verzió képelőkészítő és PNG-exportáló eszköz. Nem készít gépspecifikus G-code-ot, nem hitelesít gép/anyag beállításokat, és nem indít lézert. A valós géphez illesztett presetek, anyagkönyvtár, M06 képelemzés és a későbbi gépkimenet külön fejlesztési feladatok.
+- [ELLENŐRZÉS KORLÁTJA] A kód és az egységtesztek CI-be kerültek; a böngészős, mobil/asztali, valós képállományos és fizikai lézeres elfogadási tesztet még el kell végezni.
