@@ -168,6 +168,7 @@
           <span class="history-count" id="historyCount" aria-live="polite">0/20</span>
         </div>
         <button type="button" class="ghost-btn compact-btn projects-toolbar-btn" id="projectsToolbarBtn" data-i18n="nav.projects">Projektek</button>
+        <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">Exportálás</button>
         <button type="button" class="ghost-btn compact-btn" id="toggleInspectorBtn" data-i18n="ui.settings">
           Beállítások
         </button>
@@ -221,6 +222,36 @@
     </main>
   </div>
 
+
+
+  <dialog class="modal-dialog export-manager-dialog" id="exportManagerDialog" aria-labelledby="exportManagerTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="export-manager-eyebrow">3D STUDIO / EXPORT</span>
+          <h3 id="exportManagerTitle">Export Manager</h3>
+          <p>Válaszd ki a modellhez használni kívánt fájlformátumot.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeExportManagerBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body export-manager-body">
+        <label class="export-manager-label" for="exportFormatSelect">Kimeneti formátum</label>
+        <select id="exportFormatSelect" class="search-input export-format-select"></select>
+        <div id="exportManagerWarnings" class="export-manager-info" aria-live="polite"></div>
+        <div id="plyEncodingRow" class="export-manager-option" hidden>
+          <label for="plyEncodingSelect">PLY kódolás</label>
+          <select id="plyEncodingSelect" class="search-input">
+            <option value="binary">Bináris little-endian (ajánlott)</option>
+            <option value="ascii">ASCII (szöveges)</option>
+          </select>
+        </div>
+        <div class="export-manager-footer">
+          <span>Az STL és 3MF a meglévő, bevált exportálóval készül.</span>
+          <button type="button" class="btn-primary" id="runExportButton">Exportálás indítása</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Globális megjelenési beállítások -->
   <dialog class="modal-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
