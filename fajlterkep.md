@@ -354,3 +354,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/interaction-core.test.js` – kijelölés, mozgatás, visszavonás, fogantyúméret és 3D adapter-szerződés tesztjei.
 - `.github/workflows/laser-vector-checks.yml` – a közös interakciós modulok szintaxis- és egységtesztjei bekerültek a lézeres CI-be.
 - **Integrációs státusz:** az általános motor és adapter-szerződés elkészült; a lézeres vászonra kötés, a jobbklikk/mobil menügomb, a tényleges resize/rotate fogantyúk és a 3D felületi bekötés még külön lépés. A 3D adapter jelenleg szerződéses híd, nem kész 3D integráció.
+
+
+## Lézeres interakciós UI – első integrációs kör
+- `laser-vector.html` – A mobilos „Objektumműveletek” gomb bekerült; ugyanazt a közös kontextusmenüt nyitja meg, mint a desktop jobbklikk.
+- `js/vector/editor.js` – A jobbklikk kizárólag az SVG munkarácson nyit saját menüt; kijelölt objektumnál objektumműveletek, üres területen munkaterület-műveletek jelennek meg. Húzás/rajzolás/touch navigáció alatt a menü nem nyílik meg.
+- `js/vector/editor.js` – A raszterbeállítások módosításakor 140 ms késleltetésű automatikus előnézet-frissítés fut; a régi aszinkron eredmények kérésazonosítóval eldobásra kerülnek.
+- `css/laserVector.css` – A státuszsáv külön flex-sávként a nagyított SVG viewportján kívül marad; a menü és a mobil műveletgomb stílusai elkészültek.
+- [KÓDBAN MEGVALÓSÍTOTT] A képfeldolgozás kézi gomb helyett automatikusan indul; a desktop és mobil kontextusmenü közös komponensre épül.
+- [MÉG HÁTRAVAN] A kijelölési keret resize/rotate fogantyúi és a közvetlen vászontranszformációk bekötése; a státuszsáv tényleges zoom alatti vizuális ellenőrzése; mobil/desktop böngészős elfogadási teszt.
