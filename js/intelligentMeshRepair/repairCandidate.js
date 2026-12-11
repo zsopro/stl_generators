@@ -66,7 +66,7 @@ export class RepairCandidate {
   }
 
   replaceMesh(mesh) {
-    if (["applied", "rejected", "failed"].includes(this.status)) {
+    if (["verified", "applied", "rejected", "failed"].includes(this.status)) {
       throw new Error("A lezárt javítási jelölt már nem módosítható.");
     }
     this.#mesh = cloneMeshData(mesh);
@@ -92,7 +92,8 @@ export class RepairCandidate {
     return this.#verification === null ? null : cloneMeshData(this.#verification);
   }
 
-  markPreviewed() {
+  markPreviewed(authority) {
+    if (authority !== SESSION_AUTHORITY) throw new Error("Az előnézeti állapotot kizárólag a munkamenet vezérelheti.");
     return this.#transition("previewed");
   }
 
