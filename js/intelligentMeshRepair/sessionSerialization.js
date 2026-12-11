@@ -24,11 +24,14 @@ export function encodeSessionData(value, seen = new WeakSet()) {
   } else {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) throw new TypeError("Session persistence accepts plain objects only.");
-    result = {};
+    result = Object.create(null);
     for (const key of Object.keys(value)) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !("value" in descriptor)) throw new TypeError("Session persistence rejects accessor properties.");
-      result[key] = encodeSessionData(descriptor.value, seen);
+      Object.defineProperty(result, key, {
+        value: encodeSessionData(descriptor.value, seen),
+        enumerable: true, writable: true, configurable: true
+      });
     }
   }
   seen.delete(value);
@@ -45,13 +48,20 @@ export function decodeSessionData(value, budget = { used: 0, max: 512 * 1024 * 1
       const bytes = Uint8Array.from(value.bytes);
       return value.$type === "ArrayBuffer" ? bytes.buffer : new DataView(bytes.buffer);
     }
+    if (!Object.hasOwn(TYPED_ARRAYS, value.$type) || !Array.isArray(value.values)) {
+      throw new TypeError("Unsupported or malformed typed-array session data.");
+    }
     const Constructor = TYPED_ARRAYS[value.$type];
-    if (!Constructor || !Array.isArray(value.values)) throw new TypeError("Unsupported or malformed typed-array session data.");
     const values = value.$type.startsWith("Big") ? value.values.map(item => BigInt(item)) : value.values;
     return new Constructor(values);
   }
-  const output = {};
-  for (const [key, item] of Object.entries(value)) output[key] = decodeSessionData(item, budget);
+  const output = Object.create(null);
+  for (const [key, item] of Object.entries(value)) {
+    Object.defineProperty(output, key, {
+      value: decodeSessionData(item, budget),
+      enumerable: true, writable: true, configurable: true
+    });
+  }
   return output;
 }
 
