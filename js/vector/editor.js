@@ -71,6 +71,18 @@ function setZoom(value){const rect=$("canvasWrap").getBoundingClientRect();setZo
 function fitCanvas(){const wrap=$("canvasWrap");if(!wrap)return;const availableWidth=Math.max(120,wrap.clientWidth-48),availableHeight=Math.max(120,wrap.clientHeight-48),aspect=doc.width/doc.height;let width=availableWidth,height=width/aspect;if(height>availableHeight){height=availableHeight;width=height*aspect;}baseCanvasWidth=width;baseCanvasHeight=height;zoom=1;applyZoom();wrap.scrollTo({left:0,top:0,behavior:"smooth"});}
 $("zoomInBtn").onclick=()=>setZoom(zoom*1.2);$("zoomOutBtn").onclick=()=>setZoom(zoom/1.2);$("zoomResetBtn").onclick=()=>setZoom(1);
 const canvasWrap=$("canvasWrap");
+ const toolsToggle=$("lvToolsToggle"),inspectorToggle=$("inspectorToggleBtn"),inspectorPanel=$("lvInspector"),toolstrip=$("lvToolstrip");
+ toolsToggle?.addEventListener("click",()=>{
+  const collapsed=toolstrip.classList.toggle("is-collapsed");
+  toolsToggle.setAttribute("aria-expanded",String(!collapsed));
+  toolsToggle.textContent=collapsed?"Eszköztár megnyitása":"Eszköztár";
+ });
+ inspectorToggle?.addEventListener("click",()=>{
+  const open=inspectorPanel.classList.toggle("is-open");
+  inspectorToggle.setAttribute("aria-expanded",String(open));
+  inspectorToggle.textContent=open?"Beállítások bezárása":"Beállítások";
+ });
+ 
 const touchPointers=new Map();
 let touchGesture=null;
 const touchDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
