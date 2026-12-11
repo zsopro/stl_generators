@@ -19,7 +19,7 @@ test("export format registry lists planned formats without claiming they are imp
   assert.ok(formats.some(item => item.id === "obj"));
   assert.ok(formats.some(item => item.id === "step"));
   assert.equal(getExportFormat("glb").status, "planned");
-  assert.deepEqual(listExportFormats({ availableOnly: true }).map(item => item.id).sort(), ["obj", "ply"]);
+  assert.deepEqual(listExportFormats({ availableOnly: true }).map(item => item.id).sort(), ["obj", "ply", "stl"]);
 });
 
 test("capability inspection validates the asset and reports absent data", () => {
