@@ -11,13 +11,32 @@ function encodeNumber(value) {
   return String(value);
 }
 
-function canonicalValue(value, active) {
-  if (value === null) return "null";
-  if (value === undefined) return "undefined";
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "boolean") return value ? "true" : "false";
-  if (typeof value === "number") return "number:" + encodeNumber(value);
-  if (typeof value === "bigint") return "bigint:" + value.toString();
+function addBudget(budget, amount) {
+  budget.used += amount;
+  if (budget.used > budget.maxLength) {
+    throw new RangeError("Canonical mesh fingerprint input exceeds the configured byte limit.");
+  }
+}
+
+function canonicalValue(value, active, budget) {
+  if (value === null) { addBudget(budget, 4); return "null"; }
+  if (value === undefined) { addBudget(budget, 9); return "undefined"; }
+  if (typeof value === "string") {
+    const encoded = JSON.stringify(value);
+    addBudget(budget, encoded.length);
+    return encoded;
+  }
+  if (typeof value === "boolean") { addBudget(budget, value ? 4 : 5); return value ? "true" : "false"; }
+  if (typeof value === "number") {
+    const encoded = "number:" + encodeNumber(value);
+    addBudget(budget, encoded.length);
+    return encoded;
+  }
+  if (typeof value === "bigint") {
+    const encoded = "bigint:" + value.toString();
+    addBudget(budget, encoded.length);
+    return encoded;
+  }
   if (typeof value === "function" || typeof value === "symbol") {
     throw new TypeError("Fingerprint input must contain only plain mesh data.");
   }
@@ -26,21 +45,40 @@ function canonicalValue(value, active) {
   let result;
   if (value instanceof ArrayBuffer) {
     const bytes = new Uint8Array(value);
-    result = "ArrayBuffer[" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("") + "]";
+    let hex = "";
+    for (const byte of bytes) hex += byte.toString(16).padStart(2, "0");
+    result = "ArrayBuffer[" + hex + "]";
+    addBudget(budget, result.length);
   } else if (ArrayBuffer.isView(value)) {
     if (value instanceof DataView) {
       const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-      result = "DataView[" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("") + "]";
+      let hex = "";
+      for (const byte of bytes) hex += byte.toString(16).padStart(2, "0");
+      result = "DataView[" + hex + "]";
+      addBudget(budget, result.length);
     } else {
-      result = value.constructor.name + "[" +
-        Array.from(value, item => typeof item === "bigint" ? item.toString() + "n" : encodeNumber(item)).join(",") + "]";
+      const parts = [];
+      let innerLength = 0;
+      for (const item of value) {
+        const part = typeof item === "bigint" ? item.toString() + "n" : encodeNumber(item);
+        parts.push(part);
+        innerLength += part.length;
+      }
+      addBudget(budget, value.constructor.name.length + 2 + innerLength + Math.max(0, value.length - 1));
+      result = value.constructor.name + "[" + parts.join(",") + "]";
     }
   } else if (Array.isArray(value)) {
-    result = "Array[" + Array.from({ length: value.length }, (_, index) =>
-      Object.prototype.hasOwnProperty.call(value, index)
-        ? canonicalValue(value[index], active)
-        : "<hole>"
-    ).join(",") + "]";
+    const parts = [];
+    let innerLength = 0;
+    for (let index = 0; index < value.length; index++) {
+      const part = Object.prototype.hasOwnProperty.call(value, index)
+        ? canonicalValue(value[index], active, budget)
+        : "<hole>";
+      parts.push(part);
+      innerLength += part.length;
+    }
+    addBudget(budget, 7 + innerLength + Math.max(0, value.length - 1));
+    result = "Array[" + parts.join(",") + "]";
   } else {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) {
@@ -51,16 +89,22 @@ function canonicalValue(value, active) {
       if (!descriptor || !("value" in descriptor)) {
         throw new TypeError("Accessor properties cannot be fingerprinted.");
       }
-      return JSON.stringify(key) + ":" + canonicalValue(descriptor.value, active);
+      const encodedKey = JSON.stringify(key);
+      const encodedValue = canonicalValue(descriptor.value, active, budget);
+      const pairLength = encodedKey.length + 1 + encodedValue.length;
+      addBudget(budget, encodedKey.length + 1);
+      return encodedKey + ":" + encodedValue;
     });
+    addBudget(budget, 8 + Math.max(0, entries.length - 1));
     result = "Object{" + entries.join(",") + "}";
   }
   active.delete(value);
   return result;
 }
 
-export function stableSerialize(value) {
-  return canonicalValue(value, new WeakSet());
+export function stableSerialize(value, { maxLength = Number.POSITIVE_INFINITY } = {}) {
+  if (!(maxLength > 0)) throw new RangeError("maxLength must be positive.");
+  return canonicalValue(value, new WeakSet(), { maxLength, used: 0 });
 }
 
 export async function sha256Hex(value) {
@@ -85,7 +129,7 @@ export async function fingerprintMesh(mesh, { maxBytes = 256 * 1024 * 1024 } = {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
     throw new RangeError("maxBytes must be a positive safe integer.");
   }
-  const canonical = VERSION + "\n" + stableSerialize(mesh);
+  const canonical = VERSION + "\n" + stableSerialize(mesh, { maxLength: maxBytes });
   const bytes = new TextEncoder().encode(canonical);
   if (bytes.byteLength > maxBytes) {
     throw new RangeError("Canonical mesh fingerprint input exceeds the configured byte limit.");
