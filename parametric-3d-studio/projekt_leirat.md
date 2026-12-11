@@ -1,0 +1,102 @@
+# Parametrikus 3D Studio – projektleirat
+
+**Projekt:** stl_generators / Parametrikus 3D Studio  
+**Ág:** `feature/multicolor-3mf`  
+**Indítás:** 2026-12-11  
+**Státusz:** alap-adatmodell és primitív geometria megvalósítva; önálló szerkesztőfelület fejlesztés alatt.
+
+## 1. Projektcél
+
+A Parametrikus 3D Studio egy önálló, vizuális, milliméter-alapú 3D tervezőeszköz. A felhasználó egyszerűen helyezhet el és alakíthat objektumokat, miközben pontos méret- és paraméterbeállításokra is lehetősége van.
+
+A termékirány egy könnyen használható, Tinkercad-szerű közvetlen szerkesztési élményt ötvöz egy komolyabb, gyártásorientált parametrikus munkafolyamattal. Nem cél a teljes értékű Fusion 360, SolidWorks vagy Blender kiváltása.
+
+## 2. Felületi irány
+
+A felhasználó által jóváhagyott referenciaelrendezés fő elemei:
+
+- **Bal oldali panel:** kereshető alakzat- és eszközkatalógus, később saját komponensek.
+- **Középső munkaterület:** domináns, interaktív 3D viewport, munkarács és koordinátasegédletek.
+- **Jobb oldali panel:** kijelölt objektum tulajdonságai, pontos paraméterei és transzformációi.
+- **Felső eszközsáv:** kijelölés, mozgatás, forgatás, méretezés, igazítás, csoportosítás, visszavonás/ismétlés, mentés és export.
+- **Objektumhierarchia:** a bal panel alsó részében vagy külön összecsukható szekcióban.
+- **Mobilnézet:** a három fő panel nem zsúfolódhat egymás mellé; az eszközök és tulajdonságok mobilon fiókos/összecsukható panelekben jelenjenek meg, a viewport pedig maradjon elsődleges.
+
+A vizuális referencia sötét, kontrasztos, zöldes kiemeléseket használó CAD-szerű elrendezést mutat. A végleges megjelenés a projekt jelenlegi alapértelmezett arculatához és közös komponenseihez igazodik; a referencia nem szó szerinti másolási specifikáció.
+
+## 3. Rögzített architekturális döntések
+
+1. A parametrikus jelenetdokumentum a szerkesztés forrásigazsága.
+2. A generált háromszögháló származtatott adat; paraméterváltozáskor újraépíthető.
+3. A jelenetdokumentum nem tartalmaz DOM- vagy Three.js objektumokat.
+4. A belső hosszúságegység milliméter.
+5. A világ koordinátarendszere jobbsodrású, Z-up.
+6. A megjelenítés a meglévő közös ThreeViewport szolgáltatáshoz adapteren keresztül csatlakozik.
+7. Az export a Generic Asset és a közös Export Manager útvonalát használja.
+8. A meglévő Litofán, Dombormű és Kulcstartó generátorok működését ez a modul nem írhatja át.
+9. Boolean, fillet és chamfer művelet csak megfelelő, tesztelt geometriai kernel kiválasztása után kerülhet be.
+
+## 4. Elkészült alapok
+
+### 4.1. Jelenetdokumentum
+
+Fájl: `js/parametric3d/sceneDocument.js`
+
+- Verziózott jelenetdokumentum: `PARAMETRIC_SCENE_SCHEMA_VERSION = 1`.
+- Three.js- és DOM-független adatmodell.
+- Milliméter-alapú paraméterek.
+- Primitívtípusok: `box`, `cylinder`, `sphere`, `cone`.
+- Objektumazonosítók, név és transzformációk.
+- Objektum hozzáadása, frissítése, törlése és klónozása.
+- Jelenet- és paramétervalidáció.
+- A henger felső sugara lehet nulla; a kúp saját `radiusMm` paramétert használ, így a csúcs nem mesterségesen közelített.
+
+### 4.2. Primitív geometria
+
+Fájl: `js/parametric3d/primitiveGeometry.js`
+
+- Determinisztikus, indexelt háromszöghálók.
+- Téglatest, henger, gömb és kúp.
+- Milliméteres koordináták, Z-up.
+- Véges koordináták és indexhatárok ellenőrzése.
+- Three.js-független geometriai építés.
+
+### 4.3. Automatizált tesztek
+
+Fájl: `tests/parametric-3d-studio.test.js`
+
+- Jelenetdokumentum műveletei.
+- Hibás paraméterek elutasítása.
+- Primitív geometriák kimenete és indexkonzisztenciája.
+
+A tesztfuttatás parancsa: `npm run test:parametric`; a teszt a fő `npm test` folyamatba is bekerült. A CI-státuszt csak konkrét GitHub Actions eredmény alapján szabad sikeresnek jelölni.
+
+## 5. Jelenlegi korlátok
+
+A következők még nem tekinthetők elkészültnek:
+
+- önálló, interaktív Studio UI;
+- bal oldali alakzatkatalógus és objektumhierarchia;
+- jobb oldali parametrikus Inspector;
+- viewport kijelölés és transzformációs gizmo;
+- jelenet és Generic Asset közötti teljes adapter;
+- Export Manager UI-bekötés;
+- böngészős és mobilos elfogadási tesztek.
+
+A korábban elkészült alapmodulok nem jelentenek kész, használható tervezőfelületet.
+
+## 6. Minőségi és UX-alapelvek
+
+- A numerikus mezők és csúszkák ugyanazt az állapotot módosítsák.
+- A méretek és pozíciók mm-ben jelenjenek meg.
+- A transzformációk legyenek visszavonhatók.
+- A kijelölés és az objektumhierarchia mindig legyen szinkronban.
+- A rejtett és zárolt objektumok állapota egyértelműen látszódjon.
+- Ne legyen hamis geometriai művelet: a felület ne mutasson sikeres boolean/fillet eredményt, ha a kernel nem tud érvényes hálót előállítani.
+- Minden funkció dokumentált státuszt kapjon: tervezett, implementált, automatizáltan tesztelt vagy böngészőben ellenőrzött.
+
+## 7. Kapcsolódó dokumentumok
+
+- `jovo_tervezet.md` – fejlesztési irány és szakaszok.
+- `fajlterkep.md` – modulmappák, fájlok és felelősségek.
+- `../docs/parametric-3d-studio.md` – korábbi műszaki terv; a részletes, modulon belüli dokumentációval együtt kezelendő.
