@@ -223,3 +223,29 @@ A tényleges bevezetés során:
 - minden aktív oldalt desktopon és mobilon vizuálisan ellenőrizni kell.
 
 Státuszjelölések a kapcsolódó dokumentumokban: **TERVEZETT** = elfogadott terv, implementáció nincs; **MEGVALÓSÍTOTT** = kód bekerült, működés nem feltétlenül tesztelt; **ELLENŐRZÖTT** = konkrét teszttel igazolt működés.
+
+
+## 8. Első négy fejlesztési szakasz – megvalósítási állapot (2026-12-11)
+
+### 1. szakasz – Állapotfelmérés
+- [ELLENŐRZÖTT FORRÁSKÓD-AUDIT] A jelenlegi közös stílus-, téma-, főoldali navigációs és shell-fájlok áttekintve.
+- Rögzített problémák: széttagolt színváltozók, duplikált fejlécstílusok, hiányzó önálló komponensréteg, valamint a globális és szemantikai színek összemosódásának veszélye.
+- A Generátorok kategória és a folyamatban lévő generátorátalakítás nem része ennek a migrációnak.
+
+### 2. szakasz – Design Token alap
+- [MEGVALÓSÍTOTT] Létrejött a `css/design-tokens.css` közös szín-, tipográfia-, térköz-, lekerekítés-, vezérlőmagasság-, árnyék- és rétegzési tokenekkel.
+- A meglévő `--studio-*` változók kompatibilitási aliasokat kaptak; a régi oldalstílusok teljes átnevezése nem követelmény ebben a körben.
+- A kategóriahangsúly-tokenek külön vannak választva a globális siker/hiba/figyelmeztetés/információ státuszszínektől.
+
+### 3. szakasz – Közös UI-komponensek
+- [MEGVALÓSÍTOTT] Létrejött a `css/ui-components.css` opt-in komponensréteg gombokhoz, ikon-gombokhoz, beviteli mezőkhöz, kártyákhoz, panelekhez, jelvényekhez és alapvető elrendezési segédosztályokhoz.
+- A komponensek nem írják át automatikusan a régi eszközoldalak elemeit; az új osztályok fokozatos migrációt tesznek lehetővé.
+
+### 4. szakasz – Platform Shell és navigáció
+- [MEGVALÓSÍTOTT] Létrejött a `css/platform-shell.css` közös shell-szabályréteg.
+- [MEGVALÓSÍTOTT] A főoldali shell a `js/platformShell.js` modullal kezeli a mobil drawer nyitását/zárását, Escape bezárást, fókusz-visszaállítást és fókuszcsapdát.
+- [MEGVALÓSÍTOTT] Az `index.html` beköti a token-, komponens- és shell-stílusokat; a meglévő asztali kategórianavigáció és mobil kategóriafiók közös kategóriaforrását megtartottuk.
+- [BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A billentyűzetes fókuszviselkedés, a mobil overlay és az asztali töréspont valós böngészős ellenőrzése.
+
+### Következő munkacsomag
+Az ötödik szakasz a kategóriatémák és témakezelés teljes összehangolása. Ezt követheti a munkafolyamat-sablonok migrációja. A Generátorok kategória külön, későbbi áttekintést kap, miután a párhuzamos átalakítása lezárult.
