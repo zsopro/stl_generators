@@ -618,3 +618,15 @@ A Generátorok munkafelületei és belső logikája ebben a körben kizárva; a 
 
 - `css/universalStudio.css` – desktop/mobil Studio elrendezés, aktív kategória panelek, olvashatóbb beállítások és rögzített mobil Viewer.
 - `js/studioWorkspace.js` – aktív beállítási kategória és hozzá tartozó Inspector-csoportok kezelése.
+
+
+## 2026-12-12 – Projektkezelő látványterv szerinti felület
+
+- `projects.html` – önálló projektkezelő oldal, desktop két-/háromoszlopos elrendezéssel és mobil projektlistával.
+- `css/project-manager.css` – első látványterv szerinti asztali bal oldali projektmenü, középső kártyarács, jobb részletpanel és alsó állapotsáv; második látványterv szerinti mobil hamburgeres drawer, kártyalistás megjelenés és alsó navigáció.
+- `js/projectManagerPage.js` – IndexedDB-projektek listázása, előnézete, szűrése, keresése, rendezése, kedvencek, törlés és fiókoldalak.
+- `tests/project-manager-ui.test.js` – projektkezelő desktop/mobil és meglévő adattár-integráció regressziós teszt.
+- `js/appShell.js` – kiválasztott helyi projekt megnyitásának minimális URL-átadási hídja a Studio felé.
+- `projects.html` az önálló projektkezelő belépési pontja.
+
+A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kész backendként feltüntetve; a felület ezt egyértelműen jelzi.
