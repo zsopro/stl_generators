@@ -59,7 +59,7 @@ test("guided point selects one nearby boundary loop and creates an independent c
   const result=await generateGuidedBoundaryCandidate({session,guidance});
   assert.equal(result.guidanceType,"point");
   assert.equal(result.addedTriangleCount,1);
-  assert.equal(result.candidate.metadata.guidanceType,"point");
+  assert.equal(result.candidate.getMetadata().guidanceType,"point");
   assert.equal(session.getSourceMesh().triangleCount,3);
 });
 
