@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeImage } from "../js/imageAnalysis.js";
+import { makeM05RingFixture } from "./m06-m05-fixtures.js";
+import { createVectorDocumentFromAnalysis } from "../js/imageAnalysisVectorAdapter.js";
+import { parseProject, serializeProject } from "../js/vector/projectIO.js";
+
+function ringAnalysis(){
+  return analyzeImage(makeM05RingFixture(),{threshold:127,invert:true,minRegionArea:4,connectivity:4,contourSimplifyTolerance:0.5});
+}
+
+test("M06.9 adapter maps outer and hole contours into editable millimeter vector paths",()=>{
+  const result=ringAnalysis(),adapted=createVectorDocumentFromAnalysis(result,{pageWidthMm:100,pageHeightMm:80,artWidthMm:60,artHeightMm:60});
+  const doc=adapted.document;
+  assert.equal(doc.version,8);
+  assert.equal(doc.width,100);assert.equal(doc.height,80);
+  assert.equal(doc.objects.length,2);
+  assert.ok(doc.objects.every(object=>object.type==="polyline"&&object.closed&&object.fill==="none"));
+  const outer=doc.objects.find(object=>object.analysisSource.role==="outer");
+  const hole=doc.objects.find(object=>object.analysisSource.role==="hole");
+  assert.ok(outer&&hole);
+  assert.equal(hole.analysisSource.parentRingId,outer.analysisSource.ringId);
+  assert.equal(hole.analysisSource.regionId,outer.analysisSource.regionId);
+  assert.ok(outer.points.every(point=>point.x>=0&&point.x<=100&&point.y>=0&&point.y<=80));
+  assert.equal(adapted.summary.holeCount,1);
+  assert.equal(adapted.summary.regionCount,1);
+  assert.equal(adapted.warnings.length,1);
+});
+
+test("M06.9 Vector Document serialization retains M06 provenance and hole relationships",()=>{
+  const adapted=createVectorDocumentFromAnalysis(ringAnalysis());
+  const restored=parseProject(serializeProject(adapted.document));
+  const hole=restored.objects.find(object=>object.analysisSource?.role==="hole");
+  const outer=restored.objects.find(object=>object.analysisSource?.role==="outer");
+  assert.equal(restored.version,8);
+  assert.ok(hole&&outer);
+  assert.equal(hole.analysisSource.parentRingId,outer.analysisSource.ringId);
+  assert.equal(hole.analysisSource.engineVersion,"m06.5");
+  assert.ok(hole.points.length>=3);
+});
+
+test("M06.9 adapter rejects invalid or truncated topology instead of exporting partial paths",()=>{
+  const result=ringAnalysis();
+  result.segmentation.regions[0].topology.isValid=false;
+  assert.throws(()=>createVectorDocumentFromAnalysis(result),/topológiája hiányos/);
+});
+
+test("M06.9 adapter rejects invalid page dimensions",()=>{
+  assert.throws(()=>createVectorDocumentFromAnalysis(ringAnalysis(),{pageWidthMm:5}),/mérete érvénytelen/);
+});
