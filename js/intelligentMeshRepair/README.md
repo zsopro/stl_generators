@@ -62,3 +62,12 @@ The legacy synchronous constructor remains for compatibility but does not calcul
 - Undo/Redo and restore tests: `tests/intelligent-mesh-repair-undo-restore.test.js`.
 - Pattern analysis/matching tests: `tests/intelligent-mesh-repair-patterns.test.js`.
 - Candidate generation and independent verification: `tests/intelligent-mesh-repair-candidates-verifier.test.js`.\n- All are included in `npm run test:export`.
+
+
+## Phase 5 – Viewer guidance and non-destructive preview
+
+See [phase-5-viewer-guidance.md](./phase-5-viewer-guidance.md). The import workspace now supports raycast-anchored point/path/closed-contour guidance and red/green triangle-delta preview. Guided geometry generation is still pending; guidance is not silently applied.
+
+## Phase 6 – Verified repair knowledge base
+
+See [phase-6-knowledge-base.md](./phase-6-knowledge-base.md). The import workspace searches locally stored verified recipes and allows explicit saving after independent verification. Similarity is advisory only and never auto-applies a repair.
