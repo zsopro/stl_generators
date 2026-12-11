@@ -255,7 +255,7 @@ function traceComponentContour(componentId, labels, width, height, maxPoints, bo
     topology: {
       outerContourCount: outerRings.length,
       holeCount: rings.filter(ring => ring.role === "hole").length,
-      eulerCharacteristic: outerRings.length - rings.filter(ring => ring.role === "hole").length,
+      eulerCharacteristic: 1 - rings.filter(ring => ring.role === "hole").length,
       allContoursClosed: !truncated && rings.length > 0
     }
   };
