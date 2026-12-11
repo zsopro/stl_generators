@@ -71,3 +71,53 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
 #workspaceRoot .studio-editor-switch select{height:34px;min-width:118px;padding:0 27px 0 10px;border:1px solid #6b594b;border-radius:9px;background:#20283a;color:#edf2fa;font:700 .72rem system-ui;accent-color:#f08a45}
 #workspaceRoot .studio-editor-switch select:focus-visible{outline:2px solid #f08a45;outline-offset:2px}
 @media(max-width:420px){#workspaceRoot .studio-editor-switch select{min-width:96px;height:32px;padding-left:7px;font-size:.66rem}}
+
+/* Universal generator editor: the legacy shape catalogue is not part of the editing canvas. */
+#workspaceRoot.workspace{grid-template-columns:minmax(0,1fr)}
+#workspaceRoot>.sidebar{display:none!important}
+#workspaceRoot .editor-main{grid-column:1;grid-template-rows:auto minmax(0,1fr)}
+#workspaceRoot .universal-toolbar{display:flex;flex-direction:column;gap:6px;padding:7px 10px;min-height:0;overflow:visible}
+#workspaceRoot .studio-toolbar-main{display:flex;align-items:center;gap:9px;min-width:0}
+#workspaceRoot .studio-tool-group{display:flex;align-items:center;gap:4px;min-width:0}
+#workspaceRoot .studio-category-tools{flex:1 1 auto;justify-content:center;overflow-x:auto;scrollbar-width:thin}
+#workspaceRoot .studio-tool-btn{width:39px;height:40px;flex:0 0 39px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #2e3b52;border-radius:9px;background:linear-gradient(180deg,#202b40,#151e30);color:#e8eef8;cursor:pointer}
+#workspaceRoot .studio-tool-btn>span{font-size:1.12rem;line-height:1.15}
+#workspaceRoot .studio-tool-btn small{font-size:.57rem;line-height:1.1;white-space:nowrap;color:#c4cede}
+#workspaceRoot .studio-tool-btn.is-active{border-color:#ed914b;background:linear-gradient(180deg,#3b3040,#242238);box-shadow:inset 0 0 0 1px #ed914b55;color:#ffb36c}
+#workspaceRoot .studio-toolbar-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#workspaceRoot .studio-toolbar-actions .projects-toolbar-btn{display:inline-flex}
+#workspaceRoot .studio-mobile-status{display:none}
+#workspaceRoot .viewport-and-inspector{grid-template-columns:minmax(0,1fr) clamp(270px,24vw,330px)}
+#workspaceRoot .inspector-pane [data-studio-section][hidden]{display:none!important}
+#workspaceRoot .inspector-pane [data-studio-section]{animation:studio-panel-in .16s ease-out}
+#workspaceRoot .inspector-pane .control-group{margin-bottom:8px}
+#workspaceRoot .viewport-pane{min-height:360px}
+@keyframes studio-panel-in{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:980px) and (min-width:761px){
+ #workspaceRoot .studio-tool-btn{width:35px;height:36px;flex-basis:35px}
+ #workspaceRoot .studio-tool-btn small{font-size:.52rem}
+ #workspaceRoot .studio-toolbar-main{gap:5px}
+ #workspaceRoot .studio-toolbar-actions .projects-toolbar-btn{display:none}
+}
+@media(max-width:760px){
+ #workspaceRoot .universal-toolbar{position:sticky;top:var(--topbar-h);z-index:32;padding:5px 6px;gap:4px}
+ #workspaceRoot .studio-toolbar-main{flex-wrap:wrap;gap:5px}
+ #workspaceRoot .studio-category-tools{order:3;flex:1 1 100%;justify-content:flex-start;padding:2px 0}
+ #workspaceRoot .studio-tool-btn{width:38px;height:38px;flex-basis:38px}
+ #workspaceRoot .studio-category-btn{width:48px;height:43px;flex-basis:48px}
+ #workspaceRoot .studio-category-btn>span{font-size:1rem}
+ #workspaceRoot .studio-category-btn small{font-size:.55rem}
+ #workspaceRoot .studio-toolbar-actions{margin-left:auto}
+ #workspaceRoot .studio-toolbar-actions .projects-toolbar-btn{display:none}
+ #workspaceRoot .studio-mobile-status{display:flex;justify-content:space-between;gap:8px;padding:2px 6px;color:#aab8ca;font-size:.62rem}
+ #workspaceRoot .viewport-and-inspector{display:flex;flex-direction:column;gap:8px;padding:7px}
+ #workspaceRoot .viewport-pane{position:sticky;top:calc(var(--topbar-h) + 99px);height:clamp(245px,40dvh,370px);min-height:230px;order:0}
+ #workspaceRoot .inspector-pane{order:1;width:100%;max-height:none;min-height:0}
+ #workspaceRoot .editor-main{min-height:calc(100dvh - var(--topbar-h))}
+}
+@media(max-width:420px){
+ #workspaceRoot .studio-tool-group:first-of-type .studio-tool-btn{width:32px;flex-basis:32px}
+ #workspaceRoot .studio-toolbar-actions .history-count{display:none}
+ #workspaceRoot .studio-toolbar-actions #openExportManagerBtn{font-size:.64rem;padding:0 8px}
+ #workspaceRoot .studio-category-btn{width:44px;flex-basis:44px}
+}
