@@ -12,7 +12,7 @@ import { createStudioModelData } from "./studioCore.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
-import { bindStudioNavigation } from "./studioNavigation.js?v=studio-nav-20261212-1";
+import { bindStudioNavigation } from "./studioNavigation.js?v=studio-nav-20261212-2";
 import { bindUniversalStudioWorkspace } from "./studioWorkspace.js?v=studio-workspace-20261212-1";
 import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
