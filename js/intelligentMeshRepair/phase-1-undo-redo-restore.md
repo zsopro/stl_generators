@@ -7,7 +7,7 @@
 ## Megvalósított elemek
 
 - `undoRedoHistory.js`: candidate-local, snapshot-alapú Undo/Redo. Minden művelet before/after mesh snapshotot és műveletazonosítót tárol.
-- A history korlátozott: alapértelmezésben legfeljebb 50 művelet és 128 MiB snapshot memória. A korlátok konfigurálhatók. A restore dekódolási kerete alapértelmezésben 512 MiB, és a teljes bundle-re közös byte/node keretet alkalmaz.
+- A history korlátozott: alapértelmezésben legfeljebb 50 művelet és 128 MiB snapshot memória. A korlátok konfigurálhatók. A restore dekódolási kerete alapértelmezésben 512 MiB, és a teljes bundle-re közös byte/node keretet alkalmaz. A session-state és history digest a lezárt journal checkpointba is bekerül, így a candidate mesh, session státusz és Undo/Redo snapshot véletlen módosítása visszaállításkor észlelhető.
 - Új szerkesztési művelet Undo után törli a Redo ágat.
 - A RepairSession `undo()` és `redo()` metódusai kizárólag a céljelölt geometriáját állítják vissza. A védett forrásmesh nem változik.
 - Az Undo és Redo nem töröl vagy ír át journal rekordokat: `operation.undone` és `operation.redone` eseményként új bejegyzések keletkeznek.
@@ -51,12 +51,12 @@ const restored = await RepairSession.restore(bundle);
 
 ## CI-visszaellenőrzés
 
-- GitHub Actions run: [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944).
+- GitHub Actions run: [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842).
 - A `test:export` csoport 60/60 tesztje sikeres, benne mind a 6 Undo/Redo/session restore és mind a 7 mintafelismerési teszt.
-- A `test:image-analysis` 14/14 tesztje sikeres.
+- A `test:image-analysis` 15/15 tesztje sikeres.
 - A teljes `npm test` egy külön Parametric 3D Studio tesztben bukik: `tests/parametric-studio-controller.test.js:18`, a `converts transformed visible scene objects into Generic Asset meshes` teszt `24` értéket vár, de `undefined` értéket kap. Ez nem Mesh Repair hiba.
 - A független export artifact validálás és a workflow végső szintaxislépése a korai parametric teszthiba miatt kimaradt.
-- A Laser vector editor workflow sikeres: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
+- A Laser vector editor workflow sikeres: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000).
 
 ## Még nincs megvalósítva
 
