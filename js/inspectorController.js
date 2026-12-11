@@ -11,13 +11,6 @@ export function bindStudioInspectorEvents(app) {
       app.rebuildAndRender();
       app.undoManager?.record("Alakzat módosítása");
     });
-    document.getElementById("ctrlModeSelect")?.addEventListener("change", (e) => {
-      app.state.mode = e.target.value;
-      app.updateHeaderBadges();
-      app.renderInspector();
-      app.rebuildAndRender();
-    });
-
     bindPairedControl(app, { idBase: "widthMm", min: 20, max: 240, decimals: 0, onValue: (v) => {
       app.state.widthMm = v;
       if (app.state.maintainAspectRatio && app.state.aspectRatio > 0) {
