@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:generators": "node --test tests/generator-modules.test.js tests/editor-inline-syntax.test.js tests/font-system.test.js",
-    "test:export": "node --test tests/export-manager.test.js tests/gltf-exporter.test.js tests/operation-feedback.test.js",
+    "test:export": "node --test tests/export-manager.test.js tests/gltf-exporter.test.js tests/operation-feedback.test.js tests/export-manager-ui.test.js",
     "test": "npm run test:generators && npm run test:export"
   }
 }
