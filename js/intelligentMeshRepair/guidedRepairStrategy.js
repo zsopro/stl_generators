@@ -156,7 +156,8 @@ function triangulateSimplePolygon(points) {
 
 /**
  * First conservative guided strategy: cap one user-selected, simple, planar
- * boundary loop. The contour must map one-to-one to all boundary vertices.
+ * boundary loop. Sparse contour anchors must map to distinct boundary edges
+ * in cyclic order; the selected loop itself is triangulated in full.
  */
 export async function generateGuidedBoundaryCandidate({session,guidance,contourId=null}={}) {
   if(!(session instanceof RepairSession))throw new TypeError("An active RepairSession is required.");
