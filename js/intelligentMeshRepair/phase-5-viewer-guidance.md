@@ -28,7 +28,7 @@
 ## Irányított stratégia – első, korlátozott változat
 
 - `guided.boundary.contour-cap.v1`: a felhasználó által megadott zárt kontúrt a forrásmodell határhurokjához illeszti.
-- Minden kontúrpontnak egyedi határhurok-csúcsra kell esnie; a hiányos vagy közelítő peremkijelölést visszautasítja.
+- A kontúrpontok a határhurok különböző élszakaszaira illeszthetők; nem kell minden csúcsot pontosan eltalálni. Legalább három különböző szakaszt kell a hurok körüli sorrendben megjelölni. A rendszer a szakaszra vetítést és a modellátló 0,3%-ában korlátozott illesztési távolságot használ.
 - Csak egyszerű, zárt, közel síkbeli és önmetszésmentes hurkot triangulál.
 - A létrejövő geometria külön candidate mesh; alkalmazás csak a meglévő független verifier sikeres eredménye után lehetséges.
 - Tesztek: `tests/intelligent-mesh-repair-guided-strategy.test.js`.
