@@ -32,10 +32,21 @@ function toManifold(wasm, object) {
   } else {
     throw new TypeError(`Manifold: unsupported object type ${object.type}.`);
   }
-  const [sx,sy,sz]=object.transform.scale;
-  const [rx,ry,rz]=object.transform.rotationDeg;
-  const [tx,ty,tz]=object.transform.position;
-  return solid.scale([sx,sy,sz]).rotate([rx,ry,rz]).translate([tx,ty,tz]);
+  let current=solid;
+  try {
+    const [sx,sy,sz]=object.transform.scale;
+    const [rx,ry,rz]=object.transform.rotationDeg;
+    const [tx,ty,tz]=object.transform.position;
+    for (const [method,args] of [["scale",[[sx,sy,sz]]],["rotate",[[rx,ry,rz]]],["translate",[[tx,ty,tz]]]]) {
+      const updated=current[method](...args);
+      if(updated!==current)current.delete?.();
+      current=updated;
+    }
+    return current;
+  } catch(error) {
+    current.delete?.();
+    throw error;
+  }
 }
 function assertStatus(wasm,solid,label) {
   const status=solid.status?.();
