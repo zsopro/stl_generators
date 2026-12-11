@@ -33,7 +33,7 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 - `textEncoding.js` – browser/Node UTF-8 encoder access without Node-only imports.
 - `operationJournal.js` – append-only event log, sealed SHA-256 chain, chain verification and verified-seal restoration.
 - `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.
-- `sessionSerialization.js` – versioned, typed-array-aware session bundle serialization.
+- `sessionSerialization.js` – versioned, typed-array-aware session bundle serialization with a shared decoded-byte budget.
 - `meshPatternAnalyzer.js` – deterministic topology/geometry defect regions and normalized loop descriptors.
 - `meshPatternMatcher.js` – versioned deterministic pattern rules and repair-strategy suggestions (not a repair engine).\n- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.\n- `sessionSerialization.js` – typed-array-aware, versioned session bundle serialization and strict plain-data decoding.
 - `repairReport.js` – before/after repair-run report and skipped-check coverage.
