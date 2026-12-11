@@ -36,7 +36,7 @@ export function normalizeDocument(data){
   d.activeLayerId=validLayerIds.has(String(data.activeLayerId||""))?String(data.activeLayerId):d.layers[0].id;
   d.objects=data.objects.map((o,i)=>({
     id:String(o.id||"v"+(i+1)),type:["rect","roundedRect","ellipse","line","polyline","polygon","star","freehand","bezier","text","image"].includes(o.type)?o.type:"rect",
-    x:num(o.x),y:num(o.y),w:num(o.w),h:num(o.h),
+    x:num(o.x),y:num(o.y),w:num(o.w),h:num(o.h),rotation:clamp(o.rotation,-36000,36000,0),
     points:Array.isArray(o.points)?o.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],
     fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
