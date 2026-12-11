@@ -1,0 +1,68 @@
+/* Universal Studio shell for image-based 3D generators.
+   Keeps existing DOM IDs and generator controls intact; this is a presentation/layout layer. */
+:root{--ustudio-left:clamp(218px,19vw,270px);--ustudio-right:clamp(260px,22vw,310px);--ustudio-gap:8px}
+body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
+#workspaceRoot.workspace{display:grid;grid-template-columns:var(--ustudio-left) minmax(0,1fr);gap:0;min-height:calc(100dvh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));background:#0b1220}
+#workspaceRoot>.sidebar{width:auto;min-width:0;height:100%;overflow:hidden;border-right:1px solid #34445b;background:linear-gradient(180deg,#172337,#101a2a);z-index:5}
+#workspaceRoot>.sidebar.is-collapsed{width:auto;min-width:0;overflow:hidden}
+#workspaceRoot .sidebar-header{padding:10px;gap:6px;border-bottom:1px solid #34445b}
+#workspaceRoot .sidebar-content{padding:9px;overflow:auto;overscroll-behavior:contain}
+#workspaceRoot .sidebar-footer{padding:9px}
+#workspaceRoot .editor-main{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#workspaceRoot .toolbar-strip{min-height:58px;padding:8px 12px;gap:7px;flex-wrap:nowrap;justify-content:flex-start;background:#0d1727;border-bottom:1px solid #34445b;overflow-x:auto;scrollbar-width:thin}
+#workspaceRoot .toolbar-strip .page-back-btn,#workspaceRoot .toolbar-strip .shape-tools-btn{flex:0 0 36px;width:36px;height:36px;min-width:36px}
+#workspaceRoot .toolbar-strip .upload-btn{min-height:36px;padding:0 13px;border:1px solid #f08a45;border-radius:9px;background:linear-gradient(110deg,#f49a53,#e66c46);color:#201710;font-size:.76rem;font-weight:800;white-space:nowrap}
+#workspaceRoot .active-selection-info{min-width:0;flex:1 1 auto;gap:5px;font-size:.68rem;overflow:hidden}
+#workspaceRoot .info-chip{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px;border-color:#34445b;background:#172337}
+#workspaceRoot .history-controls{display:flex;gap:4px;flex:0 0 auto}
+#workspaceRoot .history-btn{width:32px;height:32px;border:1px solid #34445b;border-radius:8px;background:#172337;color:#edf2fa;font-size:1rem}
+#workspaceRoot .history-btn:disabled{opacity:.35}
+#workspaceRoot .history-count{font-size:.62rem;color:#a9b6c8;align-self:center}
+#workspaceRoot .projects-toolbar-btn,#workspaceRoot #openExportManagerBtn,#workspaceRoot #toggleInspectorBtn{min-height:34px;padding:0 10px;font-size:.7rem;white-space:nowrap}
+#workspaceRoot .viewport-and-inspector{display:grid;grid-template-columns:minmax(0,1fr) var(--ustudio-right);gap:var(--ustudio-gap);padding:8px;min-height:0;overflow:hidden}
+#workspaceRoot .viewport-pane{min-width:0;min-height:0;height:100%;border:1px solid #34445b;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#263954,#0b1422 76%);box-shadow:0 14px 36px #0004}
+#workspaceRoot .three-container{height:100%;min-height:0}
+#workspaceRoot .viewport-toolbar{position:absolute;top:10px;left:12px;right:12px;z-index:2;display:flex;justify-content:space-between;pointer-events:none}
+#workspaceRoot .viewport-mode-label,#workspaceRoot .viewport-view-chip{padding:6px 9px;border:1px solid #34445b;border-radius:8px;background:#111c2cdd;color:#dbe5f2;font-size:.64rem;letter-spacing:.04em}
+#workspaceRoot .viewport-hint{left:12px;bottom:10px;font-size:.62rem;background:#0b1220c9}
+#workspaceRoot .inspector-pane{width:auto;min-width:0;max-height:100%;padding:10px;border:1px solid #34445b;border-radius:14px;background:linear-gradient(180deg,#172337,#101a2a);overflow:auto;overscroll-behavior:contain;gap:9px}
+#workspaceRoot #modePanelContainer{gap:9px}
+#workspaceRoot .control-group{padding:9px;gap:7px;border-radius:10px;background:#111d2e;border-color:#34445b}
+#workspaceRoot .control-group h4{font-size:.76rem}
+#workspaceRoot .param-field,#workspaceRoot .control-group label.checkbox-row{font-size:.7rem}
+#workspaceRoot .param-num-input,#workspaceRoot .control-group select{min-height:32px;font-size:.72rem}
+#workspaceRoot .btn-export-stl{min-height:38px;font-size:.74rem}
+#workspaceRoot .sidebar .menu-category-header{min-height:36px;font-size:.75rem}
+#workspaceRoot .sidebar .menu-item{min-height:33px;font-size:.72rem}
+@media(max-width:980px) and (min-width:761px){
+ :root{--ustudio-left:205px;--ustudio-right:255px}
+ #workspaceRoot .toolbar-strip{min-height:52px;padding:6px 8px}
+ #workspaceRoot .active-selection-info{display:none}
+}
+@media(max-width:760px){
+ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:auto}
+ #workspaceRoot.workspace{position:relative;display:block;height:auto;min-height:calc(100dvh - var(--topbar-h));overflow:visible}
+ #workspaceRoot>.sidebar{position:fixed;left:0;top:var(--topbar-h);bottom:0;width:min(84vw,300px);min-width:0;transform:translateX(-105%);transition:transform .2s ease;box-shadow:12px 0 32px #0008}
+ #workspaceRoot>.sidebar.is-mobile-open{transform:translateX(0)}
+ #workspaceRoot>.sidebar.is-collapsed{width:min(84vw,300px);min-width:0}
+ #workspaceRoot .editor-main{display:flex;min-height:calc(100dvh - var(--topbar-h));overflow:visible}
+ #workspaceRoot .toolbar-strip{position:sticky;top:var(--topbar-h);z-index:30;min-height:48px;padding:5px 7px;gap:5px;background:#0d1727}
+ #workspaceRoot .toolbar-strip .upload-btn{min-height:32px;padding:0 9px;font-size:.68rem}
+ #workspaceRoot .active-selection-info{display:none}
+ #workspaceRoot .history-btn{width:30px;height:30px}
+ #workspaceRoot .history-count{display:none}
+ #workspaceRoot .projects-toolbar-btn{display:none}
+ #workspaceRoot .viewport-and-inspector{display:flex;flex-direction:column;gap:8px;padding:7px;overflow:visible}
+ #workspaceRoot .viewport-pane{position:sticky;top:calc(var(--topbar-h) + 48px);z-index:15;order:0;height:clamp(260px,43dvh,390px);min-height:230px;flex:0 0 auto}
+ #workspaceRoot .three-container{height:100%;min-height:0}
+ #workspaceRoot .inspector-pane{order:1;width:100%;max-height:none;min-height:0;padding:9px}
+ #workspaceRoot .inspector-pane.is-hidden-panel{display:none}
+ #workspaceRoot .control-group{padding:9px}
+ #workspaceRoot .param-field,#workspaceRoot .control-group label.checkbox-row{font-size:.72rem}
+}
+@media(max-width:420px){
+ #workspaceRoot .toolbar-strip{gap:4px}
+ #workspaceRoot .toolbar-strip .page-back-btn,#workspaceRoot .toolbar-strip .shape-tools-btn{width:32px;height:32px;min-width:32px;flex-basis:32px}
+ #workspaceRoot .toolbar-strip #openExportManagerBtn{padding:0 8px;font-size:.66rem}
+ #workspaceRoot .viewport-pane{height:clamp(245px,40dvh,330px)}
+}
