@@ -47,8 +47,6 @@ export function bindStudioNavigation(app) {
     if (current.view !== "classic" || current.mode !== nextMode) viewHistory.push(current);
     if (home) home.hidden = true;
     if (workspace) workspace.hidden = false;
-    sidebar?.classList.add("is-collapsed");
-    sidebar?.classList.remove("is-mobile-open");
     backdrop?.classList.remove("is-visible");
     if (aiWorkspace) aiWorkspace.hidden = true;
     if (classicWorkspace) classicWorkspace.hidden = false;
