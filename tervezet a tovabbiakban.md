@@ -799,3 +799,12 @@ A kategóriaszínek és munkafolyamatok csak a közös Design Systemen keresztü
 - [KÉSŐBB] A Generátorok kategória külön auditja és átvezetése, kizárólag a párhuzamos generátorátalakítás lezárulta után.
 
 A mostani munkacsomag nem módosította a Generátorok kategória oldalait, generátorlogikáját vagy Studio munkafelületét. A főoldali kategóriacsempék csak a Platform Shell részeként maradtak érintetlenül.
+
+
+## Platform Design System – lezárási jegyzet (2026-12-12)
+
+Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `feature/multicolor-3mf` ágon. A főoldali dashboard és a kategóriaoldalak a közös tokenrendszert használják; a kategóriatémák csak hangsúlyszíneket módosítanak; a mobil kategórianavigáció és a közös workflow-layout alapok elkészültek. A Háló és Lézer aktív oldalak, valamint az általános eszköz-előnézeti oldal betöltik a közös tokeneket.
+
+**Kötelezően megőrzött határ:** a Generátorok belső Studio-felületei és generátorlogikája nem része ennek a munkának. Ezeket külön későbbi munkacsomagban vizsgáljuk át.
+
+**Nyitott ellenőrzés:** a Node/npm tesztek tényleges futtatása, böngészős desktop/mobil screenshot-ellenőrzés, Android érintéses teszt, valamint a billentyűzetes navigáció gyakorlati ellenőrzése. A kategóriajegyzékben `planned` állapotú funkciókat nem tekintjük elkészült eszköznek.
