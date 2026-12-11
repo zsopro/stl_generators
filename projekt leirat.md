@@ -258,3 +258,14 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] Az adapter a dokumentum mindenkori aktuális példányát követi, ezért az undo/redo utáni dokumentumcsere sem hagy elavult referenciát.
 - [TESZTELT] Az interakciós teszt a közös core-on keresztül ellenőrzi a milliméteres mozgatást, a sarokfogantyús méretezést és a forgatást.
 - [KÉSŐBBI 3D LÉPÉS] A 3D adapter jelenleg szerződéses híd; a 3D editorba való bekötést csak a lézeres mobil/desktop elfogadási tesztek után végezzük.
+
+
+## 3D regressziós CI – DOM nélküli tesztkörnyezet javítása
+- [HIBA AZONOSÍTVA] A 3D regressziós workflow a `tests/operation-feedback.test.js` tesztnél bukott el: `ReferenceError: document is not defined`. A `js/operationFeedback.js` a tesztben közvetlenül DOM-ot próbált létrehozni, noha a Node.js tesztfutásnak csak a folyamatállapot-gépet kellett ellenőriznie.
+- [JAVÍTVA] Az `ensureHost()` most ellenőrzi, hogy létezik-e böngészős `document`; Node.js alatt a DOM-megjelenítés kimarad, az állapotgép működik tovább.
+- [TESZT BŐVÍTVE] Új teszt ellenőrzi a folyamatállapotokat DOM nélküli környezetben.
+- [FONTOS] Ez a hiba már a lézeres interakciós változtatások előtt is jelen volt; nem 3D geometriai regresszió, hanem a megosztott folyamat-visszajelző tesztjének környezeti hibája.
+
+## Lézeres fejléc – közös Studio Home
+- [MEGVALÓSÍTOTT] A lézeres vektorszerkesztő fejlécébe visszakerült a balra igazított „3D STL Stúdió” márkajelzés. A márkanév a főoldalra navigáló Home link; a „Lézer” visszalépő link külön, mellette maradt.
+- [MEGVALÓSÍTOTT] A fejléc a Studio szín- és márkajelzéseit követi, mobilon pedig kompakt méretre vált.
