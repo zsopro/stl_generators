@@ -9,9 +9,12 @@ function estimateBytes(value, seen = new WeakSet()) {
   if (seen.has(value)) throw new TypeError("Undo/redo snapshots cannot contain cyclic values.");
   seen.add(value);
   if (value instanceof ArrayBuffer) return value.byteLength;
-  if (ArrayBuffer.isView(value)) return value.byteLength;
-  if (Array.isArray(value)) return value.reduce((sum, item) => sum + estimateBytes(item, seen), 0);
-  return Object.values(value).reduce((sum, item) => sum + estimateBytes(item, seen), 0);
+  if (ArrayBuffer.isView(value)) { seen.delete(value); return value.byteLength; }
+  const bytes = Array.isArray(value)
+    ? value.reduce((sum, item) => sum + estimateBytes(item, seen), 0)
+    : Object.values(value).reduce((sum, item) => sum + estimateBytes(item, seen), 0);
+  seen.delete(value);
+  return bytes;
 }
 
 /**
