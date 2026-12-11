@@ -147,4 +147,21 @@ test("closed contour simplification reduces points without reversing winding", (
     }, 0)
   ));
   assert.equal(ring.simplifiedPoints.length, 4);
+  assert.equal(Math.abs(ring.signedArea), Math.abs(ring.simplifiedPoints.reduce((area, point, index, points) => {
+    const next = points[(index + 1) % points.length];
+    return area + point[0] * next[1] - next[0] * point[1];
+  }, 0) / 2));
+});
+
+
+test("contour point limit never exposes an incomplete ring as closed geometry", () => {
+  const pixels = Array.from({ length: 30 * 30 }, () => [0,0,0]);
+  const result = analyzeImage(image(30, 30, pixels), {
+    threshold: 127, invert: true, maxContourPoints: 100
+  });
+  const region = result.segmentation.regions[0];
+  assert.equal(region.contoursTruncated, true);
+  assert.equal(region.topology.allContoursClosed, false);
+  assert.equal(region.topology.isValid, false);
+  assert.equal(region.geometry.rings.length, 0);
 });
