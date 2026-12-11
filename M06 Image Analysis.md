@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2 M05-adapter, M06.3 vizuális elemzőfelület, M06.4 adaptív/színalapú szegmentálás és M06.5 topológiai kontúrkezelés implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
+Állapot: M06.2–M06.7 implementálva; a Worker böngészős elfogadási tesztje és a CI eredmény még ellenőrzendő.
 
 ## Cél és helye az architektúrában
 
@@ -46,7 +46,7 @@ Alapbeállítások: Otsu küszöb, nem invertált maszk, 4-es konnektivitás, 1 
 - `segmentation.regions[]`: régiómetrikák és kontúrok.
 - `statistics`: régió- és zajszűrési összesítő.
 
-A tömbök gépen belüli futásra készülnek; JSON mentés vagy worker/üzenetküldés előtt a typed array-ek szerializálási módját külön adapternek kell kezelnie.
+A tömbök gépen belüli futásra készülnek. Az M06.6 Worker strukturált klónozással adja vissza őket; az M06.7 verziózott szerializáló explicit typed-array jelöléssel tárolja és állítja vissza őket.
 
 ## M06.2 – M05 integráció és képátadási szerződés
 
@@ -97,13 +97,31 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 
 ### M06.5 regressziós tesztek
 
-A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions eredményét külön ellenőrizni kell, mert a commitra jelenleg nincs visszaigazolt CI-futtatás.
+A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions eredményét külön ellenőrizni kell; a forráskódba bekerült tesztek száma jelenleg 19 (13 motor, 2 adapter, 2 szerializálás, 2 teljesítmény smoke). A böngészős Worker-elfogadási teszt még hátravan.
+
+## M06.6 – Web Worker, megszakítás és teljesítmény
+
+- js/imageAnalysisWorker.js külön modul-Workerben futtatja a tiszta analyzeImage() motort; a DOM és a preview főszálon marad.
+- js/imageAnalysisWorkerClient.js minden futtatáshoz külön Worker-példányt indít. Az RGBA puffer külön másolatot kap, és annak ArrayBufferje transfer listával kerül átadásra; az M05/preview puffer nem kerül átadásra és nem válik detached állapotúvá.
+- Új elemzés indításakor az előző Worker terminate() hívással valóban leáll. A megszakítás gomb ugyanezt teszi; az előző Promise AbortErrorrel lezárul, így nincs beragadt UI-állapot.
+- A request ID védi a felületet az elavult válaszoktól. A Workerben futó szinkron algoritmus nem próbál üzenetből megszakítást feldolgozni: a tényleges leállítás a Worker terminálásával történik.
+- Worker nélküli környezetben a kliens szinkron fallbacket használ. Ebben a fallback módban a futó JS-számítás megszakítása nem garantálható; a felület jelzi, hogy a feldolgozás a főszálon történt.
+- A felület mutatja a feldolgozási időt és a végrehajtási módot, valamint külön Megszakítás gombot ad.
+- A tests/image-analysis-performance.test.js 256×256 és 512×512 determinisztikus mintaképen futtat teljes motoros smoke/performance mérést. Ezek nem merev időkorlátos benchmarkok; az időt kiírják, a kimenet szerkezeti épségét ellenőrzik.
+
+## M06.7 – Verziózott régióadatok és projektmentés
+
+- js/imageAnalysisPersistence.js az elemzési eredményt schemaVersion: 1 burkolattal menti, az engine verzióját külön megőrzi.
+- A Uint8Array, Uint8ClampedArray, Int32Array és egyéb engedélyezett typed array típusok explicit típusjelöléssel és értéklistával szerializálódnak; visszaállításkor az eredeti typed array típus áll helyre.
+- A geometriai objektumok, gyűrűk, pontsorok, statisztikák, beállítások, maszk és régiócímkék is megmaradnak.
+- A projekt-repository sémája 1-ről 2-re bővült. Az 1-es sémájú régi projektek továbbra is betölthetők; hiányzó elemzési adat esetén a felület újraelemzést indít.
+- Projektmentéskor az aktuális M06 eredmény külön analysis mezőbe kerül, nem keveredik a generátor state objektumával. Projektmegnyitáskor az eredmény csak akkor áll vissza, ha az előkészített raszter mérete egyezik a mentett forrásmérettel; egyébként friss elemzés készül.
+- A tests/image-analysis-persistence.test.js ellenőrzi a typed array-ek és a beágyazott geometriai adatok körkörös mentését, valamint a hibás/verzióidegen rekordok elutasítását.
 
 ## Következő fejlesztési lépések
 
-1. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
-2. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
-3. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
+1. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
+2. Böngészős elfogadási teszt: nagy kép, megszakítás, gyors beállításváltás, projektmentés/betöltés és Worker nélküli fallback.
 
 ## Korlátok
 
