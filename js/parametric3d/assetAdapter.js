@@ -7,7 +7,7 @@ export function createGenericAssetFromParametricScene(scene) {
   const visible = scene.objects.filter(object => object.visible);
   if (!visible.length) throw new Error("Nincs exportálható, látható objektum a jelenetben.");
   const meshes = visible.map(object => {
-    const geometry = buildPrimitiveGeometry(object.type, object.parameters);
+    const geometry = object.type === "mesh" ? buildPrimitiveGeometry("mesh", object.meshData) : buildPrimitiveGeometry(object.type, object.parameters);
     const [sx,sy,sz] = object.transform.scale;
     const [rx,ry,rz] = object.transform.rotationDeg.map(value => value * Math.PI / 180);
     const cx=Math.cos(rx), ssx=Math.sin(rx), cy=Math.cos(ry), ssy=Math.sin(ry), cz=Math.cos(rz), ssz=Math.sin(rz);
