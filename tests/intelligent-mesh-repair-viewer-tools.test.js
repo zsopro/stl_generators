@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRepairSurfaceAnchor } from "../js/intelligentMeshRepair/repairViewerTools.js";
+import { createRepairSurfaceAnchor, RepairViewerTools } from "../js/intelligentMeshRepair/repairViewerTools.js";
 
 class Vector3 {
   constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
@@ -42,7 +42,7 @@ test("surface anchor records face index and barycentric coordinates in source me
 });
 
 function createPointerHarness() {
-  const tool = Object.create(Object.prototype);
+  const tool = Object.create(RepairViewerTools.prototype);
   Object.assign(tool, {
     mode: "point",
     pointerIds: new Set(),
