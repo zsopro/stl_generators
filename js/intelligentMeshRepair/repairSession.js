@@ -2,7 +2,7 @@ import { SESSION_AUTHORITY, HISTORY_AUTHORITY } from "./repairLifecycleAuthority
 import { cloneMeshData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
 import { OperationJournal, verifyJournalSeal } from "./operationJournal.js";
-import { fingerprintMesh, verifyMeshFingerprint } from "./meshFingerprint.js";
+import { fingerprintMesh, verifyMeshFingerprint, sha256Hex, stableSerialize } from "./meshFingerprint.js";
 import { UndoRedoHistory } from "./undoRedoHistory.js";
 import { encodeSessionData, decodeSessionData, createDecodeBudget, createSessionBundle, assertSessionBundle } from "./sessionSerialization.js";
 
@@ -183,6 +183,11 @@ export class RepairSession {
 
   async exportBundle() {
     if (!this.#sourceFingerprint) throw new Error("A munkamenet visszaállítható exportjához fingerprint szükséges; használd a RepairSession.create() factoryt.");
+    const history = this.#history.exportSnapshot();
+    const historyDigest = await sha256Hex(stableSerialize(history));
+    this.#journal.append("session.history.checkpoint", {
+      digest: historyDigest, undoCount: history.undo.length, redoCount: history.redo.length
+    });
     const candidates = [...this.#candidates.values()].map(candidate => ({
       id: candidate.id, strategyId: candidate.strategyId,
       mesh: encodeSessionData(candidate.getMesh()),
@@ -198,7 +203,8 @@ export class RepairSession {
       sourceFingerprint: this.sourceFingerprint,
       candidates,
       selectedCandidateId: this.#selectedCandidateId,
-      history: encodeSessionData(this.#history.exportSnapshot()),
+      history: encodeSessionData(history),
+      historyDigest,
       journalSeal: await this.#journal.seal()
     });
   }
@@ -217,6 +223,14 @@ export class RepairSession {
     if (!bundle.session || typeof bundle.session.id !== "string" ||
         !["open", "closed"].includes(bundle.session.status)) {
       throw new TypeError("Malformed repair-session metadata.");
+    }
+    const decodedHistory = decodeSessionData(bundle.history, decodeBudget);
+    const actualHistoryDigest = await sha256Hex(stableSerialize(decodedHistory));
+    const historyCheckpoint = [...bundle.journalSeal.entries].reverse()
+      .find(entry => entry.type === "session.history.checkpoint");
+    if (actualHistoryDigest !== bundle.historyDigest ||
+        historyCheckpoint?.payload?.digest !== bundle.historyDigest) {
+      throw new Error("A visszaállított Undo/Redo előzmény integritásellenőrzése sikertelen.");
     }
     const session = new RepairSession({
       sourceMesh,
@@ -245,10 +259,7 @@ export class RepairSession {
       const suffix = Number(item.id.slice((session.id + "-candidate-").length));
       if (Number.isSafeInteger(suffix)) session.#candidateSequence = Math.max(session.#candidateSequence, suffix);
     }
-    session.#history = UndoRedoHistory.restore(decodeSessionData(bundle.history ?? {
-      schemaVersion: "imr-undo-redo-v1", nextSequence: 0, maxOperations: 50,
-      maxSnapshotBytes: 128 * 1024 * 1024, undo: [], redo: []
-    }, decodeBudget));
+    session.#history = UndoRedoHistory.restore(decodedHistory);
     for (const operation of [...session.#history.exportSnapshot().undo, ...session.#history.exportSnapshot().redo]) {
       if (!seenIds.has(operation.candidateId)) throw new Error("Undo/redo history references an unknown candidate.");
       validateSessionMesh(operation.beforeMesh);
