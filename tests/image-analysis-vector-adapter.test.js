@@ -48,3 +48,11 @@ test("M06.9 adapter rejects invalid or truncated topology instead of exporting p
 test("M06.9 adapter rejects invalid page dimensions",()=>{
   assert.throws(()=>createVectorDocumentFromAnalysis(ringAnalysis(),{pageWidthMm:5}),/mérete érvénytelen/);
 });
+
+test("M06.11 adapter imports only explicitly selected regions",()=>{
+  const result=ringAnalysis();
+  const adapted=createVectorDocumentFromAnalysis(result,{regionIds:[result.segmentation.regions[0].id]});
+  assert.equal(adapted.summary.regionCount,1);
+  assert.equal(adapted.summary.skippedRegionCount,result.segmentation.regions.length-1);
+  assert.throws(()=>createVectorDocumentFromAnalysis(result,{regionIds:[999999]}),/nem található/);
+});
