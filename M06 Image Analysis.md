@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.9 implementálva; az eredeti forrásfotókon végzett fotóregresszió és a Vector Editor felületi átadás külön elfogadási lépés.
+Állapot: M06.2–M06.9 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a Vector Editor felületi átadás külön elfogadási lépés.
 
 ## Cél és helye az architektúrában
 
@@ -97,7 +97,7 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 
 ### M06.5 regressziós tesztek
 
-A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítés pontszám- és irányultság-megőrzését, valamint a kontúrkorlát miatti részleges gyűrű biztonságos elutasítását. A motor tesztfájlja 13 esetet tartalmaz; az M05 adapter további 2 tesztet tartalmaz. A GitHub Actions 2026-12-11-i futásában az M06 tesztcsomag 19/19 teszttel sikeres volt. A teljes 3D regressziós workflow ettől függetlenül egy meglévő parametric-studio-controller teszten elbukott (a 8. tesztben a várt 24 érték undefined lett); a lézeres workflow sikeres. A böngészős Worker-elfogadási teszt még hátravan.
+A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítést és a részleges gyűrűk biztonságos elutasítását. Az M06 tesztcsomag az M06.8 és M06.9 tesztekkel együtt 26/26 sikeres GitHub Actions tesztet adott. A teljes 3D regressziós workflow tesztcsoportjai is zöldek: generátor 9/9, export 77/77, M06 26/26, parametric 10/10. A lézeres workflow szintén sikeres.
 
 ## M06.6 – Web Worker, megszakítás és teljesítmény
 
