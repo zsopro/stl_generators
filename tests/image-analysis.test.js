@@ -113,6 +113,8 @@ test("topology identifies a closed outer contour and an enclosed hole", () => {
   assert.equal(region.topology.holeCount, 1);
   assert.equal(region.topology.eulerCharacteristic, 0);
   assert.equal(region.topology.allContoursClosed, true);
+  assert.equal(region.topology.unparentedHoleCount, 0);
+  assert.equal(region.topology.isValid, true);
   const hole = region.geometry.rings.find(ring => ring.role === "hole");
   assert.ok(hole);
   assert.equal(hole.parentRingId, 1);
