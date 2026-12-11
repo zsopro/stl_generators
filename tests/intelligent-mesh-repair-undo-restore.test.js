@@ -81,10 +81,13 @@ test("restore rejects altered source data and tampered journal seals", async () 
   const bundle = await session.exportBundle();
   const changedHistory = structuredClone(bundle);
   changedHistory.history.undo[0].afterMesh.positions.values[0] = 77;
-  await assert.rejects(() => RepairSession.restore(changedHistory), /candidate vagy Undo\/Redo adatok integritásellenőrzése/);
+  await assert.rejects(() => RepairSession.restore(changedHistory), /session vagy Undo\/Redo adatok integritásellenőrzése/);
   const changedCandidate = structuredClone(bundle);
   changedCandidate.candidates[0].mesh.positions.values[0] = 88;
-  await assert.rejects(() => RepairSession.restore(changedCandidate), /candidate vagy Undo\/Redo adatok integritásellenőrzése/);
+  await assert.rejects(() => RepairSession.restore(changedCandidate), /session vagy Undo\/Redo adatok integritásellenőrzése/);
+  const changedStatus = structuredClone(bundle);
+  changedStatus.session.status = "closed";
+  await assert.rejects(() => RepairSession.restore(changedStatus), /session vagy Undo\/Redo adatok integritásellenőrzése/);
   const changedSource = structuredClone(bundle);
   changedSource.sourceMesh.positions.values[0] = 99;
   await assert.rejects(() => RepairSession.restore(changedSource), /fingerprintje/);
