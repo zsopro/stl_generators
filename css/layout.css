@@ -764,15 +764,15 @@ body { background: var(--bg-app); }
 
 /* Studio visual system: dark neumorphic surfaces with switchable accent gradients. */
 :root {
-  --bg-app: #11101f;
-  --bg-panel: #19172b;
-  --bg-elevated: #24213b;
-  --bg-hover: #302b4d;
-  --border-subtle: #393453;
-  --text-main: #f5f3ff;
-  --text-muted: #aaa5c5;
-  --accent-start: #ff9a1f;
-  --accent-end: #e72d35;
+  --bg-app: #0b1220;
+  --bg-panel: #172337;
+  --bg-elevated: #1b2a40;
+  --bg-hover: #26364d;
+  --border-subtle: #34445b;
+  --text-main: #edf2fa;
+  --text-muted: #a9b6c8;
+  --accent-start: #f08a45;
+  --accent-end: #e66c46;
   --accent-gradient: linear-gradient(110deg, var(--accent-start), var(--accent-end));
   --accent-soft: color-mix(in srgb, var(--accent-start) 18%, transparent);
   --accent: var(--accent-end);
