@@ -136,3 +136,26 @@ test("repair session journal records source identity, candidate edits, selection
   assert.equal(seal.entryCount, entries.length);
   assert.equal(seal.entries[1].payload.fingerprint.digest, session.sourceFingerprint.digest);
 });
+
+
+test("verified candidate mesh cannot be changed after successful verification", async () => {
+  const { APPLY_AUTHORITY, VERIFIER_AUTHORITY } = await import("../js/intelligentMeshRepair/repairLifecycleAuthority.js");
+  const session = new RepairSession({ sourceMesh: fixture() });
+  const candidate = session.createCandidate({ strategyId: "verified-lock" });
+  session.selectCandidate(candidate.id);
+  candidate.markVerified({ status: "pass", verifierId: "verifier-test" }, VERIFIER_AUTHORITY);
+  assert.throws(() => candidate.replaceMesh(fixture()), /lezárt/);
+  candidate.markApplied(APPLY_AUTHORITY);
+  assert.equal(candidate.status, "applied");
+});
+
+test("session preview and rejection reasons are captured in the journal", async () => {
+  const session = new RepairSession({ sourceMesh: fixture() });
+  const candidate = session.createCandidate({ strategyId: "preview-reject" });
+  session.previewCandidate(candidate.id);
+  candidate.reject("A geometriai feltételek nem teljesülnek.");
+  const entries = session.getJournalEntries();
+  assert.ok(entries.some(entry => entry.type === "candidate.previewed"));
+  assert.ok(entries.some(entry => entry.type === "candidate.rejected" &&
+    entry.payload.reason === "A geometriai feltételek nem teljesülnek."));
+});
