@@ -33,9 +33,9 @@ function validateAnalysis(result,options={}){
 }
 
 /**
- * Converts valid M06 regions into editable Vector Document polyline objects.
- * Outer and hole rings stay separate, closed, line-only paths; this deliberately
- * avoids filling holes as solid polygons until compound-path/boolean support exists.
+ * Converts valid M06 regions into editable Vector Document compound-path objects.
+ * Each region becomes one compound path. Outer and hole rings retain their role and parent
+ * relation; SVG rendering and fill toolpaths use the even-odd rule.
  */
 export function createVectorDocumentFromAnalysis(result,options={}){
   const ringCount=validateAnalysis(result,options);
