@@ -175,7 +175,14 @@ export function analyzeImage(image, options = {}) {
       if (py === height - 1 || labels[(py + 1) * width + px] !== region.id) perimeter++;
       if (px === 0 || labels[py * width + px - 1] !== region.id) perimeter++;
     }
-    return { ...region, perimeter, contours: traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds) };
+    const contours = traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds);
+    return {
+      ...region,
+      perimeter,
+      contours,
+      geometry: { bounds: { ...region.bounds }, centroid: { ...region.centroid }, perimeterPixels: perimeter, contours },
+      statistics: { areaPixels: region.area, meanLuminance: region.meanLuminance }
+    };
   });
   const keptMask = new Uint8Array(count);
   for (let i = 0; i < count; i++) keptMask[i] = labels[i] ? 1 : 0;
@@ -186,6 +193,6 @@ export function analyzeImage(image, options = {}) {
     tone: analyzeToneDistribution(image),
     segmentation: { mask: keptMask, labels, foregroundPixels: keptMask.reduce((sum, value) => sum + value, 0), regions },
     statistics: { detectedRegions: regions.length, discardedRegions: components.length - kept.length,
-      largestRegionArea: regions.reduce((max, region) => Math.max(max, region.area), 0) }
+      largestRegionArea: regions.reduce((max, region) => Math.max(max, region.area), 0),\n      foregroundRatio: count ? keptMask.reduce((sum, value) => sum + value, 0) / count : 0 }
   };
 }
