@@ -7,6 +7,8 @@ let activeOperation = null;
 let sequence = 0;
 
 function ensureHost() {
+  // The state machine is also exercised in Node.js; DOM rendering is browser-only.
+  if (typeof document === "undefined") return null;
   if (host?.isConnected) return host;
   const editor = document.querySelector(".editor-main");
   if (!editor) return null;
