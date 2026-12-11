@@ -70,12 +70,11 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 
 ## Következő fejlesztési lépések
 
-1. M05 kimeneti adapterének bekötése az M06 bemeneti szerződéséhez.
-2. M06 vizuális elemzőpanel: eredeti kép, maszk, régiókontúrok és régiólista szinkronizált előnézete.
-3. Többszintű küszöbölés, lokális/adaptív küszöbölés és színalapú régiócsoportosítás.
-4. Kontúrpoligon egyszerűsítés, lyukak és belső kontúrok explicit topológiai kezelése.
-5. Nagy képekhez Web Worker feldolgozás és megszakítható folyamat.
-6. Regressziós tesztek valódi M05 mintaképekkel, majd Vector Engine adapter.
+1. M06.4 – adaptív/lokális küszöbölés és színalapú régiócsoportosítás.
+2. M06.5 – kontúrok topológiai javítása, belső lyukak és többhurkos alakzatok explicit kezelése, kontúregyszerűsítés.
+3. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
+4. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
+5. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
 
 ## Korlátok
 
