@@ -140,12 +140,13 @@ export function analyzeImage(image, options = {}) {
   const labels = new Int32Array(count);
   const queue = new Int32Array(count);
   const components = [];
+  let componentId = 0, discardedComponents = 0;
   const neighbors = connectivity === 8
     ? [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]]
     : [[0,-1],[-1,0],[1,0],[0,1]];
   for (let seed = 0; seed < count; seed++) {
     if (!mask[seed] || labels[seed]) continue;
-    const id = components.length + 1;
+    const id = ++componentId;
     let head = 0, tail = 0, minX = width, minY = height, maxX = -1, maxY = -1;
     let sumX = 0, sumY = 0, sumLuminance = 0;
     queue[tail++] = seed; labels[seed] = id;
@@ -160,13 +161,16 @@ export function analyzeImage(image, options = {}) {
         if (mask[ni] && !labels[ni]) { labels[ni] = id; queue[tail++] = ni; }
       }
     }
+    if (tail < minRegionArea) {
+      for (let i = 0; i < tail; i++) labels[queue[i]] = 0;
+      discardedComponents++;
+      continue;
+    }
     components.push({ id, area: tail, bounds: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 },
       centroid: { x: sumX / tail, y: sumY / tail }, meanLuminance: sumLuminance / tail });
   }
 
-  const kept = components.filter(region => region.area >= minRegionArea);
-  const keptIds = new Set(kept.map(region => region.id));
-  for (let i = 0; i < labels.length; i++) if (!keptIds.has(labels[i])) labels[i] = 0;
+  const kept = components;
   const regions = kept.map(region => {
     let perimeter = 0;
     const { x, y, width: rw, height: rh } = region.bounds;
@@ -196,7 +200,7 @@ export function analyzeImage(image, options = {}) {
     settings: { threshold, thresholdMode: requestedThreshold === "otsu" ? "otsu" : "fixed", invert, connectivity, minRegionArea },
     tone: analyzeToneDistribution(image),
     segmentation: { mask: keptMask, labels, foregroundPixels: keptMask.reduce((sum, value) => sum + value, 0), regions },
-    statistics: { detectedRegions: regions.length, discardedRegions: components.length - kept.length,
+    statistics: { detectedRegions: regions.length, discardedRegions: discardedComponents,
       largestRegionArea: regions.reduce((max, region) => Math.max(max, region.area), 0),
       foregroundRatio: count ? keptMask.reduce((sum, value) => sum + value, 0) / count : 0 }
   };
