@@ -4,7 +4,7 @@ const TYPED_ARRAYS = Object.freeze({
   ...(typeof BigInt64Array === "function" ? { BigInt64Array } : {}),
   ...(typeof BigUint64Array === "function" ? { BigUint64Array } : {})
 });
-const SCHEMA_VERSION = "imr-repair-session-v1";
+const SCHEMA_VERSION = "imr-repair-session-v2";
 
 export function createDecodeBudget(maxBytes = 512 * 1024 * 1024) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError("maxBytes must be a positive safe integer.");
@@ -91,7 +91,8 @@ export function createSessionBundle(payload) {
 
 export function assertSessionBundle(bundle) {
   if (!bundle || bundle.schemaVersion !== SCHEMA_VERSION || !bundle.sourceMesh ||
-      !bundle.sourceFingerprint || !bundle.journalSeal || !Array.isArray(bundle.candidates)) {
+      !bundle.sourceFingerprint || !bundle.journalSeal || !bundle.historyDigest ||
+      !Array.isArray(bundle.candidates)) {
     throw new TypeError("Unsupported or incomplete repair-session bundle.");
   }
   return true;
