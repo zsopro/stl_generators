@@ -40,3 +40,48 @@ test("surface anchor records face index and barycentric coordinates in source me
   assert.ok(Math.abs(anchor.barycentric[1]-0.25)<1e-6);
   assert.ok(Math.abs(anchor.barycentric[2]-0.25)<1e-6);
 });
+
+function createPointerHarness() {
+  const tool = Object.create(Object.prototype);
+  Object.assign(tool, {
+    mode: "point",
+    pointerIds: new Set(),
+    pointerStarts: new Map(),
+    pointerMoveThreshold: 8,
+    multiTouch: false,
+    pendingAnchor: null,
+    pick: () => ({ faceIndex: 0, barycentric: [1, 0, 0] }),
+    committed: [],
+    commit(anchor) { this.committed.push(anchor); }
+  });
+  return tool;
+}
+
+test("single pointer tap creates one guidance mark", () => {
+  const tool = createPointerHarness();
+  const event = { pointerId: 1, pointerType: "touch", button: 0, clientX: 20, clientY: 30 };
+  tool.handlePointerDown(event);
+  tool.handlePointerUp(event);
+  assert.equal(tool.committed.length, 1);
+  assert.equal(tool.pointerIds.size, 0);
+});
+
+test("single pointer drag does not create an accidental guidance mark", () => {
+  const tool = createPointerHarness();
+  tool.handlePointerDown({ pointerId: 1, pointerType: "touch", button: 0, clientX: 20, clientY: 30 });
+  tool.handlePointerMove({ pointerId: 1, clientX: 35, clientY: 30 });
+  tool.handlePointerUp({ pointerId: 1, clientX: 35, clientY: 30 });
+  assert.equal(tool.committed.length, 0);
+  assert.equal(tool.pointerIds.size, 0);
+});
+
+test("multi-touch gesture never creates a guidance mark", () => {
+  const tool = createPointerHarness();
+  tool.handlePointerDown({ pointerId: 1, pointerType: "touch", button: 0, clientX: 20, clientY: 30 });
+  tool.handlePointerDown({ pointerId: 2, pointerType: "touch", button: 0, clientX: 40, clientY: 30 });
+  tool.handlePointerUp({ pointerId: 1, clientX: 20, clientY: 30 });
+  tool.handlePointerUp({ pointerId: 2, clientX: 40, clientY: 30 });
+  assert.equal(tool.committed.length, 0);
+  assert.equal(tool.pointerIds.size, 0);
+});
+
