@@ -435,3 +435,15 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `package.json` – `validate:exports` parancs.
 - `.github/workflows/3d-generator-regression.yml` – a generikus tesztek után a független exportfájl-validálást is futtatja.
 \n\n## Univerzális Mesh Repair bővítés (2026-12-11)\n- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT HOZZÁADVA] `js/meshImportAdapters.js`: OBJ, PLY, glTF és GLB adapterek; a meglévő STL/3MF import továbbra is a szigorú `meshImport.js` útvonalat használja.\n- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT HOZZÁADVA] `js/meshRepair.js`: a háló tömörítésekor a vertex színek, UV-k, normálok és háromszög-anyagazonosítók összehangoltan megmaradnak.\n- [MEGVALÓSÍTOTT] `import.html` és `js/importWorkspace.js`: a javítófelület fogadja az új importformátumokat; OBJ/PLY és jelenetformátum esetén az általános Export Manager az export útvonala.\n- [TERVEZETT] AMF adapter; STEP/IGES csak CAD tesszellálási rétegen keresztül.\n- Tesztek: `tests/mesh-import-adapters.test.js`; a `test:export` script része.\n
+
+## Intelligens Mesh Repair – új, önálló alrendszer (tervezett)
+- `intelligens mesh repair.md` – A teljes alrendszer termék- és műszaki specifikációja: strukturált hibaminták, több javítási jelölt, kézi geometriai útmutatás, nem destruktív színkódolt preview, független visszaellenőrzés, kizárólag sikeres javításokból épülő tudásbázis és későbbi opcionális AI-integráció.
+- `jövő cél.md` – Az Intelligens Mesh Repair részletes, függőségi sorrendbe rendezett fejlesztési ütemterve 0–11. szakaszig.
+- Tervezett modulok (még nem tekintendők létrehozottnak): `js/meshPatternAnalyzer.js`, `js/meshRepairCandidates.js`, `js/meshGuidedRepair.js`, `js/meshRepairPreview.js`, `js/meshRepairLearning.js`, `js/meshRepairKnowledgeBase.js`, `js/meshRepairVerifier.js`, később `js/meshRepairAIAdapter.js`.
+- Meglévő kapcsolódási pontok: `js/meshRepair.js`, `js/meshImportAdapters.js`, `js/importWorkspace.js`, `js/threeViewport.js`; integrációjuk csak fokozatosan, regressziótesztekkel történhet.
+- Alapelv: AI nélküli, determinisztikus diagnosztika és mintafelismerés legyen az elsődleges. Az AI később csak ismeretlen/összetett esetekre és szabályrendszer-fejlesztésre szolgáljon.
+- A tudásbázisba kizárólag függetlenül visszaellenőrzött, sikeres javítás kerülhet; a felhasználói elfogadás önmagában nem elég.
+- Több jelöltet kell támogatni lapozható 1/N nézettel és külön viewer-előnézettel. A javítás csak külön felhasználói döntés és sikeres ellenőrzés után véglegesíthető.
+- A kézi útmutatás pontokat/pontpárokat, vezetővonalat és zárt kontúrt támogat; a jelöléseket modellkoordinátában kell tárolni.
+- A csonka 3MF fájlcsomag/XML-hibáját külön kell kezelni a visszanyerhető háló topológiai hibájától.
+- **Státusz:** elfogadott terv, implementáció még nem történt.
