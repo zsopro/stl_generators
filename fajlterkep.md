@@ -615,3 +615,6 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 - `.github/workflows/platform-ui-regression.yml` – célágra érkező push/PR eseményeknél futó platform UI CI.
 
 A Generátorok munkafelületei és belső logikája ebben a körben kizárva; a kategóriajegyzékben és főoldali navigációban való megjelenésük megmaradt.
+
+- `css/universalStudio.css` – desktop/mobil Studio elrendezés, aktív kategória panelek, olvashatóbb beállítások és rögzített mobil Viewer.
+- `js/studioWorkspace.js` – aktív beállítási kategória és hozzá tartozó Inspector-csoportok kezelése.
