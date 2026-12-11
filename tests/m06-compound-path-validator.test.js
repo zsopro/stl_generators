@@ -34,3 +34,18 @@ test("M06.13 validator rejects nested outer rings that would invert even-odd fil
  assert.equal(result.valid,false);
  assert.ok(result.errors.some(error=>error.includes("nem ágyazódhatnak")));
 });
+
+test("M06.13 validator rejects null ring entries without throwing",()=>{
+ const result=validateCompoundPath({type:"compoundPath",rings:[null]});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(error=>error.includes("érvénytelen gyűrűbejegyzést")));
+});
+test("M06.13 validator rejects a hole nested inside another hole",()=>{
+ const result=validateCompoundPath({type:"compoundPath",rings:[
+  ring("outer","outer",square(0,0,20,20)),
+  ring("hole-a","hole",square(2,2,18,18),"outer"),
+  ring("hole-b","hole",square(5,5,10,10),"outer")
+ ]});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(error=>error.includes("másik lyukba")));
+});

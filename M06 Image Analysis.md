@@ -1,202 +1,138 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.14 implementálva; a 3D generátorok közvetlen compound-path fogyasztása külön következő integrációs feladat. a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
+**Állapot: kódoldalon lezárva (M06.2–M06.14).** A jelen munkakörben a több-régiós vektorimport, a régiónkénti rétegképzés, a compound path validátor szélső esetei, a Worker fallback és a mentett elemzés visszaállítási versenyhelyzete is rendezve. A felhasználói böngészős tesztet a kérésnek megfelelően nem futtatjuk. A 3D litofán/dombor generátorok közvetlen compound-path fogyasztása külön 3D-generátor-integrációs feladat; nem része az M06 képelemző motor és Vector Engine közötti lezárt szerződésnek.
 
-## Cél és helye az architektúrában
+## Cél és adatfolyam
 
-Az M06 az M05 képelőkészítő kimenetét elemzi, de nem módosítja az eredeti képet. Önálló, DOM-független motor, amelyet a 3D képgenerátorok, a Vector Engine és a lézeres munkafolyamat is használhat.
+Az M06 az M05 előkészített raszterét elemzi, az eredeti képet nem módosítja, és a következő modulok számára megőrizhető, verziózott adatot ad.
 
-Adatfolyam: **eredeti kép → M05 előkészítés → M06 elemzés → strukturált eredmény → Vector Engine / generátor / lézer**.
+**Eredeti kép → M05 előkészítés → M06 elemzés → strukturált régió- és topológiai adat → Vector Engine / lézeres útvonalak.**
 
-## Első implementált képességek
+Az M06 motor DOM-független; a felület, a Worker és az alkalmazásprojekt-integráció külön adapterekben található.
 
-- RGBA puffer szerződés és bemeneti méretellenőrzés.
-- Fényesség/luminancia statisztika, hisztogram, átlag, szórás, minimum és maximum.
-- RGB átlag/minimum/maximum és átlátszó pixelek számlálása.
-- Otsu automatikus küszöbérték, kézi fix küszöbérték és lokális adaptív küszöbölés.
-- Lokális küszöbölés integrált összegképpel, állítható páratlan ablakmérettel és fényesség-eltolással.
-- Színalapú összefüggő régiócsoportosítás, RGB euklideszi színtávolság-tűréssel.
-- Régiónkénti átlagos RGB értékek megőrzése.
-- Előtér/háttér szegmentálás, invertálás.
-- 4- vagy 8-szomszédos összefüggő régiók felismerése.
-- Minimális régióméret alapú zajszűrés.
-- Régiónként terület, befoglaló téglalap, súlypont, átlagos luminancia, kerület és kontúrvonalak.
-- Az eredeti képpuffer változatlan marad; a kimenet külön maszkot és címkézőtömböt ad.
+## Fő API-k és adatmodell
 
-## API
+- `analyzeToneDistribution(image, options)` – tónus- és RGB-statisztika.
+- `calculateOtsuThreshold(histogram)` – Otsu küszöbérték.
+- `analyzeImage(image, options)` – teljes szegmentálás és geometriai elemzés.
+- `createImageAnalysisInput(prepared)` – M05 RGBA bemenet validálása és másolása.
+- `serializeAnalysisResult(result)` / `deserializeAnalysisResult(record)` – verziózott projektmentés.
+- `createVectorDocumentFromAnalysis(result, options)` – validált, szerkeszthető Vector Document előállítása.
 
-`analyzeToneDistribution(image, options)` – tónus- és színstatisztika.
+A bemenet `{ width, height, data }`, ahol a `data` RGBA sorrendű, négy bájt/pixel puffer. A kimenet tartalmazza a forrásméretet és metadata-t, a tényleges beállításokat, tónusstatisztikát, bináris `Uint8Array` maszkot, `Int32Array` régiócímkéket és a régiónkénti geometriát/statisztikát.
 
-`calculateOtsuThreshold(histogram)` – Otsu küszöbérték.
+A régiók megőrzik a területet, befoglaló téglalapot, súlypontot, kerületet, átlagos luminanciát és RGB-t, a kontúrokat, a nyers és egyszerűsített gyűrűket, a lyuk-szülő kapcsolatot, valamint a topológiai érvényességi adatokat.
 
-`analyzeImage(image, options)` – teljes elemzés és szegmentálás.
+## Megvalósítási szakaszok
 
-Bemenet: `{ width, height, data }`, ahol a `data` RGBA sorrendű, négy bájt/pixel puffer.
+### M06.2 – M05 integráció és képátadási szerződés
+- A `Preview2DPanel.getPreparedImageData()` külön RGBA rasztert ad az aktuális alakzatmaszk, margó, zoom, eltolás és tükrözés alapján.
+- A maszkon kívüli pixelek átlátszóak; az eredeti kép és a preview forrása változatlan.
+- Az alapértelmezett előkészített raszter legfeljebb 1024 × 1024 pixel.
+- Az adapter saját pufferbe másol, így az elemzés nem módosíthatja és nem detach-elheti az M05/preview adatát.
+- Képfeltöltéskor, előkészítési beállítás változásakor és projektmegnyitáskor frissül az elemzés.
 
-Alapbeállítások: Otsu küszöb, nem invertált maszk, 4-es konnektivitás, 1 pixeles minimális régió.
+### M06.3–M06.4 – Elemzőfelület, tónus- és színrégiók
+- Otsu, kézi és lokális adaptív küszöbölés; invertálás; luminancia- és színalapú mód.
+- A lokális küszöb integrált összegképpel számol, állítható páratlan ablakkal és fényesség-eltolással.
+- A színmód szomszédos pixeleket RGB euklideszi színtávolság alapján csoportosít.
+- 4/8 szomszédság, minimális régióméret és színtávolság-tűrés állítható.
+- Hisztogram, globális statisztika, régiólista és részletes régióadatok jelennek meg.
+- A régiók kattintással vagy az előnézeti képen választhatók ki; több régió importálási kijelölése külön checkboxokkal történik.
 
-## Kimeneti szerződés
+### M06.5 – Topológia és kontúrkezelés
+- Irányított pixelhatár-élekből zárt kontúrhurkok készülnek.
+- A külső kontúrok és a belső lyukak külön gyűrűként maradnak meg, azonosítóval és parent kapcsolattal.
+- A gyűrűk nyers pontsora megmarad; a Douglas–Peucker-alapú zárt kontúregyszerűsítés külön `simplifiedPoints` adatot ad.
+- Egyszerűsítéskor a gyűrű irányultsága és önmetszés ellenőrzött; hibás egyszerűsítésnél az eredeti pontsor marad.
+- A kontúrlimit vagy nyitott határhurok `contoursTruncated` jelzőt és érvénytelen topológiát eredményez. Ilyen geometriát a vektoradapter nem enged tovább.
 
-- `version`: eredményséma verziója.
-- `source`: képméret.
-- `settings`: ténylegesen használt küszöb- és szegmentálási beállítások.
-- `tone`: globális tónus- és RGB-statisztika.
-- `segmentation.mask`: bináris Uint8Array maszk.
-- `segmentation.labels`: régióazonosítókat tartalmazó Int32Array.
-- `segmentation.regions[]`: régiómetrikák és kontúrok.
-- `statistics`: régió- és zajszűrési összesítő.
+### M06.6 – Worker, megszakítás és teljesítmény
+- A tiszta képelemző motor külön modul-Workerben fut.
+- Minden futás külön Worker-példányt és külön RGBA buffer-másolatot kap; a buffer transfer listával kerül átadásra.
+- Új futás vagy megszakítás esetén az előző Worker `terminate()` hívással leáll; a korábbi kérés `AbortError`-rel zárul.
+- A request ID védi a felületet az elavult válaszoktól.
+- Worker hiánya, létrehozási hibája vagy futás közbeni hibája esetén főszálas fallback fut. Ebben a módban a már futó szinkron számítás megszakítása nem garantálható; a felület jelzi a végrehajtási módot.
+- A teljesítményteszt 256×256 és 512×512 determinisztikus mintaképen smoke mérést végez; nem merev időkorlátos benchmark.
 
-A tömbök gépen belüli futásra készülnek. Az M06.6 Worker strukturált klónozással adja vissza őket; az M06.7 verziózott szerializáló explicit typed-array jelöléssel tárolja és állítja vissza őket.
+### M06.7 – Verziózott régióadatok és projektmentés
+- Az elemzési rekord `schemaVersion: 1` jelölést és külön engine-verziót tartalmaz.
+- A typed array-ek típusa explicit módon szerializálódik és visszaállításkor az eredeti típusuk áll helyre.
+- A projekt-repository sémája 2; az 1-es sémájú régi projektek továbbra is betölthetők.
+- A mentett M06 eredmény külön `analysis` mezőben található, nem keveredik a generátor state-tel.
+- Visszaállítás csak egyező előkészített raszterméret esetén történik; eltérésnél új elemzés indul.
+- A visszaállítás megszakítja az esetleg még futó Worker-kérést, ezért egy késői Worker-válasz nem írhatja felül a mentett eredményt. A mentett beállítások az UI vezérlőmezőibe is visszatöltődnek.
 
-## M06.2 – M05 integráció és képátadási szerződés
+### M06.8 – M05 előkészített raszter regresszió
+- Determinisztikus M05-output fixture: átlátszó maszkolású szürkeárnyalatos gyűrű/lyuk, két színmező, shape/transform metadata.
+- Ellenőrzi a pufferizolációt, a maszk peremét, a lyuktopológiát, a színrégiókat és a metadata megőrzését.
+- Ezek szintetikus M05-kimeneti fixture-ök, nem eredeti litofán/dombor forrásfotók. Valódi fotós regressziót nem állítunk késznek.
 
-- A `Preview2DPanel.getPreparedImageData()` a jelenlegi M05 előkészítési beállításokból (alakzatmaszk, margó, zoom, eltolás, tükrözés) előállít egy külön RGBA rasztert.
-- A maszk külső része átlátszóvá válik; az eredeti kép és a preview forrása változatlan.
-- A nagy képek alapértelmezett elemzési mérete legfeljebb 1024 × 1024 pixel, a forrásméret és az átméretezési arány metaadatként megmarad.
-- `js/imageAnalysisAdapter.js` validálja és másolja az M05 RGBA puffert, így az M06 saját, izolált bemeneti memóriával dolgozik.
-- Az alkalmazás indulásakor, képfeltöltéskor és projektmegnyitáskor frissül az elemzés.
+### M06.9 – Vector Document adapter
+- A régiókból natív `compoundPath` objektumok készülnek, milliméteres koordinátákkal és aránytartó skálázással.
+- A külső és lyukgyűrűk egy objektumon belül maradnak, megőrizve a szerepet és parent kapcsolatot.
+- Az M06 provenance (engine, régió/gyűrű ID, szerep, forrásméret, terület, szín/tónus és egyszerűsítési statisztika) a dokumentumba kerül.
+- A csonka, hibás vagy topológiailag érvénytelen geometriát az adapter elutasítja.
 
-## M06.3 – Vizuális elemzőfelület
+### M06.10 – Vector Editor átadás és Undo/Redo
+- A vektoros import előtt előnézet mutatja a forrásméretet, lapméretet, rajzterületet, régiókat, gyűrűket, lyukakat és kihagyott régiókat.
+- Jóváhagyáskor verziózott, öt perc után lejáró, egyszer használatos sessionStorage rekord adja át a dokumentumot az új Vector Editor lapnak.
+- A Vector Editor az adatot validálás után külön M06 rétegbe importálja.
+- A teljes import egyetlen meglévő SnapshotHistory művelet; Undo/Redo az egész importot kezeli.
 
-- `js/imageAnalysisUI.js` – eredeti előkészített raszter és szegmentált maszk egymás melletti előnézete.
-- Otsu, kézi vagy lokális adaptív küszöbölés; sötét/világos előtér; fényesség- vagy színalapú elemzés; minimális régióméret és 4/8 szomszédos kapcsolódás.
-- Luminanciahisztogram, régiószám, előtérpixel-szám, küszöbérték és tónusstatisztika.
-- Kattintható régiólista és közvetlen kijelölés az eredményképen.
-- A kijelölt régió részletes geometriai és statisztikai adatai: terület, befoglaló téglalap, súlypont, kerület, átlagos luminancia, kontúrok és kontúrpontok.
-- `getAnalysisResult()` és `getSelectedRegion()` API-n keresztül a teljes strukturált eredmény más modulok számára is elérhető.
-- A régiók `geometry` objektuma külön megőrzi a befoglaló téglalapot, súlypontot, kerületet és kontúrokat; a `statistics` objektum a pixelterületet és átlagos luminanciát. A korábbi felső szintű mezők kompatibilitásból szintén megmaradnak.
-- Ha egy kontúr eléri a beállított pontkorlátot, a régió `contoursTruncated` jelzője ezt rögzíti; a felület ezt külön megjeleníti, így a részleges kontúr nem téveszthető össze teljes geometriával.
-- Az M05 kép-előkészítési beállításainak módosításakor az M06 automatikusan újraelemzi az előkészített rasztert; a panel az Inspector újrarenderelésekor is megmarad.
-
-### Régió-adatmegőrzési szerződés
-
-Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket. A kompatibilitás miatt a korábbi felső szintű mezők is megmaradnak. A teljes elemzési eredmény a `ImageAnalysisUI` példányban marad elérhető az újraelemzésig; a tartós projektmentéshez később külön verziózott szerializáló és projekt-repository integráció szükséges.
-
-
-## M06.4 – Adaptív és színalapú régióelemzés
-
-- A küszöbölési módok között az Otsu, a kézi/fix és a lokális adaptív mód választható.
-- A lokális mód minden pixelhez a környező ablak átlátszatlan pixeleinek átlagos luminanciájából számít küszöböt. A lokális ablakméret és az eltolás állítható; az ablakméret páratlan értékre normalizálódik.
-- A lokális átlag számítása integrált összegképpel történik, ezért a szomszédsági átlag lekérdezése nem igényel minden pixelnél teljes ablakbejárást.
-- A külön színalapú mód az átlátszatlan pixeleket szín szerint csoportosítja. A szomszédos pixelek akkor tartoznak ugyanabba a régióba, ha RGB euklideszi távolságuk a megadott tűrésen belül marad.
-- A színalapú módnál a 4/8 szomszédság, a minimális régióméret és a színtávolság-tűrés külön szabályozható.
-- A régiók az eddigi geometriai mezők mellett megőrzik az átlagos RGB színt (meanRgb), mind a régió felső szintjén, mind a statistics objektumban.
-- Az eredmény verziója m06.4; a ténylegesen használt küszöbölési és színcsoportosítási paraméterek a settings objektumban szerepelnek.
-
-
-## M06.5 – Topológia és kontúrkezelés
-
-- A kontúrkövetés irányított pixelhatár-éleket épít, majd az élek irányát és a fordulási prioritást figyelembe véve zárt hurkokká fűzi őket. Ez a csúcsban csak átlósan érintkező pixeleknél is különálló határhurkokat tart meg.
-- Minden régió geometry.rings[] tömbje külön kezeli a zárt gyűrűket. A régi contours[] tömb változatlanul elérhető a kompatibilitás miatt.
-- A gyűrűk metaadatai: azonosító, nyers pontok, egyszerűsített pontok, előjeles és abszolút terület, kerület, irányultság, szerep (külső kontúr vagy belső lyuk), valamint a lyuk befoglaló külső gyűrűjének azonosítója.
-- A külső kontúrok óramutató járásával egyező, a lyukak ellentétes irányú bejárást kapnak a képi koordinátarendszerben. A lyukak a befoglaló külső gyűrűhöz kapcsolódnak.
-- A régió topology mezője megadja a külső kontúrok és lyukak számát, a befoglaló nélküli lyukakat, az Euler-karakterisztikát, a kontúrok zártságát és az összesített topológiai érvényességet. Az Euler-karakterisztika a régió egy összefüggő komponensét és a benne lévő lyukakat veszi figyelembe; átlósan érintkező 8-konnektivitású pixeleknél ezért a különálló külső határhurkok száma nem azonos a komponensek számával.
-- A Douglas–Peucker-alapú zárt kontúregyszerűsítés külön simplifiedPoints adatot ad. A nyers kontúr mindig megmarad; az egyszerűsítés nem írja felül a pontos pixelhatárt, ellenőrzi a gyűrű irányultságát és az önmetszést. A túl összetett egyszerűsített gyűrűknél a biztonsági ellenőrzés az eredeti pontsort tartja meg.
-- A felületen állítható a kontúregyszerűsítés tűrése, és a kijelölt régiónál látható a külső kontúrok, lyukak, Euler-karakterisztika, zártság és egyszerűsített pontok száma.
-- Az eredmény verziója m06.5. A kontúrlimit vagy nyitott határhurok esetén a contoursTruncated jelző figyelmeztet; a részleges kontúr nem tekinthető gyártásra kész geometriának.
-
-### M06.5 regressziós tesztek
-
-A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a lyuk befoglaló gyűrűhöz rendelését, az átlósan érintkező 8-konnektivitású komponens külön határhurkait, a kontúregyszerűsítést és a részleges gyűrűk biztonságos elutasítását. Az M06 tesztcsomag az M06.8 és M06.9 tesztekkel együtt 26/26 sikeres GitHub Actions tesztet adott. A teljes 3D regressziós workflow tesztcsoportjai is zöldek: generátor 9/9, export 77/77, M06 26/26, parametric 10/10. A lézeres workflow szintén sikeres.
-
-## M06.6 – Web Worker, megszakítás és teljesítmény
-
-- js/imageAnalysisWorker.js külön modul-Workerben futtatja a tiszta analyzeImage() motort; a DOM és a preview főszálon marad.
-- js/imageAnalysisWorkerClient.js minden futtatáshoz külön Worker-példányt indít. Az RGBA puffer külön másolatot kap, és annak ArrayBufferje transfer listával kerül átadásra; az M05/preview puffer nem kerül átadásra és nem válik detached állapotúvá.
-- Új elemzés indításakor az előző Worker terminate() hívással valóban leáll. A megszakítás gomb ugyanezt teszi; az előző Promise AbortErrorrel lezárul, így nincs beragadt UI-állapot.
-- A request ID védi a felületet az elavult válaszoktól. A Workerben futó szinkron algoritmus nem próbál üzenetből megszakítást feldolgozni: a tényleges leállítás a Worker terminálásával történik.
-- Worker nélküli környezetben a kliens szinkron fallbacket használ. Ebben a fallback módban a futó JS-számítás megszakítása nem garantálható; a felület jelzi, hogy a feldolgozás a főszálon történt.
-- A felület mutatja a feldolgozási időt és a végrehajtási módot, valamint külön Megszakítás gombot ad.
-- A tests/image-analysis-performance.test.js 256×256 és 512×512 determinisztikus mintaképen futtat teljes motoros smoke/performance mérést. Ezek nem merev időkorlátos benchmarkok; az időt kiírják, a kimenet szerkezeti épségét ellenőrzik. A GitHub Actions mért eredménye 84,2 ms (256×256) és 146,4 ms (512×512) volt az adott futtatókörnyezetben.
-
-## M06.7 – Verziózott régióadatok és projektmentés
-
-- js/imageAnalysisPersistence.js az elemzési eredményt schemaVersion: 1 burkolattal menti, az engine verzióját külön megőrzi.
-- A Uint8Array, Uint8ClampedArray, Int32Array és egyéb engedélyezett typed array típusok explicit típusjelöléssel és értéklistával szerializálódnak; visszaállításkor az eredeti typed array típus áll helyre.
-- A geometriai objektumok, gyűrűk, pontsorok, statisztikák, beállítások, maszk és régiócímkék is megmaradnak.
-- A projekt-repository sémája 1-ről 2-re bővült. Az 1-es sémájú régi projektek továbbra is betölthetők; hiányzó elemzési adat esetén a felület újraelemzést indít.
-- Projektmentéskor az aktuális M06 eredmény külön analysis mezőbe kerül, nem keveredik a generátor state objektumával. Projektmegnyitáskor az eredmény csak akkor áll vissza, ha az előkészített raszter mérete egyezik a mentett forrásmérettel; egyébként friss elemzés készül.
-- A tests/image-analysis-persistence.test.js ellenőrzi a typed array-ek és a beágyazott geometriai adatok körkörös mentését, valamint a hibás/verzióidegen rekordok elutasítását.
-
-
-## M06.8 – M05 előkészített raszter regresszió
-
-- Új determinisztikus M05-kimeneti tesztminták: kör alakú, átlátszó maszkolású szürkeárnyalatos gyűrű/lyuk; két színmezős előkészített kép; transzformációs és méret-metaadatok.
-- A tesztek a M05→M06 pufferizolációt, a maszk átlátszó peremének kizárását, a lyuk topológiáját, a színrégiók elkülönítését és a forrás-metaadatok megőrzését ellenőrzik.
-- A jelenlegi repóban és a megtalált Library állományok között nem volt elérhető eredeti, nyers litofán/dombor forrásfotó; a találatok felületi képernyőképek/mockupok voltak. Ezért a mostani tesztek reprodukálható M05-kimeneti fixture-ök, nem valódi fotókon futó regressziók. A valódi fotós elfogadási tesztet külön nyitva hagyjuk, és nem állítjuk késznek.
-- Tesztfájlok: tests/m06-m05-fixtures.js és tests/image-analysis-m05-regression.test.js.
-
-## M06.9 – Vector Document adapter
-
-- Új js/imageAnalysisVectorAdapter.js: createVectorDocumentFromAnalysis() az M06 strukturált régió- és gyűrűadataiból a meglévő js/vector/ Vector Document modellbe készít szerkeszthető geometriát.
-- A raszterkoordinátákat aránytartó módon milliméterre skálázza, a megadott lapméret közepére helyezi, és az eredeti képarányt megtartja.
-- M06.12 óta minden régió egy natív compoundPath objektumként kerül át; a külső és lyukgyűrűk egy objektumon belül, külön szereppel és szülőkapcsolattal maradnak meg.
-- A forrásproveniencia az objektum analysisSource mezőjében megmarad: M06 engine-verzió, régió- és gyűrűazonosító, külső/lyuk szerep, szülőgyűrű, forrásméret, terület, szín/tónus és egyszerűsítési statisztika.
-- A Vector Document sémaverzió 7-ről 8-ra emelkedett; a régi dokumentumok továbbra is normalizálhatók, az új analysisSource mező hiányában null értéket kap.
-- A hibás, csonka vagy topológiailag érvénytelen régiókat az adapter elutasítja; nem készít részleges, gyártásra alkalmatlan útvonalat.
-- M06.12 natív compoundPath modellt vezetett be. Az SVG-megjelenítés az even-odd kitöltési szabályt használja, a lézeres útvonal-generálás pedig a külső és lyukgyűrűket külön vonalként vagy közös even-odd scanline kitöltésként dolgozza fel.
-- Tesztfájl: tests/image-analysis-vector-adapter.test.js; ellenőrzi a mm skálázást, a lyuk-szülő kapcsolatot, a JSON projekt round-tripet és az érvénytelen topológia elutasítását.
-
-## M06.10 – Vector Editor átadás, előnézet és visszavonás
-
-- Az M06 panelen megjelent a „Vektoros import előnézete” művelet. A párbeszédablak a forrásméretet, a vektorlap és rajzterület méretét, a régiók, kontúrok/objektumok és lyukak számát, valamint a topológiai korlátozásra figyelmeztető üzenetet mutatja.
-- Jóváhagyáskor a Vector Document verziózott, lejáró, egyszer használatos sessionStorage átadási rekordként kerül a Vector Editor új lapjára. Nem kerül globális window változóba és nem írja felül a meglévő projektfájlt.
-- A Vector Editor az adatot validálás után külön „M06 képelemzés” rétegbe importálja. A régiócsoportok külön csoportazonosítót kapnak, az analysisSource provenance mezőket az objektummodell megőrzi.
-- Az egész import egyetlen SnapshotHistory lépés. Az Undo visszaállítja az import előtti dokumentumot; a Redo újra alkalmazza a teljes importot.
-- Az átadási híd ellenőrzi a sémaverziót, a dokumentum alapadatait és az ötperces lejáratot; a rekord fogyasztáskor törlődik.
-- Új teszt: tests/m06-vector-import-bridge.test.js; ellenőrzi az egyszeri fogyasztást, a lejáratot és a sérült/verzióidegen payload elutasítását.
-- A projekt- és editor oldali import UI böngészős kézi ellenőrzése még szükséges. A Node teszt önmagában nem bizonyítja a popup/sessionStorage böngészőviselkedést.
-
-## M06.12 – Natív compound path és lyukgeometria
-
-- A Vector Document sémaverzió 8-ról 9-re emelkedett; a régi projektek továbbra is normalizálhatók.
-- Új objektumtípus: compoundPath. Egy régió egyetlen szerkeszthető objektum, amely több, külön azonosított gyűrűt tartalmaz. Minden gyűrű megőrzi a külső/lyuk szerepet, a parentRingId kapcsolatot és a gyűrűszintű M06 provenance adatot.
-- Az SVG renderer az összes gyűrűt egy path elembe rajzolja, even-odd kitöltési szabállyal. A rétegek, kijelölés, mozgatás, méretezés és projekt-JSON round-trip az egész compound objektumot együtt kezeli.
-- A lézeres toolpath generator vonalas módban külön útvonalat készít minden gyűrűhöz; kitöltéses módban az összes gyűrű metszéspontját együtt párosítja, így a lyukak nem kapnak gravírozási kitöltést.
-- Teszt: tests/m06-compound-path.test.js – sémamentés, transzformáció, külső/lyuk vonalútvonal és even-odd scanline kitöltés.
-
-## M06.13 – Gyártási geometria validálása
-
-- Új js/vector/compoundPathValidator.js validálja a compoundPath gyűrűit: véges koordináták és legalább három pont, nem nulla terület, önmetszés, érvényes szerep, lyuk-szülő kapcsolat, lyuk befoglalása és gyűrűk közötti határmetszés.
-- Az M06 adapter minden létrehozott compound path objektumot import előtt validál. Hibás geometria esetén az import megszakad; nem készül részleges vagy csendben javított útvonal.
-- Opcionális minimális élhossz figyelmeztetés kérhető. A validátor nem módosítja a bemeneti geometriát; automatikus javítás külön, visszavonható fejlesztés marad.
-- Teszt: tests/m06-compound-path-validator.test.js – érvényes lyuk, önmetsző kontúr, szülőn kívüli lyuk és nem módosító figyelmeztetés.
-
-## M06.11 – Régiószintű import
-
-- Az M06 vektoradapter támogatja a `regionIds` szűrőt: a teljes elemzés helyett kizárólag a kijelölt régiók gyűrűit készíti elő.
-- Az import-előnézetben bekapcsolható a „Csak a kijelölt régió importálása” opció. Kijelölés nélkül a művelet nem indítható el.
-- Az előnézet külön jelzi az importált és kihagyott régiók számát; a létrehozott objektumok megőrzik a kiválasztott régió eredeti azonosítóját és gyűrűprovenienciáját.
-- A teljes import és a részleges import ugyanazt a Vector Editor réteges, visszavonható átadási útvonalat használja.
-- A regressziós teszt több régiót szimulál, ellenőrzi a kiválasztott régió azonosítóját, a kihagyott régió számlálását és a nem létező régió elutasítását.
-
-## M06.11–M06.14 – implementációs bontás
-
-A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.14 specifikációt. Az alábbi bontás ezért a meglévő M06 adatmodell és Vector Engine architektúra alapján rögzített fejlesztési sorrend, nem korábbi, már elfogadott specifikáció.
-
-### M06.11 – Régiószintű import és beállítások
-**Állapot: implementálva**
-- Teljes elemzés vagy csak egy kijelölt régió importálása.
-- A régióazonosító és a gyűrűproveniencia megőrzése; az előnézet külön jelzi a kihagyott régiók számát.
-- Több régió együttes kijelölése és külön rétegre bontása a következő bővítés része.
+### M06.11 – Több-régiós import
+- Az adapter egy vagy több `regionIds` azonosítót fogad.
+- A hiányzó vagy részben érvénytelen régióazonosítókat elutasítja; nem importál csendben csak részhalmazt.
+- Az UI több régiót enged kijelölni és az import-előnézetben jelzi az importált/kihagyott régiókat.
+- A Vector Editor a régióazonosító alapján minden régió objektumait külön rétegbe helyezi.
+- Az összes régió egyetlen Undo/Redo lépés marad.
 
 ### M06.12 – Compound path és lyukgeometria
-**Állapot: implementálva.** A Vector Document v9 compoundPath objektumot, even-odd SVG renderelést és lyukérzékeny lézeres útvonal-generálást használ.
+- A Vector Document sémaverzió 9.
+- A renderer egy SVG path-ben, even-odd kitöltéssel jeleníti meg a külső és belső gyűrűket.
+- A transzformációk és a bounds számítás a teljes compound objektum összes gyűrűjét kezelik.
+- A lézeres vonalas toolpath minden gyűrűt külön útvonalként tart meg; a kitöltéses scanline a lyukakat kihagyja.
 
-### M06.13 – Gyártási geometria ellenőrzése
-**Állapot: implementálva.** A validátor önmetszést, területet, lyukbefoglalást, parent kapcsolatot és gyűrűhatár-metszést ellenőriz; a hibás geometriát elutasítja, és nem javítja át észrevétlenül.
+### M06.13 – Gyártási geometria validálása
+- Ellenőrzi az objektumtípust, gyűrűk jelenlétét, egyedi/nem üres ID-kat, véges koordinátákat, legalább három pontot, nulla hosszúságú éleket, nulla területet és önmetszést.
+- Ellenőrzi a gyűrűszerepet, a lyuk-szülő kapcsolatot, a lyuk összes csúcsának befoglalását, a lyukak egymásba ágyazását, a külső gyűrűk nestingjét és a gyűrűhatárok metszését/érintését.
+- Az élhossz-küszöb opcionális figyelmeztetés; a validátor nem módosítja a geometriát.
+- A szakaszvizsgálat térbeli rácsos előszűrést alkalmaz, hogy a tipikus kontúroknál ne kelljen minden élpárt teljesen összehasonlítani.
 
-### M06.14 – Végponttól végpontig M06 → Vector regresszió
-**Állapot: implementálva a M06 és Vector Engine közötti adatfolyamra.**
-- E2E teszt: M05 előkészített raszter → M06 elemzés → validált compoundPath → Vector Document mentés/visszatöltés → lézeres vonal- és even-odd kitöltési útvonalak.
+### M06.14 – Végponttól végpontig regresszió
+- Automatizált adatfolyam: M05 előkészített raszter → M06 elemzés → validált compoundPath → Vector Document mentés/visszatöltés → lézeres vonal- és even-odd kitöltési útvonalak.
 - Ellenőrzi a külső/lyuk topológiát és a provenance lánc megőrzését.
-- A közös 3D generátorok közvetlen compoundPath fogyasztása még külön integrációs feladat; a jelenlegi E2E nem állítja, hogy a litofán/dombor 3D mesh már az M06 compound pathból épül.
-- Eredeti, nyers litofán/dombor forrásfotókon végzett böngészős regresszió továbbra is szükséges; a jelenlegi szintetikus fixture-ök ezt nem helyettesítik. Ehhez eredeti forrásképfájl szükséges.
+- A böngészőablak/sessionStorage tényleges viselkedésének kézi ellenőrzése és eredeti forrásfotós elfogadás nem része a mostani automatizált tesztnek; ezeket a felhasználói tesztkörben lehet elvégezni.
 
+## Fő fájlok és tesztek
 
+- `js/imageAnalysis.js` – DOM-független képelemző motor.
+- `js/imageAnalysisAdapter.js` – M05 → M06 pufferátadás.
+- `js/imageAnalysisUI.js` – elemzőfelület és vektorimport-előnézet.
+- `js/imageAnalysisWorker.js`, `js/imageAnalysisWorkerClient.js` – Worker és fallback kliens.
+- `js/imageAnalysisPersistence.js` – elemzési eredmény szerializálása.
+- `js/imageAnalysisVectorAdapter.js` – M06 → Vector Document adapter.
+- `js/vector/m06ImportBridge.js` – egyszer használatos átadási rekord.
+- `js/vector/compoundPathValidator.js` – compound path gyártási validátor.
+- `tests/image-analysis*.test.js`, `tests/m06-*.test.js` – motor-, adapter-, fixture-, persistence-, validator-, bridge- és E2E tesztek.
 
-## Korlátok
+## Korlátok és hatókörhatár
 
-A Vector Editor compound path és a lézeres toolpath adatút már topológiahelyes; a 3D litofán/dombor generátorok közvetlen compoundPath bemenete még nem része az M06.14-nek.
+- A valódi, eredeti litofán/dombor forrásfotókon végzett regresszió nincs lefuttatva; a fixture-ök szintetikusak.
+- A Vector Editor sessionStorage átadását és a böngészős Undo/Redo viselkedést nem igazolja önmagában a Node E2E.
+- A luminancia/szín szerinti régióelemzés nem szemantikus objektumfelismerés és nem AI.
+- A 3D litofán/dombor generátorok közvetlen compoundPath-fogyasztása külön 3D-integrációs mérföldkő. Az M06 most a strukturált, validált képelemzést és a Vector Engine felé történő átadást zárja le.
 
-A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít; nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; a topológiai gyűrűk már külön kezelik a lyukakat és az átlós érintkezéseket, de összetett 8-konnektivitású alakzatok gyártási célú validálása továbbra is szükséges. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
+## Lezárási ellenőrzőlista
+
+- [x] M05 → M06 adatátadás és pufferizoláció.
+- [x] Tónus-, küszöb-, szín- és régióelemzés.
+- [x] Kontúrkövetés, lyuktopológia és egyszerűsítés.
+- [x] Worker, megszakítás, fallback és teljesítménysmoke teszt.
+- [x] Verziózott mentés és projekt-visszaállítási versenyhelyzet kezelése.
+- [x] M05 fixture-alapú regresszió.
+- [x] Vector Document compoundPath adapter és provenance.
+- [x] Egy vagy több régió kijelölése és külön réteges importja.
+- [x] Compound path validálás és szélsőeset-tesztek.
+- [x] M06 → Vector → projekt round-trip → lézeres toolpath E2E.
+- [ ] Felhasználói böngészős teszt és eredeti fotókkal végzett elfogadási teszt – a jelen kérés szerint kihagyva.

@@ -26,3 +26,15 @@ for(const size of [256,512]){
     console.info(`[M06 perf] ${size}×${size}: ${durationMs.toFixed(1)} ms; regions=${result.statistics.detectedRegions}`);
   });
 }
+
+test("M06.6 worker construction failure falls back to the main thread",async()=>{
+ const original=globalThis.Worker;
+ globalThis.Worker=class{constructor(){throw new Error("Worker blocked by policy");}};
+ try{
+  const {runImageAnalysis}=await import("../js/imageAnalysisWorkerClient.js?worker-fallback-test");
+  const data=new Uint8ClampedArray([0,0,0,255,255,255,255,255]);
+  const result=await runImageAnalysis({width:2,height:1,data},{threshold:127});
+  assert.equal(result.workerUsed,false);
+  assert.equal(result.result.source.width,2);
+ }finally{if(original===undefined)delete globalThis.Worker;else globalThis.Worker=original;}
+});

@@ -517,8 +517,8 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/imageAnalysisAdapter.js` – M05 előkészített RGBA raszterének izolált átadása az M06 motorhoz.
 - `js/imageAnalysisWorker.js` és `js/imageAnalysisWorkerClient.js` – elkülönített Worker-feldolgozás, valódi megszakítás és teljesítménymérés.
 - `js/imageAnalysisPersistence.js` – verziózott elemzési eredmény szerializálása és visszaállítása.
-- `js/imageAnalysisVectorAdapter.js` – M06 régiók és gyűrűk átalakítása a Vector Document milliméteres, szerkeszthető polyline objektumaivá, provenance metaadatokkal.
-- `js/vector/document.js` és `js/vector/objectModel.js` – Vector Document v8, M06 analysisSource metaadatok megőrzése.
+- `js/imageAnalysisVectorAdapter.js` – M06 régiók és gyűrűk átalakítása a Vector Document milliméteres, szerkeszthető compoundPath objektumaivá, provenance metaadatokkal; egy vagy több régió szűrt importja.
+- `js/vector/document.js` és `js/vector/objectModel.js` – Vector Document v9, compoundPath gyűrűk és M06 analysisSource metaadatok megőrzése.
 - `tests/m06-m05-fixtures.js` és `tests/image-analysis-m05-regression.test.js` – determinisztikus M05-kimeneti regressziós fixture-ök; valódi nyers forrásfotó még nincs a tesztanyagban.
 - `tests/image-analysis-vector-adapter.test.js` – Vector Document adapter, skálázás, lyukkapcsolat és projekt round-trip tesztjei.
 
@@ -526,16 +526,16 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 
 - `js/vector/m06ImportBridge.js` – egyszer használatos, lejáró sessionStorage átadási szerződés az M06 és a Vector Editor között.
 - `js/imageAnalysisUI.js` – M06 vektoros import előnézet és jóváhagyás.
-- `js/vector/editor.js` – M06 kontúrok importja külön rétegre, a meglévő SnapshotHistory használatával.
+- `js/vector/editor.js` – M06 objektumok régiónként külön rétegre importálása, a meglévő SnapshotHistory használatával; a teljes import egyetlen Undo/Redo lépés.
 - `tests/m06-vector-import-bridge.test.js` – átadási payload és lejárat regressziós tesztjei.
 - `css/layout.css` – M06 vektoros előnézeti párbeszédablak stílusai.
-- `M06 Image Analysis.md` – M06.10 megvalósítás és M06.11–M06.14 tervezett bontás.
+- `M06 Image Analysis.md` – az M06.2–M06.14 megvalósítás, lezárási ellenőrzőlista és hatókörhatár.
 
-- M06.11: `js/imageAnalysisVectorAdapter.js` támogatja a régióazonosító szerinti importot; `js/imageAnalysisUI.js` előnézeti kapcsolót és importált/kihagyott régiószámot jelenít meg; `tests/image-analysis-vector-adapter.test.js` ellenőrzi a részleges importot.
+- M06.11: `js/imageAnalysisUI.js` több régió egyidejű kijelölését és import-előnézetét támogatja; a Vector Editor a régióazonosítók alapján külön rétegeket hoz létre. A hiányzó régióazonosítók elutasítását teszt ellenőrzi.
 
 ## M06.12–M06.13 – Compound path és geometriai validáció
 
-- `js/vector/compoundPathValidator.js` – compound path gyűrűtopológia és gyártási geometria ellenőrzése.
+- `js/vector/compoundPathValidator.js` – compound path gyűrűtopológia és gyártási geometria ellenőrzése, egyedi ID-k, degenerate élek, teljes lyukbefoglalás és térbeli előszűrés.
 - `js/vector/document.js` – Vector Document schema v9, compoundPath gyűrűstruktúrával.
 - `js/vector/renderer.js` – even-odd compound path SVG-megjelenítés.
 - `js/vector/toolpathGenerator.js` – külön külső/lyuk vonalútvonalak és even-odd kitöltés.

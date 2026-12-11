@@ -6,7 +6,7 @@ function memoryStorage() {
   const values = new Map();
   return { getItem:key=>values.get(key)??null, setItem:(key,value)=>values.set(key,String(value)), removeItem:key=>values.delete(key), has:key=>values.has(key) };
 }
-const sample={version:8,name:"M06 teszt",width:100,height:100,objects:[{id:"v1",type:"polyline",analysisSource:{kind:"m06-image-analysis",regionId:1,ringId:1,role:"outer"}}]};
+const sample={version:9,name:"M06 teszt",width:100,height:100,objects:[{id:"v1",type:"compoundPath",rings:[{id:"1",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}],analysisSource:{kind:"m06-image-analysis",regionId:1,ringId:1,role:"outer"}}]};
 
 test("M06.10 handoff stores a versioned, expiring Vector Document and consumes it once",()=>{
   const storage=memoryStorage();

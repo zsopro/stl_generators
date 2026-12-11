@@ -1314,7 +1314,10 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 .m06-histogram-wrap{display:flex;flex-direction:column;gap:5px}.m06-histogram-wrap canvas{width:100%;height:64px;border-radius:6px}
 .m06-region-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .m06-region-list{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow:auto;margin-top:6px}
-.m06-region-row{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;background:var(--bg-app);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:7px;padding:7px;cursor:pointer}
+.m06-region-row{display:flex;align-items:center;justify-content:space-between;gap:7px;text-align:left;background:var(--bg-app);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:7px;padding:7px}
+.m06-region-row label{display:flex;align-items:center;gap:7px;flex:1;min-width:0;cursor:pointer}
+.m06-region-row label span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.m06-region-row>button{flex:0 0 auto;background:transparent;color:var(--text-muted);border:0;font-size:.62rem;cursor:pointer;padding:3px}
 .m06-region-row.is-selected{border-color:#fbbf24;background:rgba(251,191,36,.1)}
 .m06-region-row span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}.m06-region-row b{font-size:.68rem}
 .m06-region-row small,.m06-region-row span:last-child{font-size:.62rem;color:var(--text-muted)}

@@ -1,13 +1,13 @@
-import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js?v=m06-6-7-20261211-1";
+import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js?v=m06-15-worker-fallback-20261211-1";
 import { createImageAnalysisInput } from "./imageAnalysisAdapter.js";
-import { createVectorDocumentFromAnalysis } from "./imageAnalysisVectorAdapter.js?v=m06-vector-v9-1";
+import { createVectorDocumentFromAnalysis } from "./imageAnalysisVectorAdapter.js?v=m06-vector-multiregion-20261211-1";
 import { storeM06VectorHandoff } from "./vector/m06ImportBridge.js";
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export class ImageAnalysisUI {
   constructor(host,getPreparedImage) {
-    this.host=host; this.getPreparedImage=getPreparedImage; this.source=null; this.result=null; this.selectedRegionId=null; this.analysisRequestId=0; this.busy=false;
+    this.host=host; this.getPreparedImage=getPreparedImage; this.source=null; this.result=null; this.selectedRegionId=null; this.selectedRegionIds=new Set(); this.analysisRequestId=0; this.busy=false;
     this.mount();
   }
   mount() {
@@ -43,7 +43,7 @@ export class ImageAnalysisUI {
       <small class="m06-footnote">Az eredeti kép változatlan. A koordináták az M05 előkészített raszterének pixelkoordinátái.</small>`;
     this.host.append(panel); this.panel=panel;
     const vectorDialog=document.createElement("dialog");vectorDialog.id="m06VectorImportDialog";vectorDialog.className="m06-vector-dialog";
-    vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><label class="m06-region-import-option"><input type="checkbox" data-m06-selected-only> Csak a kijelölt régió importálása</label><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
+    vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><label class="m06-region-import-option"><input type="checkbox" data-m06-selected-only> Csak a kijelölt régiók importálása</label><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
     document.body.append(vectorDialog);this.vectorDialog=vectorDialog;
     vectorDialog.querySelectorAll("[data-m06-dialog-close]").forEach(button=>button.addEventListener("click",()=>vectorDialog.close()));
     vectorDialog.querySelector("[data-m06-selected-only]").addEventListener("change",()=>{if(vectorDialog.open)this.showVectorImportPreview();});
@@ -74,8 +74,8 @@ export class ImageAnalysisUI {
     try{
       const width=100,height=100,artWidth=80,artHeight=80;
       const selectedOnly=this.vectorDialog.querySelector("[data-m06-selected-only]").checked;
-      if(selectedOnly&&!this.selectedRegionId)throw new Error("Előbb jelölj ki egy régiót az elemzési listában.");
-      this.pendingVectorImport=this.getVectorDocument({pageWidthMm:width,pageHeightMm:height,artWidthMm:artWidth,artHeightMm:artHeight,...(selectedOnly?{regionIds:[this.selectedRegionId]}:{})});
+      if(selectedOnly&&!this.selectedRegionIds.size)throw new Error("Előbb jelölj ki legalább egy régiót az elemzési listában.");
+      this.pendingVectorImport=this.getVectorDocument({pageWidthMm:width,pageHeightMm:height,artWidthMm:artWidth,artHeightMm:artHeight,...(selectedOnly?{regionIds:[...this.selectedRegionIds]}:{})});
       const {summary,warnings}=this.pendingVectorImport;
       this.vectorDialog.querySelector("[data-m06-vector-summary]").innerHTML=`<dl><dt>Forrásméret</dt><dd>${summary.sourceWidth} × ${summary.sourceHeight} px</dd><dt>Vektorlap</dt><dd>${summary.pageWidthMm} × ${summary.pageHeightMm} mm</dd><dt>Rajzterület</dt><dd>${summary.artWidthMm.toFixed(2)} × ${summary.artHeightMm.toFixed(2)} mm</dd><dt>Importált régiók</dt><dd>${summary.regionCount}</dd><dt>Kihagyott régiók</dt><dd>${summary.skippedRegionCount}</dd><dt>Kontúrok / objektumok</dt><dd>${summary.ringCount} / ${summary.objectCount}</dd><dt>Belső lyukak</dt><dd>${summary.holeCount}</dd><dt>Egyszerűsített kontúrok</dt><dd>${summary.useSimplified?"igen":"nem"}</dd></dl>`;
       this.vectorDialog.querySelector("[data-m06-vector-warnings]").innerHTML=warnings.map(w=>`<p class="m06-vector-warning">${w}</p>`).join("");
@@ -97,7 +97,16 @@ export class ImageAnalysisUI {
     return createVectorDocumentFromAnalysis(this.result, options);
   }
   restoreAnalysisResult(result) {
-    if(!result||!result.segmentation?.regions||!result.segmentation?.mask||!result.segmentation?.labels) {
+    this.analysisRequestId++;
+    cancelImageAnalysis();
+    this.busy=false;
+    this.panel.querySelector('[data-m06="run"]').disabled=false;
+    this.panel.querySelector('[data-m06="cancel"]').disabled=true;
+    this.selectedRegionIds.clear();
+    this.pendingVectorImport=null;
+    if(!result||!result.segmentation?.regions||!result.segmentation?.mask||!result.segmentation?.labels||
+      result.segmentation.mask.length!==result.source?.width*result.source?.height||
+      result.segmentation.labels.length!==result.source?.width*result.source?.height) {
       this.setSourceImage();
       return false;
     }
@@ -108,13 +117,37 @@ export class ImageAnalysisUI {
     }
     this.source=createImageAnalysisInput(prepared);
     this.result=result;
+    const settings=result.settings||{};
+    if(["manual","local","otsu"].includes(settings.thresholdMode))this.thresholdSelect.value=settings.thresholdMode;
+    if(Number.isFinite(settings.threshold))this.thresholdValue.value=String(settings.threshold);
+    this.panel.querySelector('[data-m06="invert"]').checked=Boolean(settings.invert);
+    this.panel.querySelector('[data-m06="minArea"]').value=String(settings.minRegionArea??1);
+    this.panel.querySelector('[data-m06="connectivity"]').value=String(settings.connectivity===8?8:4);
+    this.modeSelect.value=settings.colorMode==="color"?"color":"luminance";
+    this.colorDistance.value=String(settings.colorDistance??36);this.colorDistanceOutput.value=this.colorDistance.value;
+    this.localWindow.value=String(settings.localWindowSize??31);this.localBias.value=String(settings.localBias??0);
+    this.simplifyTolerance.value=String(settings.contourSimplifyTolerance??0.75);this.simplifyOutput.value=this.simplifyTolerance.value+" px";
+    this.manualThreshold.hidden=this.thresholdSelect.value!=="manual";
+    this.localSettings.forEach(el=>el.hidden=this.thresholdSelect.value!=="local");
+    this.colorSetting.hidden=this.modeSelect.value!=="color";
     this.selectedRegionId=null;
+    this.panel.querySelector('[data-m06="vector-preview"]').disabled=!result.segmentation.regions.length;
     this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     return true;
   }
   getSelectedRegion() { return this.result?.segmentation.regions.find(region => region.id === this.selectedRegionId) || null; }
   setSourceImage() {
-    try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.selectedRegionId=null;this.run();}
+    this.analysisRequestId++;
+    cancelImageAnalysis();
+    this.busy=false;
+    this.result=null;
+    this.selectedRegionId=null;
+    this.selectedRegionIds.clear();
+    this.pendingVectorImport=null;
+    this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
+    this.panel.querySelector('[data-m06="run"]').disabled=false;
+    this.panel.querySelector('[data-m06="cancel"]').disabled=true;
+    try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.run();}
     catch(error){this.source=null;this.result=null;this.summary.textContent=`Az M05 kép előkészítése nem sikerült: ${error.message}`;this.clearCanvases();}
   }
   clearCanvases() {
@@ -123,7 +156,13 @@ export class ImageAnalysisUI {
     this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót.</p>";
   }
   async run() {
-    if(!this.source){this.summary.textContent="Tölts be képet az elemzés indításához.";this.clearCanvases();return;}
+    if(!this.source){
+      this.result=null;this.pendingVectorImport=null;this.busy=false;
+      this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
+      this.panel.querySelector('[data-m06="run"]').disabled=false;
+      this.panel.querySelector('[data-m06="cancel"]').disabled=true;
+      this.summary.textContent="Tölts be képet az elemzés indításához.";this.clearCanvases();return;
+    }
     const requestId=++this.analysisRequestId;
     this.pendingVectorImport=null;
     if(this.vectorDialog?.open)this.vectorDialog.close();
@@ -136,6 +175,7 @@ export class ImageAnalysisUI {
     const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
     const options={threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color"?"color":"luminance",colorDistance:Number(this.colorDistance.value),contourSimplifyTolerance:Number(this.simplifyTolerance.value)};
     this.result=null;
+    this.selectedRegionId=null;this.selectedRegionIds.clear();
     this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
     this.busy=true;runButton.disabled=true;cancelButton.disabled=false;this.summary.textContent="Elemzés folyamatban…";
     try {
@@ -192,8 +232,15 @@ export class ImageAnalysisUI {
   renderRegions() {
     const regions=this.result.segmentation.regions;
     if(!regions.length){this.regionList.innerHTML='<p class="m06-empty">A beállításokkal nem található régió.</p>';return;}
-    this.regionList.innerHTML=regions.map(r=>`<button type="button" class="m06-region-row ${r.id===this.selectedRegionId?"is-selected":""}" data-region-id="${r.id}"><span><b>Régió #${r.id}</b><small>${r.area.toLocaleString("hu-HU")} px · ${r.contours.length} kontúr</small></span><span>${r.bounds.width}×${r.bounds.height}</span></button>`).join("");
-    this.regionList.querySelectorAll("[data-region-id]").forEach(b=>b.addEventListener("click",()=>{this.selectedRegionId=Number(b.dataset.regionId);this.drawResult();this.renderRegions();this.renderDetails();}));
+    this.regionList.innerHTML=regions.map(r=>`<div class="m06-region-row ${r.id===this.selectedRegionId?"is-selected":""}"><label><input type="checkbox" data-region-select="${r.id}" ${this.selectedRegionIds.has(r.id)?"checked":""} aria-label="Régió #${r.id} importálásra kijelölése"><span><b>Régió #${r.id}</b><small>${r.area.toLocaleString("hu-HU")} px · ${r.contours.length} kontúr</small></span></label><button type="button" data-region-details="${r.id}" aria-label="Régió #${r.id} részletei">${r.bounds.width}×${r.bounds.height} · Részletek</button></div>`).join("");
+    this.regionList.querySelectorAll("[data-region-select]").forEach(input=>input.addEventListener("change",()=>{
+      const id=Number(input.dataset.regionSelect);
+      if(input.checked)this.selectedRegionIds.add(id);else this.selectedRegionIds.delete(id);
+      this.selectedRegionId=id;this.drawResult();this.renderRegions();this.renderDetails();
+    }));
+    this.regionList.querySelectorAll("[data-region-details]").forEach(button=>button.addEventListener("click",()=>{
+      this.selectedRegionId=Number(button.dataset.regionDetails);this.drawResult();this.renderRegions();this.renderDetails();
+    }));
   }
   renderDetails() {
     const r=this.result?.segmentation.regions.find(item=>item.id===this.selectedRegionId);
@@ -206,6 +253,6 @@ export class ImageAnalysisUI {
     if(x<t.x||y<t.y||x>t.x+t.w||y>t.y+t.h)return;
     const px=clamp(Math.floor((x-t.x)/t.w*this.source.width),0,this.source.width-1),py=clamp(Math.floor((y-t.y)/t.h*this.source.height),0,this.source.height-1);
     const id=this.result.segmentation.labels[py*this.source.width+px];
-    if(id>0){this.selectedRegionId=id;this.drawResult();this.renderRegions();this.renderDetails();}
+    if(id>0){this.selectedRegionId=id;this.selectedRegionIds=new Set([id]);this.drawResult();this.renderRegions();this.renderDetails();}
   }
 }

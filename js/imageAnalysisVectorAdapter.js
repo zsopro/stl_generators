@@ -1,5 +1,5 @@
 import { createDocument, addObject } from "./vector/document.js";
-import { validateCompoundPath } from "./vector/compoundPathValidator.js";
+import { validateCompoundPath } from "./vector/compoundPathValidator.js?v=m06-validator-20261211-1";
 
 const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 const validPoint=point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1]));
@@ -11,7 +11,7 @@ function validateAnalysis(result,options={}){
   }
   const selectedIds=Array.isArray(options.regionIds)?new Set(options.regionIds.map(Number)):null;
   const regions=selectedIds?result.segmentation.regions.filter(region=>selectedIds.has(Number(region.id))):result.segmentation.regions;
-  if(selectedIds&&(!selectedIds.size||!regions.length))throw new Error("A kijelölt M06 régió nem található az aktuális elemzésben.");
+  if(selectedIds&&(!selectedIds.size||!regions.length||regions.length!==selectedIds.size))throw new Error("A kijelölt M06 régiók egyike nem található az aktuális elemzésben.");
   let ringCount=0;
   for(const region of regions){
     const rings=region.geometry?.rings;

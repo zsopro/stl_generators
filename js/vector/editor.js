@@ -1,4 +1,4 @@
-import {createDocument} from "./document.js?v=m06-vector-v9"
+import {createDocument,normalizeDocument} from "./document.js?v=m06-vector-v9"
 import {addObject,clone,bounds} from "./objectModel.js?v=m06-vector-v9"
 import {render,exportSvg} from "./renderer.js?v=laser-transform-handles-1";
 import {SnapshotHistory} from "./history.js";
@@ -14,6 +14,7 @@ import {InteractionCore} from "../interaction/interactionCore.js";
 import {createLaserInteractionAdapter} from "../interaction/adapters/laser.js";
 import {optimizeToolpaths} from "./routeOptimizer.js?v=laser-routes-3";
 import {consumeM06VectorHandoff} from "./m06ImportBridge.js";
+import {validateCompoundPath} from "./compoundPathValidator.js?v=m06-validator-20261211-1";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 let doc=createDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
 const history=new SnapshotHistory(100);
@@ -289,24 +290,40 @@ function importM06VectorHandoff(){
  catch(error){status("M06 importálási hiba: "+error.message);return;}
  if(!imported)return;
  if(!Array.isArray(imported.objects)||!imported.objects.length){status("Az M06 átadott dokumentuma nem tartalmaz objektumot.");return;}
+ try{
+  imported=normalizeDocument(imported);
+  for(const object of imported.objects)if(object.type==="compoundPath"){
+   const report=validateCompoundPath(object);
+   if(!report.valid)throw new Error("A(z) "+object.id+" compound path érvénytelen: "+report.errors.join(" "));
+  }
+ }catch(error){status("M06 importálási validációs hiba: "+error.message);return;}
  snapshot();
- const layer=addLayer(doc,{name:"M06 képelemzés"});
- const groupMap=new Map(),prefix="m06-"+Date.now()+"-";
+ const regionLayers=new Map(),groupMap=new Map(),prefix="m06-"+Date.now()+"-";
+ let fallbackLayer=null;
  if(!doc.objects.length){doc.width=Math.max(10,Math.min(2000,imported.width));doc.height=Math.max(10,Math.min(2000,imported.height));}
  else {doc.width=Math.max(doc.width,imported.width);doc.height=Math.max(doc.height,imported.height);}
  const importedIds=[];
  for(const source of imported.objects){
-  const item=clone(source);
+  const item=clone(source),regionId=item.analysisSource?.regionId;
+  let layer;
+  if(Number.isInteger(Number(regionId))&&Number(regionId)>0){
+   const key=String(regionId);
+   if(!regionLayers.has(key))regionLayers.set(key,addLayer(doc,{name:"M06 · Régió #"+key}));
+   layer=regionLayers.get(key);
+  }else{
+   if(!fallbackLayer)fallbackLayer=addLayer(doc,{name:"M06 képelemzés"});
+   layer=fallbackLayer;
+  }
   if(item.groupId){if(!groupMap.has(item.groupId))groupMap.set(item.groupId,prefix+groupMap.size);item.groupId=groupMap.get(item.groupId);}
   item.layerId=layer.id;
   delete item.id;
   importedIds.push(addObject(doc,item).id);
  }
- doc.activeLayerId=layer.id;
+ if(importedIds.length)doc.activeLayerId=doc.objects.find(object=>object.id===importedIds.at(-1))?.layerId||doc.activeLayerId;
  selectedIds=importedIds;selected=importedIds.at(-1)||null;selectedNode=null;
  refresh();fitCanvas();
  $("saveState").textContent="M06 importálva · mentetlen";
- status(importedIds.length+" M06 kontúr importálva az új „M06 képelemzés” rétegbe. A teljes import egy lépésben visszavonható.");
+ status(importedIds.length+" M06 objektum importálva "+regionLayers.size+" régiórétegbe. A teljes import egy lépésben visszavonható.");
 }
 importM06VectorHandoff();
 refresh();setTool("select");fitCanvas();

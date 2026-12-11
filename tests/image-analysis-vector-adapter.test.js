@@ -65,3 +65,15 @@ test("M06.11 adapter imports only explicitly selected regions",()=>{
   assert.ok(adapted.document.objects.every(object=>object.analysisSource.regionId===2));
   assert.throws(()=>createVectorDocumentFromAnalysis(result,{regionIds:[999999]}),/nem található/);
 });
+
+test("M06.11 adapter imports multiple selected regions and rejects partial unknown selections",()=>{
+ const result=ringAnalysis(),second=structuredClone(result.segmentation.regions[0]);
+ second.id=2;second.geometry.rings=second.geometry.rings.map(ring=>({...ring,id:ring.id+100,parentRingId:ring.parentRingId?ring.parentRingId+100:null}));
+ result.segmentation.regions.push(second);
+ const adapted=createVectorDocumentFromAnalysis(result,{regionIds:[1,2]});
+ assert.equal(adapted.summary.regionCount,2);
+ assert.equal(adapted.summary.objectCount,2);
+ assert.equal(adapted.summary.skippedRegionCount,0);
+ assert.deepEqual(adapted.document.objects.map(object=>object.analysisSource.regionId),[1,2]);
+ assert.throws(()=>createVectorDocumentFromAnalysis(result,{regionIds:[1,999]}),/egyike nem található/);
+});
