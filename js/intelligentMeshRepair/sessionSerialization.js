@@ -92,7 +92,7 @@ export function createSessionBundle(payload) {
 export function assertSessionBundle(bundle) {
   if (!bundle || bundle.schemaVersion !== SCHEMA_VERSION || !bundle.sourceMesh ||
       !bundle.sourceFingerprint || !bundle.journalSeal || !bundle.historyDigest ||
-      !Array.isArray(bundle.candidates)) {
+      !bundle.candidateDigest || !Array.isArray(bundle.candidates)) {
     throw new TypeError("Unsupported or incomplete repair-session bundle.");
   }
   return true;
