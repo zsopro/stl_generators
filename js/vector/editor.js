@@ -13,6 +13,7 @@ import {ContextMenu} from "../interaction/contextMenu.js";
 import {InteractionCore} from "../interaction/interactionCore.js";
 import {createLaserInteractionAdapter} from "../interaction/adapters/laser.js";
 import {optimizeToolpaths} from "./routeOptimizer.js?v=laser-routes-3";
+import {consumeM06VectorHandoff} from "./m06ImportBridge.js";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 let doc=createDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
 const history=new SnapshotHistory(100);
@@ -282,4 +283,30 @@ $("openProjectBtn").onclick=()=>$("projectFile").click();$("projectFile").onchan
 $("exportSvgBtn").onclick=()=>download(exportSvg(doc),safeName(doc.name)+".svg","image/svg+xml");$("importSvgBtn").onclick=()=>$("svgFile").click();
 $("svgFile").onchange=async e=>{try{const xml=new DOMParser().parseFromString(await e.target.files[0].text(),"image/svg+xml");if(xml.querySelector("parsererror")||xml.documentElement.localName!=="svg")throw Error("Nem érvényes SVG.");const nodes=[...xml.querySelectorAll(":scope > rect,:scope > circle,:scope > ellipse,:scope > line,:scope > polyline")];snapshot();for(const n of nodes){const a=n.attributes,tag=n.localName;let o;if(tag==="rect")o=addObject(doc,{type:"rect",x:+a.x?.value||0,y:+a.y?.value||0,w:+a.width?.value||0,h:+a.height?.value||0});else if(tag==="circle"||tag==="ellipse"){const rx=+(a.rx?.value||a.r?.value||0),ry=+(a.ry?.value||a.r?.value||0);o=addObject(doc,{type:"ellipse",x:(+a.cx?.value||0)-rx,y:(+a.cy?.value||0)-ry,w:rx*2,h:ry*2});}else if(tag==="line")o=addObject(doc,{type:"line",x:+a.x1?.value||0,y:+a.y1?.value||0,w:(+a.x2?.value||0)-(+a.x1?.value||0),h:(+a.y2?.value||0)-(+a.y1?.value||0)});else{const vals=(a.points?.value||"").trim().split(/[ ,]+/).map(Number),points=[];for(let i=0;i+1<vals.length;i+=2)if(Number.isFinite(vals[i])&&Number.isFinite(vals[i+1]))points.push({x:vals[i],y:vals[i+1]});o=addObject(doc,{type:"polyline",points});}o.stroke=a.stroke?.value||"#111827";o.fill=a.fill?.value||"none";o.strokeWidth=+(a["stroke-width"]?.value||.5);}refresh();status(nodes.length+" SVG objektum importálva. Támogatott: rect, circle, ellipse, line, polyline.");}catch(err){status("SVG import hiba: "+err.message);}e.target.value="";};
 function safeName(s){return String(s||"vektorterv").replace(/[^\p{L}\p{N}_-]+/gu,"-").slice(0,60)||"vektorterv"}function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function importM06VectorHandoff(){
+ let imported;
+ try{imported=consumeM06VectorHandoff(window.sessionStorage);}
+ catch(error){status("M06 importálási hiba: "+error.message);return;}
+ if(!imported)return;
+ if(!Array.isArray(imported.objects)||!imported.objects.length){status("Az M06 átadott dokumentuma nem tartalmaz objektumot.");return;}
+ snapshot();
+ const layer=addLayer(doc,{name:"M06 képelemzés"});
+ const groupMap=new Map(),prefix="m06-"+Date.now()+"-";
+ if(!doc.objects.length){doc.width=Math.max(10,Math.min(2000,imported.width));doc.height=Math.max(10,Math.min(2000,imported.height));}
+ else {doc.width=Math.max(doc.width,imported.width);doc.height=Math.max(doc.height,imported.height);}
+ const importedIds=[];
+ for(const source of imported.objects){
+  const item=clone(source);
+  if(item.groupId){if(!groupMap.has(item.groupId))groupMap.set(item.groupId,prefix+groupMap.size);item.groupId=groupMap.get(item.groupId);}
+  item.layerId=layer.id;
+  delete item.id;
+  importedIds.push(addObject(doc,item).id);
+ }
+ doc.activeLayerId=layer.id;
+ selectedIds=importedIds;selected=importedIds.at(-1)||null;selectedNode=null;
+ refresh();fitCanvas();
+ $("saveState").textContent="M06 importálva · mentetlen";
+ status(importedIds.length+" M06 kontúr importálva az új „M06 képelemzés” rétegbe. A teljes import egy lépésben visszavonható.");
+}
+importM06VectorHandoff();
 refresh();setTool("select");fitCanvas();
