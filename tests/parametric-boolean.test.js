@@ -17,7 +17,7 @@ class FakeManifold {
   intersect(other){FakeManifold.calls.push(["intersect"]);return new FakeManifold();}
   status(){return 0;}
   isEmpty(){return false;}
-  getMesh(){return {numProp:3,vertProperties:new Float32Array([0,0,0,10,0,0,0,10,0,0,0,10]),triVerts:new Uint32Array([0,1,2,0,2,3])};}
+  getMesh(){return {numProp:3,vertProperties:new Float32Array([0,0,0,10,0,0,0,10,0,0,0,10]),triVerts:new Uint32Array([0,2,1,0,1,3,0,3,2,1,2,3])};}
   boundingBox(){return {min:[0,0,0],max:[10,10,10]};}
   volume(){return 100;}
   delete(){this.deleted=true;}
@@ -31,7 +31,7 @@ test("Manifold WASM initializes once and performs a Boolean union",async()=>{
   const kernel=createManifoldKernel({moduleFactory:async()=>({setup(){initCount++;},Manifold:FakeManifold,Mesh:FakeMesh,ErrorStatus:{NoError:0}})});
   const result=await kernel.booleanOperation([object("a"),object("b",5)],"union");
   assert.equal(initCount,1);
-  assert.equal(result.triangleCount,2);
+  assert.equal(result.triangleCount,4);
   assert.equal(result.volumeMm3,100);
   assert.ok(result.positions.every(Number.isFinite));
   assert.deepEqual(FakeManifold.calls.filter(call=>call[0]==="union").length,1);
@@ -53,7 +53,7 @@ test("Manifold level-set edge treatment generates rounded and chamfered box mesh
   const kernel=createManifoldKernel({moduleFactory:async()=>({setup(){},Manifold:FakeManifold,Mesh:FakeMesh,ErrorStatus:{NoError:0}})});
   const box={...object("box"),parameters:{widthMm:20,depthMm:16,heightMm:12}};
   const fillet=await kernel.edgeTreatment(box,"fillet",2);
-  assert.equal(fillet.triangleCount,2);
+  assert.equal(fillet.triangleCount,4);
   const filletCall=FakeManifold.calls.find(call=>call[0]==="levelSet");
   assert.ok(filletCall[1]>0,"rounded-box SDF must be positive inside");
   assert.ok(filletCall[2]<0,"rounded-box SDF must be negative outside");
