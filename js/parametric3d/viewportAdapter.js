@@ -7,7 +7,7 @@ import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
 export class ParametricViewportAdapter {
   constructor(container, { onSelect = () => {}, onTransformPreview = () => {}, onTransformStart = () => {}, onTransformCommit = () => {} } = {}) {
     this.container=container; this.callbacks={onSelect,onTransformPreview,onTransformStart,onTransformCommit};
-    this.objects=new Map(); this.selectedId=null; this.dragStart=null; this.disposed=false; this.activeTool="translate";
+    this.objects=new Map(); this.selectedId=null; this.dragStart=null; this.disposed=false; this.activeTool="select";
     const width=Math.max(1,container.clientWidth),height=Math.max(1,container.clientHeight);
     this.scene=new THREE.Scene(); this.scene.background=new THREE.Color(0x101520);
     this.camera=new THREE.PerspectiveCamera(42,width/height,.1,5000);
