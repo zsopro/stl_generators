@@ -24,8 +24,9 @@
     <div class="topbar-right">
       <button class="ghost-btn compact-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶</button>
       <button class="ghost-btn compact-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷</button>
+      <button class="ghost-btn compact-btn" id="openProjectBtn" type="button">Megnyitás</button>
       <button class="ghost-btn compact-btn" id="saveBtn" type="button">Mentés</button>
-      <button class="btn-primary compact-btn" id="exportBtn" type="button" title="Jelenet geometriai előnézetének ellenőrzése">Export előnézet</button>
+      <button class="btn-primary compact-btn" id="openExportManagerBtn" type="button">Exportálás</button>
     </div>
   </header>
 
@@ -101,6 +102,15 @@
       </aside>
     </div>
   </main>
+  <dialog class="parametric-project-dialog" id="projectDialog" aria-labelledby="projectDialogTitle">
+    <form method="dialog" class="parametric-project-card">
+      <div class="panel-heading"><div><small>HELYI PROJEKTEK</small><h2 id="projectDialogTitle">Projekt megnyitása</h2></div><button class="panel-icon-btn" value="cancel" aria-label="Bezárás">✕</button></div>
+      <label class="param-field">Mentett terv kiválasztása<select id="projectSelect"></select></label>
+      <p id="projectDialogEmpty" class="inspector-empty" hidden>Még nincs mentett Parametrikus 3D Studio projekt ezen az eszközön.</p>
+      <div class="parametric-project-actions"><button type="button" class="tool-btn" id="deleteProjectBtn">Projekt törlése</button><button type="button" class="btn-primary" id="loadProjectBtn">Megnyitás</button></div>
+      <p class="project-storage-note">A projektek ebben a böngészőben, helyben tárolódnak.</p>
+    </form>
+  </dialog>
   <div class="parametric-toast" id="studioToast" role="status" aria-live="polite"></div>
   <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
 </body>
