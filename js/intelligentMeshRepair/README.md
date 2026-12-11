@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 0 audit completed; implementation has not started.  
+**Status:** Phase 1 core implemented; automated CI verification pending.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
@@ -26,9 +26,10 @@ The subsystem is independent at the architectural level, but it must reuse the e
 
 These are architectural targets, not files that already exist:
 
-- `repairSession.js` – isolated repair session and source snapshot.
-- `repairCandidate.js` – candidate lifecycle, identity and provenance.
-- `legacyRepairAdapter.js` – controlled access to existing repair functions.
+- `meshClone.js` – defensive cloning for typed arrays, ArrayBuffers, DataViews, arrays and plain metadata objects.
+- `repairSession.js` – isolated session, private source snapshot, defensive getters and exclusive candidate selection.
+- `repairCandidate.js` – independent candidate mesh, metadata/diagnostics snapshots and guarded lifecycle.
+- `legacyRepairAdapter.js` – planned controlled access to existing repair functions; not implemented in Phase 1.
 - Later phases: pattern analyzer, candidate generator, guided repair, preview, verifier, knowledge base and optional AI adapter.
 
 Exact module boundaries may be adjusted after Phase 1 tests, but the immutable-source and verification gates are fixed.
