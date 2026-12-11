@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { importAny3DModel, listMeshImportFormats, detectMeshImportFormat } from "../js/meshImportAdapters.js";
+import { repairMeshConservatively } from "../js/meshRepair.js";
+
+function namedBlob(text,name,type="text/plain"){const blob=new Blob([text],{type});Object.defineProperty(blob,"name",{value:name});return blob;}
+
+test("mesh import registry separates active mesh formats from planned CAD formats",()=>{
+  const formats=listMeshImportFormats();
+  for(const id of ["stl","3mf","obj","ply","gltf","glb"])assert.equal(formats.find(x=>x.id===id).status,"available");
+  assert.equal(formats.find(x=>x.id==="step").status,"planned");
+  assert.equal(detectMeshImportFormat({name:"part.OBJ"}),"obj");
+});
+
+test("OBJ importer triangulates polygon faces and retains UV, normal and material-group metadata",async()=>{
+  const obj=[
+    "v 0 0 0","v 1 0 0","v 1 1 0","v 0 1 0",
+    "vt 0 0","vt 1 0","vt 1 1","vt 0 1","vn 0 0 1",
+    "usemtl Blue","f 1/1/1 2/2/1 3/3/1 4/4/1"
+  ].join("\n");
+  const result=await importAny3DModel(namedBlob(obj,"square.obj"));
+  assert.equal(result.mesh.vertexCount,4);
+  assert.equal(result.mesh.triangleCount,2);
+  assert.equal(result.mesh.uvs.length,8);
+  assert.equal(result.mesh.normals.length,12);
+  assert.equal(result.mesh.materials[1].name,"Blue");
+  assert.equal(result.mesh.triangleMaterials.length,2);
+});
+
+test("PLY ASCII importer reads vertices, polygon faces and RGB values",async()=>{
+  const ply=[
+    "ply","format ascii 1.0","element vertex 3",
+    "property float x","property float y","property float z",
+    "property uchar red","property uchar green","property uchar blue",
+    "element face 1","property list uchar int vertex_indices","end_header",
+    "0 0 0 255 0 0","1 0 0 0 255 0","0 1 0 0 0 255","3 0 1 2"
+  ].join("\n");
+  const result=await importAny3DModel(namedBlob(ply,"triangle.ply"));
+  assert.equal(result.mesh.triangleCount,1);
+  assert.deepEqual(Array.from(result.mesh.vertexColors),[1,0,0,0,1,0,0,0,1]);
+});
+
+test("repair preserves vertex attributes and per-face material assignments while adding a cap",()=>{
+  const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0]),indices:new Uint32Array([0,1,2]),vertexCount:3,triangleCount:1,
+    vertexColors:new Float32Array([1,0,0,0,1,0,0,0,1]),uvs:new Float32Array([0,0,1,0,0,1]),
+    normals:new Float32Array([0,0,1,0,0,1,0,0,1]),triangleMaterials:new Uint32Array([7])};
+  const result=repairMeshConservatively(mesh);
+  assert.equal(result.mesh.vertexColors.length,result.mesh.vertexCount*3);
+  assert.equal(result.mesh.uvs.length,result.mesh.vertexCount*2);
+  assert.equal(result.mesh.normals.length,result.mesh.vertexCount*3);
+  assert.equal(result.mesh.triangleMaterials.length,result.mesh.triangleCount);
+  assert.equal(result.mesh.triangleMaterials[0],7);
+});
