@@ -1,5 +1,5 @@
 let THREE = null, OrbitControls = null;
-import { import3DModel } from "./meshImport.js";
+import { importAny3DModel } from "./meshImportAdapters.js";
 import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
