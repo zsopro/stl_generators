@@ -47,6 +47,25 @@ test("candidate generator creates one independent candidate for repeated support
   assert.notEqual(candidate.getMesh().positions.buffer, session.getSourceMesh().positions.buffer);
 });
 
+test("candidate generator keeps distinct cleanup-only and planar-cap alternatives", async () => {
+  const session = await RepairSession.create({
+    sourceMesh: tetrahedron({ duplicate: true, omitFace: true })
+  });
+  const result = await generateRepairCandidates({ session });
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(
+    result.candidates.map(item => item.strategyId).sort(),
+    ["legacy.conservative.cleanup-only.v1", "legacy.conservative.planar-cap.v1"]
+  );
+  assert.equal(result.candidates[0].strategyId, "legacy.conservative.planar-cap.v1");
+  assert.ok(result.candidates[0].getDiagnostics().afterChecks.some(
+    item => item.name === "Nyitott élek" && item.status === "pass"
+  ));
+  assert.ok(result.candidates[1].getDiagnostics().afterChecks.some(
+    item => item.name === "Nyitott élek" && item.status === "warn"
+  ));
+});
+
 test("candidate ranking is deterministic and does not change candidate lifecycle", async () => {
   const session = await RepairSession.create({ sourceMesh: tetrahedron({ duplicate: true }) });
   const result = await generateRepairCandidates({ session });
