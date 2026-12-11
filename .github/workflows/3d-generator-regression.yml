@@ -21,6 +21,7 @@ jobs:
         run: |
           node --check js/exportManager.js
           node --check js/stlGenericExporter.js
+          node --check js/threeMFGenericExporter.js
           node --check js/zipPackager.js
           node --check js/objExporter.js
           node --check js/plyExporter.js
