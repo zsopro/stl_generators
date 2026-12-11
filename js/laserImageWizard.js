@@ -10,6 +10,7 @@ export function validateMachineHints(speed,power){
  return {speed:s,power:p};
 }
 const $=id=>document.getElementById(id);
+if(typeof document!=="undefined"){
 let sourceUrl="",processed=null,originalUrl="",showingOriginal=false,step=1,previewTimer=0,previewSequence=0;
 function status(message){$("wizardStatus").textContent=message;}
 function setStep(next){
@@ -68,3 +69,4 @@ $("showOriginal").onclick=()=>{showingOriginal=true;updatePreview();};$("showPro
 $("downloadImage").onclick=()=>{if(!processed)return;const link=document.createElement("a");link.href=processed.dataUrl;link.download="laser-elokeszitett-kep.png";link.click();status("A feldolgozott PNG exportálása elindult.");};
 $("showOriginal").disabled=false;$("showProcessed").disabled=true;
 const originalChange=$("sourceFile");originalChange.addEventListener("change",()=>{$("showOriginal").disabled=!sourceUrl;$("showProcessed").disabled=!processed;});
+}
