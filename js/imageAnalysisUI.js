@@ -47,7 +47,9 @@ export class ImageAnalysisUI {
     panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
   }
-  getAnalysisResult() { return this.result; }\n  getSelectedRegion() { return this.result?.segmentation.regions.find(region => region.id === this.selectedRegionId) || null; }\n  setSourceImage() {
+  getAnalysisResult() { return this.result; }
+  getSelectedRegion() { return this.result?.segmentation.regions.find(region => region.id === this.selectedRegionId) || null; }
+  setSourceImage() {
     try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.selectedRegionId=null;this.run();}
     catch(error){this.source=null;this.result=null;this.summary.textContent=`Az M05 kép előkészítése nem sikerült: ${error.message}`;this.clearCanvases();}
   }
