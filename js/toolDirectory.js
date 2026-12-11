@@ -21,13 +21,14 @@ function categoryLabel(cat,lang){return lang==="en"?(english.categories[cat.id]|
 function itemHref(item){return item.href||("tool.html?tool="+encodeURIComponent(item.id));}
 function itemMarkup(item,lang,mobile=false){
  const name=esc(label(item,lang)),live=item.status==="live";
- if(item.action==="ai")return mobile?'<button type="button" data-open-tool="navAi3DBtn">✦ '+name+'</button>':'<button type="button" class="nav-subitem" id="navAi3DBtn">✦ <span>'+name+'</span></button>';
- if(item.action==="emboss")return mobile?'<button type="button" data-open-tool="navEmbossBtn">◈ '+name+'</button>':'<button type="button" class="nav-subitem" id="navEmbossBtn">◈ <span>'+name+'</span></button>';
- if(item.action==="lithophane")return mobile?'<button type="button" data-open-tool="navLithophaneBtn">▧ '+name+'</button>':'<button type="button" class="nav-subitem" id="navLithophaneBtnGenerator">▧ <span>'+name+'</span></button>';
- const icon=live?"⌘": "·";
- const badge=live?(lang==="en"?"Open":"Megnyitás"):(lang==="en"?english.status:"Hamarosan");
  const cls=mobile?"app-menu-item":"nav-subitem";
- return '<a class="'+cls+'" href="'+esc(itemHref(item))+'"><span>'+icon+' '+name+'</span><small class="'+(live?"tool-status-live":"tool-status-soon")+'">'+badge+'</small></a>';
+ const status=live?(lang==="en"?"Available":"Elérhető"):(lang==="en"?english.status:"Hamarosan");
+ const badge='<small class="'+(live?"tool-status-live":"tool-status-soon")+'">'+status+'</small>';
+ if(item.action==="ai")return '<button type="button" class="'+cls+'" '+(mobile?'data-open-tool="navAi3DBtn"':'id="navAi3DBtn"')+'>✦ <span>'+name+'</span>'+badge+'</button>';
+ if(item.action==="emboss")return '<button type="button" class="'+cls+'" '+(mobile?'data-open-tool="navEmbossBtn"':'id="navEmbossBtn"')+'>◈ <span>'+name+'</span>'+badge+'</button>';
+ if(item.action==="lithophane")return '<button type="button" class="'+cls+'" '+(mobile?'data-open-tool="navLithophaneBtn"':'id="navLithophaneBtnGenerator"')+'>▧ <span>'+name+'</span>'+badge+'</button>';
+ const icon=live?"⌘":"·";
+ return '<a class="'+cls+'" href="'+esc(itemHref(item))+'"><span>'+icon+' '+name+'</span>'+badge+'</a>';
 }
 function renderMenus(data){
  const lang=language(),desktop=$("dynamicDesktopNav"),mobile=$("dynamicMobileNav");
