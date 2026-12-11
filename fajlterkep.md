@@ -336,3 +336,10 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/appShell.js` – glTF/GLB adapterek regisztrációja alkalmazásindításkor.
 - `tests/gltf-exporter.test.js` – glTF JSON, GLB bináris fejléc, mesh-attribútumok, transzformációk és mm→m skála tesztje.
 - `js/exportManager.js` – a glTF/GLB adapterek böngészős regisztráció után válnak elérhetővé; a Node tesztkörben továbbra is csak az OBJ/PLY adapterek alapértelmezettek.
+
+
+## Közös művelet-visszajelzés
+
+- `js/operationFeedback.js` – újrafelhasználható, nem modális folyamatállapot-vezérlő: indulás, futás, siker, hiba, opcionális valós százalékos előrehaladás.
+- `css/layout.css` – állapotsáv és animált futásjelző stílusai.
+- `tests/operation-feedback.test.js` – állapotátmenetek automatizált tesztjei.
