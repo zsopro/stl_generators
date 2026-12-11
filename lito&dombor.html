@@ -82,6 +82,8 @@
       color: #1c1203;
     }
 
+    .generator-intro{grid-column:1/-1;margin:0 0 2px}.generator-intro h1{margin:0 0 5px;font-size:clamp(1.15rem,2vw,1.45rem);font-weight:750}.generator-intro p{margin:0;color:var(--muted);font-size:.84rem}
+
     .container {
       display: grid;
       grid-template-columns: 395px 1fr;
@@ -696,11 +698,6 @@
 <body class="studio-app">
   <header class="studio-site-header">
     <a class="studio-brand" href="./category.html?category=printing" aria-label="Vissza a Nyomtatási generátorok kategóriához" title="Vissza a Nyomtatási generátorok kategóriához"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">3D STL Stúdió</span></a><span class="studio-mode-pill">3D NYOMTATÁSI GENERÁTOROK</span>
-    <div>
-      <h1>3D Litofán &amp; Érme Dombormű STL Stúdió</h1>
-      <p>Képből 3D nyomtatható átvilágítós litofán vagy kétoldalas dombormű érme / medál készítése</p>
-    </div>
-
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
       <nav class="group-nav" aria-label="Műveleti oldal váltó">
         <button type="button" id="pageTabLit" class="tab-btn active">1. Litofán generátor</button>
@@ -711,6 +708,7 @@
   </header>
 
   <div class="container">
+    <section class="generator-intro"><h1>3D Litofán &amp; Érme Dombormű STL Stúdió</h1><p>Képből 3D nyomtatható átvilágítós litofán vagy kétoldalas dombormű érme / medál készítése</p></section>
     <aside class="card">
       <div id="dropzone" class="dropzone">
         <input type="file" id="imageInput" class="visually-hidden-file" accept="image/*" />
