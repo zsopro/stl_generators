@@ -296,3 +296,16 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A kétujjas rácsnavigáció aktív állapota az utolsó ujj felemeléséig fennmarad, így a második ujj elengedése után a megmaradó ujj nem indít véletlen rajzolást.
 - A teljes UI-szabályrendszer a docs/studio-ui-design-system.md fájlban található.
 - [TESZTELENDŐ] Android Chrome normál/asztali nézet, böngészőzoom + rácszoom, eszköztár ki/be, beállítás panel ki/be, jobb kattintás és mentési/export munkafolyamatok.
+
+
+## Felhasználói fiók és projektkezelő – elfogadott fejlesztési irány (2026-12-11)
+
+- [ELFOGADOTT] A projektmentési motor a generátorok teljes Studio Core-integrációja előtt készül el, hogy az univerzális Studio már a közös mentési szolgáltatásra épüljön.
+- [ELFOGADOTT] A fejlesztési munkacsomag hat szakasza: (1) felhasználói fiók és adatmodell, (2) közös verziózott projektformátum, (3) helyi automatikus mentési motor, (4) projektkezelő felület, (5) profil és beállítások, (6) felhőszinkron és tárhelykezelés.
+- [ELFOGADOTT] Az előfizetési és fizetési rendszer külön, későbbi 7. szakasz; a jelenlegi munkacsomag nem valósítja meg.
+- [MEGLÉVŐ ALAP] A `js/projectRepository.js` IndexedDB-alapú helyi repository már létezik. A fejlesztés első lépése ennek és a jelenlegi projektműveleteknek az auditja, majd a közös projektformátumhoz igazított továbbfejlesztése; párhuzamos adattár nem készül.
+- [ELFOGADOTT UX] Desktopon többpaneles projektkezelő, tableten adaptív elrendezés, mobilon függőleges listába rendezett, teljes szélességű vízszintes projektkártyák.
+- [ELFOGADOTT MOBILKÁRTYA] Bal oldalon nagy, jól látható előnézeti kép; jobb oldalon név, típus/formátum és módosítási idő; külön kedvenc- és mentési/szinkronállapot-jelzés. A kártyák méretét és olvashatóságát nem szabad több projekt egyidejű megjelenítése érdekében feláldozni.
+- [ELFOGADOTT ARCULAT] A jelenlegi sötét navy/kék alap, lila kiemelés, türkiz/kék ikonok és zöld sikerjelzések maradnak; új, versengő színpaletta nem kerül be.
+- Részletes műszaki terv: `docs/user-account-project-storage-plan.md`.
+- Részletes reszponzív UI-specifikáció: `docs/project-manager-responsive-design.md`.
