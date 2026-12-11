@@ -51,8 +51,13 @@ test("M06.9 adapter rejects invalid page dimensions",()=>{
 
 test("M06.11 adapter imports only explicitly selected regions",()=>{
   const result=ringAnalysis();
-  const adapted=createVectorDocumentFromAnalysis(result,{regionIds:[result.segmentation.regions[0].id]});
+  const second=structuredClone(result.segmentation.regions[0]);
+  second.id=2;
+  second.geometry.rings=second.geometry.rings.map(ring=>({...ring,id:ring.id+100,parentRingId:ring.parentRingId?ring.parentRingId+100:null}));
+  result.segmentation.regions.push(second);
+  const adapted=createVectorDocumentFromAnalysis(result,{regionIds:[2]});
   assert.equal(adapted.summary.regionCount,1);
-  assert.equal(adapted.summary.skippedRegionCount,result.segmentation.regions.length-1);
+  assert.equal(adapted.summary.skippedRegionCount,1);
+  assert.ok(adapted.document.objects.every(object=>object.analysisSource.regionId===2));
   assert.throws(()=>createVectorDocumentFromAnalysis(result,{regionIds:[999999]}),/nem található/);
 });
