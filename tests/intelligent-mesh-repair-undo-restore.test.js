@@ -48,7 +48,7 @@ test("a new edit after undo clears the redo branch and candidates remain isolate
   const b = second.getMesh(); b.positions[1] = 0.2; second.replaceMesh(b);
   assert.equal(session.canRedo, false);
   assert.equal(first.getMesh().positions[0], 0);
-  assert.equal(second.getMesh().positions[1], 0.2);
+  assert.ok(Math.abs(second.getMesh().positions[1] - 0.2) < 1e-6);
   assert.equal(session.getSourceMesh().positions[1], 0);
 });
 
@@ -65,7 +65,7 @@ test("session bundle restores typed arrays, source fingerprint and append-only j
   assert.equal(await verifyMeshFingerprint(restored.getSourceMesh(), session.sourceFingerprint), true);
   assert.ok(restored.getSourceMesh().positions instanceof Float32Array);
   assert.ok(restored.getSourceMesh().indices instanceof Uint32Array);
-  assert.equal(restored.getCandidate(candidate.id).getMesh().positions[0], 0.4);
+  assert.ok(Math.abs(restored.getCandidate(candidate.id).getMesh().positions[0] - 0.4) < 1e-6);
   assert.equal(restored.selectedCandidateId, null);
   assert.equal(restored.getCandidate(candidate.id).status, "proposed");
   assert.equal(restored.canUndo, true);
