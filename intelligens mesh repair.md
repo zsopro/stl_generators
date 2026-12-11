@@ -220,3 +220,18 @@ A teljes alrendszer csak akkor tekinthető első stabil kiadásnak, ha a több-j
 ## 13. Kapcsolódó terv
 
 A szakaszos, függőségeket és belépési feltételeket is tartalmazó ütemterv a `jövő cél.md` fájlban található. A fájltérképben az alrendszer és tervezett moduljai is szerepelnek.
+
+## 14. 0. szakasz – meglévő rendszer auditjának eredménye
+
+Az új alrendszer saját kódterülete: `js/intelligentMeshRepair/`. A meglévő import-, mesh-, diagnosztikai és exportmodulok egyelőre megosztott infrastruktúraként maradnak. Az új rendszer adapteren keresztül használhatja őket; a legacy modulok nem függhetnek az új alrendszertől.
+
+A forráskód-audit részletes megállapításai a `js/intelligentMeshRepair/phase-0-audit.md` fájlban találhatók. Röviden:
+- a jelenlegi javító csak korlátozott, kis és közel síkbeli nyílásokat zár;
+- a jelenlegi importoldal egyetlen aktív modellt és egy javítási útvonalat kezel;
+- nincs még candidate/session adatmodell, több javítási lehetőség, nem destruktív preview vagy kézi geometriai útmutatás;
+- a részletes topológiai ellenőrzés nagy hálóknál kihagyható, ezért ezt a jövőbeli verifiernek explicit `unknown/skipped` állapotként kell kezelnie;
+- az újonnan létrehozott javítócsúcsok attribútum-interpolációját és anyag-hozzárendelését külön ellenőrizni kell.
+
+A vizsgált branch head automatizált CI-baseline-ja sikeres volt. Ez nem helyettesíti a böngészős és külső szeletelőben történő elfogadási tesztet.
+
+**Következő lépés:** 1. szakasz – Repair Session és Repair Candidate adatmodell, független forrásmásolatokkal és az eredeti háló változatlanságát igazoló tesztekkel.
