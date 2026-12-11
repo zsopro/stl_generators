@@ -245,7 +245,7 @@ async function generateGuidedRepairUI(){
     repairPreview=new RepairPreviewController(repairSession,candidates);
     renderCandidateState(repairPreview.show(candidates.length-1));
     $("candidateStatus").textContent="Az irányított javítás külön jelöltként elkészült. Válaszd ki, majd futtasd a független ellenőrzést.";
-    setStatus("Irányított javítási jelölt készült ("+result.guidanceType+"): "+result.addedTriangleCount+" új háromszög. Az eredeti modell változatlan.");
+    setStatus("Irányított javítás ("+result.guidanceType+"): "+result.candidateCount+" triangulációs változat készült. Az eredeti modell változatlan.");
   }catch(error){
     setStatus("Az irányított javítás nem készült el: "+(error.message||String(error)),true);
     $("guidanceStatus").textContent=error.message||String(error);
@@ -268,7 +268,7 @@ function renderCandidateState(view){
   panel.hidden=false;
   const candidate=view.candidate,meta=view.metadata||{},ranking=meta.ranking||{};
   $("candidateCounter").textContent=(view.index+1)+" / "+view.count;
-  $("candidateDescription").textContent=candidateStrategyLabel(candidate.strategyId)+" · kockázat: "+(meta.risk||"ismeretlen")+" · rangsorpont: "+(ranking.score??"—");
+  $("candidateDescription").textContent=candidateStrategyLabel(candidate.strategyId)+(meta.triangulationVariant?" · trianguláció: "+meta.triangulationVariant:"")+" · kockázat: "+(meta.risk||"ismeretlen")+" · rangsorpont: "+(ranking.score??"—");
   $("candidateStatus").textContent="Állapot: "+candidate.status+" · a forrásmodell változatlan.";
   $("candidatePrevious").disabled=view.count<2;
   $("candidateNext").disabled=view.count<2;
