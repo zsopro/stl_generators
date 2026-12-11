@@ -52,3 +52,12 @@ jobs:
           node --check js/importWorkspace.js
           node --check js/threeViewport.js
           node --check js/appShell.js
+          node --check js/projectRepository.js
+          node --check js/parametric3d/sceneDocument.js
+          node --check js/parametric3d/primitiveGeometry.js
+          node --check js/parametric3d/sceneController.js
+          node --check js/parametric3d/viewportAdapter.js
+          node --check js/parametric3d/assetAdapter.js
+          node --check js/parametric3d/studioBootstrap.js
+          node --check tests/parametric-3d-studio.test.js
+          node --check tests/parametric-studio-controller.test.js
