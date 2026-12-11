@@ -31,13 +31,17 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 - `repairCandidate.js` – independent candidate mesh, diagnostics/metadata, lifecycle and journal events.
 - `meshFingerprint.js` – canonical SHA-256 fingerprint for mesh geometry, topology, attributes and plain metadata.
 - `textEncoding.js` – browser/Node UTF-8 encoder access without Node-only imports.
-- `operationJournal.js` – append-only event log, sealed SHA-256 chain, chain verification and verified-seal restoration.\n- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.\n- `sessionSerialization.js` – typed-array-aware, versioned session bundle serialization and strict plain-data decoding.
+- `operationJournal.js` – append-only event log, sealed SHA-256 chain, chain verification and verified-seal restoration.
+- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.
+- `sessionSerialization.js` – versioned, typed-array-aware session bundle serialization.
+- `meshPatternAnalyzer.js` – deterministic topology/geometry defect regions and normalized loop descriptors.
+- `meshPatternMatcher.js` – versioned deterministic pattern rules and repair-strategy suggestions (not a repair engine).\n- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.\n- `sessionSerialization.js` – typed-array-aware, versioned session bundle serialization and strict plain-data decoding.
 - `repairReport.js` – before/after repair-run report and skipped-check coverage.
 
 ## Planned modules
 
 - `legacyRepairAdapter.js` – controlled access to existing repair functions.
-- Pattern analyzer, candidate generator, guided repair, preview renderer, independent verifier, knowledge base and optional AI adapter.
+- Candidate generator, guided repair, preview renderer, independent verifier, knowledge base and optional AI adapter.
 
 ## Provenance usage
 
@@ -49,10 +53,10 @@ const fingerprint = session.sourceFingerprint;
 const journalSeal = await session.sealJournal();
 ```
 
-The legacy synchronous constructor remains for compatibility but does not calculate a source fingerprint. See [phase-1-provenance.md](./phase-1-provenance.md) for the canonicalization contract, journal event model, integrity checks and known limits.
+The legacy synchronous constructor remains for compatibility but does not calculate a source fingerprint. See [phase-1-provenance.md](./phase-1-provenance.md) for the canonicalization contract, journal event model, integrity checks and known limits. See [phase-1-undo-redo-restore.md](./phase-1-undo-redo-restore.md) and [phase-2-pattern-recognition.md](./phase-2-pattern-recognition.md) for the next implementation layers.
 
 ## Validation
 
 - Core lifecycle tests: `tests/intelligent-mesh-repair-core.test.js`.
 - Fingerprint/journal tests: `tests/intelligent-mesh-repair-provenance.test.js`.
-- Both are included in `npm run test:export`.
+- All are included in `npm run test:export`.
