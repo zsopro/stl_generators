@@ -9,6 +9,6 @@
     "validate:exports": "node tests/export-validation-fixtures.js && python3 tests/validate-export-artifacts.py /tmp/stl-generators-export-validation",
     "test:image-analysis": "node --test tests/image-analysis.test.js tests/image-analysis-adapter.test.js tests/image-analysis-persistence.test.js tests/image-analysis-performance.test.js tests/image-analysis-m05-regression.test.js tests/image-analysis-vector-adapter.test.js tests/m06-vector-import-bridge.test.js tests/m06-compound-path.test.js tests/m06-compound-path-validator.test.js tests/m06-end-to-end.test.js",
     "test:parametric": "node --test tests/parametric-3d-studio.test.js tests/parametric-studio-controller.test.js tests/parametric-boolean.test.js tests/parametric-geometry-validation.test.js",
-    "test:studio-workspace": "node --test tests/studio-workspace.test.js"
+    "test:studio-workspace": "node --check js/studioWorkspace.js && node --check js/studioNavigation.js && node --check js/inspectorController.js && node --check js/threeViewport.js && node --check js/projectRepository.js && node --check js/appShell.js && node --check js/inspectorRenderer.js && node --test tests/studio-workspace.test.js"
   }
 }
