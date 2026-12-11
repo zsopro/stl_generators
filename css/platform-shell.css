@@ -1,0 +1,18 @@
+/* Platform Shell – shared navigation geometry and interaction states. */
+.studio-site-header { position:sticky; top:0; z-index:var(--ds-z-header); }
+.studio-site-header .studio-brand:focus-visible,
+.studio-site-header button:focus-visible,
+.app-menu-drawer button:focus-visible { outline:2px solid var(--ds-brand-accent); outline-offset:3px; }
+.app-menu-backdrop { z-index:var(--ds-z-overlay); }
+.app-menu-drawer { z-index:var(--ds-z-drawer); }
+.app-menu-drawer[aria-hidden="true"] { pointer-events:none; }
+.app-menu-drawer .app-menu-item { width:100%; text-align:left; }
+.studio-nav { min-width:0; }
+.studio-nav a,.studio-nav button { white-space:nowrap; }
+@media (max-width:900px) {
+  .studio-site-header { position:sticky; top:0; }
+  .app-menu-drawer { overscroll-behavior:contain; padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+}
+@media (min-width:901px) {
+  .app-menu-backdrop,.app-menu-drawer { display:none !important; }
+}
