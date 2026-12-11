@@ -10,18 +10,19 @@ export function createGenericAssetFromParametricScene(scene) {
     const geometry = buildPrimitiveGeometry(object.type, object.parameters);
     const [sx,sy,sz] = object.transform.scale;
     const [rx,ry,rz] = object.transform.rotationDeg.map(value => value * Math.PI / 180);
-    const cx=Math.cos(rx),sxr=Math.sin(rx),cy=Math.cos(ry),syr=Math.sin(ry),cz=Math.cos(rz),szr=Math.sin(rz);
-    const matrix=[
-      cz*cy, szr*cy, -syr,
-      cz*syr*sxr-szr*cx, szr*syr*sxr+cz*cx, cy*sxr,
-      cz*syr*cx+szr*sxr, szr*syr*cx-cz*sxr, cy*cx
+    const cx=Math.cos(rx), ssx=Math.sin(rx), cy=Math.cos(ry), ssy=Math.sin(ry), cz=Math.cos(rz), ssz=Math.sin(rz);
+    // Intrinsic XYZ Euler rotation, represented as a row-major 3x3 matrix.
+    const r=[
+      cy*cz, -cy*ssz, ssy,
+      cx*ssz+ssx*ssy*cz, cx*cz-ssx*ssy*ssz, -ssx*cy,
+      ssx*ssz-cx*ssy*cz, ssx*cz+cx*ssy*ssz, cx*cy
     ];
     const positions=new Float32Array(geometry.positions.length);
     for(let i=0;i<geometry.positions.length;i+=3){
       const x=geometry.positions[i]*sx,y=geometry.positions[i+1]*sy,z=geometry.positions[i+2]*sz;
-      positions[i]=matrix[0]*x+matrix[3]*y+matrix[6]*z+object.transform.position[0];
-      positions[i+1]=matrix[1]*x+matrix[4]*y+matrix[7]*z+object.transform.position[1];
-      positions[i+2]=matrix[2]*x+matrix[5]*y+matrix[8]*z+object.transform.position[2];
+      positions[i]=r[0]*x+r[1]*y+r[2]*z+object.transform.position[0];
+      positions[i+1]=r[3]*x+r[4]*y+r[5]*z+object.transform.position[1];
+      positions[i+2]=r[6]*x+r[7]*y+r[8]*z+object.transform.position[2];
     }
     return { id:object.id,name:object.name,positions,indices:geometry.indices,materials:[{name:"Default",color:"#B7C94A"}] };
   });
