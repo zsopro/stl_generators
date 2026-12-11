@@ -34,7 +34,7 @@ test("segmentation detects connected components and returns contours", () => {
   ]);
   const result = analyzeImage(source, { threshold: 127, invert: true, minRegionArea: 1 });
   assert.equal(result.statistics.detectedRegions, 2);
-  assert.equal(result.segmentation.foregroundPixels, 3);
+  assert.equal(result.segmentation.foregroundPixels, 4);
   assert.equal(result.segmentation.regions[0].area, 3);
   assert.ok(result.segmentation.regions[0].contours[0].length >= 4);
   assert.equal(result.segmentation.regions[0].perimeter, 8);
