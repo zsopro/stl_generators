@@ -1,4 +1,5 @@
 import { createDocument, addObject } from "./vector/document.js";
+import { validateCompoundPath } from "./vector/compoundPathValidator.js";
 
 const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 const validPoint=point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1]));
@@ -56,7 +57,7 @@ export function createVectorDocumentFromAnalysis(result,options={}){
   document.width=pageWidthMm;document.height=pageHeightMm;
   const selectedIds=Array.isArray(options.regionIds)?new Set(options.regionIds.map(Number)):null;
   const regions=selectedIds?result.segmentation.regions.filter(region=>selectedIds.has(Number(region.id))):result.segmentation.regions;
-  let objectCount=0,holeCount=0,regionCount=0;
+  let objectCount=0,holeCount=0,regionCount=0;const validationReports=[];
   for(const region of regions){
     regionCount++;
     const vectorRings=region.geometry.rings.map(ring=>{
@@ -75,7 +76,7 @@ export function createVectorDocumentFromAnalysis(result,options={}){
     const outer=vectorRings.find(ring=>ring.role==="outer");
     if(!outer)throw new Error("A régió nem tartalmaz külső kontúrt.");
     const all=vectorRings.flatMap(ring=>ring.points),xs=all.map(point=>point.x),ys=all.map(point=>point.y);
-    addObject(document,{
+    const compound=addObject(document,{
       type:"compoundPath",x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),
       points:outer.points,rings:vectorRings,closed:true,fill:options.fillColor||"none",
       stroke:options.outerColor||"#2563eb",strokeWidth:strokeWidthMm,visible:true,
@@ -84,13 +85,16 @@ export function createVectorDocumentFromAnalysis(result,options={}){
         sourceWidth:result.source.width,sourceHeight:result.source.height,topologyValid:region.topology.isValid,
         meanLuminance:region.meanLuminance,meanRgb:region.meanRgb||region.statistics?.meanRgb||[0,0,0]}
     });
+    const validation=validateCompoundPath(compound);
+    validationReports.push({regionId:region.id,...validation});
+    if(!validation.valid)throw new Error("A(z) "+region.id+" régió compound path geometriája nem gyártható: "+validation.errors.join(" "));
     objectCount++;
   }
   return {
     document,summary:{
       engineVersion:result.version,sourceWidth:result.source.width,sourceHeight:result.source.height,
       regionCount,ringCount,objectCount,holeCount,skippedRegionCount:result.segmentation.regions.length-regionCount,scaleMmPerPixel,
-      pageWidthMm,pageHeightMm,artWidthMm:renderedWidth,artHeightMm:renderedHeight,useSimplified
+      pageWidthMm,pageHeightMm,artWidthMm:renderedWidth,artHeightMm:renderedHeight,useSimplified,validationPassed:validationReports.every(report=>report.valid),validationReports
     },
     warnings:[]
   };
