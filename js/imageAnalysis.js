@@ -85,7 +85,8 @@ function traceComponentContour(componentId, labels, width, height, maxPoints, bo
   const edges = [];
   const add = (ax, ay, bx, by) => edges.push({ a: ay * (width + 1) + ax, b: by * (width + 1) + bx, ax, ay, bx, by });
   const at = (x, y) => x >= 0 && y >= 0 && x < width && y < height && labels[y * width + x] === componentId;
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+  const minX = bounds.x, minY = bounds.y, maxX = minX + bounds.width, maxY = minY + bounds.height;
+  for (let y = minY; y < maxY; y++) for (let x = minX; x < maxX; x++) {
     if (!at(x, y)) continue;
     if (!at(x, y - 1)) add(x, y, x + 1, y);
     if (!at(x + 1, y)) add(x + 1, y, x + 1, y + 1);
