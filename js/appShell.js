@@ -23,6 +23,7 @@ import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 import { ExportManagerUI } from "./exportManagerUI.js";
 import { ImageAnalysisUI } from "./imageAnalysisUI.js";
+import { serializeAnalysisResult, deserializeAnalysisResult } from "./imageAnalysisPersistence.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -264,7 +265,8 @@ class StudioAppShell {
           id: forceNew ? undefined : (this.currentProjectId || undefined),
           name,
           state: this.state,
-          sourceImage
+          sourceImage,
+          analysis: this.imageAnalysisUI?.getAnalysisResult() ? serializeAnalysisResult(this.imageAnalysisUI.getAnalysisResult()) : null
         });
         this.currentProjectId = record.id;
         this.currentProjectName = record.name;
@@ -397,6 +399,10 @@ class StudioAppShell {
     if (status) status.textContent = `${record.name} (${image.naturalWidth}×${image.naturalHeight}px)`;
     this.preview2D?.setSourceImage(image, true);
     this.imageAnalysisUI?.setSourceImage();
+    if (record.analysis) {
+      try { this.imageAnalysisUI?.restoreAnalysisResult(deserializeAnalysisResult(record.analysis)); }
+      catch (error) { console.warn("A mentett M06 elemzés nem állítható vissza; újraelemzés indul.", error); }
+    }
     this.renderCatalog(document.getElementById("catalogSearchInput")?.value || "");
     this.renderInspector();
     this.updateHeaderBadges();
