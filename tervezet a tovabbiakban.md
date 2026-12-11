@@ -717,3 +717,14 @@ A közös funkciók ne csak a Lézer kategóriából legyenek elérhetők. A kat
 Az M07 bevezető auditja elkészült a `M07 Vector Engine.md` dokumentumban. A cél a meglévő `js/vector/` és `js/interaction/` modulok egységes, DOM-független, újrafelhasználható motorba szervezése; nem új vektorszerkesztő és nem LightBurn-másolat.
 
 Első munkacsomag: M07.1 nyilvános dokumentumszerződés és M07.2 vékony Engine façade. A meglévő algoritmusokat első körben nem írjuk újra; a lézeres editor fokozatosan a közös API-t fogja használni. A DOM-alapú szöveg/raster feldolgozás és a renderelés adapterrétegbe kerül.
+
+
+## Közös Studio UI – elfogadott irány és megvalósítási feladat
+- [ELFOGADOTT IRÁNY] A Parametrikus Studio és a Kulcstartó készítő navy–narancs felületi vonala legyen a teljes platform vizuális alapja.
+- [ELFOGADOTT IRÁNY] Minden aloldal egységes fejlécet használjon: márka, eszközmód-címke, releváns visszalépés és csak az adott oldalon ténylegesen működő műveletek.
+- [ELFOGADOTT IRÁNY] A Viewer/rács kapja a legnagyobb helyet; a beállítások kompakt, csoportosított és szükség esetén összecsukható panelekben jelenjenek meg.
+- [MEGVALÓSÍTÁS ELINDÍTVA] Közös témafájl, fejlécstílus és az aktív eszközoldalakra való bekötés.
+- [MEGVALÓSÍTÁS ELINDÍTVA] Lézer mobil nézetben külön Eszköztár és Beállítások kapcsoló; a fejlécben undo/redo.
+- [MEGVALÓSÍTÁS ELINDÍTVA] Lézer rácsnál a vászon saját kétujjas nagyítása/pásztázása nem zárhatja el az oldal görgetését és a felső kezelősávokat.
+- [KÖVETKEZŐ] Mobil és asztali böngészős vizuális teszt minden aktív oldalon; különösen a böngészőoldal-zoom és a vászonzoom együttes használatakor.
+- Részletes szabályok: docs/studio-ui-design-system.md.
