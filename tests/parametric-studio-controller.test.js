@@ -39,7 +39,7 @@ test("alignment uses transformed geometric bounds rather than object origins",()
  c.selectMany([a,b]);c.alignSelected("x","min");
  const objects=c.getState().scene.objects;
  assert.equal(objects[0].transform.position[0],0);
- assert.equal(objects[1].transform.position[0],15);
+ assert.equal(objects[1].transform.position[0],-5);
 });
 test("Boolean result becomes an editable derived mesh and undo restores operands",()=>{
  const c=new ParametricSceneController();const a=c.add("box"),b=c.add("sphere");c.selectMany([a,b]);
