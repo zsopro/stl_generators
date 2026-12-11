@@ -76,7 +76,12 @@ test("session bundle restores typed arrays, source fingerprint and append-only j
 
 test("restore rejects altered source data and tampered journal seals", async () => {
   const session = await RepairSession.create({ sourceMesh: fixture() });
+  const candidate = session.createCandidate({ strategyId: "integrity-check" });
+  const edited = candidate.getMesh(); edited.positions[0] = 0.3; candidate.replaceMesh(edited);
   const bundle = await session.exportBundle();
+  const changedHistory = structuredClone(bundle);
+  changedHistory.history.undo[0].afterMesh.positions.values[0] = 77;
+  await assert.rejects(() => RepairSession.restore(changedHistory), /Undo\/Redo előzmény integritásellenőrzése/);
   const changedSource = structuredClone(bundle);
   changedSource.sourceMesh.positions.values[0] = 99;
   await assert.rejects(() => RepairSession.restore(changedSource), /fingerprintje/);
