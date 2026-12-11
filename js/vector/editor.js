@@ -84,18 +84,19 @@ const canvasWrap=$("canvasWrap");
  });
  
 const touchPointers=new Map();
-let touchGesture=null;
+let touchGesture=null,touchNavigationActive=false;
 const touchDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const touchCenter=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 function finishTouchPointer(e){
  touchPointers.delete(e.pointerId);
- if(touchPointers.size===0){touchGesture=null;canvasWrap.style.cursor="";}
- else if(touchPointers.size===1){touchGesture=null;canvasWrap.style.cursor="";}
+ if(touchPointers.size===0){touchGesture=null;touchNavigationActive=false;canvasWrap.style.cursor="";}
+ else if(touchPointers.size===1){touchGesture=null;canvasWrap.style.cursor="grabbing";}
 }
 canvasWrap.addEventListener("pointerdown",e=>{
  if(e.pointerType==="touch"){
   touchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(touchPointers.size<2)return; // One finger is always reserved for drawing/editing.
+  if(touchPointers.size<2){if(touchNavigationActive){e.preventDefault();e.stopImmediatePropagation();}return;} // One finger draws; two fingers navigate.
+  touchNavigationActive=true;
   e.preventDefault();
   e.stopImmediatePropagation();
   // Two fingers switch the whole canvas into navigation mode. Cancel any
@@ -127,8 +128,9 @@ canvasWrap.addEventListener("pointerdown",e=>{
 canvasWrap.addEventListener("pointermove",e=>{
  if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){
   touchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(!touchGesture||touchPointers.size<2)return;
+  if(!touchNavigationActive)return;
   e.preventDefault();e.stopImmediatePropagation();
+  if(!touchGesture||touchPointers.size<2)return;
   const pts=[...touchPointers.values()],center=touchCenter(pts[0],pts[1]),distance=Math.max(1,touchDistance(pts[0],pts[1]));
   const nextZoom=Math.max(.25,Math.min(4,touchGesture.zoom*distance/touchGesture.distance));
   const ratio=nextZoom/touchGesture.zoom,rect=canvasWrap.getBoundingClientRect();
@@ -145,7 +147,7 @@ canvasWrap.addEventListener("pointermove",e=>{
 },true);
 canvasWrap.addEventListener("pointerup",e=>{
  if(e.pointerType==="touch"&&touchPointers.has(e.pointerId)){
-  if(touchGesture){e.preventDefault();e.stopImmediatePropagation();}
+  if(touchNavigationActive){e.preventDefault();e.stopImmediatePropagation();}
   finishTouchPointer(e);return;
  }
  panState=null;canvasWrap.style.cursor="";
