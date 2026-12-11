@@ -162,7 +162,7 @@ function simplifyOpenPath(points, tolerance) {
 
 function hasSelfIntersection(points) {
   const count = points.length;
-  if (count > 2048) return true;
+  if (count > 512) return true;
   const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   const onSegment = (a, b, p) =>
     p[0] >= Math.min(a[0], b[0]) && p[0] <= Math.max(a[0], b[0]) &&
@@ -271,8 +271,8 @@ function traceComponentContour(componentId, labels, width, height, maxPoints, bo
   const outerRings = rings.filter(ring => ring.role === "outer");
   for (const ring of rings) {
     if (ring.role !== "hole") continue;
-    const centroid = ring.points.reduce((sum, point) => [sum[0] + point[0] / ring.points.length, sum[1] + point[1] / ring.points.length], [0, 0]);
-    const parents = outerRings.filter(parent => parent.area > ring.area && pointInPolygon(centroid, parent.points))
+    const samplePoint = ring.points[0];
+    const parents = outerRings.filter(parent => parent.area > ring.area && pointInPolygon(samplePoint, parent.points))
       .sort((a, b) => a.area - b.area);
     ring.parentRingId = parents[0]?.id ?? null;
   }
