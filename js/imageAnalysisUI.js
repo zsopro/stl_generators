@@ -108,7 +108,7 @@ export class ImageAnalysisUI {
   renderDetails() {
     const r=this.result?.segmentation.regions.find(item=>item.id===this.selectedRegionId);
     if(!r){this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót a listából vagy az előnézeten.</p>";return;}
-    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
+    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrkorlát elérve</dt><dd>${r.contoursTruncated ? "igen" : "nem"}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
   }
   selectAtCanvasPoint(event) {
     if(!this.result||!this.previewTransform)return;
