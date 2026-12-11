@@ -22,3 +22,48 @@
  .studio-site-header .studio-brand-mark{font-size:1.65rem}
  .studio-site-header .studio-header-title{font-size:.8rem}
 }
+
+
+/* Unified Studio header — shared by generators, editors and the laser workspace. */
+.studio-site-header{
+  min-height:68px;
+  height:68px;
+  padding:0 clamp(12px,2.2vw,28px);
+  gap:14px;
+  background:#0b1220!important;
+  border-bottom:1px solid #34445b!important;
+  color:#edf2fa!important;
+}
+.studio-site-header .studio-brand{gap:11px;font-size:1.08rem;letter-spacing:.01em}
+.studio-site-header .studio-brand-mark{font-size:1.9rem;color:#edf2fa!important}
+.studio-site-header .studio-brand-title{font-size:1.02rem;color:#edf2fa!important}
+.studio-mode-pill{
+  display:inline-flex;align-items:center;min-height:28px;padding:0 11px;
+  border:1px solid #8a5a32;border-radius:999px;
+  background:linear-gradient(110deg,#3b2b20,#292238);
+  color:#f5b27f;font-size:.62rem;font-weight:850;letter-spacing:.13em;
+  white-space:nowrap;
+}
+.studio-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;min-width:0}
+.studio-header-actions button,.studio-header-actions a{
+  min-height:38px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0 13px;border:1px solid #34445b;border-radius:10px;
+  background:#172337;color:#edf2fa;text-decoration:none;font:650 .78rem system-ui;white-space:nowrap;
+}
+.studio-header-actions .studio-header-primary{background:linear-gradient(110deg,#f49a53,#e66c46);border-color:#f08a45;color:#201710}
+.studio-header-actions button:disabled{opacity:.35;cursor:not-allowed}
+.studio-header-status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b6c8;font-size:.68rem}
+@media(max-width:700px){
+ .studio-site-header{height:58px;min-height:58px;padding:0 9px;gap:8px}
+ .studio-site-header .studio-brand{gap:7px;font-size:.88rem}
+ .studio-site-header .studio-brand-mark{font-size:1.55rem}
+ .studio-site-header .studio-brand-title{font-size:.86rem}
+ .studio-mode-pill{min-height:23px;padding:0 7px;font-size:.52rem;letter-spacing:.08em}
+ .studio-header-actions{gap:4px}
+ .studio-header-actions button,.studio-header-actions a{min-height:32px;padding:0 8px;font-size:.68rem}
+ .studio-header-status{font-size:.6rem;max-width:90px}
+}
+@media(max-width:420px){
+ .studio-header-actions .studio-header-secondary-label{display:none}
+ .studio-site-header .studio-brand-title{font-size:.8rem}
+}
