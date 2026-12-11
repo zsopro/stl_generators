@@ -23,13 +23,18 @@ function render(next,reason){
   $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
   $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
   $("undoBtn").disabled=!state.canUndo;$("redoBtn").disabled=!state.canRedo;
-  const treeNodes=[];\n  const groups=state.scene.groups||[];\n  for(const group of groups){const members=state.scene.objects.filter(item=>item.groupId===group.id);if(!members.length)continue;const heading=document.createElement("div");heading.className="tree-group-heading";heading.textContent="▤ "+group.name;treeNodes.push(heading);for(const item of members)treeNodes.push(makeTreeRow(item,true));}\n  for(const item of state.scene.objects.filter(item=>!item.groupId))treeNodes.push(makeTreeRow(item,false));\n  $("objectTree").replaceChildren(...treeNodes);\n  function makeTreeRow(item,inGroup){
+  const treeNodes=[];
+  const groups=state.scene.groups||[];
+  for(const group of groups){const members=state.scene.objects.filter(item=>item.groupId===group.id);if(!members.length)continue;const heading=document.createElement("div");heading.className="tree-group-heading";heading.textContent="▤ "+group.name;treeNodes.push(heading);for(const item of members)treeNodes.push(makeTreeRow(item,true));}
+  for(const item of state.scene.objects.filter(item=>!item.groupId))treeNodes.push(makeTreeRow(item,false));
+  $("objectTree").replaceChildren(...treeNodes);
+  function makeTreeRow(item,inGroup){
     const button=document.createElement("button");button.type="button";button.className=`tree-row${(state.selectedIds||[state.selectedId]).includes(item.id)?" selected":""}${inGroup?" in-group":""}`;button.setAttribute("role","treeitem");button.setAttribute("aria-selected",String((state.selectedIds||[state.selectedId]).includes(item.id)));button.dataset.id=item.id;
     const glyph=document.createElement("span");glyph.className="tree-glyph";glyph.textContent=icons[item.type]||"◇";
     const name=document.createElement("span");name.className="tree-name";name.textContent=item.name;
     const status=document.createElement("span");status.className="tree-state";status.textContent=item.locked?"▣":(!item.visible?"◌":"");
     button.append(glyph,name,status);button.addEventListener("click",()=>controller.select(item.id));return button;
-  }));
+  }
   viewport?.syncScene(state.scene);viewport?.select(state.selectedIds?.length?state.selectedIds:state.selectedId);
   renderInspector();
   $("selectionReadout").textContent=selected()?.name||"Nincs kijelölt objektum";
@@ -47,7 +52,10 @@ function renderInspector(){
   if(!item)return;
   $("geometryFields").replaceChildren(...geometryFields[item.type].map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
-  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;\n  $("uniformScaleToggle").checked=false;\n  for(const axis of ["X","Y","Z"])$("lockAxis"+axis).checked=false;\n  if(viewport?.transform){viewport.transform.showX=true;viewport.transform.showY=true;viewport.transform.showZ=true;}
+  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
+  $("uniformScaleToggle").checked=false;
+  for(const axis of ["X","Y","Z"])$("lockAxis"+axis).checked=false;
+  if(viewport?.transform){viewport.transform.showX=true;viewport.transform.showY=true;viewport.transform.showZ=true;}
 }
 function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
 controller=new ParametricSceneController({onChange:render,historyLimit:20});
