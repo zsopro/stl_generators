@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phases 1–6 implemented at API/core level; phases 3–5 are integrated into the import workspace candidate flow. Latest known full 3D and Laser workflows passed before the phase 5–6 integration; validation of the latest commits is pending.  
+**Status:** Phases 1–6 implemented at API/core level; phases 3–5 are integrated into the import workspace candidate flow. Latest 3D generator regression, export artifact validation, JavaScript syntax checks and Laser workflow all pass on the current branch head.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
