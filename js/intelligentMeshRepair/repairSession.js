@@ -197,7 +197,9 @@ export class RepairSession {
     const candidateMesh = candidate.getMesh();
     const candidateFingerprint = await fingerprintMesh(candidateMesh);
     const expected = candidate.getMetadata()?.candidateFingerprint;
-    if (expected?.digest && candidateFingerprint.digest !== expected.digest) {
+    const verifiedFingerprint = candidate.getVerification()?.candidateFingerprint;
+    if ((expected?.digest && candidateFingerprint.digest !== expected.digest) ||
+        (verifiedFingerprint?.digest && candidateFingerprint.digest !== verifiedFingerprint.digest)) {
       throw new Error("A javítási jelölt fingerprintje megváltozott az ellenőrzés óta.");
     }
     const appliedMesh = cloneMeshData(candidateMesh);
