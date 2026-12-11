@@ -59,30 +59,32 @@ export function createVectorDocumentFromAnalysis(result,options={}){
   let objectCount=0,holeCount=0,regionCount=0;
   for(const region of regions){
     regionCount++;
-    for(const ring of region.geometry.rings){
+    const vectorRings=region.geometry.rings.map(ring=>{
       const simplified=useSimplified&&Array.isArray(ring.simplifiedPoints)&&ring.simplifiedPoints.length>=3;
       const pixelPoints=simplified?ring.simplifiedPoints:ring.points;
       if(!pixelPoints.every(validPoint))throw new Error("A kontúr egyszerűsített pontsora érvénytelen.");
       const points=pixelPoints.map(point=>({x:originX+Number(point[0])*scaleMmPerPixel,y:originY+Number(point[1])*scaleMmPerPixel}));
-      const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
-      addObject(document,{
-        type:"polyline",x:Math.min(...xs),y:Math.min(...ys),
-        w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),
-        points,closed:true,fill:"none",
-        stroke:ring.role==="hole"?(options.holeColor||"#d97706"):(options.outerColor||"#2563eb"),
-        strokeWidth:strokeWidthMm,visible:true,groupId:"m06-region-"+region.id,
-        operation:{mode:"line"},
-        analysisSource:{
-          kind:"m06-image-analysis",engineVersion:result.version,regionId:region.id,ringId:ring.id,
-          role:ring.role,parentRingId:ring.parentRingId,sourceWidth:result.source.width,sourceHeight:result.source.height,
-          areaPixels:ring.area,meanLuminance:region.meanLuminance,
-          meanRgb:region.meanRgb||region.statistics?.meanRgb||[0,0,0],
-          topologyValid:region.topology.isValid,contourSimplified:simplified,
-          rawPointCount:ring.points.length,vectorPointCount:points.length
-        }
-      });
-      objectCount++;if(ring.role==="hole")holeCount++;
-    }
+      if(ring.role==="hole")holeCount++;
+      return {id:String(ring.id),role:ring.role,parentRingId:ring.parentRingId??null,points,analysisSource:{
+        kind:"m06-image-analysis",engineVersion:result.version,regionId:region.id,ringId:ring.id,
+        role:ring.role,parentRingId:ring.parentRingId,sourceWidth:result.source.width,sourceHeight:result.source.height,
+        areaPixels:ring.area,meanLuminance:region.meanLuminance,meanRgb:region.meanRgb||region.statistics?.meanRgb||[0,0,0],
+        topologyValid:region.topology.isValid,contourSimplified:simplified,rawPointCount:ring.points.length,vectorPointCount:points.length
+      }};
+    });
+    const outer=vectorRings.find(ring=>ring.role==="outer");
+    if(!outer)throw new Error("A régió nem tartalmaz külső kontúrt.");
+    const all=vectorRings.flatMap(ring=>ring.points),xs=all.map(point=>point.x),ys=all.map(point=>point.y);
+    addObject(document,{
+      type:"compoundPath",x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),
+      points:outer.points,rings:vectorRings,closed:true,fill:options.fillColor||"none",
+      stroke:options.outerColor||"#2563eb",strokeWidth:strokeWidthMm,visible:true,
+      groupId:"m06-region-"+region.id,operation:{mode:"line"},
+      analysisSource:{kind:"m06-image-analysis",engineVersion:result.version,regionId:region.id,ringId:outer.id,role:"outer",
+        sourceWidth:result.source.width,sourceHeight:result.source.height,topologyValid:region.topology.isValid,
+        meanLuminance:region.meanLuminance,meanRgb:region.meanRgb||region.statistics?.meanRgb||[0,0,0]}
+    });
+    objectCount++;
   }
   return {
     document,summary:{
@@ -90,6 +92,6 @@ export function createVectorDocumentFromAnalysis(result,options={}){
       regionCount,ringCount,objectCount,holeCount,skippedRegionCount:result.segmentation.regions.length-regionCount,scaleMmPerPixel,
       pageWidthMm,pageHeightMm,artWidthMm:renderedWidth,artHeightMm:renderedHeight,useSimplified
     },
-    warnings:["A külső kontúrok és lyukak különálló, zárt vonalobjektumként kerülnek a Vector Documentbe. A lyuk topológiai kapcsolata megmarad, de ez még nem Boolean/összetett kitöltött alakzat."]
+    warnings:[]
   };
 }
