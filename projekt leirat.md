@@ -223,3 +223,14 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] A rasztertranszformációk a dokumentumba mentődnek. A dokumentumséma 7-es verzióra frissült; régi projektek alapértelmezett transzformációs beállításokkal tölthetők be.
 - [MEGVALÓSÍTOTT] A forgatás a fizikai képarányt és a kép középpontját megőrzi; a feldolgozás nem nyújtja szét a rasztert.
 - [ELLENŐRZÉS KORLÁTJA] A GitHub Actions lézeres szerkesztő ellenőrzése és a 3D generátor regressziós munkafolyamat sikeres. A böngészős canvas-feldolgozás, valódi képállományok, mobil/asztali vezérlés és lézeres útvonal-előnézet továbbra is felhasználói tesztet igényel.
+
+
+## Közös interakciós rendszer – első alapréteg
+- [MEGVALÓSÍTOTT, MODULSZINTEN] Elkészült a renderer- és koordinátarendszer-független `InteractionCore`: kijelölés, mozgatás, forgatás, méretezés, adapteres világkoordináta-konverzió és commit/cancel hook.
+- [MEGVALÓSÍTOTT, MODULSZINTEN] Elkészült a zoomfüggetlen kijelölési fogantyú-geometria és az újrafelhasználható, külső kattintásra/Escape-re bezáródó kontextusmenü.
+- [MEGVALÓSÍTOTT, ALAPADAPTER] A lézer adapter a dokumentummodell milliméteres koordinátáit használja; a 3D adapter egy Three.js-től független szerződéses híd.
+- [CI-BE KÖTVE] Az interakciós modulok szintaxisellenőrzése és egységtesztje bekerült a lézeres GitHub Actions munkafolyamatba.
+- [MÉG NEM INTEGRÁLT] A lézeres SVG pointer-eseményekhez való bekötés, a transzformációs fogantyúk tényleges megjelenítése, a desktop jobbklikk menü és a mobil „Objektumműveletek” gomb még nincs kész. A meglévő egyujjas szerkesztés és kétujjas pan/pinch viselkedést az integráció során változatlanul meg kell őrizni.
+- [KÉSŐBBI LÉPÉS] A 3D Studio ugyanazt a core/context menu modult használja majd saját 3D adapterrel; a 3D felület jelenleg nem módosult.
+
+**Következő integrációs sorrend:** (1) lézeres adapter bekötése és move/resize/rotate handle kezelés, (2) közös kontextusmenü desktopon és dedikált mobil gombbal, (3) státuszsáv zoomfüggetlen layoutja, (4) képfeldolgozás automatikus, késleltetett frissítése. A böngészős mobil/desktop ellenőrzés továbbra is külön felhasználói teszt.
