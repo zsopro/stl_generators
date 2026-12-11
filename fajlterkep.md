@@ -384,3 +384,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/operation-feedback.test.js` – Külön teszteli a futás/siker/ürítés állapotát DOM nélküli környezetben.
 - `laser-vector.html` – A standard, balra rendezett „3D STL Stúdió” márkanév visszakerült a fejlécbe, és a főoldalra mutató Home linkként működik; a „Lézer” visszalépő link külön maradt.
 - `css/laserVector.css` – A fejléc márkajelzése asztali és mobil nézetben a Studio arculathoz igazodik.
+
+
+## Export Manager UI
+- `js/exportManagerUI.js` – egységes export párbeszédablak, formátumlista, export előtti figyelmeztetések, STL/3MF legacy útvonal és OBJ/PLY/glTF/GLB generikus export indítása; közös folyamat-visszajelző használata.
+- `index.html` – Exportálás eszköztárgomb és Export Manager párbeszédablak.
+- `css/layout.css` – Export Manager reszponzív felületstílusai.
+- `tests/export-manager-ui.test.js` – elérhető formátumlista alaptesztje.
+- `js/appShell.js` – Export Manager UI inicializálása az editor shellben.
