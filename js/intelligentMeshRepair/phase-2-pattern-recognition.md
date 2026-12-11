@@ -63,11 +63,11 @@ Ez a szakasz nem javítja meg a modellt. Feladata a hálóhibák determinisztiku
 
 ## CI-visszaellenőrzés
 
-- GitHub Actions run: [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944).
+- GitHub Actions run: [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842).
 - Mind a 7 mintafelismerési teszt sikeres; az összes `test:export` teszt 60/60 sikeres.
-- A `test:image-analysis` 14/14 tesztje sikeres.
+- A `test:image-analysis` 15/15 tesztje sikeres.
 - A teljes `npm test` egy külön Parametric 3D Studio tesztben bukik (`tests/parametric-studio-controller.test.js:18`, elvárt 24, kapott undefined).
-- A laser vector editor workflow sikeres: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
+- A laser vector editor workflow sikeres: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000).
 
 ## Következő szakasz
 
