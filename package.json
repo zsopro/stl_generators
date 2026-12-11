@@ -7,7 +7,7 @@
     "test:export": "node --test tests/export-manager.test.js tests/gltf-exporter.test.js tests/operation-feedback.test.js tests/export-manager-ui.test.js tests/export-packaging.test.js tests/mesh-import-adapters.test.js tests/mesh-repair.test.js tests/intelligent-mesh-repair-core.test.js tests/intelligent-mesh-repair-provenance.test.js tests/intelligent-mesh-repair-report.test.js tests/intelligent-mesh-repair-undo-restore.test.js tests/intelligent-mesh-repair-patterns.test.js tests/intelligent-mesh-repair-candidates-verifier.test.js tests/intelligent-mesh-repair-preview-guidance.test.js tests/intelligent-mesh-repair-knowledge-base.test.js",
     "test": "npm run test:generators && npm run test:export && npm run test:image-analysis && npm run test:parametric",
     "validate:exports": "node tests/export-validation-fixtures.js && python3 tests/validate-export-artifacts.py /tmp/stl-generators-export-validation",
-    "test:image-analysis": "node --test tests/image-analysis.test.js tests/image-analysis-adapter.test.js tests/image-analysis-persistence.test.js tests/image-analysis-performance.test.js tests/image-analysis-m05-regression.test.js tests/image-analysis-vector-adapter.test.js tests/m06-vector-import-bridge.test.js",
+    "test:image-analysis": "node --test tests/image-analysis.test.js tests/image-analysis-adapter.test.js tests/image-analysis-persistence.test.js tests/image-analysis-performance.test.js tests/image-analysis-m05-regression.test.js tests/image-analysis-vector-adapter.test.js tests/m06-vector-import-bridge.test.js tests/m06-compound-path.test.js",
     "test:parametric": "node --test tests/parametric-3d-studio.test.js tests/parametric-studio-controller.test.js"
   }
 }
