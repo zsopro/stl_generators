@@ -1145,3 +1145,6 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - A CI szintaxisellenőrzése kiterjed az új STL és ZIP modulokra, valamint a csomagolási tesztekre.
 
 **Megmaradó korlátok / elfogadási teszt:** a kulcstartó meglévő közvetlen 3MF exportja külön legacy útvonal; a közös Export Manager generikus formátumai között a 3MF még nincs adapterrel regisztrálva. Az importált hálók közös exportja a sikeresen javított hálóra korlátozott. A böngészős kulcstartó/import exportfolyamat, a GLB tényleges letöltése, a ZIP megnyitása és külső szeletelő/CAD programban való ellenőrzése még kézi elfogadási tesztet igényel.
+
+- A kulcstartó közös exportindítása ellenőrzi, hogy a modellépítés befejeződött-e; folyamatban lévő újragenerálás közben nem enged részleges geometriát exportálni.
+- A 3D regressziós CI szintaxisellenőrzése kiterjed a `js/importWorkspace.js` fájlra is.
