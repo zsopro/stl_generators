@@ -106,3 +106,16 @@ A felhőikon nem jelentheti automatikusan azt, hogy minden eszköz naprakész. K
 - A színpaletta minden kijelzőméreten egységes marad.
 - A helyi mentés és a felhőszinkron állapota nem keveredik.
 - A valós projektadatokból hiányzó előnézet esetén is használható kártya jelenik meg.
+
+
+## 11. Kapcsolat a platform közös Design Systemjével
+
+A Projektkezelő nem önálló vizuális termék és nem külön alkalmazás. A felületnek minden részletében a platform közös arculatát kell használnia:
+
+- A platform fejlécét, logóját, navigációját és profilmenüjét változtatás nélkül örökli.
+- A globális tipográfia, ikonrendszer, gombok, kapcsolók, kártyák, párbeszédablakok, értesítések, szegélyek, lekerekítések, árnyékok és térközök közös komponensekből származnak.
+- A Projektkezelő nem vezethet be saját, eltérő fejlécet, logóelhelyezést, navigációs rendszert vagy önálló vizuális nyelvet.
+- A Projektkezelő a Generátorok/Studio projektalapú munkafolyamatának egyik felülete; a desktop/tablet/mobil elrendezése a munkafolyamathoz igazodik, de a márkaelemek minden méreten azonosak.
+- A kategória színtémája csak szabályozott hangsúlyszíneket módosíthat (aktív navigáció, kijelölés, ikon, fókusz, kisebb kiemelések). A globális háttér, a felületek, a kontrasztrendszer és a márka fő színei nem változhatnak kategóriánként.
+
+A Projektkezelő mobilkártyás és többpaneles elrendezése továbbra is erre az egy konkrét munkafolyamatra vonatkozó specifikáció; más kategóriák nem kötelesek ezt az elrendezést átvenni. A közös Design System kötelező szabályait a `docs/platform-design-system.md` határozza meg.
