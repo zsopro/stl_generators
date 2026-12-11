@@ -100,3 +100,34 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - `jovo_tervezet.md` – fejlesztési irány és szakaszok.
 - `fajlterkep.md` – modulmappák, fájlok és felelősségek.
 - `../docs/parametric-3d-studio.md` – korábbi műszaki terv; a részletes, modulon belüli dokumentációval együtt kezelendő.
+
+## 2026-12-11 – 2. és 3. szakasz első implementációja
+
+### 2. szakasz – önálló Studio UI
+
+- `parametric-3d-studio.html` – külön belépőoldal a főoldali dashboardról.
+- `css/parametric3d/studio.css` – a jelenlegi Studio témához illeszkedő hárompaneles asztali és mobil elrendezés.
+- Bal panel: kereshető primitívkatalógus és objektumhierarchia.
+- Középső panel: önálló, Z-up 3D munkaterület.
+- Jobb panel: geometriai paraméterek, transzformációk, név, láthatóság és zárolás.
+- `js/parametric3d/studioBootstrap.js` – a felület és a vezérlőrétegek összekötése.
+- Mobilon külön alakzat- és Inspector-panelnyitó vezérlők.
+
+### 3. szakasz – kijelölés és közvetlen szerkesztés
+
+- `js/parametric3d/viewportAdapter.js` – Three.js OrbitControls, Raycaster és TransformControls adapter.
+- Kijelölés a viewportból és az objektumhierarchiából.
+- Move/Rotate/Scale gizmo és numerikus pozíció/forgatás/skála mezők.
+- Rácsillesztés a mozgatáshoz, kamera alapnézet és felülnézet, kijelölt objektum fókuszálása.
+- Billentyűparancsok: Q kijelölés, W mozgatás, E forgatás, R méretezés, Delete törlés, Ctrl+Z/Ctrl+Y előzmények.
+- `js/parametric3d/sceneController.js` – objektum-életciklus, kiválasztás, 20 lépéses undo/redo és drag tranzakciók.
+- `js/parametric3d/assetAdapter.js` – parametrikus jelenetből validált Generic Asset mesh-ek előállítása.
+- `tests/parametric-studio-controller.test.js` – objektum-életciklus, előzmény, transzformáció és asset adapter tesztek.
+
+### Korlátok és ellenőrzési státusz
+
+- Az export gomb jelenleg csak a parametrikus asset-adapter kimenetének diagnosztikai JSON-előnézetét készíti; a közös Export Manager tényleges bekötése még nincs kész.
+- A jelenet mentése jelenleg JSON dokumentumletöltés; a projekt-adattárba mentés/betöltés külön integráció.
+- A viewport a Three.js azonos 0.169.0 verzióját használja, de önálló parametrikus adaptert kapott. A meglévő Litofán/Dombormű ThreeViewport útvonalát nem módosítja.
+- Böngészős, mobilos és valós WebGL elfogadási teszt még szükséges. A GitHub Actions eredményét külön kell ellenőrizni.
+- Boolean, fillet, chamfer, csoportosítás, tengelyzárolás és egyenletes skálázási kényszer nincs kész; ezek nem jelennek meg működő funkcióként.
