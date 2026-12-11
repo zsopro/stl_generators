@@ -487,3 +487,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/intelligent-mesh-repair-provenance.test.js` – fingerprint, hash-lánc, manipulációészlelés, session események és verified candidate lock tesztek.
 - `js/intelligentMeshRepair/phase-1-provenance.md` – részletes provenance szerződés és korlátok.
 - `package.json` – a provenance teszt a `test:export` része.
+
+
+## Parametrikus 3D Studio – első alapmodulok (2026-12-11)
+- `docs/parametric-3d-studio.md` – A külön Parametrikus 3D Studio célja, MVP-határai, architektúrája és fejlesztési szakaszai.
+- `js/parametric3d/sceneDocument.js` – Verziózott, Three.js-független jelenetdokumentum; objektumok és paraméterek validálása, hozzáadás/frissítés/törlés.
+- `js/parametric3d/primitiveGeometry.js` – Téglatest, henger, gömb és kúp determinisztikus indexelt hálóépítése mm-ben.
+- `tests/parametric-3d-studio.test.js` – A jelenetmodell és a primitív geometria automatizált tesztjei.
+- [KORLÁT] A vizuális Studio UI, viewport adapter és Export Manager bekötés még nem készült el.
