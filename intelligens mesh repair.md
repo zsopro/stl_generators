@@ -253,3 +253,41 @@ A vizsgált branch head automatizált CI-baseline-ja sikeres volt. Ez nem helyet
 - Részletes dokumentum: `js/intelligentMeshRepair/phase-2-pattern-recognition.md`.
 
 **CI-megjegyzés:** a [48710379842](https://github.com/zsopro/stl_generators/actions/runs/48710379842) futásban a teljes `test:export` csoport 60/60 tesztje és a `test:image-analysis` 15/15 tesztje sikeres, benne az Undo/Redo és mintafelismerési tesztekkel. A teljes `npm test` egy külön Parametric 3D Studio tesztben bukik (`tests/parametric-studio-controller.test.js:18`: 24 helyett undefined); ez nem Mesh Repair hiba. A laser workflow sikeres: [48710380000](https://github.com/zsopro/stl_generators/actions/runs/48710380000). Az export artifact validálás és a végső syntax check a korábbi parametric teszthiba miatt kimaradt. Böngészős, mobilos és szeletelő elfogadási teszt még nem történt.
+
+
+## 16. Megvalósítási állapot – 3–6. szakasz frissítése
+
+### Parametric Studio CI-hiba gyökérokának tisztázása
+A korábban hibás teljes 3D workflow nem geometriai exporthibát jelzett. A `createGenericAssetFromParametricScene()` a Generic Asset mesh szerződésének megfelelően `positions` és `indices` tömböket adott vissza, a regressziós teszt viszont elavult `vertexCount` és `triangleCount` mezőket olvasott. A tesztet a tényleges szerződéshez igazították: `positions.length / 3` és `indices.length / 3`. A jelenlegi branch későbbi teljes 3D workflow-ja sikeres. Ez tesztelvárás-eltérés volt, nem bizonyított Parametric Studio geometriai hiba.
+
+### 3. szakasz – javítási jelöltmotor és rangsorolás
+- Elkészült a `repairCandidateGenerator.js`, amely a determinisztikus mintatalálatokból önálló jelölteket készít.
+- A meglévő konzervatív javító két érdemi változata: biztonságos tisztítás, illetve tisztítás és korlátozott síkbeli lezárás.
+- A geometriailag azonos vagy változatlan kimenetek nem jelennek meg külön jelöltként.
+- A jelöltek saját mesh-másolatot, fingerprintet, stratégiaazonosítót, előzetes diagnosztikát és rangsorolási adatokat kapnak.
+- A rangsorpont triázsérték, nem siker-valószínűség.
+
+### 4. szakasz – független verifier és alkalmazási kapu
+- Elkészült a `repairVerifier.js`: forrás- és jelölt-fingerprint, tömbök, indexek, attribútumok, topológia és a jelölt ellenőrzés közbeni stabilitása.
+- Csak teljes, sikeres ellenőrzés emelhet egy kiválasztott jelöltet `verified` állapotba.
+- A `RepairSession.applyCandidate()` csak a kiválasztott, igazoltan ellenőrzött jelöltet alkalmazza egy külön munkapéldányra. A forrásmodell változatlan marad.
+
+### 5. szakasz – nem destruktív előnézet és kézi útmutatás
+- Elkészült a `repairPreview.js`: jelöltek közötti navigáció, előnézet, kiválasztás és elutasítás.
+- Az import munkafelület összekapcsolja a jelöltgenerálást, az előnézetet, a kiválasztást, a független ellenőrzést és a külön munkapéldányra történő alkalmazást. Export csak sikeres ellenőrzés és alkalmazás után engedélyezett.
+- Elkészült a `repairGuidance.js`: forrásmeshhez kötött pont-, útvonal- és zárt kontúr-ankorok. Az ankorkoordináták a forrásmesh lokális geometriájához és fingerprintjéhez kötődnek; a képernyőpixelek önmagukban nem elfogadható geometriai útmutatások.
+- Még hátravan a viewer raycast-alapú rajzolóeszköze, a kézi jelölések vizuális megjelenítése, az új/módosított felületek színkódolt overlay-e és a kézi útmutatást ténylegesen felhasználó javítási stratégia.
+
+### 6. szakasz – ellenőrzött javítási tudásbázis
+- Elkészült a `repairKnowledgeBase.js`: kizárólag teljes, függetlenül sikeres ellenőrzéssel rendelkező `verified` vagy `applied` jelöltből készülhet recept.
+- A recept normalizált topológiai/geometriai leírókat, stratégiaazonosítót, ellenőrzési adatokat és fingerprint-hivatkozásokat tárol; nyers forrásmesh, jelöltmesh vagy koordinátatömb nem kerül a tudásbázisba.
+- Elkészült az in-memory és az opcionálisan bekapcsolható IndexedDB store adapter.
+- A hasonlósági keresés csak javaslatot ad. Nem választ, nem ellenőriz és nem alkalmaz automatikusan javítást.
+- Az új modellen minden receptet újra kell illeszteni és függetlenül validálni.
+
+### Új tesztcsomagok
+- `tests/intelligent-mesh-repair-candidates-verifier.test.js`
+- `tests/intelligent-mesh-repair-preview-guidance.test.js`
+- `tests/intelligent-mesh-repair-knowledge-base.test.js`
+
+Mindhárom csomag a `npm run test:export` része. A 3–6. szakasz CI-eredményét a legutóbbi commit utáni GitHub Actions futások alapján kell véglegesíteni; a dokumentum nem tekinti sikeresnek a még le nem futott ellenőrzéseket.
