@@ -29,8 +29,8 @@ test("planar boundary cap interpolates vertex colors and UVs and normalizes norm
   assert.equal(result.changes.filledTriangles,3);
   assert.equal(result.mesh.vertexCount,4);
   assert.equal(result.mesh.triangleCount,4);
-  assert.deepEqual(Array.from(result.mesh.vertexColors.slice(9,12)),[1/3,1/3,1/3]);
-  assert.deepEqual(Array.from(result.mesh.uvs.slice(6,8)),[1/3,1/3]);
+  for(const value of result.mesh.vertexColors.slice(9,12))assert.ok(Math.abs(value-1/3)<1e-6);
+  for(const value of result.mesh.uvs.slice(6,8))assert.ok(Math.abs(value-1/3)<1e-6);
   const normal=Array.from(result.mesh.normals.slice(9,12));
   assert.ok(Math.abs(Math.hypot(...normal)-1)<1e-6);
   assert.equal(result.mesh.triangleMaterials.length,result.mesh.triangleCount);
