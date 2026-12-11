@@ -414,3 +414,12 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `package.json`, `.github/workflows/3d-generator-regression.yml` – az új teszt és modulok CI-integrációja.
 
 - `js/threeMFGenericExporter.js` – Generic Asset többmesh-es 3MF Core exportja, mm koordinátákkal és anyagszínekkel.
+
+## Lézeres gyors képelőkészítő – varázsló első implementáció
+- laser-image-wizard.html – önálló, mobilbarát, négy lépéses képelőkészítő felület: képimport, felhasználási mód, gép-/anyagadatok és finomhangolás, eredmény/PNG-export.
+- css/laserImageWizard.css – a varázsló saját reszponzív stílusai.
+- js/laserImageWizard.js – a varázsló állapot- és UI-vezérlése; a közös js/image/imagePipeline.js modult használja, nem tartalmaz külön képfeldolgozó algoritmust.
+- tests/laser-image-wizard.test.js – a módfüggő dithering-javaslat, beállításleképezés és gépparaméter-tartományok egységtesztje.
+- data/toolDirectory.json – a Lézer kategória Raszterkép-előkészítő eszköze a gyors képelőkészítő oldalra mutat, elérhető státusszal.
+- .github/workflows/laser-vector-checks.yml – a varázsló JavaScript-szintaxisellenőrzése és egységtesztje bekerült a lézeres CI-be.
+- Korlát: az első verzió PNG-t készít elő és exportál; nem generál gépspecifikus G-code-ot és nem vezérli közvetlenül a lézert. A sebesség/teljesítmény mezők jelenleg felhasználói jegyzetként/ellenőrzési adatként működnek, nem hitelesített gép-anyag presetként.
