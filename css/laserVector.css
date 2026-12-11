@@ -156,3 +156,20 @@
  .lv-toolstrip button{min-width:32px;height:32px;min-height:32px;padding:3px 6px}
  .lv-status{font-size:9px}
 }
+
+
+/* Mobile recovery-safe scrolling: keep page navigation available while the canvas has its own zoom/pan. */
+@media(max-width:1100px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}
+ .lv-top.studio-site-header{position:sticky;top:0;z-index:30}
+ .lv-app{position:relative;display:block;width:100%;height:auto;min-height:calc(100dvh - 58px);overflow:visible}
+ .lv-work{width:100%;height:auto;min-height:0;overflow:visible}
+ .lv-toolbar{position:sticky;top:58px;z-index:16;background:#172337;border-bottom:1px solid var(--line)}
+ .lv-toolstrip{position:sticky;top:106px;z-index:15;background:#172337}
+ .lv-canvas-wrap{display:flex;align-items:flex-start;justify-content:flex-start;flex:none;width:100%;height:min(66dvh,760px);min-height:320px;max-height:72dvh;overflow:auto;touch-action:none;overscroll-behavior:contain}
+ .lv-canvas-wrap svg{flex:0 0 auto;width:auto;max-width:none;height:auto;max-height:none}
+ .lv-inspector{display:none;position:relative;left:auto;right:auto;bottom:auto;height:auto;max-height:none;margin:8px;overflow:visible;transform:none;border:1px solid #40536b;border-radius:14px;background:#172337;box-shadow:0 12px 30px #0005}
+ .lv-inspector.is-open{display:block;transform:none}
+ .lv-status{position:relative}
+ .lv-object-actions{position:fixed;right:12px;bottom:14px;z-index:25}
+}
