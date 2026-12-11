@@ -371,3 +371,9 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/editor.js` – Közvetlen vászonhúzással méretezés és forgatás; a művelet a meglévő SnapshotHistory előzményrendszerbe kerül, kétujjas navigációra váltáskor az aktív transzformáció visszaáll.
 - `js/vector/document.js`, `js/vector/objectModel.js` – Objektumforgatás mentése és visszatöltése; régi projektek 0°-os alapértéket kapnak.
 - `tests/laser-vector-model.test.js` – Forgatás migrációs alapérték és elforgatott kijelölési doboz tesztje.
+
+
+## Interakciós core tényleges lézeres bekötése
+- `js/vector/editor.js` – A lézeres kijelölés, objektummozgatás, méretezés és forgatás most már a közös `InteractionCore` vezérlőn keresztül fut; a meglévő node-szerkesztés és rajzeszközök saját útvonala változatlan.
+- `js/interaction/adapters/laser.js` – A lézer adapter dinamikusan az aktuális dokumentumot használja, mm-alapú world transzformációkat ad, és a közös core számára biztosítja a move/resize/rotate leképezést.
+- `tests/interaction-core.test.js` – Külön teszteli a lézeradapter közös core-on keresztüli mozgatását, méretezését és forgatását.
