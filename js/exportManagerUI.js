@@ -34,6 +34,16 @@ function safeBaseName(value) {
   return String(value || "modell").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "modell";
 }
 
+export function mountExportManagerDialog() {
+  if (document.getElementById("exportManagerDialog")) return;
+  const style=document.createElement("style");
+  style.textContent=`.export-manager-dialog{width:min(620px,calc(100vw - 20px));max-width:620px;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #40516a;border-radius:18px;padding:0;background:#172235;color:#eef3fb;box-shadow:0 24px 80px #0009}.export-manager-dialog::backdrop{background:#070b12b8;backdrop-filter:blur(4px)}.export-manager-dialog .modal-card{padding:20px}.export-manager-dialog .modal-header{display:flex;justify-content:space-between;gap:12px}.export-manager-dialog h3{margin:0 0 5px}.export-manager-dialog p{color:#aab8ca;font-size:.84rem}.export-manager-dialog .modal-body{display:grid;gap:12px}.export-manager-dialog label{font-size:.8rem;font-weight:700}.export-manager-dialog select{width:100%;padding:11px;border:1px solid #40516a;border-radius:9px;background:#101a2a;color:#eef3fb}.export-manager-dialog .export-manager-info{padding:12px;border:1px solid #40516a;border-radius:10px;font-size:.8rem}.export-manager-dialog .export-manager-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.export-manager-dialog button{padding:10px 14px;border:1px solid #536781;border-radius:9px;background:#263a54;color:#fff}.export-manager-dialog #runExportButton{background:#e78342;border-color:#e78342;font-weight:800}.export-manager-dialog .export-manager-warning-list{padding-left:20px}.export-manager-dialog .export-manager-ready{color:#78d8aa}.export-manager-dialog .is-error{color:#ff8585}@media(max-width:600px){.export-manager-dialog .export-manager-footer{align-items:stretch;flex-direction:column}}`;
+  document.head.append(style);
+  const dialog=document.createElement("dialog");dialog.id="exportManagerDialog";dialog.className="export-manager-dialog";
+  dialog.innerHTML=`<div class="modal-card"><div class="modal-header"><div><small>3D STUDIO / EXPORT</small><h3>Export Manager</h3><p>Válaszd ki a kimeneti fájlformátumot.</p></div><button type="button" id="closeExportManagerBtn" aria-label="Bezárás">✕</button></div><div class="modal-body"><label for="exportFormatSelect">Kimeneti formátum</label><select id="exportFormatSelect"></select><div id="exportManagerWarnings" class="export-manager-info" aria-live="polite"></div><div id="plyEncodingRow"><label for="plyEncodingSelect">PLY kódolás</label><select id="plyEncodingSelect"><option value="binary">Bináris little-endian</option><option value="ascii">ASCII</option></select></div><div class="export-manager-footer"><span>Az elérhető formátumok a modell adataihoz igazodnak.</span><button type="button" id="runExportButton">Exportálás indítása</button></div></div></div>`;
+  document.body.append(dialog);
+}
+
 export class ExportManagerUI {
   constructor(app, options = {}) {
     this.app = app;
