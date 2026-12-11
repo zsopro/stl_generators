@@ -13,12 +13,16 @@ export class ImageAnalysisUI {
     const panel=document.createElement("section");
     panel.id="m06AnalysisPanel"; panel.className="control-group m06-analysis-panel";
     panel.innerHTML=`
-      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.2 / M06.3</span></div>
+      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.4</span></div>
       <div class="m06-controls">
-        <label>Küszöbölés<select data-m06="threshold"><option value="otsu">Automatikus (Otsu)</option><option value="manual">Kézi</option></select></label>
+        <label>Küszöbölés<select data-m06="threshold"><option value="otsu">Automatikus (Otsu)</option><option value="manual">Kézi</option><option value="local">Adaptív / lokális</option></select></label>
         <label class="m06-manual-threshold" hidden>Küszöbérték<input data-m06="thresholdValue" type="range" min="0" max="255" value="127"><output data-m06="thresholdOutput">127</output></label>
+        <label class="m06-local-setting" hidden>Lokális ablakméret<input data-m06="localWindow" type="number" min="3" max="501" step="2" value="31"></label>
+        <label class="m06-local-setting" hidden>Lokális eltolás<input data-m06="localBias" type="number" min="-100" max="100" step="1" value="0"></label>
         <label class="m06-check"><input data-m06="invert" type="checkbox"> Sötét területek felismerése</label>
         <label>Minimális régióméret (pixel)<input data-m06="minArea" type="number" min="1" max="1000000" value="3"></label>
+        <label>Elemzés módja<select data-m06="mode"><option value="luminance">Fényesség alapú</option><option value="color">Színalapú régiók</option></select></label>
+        <label class="m06-color-setting" hidden>Színeltérés tűrése<input data-m06="colorDistance" type="range" min="0" max="441" value="36"><output data-m06="colorDistanceOutput">36</output></label>
         <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
         <button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button>
       </div>
@@ -38,12 +42,15 @@ export class ImageAnalysisUI {
     this.histogramCanvas=panel.querySelector('[data-m06="histogram"]'); this.summary=panel.querySelector('[data-m06="summary"]');
     this.regionList=panel.querySelector('[data-m06="regions"]'); this.details=panel.querySelector('[data-m06="details"]');
     this.thresholdSelect=panel.querySelector('[data-m06="threshold"]'); this.thresholdValue=panel.querySelector('[data-m06="thresholdValue"]');
-    this.thresholdOutput=panel.querySelector('[data-m06="thresholdOutput"]'); this.manualThreshold=panel.querySelector(".m06-manual-threshold");
-    this.thresholdSelect.addEventListener("change",()=>{this.manualThreshold.hidden=this.thresholdSelect.value!=="manual";this.run();});
+    this.thresholdOutput=panel.querySelector('[data-m06="thresholdOutput"]'); this.manualThreshold=panel.querySelector(".m06-manual-threshold"); this.localSettings=panel.querySelectorAll(".m06-local-setting"); this.colorSetting=panel.querySelector(".m06-color-setting"); this.modeSelect=panel.querySelector('[data-m06="mode"]'); this.localWindow=panel.querySelector('[data-m06="localWindow"]'); this.localBias=panel.querySelector('[data-m06="localBias"]'); this.colorDistance=panel.querySelector('[data-m06="colorDistance"]'); this.colorDistanceOutput=panel.querySelector('[data-m06="colorDistanceOutput"]');
+    this.thresholdSelect.addEventListener("change",()=>{this.manualThreshold.hidden=this.thresholdSelect.value!=="manual";this.localSettings.forEach(el=>el.hidden=this.thresholdSelect.value!=="local");this.run();});
     this.thresholdValue.addEventListener("input",()=>{this.thresholdOutput.value=this.thresholdValue.value;if(this.thresholdSelect.value==="manual")this.run();});
     panel.querySelector('[data-m06="invert"]').addEventListener("change",()=>this.run());
     panel.querySelector('[data-m06="minArea"]').addEventListener("change",()=>this.run());
     panel.querySelector('[data-m06="connectivity"]').addEventListener("change",()=>this.run());
+    this.modeSelect.addEventListener("change",()=>{this.colorSetting.hidden=this.modeSelect.value!=="color";this.run();});
+    this.localWindow.addEventListener("change",()=>this.run());this.localBias.addEventListener("change",()=>this.run());
+    this.colorDistance.addEventListener("input",()=>{this.colorDistanceOutput.value=this.colorDistance.value;if(this.modeSelect.value==="color")this.run();});
     panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
   }
@@ -60,12 +67,13 @@ export class ImageAnalysisUI {
   }
   run() {
     if(!this.source){this.summary.textContent="Tölts be képet az elemzés indításához.";this.clearCanvases();return;}
-    const threshold=this.thresholdSelect.value==="manual"?Number(this.thresholdValue.value):"otsu";
+    const thresholdMode=this.thresholdSelect.value;
+    const threshold=thresholdMode==="manual"?Number(this.thresholdValue.value):"otsu";
     const minRegionArea=clamp(Number(this.panel.querySelector('[data-m06="minArea"]').value)||1,1,this.source.width*this.source.height);
     const invert=this.panel.querySelector('[data-m06="invert"]').checked;
     const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
     try {
-      this.result=analyzeImage(this.source,{threshold,minRegionArea,invert,connectivity});
+      this.result=analyzeImage(this.source,{threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color",colorDistance:Number(this.colorDistance.value)});
       if(!this.result.segmentation.regions.some(r=>r.id===this.selectedRegionId))this.selectedRegionId=null;
       this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     } catch(error){this.summary.textContent=`Elemzési hiba: ${error.message}`;this.clearCanvases();}
