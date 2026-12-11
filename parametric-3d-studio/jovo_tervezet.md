@@ -137,6 +137,19 @@ A felhasználó által megadott referencia elrendezését kombináljuk a projekt
 - Több objektumos 3MF összeállítás.
 - Szeletelőben történő megnyitás és gyakorlati ellenőrzés.
 
+### 5–6. szakasz – első integrációs iteráció (2026-12-11)
+
+**Első implementáció elkészült, automatizált és böngészős ellenőrzésre vár.**
+
+- Helyi IndexedDB projektmentés a közös ProjectRepository használatával.
+- Mentett Parametrikus 3D Studio projektek listázása, betöltése és törlése.
+- Betöltéskor jelenetvalidálás, kijelölés és undo/redo előzmények alaphelyzetbe állítása.
+- Közös Export Manager felület bekötése.
+- Exporthoz parametrikus jelenet → Generic Asset átalakítás.
+- A formátumlista a ténylegesen regisztrált exportadapterek alapján jelenik meg.
+
+**Korlát:** a mentés jelenleg az adott böngésző helyi IndexedDB tárhelyére szól, nem felhőbe. A böngészős letöltések, valódi STL/3MF/OBJ/PLY kimenetek és Bambu Studio megnyitás kézi elfogadási tesztje még szükséges.
+
 ## 4. Első MVP elfogadási kritériumai
 
 Az első használható verzió akkor tekinthető MVP-nek, ha:
