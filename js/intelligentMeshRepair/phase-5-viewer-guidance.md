@@ -15,7 +15,7 @@
 ## Biztonsági korlátok
 
 - A kézi jelölések a RepairGuidance forrás-fingerprintjéhez kötődnek.
-- A jelölések egyelőre útmutatási adatok: a jelenlegi javítóstratégiák még nem használják fel őket geometria létrehozására. A felület ezt kifejezetten jelzi.
+- Az első irányított stratégia már felhasználja a zárt kontúrt: csak akkor készít külön javítási jelöltet, ha a kontúr egy egyszerű, zárt határhurok összes csúcsára egyértelműen illeszkedik, és a hurok közel síkbeli, önmetszésmentes.
 - A raycast kézi eszköz WebGL nézetet igényel. WebGL nélküli fallback vásznon a jelölőgombok letiltva maradnak.
 - A piros/zöld delta a geometriai háromszögkülönbséget mutatja, nem bizonyítja önmagában a javítás helyességét.
 
@@ -25,8 +25,16 @@
 - tests/intelligent-mesh-repair-viewer-tools.test.js
 - A tesztek a npm run test:export csomagba kerültek.
 
+## Irányított stratégia – első, korlátozott változat
+
+- `guided.boundary.contour-cap.v1`: a felhasználó által megadott zárt kontúrt a forrásmodell határhurokjához illeszti.
+- Minden kontúrpontnak egyedi határhurok-csúcsra kell esnie; a hiányos vagy közelítő peremkijelölést visszautasítja.
+- Csak egyszerű, zárt, közel síkbeli és önmetszésmentes hurkot triangulál.
+- A létrejövő geometria külön candidate mesh; alkalmazás csak a meglévő független verifier sikeres eredménye után lehetséges.
+- Tesztek: `tests/intelligent-mesh-repair-guided-strategy.test.js`.
+
 ## Hátralévő munka
 
-- A kézi útmutatást ténylegesen felhasználó, külön stratégiaként futtatható guided repair.
+- Pont- és vezetővonal-alapú javítási stratégiák, illetve nem síkbeli és összetettebb kontúrok kezelése.
 - Nagy mesh-eknél a delta összehasonlítás memória- és időoptimalizálása.
 - Böngészőben és mobil eszközön végzett teljes interakciós/regressziós teszt.
