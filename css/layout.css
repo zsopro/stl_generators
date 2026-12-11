@@ -1343,3 +1343,10 @@ body, .topbar, .toolbar-strip, .sidebar, .inspector-pane, .control-group,
 .m06-actions{display:flex;flex-wrap:wrap;gap:8px}
 .m06-actions button:disabled{opacity:.5;cursor:not-allowed}
 .m06-summary{display:flex;flex-wrap:wrap;gap:8px 14px}
+
+/* M06.10 Vector Editor handoff preview */
+.m06-vector-actions{display:flex;gap:8px}.m06-vector-actions button{width:100%;min-height:38px}
+.m06-vector-dialog{width:min(560px,calc(100vw - 24px));max-width:560px;max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border-subtle);border-radius:16px;padding:18px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 24px 80px rgba(0,0,0,.42)}
+.m06-vector-dialog::backdrop{background:rgba(7,11,18,.68);backdrop-filter:blur(4px)}
+.m06-vector-dialog-card{display:flex;flex-direction:column;gap:14px}.m06-vector-dialog .m06-heading h3{margin:0}.m06-vector-dialog [data-m06-vector-summary] dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0}.m06-vector-dialog [data-m06-vector-summary] dt{color:var(--text-muted)}.m06-vector-dialog [data-m06-vector-summary] dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.m06-vector-warning{padding:10px;border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-muted);font-size:.78rem;line-height:1.45}.m06-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.m06-vector-dialog{padding:13px}.m06-dialog-actions{display:grid;grid-template-columns:1fr}.m06-dialog-actions button{width:100%}}
