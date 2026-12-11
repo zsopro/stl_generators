@@ -577,3 +577,11 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `docs/design-system-audit.md` – a jelenlegi közös UI- és navigációs réteg forráskód-auditja és elfogadási feltételei.
 
 Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kategória oldalai, generátorlogikája és párhuzamos átalakítása nem módosult.
+
+
+## Univerzális Generátor Studio – eszközsávos szerkesztőfelület
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A Litofán/Dombormű szerkesztőnézetben a régi bal oldali katalóguspanel vizuálisan kikerült a munkafelületből; a katalógus DOM- és adatlogikája megmarad kompatibilitási okból.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A bal oldali panel korábbi feladatainak helyét kompakt, kategóriaikonos Studio-eszközsor veszi át: Kép, Beállítások, Mód, Geometria, Keret, Színek/Anyag és Ellenőrzés.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Az eszközikonok a jobb oldali Inspector megfelelő paramétercsoportjait szűrik; a Beállítások az összes csoportot megjeleníti. A Kép eszköz közvetlenül a meglévő képfeltöltő vezérlőt nyitja meg.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Az asztali munkaterület egyetlen fő oszlopra vált, a 3D Viewer és az Inspector közvetlenül egymás mellett kap helyet; mobilon az ikonsor vízszintesen görgethető.
+- [KORLÁT] A geometria/mód és anyag kategóriák jelenlegi paraméterkártyái részben közös vezérlőket tartalmaznak; a teljesen finom szemcséjű kategóriaszétválasztás további Inspector-komponens bontást igényel.
