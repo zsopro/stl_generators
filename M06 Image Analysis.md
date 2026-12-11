@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.7 implementálva; a Worker böngészős elfogadási tesztje és a CI eredmény még ellenőrzendő.
+Állapot: M06.2–M06.9 implementálva; az eredeti forrásfotókon végzett fotóregresszió és a Vector Editor felületi átadás külön elfogadási lépés.
 
 ## Cél és helye az architektúrában
 
@@ -118,10 +118,30 @@ A képelemző motor tesztjei külön ellenőrzik a külső kontúrt és belső l
 - Projektmentéskor az aktuális M06 eredmény külön analysis mezőbe kerül, nem keveredik a generátor state objektumával. Projektmegnyitáskor az eredmény csak akkor áll vissza, ha az előkészített raszter mérete egyezik a mentett forrásmérettel; egyébként friss elemzés készül.
 - A tests/image-analysis-persistence.test.js ellenőrzi a typed array-ek és a beágyazott geometriai adatok körkörös mentését, valamint a hibás/verzióidegen rekordok elutasítását.
 
+
+## M06.8 – M05 előkészített raszter regresszió
+
+- Új determinisztikus M05-kimeneti tesztminták: kör alakú, átlátszó maszkolású szürkeárnyalatos gyűrű/lyuk; két színmezős előkészített kép; transzformációs és méret-metaadatok.
+- A tesztek a M05→M06 pufferizolációt, a maszk átlátszó peremének kizárását, a lyuk topológiáját, a színrégiók elkülönítését és a forrás-metaadatok megőrzését ellenőrzik.
+- A jelenlegi repóban és a megtalált Library állományok között nem volt elérhető eredeti, nyers litofán/dombor forrásfotó; a találatok felületi képernyőképek/mockupok voltak. Ezért a mostani tesztek reprodukálható M05-kimeneti fixture-ök, nem valódi fotókon futó regressziók. A valódi fotós elfogadási tesztet külön nyitva hagyjuk, és nem állítjuk késznek.
+- Tesztfájlok: tests/m06-m05-fixtures.js és tests/image-analysis-m05-regression.test.js.
+
+## M06.9 – Vector Document adapter
+
+- Új js/imageAnalysisVectorAdapter.js: createVectorDocumentFromAnalysis() az M06 strukturált régió- és gyűrűadataiból a meglévő js/vector/ Vector Document modellbe készít szerkeszthető geometriát.
+- A raszterkoordinátákat aránytartó módon milliméterre skálázza, a megadott lapméret közepére helyezi, és az eredeti képarányt megtartja.
+- Minden külső kontúr és belső lyuk külön zárt polyline objektumként kerül át; az azonos régióhoz tartozó gyűrűk csoportazonosítót kapnak.
+- A forrásproveniencia az objektum analysisSource mezőjében megmarad: M06 engine-verzió, régió- és gyűrűazonosító, külső/lyuk szerep, szülőgyűrű, forrásméret, terület, szín/tónus és egyszerűsítési statisztika.
+- A Vector Document sémaverzió 7-ről 8-ra emelkedett; a régi dokumentumok továbbra is normalizálhatók, az új analysisSource mező hiányában null értéket kap.
+- A hibás, csonka vagy topológiailag érvénytelen régiókat az adapter elutasítja; nem készít részleges, gyártásra alkalmatlan útvonalat.
+- Fontos korlát: a jelenlegi Vector Document objektummodell nem kezel összetett, többgyűrűs kitöltött alakzatot/Boolean lyukat. Ezért az adapter minden gyűrűt külön, kitöltés nélküli zárt vonalobjektumként ad át, a lyuk szerepét és parent kapcsolatát metaadatként megőrizve. Ez kontúr-/lézerútvonal-alapnak használható, de nem állítja, hogy a lyuk már kivágott compound polygon.
+- Tesztfájl: tests/image-analysis-vector-adapter.test.js; ellenőrzi a mm skálázást, a lyuk-szülő kapcsolatot, a JSON projekt round-tripet és az érvénytelen topológia elutasítását.
+
 ## Következő fejlesztési lépések
 
-1. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
-2. Böngészős elfogadási teszt: nagy kép, megszakítás, gyors beállításváltás, projektmentés/betöltés és Worker nélküli fallback.
+1. M06.10 – a Vector Document átadás bekötése a Vector Editor felületébe, import-előnézettel és visszavonható importművelettel.
+2. Eredeti litofán/dombor forrásfotókon végzett böngészős regresszió; a szintetikus M05 fixture-ök ezt nem helyettesítik.
+3. Compound path / Boolean lyukkezelés a Vector Engine-ben, mielőtt a régiókat kitöltött gyártási geometriaként használjuk.
 
 ## Korlátok
 
