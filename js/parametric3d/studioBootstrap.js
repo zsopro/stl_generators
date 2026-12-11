@@ -62,7 +62,7 @@ function renderInspector(){
   $("geometryFields").hidden=isDerivedMesh;
   $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
-  $("objectName").value=item.name;$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
+  $("objectName").value=item.name;$("objectColor").value=/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:"#B7C94A";$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
   if(viewport?.transform){for(const axis of ["X","Y","Z"])viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;}
 }
 function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
@@ -140,6 +140,8 @@ $("snapToggle").addEventListener("change",event=>{if(viewport)viewport.transform
 $("snapSize").addEventListener("change",()=>{if($("snapToggle").checked)viewport?.transform.setTranslationSnap(Number($("snapSize").value));});
 document.querySelectorAll("[data-tool]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-tool]").forEach(item=>item.classList.toggle("active",item===button));const tool=button.dataset.tool;viewport?.setTool(tool==="select"?"select":tool);}));
 $("objectName").addEventListener("change",event=>{if(selected())controller.updateSelected({name:event.target.value.trim()||selected().name});});
+$("objectColor").addEventListener("input",event=>{if(selected())controller.updateSelected({color:event.target.value},{history:false,reason:"appearance-preview"});});
+$("objectColor").addEventListener("change",()=>{if(selected())controller.updateSelected({color:$("objectColor").value},{history:true,reason:"appearance"});});
 $("objectVisible").addEventListener("change",event=>{if(selected())controller.updateSelected({visible:event.target.checked});});
 $("objectLocked").addEventListener("change",event=>{if(selected())controller.updateSelected({locked:event.target.checked});});
 $("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("collapsed"));
