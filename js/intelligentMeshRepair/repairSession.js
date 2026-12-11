@@ -54,16 +54,23 @@ export class RepairSession {
   #candidates = new Map();
   #candidateSequence = 0;
   #selectedCandidateId = null;
+  #status = "open";
 
   constructor({ sourceMesh, sourceMetadata = {}, diagnostics = null, id = null } = {}) {
     validateSessionMesh(sourceMesh);
-    this.id = id == null ? "repair-session-" + (++sessionSequence) : String(id);
-    if (!this.id.trim()) throw new TypeError("Session id is required.");
-    this.status = "open";
-    this.createdAt = new Date().toISOString();
+    const sessionId = id == null ? "repair-session-" + (++sessionSequence) : String(id);
+    if (!sessionId.trim()) throw new TypeError("Session id is required.");
+    Object.defineProperties(this, {
+      id: { value: sessionId, enumerable: true },
+      createdAt: { value: new Date().toISOString(), enumerable: true }
+    });
     this.#sourceMesh = cloneMeshData(sourceMesh);
     this.#sourceMetadata = cloneMeshData(sourceMetadata);
     this.#baselineDiagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+  }
+
+  get status() {
+    return this.#status;
   }
 
   getSourceMesh() {
@@ -123,7 +130,7 @@ export class RepairSession {
 
   close() {
     this.#assertOpen();
-    this.status = "closed";
+    this.#status = "closed";
     return this;
   }
 
