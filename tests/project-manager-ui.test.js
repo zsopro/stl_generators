@@ -5,7 +5,8 @@ const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
 test("project manager matches the desktop reference structure", async () => {
  const html=await read("../projects.html"), css=await read("../css/project-manager.css");
- for(const id of ["pmSidebar","pmProjectGrid","pmDetails","pmProfileMenu","pmBottomNav","pmSearch","pmSort"]) assert.ok(html.includes(id), "missing "+id);
+ for(const id of ["pmSidebar","pmProjectGrid","pmDetails","pmProfileMenu","pmSearch","pmSort","pmMobileProfile"]) assert.ok(html.includes(id), "missing "+id);
+ assert.ok(html.includes("class=\"pm-bottom-nav\""));
  assert.match(css,/grid-template-columns:minmax\(0,1fr\) 340px/);
  assert.match(css,/\.pm-benefits/);
 });
