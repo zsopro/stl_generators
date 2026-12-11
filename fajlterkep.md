@@ -600,3 +600,17 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 - `tests/studio-workspace.test.js` – Studio kategóriarendszer és panel-szűrés egységtesztje.
 
 - `docs/studio-ui-design-system.md` – a Generátorok közös Studio felületének vizuális és működési alapelvei, 0–7. szakasz státuszával.
+
+
+## 2026-12-12 – Platform Design System 5–10. szakasz
+
+Új és frissített platformfelületi fájlok:
+- `category.html` – közös márkafejléc, kategórianavigáció és mobil kategóriamenü.
+- `css/categoryPage.css` – tokenalapú kategóriaoldali megjelenés, reszponzív csempék, fókusz- és státuszállapotok.
+- `index.html` – tokenalapú főoldali kategóriacsempék és mobil/asztali dashboard töréspontok.
+- `css/ui-components.css` – újrahasználható workflow elrendezési alapelemek.
+- `js/categoryPage.js` – kategóriatéma beállítása és elérhető/tervezett állapot feliratozása.
+- `import.html`, `laser-vector.html`, `laser-image-wizard.html`, `tool.html` – közös token- és shell-stílusok betöltése.
+- `tests/platform-design-system.test.js` – statikus platform UI regressziós tesztek.
+
+A Generátorok munkafelületei és belső logikája ebben a körben kizárva; a kategóriajegyzékben és főoldali navigációban való megjelenésük megmaradt.
