@@ -28,7 +28,7 @@ Implemented in the Phase 1 core:
 - `meshClone.js` – defensive cloning for typed arrays, ArrayBuffers, DataViews, arrays and plain metadata objects.
 - `repairLifecycleAuthority.js` – internal capabilities that prevent ordinary callers from bypassing session selection, verification and application transitions.
 - `repairSession.js` – isolated session, private source snapshot, defensive getters and exclusive candidate selection.
-- `repairCandidate.js` – independent candidate mesh, metadata/diagnostics snapshots and guarded lifecycle.
+- `repairCandidate.js` – independent candidate mesh, metadata/diagnostics snapshots and guarded lifecycle.\n- `repairReport.js` – immutable-style before/after repair-run report, issue deltas and explicit skipped-check coverage; report status is not verifier authority.
 
 Planned for later phases:
 - `legacyRepairAdapter.js` – controlled access to existing repair functions; not implemented in Phase 1.
