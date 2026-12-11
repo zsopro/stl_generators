@@ -18,9 +18,12 @@ export function createRepairSurfaceAnchor(THREE, modelObject, intersection) {
   if (!barycentric || ![barycentric.x, barycentric.y, barycentric.z].every(Number.isFinite)) {
     throw new Error("The clicked surface point could not be resolved.");
   }
+  const weights=[barycentric.x,barycentric.y,barycentric.z].map(value=>Math.max(0,value));
+  const sum=weights.reduce((total,value)=>total+value,0);
+  if(!Number.isFinite(sum)||sum<=1e-12)throw new Error("The surface barycentric coordinates are degenerate.");
   return {
     faceIndex: intersection.faceIndex,
-    barycentric: [barycentric.x, barycentric.y, barycentric.z]
+    barycentric: weights.map(value=>value/sum)
   };
 }
 
