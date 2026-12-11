@@ -3,3 +3,12 @@
 
 .iw-check-help{display:inline-block;margin-top:8px;padding:5px 8px;border:1px solid #536780;border-radius:7px;background:#26364d;color:#f5c39f;font:inherit;font-size:.7rem;cursor:pointer}
 #diagnosticHelp{margin-top:14px}
+
+.iw-candidate-panel{margin-top:14px;padding:13px;border:1px solid #536780;border-radius:12px;background:#0d1726a6;display:grid;gap:10px}
+.iw-candidate-panel[hidden]{display:none}
+.iw-candidate-heading,.iw-candidate-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.iw-candidate-heading strong{font-size:.9rem}
+.iw-candidate-heading span{font-variant-numeric:tabular-nums;color:#f5b27f;font-weight:800}
+.iw-candidate-actions .iw-button{flex:1}
+.iw-candidate-panel p{font-size:.77rem}
+@media(max-width:520px){.iw-candidate-actions{display:grid;grid-template-columns:1fr 1fr}.iw-candidate-actions .iw-button{min-width:0;padding:10px 8px;font-size:.76rem}.iw-candidate-actions:last-of-type{grid-template-columns:1fr}}
