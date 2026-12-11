@@ -87,6 +87,16 @@ class StudioAppShell {
     this.imageAnalysisUI?.setSourceImage();
     this.rebuildAndRender();
     await this.restoreRecoveryIfAvailable();
+    const requestedProjectId = new URLSearchParams(window.location.search).get("projectId");
+    if (requestedProjectId) {
+      try {
+        await this.openProject(requestedProjectId);
+        document.getElementById("dashboardHome")?.setAttribute("hidden", "");
+        document.getElementById("workspaceRoot")?.removeAttribute("hidden");
+      } catch (error) {
+        console.warn("A kért projekt nem nyitható meg:", error);
+      }
+    }
     this.undoManager.reset();
     document.documentElement.removeAttribute("data-studio-boot");
   }
