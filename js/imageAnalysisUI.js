@@ -91,7 +91,7 @@ export class ImageAnalysisUI {
     const canvas=this.resultCanvas,ctx=canvas.getContext("2d"),{width,height}=this.source,t=this.previewTransform;
     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0c0f14";ctx.fillRect(0,0,canvas.width,canvas.height);
     const image=new ImageData(width,height);
-    for(let p=0;p<this.result.segmentation.mask.length;p++){const q=p*4,on=this.result.segmentation.mask[p]===1;image.data[q]=on?45:24;image.data[q+1]=on?125:30;image.data[q+2]=on?210:38;image.data[q+3]=on?170:255;}
+    for(let p=0;p<this.result.segmentation.mask.length;p++){const q=p*4,on=this.result.segmentation.mask[p]===1,colorMode=this.result.settings.colorMode==="color";image.data[q]=on?(colorMode?this.source.data[q]:45):24;image.data[q+1]=on?(colorMode?this.source.data[q+1]:125):30;image.data[q+2]=on?(colorMode?this.source.data[q+2]:210):38;image.data[q+3]=on?190:255;}
     const off=document.createElement("canvas");off.width=width;off.height=height;off.getContext("2d").putImageData(image,0,0);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(off,t.x,t.y,t.w,t.h);
     const sx=t.w/width,sy=t.h/height;
