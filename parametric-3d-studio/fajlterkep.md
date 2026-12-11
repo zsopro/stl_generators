@@ -1,0 +1,126 @@
+# Parametrikus 3D Studio – fájltérkép
+
+**Ág:** `feature/multicolor-3mf`  
+**Dátum:** 2026-12-11  
+**Státusz:** a jelenlegi fájlok és a tervezett bővítési helyek elkülönítve.
+
+Ez a dokumentum kizárólag a Parametrikus 3D Studio saját modulját térképezi fel. A fájlok státusza fontos: a „tervezett” bejegyzés nem jelenti azt, hogy a fájl már létezik.
+
+## 1. Dokumentációs mappa
+
+```text
+parametric-3d-studio/
+├── projekt_leirat.md
+├── jovo_tervezet.md
+└── fajlterkep.md
+```
+
+- `projekt_leirat.md` – megvalósult funkciók, döntések, korlátozások és aktuális állapot.
+- `jovo_tervezet.md` – elfogadott termékirány, fejlesztési szakaszok és MVP-kritériumok.
+- `fajlterkep.md` – ez a fájl; modulok és felelősségi határok.
+
+## 2. Jelenlegi forráskód
+
+A működő kód jelenleg a projekt közös JavaScript-struktúrájába illeszkedik. A dokumentáció külön mappába került, de a forrásfájlokat nem mozgatjuk át addig, amíg az importútvonalak és a build/deploy működése nincs együttesen áttervezve.
+
+### Megvalósított
+
+```text
+js/parametric3d/
+├── sceneDocument.js
+└── primitiveGeometry.js
+
+tests/
+└── parametric-3d-studio.test.js
+```
+
+- `js/parametric3d/sceneDocument.js` – verziózott jelenetdokumentum, primitívparaméterek, transzformációk, objektumazonosítók és jelenetvalidáció; hozzáadás/frissítés/törlés/klónozás.
+- `js/parametric3d/primitiveGeometry.js` – determinisztikus, Three.js-független, indexelt téglatest-, henger-, gömb- és kúpgeometria mm koordinátákkal.
+- `tests/parametric-3d-studio.test.js` – dokumentumműveletek, paramétervalidáció és geometriai kimenetek regressziótesztjei.
+
+### Teszt- és csomagkonfiguráció
+
+- `package.json` – `test:parametric` parancs; a parametrikus teszt a fő tesztlánc része.
+- `.github/workflows/3d-generator-regression.yml` – a fő 3D regressziós munkafolyamat; az aktuális workflow futási eredményét külön kell ellenőrizni.
+
+## 3. Tervezett Studio felületi modulok
+
+Az alábbiak célzott fájlhelyek, nem feltétlenül már létrehozott fájlok. A konkrét fájlneveket a 2. szakasz implementációja előtt a meglévő app- és UI-szerkezettel egyeztetni kell.
+
+```text
+js/parametric3d/
+├── sceneDocument.js          # MEGVALÓSÍTOTT – parametrikus forrásdokumentum
+├── primitiveGeometry.js      # MEGVALÓSÍTOTT – primitív hálóépítés
+├── sceneController.js        # TERVEZETT – jelenetműveletek és tranzakciók
+├── selectionController.js    # TERVEZETT – kijelölés és hierarchia-szinkron
+├── transformController.js    # TERVEZETT – move/rotate/scale műveletek
+├── viewportAdapter.js        # TERVEZETT – ThreeViewport kapcsolódási réteg
+├── assetAdapter.js            # TERVEZETT – jelenet → Generic Asset
+├── inspectorRenderer.js      # TERVEZETT – parametrikus tulajdonságpanel
+├── inspectorController.js    # TERVEZETT – Inspector események
+├── objectTreeRenderer.js     # TERVEZETT – objektumhierarchia
+├── historyAdapter.js         # TERVEZETT – undo/redo integráció
+└── studioBootstrap.js        # TERVEZETT – önálló Studio inicializálás
+```
+
+A fájlok szétválasztása felelősségi alapon történjen; nem szükséges minden apró UI-függvényt külön modulba tenni.
+
+## 4. Tervezett oldal- és stílusfájlok
+
+A pontos elnevezés és elhelyezés a repository jelenlegi HTML-belépési és CSS-betöltési szabályaihoz igazítandó.
+
+Lehetséges célstruktúra:
+
+```text
+parametric-3d-studio.html       # TERVEZETT – önálló Studio belépőpont
+css/parametric3d/
+├── layout.css                  # TERVEZETT – hárompaneles elrendezés
+├── toolbar.css                 # TERVEZETT – eszközsáv
+├── inspector.css               # TERVEZETT – tulajdonságpanel
+└── responsive.css              # TERVEZETT – mobil/tablet elrendezés
+```
+
+A végleges arculat a projekt közös stílusát használja, nem vezet be párhuzamos, eltérő design rendszert.
+
+## 5. Közös, újrafelhasználandó szolgáltatások
+
+Ezek nem a Parametrikus 3D Studio saját fájljai, de a tervezett integráció kapcsolódási pontjai:
+
+- `js/threeViewport.js` – közös Three.js viewport; a parametrikus modul adapteren keresztül használja.
+- `js/genericAssetCore.js` – közös generikus 3D asset-szerződés.
+- `js/studioAssetAdapters.js` – meglévő Three.js objektumok és importált mesh-ek Generic Asset adapterei; a parametrikus jelenethez külön, explicit adapter szükséges.
+- `js/exportManager.js` – formátumregiszter, képességvizsgálat és exportbelépési pont.
+- `js/exportManagerUI.js` – közös exportfelület.
+- `js/operationFeedback.js` – közös műveleti visszajelző.
+- `js/undoManager.js` – meglévő előzménykezelő; integrációja a parametrikus dokumentumműveletekhez külön ellenőrzendő.
+- `css/layout.css`, `css/studioHeader.css` – közös arculat és Studio fejléc.
+- `locales/hu.json`, `locales/en.json` – lokalizációs szótárak.
+
+## 6. Tesztstruktúra – tervezett bővítés
+
+Jelenlegi:
+
+- `tests/parametric-3d-studio.test.js` – jelenetdokumentum és primitív geometria.
+
+Később:
+
+- `tests/parametric-scene-controller.test.js` – dokumentumtranzakciók és objektuméletciklus.
+- `tests/parametric-transform.test.js` – transzformációs sorrend és koordinátakezelés.
+- `tests/parametric-asset-adapter.test.js` – jelenet → Generic Asset adatmegőrzés.
+- `tests/parametric-history.test.js` – undo/redo és tranzakciós határok.
+- `tests/parametric-export.test.js` – exportterv, kimeneti struktúra és validáció.
+- Böngészős elfogadási tesztek – kijelölés, gizmo, mobilnézet, kamera és Inspector.
+
+## 7. Függőségi és határszabályok
+
+- A `sceneDocument.js` nem importálhat DOM-ot, Three.js-t vagy UI-modult.
+- A `primitiveGeometry.js` maradjon renderelőfüggetlen.
+- A UI nem módosíthatja közvetlenül a származtatott mesh tömbjeit; a dokumentumvezérlőn keresztül dolgozzon.
+- A viewport nem tárolhatja a parametrikus forrásadat egyetlen példányát.
+- Az Export Manager felé csak validált Generic Asset adapterkimenet mehet.
+- A közös szolgáltatások módosítása előtt regressziós teszt szükséges a már működő generátorokra.
+- A tervezett fájl csak létrehozás után kerülhet „megvalósított” státuszba ebben a térképben.
+
+## 8. Karbantartás
+
+Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet frissíteni kell. A dokumentációban a tervezett és tényleges fájlokat mindig külön kell jelölni.
