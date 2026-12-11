@@ -4,9 +4,10 @@ export function getImageWizardOptions(state){
  return {maxSide:Number(state.maxSide)||1800,colorMode:"grayscale",brightness:Number(state.brightness)||0,contrast:Number(state.contrast)||0,gamma:Number(state.gamma)||1,dither:graphic&&state.dither==="floyd-steinberg"?"threshold":state.dither,threshold:128};
 }
 export function validateMachineHints(speed,power){
- const s=Number(speed),p=Number(power);
- if(!Number.isFinite(s)||s<1||s>30000)throw new Error("A sebesség 1 és 30000 mm/perc közötti érték legyen.");
- if(!Number.isFinite(p)||p<0||p>100)throw new Error("A teljesítmény 0 és 100% közötti érték legyen.");
+ const hasSpeed=String(speed??"").trim()!=="",hasPower=String(power??"").trim()!=="";
+ const s=hasSpeed?Number(speed):null,p=hasPower?Number(power):null;
+ if(hasSpeed&&(!Number.isFinite(s)||s<1||s>30000))throw new Error("A sebesség 1 és 30000 mm/perc közötti érték legyen.");
+ if(hasPower&&(!Number.isFinite(p)||p<0||p>100))throw new Error("A teljesítmény 0 és 100% közötti érték legyen.");
  return {speed:s,power:p};
 }
 const $=id=>document.getElementById(id);
@@ -48,7 +49,7 @@ async function prepare(){
  status("A kép feldolgozása folyamatban…");$("previewState").textContent="Feldolgozás…";$("toStep4").disabled=true;
  try{
   processed=await processImage(sourceUrl,getImageWizardOptions(currentState()));
-  $("resultMeta").textContent=processed.width+" × "+processed.height+" px · "+processed.dither+" · "+$("laserType").selectedOptions[0].textContent+" · "+$("material").selectedOptions[0].textContent+" · ajánlott profil: "+$("speed").value+" mm/perc, "+$("power").value+"%";
+  $("resultMeta").textContent=processed.width+" × "+processed.height+" px · "+processed.dither+" · "+$("laserType").selectedOptions[0].textContent+" · "+$("material").selectedOptions[0].textContent+" · saját jegyzet: "+(hints.speed==null?"sebesség nincs megadva":hints.speed+" mm/perc")+", "+(hints.power==null?"teljesítmény nincs megadva":hints.power+"%");
   $("downloadImage").disabled=false;$("showOriginal").disabled=false;$("showProcessed").disabled=false;showingOriginal=false;updatePreview();status("Elkészült az előnézet. Ellenőrizd a képet, majd exportáld a PNG-t.");setStep(4);
  }catch(error){status(error.message||"A kép feldolgozása nem sikerült.");throw error;}
  finally{$("toStep4").disabled=false;}
