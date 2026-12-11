@@ -53,3 +53,9 @@ test("invalid object edits do not create an undo checkpoint",()=>{
  assert.throws(()=>c.updateSelected({parameters:{widthMm:-5}}),/positive/);
  assert.equal(c.getState().canUndo,before);
 });
+
+test("preserves per-object color through the Generic Asset export adapter",()=>{
+ const c=new ParametricSceneController();const id=c.add("box");c.update(id,{color:"#123456"});
+ const asset=createGenericAssetFromParametricScene(c.getState().scene);
+ assert.equal(asset.meshes[0].materials[0].color,"#123456");
+});
