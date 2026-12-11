@@ -92,7 +92,7 @@ export class ParametricSceneController{
   }
   replaceSelectionWithMesh(meshData,{name="Boolean eredmény",operation="boolean"}={}){
     const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
-    if(ids.length!==2)throw new Error("A Boolean művelethez pontosan két objektumot jelölj ki.");
+    const singleOperand=operation==="fillet"||operation==="chamfer";if(ids.length!==(singleOperand?1:2))throw new Error(singleOperand?"Ehhez a művelethez egy téglatestet jelölj ki.":"A Boolean művelethez pontosan két objektumot jelölj ki.");
     if(ids.some(id=>this.scene.objects.find(o=>o.id===id)?.locked))throw new Error("A kijelölt objektumok egyikét zárolás miatt nem lehet lecserélni.");
     const id=`mesh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
     const object={id,name,type:"mesh",parameters:{},meshData,transform:{position:[0,0,0],rotationDeg:[0,0,0],scale:[1,1,1]},visible:true,locked:false,metadata:{operation,sourceIds:[...ids]}};
