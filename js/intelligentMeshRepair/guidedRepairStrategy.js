@@ -96,10 +96,11 @@ function mapContourToBoundary(mesh, contour, loops, tolerance) {
   return loop;
 }
 
-function nearestBoundaryEdge(mesh, anchor, loops) {
-  let best = null;
+function nearestBoundaryEdge(mesh, anchor, loops, tolerance) {
+  const perLoop = [];
   for (let loopIndex = 0; loopIndex < loops.length; loopIndex++) {
     const loop = loops[loopIndex];
+    let best = null;
     for (let edgeIndex = 0; edgeIndex < loop.length; edgeIndex++) {
       const a = loop[edgeIndex] * 3, b = loop[(edgeIndex + 1) % loop.length] * 3;
       const ab = [mesh.positions[b] - mesh.positions[a], mesh.positions[b + 1] - mesh.positions[a + 1], mesh.positions[b + 2] - mesh.positions[a + 2]];
@@ -110,8 +111,10 @@ function nearestBoundaryEdge(mesh, anchor, loops) {
       const distance = Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t);
       if (!best || distance < best.distance) best = { loopIndex, edgeIndex, distance };
     }
+    if (best && best.distance <= tolerance) perLoop.push(best);
   }
-  return best;
+  if (perLoop.length > 1) throw new Error("A kézi pont több határhurokhoz is közel esik; a kijelölés nem egyértelmű.");
+  return perLoop[0] || null;
 }
 
 function selectBoundaryLoopForGuidance(mesh, item, loops, tolerance) {
@@ -125,7 +128,7 @@ function selectBoundaryLoopForGuidance(mesh, item, loops, tolerance) {
   const anchors = item.anchors;
   if (item.type === "point" && (!Array.isArray(anchors) || anchors.length < 1)) throw new Error("Pontvezérelt javításhoz legalább egy pontjelölés szükséges.");
   const mapped = anchors.map(anchor => {
-    const best = nearestBoundaryEdge(mesh, anchor, loops);
+    const best = nearestBoundaryEdge(mesh, anchor, loops, tolerance);
     if (!best || best.distance > tolerance) {
       throw new Error("A kézi jelölés nincs elég közel egy határhurokhoz. Jelöld a sérülés peremét.");
     }
