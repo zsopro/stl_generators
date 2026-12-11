@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2 M05-adapter és M06.3 vizuális elemzőfelület implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
+Állapot: M06.2 M05-adapter, M06.3 vizuális elemzőfelület és M06.4 adaptív/színalapú szegmentálás implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
 
 ## Cél és helye az architektúrában
 
@@ -13,7 +13,10 @@ Adatfolyam: **eredeti kép → M05 előkészítés → M06 elemzés → struktur
 - RGBA puffer szerződés és bemeneti méretellenőrzés.
 - Fényesség/luminancia statisztika, hisztogram, átlag, szórás, minimum és maximum.
 - RGB átlag/minimum/maximum és átlátszó pixelek számlálása.
-- Otsu automatikus küszöbérték és kézi, fix küszöbérték.
+- Otsu automatikus küszöbérték, kézi fix küszöbérték és lokális adaptív küszöbölés.
+- Lokális küszöbölés integrált összegképpel, állítható páratlan ablakmérettel és fényesség-eltolással.
+- Színalapú összefüggő régiócsoportosítás, RGB euklideszi színtávolság-tűréssel.
+- Régiónkénti átlagos RGB értékek megőrzése.
 - Előtér/háttér szegmentálás, invertálás.
 - 4- vagy 8-szomszédos összefüggő régiók felismerése.
 - Minimális régióméret alapú zajszűrés.
@@ -69,14 +72,24 @@ A tömbök gépen belüli futásra készülnek; JSON mentés vagy worker/üzenet
 
 Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket. A kompatibilitás miatt a korábbi felső szintű mezők is megmaradnak. A teljes elemzési eredmény a `ImageAnalysisUI` példányban marad elérhető az újraelemzésig; a tartós projektmentéshez később külön verziózott szerializáló és projekt-repository integráció szükséges.
 
+
+## M06.4 – Adaptív és színalapú régióelemzés
+
+- A küszöbölési módok között az Otsu, a kézi/fix és a lokális adaptív mód választható.
+- A lokális mód minden pixelhez a környező ablak átlátszatlan pixeleinek átlagos luminanciájából számít küszöböt. A lokális ablakméret és az eltolás állítható; az ablakméret páratlan értékre normalizálódik.
+- A lokális átlag számítása integrált összegképpel történik, ezért a szomszédsági átlag lekérdezése nem igényel minden pixelnél teljes ablakbejárást.
+- A külön színalapú mód az átlátszatlan pixeleket szín szerint csoportosítja. A szomszédos pixelek akkor tartoznak ugyanabba a régióba, ha RGB euklideszi távolságuk a megadott tűrésen belül marad.
+- A színalapú módnál a 4/8 szomszédság, a minimális régióméret és a színtávolság-tűrés külön szabályozható.
+- A régiók az eddigi geometriai mezők mellett megőrzik az átlagos RGB színt (meanRgb), mind a régió felső szintjén, mind a statistics objektumban.
+- Az eredmény verziója m06.4; a ténylegesen használt küszöbölési és színcsoportosítási paraméterek a settings objektumban szerepelnek.
+
 ## Következő fejlesztési lépések
 
-1. M06.4 – adaptív/lokális küszöbölés és színalapú régiócsoportosítás.
-2. M06.5 – kontúrok topológiai javítása, belső lyukak és többhurkos alakzatok explicit kezelése, kontúregyszerűsítés.
+1. M06.5 – kontúrok topológiai javítása, belső lyukak és többhurkos alakzatok explicit kezelése, kontúregyszerűsítés.
 3. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
 4. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
 5. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
 
 ## Korlátok
 
-Az első verzió globális luminancia-küszöbölést használ. Nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; összetett, átlósan érintkező alakzatoknál a 8-konnektivitású komponens kontúr-topológiája további finomítást igényel. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
+A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít, nem végez szemantikus objektumfelismerést. Nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; összetett, átlósan érintkező alakzatoknál a 8-konnektivitású komponens kontúr-topológiája további finomítást igényel. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
