@@ -286,7 +286,8 @@ A második implementációs kör a Generátorok munkafelületeinek és generáto
 - [MEGVALÓSÍTOTT] Létrejött a `.github/workflows/platform-ui-regression.yml` GitHub Actions workflow, amely a platform UI regressziós tesztet futtatja a célágra érkező push és pull request eseményeknél.
 - [MEGVALÓSÍTOTT] Létrejött a `tests/platform-design-system.test.js` statikus regressziós teszt a tokenekre, a főoldali kategóriákra, a kategóriaoldali navigációra, a mobilstílusokra és a nem-generátor munkafelületek közös stílusbetöltésére.
 - [MEGVALÓSÍTOTT] A teszt bekerült az `npm test` folyamatba `test:platform-ui` néven.
-- [NEM FUTTATOTT] Ebben a munkamenetben nem futott Node/npm teszt, nem készült böngészős screenshot-ellenőrzés, és nem történt Android/desktop kézi használhatósági teszt. Ezért a szakasz kód- és tesztelőkészítési része elkészült, a valós UI-végellenőrzés még nyitott.
+- [ELLENŐRZÖTT – CI] A GitHub Actions `Platform UI regression` workflow sikeresen lefutott a `feature/multicolor-3mf` ágon (run: https://github.com/zsopro/stl_generators/actions/runs/48897198123); a `platform-ui` job és a regressziós tesztlépés sikeres.
+- [BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Nem készült böngészős screenshot-ellenőrzés, és nem történt Android/desktop kézi használhatósági teszt. A vizuális és érintéses végellenőrzés ezért továbbra is nyitott.
 
 ### Végső hatókör
 A 10 szakasz közös platformrétegének és navigációs/UI-alapjának implementációja elkészült. Ez nem jelenti azt, hogy minden felsorolt kategóriában már létezik teljes funkcionalitású eszköz. A kategóriajegyzékben a `planned` állapot továbbra is tervezett funkciót jelent. A Generátorok külön migrációja és belső felületének felülvizsgálata későbbi, önálló munkacsomag.
