@@ -113,7 +113,20 @@ function loopGeometry(vertexIds, positions, diagonal, incidentNormals) {
   const planarMinor = eigenvalues[1] || 0;
   const shapeRatio = planarMinor > 0 ? Math.sqrt((eigenvalues[2] || 0) / planarMinor) : 1;
   const meanNormal = normalize(incidentNormals.reduce((sum, normalValue) => sum.map((value, axis) => value + normalValue[axis]), [0, 0, 0]));
+  const turningAngles = points.map((point, index) => {
+    const previous = points[(index + points.length - 1) % points.length];
+    const next = points[(index + 1) % points.length];
+    const incoming = normalize(point.map((value, axis) => value - previous[axis]));
+    const outgoing = normalize(next.map((value, axis) => value - point[axis]));
+    return Math.acos(Math.max(-1, Math.min(1, dot(incoming, outgoing))));
+  });
+  const edgeLengths = points.map((point, index) => distance(point, points[(index + 1) % points.length]));
+  const minEdgeLength = edgeLengths.reduce((minimum, value) => Math.min(minimum, value), Infinity);
+  const maxEdgeLength = edgeLengths.reduce((maximum, value) => Math.max(maximum, value), 0);
+  const maxDeviation = deviations.reduce((maximum, value) => Math.max(maximum, value), 0);
   const scale = diagonal > 0 ? diagonal : 1;
+  const meanTurningAngle = turningAngles.reduce((sum, value) => sum + value, 0) / turningAngles.length;
+  const meanEdgeLength = perimeter / edgeLengths.length;
   return {
     vertexCount: vertexIds.length,
     edgeCount: vertexIds.length,
@@ -127,11 +140,14 @@ function loopGeometry(vertexIds, positions, diagonal, incidentNormals) {
     meanAdjacentNormal: meanNormal,
     planarityRms: Math.sqrt(deviations.reduce((sum, value) => sum + value * value, 0) / deviations.length),
     normalizedPlanarityRms: Math.sqrt(deviations.reduce((sum, value) => sum + value * value, 0) / deviations.length) / scale,
-    maxPlanarityDeviation: Math.max(...deviations),
+    maxPlanarityDeviation: maxDeviation,
     normalizedShapeRatio: shapeRatio,
     compactness: perimeter > 0 ? (4 * Math.PI * area) / (perimeter * perimeter) : 0,
-    edgeLengthMin: Math.min(...points.map((point, index) => distance(point, points[(index + 1) % points.length]))),
-    edgeLengthMax: Math.max(...points.map((point, index) => distance(point, points[(index + 1) % points.length])))
+    edgeLengthMin: minEdgeLength,
+    edgeLengthMax: maxEdgeLength,
+    meanTurningAngle,
+    maxTurningAngle: turningAngles.reduce((maximum, value) => Math.max(maximum, value), 0),
+    meanNormalizedCurvature: meanEdgeLength > 0 ? meanTurningAngle / meanEdgeLength * scale : 0
   };
 }
 
@@ -299,7 +315,14 @@ export function analyzeMeshPatterns(mesh, options = {}) {
     ...windingConflicts.map(edge => ({ ...edge, family: "winding_conflict", uncertainty: "medium" })),
     ...degenerateFaces.map(face => ({ ...face, id: "degenerate_face-" + face.faceIndex, family: "degenerate_face", uncertainty: "low" })),
     ...duplicateGroups.map(group => ({ ...group, id: "duplicate_face_group-" + group.faceIds[0], family: "duplicate_face", uncertainty: "low" })),
-    ...unusedVertices.map(vertexId => ({ id: "unused_vertex-" + vertexId, family: "unused_vertex", vertexIds: [vertexId], uncertainty: "low" }))
+    ...unusedVertices.map(vertexId => ({ id: "unused_vertex-" + vertexId, family: "unused_vertex", vertexIds: [vertexId], uncertainty: "low" })),
+    ...(componentList.length > 1 ? [{
+      id: "disconnected-components",
+      family: "disconnected_components",
+      componentCount: componentList.length,
+      components: componentList.map(component => component.id),
+      uncertainty: "low"
+    }] : [])
   ];
 
   return {
