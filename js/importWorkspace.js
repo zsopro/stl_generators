@@ -3,6 +3,10 @@ import { importAny3DModel } from "./meshImportAdapters.js";
 import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { buildRepairReport } from "./intelligentMeshRepair/repairReport.js";
+import { RepairSession } from "./intelligentMeshRepair/repairSession.js";
+import { generateRepairCandidates } from "./intelligentMeshRepair/repairCandidateGenerator.js";
+import { verifyRepairCandidate } from "./intelligentMeshRepair/repairVerifier.js";
+import { RepairPreviewController } from "./intelligentMeshRepair/repairPreview.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
@@ -11,7 +15,7 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $ = id => document.getElementById(id);
-let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
+let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];\nlet repairSession=null, repairPreview=null;
 const preview=$("preview");
 async function initViewer(){
   try{
@@ -70,7 +74,8 @@ function showEmptyPreview(){if(modelObject){scene.remove(modelObject);modelObjec
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
-  imported=null;repaired=null;lastChecks=[];$("diagnosticHelp").disabled=true;
+  imported=null;repaired=null;lastChecks=[];repairSession=null;repairPreview=null;$("diagnosticHelp").disabled=true;
+  const candidatePanel=$("candidatePanel");if(candidatePanel)candidatePanel.hidden=true;
   for(const id of ["fileName","fileFormat","vertexCount","triangleCount","bounds","materials"])$(id).textContent="—";
   $("formatChip").textContent="Nincs fájl";$("previewMeta").textContent="—";$("warnings").hidden=true;$("warnings").replaceChildren();
   $("diagnosticSummary").textContent="Még nem futott";
@@ -110,46 +115,114 @@ function runDiagnostics(){
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javításhoz külön nyomd meg a Javítás gombot.");
 }
-async function repairMesh(){
-  if(!imported||busy)return;
-  busy=true;$("runDiagnostics").disabled=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javítás folyamatban…";$("repairMesh").className="iw-button iw-repair-action is-busy";$("exportStl").disabled=true;setStatus("A javítás folyamatban…");
-  try{
-    const before=inspectStudioMesh(imported.mesh);
-    const result=repairMeshConservatively(imported.mesh),after=inspectStudioMesh(result.mesh);
-    const report=buildRepairReport({sourceMesh:imported.mesh,candidateMesh:result.mesh,changes:result.changes,beforeChecks:before,afterChecks:after,format:imported.mesh.format});
-    const topology=after.find(x=>x.name==="Nyitott élek");
-    const nonManifold=after.find(x=>x.name==="Nem-manifold élek");
-    const winding=after.find(x=>x.name==="Élirányok konzisztenciája");
-    const blockers=after.filter(x=>x.status==="fail");
-    const topologySkipped=after.some(x=>x.name==="Részletes topológiai vizsgálat"&&x.status==="warn");
-    if(topologySkipped)blockers.push({name:"Teljes topológiai lefedettség",status:"fail",detail:"A részletes topológiai vizsgálat kimaradt; a javítás nem tekinthető teljesen visszaellenőrzöttnek."});
-    if(imported.mesh.format==="3mf"&&topologySkipped)blockers.push({name:"3MF topológiai visszaellenőrzés",status:"fail",detail:"A háló mérete miatt a részletes élvizsgálat kimaradt; zártság igazolása nélkül a 3MF-letöltés nem engedélyezett."});
-    if(imported.mesh.format==="3mf"&&topology&&topology.status!=="pass")blockers.push({name:topology.name,status:"fail",detail:"A 3MF háló továbbra is nyitott; "+topology.detail});
-    if(nonManifold&&nonManifold.status==="fail")blockers.push(nonManifold);
-    if(imported.mesh.format==="3mf"&&winding&&winding.status!=="pass")blockers.push(winding);
-    const checks=[...after,
-      {name:"Javítás előtti / utáni geometria",status:"data",detail:`Csúcsok: ${report.before.vertexCount.toLocaleString("hu-HU")} → ${report.after.vertexCount.toLocaleString("hu-HU")} (${report.delta.vertices>=0?"+":""}${report.delta.vertices}); háromszögek: ${report.before.triangleCount.toLocaleString("hu-HU")} → ${report.after.triangleCount.toLocaleString("hu-HU")} (${report.delta.triangles>=0?"+":""}${report.delta.triangles}).`},
-      {name:"Megszűnt diagnosztikai hibák",status:report.checks.resolvedIssues.length?"pass":"data",detail:report.checks.resolvedIssues.length?report.checks.resolvedIssues.map(x=>x.name).join(", "):"Nem igazoltunk megszűnt hibát."},
-      {name:"Megmaradt figyelmeztetések / hibák",status:report.checks.remainingIssues.length?"warn":"pass",detail:report.checks.remainingIssues.length?report.checks.remainingIssues.map(x=>x.name+": "+x.detail).join(" · "):"Nem maradt jelzett figyelmeztetés vagy blokkoló hiba."},
-      {name:"Kihagyott vizsgálatok",status:report.checks.skippedChecks.length||!report.checks.topologyComplete?"warn":"pass",detail:report.checks.skippedChecks.length?report.checks.skippedChecks.map(x=>x.name+": "+x.detail).join(" · "):report.checks.topologyComplete?"Nem maradt kihagyott vizsgálat.":"A teljes topológiai lefedettség nem igazolt."},
-      {name:"Javítási művelet",status:result.changed?"pass":"warn",detail:result.changed?`Eltávolítva: ${result.changes.removedDegenerate} degenerált, ${result.changes.removedDuplicate} duplikált háromszög; ${result.changes.removedUnusedVertices} nem használt csúcs; ${result.changes.filledLoops||0} kis síkbeli nyílás lezárva (${result.changes.filledTriangles||0} új háromszög), ${result.changes.skippedLoops||0} nyílás kihagyva.`:"A javító nem talált olyan eltávolítható hibát, amelyet kezelni tud."}];
-    if(blockers.length){
-      checks.push({name:"Javítás eredménye",status:"fail",detail:"A javítás nem igazolta a háló exportálhatóságát. A letöltés letiltva."});
-      repaired=null;renderChecks(checks,"Javítás sikertelen");$("repairMesh").textContent="Javítás sikertelen";$("repairMesh").className="iw-button iw-repair-action is-failed";showMesh(result.mesh);
-      setStatus("A javítás nem volt elegendő. A részleteket a vizsgálati listában látod; letöltés nem engedélyezett.",true);
-    }else{
-      repaired=result.mesh;const advanced=$("openExportManagerBtn");if(advanced)advanced.disabled=false;checks.push({name:"Javítás utáni visszaellenőrzés",status:"pass",detail:"A geometriai és él-topológiai ellenőrzés sikeres."});
-      renderChecks(checks,"Javítás sikeres");showMesh(repaired);$("vertexCount").textContent=fmt(repaired.vertexCount);$("triangleCount").textContent=fmt(repaired.triangleCount);$("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · javított nézet";
-      $("repairMesh").textContent="✓ Javítva";$("repairMesh").className="iw-button iw-repair-action is-success";$("exportStl").disabled=!(imported.mesh.format==="stl"||imported.mesh.format==="3mf");setStatus("A javítás és a visszaellenőrzés sikeres. A további formátumok az Export Managerben érhetők el.");
-    }
-  }catch(error){
-    repaired=null;renderChecks([{name:"Javítás",status:"fail",detail:error.message||String(error)}],"Javítás sikertelen");
-    $("repairMesh").textContent="Javítás sikertelen";$("repairMesh").className="iw-button iw-repair-action is-failed";setStatus("Javítási hiba: "+(error.message||String(error)),true);
-  }finally{busy=false;$("runDiagnostics").disabled=false;$("repairMesh").disabled=!imported;$("exportStl").disabled=!repaired||!(imported?.mesh?.format==="stl"||imported?.mesh?.format==="3mf");}
+function candidateStrategyLabel(strategyId){
+  return ({
+    "legacy.conservative.cleanup-only.v1":"Biztonságos tisztítás",
+    "legacy.conservative.planar-cap.v1":"Tisztítás és síkbeli lezárás"
+  })[strategyId]||strategyId;
 }
-$("modelFile").addEventListener("change",e=>{loadFile(e.target.files?.[0]);e.target.value="";});
-$("runDiagnostics").addEventListener("click",runDiagnostics);
-$("repairMesh").addEventListener("click",repairMesh);
+function renderCandidateState(view){
+  const panel=$("candidatePanel");
+  if(!view?.candidate){panel.hidden=true;showMesh(imported.mesh);$("candidateStatus").textContent="Nincs további javítási javaslat.";return;}
+  panel.hidden=false;
+  const candidate=view.candidate,meta=view.metadata||{},ranking=meta.ranking||{};
+  $("candidateCounter").textContent=(view.index+1)+" / "+view.count;
+  $("candidateDescription").textContent=candidateStrategyLabel(candidate.strategyId)+" · kockázat: "+(meta.risk||"ismeretlen")+" · rangsorpont: "+(ranking.score??"—");
+  $("candidateStatus").textContent="Állapot: "+candidate.status+" · a forrásmodell változatlan.";
+  $("candidatePrevious").disabled=view.count<2;
+  $("candidateNext").disabled=view.count<2;
+  $("candidateSelect").disabled=["selected","verified","applied","failed","rejected"].includes(candidate.status);
+  $("candidateVerify").disabled=candidate.status!=="selected";
+  $("candidateApply").disabled=candidate.status!=="verified";
+  $("candidateReject").disabled=["verified","applied","failed","rejected"].includes(candidate.status);
+  showMesh(view.candidateMesh);
+  const checks=view.diagnostics?.afterChecks||[];
+  renderChecks(checks.map(item=>({name:item.name||item.id,status:item.status,detail:item.detail||""})),
+    "Jelölt előzetes diagnosztikája · nem végleges validáció");
+  $("vertexCount").textContent=fmt(view.candidateMesh.vertexCount);
+  $("triangleCount").textContent=fmt(view.candidateMesh.triangleCount);
+  $("previewMeta").textContent=fmt(view.candidateMesh.triangleCount)+" háromszög · jelölt előnézet";
+}
+async function generateRepairCandidatesUI(){
+  if(!imported||busy)return;
+  busy=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javaslatok készítése…";
+  $("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;repaired=null;
+  try{
+    repairSession=await RepairSession.create({
+      sourceMesh:imported.mesh,
+      sourceMetadata:{format:imported.mesh.format||"unknown",sourceName:imported.mesh.sourceName||""},
+      diagnostics:inspectStudioMesh(imported.mesh)
+    });
+    const result=await generateRepairCandidates({session:repairSession,maxCandidates:8});
+    if(!result.candidates.length){
+      repairPreview=null;$("candidatePanel").hidden=true;showMesh(imported.mesh);
+      const detail=result.skipped?.map(item=>item.detail||item.reason).join(" · ")||"Nem találtam biztonságosan végrehajtható javítási változatot.";
+      renderChecks([{name:"Javítási javaslatok",status:"warn",detail},
+        {name:"Nem támogatott stratégiák",status:"data",detail:(result.unsupportedStrategyIds||[]).join(", ")||"Nincs."}],
+        "Nincs előállítható javítási jelölt");
+      setStatus(detail,true);
+      return;
+    }
+    repairPreview=new RepairPreviewController(repairSession,result.candidates);
+    renderCandidateState(repairPreview.show(0));
+    $("candidateStatus").textContent="A jelöltek előnézetben láthatók. Válassz egyet, majd indítsd el a független ellenőrzést.";
+    setStatus(result.candidates.length+" különböző javítási javaslat készült. Egyik sincs automatikusan alkalmazva.");
+  }catch(error){
+    repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;showMesh(imported.mesh);
+    renderChecks([{name:"Jelöltgenerálás",status:"fail",detail:error.message||String(error)}],"Jelöltgenerálás sikertelen");
+    setStatus("Jelöltgenerálási hiba: "+(error.message||String(error)),true);
+  }finally{
+    busy=false;$("repairMesh").disabled=!imported;$("repairMesh").textContent="Javítási lehetőségek keresése";
+  }
+}
+async function verifyActiveCandidate(){
+  if(!repairSession||!repairPreview||busy)return;
+  const candidate=repairPreview.getActiveCandidate();
+  if(!candidate||candidate.status!=="selected")return;
+  busy=true;$("candidateVerify").disabled=true;$("candidateStatus").textContent="Független ellenőrzés folyamatban…";
+  try{
+    const result=await verifyRepairCandidate({session:repairSession,candidateId:candidate.id});
+    renderCandidateState(repairPreview.getState());
+    renderChecks(result.checks.map(item=>({name:item.id,status:item.status,detail:item.detail})),
+      result.status==="pass"?"Független ellenőrzés sikeres":"Független ellenőrzés sikertelen");
+    $("candidateStatus").textContent=result.status==="pass"
+      ?"A jelölt ellenőrzött. Az eredeti modell még nem változott; külön alkalmazási lépés szükséges."
+      :"Az ellenőrzés nem sikerült. Ez a jelölt nem alkalmazható.";
+    setStatus(result.status==="pass"?"A kiválasztott jelölt független ellenőrzése sikeres.":"A jelölt nem ment át a független ellenőrzésen.",result.status!=="pass");
+  }catch(error){$("candidateStatus").textContent=error.message||String(error);setStatus("Ellenőrzési hiba: "+(error.message||String(error)),true);}
+  finally{busy=false;renderCandidateState(repairPreview.getState());}
+}
+async function applyActiveCandidate(){
+  if(!repairSession||!repairPreview||busy)return;
+  const candidate=repairPreview.getActiveCandidate();
+  if(!candidate||candidate.status!=="verified")return;
+  busy=true;$("candidateApply").disabled=true;
+  try{
+    repaired=await repairSession.applyCandidate(candidate.id);
+    showMesh(repaired);
+    const verification=candidate.getVerification();
+    renderChecks((verification?.checks||[]).map(item=>({name:item.id,status:item.status,detail:item.detail})).concat([
+      {name:"Javítás alkalmazása",status:"pass",detail:"A külön munkapéldány létrejött; az eredeti forrásmodell változatlan maradt."}
+    ]),"Javítás ellenőrizve és alkalmazva");
+    $("candidateStatus").textContent="Alkalmazva külön munkapéldányra. A forrásmodell változatlan.";
+    $("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · ellenőrzött javított munkapéldány";
+    $("exportStl").disabled=!(imported.mesh.format==="stl"||imported.mesh.format==="3mf");
+    $("openExportManagerBtn").disabled=false;
+    setStatus("A kiválasztott javítás ellenőrzése és alkalmazása sikeres. Exportálható a javított munkapéldány.");
+  }catch(error){setStatus("Alkalmazási hiba: "+(error.message||String(error)),true);}
+  finally{busy=false;renderCandidateState(repairPreview.getState());}
+}
+$("candidatePrevious").addEventListener("click",()=>{if(repairPreview)renderCandidateState(repairPreview.previous());});
+$("candidateNext").addEventListener("click",()=>{if(repairPreview)renderCandidateState(repairPreview.next());});
+$("candidateSelect").addEventListener("click",()=>{if(repairPreview)renderCandidateState(repairPreview.select());});
+$("candidateVerify").addEventListener("click",verifyActiveCandidate);
+$("candidateApply").addEventListener("click",applyActiveCandidate);
+$("candidateReject").addEventListener("click",()=>{
+  if(!repairPreview)return;
+  const state=repairPreview.reject();
+  if(state.candidate)renderCandidateState(repairPreview.show(state.index));
+  else{$("candidatePanel").hidden=true;showMesh(imported.mesh);setStatus("Minden javítási javaslat elutasítva; az eredeti modell változatlan.");}
+});
 $("exportStl").addEventListener("click",async()=>{
   const mesh=repaired;if(!mesh||!imported||busy)return;
   $("exportStl").disabled=true;const sourceName=imported.mesh.sourceName||"modell",base=sourceName.replace(/\.[^.]+$/,""),extension=imported.mesh.format,filename=base+"_javított."+extension;
