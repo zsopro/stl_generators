@@ -15,7 +15,7 @@
 ## Biztonsági korlátok
 
 - A kézi jelölések a RepairGuidance forrás-fingerprintjéhez kötődnek.
-- Az első irányított stratégia már felhasználja a zárt kontúrt: csak akkor készít külön javítási jelöltet, ha a kontúr legalább három különböző határélre, a hurok körüli sorrendben illeszkedik, és a hurok közel síkbeli, önmetszésmentes.
+- Az első irányított stratégia felhasználja a zárt kontúrt, a pontot és a vezetővonalat: a kontúr legalább három különböző határélre, a hurok körüli sorrendben illeszkedik; a pontnak egyértelműen egy közeli hurokra kell esnie; a vezetővonal legalább két különböző határélszakaszt kell érintsen. Mindegyik esetben a hurok közel síkbeli és önmetszésmentes kell legyen.
 - A raycast kézi eszköz WebGL nézetet igényel. Egyetlen érintés/kattintás hoz létre jelölést; a 8 CSS-pixelnél nagyobb egypointeres elmozdulás húzásnak számít, ezért nem rögzít pontot. Többujjas gesztus nem hoz létre jelölést. WebGL nélküli fallback vásznon a jelölőgombok letiltva maradnak.
 - A piros/zöld delta a geometriai háromszögkülönbséget mutatja, nem bizonyítja önmagában a javítás helyességét.
 
