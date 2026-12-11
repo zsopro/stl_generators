@@ -118,6 +118,11 @@ function renderGuidanceStatus(state=viewerTools?.getState()){
   $("guidanceFinish").disabled=!["path","closed-contour"].includes(state.mode)||state.draftAnchorCount<(state.mode==="path"?2:3);
   $("guidanceUndo").disabled=state.itemCount===0&&state.draftAnchorCount===0;
 }
+function clearGuidanceModeUI(){
+  for(const id of ["guidancePoint","guidancePath","guidanceContour"]){
+    const button=$(id);button.classList.remove("is-active");button.setAttribute("aria-pressed","false");
+  }
+}
 function setGuidanceMode(mode){
   if(!imported||!repairGuidance||!viewerTools){setStatus("A kézi jelöléshez betöltött modell és WebGL nézet szükséges.",true);return;}
   viewerTools.setVisible(true);showMesh(imported.mesh);viewerTools.setMode(mode);
@@ -176,6 +181,7 @@ function runDiagnostics(){
 async function initializeKnowledgeBase(){
   try{
     knowledgeBase=new VerifiedRepairKnowledgeBase({store:createIndexedDBRepairRecipeStore()});
+    await knowledgeBase.listRecipes();
     knowledgePersistence="indexeddb";
     $("knowledgeStatus").textContent="A helyi, tartós tudásbázis készen áll.";
   }catch(error){
@@ -236,7 +242,7 @@ function candidateStrategyLabel(strategyId){
 function renderCandidateState(view){
   const panel=$("candidatePanel");
   if(!view?.candidate){panel.hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);$("candidateStatus").textContent="Nincs további javítási javaslat.";return;}
-  viewerTools?.setVisible(false);viewerTools?.setMode("none");
+  viewerTools?.setVisible(false);viewerTools?.setMode("none");clearGuidanceModeUI();
   panel.hidden=false;
   const candidate=view.candidate,meta=view.metadata||{},ranking=meta.ranking||{};
   $("candidateCounter").textContent=(view.index+1)+" / "+view.count;
