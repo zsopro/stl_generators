@@ -1,6 +1,7 @@
 import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js?v=m06-6-7-20261211-1";
 import { createImageAnalysisInput } from "./imageAnalysisAdapter.js";
 import { createVectorDocumentFromAnalysis } from "./imageAnalysisVectorAdapter.js?v=m06-vector-v8-1";
+import { storeM06VectorHandoff } from "./vector/m06ImportBridge.js";
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
@@ -27,6 +28,7 @@ export class ImageAnalysisUI {
         <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
         <label>Kontúregyszerűsítés<input data-m06="simplifyTolerance" type="range" min="0" max="4" step="0.25" value="0.75"><output data-m06="simplifyOutput">0.75 px</output></label>
         <div class="m06-actions"><button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button><button type="button" class="ghost-btn" data-m06="cancel" disabled>Megszakítás</button></div>
+        <div class="m06-vector-actions"><button type="button" class="primary-btn" data-m06="vector-preview" disabled>Vektoros import előnézete</button></div>
       </div>
       <div class="m06-previews">
         <div><strong>Előkészített kép (M05)</strong><canvas data-m06="source" width="240" height="240"></canvas></div>
@@ -40,6 +42,13 @@ export class ImageAnalysisUI {
       </div>
       <small class="m06-footnote">Az eredeti kép változatlan. A koordináták az M05 előkészített raszterének pixelkoordinátái.</small>`;
     this.host.append(panel); this.panel=panel;
+    const vectorDialog=document.createElement("dialog");vectorDialog.id="m06VectorImportDialog";vectorDialog.className="m06-vector-dialog";
+    vectorDialog.innerHTML=`<form method="dialog" class="m06-vector-dialog-card"><div class="m06-heading"><div><h3>Vektoros import előnézete</h3><small>M06 → Vector Editor</small></div><button type="button" data-m06-dialog-close aria-label="Bezárás">×</button></div><div data-m06-vector-summary></div><div data-m06-vector-warnings></div><div class="m06-dialog-actions"><button type="button" class="ghost-btn" data-m06-dialog-close>Mégse</button><button type="button" class="primary-btn" data-m06-vector-import>Importálás a vektorszerkesztőbe</button></div></form>`;
+    document.body.append(vectorDialog);this.vectorDialog=vectorDialog;
+    vectorDialog.querySelectorAll("[data-m06-dialog-close]").forEach(button=>button.addEventListener("click",()=>vectorDialog.close()));
+    vectorDialog.addEventListener("click",event=>{if(event.target===vectorDialog)vectorDialog.close();});
+    panel.querySelector('[data-m06="vector-preview"]').addEventListener("click",()=>this.showVectorImportPreview());
+    vectorDialog.querySelector('[data-m06-vector-import]').addEventListener("click",()=>this.openVectorEditorWithImport());
     this.sourceCanvas=panel.querySelector('[data-m06="source"]'); this.resultCanvas=panel.querySelector('[data-m06="result"]');
     this.histogramCanvas=panel.querySelector('[data-m06="histogram"]'); this.summary=panel.querySelector('[data-m06="summary"]');
     this.regionList=panel.querySelector('[data-m06="regions"]'); this.details=panel.querySelector('[data-m06="details"]');
@@ -57,6 +66,26 @@ export class ImageAnalysisUI {
     panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
     panel.querySelector('[data-m06="cancel"]').addEventListener("click",()=>this.cancel());
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
+  }
+  showVectorImportPreview() {
+    if(!this.result||this.busy)return;
+    try{
+      const width=100,height=100,artWidth=80,artHeight=80;
+      this.pendingVectorImport=this.getVectorDocument({pageWidthMm:width,pageHeightMm:height,artWidthMm:artWidth,artHeightMm:artHeight});
+      const {summary,warnings}=this.pendingVectorImport;
+      this.vectorDialog.querySelector("[data-m06-vector-summary]").innerHTML=`<dl><dt>Forrásméret</dt><dd>${summary.sourceWidth} × ${summary.sourceHeight} px</dd><dt>Vektorlap</dt><dd>${summary.pageWidthMm} × ${summary.pageHeightMm} mm</dd><dt>Rajzterület</dt><dd>${summary.artWidthMm.toFixed(2)} × ${summary.artHeightMm.toFixed(2)} mm</dd><dt>Régiók</dt><dd>${summary.regionCount}</dd><dt>Kontúrok / objektumok</dt><dd>${summary.ringCount} / ${summary.objectCount}</dd><dt>Belső lyukak</dt><dd>${summary.holeCount}</dd><dt>Egyszerűsített kontúrok</dt><dd>${summary.useSimplified?"igen":"nem"}</dd></dl>`;
+      this.vectorDialog.querySelector("[data-m06-vector-warnings]").innerHTML=warnings.map(w=>`<p class="m06-vector-warning">${w}</p>`).join("");
+      this.vectorDialog.showModal();
+    }catch(error){this.summary.textContent="Vektoros előkészítési hiba: "+error.message;}
+  }
+  openVectorEditorWithImport() {
+    if(!this.pendingVectorImport?.document)return;
+    try{
+      storeM06VectorHandoff(window.sessionStorage,this.pendingVectorImport.document);
+      this.vectorDialog.close();
+      const opened=window.open("./laser-vector.html#m06-import","_blank");
+      if(!opened)window.location.assign("./laser-vector.html#m06-import");
+    }catch(error){this.summary.textContent="Az átadás nem indítható: "+error.message;}
   }
   getAnalysisResult() { return this.result; }
   getVectorDocument(options = {}) {
@@ -101,11 +130,13 @@ export class ImageAnalysisUI {
     const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
     const options={threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color"?"color":"luminance",colorDistance:Number(this.colorDistance.value),contourSimplifyTolerance:Number(this.simplifyTolerance.value)};
     this.result=null;
+    this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
     this.busy=true;runButton.disabled=true;cancelButton.disabled=false;this.summary.textContent="Elemzés folyamatban…";
     try {
       const result=await runImageAnalysis(this.source,options);
       if(requestId!==this.analysisRequestId)return;
       this.result=result.result;this.result.performance={durationMs:result.durationMs,workerUsed:result.workerUsed};
+      this.panel.querySelector('[data-m06="vector-preview"]').disabled=!this.result.segmentation.regions.length;
       if(!this.result.segmentation.regions.some(r=>r.id===this.selectedRegionId))this.selectedRegionId=null;
       this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     } catch(error) {
