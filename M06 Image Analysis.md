@@ -61,6 +61,8 @@ A tömbök gépen belüli futásra készülnek; JSON mentés vagy worker/üzenet
 - Kattintható régiólista és közvetlen kijelölés az eredményképen.
 - A kijelölt régió részletes geometriai és statisztikai adatai: terület, befoglaló téglalap, súlypont, kerület, átlagos luminancia, kontúrok és kontúrpontok.
 - `getAnalysisResult()` és `getSelectedRegion()` API-n keresztül a teljes strukturált eredmény más modulok számára is elérhető.
+- A régiók `geometry` objektuma külön megőrzi a befoglaló téglalapot, súlypontot, kerületet és kontúrokat; a `statistics` objektum a pixelterületet és átlagos luminanciát. A korábbi felső szintű mezők kompatibilitásból szintén megmaradnak.
+- Az M05 kép-előkészítési beállításainak módosításakor az M06 automatikusan újraelemzi az előkészített rasztert; a panel az Inspector újrarenderelésekor is megmarad.
 
 ### Régió-adatmegőrzési szerződés
 
