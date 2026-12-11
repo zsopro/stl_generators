@@ -167,7 +167,7 @@ export function analyzeImage(image, options = {}) {
   const localWindowSize = clampInt(options.localWindowSize ?? 31, 3, 501) | 1;
   const localBias = Number.isFinite(Number(options.localBias)) ? Number(options.localBias) : 0;
   const colorMode = options.colorMode === "color";
-  const colorDistance = clampInt(options.colorDistance ?? 36, 0, 441);
+  const colorDistance = clampInt(options.colorDistance ?? 36, 0, 442);
   let threshold, localThresholds = null;
   if (thresholdMode === "local") {
     const local = buildLocalThresholdMap(values, alpha, width, height, localWindowSize, localBias);
