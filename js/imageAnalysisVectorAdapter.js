@@ -3,13 +3,16 @@ import { createDocument, addObject } from "./vector/document.js";
 const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 const validPoint=point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1]));
 
-function validateAnalysis(result){
+function validateAnalysis(result,options={}){
   if(!result||typeof result.version!=="string"||!Number.isInteger(result.source?.width)||!Number.isInteger(result.source?.height)||
     result.source.width<1||result.source.height<1||!Array.isArray(result.segmentation?.regions)){
     throw new TypeError("Az M06 eredmény nem felel meg a Vector Engine bemeneti szerződésének.");
   }
+  const selectedIds=Array.isArray(options.regionIds)?new Set(options.regionIds.map(Number)):null;
+  const regions=selectedIds?result.segmentation.regions.filter(region=>selectedIds.has(Number(region.id))):result.segmentation.regions;
+  if(selectedIds&&(!selectedIds.size||!regions.length))throw new Error("A kijelölt M06 régió nem található az aktuális elemzésben.");
   let ringCount=0;
-  for(const region of result.segmentation.regions){
+  for(const region of regions){
     const rings=region.geometry?.rings;
     if(region.contoursTruncated||region.topology?.isValid!==true||!Array.isArray(rings)||!rings.length){
       throw new Error("A(z) "+region.id+" régió topológiája hiányos vagy érvénytelen; nem alakítható vektorgeometriává.");
@@ -35,7 +38,7 @@ function validateAnalysis(result){
  * avoids filling holes as solid polygons until compound-path/boolean support exists.
  */
 export function createVectorDocumentFromAnalysis(result,options={}){
-  const ringCount=validateAnalysis(result);
+  const ringCount=validateAnalysis(result,options);
   const pageWidthMm=finite(options.pageWidthMm,100),pageHeightMm=finite(options.pageHeightMm,100);
   const targetWidthMm=finite(options.artWidthMm,80),targetHeightMm=finite(options.artHeightMm,80);
   if(pageWidthMm<10||pageWidthMm>2000||pageHeightMm<10||pageHeightMm>2000||
@@ -51,8 +54,10 @@ export function createVectorDocumentFromAnalysis(result,options={}){
   const document=createDocument();
   document.name=String(options.name||"M06 elemzett kontúrok").slice(0,80);
   document.width=pageWidthMm;document.height=pageHeightMm;
+  const selectedIds=Array.isArray(options.regionIds)?new Set(options.regionIds.map(Number)):null;
+  const regions=selectedIds?result.segmentation.regions.filter(region=>selectedIds.has(Number(region.id))):result.segmentation.regions;
   let objectCount=0,holeCount=0,regionCount=0;
-  for(const region of result.segmentation.regions){
+  for(const region of regions){
     regionCount++;
     for(const ring of region.geometry.rings){
       const simplified=useSimplified&&Array.isArray(ring.simplifiedPoints)&&ring.simplifiedPoints.length>=3;
@@ -82,7 +87,7 @@ export function createVectorDocumentFromAnalysis(result,options={}){
   return {
     document,summary:{
       engineVersion:result.version,sourceWidth:result.source.width,sourceHeight:result.source.height,
-      regionCount,ringCount,objectCount,holeCount,scaleMmPerPixel,
+      regionCount,ringCount,objectCount,holeCount,skippedRegionCount:result.segmentation.regions.length-regionCount,scaleMmPerPixel,
       pageWidthMm,pageHeightMm,artWidthMm:renderedWidth,artHeightMm:renderedHeight,useSimplified
     },
     warnings:["A külső kontúrok és lyukak különálló, zárt vonalobjektumként kerülnek a Vector Documentbe. A lyuk topológiai kapcsolata megmarad, de ez még nem Boolean/összetett kitöltött alakzat."]
