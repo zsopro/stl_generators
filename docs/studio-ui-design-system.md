@@ -55,3 +55,63 @@ A Litofán és Dombormű egyetlen közös szerkesztői shellt használ. A régi 
 A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlők leltára; (1) egységes shell desktop/mobil elrendezéssel; (2) közös állapot- és modulhatárok; (3) működő, kontextusfüggő eszköztár; (4) csoportosított, generátorspecifikus Inspector; (5) mindkét generátor régi algoritmusának bekötése; (6) közös Viewer/Export Manager és validált export; (7) helyi projektmentés, helyreállítás és váltás közbeni állapotmegőrzés.
 
 **Fontos:** a felületi váz és az első kategóriaszűrés korábbi commitokban bekerült, de nem jelent teljes 0–7. szakasz készültséget. A böngészős elfogadási teszt és a teljes helyreállítási folyamat külön igazolandó.
+
+
+## 0–7. szakasz – Generátor Studio átépítés (2026-12-12)
+
+**Cél:** a Litofán és Dombormű újra használhatóvá tétele közös, moduláris szerkesztői keretben. A két generátor meglévő magasságtérkép- és hálóépítő algoritmusa változatlanul a saját moduljában marad.
+
+### 0. szakasz – Felmérés és stabilizálás
+- A Litofán/Dombormű belépési útvonal, közös index workspace, régi katalóguspanel és Inspector kapcsolatainak feltérképezése.
+- A korábbi módosításokban maradt, nem létező DOM-elemekre hivatkozó navigációs kód eltávolítása.
+- A régi bal oldali katalóguspanel eltávolítása a generátor szerkesztői DOM-ból; a katalógus nem jelenhet meg szerkesztés közben.
+- A működő generátormotorok és exportútvonalak megőrzése.
+
+### 1. szakasz – Közös Studio shell
+- Egységes generátorfejléc, aktuális szerkesztő címével és Litofán/Dombormű választóval.
+- Közös fejlécműveletek: visszalépés, mentés, projektek, export.
+- Központi Viewer és jobb oldali Inspector; a bal oldali katalógus megszűnik.
+- Kompakt, vízszintesen görgethető eszköztár és mobilra külön méretezés.
+
+### 2. szakasz – Studio Core és modulhatárok
+- A `studioCore.js` marad a közös modell-adat és mesh-validáció belépési pontja.
+- A `generatorRegistry.js` regisztrálja a Litofán és Dombormű saját modell- és Inspector-adaptereit.
+- A közös shell kezeli az alkalmazásállapotot, a Viewer és export adaptert; a generátor saját algoritmusa nem kerül a felületi komponensekbe.
+
+### 3. szakasz – Kontextusfüggő eszköztár
+- Kép, Beállítások, Mód, Geometria, Keret, Színek/Anyag és Ellenőrzés kategóriák.
+- A kategóriagombok a jobb oldali Inspector megfelelő csoportjait jelenítik meg.
+- A Kép eszköz a meglévő képfeltöltőt indítja.
+- A Nézet eszköz a Viewer modellhez illesztését indítja; nem jelenít meg nem támogatott Move/Rotate műveleteket.
+
+### 4. szakasz – Inspector és paraméterek
+- A generátormód, alakzat, méret és belső margó a Mód/Geometria csoportban.
+- A keret külön csoport.
+- A Litofán/Dombormű saját paraméterei a registry által kiválasztott Inspector-renderelőből jönnek.
+- Kép-előkészítés, paletta, anyag és export/ellenőrzés a megfelelő csoportokban marad.
+- Az alakzatválasztó a régi katalóguspaneltől függetlenül, a Geometria csoportból érhető el.
+
+### 5. szakasz – Generátorok bekötése
+- A Litofán és Dombormű ugyanazt a Studio shellt használja.
+- A módváltás frissíti a címet, a paraméter-Inspector-t, a modellszámítást és az Undo/Redo előzményt.
+- A közös állapotban a módonkénti beállítások külön mezőkben maradnak; a váltás nem nullázza a másik mód paramétereit.
+
+### 6. szakasz – Viewer és export
+- A meglévő ThreeViewport marad a közös megjelenítő.
+- ResizeObserver kezeli a panelméret-változásokat; a Viewer fit műveletet kapott.
+- Az STL/3MF export a meglévő Export Manager és diagnosztikai útvonalon fut.
+- A felület nem kínál olyan transzformációs eszközt, amelyet az image-based generátor nem támogat.
+
+### 7. szakasz – Projektállapot és helyi helyreállítás
+- A névvel mentett projektek továbbra is az IndexedDB ProjectRepository-ba kerülnek.
+- A módosított, felhasználói képpel rendelkező munkamenet külön, rejtett helyi recovery rekordba automatikusan mentődik.
+- A recovery rekord nem jelenik meg a felhasználói projektlistában, és nem ír felül névvel mentett projektet.
+- Új munkamenet indításakor a felhasználó dönthet a félbehagyott munka visszaállításáról.
+- Sikeres kézi projektmentés vagy projektbetöltés után a recovery rekord törlődik.
+- A Litofán/Dombormű módváltás a közös állapot megőrzésével történik.
+
+### Státusz és korlátok
+- A fenti kódmódosítások a fejlesztői ágra kerültek; a 0–7. szakasz funkcionális alapjai vannak bekötve.
+- Automatizáltan tesztelhető a Studio kategóriarendszer és a panelcsoport-szűrés.
+- **Még nem igazolt:** teljes npm tesztfuttatás, tényleges Android/desktop böngészős elfogadási teszt, IndexedDB recovery próba valós böngészőben, STL/3MF export gyakorlati ellenőrzése.
+- Ezért a teljes 0–7. szakasz nem minősíthető véglegesnek addig, amíg ezek a tesztek nem futnak le.
