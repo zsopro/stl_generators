@@ -585,3 +585,13 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Az eszközikonok a jobb oldali Inspector megfelelő paramétercsoportjait szűrik; a Beállítások az összes csoportot megjeleníti. A Kép eszköz közvetlenül a meglévő képfeltöltő vezérlőt nyitja meg.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Az asztali munkaterület egyetlen fő oszlopra vált, a 3D Viewer és az Inspector közvetlenül egymás mellett kap helyet; mobilon az ikonsor vízszintesen görgethető.
 - [KORLÁT] A geometria/mód és anyag kategóriák jelenlegi paraméterkártyái részben közös vezérlőket tartalmaznak; a teljesen finom szemcséjű kategóriaszétválasztás további Inspector-komponens bontást igényel.
+
+
+## 3D Studio – 0–7. szakasz közös szerkesztői rendszer
+- `index.html` – a Generátorok munkaterület közös fejlécét, eszköztárát, Viewerét és Inspectorát tartalmazza; a régi bal oldali katalóguspanel a szerkesztői DOM-ból kivezetve.
+- `css/universalStudio.css` – univerzális 3D Studio shell és reszponzív desktop/mobil elrendezés.
+- `js/studioNavigation.js` – Litofán/Dombormű szerkesztőváltás és nézetnavigáció.
+- `js/inspectorRenderer.js` – generátorfüggő paraméterpanelek és alakzatválasztó.
+- `js/inspectorController.js` – Inspector események és paraméterállapot-frissítés.
+- `js/studioCore.js`, `js/generatorRegistry.js` – közös modell-adat és generátormodul-regisztráció.
+- `js/projectRepository.js`, `js/undoManager.js` – helyi projektmentés és közös előzménykezelés.
