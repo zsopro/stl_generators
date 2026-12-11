@@ -68,6 +68,15 @@ test("manual point, path and closed-contour guidance is anchored to source geome
   assert.equal(guidance.getItems().length, 2);
 });
 
+test("manual guidance refuses malformed source geometry before fingerprinting", async () => {
+  const invalidIndex = tetrahedron();
+  invalidIndex.indices[0] = 99;
+  await assert.rejects(() => RepairGuidance.create(invalidIndex), /invalid vertex index/);
+  const nonFinite = tetrahedron();
+  nonFinite.positions[0] = Infinity;
+  await assert.rejects(() => RepairGuidance.create(nonFinite), /coordinates must be finite/);
+});
+
 test("manual guidance rejects invalid indices, barycentric weights and underspecified contours", async () => {
   const guidance = await RepairGuidance.create(tetrahedron());
   assert.throws(() => guidance.addPoint({ vertexIndex: 99 }), /outside/);
