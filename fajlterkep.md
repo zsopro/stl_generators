@@ -510,4 +510,4 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/intelligentMeshRepair/phase-2-pattern-recognition.md` – a mintafelismerés specifikációja és korlátai.
 - `tests/intelligent-mesh-repair-patterns.test.js` – normalizálás, topológiai hibacsaládok, komponensek, matcher és bemeneti validáció tesztjei.
 - A két új tesztfájl a `npm run test:export` csoport része.
-- **Státusz:** a kód és dokumentáció a `feature/multicolor-3mf` ágra került; a CI-futtatás végleges eredménye szükséges a szakaszok lezárásához.
+- **CI:** [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802) – a `test:export` csoport 59/59 tesztje sikeres, a laser workflow zöld. A teljes `npm test` a külön M06 `m06.2` vs `m06.4` verzióeltérés miatt piros; az export artifact validálás és a végső syntax check emiatt kimaradt.
