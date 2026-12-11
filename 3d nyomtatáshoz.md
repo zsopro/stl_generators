@@ -1148,3 +1148,8 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 
 - A kulcstartó közös exportindítása ellenőrzi, hogy a modellépítés befejeződött-e; folyamatban lévő újragenerálás közben nem enged részleges geometriát exportálni.
 - A 3D regressziós CI szintaxisellenőrzése kiterjed a `js/importWorkspace.js` fájlra is.
+
+- `js/threeMFGenericExporter.js` – új, Generic Asset alapú 3MF Core adapter: több mesh egy gyártási objektumba kerül, a transzformációk világkoordinátára kerülnek, a mesh- és háromszög-anyaghozzárendelések színként megmaradnak, az egység milliméter.
+- A kulcstartó és a javított importált háló közös Export Manager listájában most már a generikus 3MF is megjelenik; a Litofán/Dombor oldalon továbbra is a korábbi színes 3MF exportútvonal marad az alapértelmezett.
+- A generikus 3MF ZIP-csomagolás és anyagszín-hozzárendelés automatizált tesztje bekerült a `tests/export-packaging.test.js` fájlba.
+- Korlát: a csúcsonkénti színadatok 3MF-ben háromszögönként átlagolt anyagszínként kerülnek át, ezért a finom, csúcsonkénti színátmenetek nem őrződnek meg veszteség nélkül.
