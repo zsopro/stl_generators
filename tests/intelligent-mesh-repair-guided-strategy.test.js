@@ -94,3 +94,21 @@ test("multiple point marks may jointly identify the same boundary loop",async()=
   assert.equal(result.candidate.getMetadata().guidanceId,"guidance-1+guidance-2");
 });
 
+test("guided square boundary offers distinct triangulation candidates for comparison",async()=>{
+  const source={
+    positions:new Float32Array([0,0,0, 1,0,0, 1,1,0, 0,1,0, 0.5,0.5,1]),
+    indices:new Uint32Array([0,1,4, 1,2,4, 2,3,4, 3,0,4]),
+    vertexCount:5,triangleCount:4
+  };
+  const session=await RepairSession.create({sourceMesh:source});
+  const guidance=await RepairGuidance.create(source);
+  guidance.addClosedContour([{vertexIndex:0},{vertexIndex:1},{vertexIndex:2},{vertexIndex:3}]);
+  const result=await generateGuidedBoundaryCandidate({session,guidance});
+  assert.equal(result.candidateCount,2);
+  assert.equal(result.candidates.length,2);
+  const first=result.candidates[0].getMesh().indices.slice(12);
+  const second=result.candidates[1].getMesh().indices.slice(12);
+  assert.notDeepEqual(Array.from(first),Array.from(second));
+  assert.equal(session.getSourceMesh().triangleCount,4);
+});
+
