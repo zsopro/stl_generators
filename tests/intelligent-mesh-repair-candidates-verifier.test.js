@@ -112,7 +112,7 @@ test("only a selected, verified candidate can be applied to an independent worki
   const session = await RepairSession.create({ sourceMesh: source });
   const generated = await generateRepairCandidates({ session });
   const candidate = generated.candidates[0];
-  await assert.rejects(() => session.applyCandidate(candidate.id), /independently visszaellenőrzött/);
+  await assert.rejects(() => session.applyCandidate(candidate.id), /aktuálisan kiválasztott/);
   session.selectCandidate(candidate.id);
   const verification = await verifyRepairCandidate({ session, candidateId: candidate.id });
   assert.equal(verification.status, "pass");
