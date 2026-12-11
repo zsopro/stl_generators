@@ -1229,3 +1229,6 @@ A konzervatív, síkbeli nyíláslezáráskor az új középcsúcs nem kap üres
 A forrásmesh és a hozzá tartozó tömbök változatlanok maradnak. A javítás csak új kimeneti mesh-t állít elő. A részletes regressziók a tests/mesh-repair.test.js fájlban vannak; a CI-futtatás eredményét külön kell rögzíteni, miután a GitHub Actions lefutott.
 
 **Korlát:** a síkbeli fedés továbbra sem általános lyukkitöltő algoritmus. Összetett, nem síkbeli, nagy vagy elágazó határhurkok kimaradnak, és külön diagnosztikai figyelmeztetést igényelnek. A sikeres javítás utáni független visszaellenőrzés továbbra is kötelező.
+
+
+**CI-eredmény (2026-12-11):** a Mesh Repair frissítést tartalmazó ág commitján a `3D generator regression tests` és a `Laser vector editor checks` GitHub Actions munkafolyamat egyaránt sikeresen lefutott. Run ID-k: `48699157000` és `48699157007`. Ez automatizált regressziós eredmény; böngészős és külső szeletelőprogramos elfogadási tesztet nem helyettesít.
