@@ -3,6 +3,8 @@
 > A térkép a feature/multicolor-3mf ág aktuális GitHub-fájlszerkezete alapján készült. A modulok szerepét a fájlnevek és az ellenőrzött import-/hívási kapcsolatok alapján foglalja össze. Ahol a pontos szerep nem volt teljesen ellenőrizhető, a leírás általános.
 
 ## Gyökér
+- docs/user-account-project-storage-plan.md – Felhasználói fiók, helyi projektmentés, opcionális felhőszinkron, csomagonkénti tárhelykvóta és tárhelykezelő műszaki/üzleti terve.
+
 - M07 Vector Engine.md – A meglévő Vector Editor/Interaction modulokból kialakítandó közös, újrafelhasználható Vector Engine auditja, szerződése és megvalósítási terve.
 - index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.
 - import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
