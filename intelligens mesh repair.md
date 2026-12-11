@@ -235,3 +235,21 @@ A forráskód-audit részletes megállapításai a `js/intelligentMeshRepair/pha
 A vizsgált branch head automatizált CI-baseline-ja sikeres volt. Ez nem helyettesíti a böngészős és külső szeletelőben történő elfogadási tesztet.
 
 **Következő lépés:** 1. szakasz – Repair Session és Repair Candidate adatmodell, független forrásmásolatokkal és az eredeti háló változatlanságát igazoló tesztekkel.
+
+## 15. Megvalósítási állapot – 2026-12-11
+
+### 1. szakasz – core, provenance, Undo/Redo és session restore
+- A külön alrendszer `js/intelligentMeshRepair/` alatt elkészült a védett source snapshot, candidate lifecycle, SHA-256 source fingerprint és append-only hash-chain journal.
+- Elkészült a candidate-local snapshot Undo/Redo. Az Undo/Redo új journal esemény, nem törli a korábbi naplóbejegyzéseket; új edit az Undo után törli a Redo ágat.
+- Elkészült a verziózott Repair Session bundle export/import typed-array típusmegőrzéssel. Restore előtt source fingerprint és journal seal ellenőrzés fut.
+- Restore után a candidate állapotok biztonsági okból `proposed` állapotba kerülnek; a korábbi verified/applied állapotot nem tekintjük hiteles bizonyítéknak.
+- Részletes dokumentum: `js/intelligentMeshRepair/phase-1-undo-redo-restore.md`.
+
+### 2. szakasz – determinisztikus mintafelismerés
+- Elkészült a `meshPatternAnalyzer.js`: határhurkok, nyitott/elágazó határok, non-manifold élek, winding-konfliktusok, degenerált/duplikált lapok, nem használt csúcsok és összefüggő komponensek leírása.
+- A határhurkok geometriai és statisztikai adatai megmaradnak: kerület, terület, centroid, normál, síkbeli eltérés, PCA-alapú alakarány, kompakt­ság, élhossz- és fordulási/görbületi statisztikák.
+- Elkészült a `meshPatternMatcher.js`: verziózott, determinisztikus szabályregiszter és magyarázható stratégiajavaslatok. A pontszám szabályilleszkedés, nem valószínűség vagy javítási sikerígéret.
+- A mintafelismerő jelenleg nem módosít mesh-t és nem hoz létre javítási jelöltet; az a 3. szakasz feladata.
+- Részletes dokumentum: `js/intelligentMeshRepair/phase-2-pattern-recognition.md`.
+
+**CI-megjegyzés:** a 2026-12-11-i első CI-futásban a core/provenance tesztek sikeresek voltak, két új Undo/Redo tesztben a Float32 pontosságú összehasonlítás javítást igényelt. A tesztjavítás után a teljes, legfrissebb branch-head CI eredménye szükséges a szakasz lezárásához. Böngészős, mobilos és szeletelő elfogadási teszt még nem történt.
