@@ -34,6 +34,7 @@ export function bindUniversalStudioWorkspace(app) {
       button.setAttribute("aria-pressed", String(active));
     });
     inspector?.classList.remove("is-hidden-panel");
+    inspector?.setAttribute("data-active-category", category);
     root?.setAttribute("data-active-studio-category", category);
     return true;
   };
@@ -57,6 +58,7 @@ export function bindUniversalStudioWorkspace(app) {
     const target = event.target.value === "lithophane" ? "navLithophaneBtnGenerator" : "navEmbossBtnPrint";
     document.getElementById(target)?.click();
   });
-  setCategory("settings");
+  const initialCategory = root?.dataset.activeStudioCategory || "settings";
+  setCategory(initialCategory);
   return { setCategory };
 }
