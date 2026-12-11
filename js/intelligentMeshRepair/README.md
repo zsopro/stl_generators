@@ -27,6 +27,7 @@ The subsystem is independent at the architectural level, but it must reuse the e
 These are architectural targets, not files that already exist:
 
 - `meshClone.js` – defensive cloning for typed arrays, ArrayBuffers, DataViews, arrays and plain metadata objects.
+- `repairLifecycleAuthority.js` – internal capabilities that prevent ordinary callers from bypassing session selection, verification and application transitions.
 - `repairSession.js` – isolated session, private source snapshot, defensive getters and exclusive candidate selection.
 - `repairCandidate.js` – independent candidate mesh, metadata/diagnostics snapshots and guarded lifecycle.
 - `legacyRepairAdapter.js` – planned controlled access to existing repair functions; not implemented in Phase 1.
