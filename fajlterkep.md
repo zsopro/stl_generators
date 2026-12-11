@@ -22,7 +22,8 @@
 
 ## JavaScript – aktív alkalmazás és nézet
 - js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.
-- js/importWorkspace.js – Az import.html felület fájlfeltöltése, Three.js előnézete, diagnosztika, opcionális mesh-javítás és STL-export.
+- js/importWorkspace.js – Az import.html felület fájlfeltöltése, Three.js előnézete, diagnosztika, opcionális mesh-javítás és exportkezelő-integráció.
+- js/meshImportAdapters.js – Formátumfelismerés és adapteralapú STL/3MF/OBJ/PLY/glTF/GLB import a közös mesh-adatmodellbe; az AMF és CAD-formátumok állapotát külön jelzi.
 - js/threeViewport.js – Three.js WebGL 3D nézet, kamera/vezérlés, anyagok és fallback.
 - js/preview2D.js – Korábbi 2D maszk-előnézet modul; a félreérthető második előnézeti kártya jelenleg nem jelenik meg.
 - js/i18n.js – Nyelvválasztás és fordítási segédrendszer.
@@ -37,6 +38,7 @@
 - js/mapPoint.js – Koordináta-leképezési segéd.
 
 ## JavaScript – export és megjelenítés
+- js/meshRepair.js – Konzervatív hálójavítás; degenerált/duplikált lapok eltávolítása, korlátozott síkbeli nyíláslezárás, vertex-attribútumok és háromszög-anyagindexek megőrzése.
 - js/stlExporter.js – Bináris STL-export a szilárdtest-háló alapján.
 - js/threeMFExporter.js – 3MF csomag és szín-/anyag-hozzárendelések előállítása; letöltés előtt meghívja a csomagvalidátort.
 - js/threeMFValidator.js – A ZIP-bejegyzések, CRC32 értékek, kötelező XML-fájlok, hálóindexek és anyagpaletta-hivatkozások böngészőoldali ellenőrzése.
@@ -432,3 +434,4 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/export-packaging.test.js` – Generic STL/3MF, ZIP-csomagolás és vegyes PLY színcsatorna regressziós tesztek.
 - `package.json` – `validate:exports` parancs.
 - `.github/workflows/3d-generator-regression.yml` – a generikus tesztek után a független exportfájl-validálást is futtatja.
+\n\n## Univerzális Mesh Repair bővítés (2026-12-11)\n- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT HOZZÁADVA] `js/meshImportAdapters.js`: OBJ, PLY, glTF és GLB adapterek; a meglévő STL/3MF import továbbra is a szigorú `meshImport.js` útvonalat használja.\n- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT HOZZÁADVA] `js/meshRepair.js`: a háló tömörítésekor a vertex színek, UV-k, normálok és háromszög-anyagazonosítók összehangoltan megmaradnak.\n- [MEGVALÓSÍTOTT] `import.html` és `js/importWorkspace.js`: a javítófelület fogadja az új importformátumokat; OBJ/PLY és jelenetformátum esetén az általános Export Manager az export útvonala.\n- [TERVEZETT] AMF adapter; STEP/IGES csak CAD tesszellálási rétegen keresztül.\n- Tesztek: `tests/mesh-import-adapters.test.js`; a `test:export` script része.\n
