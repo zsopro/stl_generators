@@ -124,3 +124,24 @@ Később:
 ## 8. Karbantartás
 
 Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet frissíteni kell. A dokumentációban a tervezett és tényleges fájlokat mindig külön kell jelölni.
+
+## 2026-12-11 – 2. és 3. szakasz fájljai
+
+### Megvalósított UI és interakciós modulok
+
+- `parametric-3d-studio.html` – önálló Studio oldal, hárompaneles munkaterület.
+- `css/parametric3d/studio.css` – desktop/mobil elrendezés és komponensstílusok.
+- `js/parametric3d/studioBootstrap.js` – UI események, objektumhierarchia, Inspector, eszközsáv és billentyűparancsok.
+- `js/parametric3d/sceneController.js` – jelenetműveletek, kijelölés, előzmények és transzformációs preview/commit.
+- `js/parametric3d/viewportAdapter.js` – Three.js viewport, orbit kamera, raycast kijelölés és TransformControls.
+- `js/parametric3d/assetAdapter.js` – jelenetből Generic Asset létrehozása.
+- `tests/parametric-studio-controller.test.js` – vezérlő- és adapterregressziók.
+- `index.html` – dashboard csempe a Parametrikus 3D Studio megnyitásához.
+- `package.json` – a parametrikus tesztcsoport a scene és Studio controller teszteket is futtatja.
+
+### Ismert integrációs határok
+
+- A parametrikus viewport önálló adaptert használ ugyanazzal a Three.js verzióval; nem változtatja meg a meglévő generátoroldalak viewportját.
+- A Generic Asset adapter elkészült, de a közös Export Manager UI még nincs bekötve.
+- A mentés jelenleg JSON letöltés; a ProjectRepository integráció még hátravan.
+- Böngészős/mobilos elfogadási teszt és CI-eredmény még nem igazolt.
