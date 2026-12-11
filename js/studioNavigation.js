@@ -123,4 +123,7 @@ export function bindStudioNavigation(app) {
 
   litho?.classList.toggle("is-active", app.state.mode === "lithophane");
   emboss?.classList.toggle("is-active", app.state.mode === "emboss");
+  const editorSelect = document.getElementById("studioEditorSelect");
+  if (editorSelect) editorSelect.value = app.state.mode;
+  editorSelect?.addEventListener("change", () => setMode(editorSelect.value));
 }
