@@ -12,29 +12,33 @@ function ringAnalysis(){
 test("M06.9 adapter maps outer and hole contours into editable millimeter vector paths",()=>{
   const result=ringAnalysis(),adapted=createVectorDocumentFromAnalysis(result,{pageWidthMm:100,pageHeightMm:80,artWidthMm:60,artHeightMm:60});
   const doc=adapted.document;
-  assert.equal(doc.version,8);
+  assert.equal(doc.version,9);
   assert.equal(doc.width,100);assert.equal(doc.height,80);
-  assert.equal(doc.objects.length,2);
-  assert.ok(doc.objects.every(object=>object.type==="polyline"&&object.closed&&object.fill==="none"));
-  const outer=doc.objects.find(object=>object.analysisSource.role==="outer");
-  const hole=doc.objects.find(object=>object.analysisSource.role==="hole");
+  assert.equal(doc.objects.length,1);
+  const compound=doc.objects[0];
+  assert.equal(compound.type,"compoundPath");
+  assert.equal(compound.closed,true);
+  const outer=compound.rings.find(ring=>ring.role==="outer");
+  const hole=compound.rings.find(ring=>ring.role==="hole");
   assert.ok(outer&&hole);
-  assert.equal(hole.analysisSource.parentRingId,outer.analysisSource.ringId);
-  assert.equal(hole.analysisSource.regionId,outer.analysisSource.regionId);
+  assert.equal(hole.parentRingId,outer.id);
+  assert.equal(hole.analysisSource.parentRingId,Number(outer.id));
+  assert.equal(hole.analysisSource.regionId,compound.analysisSource.regionId);
   assert.ok(outer.points.every(point=>point.x>=0&&point.x<=100&&point.y>=0&&point.y<=80));
   assert.equal(adapted.summary.holeCount,1);
   assert.equal(adapted.summary.regionCount,1);
-  assert.equal(adapted.warnings.length,1);
+  assert.equal(adapted.warnings.length,0);
 });
 
 test("M06.9 Vector Document serialization retains M06 provenance and hole relationships",()=>{
   const adapted=createVectorDocumentFromAnalysis(ringAnalysis());
   const restored=parseProject(serializeProject(adapted.document));
-  const hole=restored.objects.find(object=>object.analysisSource?.role==="hole");
-  const outer=restored.objects.find(object=>object.analysisSource?.role==="outer");
-  assert.equal(restored.version,8);
+  const compound=restored.objects.find(object=>object.type==="compoundPath");
+  assert.equal(restored.version,9);
+  assert.ok(compound);
+  const hole=compound.rings.find(ring=>ring.role==="hole"),outer=compound.rings.find(ring=>ring.role==="outer");
   assert.ok(hole&&outer);
-  assert.equal(hole.analysisSource.parentRingId,outer.analysisSource.ringId);
+  assert.equal(hole.parentRingId,outer.id);
   assert.equal(hole.analysisSource.engineVersion,"m06.5");
   assert.ok(hole.points.length>=3);
 });
