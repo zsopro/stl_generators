@@ -15,14 +15,14 @@
 ## Biztonsági korlátok
 
 - A kézi jelölések a RepairGuidance forrás-fingerprintjéhez kötődnek.
-- Az első irányított stratégia már felhasználja a zárt kontúrt: csak akkor készít külön javítási jelöltet, ha a kontúr egy egyszerű, zárt határhurok összes csúcsára egyértelműen illeszkedik, és a hurok közel síkbeli, önmetszésmentes.
-- A raycast kézi eszköz WebGL nézetet igényel. WebGL nélküli fallback vásznon a jelölőgombok letiltva maradnak.
+- Az első irányított stratégia már felhasználja a zárt kontúrt: csak akkor készít külön javítási jelöltet, ha a kontúr legalább három különböző határélre, a hurok körüli sorrendben illeszkedik, és a hurok közel síkbeli, önmetszésmentes.
+- A raycast kézi eszköz WebGL nézetet igényel. Egyetlen érintés/kattintás hoz létre jelölést; a 8 CSS-pixelnél nagyobb egypointeres elmozdulás húzásnak számít, ezért nem rögzít pontot. Többujjas gesztus nem hoz létre jelölést. WebGL nélküli fallback vásznon a jelölőgombok letiltva maradnak.
 - A piros/zöld delta a geometriai háromszögkülönbséget mutatja, nem bizonyítja önmagában a javítás helyességét.
 
 ## Tesztelés
 
 - tests/intelligent-mesh-repair-delta.test.js
-- tests/intelligent-mesh-repair-viewer-tools.test.js
+- tests/intelligent-mesh-repair-viewer-tools.test.js (felületi anchor, egyszeri tap, egypointeres húzás kizárása, többujjas jelölés kizárása)
 - A tesztek a npm run test:export csomagba kerültek.
 
 ## Irányított stratégia – első, korlátozott változat
