@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1 core, provenance, bounded undo/redo and validated session restore implemented; focused regression tests added.  
+**Status:** Phase 1 core/provenance, bounded Undo/Redo, validated session restore and Phase 2 deterministic pattern analysis/matching implemented; automated tests pass.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
@@ -35,7 +35,7 @@ The subsystem reuses shared import, mesh, diagnostics and export infrastructure 
 - `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.
 - `sessionSerialization.js` – versioned, typed-array-aware session bundle serialization with a shared decoded-byte budget.
 - `meshPatternAnalyzer.js` – deterministic topology/geometry defect regions and normalized loop descriptors.
-- `meshPatternMatcher.js` – versioned deterministic pattern rules and repair-strategy suggestions (not a repair engine).\n- `undoRedoHistory.js` – bounded, candidate-local before/after snapshots with branching redo semantics.\n- `sessionSerialization.js` – typed-array-aware, versioned session bundle serialization and strict plain-data decoding.
+- `meshPatternMatcher.js` – versioned deterministic pattern rules and repair-strategy suggestions (not a repair engine).
 - `repairReport.js` – before/after repair-run report and skipped-check coverage.
 
 ## Planned modules
@@ -53,10 +53,12 @@ const fingerprint = session.sourceFingerprint;
 const journalSeal = await session.sealJournal();
 ```
 
-The legacy synchronous constructor remains for compatibility but does not calculate a source fingerprint. See [phase-1-provenance.md](./phase-1-provenance.md) for the canonicalization contract, journal event model, integrity checks and known limits. See [phase-1-undo-redo-restore.md](./phase-1-undo-redo-restore.md) and [phase-2-pattern-recognition.md](./phase-2-pattern-recognition.md) for the next implementation layers.
+The legacy synchronous constructor remains for compatibility but does not calculate a source fingerprint. See [phase-1-provenance.md](./phase-1-provenance.md) for the canonicalization contract, journal event model, integrity checks and known limits. See [phase-1-undo-redo-restore.md](./phase-1-undo-redo-restore.md) and [phase-2-pattern-recognition.md](./phase-2-pattern-recognition.md) for the API contracts and limitations.
 
 ## Validation
 
 - Core lifecycle tests: `tests/intelligent-mesh-repair-core.test.js`.
 - Fingerprint/journal tests: `tests/intelligent-mesh-repair-provenance.test.js`.
+- Undo/Redo and restore tests: `tests/intelligent-mesh-repair-undo-restore.test.js`.
+- Pattern analysis/matching tests: `tests/intelligent-mesh-repair-patterns.test.js`.
 - All are included in `npm run test:export`.
