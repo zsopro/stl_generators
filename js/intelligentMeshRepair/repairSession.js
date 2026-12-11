@@ -1,3 +1,4 @@
+import { SESSION_AUTHORITY } from "./repairLifecycleAuthority.js";
 import { cloneMeshData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
 
@@ -121,9 +122,9 @@ export class RepairSession {
     }
     if (this.#selectedCandidateId && this.#selectedCandidateId !== candidate.id) {
       const previous = this.getCandidate(this.#selectedCandidateId);
-      if (previous?.status === "selected") previous.markDeselected();
+      if (previous?.status === "selected") previous.markDeselected(SESSION_AUTHORITY);
     }
-    if (candidate.status !== "selected") candidate.markSelected();
+    if (candidate.status !== "selected") candidate.markSelected(SESSION_AUTHORITY);
     this.#selectedCandidateId = candidate.id;
     return candidate;
   }
