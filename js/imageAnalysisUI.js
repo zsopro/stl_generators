@@ -1,0 +1,121 @@
+import { analyzeImage } from "./imageAnalysis.js";
+import { createImageAnalysisInput } from "./imageAnalysisAdapter.js";
+
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+export class ImageAnalysisUI {
+  constructor(host,getPreparedImage) {
+    this.host=host; this.getPreparedImage=getPreparedImage; this.source=null; this.result=null; this.selectedRegionId=null;
+    this.mount();
+  }
+  mount() {
+    if(!this.host||this.host.querySelector("#m06AnalysisPanel")) return;
+    const panel=document.createElement("section");
+    panel.id="m06AnalysisPanel"; panel.className="control-group m06-analysis-panel";
+    panel.innerHTML=`
+      <div class="m06-heading"><div><h4>M06 · Képelemzés</h4><small>Az M05 előkészített képének elemzése</small></div><span class="m06-version">M06.2 / M06.3</span></div>
+      <div class="m06-controls">
+        <label>Küszöbölés<select data-m06="threshold"><option value="otsu">Automatikus (Otsu)</option><option value="manual">Kézi</option></select></label>
+        <label class="m06-manual-threshold" hidden>Küszöbérték<input data-m06="thresholdValue" type="range" min="0" max="255" value="127"><output data-m06="thresholdOutput">127</output></label>
+        <label class="m06-check"><input data-m06="invert" type="checkbox"> Sötét területek felismerése</label>
+        <label>Minimális régióméret (pixel)<input data-m06="minArea" type="number" min="1" max="1000000" value="3"></label>
+        <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
+        <button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button>
+      </div>
+      <div class="m06-previews">
+        <div><strong>Előkészített kép (M05)</strong><canvas data-m06="source" width="240" height="240"></canvas></div>
+        <div><strong>Szegmentálás és kontúrok</strong><canvas data-m06="result" width="240" height="240"></canvas></div>
+      </div>
+      <div class="m06-summary" data-m06="summary" aria-live="polite">Tölts be képet az elemzés indításához.</div>
+      <div class="m06-histogram-wrap"><strong>Tónuselőfordulás</strong><canvas data-m06="histogram" width="480" height="88"></canvas></div>
+      <div class="m06-region-layout">
+        <div><strong>Felismerési régiók</strong><div class="m06-region-list" data-m06="regions"><p class="m06-empty">Még nincs elemzési eredmény.</p></div></div>
+        <div class="m06-region-details" data-m06="details"><strong>Régió részletei</strong><p>Válassz ki egy régiót.</p></div>
+      </div>
+      <small class="m06-footnote">Az eredeti kép változatlan. A koordináták az M05 előkészített raszterének pixelkoordinátái.</small>`;
+    this.host.append(panel); this.panel=panel;
+    this.sourceCanvas=panel.querySelector('[data-m06="source"]'); this.resultCanvas=panel.querySelector('[data-m06="result"]');
+    this.histogramCanvas=panel.querySelector('[data-m06="histogram"]'); this.summary=panel.querySelector('[data-m06="summary"]');
+    this.regionList=panel.querySelector('[data-m06="regions"]'); this.details=panel.querySelector('[data-m06="details"]');
+    this.thresholdSelect=panel.querySelector('[data-m06="threshold"]'); this.thresholdValue=panel.querySelector('[data-m06="thresholdValue"]');
+    this.thresholdOutput=panel.querySelector('[data-m06="thresholdOutput"]'); this.manualThreshold=panel.querySelector(".m06-manual-threshold");
+    this.thresholdSelect.addEventListener("change",()=>{this.manualThreshold.hidden=this.thresholdSelect.value!=="manual";this.run();});
+    this.thresholdValue.addEventListener("input",()=>{this.thresholdOutput.value=this.thresholdValue.value;if(this.thresholdSelect.value==="manual")this.run();});
+    panel.querySelector('[data-m06="invert"]').addEventListener("change",()=>this.run());
+    panel.querySelector('[data-m06="minArea"]').addEventListener("change",()=>this.run());
+    panel.querySelector('[data-m06="connectivity"]').addEventListener("change",()=>this.run());
+    panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
+    this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
+  }
+  setSourceImage() {
+    try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.selectedRegionId=null;this.run();}
+    catch(error){this.source=null;this.result=null;this.summary.textContent=`Az M05 kép előkészítése nem sikerült: ${error.message}`;this.clearCanvases();}
+  }
+  clearCanvases() {
+    for(const canvas of [this.sourceCanvas,this.resultCanvas,this.histogramCanvas])canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
+    this.regionList.innerHTML='<p class="m06-empty">Nincs megjeleníthető régió.</p>';
+    this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót.</p>";
+  }
+  run() {
+    if(!this.source){this.summary.textContent="Tölts be képet az elemzés indításához.";this.clearCanvases();return;}
+    const threshold=this.thresholdSelect.value==="manual"?Number(this.thresholdValue.value):"otsu";
+    const minRegionArea=clamp(Number(this.panel.querySelector('[data-m06="minArea"]').value)||1,1,this.source.width*this.source.height);
+    const invert=this.panel.querySelector('[data-m06="invert"]').checked;
+    const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
+    try {
+      this.result=analyzeImage(this.source,{threshold,minRegionArea,invert,connectivity});
+      if(!this.result.segmentation.regions.some(r=>r.id===this.selectedRegionId))this.selectedRegionId=null;
+      this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
+    } catch(error){this.summary.textContent=`Elemzési hiba: ${error.message}`;this.clearCanvases();}
+  }
+  drawSource() {
+    const canvas=this.sourceCanvas,ctx=canvas.getContext("2d"),{width,height,data}=this.source;
+    const scale=Math.min(canvas.width/width,canvas.height/height),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+    const off=document.createElement("canvas");off.width=width;off.height=height;
+    off.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data),width,height),0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0c0f14";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingEnabled=true;ctx.drawImage(off,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+    this.previewTransform={scale,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h};
+  }
+  drawResult() {
+    const canvas=this.resultCanvas,ctx=canvas.getContext("2d"),{width,height}=this.source,t=this.previewTransform;
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0c0f14";ctx.fillRect(0,0,canvas.width,canvas.height);
+    const image=new ImageData(width,height);
+    for(let p=0;p<this.result.segmentation.mask.length;p++){const q=p*4,on=this.result.segmentation.mask[p]===1;image.data[q]=on?45:24;image.data[q+1]=on?125:30;image.data[q+2]=on?210:38;image.data[q+3]=on?170:255;}
+    const off=document.createElement("canvas");off.width=width;off.height=height;off.getContext("2d").putImageData(image,0,0);
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(off,t.x,t.y,t.w,t.h);
+    const sx=t.w/width,sy=t.h/height;
+    for(const region of this.result.segmentation.regions){
+      ctx.strokeStyle=region.id===this.selectedRegionId?"#fbbf24":"#7dd3fc";ctx.lineWidth=region.id===this.selectedRegionId?2.4:1.15;
+      ctx.beginPath();for(const contour of region.contours){if(!contour.length)continue;ctx.moveTo(t.x+contour[0][0]*sx,t.y+contour[0][1]*sy);for(let i=1;i<contour.length;i++)ctx.lineTo(t.x+contour[i][0]*sx,t.y+contour[i][1]*sy);ctx.closePath();}ctx.stroke();
+    }
+  }
+  drawHistogram() {
+    const canvas=this.histogramCanvas,ctx=canvas.getContext("2d"),values=this.result.tone.luminance.histogram,max=Math.max(1,...values);
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#1c2331";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#60a5fa";const bw=canvas.width/values.length;values.forEach((v,i)=>{const h=v/max*(canvas.height-8);ctx.fillRect(i*bw,canvas.height-h,Math.max(1,bw),h);});
+  }
+  renderSummary() {
+    const {tone,statistics,segmentation,settings}=this.result;
+    this.summary.innerHTML=`<div><b>${statistics.detectedRegions}</b><span> régió</span></div><div><b>${segmentation.foregroundPixels.toLocaleString("hu-HU")}</b><span> előtérpixel</span></div><div><b>${settings.threshold}</b><span> küszöb</span></div><div><b>${tone.luminance.mean.toFixed(1)}</b><span> átlagos fényesség</span></div><div><b>${tone.luminance.standardDeviation.toFixed(1)}</b><span> tónusszórás</span></div>`;
+  }
+  renderRegions() {
+    const regions=this.result.segmentation.regions;
+    if(!regions.length){this.regionList.innerHTML='<p class="m06-empty">A beállításokkal nem található régió.</p>';return;}
+    this.regionList.innerHTML=regions.map(r=>`<button type="button" class="m06-region-row ${r.id===this.selectedRegionId?"is-selected":""}" data-region-id="${r.id}"><span><b>Régió #${r.id}</b><small>${r.area.toLocaleString("hu-HU")} px · ${r.contours.length} kontúr</small></span><span>${r.bounds.width}×${r.bounds.height}</span></button>`).join("");
+    this.regionList.querySelectorAll("[data-region-id]").forEach(b=>b.addEventListener("click",()=>{this.selectedRegionId=Number(b.dataset.regionId);this.drawResult();this.renderRegions();this.renderDetails();}));
+  }
+  renderDetails() {
+    const r=this.result?.segmentation.regions.find(item=>item.id===this.selectedRegionId);
+    if(!r){this.details.innerHTML="<strong>Régió részletei</strong><p>Válassz ki egy régiót a listából vagy az előnézeten.</p>";return;}
+    this.details.innerHTML=`<strong>Régió #${r.id}</strong><dl><dt>Terület</dt><dd>${r.area.toLocaleString("hu-HU")} px</dd><dt>Befoglaló méret</dt><dd>${r.bounds.width} × ${r.bounds.height} px</dd><dt>Bal felső pont</dt><dd>${r.bounds.x}, ${r.bounds.y}</dd><dt>Súlypont</dt><dd>${r.centroid.x.toFixed(2)}, ${r.centroid.y.toFixed(2)}</dd><dt>Kerület</dt><dd>${r.perimeter} px</dd><dt>Átlagos fényesség</dt><dd>${r.meanLuminance.toFixed(2)}</dd><dt>Kontúrok száma</dt><dd>${r.contours.length}</dd><dt>Kontúrpontok</dt><dd>${r.contours.reduce((n,c)=>n+c.length,0)}</dd></dl>`;
+  }
+  selectAtCanvasPoint(event) {
+    if(!this.result||!this.previewTransform)return;
+    const rect=this.resultCanvas.getBoundingClientRect(),x=(event.clientX-rect.left)*this.resultCanvas.width/rect.width,y=(event.clientY-rect.top)*this.resultCanvas.height/rect.height,t=this.previewTransform;
+    if(x<t.x||y<t.y||x>t.x+t.w||y>t.y+t.h)return;
+    const px=clamp(Math.floor((x-t.x)/t.w*this.source.width),0,this.source.width-1),py=clamp(Math.floor((y-t.y)/t.h*this.source.height),0,this.source.height-1);
+    const id=this.result.segmentation.labels[py*this.source.width+px];
+    if(id>0){this.selectedRegionId=id;this.drawResult();this.renderRegions();this.renderDetails();}
+  }
+}
