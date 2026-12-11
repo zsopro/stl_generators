@@ -24,11 +24,13 @@ function normalizeParameters(type, parameters = {}) {
     }
   };
   if (type === "box") { positive("widthMm", 20); positive("depthMm", 20); positive("heightMm", 20); }
-  if (type === "cylinder" || type === "cone") {
-    positive("radiusTopMm", type === "cone" ? 0.001 : 10);
+  if (type === "cylinder") {
+    p.radiusTopMm = Number(p.radiusTopMm ?? 10);
+    if (!Number.isFinite(p.radiusTopMm) || p.radiusTopMm < 0) throw new RangeError("Parametric Scene: cylinder radiusTopMm must be zero or positive.");
     positive("radiusBottomMm", 10); positive("heightMm", 20);
     segments("radialSegments", 32, 3, 256);
   }
+  if (type === "cone") { positive("radiusMm", 10); positive("heightMm", 20); segments("radialSegments", 32, 3, 256); }
   if (type === "sphere") { positive("radiusMm", 10); segments("widthSegments", 32, 3, 256); segments("heightSegments", 16, 2, 256); }
   return p;
 }
