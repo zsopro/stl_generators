@@ -6,7 +6,7 @@ export const STUDIO_CATEGORIES = Object.freeze(["image", "settings", "mode", "ge
 
 export function getStudioSectionsForCategory(category, sections) {
   if (category === "settings") return sections.map(section => section.id);
-  return sections.filter(section => String(section.categories || "").split(/\\s+/).includes(category)).map(section => section.id);
+  return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
 }
 
 export function bindUniversalStudioWorkspace(app) {
