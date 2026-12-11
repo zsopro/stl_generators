@@ -196,3 +196,31 @@ A 2. szakasz indítása előtt a meglévő ThreeViewport és az alkalmazásoldal
 - Jelenet → Generic Asset adapter és tesztek.
 
 **Még nem része a 2–3. szakasz lezárásának:** közös Export Manager bekötés, tartós projektmentés/betöltés, boolean/fillet/chamfer, csoportosítás, tengelyzárolás és egyenletes skálázás. Ezek külön szakaszok vagy további iterációk.
+
+
+## Frissítés – geometriai műveletek
+
+**1. Geometriai alapok stabilizálása – első implementáció**
+- Csoportok és csoporttagság megőrzése klónozáskor, mentéskor és betöltéskor.
+- Zárolt objektumok módosításának/törlésének tiltása.
+- X/Y/Z igazítás transzformált világkoordinátás bounding box alapján.
+- Egyenletes numerikus méretezés arányos skálafaktorral.
+- Korlát: a csoportok egyelőre hierarchikus szervezési egységek; több objektum együttes gizmo-transzformációja még nincs befejezve.
+
+**2. Boolean kernel és műveletek – első implementáció**
+- Manifold WASM, `manifold-3d@3.5.5`, Apache-2.0.
+- Union, subtract, intersect.
+- Két objektum Shift+kattintásos kijelölése; kivonásnál a kijelölési sorrend számít.
+- A Boolean eredmény származtatott mesh objektum; a két operandust lecseréli, Undo visszaállítja őket.
+- A nem manifold bemeneteket a kernel elutasítja.
+
+**3. Fillet / Chamfer**
+- A gombok helye előkészítve, de a funkciók letiltva.
+- A Manifold normálalapú simítása nem helyettesíti a valódi él menti lekerekítést vagy letörést.
+- További fejlesztés szükséges külön élkezelő/bevel algoritmussal és teszteléssel.
+
+**4. Tesztelés**
+- Új regressziós és adaptertesztek bekerültek a `test:parametric` csomagba.
+- A CI szintaxisellenőrzése bővült.
+- A valódi WASM böngészős futás, WebGL, mobil és Bambu Studio ellenőrzés még nyitott elfogadási teszt.
+
