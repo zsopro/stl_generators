@@ -7,6 +7,9 @@ import { EditorHistory } from "./editorHistory.js?v=history-1";
 import { getFontDefinition } from "./fonts/fontCatalog.js";
 import { renderFontPicker, updateFontPickerSamples, closeFontPickers } from "./fonts/fontPicker.js";
 import { createOpenTypeTextGeometry, createOpenTypeTextShapes } from "./fonts/fontGeometry.js?v=font-geometry-3";
+import { createAssetFromThreeObject } from "./studioAssetAdapters.js";
+import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
+import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $=id=>document.getElementById(id);
 const loader=new FontLoader(),fontCache=new Map(),scene=new THREE.Scene();scene.background=new THREE.Color("#101a2a");
@@ -59,4 +62,8 @@ function zip(files){const enc=new TextEncoder(),locals=[],centrals=[];let off=0;
 function export3mf(){const vertices=[],triangles=[],materials=[$("baseColor").value,...rows.filter(r=>r.text.trim()).map(r=>r.color)];for(let mi=0;mi<model.children.length;mi++){const obj=model.children[mi];if(!obj.isMesh)continue;const g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);const p=g.getAttribute("position"),base=vertices.length;for(let i=0;i<p.count;i++)vertices.push('<vertex x="'+p.getX(i).toFixed(5)+'" y="'+p.getY(i).toFixed(5)+'" z="'+p.getZ(i).toFixed(5)+'"/>');const idx=g.index?g.index.array:null;if(idx){for(let i=0;i<idx.length;i+=3)triangles.push('<triangle v1="'+(base+idx[i])+'" v2="'+(base+idx[i+1])+'" v3="'+(base+idx[i+2])+'" pid="2" p1="'+Math.min(mi,materials.length-1)+'"/>');}else for(let i=0;i<p.count;i+=3)triangles.push('<triangle v1="'+(base+i)+'" v2="'+(base+i+1)+'" v3="'+(base+i+2)+'" pid="2" p1="'+Math.min(mi,materials.length-1)+'"/>');g.dispose();}
 const colorXml=materials.map((c,i)=>'<base name="Material '+i+'" displaycolor="'+c.toUpperCase()+'FF"/>').join("");const xml='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="2">'+colorXml+'</basematerials><object id="1" type="model"><mesh><vertices>'+vertices.join("")+'</vertices><triangles>'+triangles.join("")+'</triangles></mesh></object></resources><build><item objectid="1"/></build></model>';const types='<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';download(zip([{name:"[Content_Types].xml",data:types},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:xml}]),"kulcstarto.3mf");}
 $("downloadStl").addEventListener("click",()=>exportScene("stl"));$("download3mf").addEventListener("click",()=>exportScene("3mf"));renderRows();rebuild();updateHolePreview();
+registerThreeGltfExporters();
+mountExportManagerDialog();
+const keychainExportUI=new ExportManagerUI({}, { genericOnly:true, getAsset:()=>{model.updateMatrixWorld(true);return createAssetFromThreeObject(model,{name:"Kulcstartó",generatorId:"keychain"});} });
+keychainExportUI.bind();
 const history=new EditorHistory({root:document,limit:20,captureExtra:()=>rows.map(r=>({...r})),restoreExtra:s=>{rows=(s||[]).map(r=>({...r}));renderRows();},onRestore:()=>{rebuild();updateHolePreview();}});history.bind();
