@@ -18,7 +18,7 @@ function squareMesh() {
 function addLargeClosedComponent(mesh) {
   const positions = [...mesh.positions,
     1000, 0, 0, 1100, 0, 0, 1000, 100, 0, 1000, 0, 100];
-  const indices = [...mesh.indices, 4, 6, 5, 4, 5, 7, 5, 6, 7, 6, 4, 7, 5, 6, 4];
+  const indices = [...mesh.indices, 4, 6, 5, 4, 5, 7, 5, 6, 7, 6, 4, 7];
   return {
     positions: new Float32Array(positions),
     indices: new Uint32Array(indices),
@@ -69,9 +69,9 @@ test("normalized boundary descriptors remain stable under uniform scale, rotatio
 
 test("analyzer identifies non-manifold edges, winding conflicts, duplicate and degenerate faces", () => {
   const mesh = {
-    positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1]),
-    indices: new Uint32Array([0, 1, 2, 0, 1, 3, 0, 1, 4, 2, 1, 0, 0, 0, 1]),
-    vertexCount: 5, triangleCount: 5
+    positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 2, 0, 0, 3, 0, 0, 2, 1, 0]),
+    indices: new Uint32Array([0, 1, 2, 0, 1, 3, 0, 1, 4, 2, 1, 0, 0, 0, 1, 5, 6, 7, 5, 6, 4]),
+    vertexCount: 8, triangleCount: 7
   };
   const result = analyzeMeshPatterns(mesh);
   assert.ok(result.statistics.nonManifoldEdgeCount >= 1);
