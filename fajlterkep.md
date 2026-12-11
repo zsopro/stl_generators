@@ -595,3 +595,6 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 - `js/inspectorController.js` – Inspector események és paraméterállapot-frissítés.
 - `js/studioCore.js`, `js/generatorRegistry.js` – közös modell-adat és generátormodul-regisztráció.
 - `js/projectRepository.js`, `js/undoManager.js` – helyi projektmentés és közös előzménykezelés.
+
+- `js/studioWorkspace.js` – közös generátor Studio eszköztár, panelkategória-váltás és mobil vezérlők.
+- `tests/studio-workspace.test.js` – Studio kategóriarendszer és panel-szűrés egységtesztje.
