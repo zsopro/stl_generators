@@ -462,3 +462,13 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - Az új fedőlapok nem kapnak kitalált anyagot: 0xFFFFFFFF jelöli az ismeretlen háromszög-anyagindexet.
 - A bemeneti mesh és typed array-k változatlanságát külön regresszióteszt ellenőrzi.
 - Új tesztfájl: tests/mesh-repair.test.js; a test:export parancs része.
+
+
+## Intelligens Mesh Repair – 1. szakasz core (2026-12-11)
+- `js/intelligentMeshRepair/meshClone.js` – Mesh és metaadatok védett másolása. Typed array, ArrayBuffer, DataView, tömb és egyszerű objektum támogatott; host objektumok és osztálypéldányok elutasítva.
+- `js/intelligentMeshRepair/repairSession.js` – Javítási munkamenet privát forrásmesh-snapshot-tal, védett getterekkel, alapdiagnosztika/metaadatokkal, jelöltregiszterrel és kizárólagos jelöltkiválasztással.
+- `js/intelligentMeshRepair/repairCandidate.js` – Független javítási jelölt, stratégiaazonosító, diagnosztikai/metaadat-másolatok és ellenőrzött állapotgép. Alkalmazás csak sikeres, azonosított ellenőrzés után.
+- `tests/intelligent-mesh-repair-core.test.js` – Forrás- és jelöltfüggetlenség, typed array/ArrayBuffer klónozás, attribútum- és anyagmegőrzés, hibás forrás és lifecycle tesztek.
+- `package.json` – Az új core teszt a `test:export` csoport része.
+- `js/intelligentMeshRepair/phase-1-core.md` – Az első implementációs kör API-szerződései, állapotai és korlátai.
+- **Státusz:** az 1. szakasz adatmodelljének első magja kódban elkészült; a GitHub Actions visszaellenőrzése és a fennmaradó 1. szakasz feladatai még hátravannak.
