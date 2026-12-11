@@ -81,7 +81,7 @@ function makeLuminance(image) {
   return { values, alpha };
 }
 
-function traceComponentContour(componentId, labels, width, height, maxPoints) {
+function traceComponentContour(componentId, labels, width, height, maxPoints, bounds) {
   const edges = [];
   const add = (ax, ay, bx, by) => edges.push({ a: ay * (width + 1) + ax, b: by * (width + 1) + bx, ax, ay, bx, by });
   const at = (x, y) => x >= 0 && y >= 0 && x < width && y < height && labels[y * width + x] === componentId;
@@ -175,7 +175,7 @@ export function analyzeImage(image, options = {}) {
       if (py === height - 1 || labels[(py + 1) * width + px] !== region.id) perimeter++;
       if (px === 0 || labels[py * width + px - 1] !== region.id) perimeter++;
     }
-    return { ...region, perimeter, contours: traceComponentContour(region.id, labels, width, height, maxContourPoints) };
+    return { ...region, perimeter, contours: traceComponentContour(region.id, labels, width, height, maxContourPoints, region.bounds) };
   });
   const keptMask = new Uint8Array(count);
   for (let i = 0; i < count; i++) keptMask[i] = labels[i] ? 1 : 0;
