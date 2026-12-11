@@ -46,3 +46,12 @@ Minden jelenlegi és új eszközoldal ugyanazt a sötét, navy–narancs vizuál
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Lézeres mobil eszköztár- és beállításkapcsoló.
 - [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG ELLENŐRIZENDŐ] Lézeres mobil oldalgörgetés és kétujjas navigáció utáni véletlen rajzolás elleni védelem.
 - [TESZTELENDŐ] Android Chrome normál és asztali webhely nézetben; böngészőoldal-nagyítás + vászonnagyítás kombináció; jobb kattintás; objektum kijelölés és undo/redo; beállítás panel nyitás/zárás; export és mentés.
+
+
+## 3D Generátor Studio – 0–7. szakasz megvalósítási célállapota
+
+A Litofán és Dombormű egyetlen közös szerkesztői shellt használ. A régi bal oldali alakzatkatalógus nem jelenhet meg a szerkesztési nézetben; az alakzatválasztás a Geometria paramétercsoportban érhető el. A felső eszközsor kategóriái a jobb oldali Inspector megfelelő csoportjait vezérlik. A fejlécben történik a Litofán/Dombormű váltás, mentés, projektek és export elérése.
+
+A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlők leltára; (1) egységes shell desktop/mobil elrendezéssel; (2) közös állapot- és modulhatárok; (3) működő, kontextusfüggő eszköztár; (4) csoportosított, generátorspecifikus Inspector; (5) mindkét generátor régi algoritmusának bekötése; (6) közös Viewer/Export Manager és validált export; (7) helyi projektmentés, helyreállítás és váltás közbeni állapotmegőrzés.
+
+**Fontos:** a felületi váz és az első kategóriaszűrés korábbi commitokban bekerült, de nem jelent teljes 0–7. szakasz készültséget. A böngészős elfogadási teszt és a teljes helyreállítási folyamat külön igazolandó.
