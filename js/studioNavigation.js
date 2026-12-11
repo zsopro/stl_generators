@@ -55,6 +55,8 @@ export function bindStudioNavigation(app) {
   const setMode = (mode) => {
     enterClassicWorkspace(mode);
     app.state.mode = mode;
+    const editorSelect = document.getElementById("studioEditorSelect");
+    if (editorSelect) editorSelect.value = mode;
     app.updateHeaderBadges();
     app.renderInspector();
     app.rebuildAndRender();
