@@ -16,10 +16,10 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          for file in js/vector/*.js tests/regression.js tests/laser-vector-model.test.js; do
+          for file in js/vector/*.js js/interaction/*.js js/interaction/adapters/*.js tests/regression.js tests/laser-vector-model.test.js tests/interaction-core.test.js; do
             node --check "$file"
           done
       - name: Run laser vector model tests
-        run: node --test tests/laser-vector-model.test.js
+        run: node --test tests/laser-vector-model.test.js tests/interaction-core.test.js
       - name: Run generator tests
         run: npm run test:generators
