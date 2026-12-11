@@ -18,6 +18,8 @@
 - tervezet a tovabbiakban.md – Jövőbeli ötletek és fejlesztési terv.
 - projekt leirat.md – A megvalósult rendszer műszaki leírása.
 
+- css/universalStudio.css – Univerzális Litofán/Dombormű Studio shell: hárompaneles desktop elrendezés, kompakt eszköztár, mobil panel- és nézetkezelés; meglévő generátor DOM/ID-k megőrzésével.
+
 ## CSS, adatok és lokalizáció
 - css/layout.css – Fő alkalmazás felületi elrendezése.
 - css/importWorkspace.css – Az önálló import/javítás oldal reszponzív stílusai.
