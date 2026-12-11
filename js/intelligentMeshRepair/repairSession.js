@@ -185,9 +185,6 @@ export class RepairSession {
     if (!this.#sourceFingerprint) throw new Error("A munkamenet visszaállítható exportjához fingerprint szükséges; használd a RepairSession.create() factoryt.");
     const history = this.#history.exportSnapshot();
     const historyDigest = await sha256Hex(stableSerialize(history));
-    this.#journal.append("session.history.checkpoint", {
-      digest: historyDigest, undoCount: history.undo.length, redoCount: history.redo.length
-    });
     const candidates = [...this.#candidates.values()].map(candidate => ({
       id: candidate.id, strategyId: candidate.strategyId,
       mesh: encodeSessionData(candidate.getMesh()),
@@ -195,6 +192,11 @@ export class RepairSession {
       diagnostics: encodeSessionData(candidate.getDiagnostics()),
       statusAtExport: candidate.status
     }));
+    const candidateDigest = await sha256Hex(stableSerialize(candidates, { maxLength: 256 * 1024 * 1024 }));
+    this.#journal.append("session.history.checkpoint", {
+      digest: historyDigest, candidateDigest,
+      undoCount: history.undo.length, redoCount: history.redo.length
+    });
     return createSessionBundle({
       session: { id: this.id, createdAt: this.createdAt, status: this.#status },
       sourceMesh: encodeSessionData(this.#sourceMesh),
@@ -205,6 +207,7 @@ export class RepairSession {
       selectedCandidateId: this.#selectedCandidateId,
       history: encodeSessionData(history),
       historyDigest,
+      candidateDigest,
       journalSeal: await this.#journal.seal()
     });
   }
@@ -228,9 +231,12 @@ export class RepairSession {
     const actualHistoryDigest = await sha256Hex(stableSerialize(decodedHistory));
     const historyCheckpoint = [...bundle.journalSeal.entries].reverse()
       .find(entry => entry.type === "session.history.checkpoint");
+    const actualCandidateDigest = await sha256Hex(stableSerialize(bundle.candidates, { maxLength: 256 * 1024 * 1024 }));
     if (actualHistoryDigest !== bundle.historyDigest ||
-        historyCheckpoint?.payload?.digest !== bundle.historyDigest) {
-      throw new Error("A visszaállított Undo/Redo előzmény integritásellenőrzése sikertelen.");
+        actualCandidateDigest !== bundle.candidateDigest ||
+        historyCheckpoint?.payload?.digest !== bundle.historyDigest ||
+        historyCheckpoint?.payload?.candidateDigest !== bundle.candidateDigest) {
+      throw new Error("A visszaállított candidate vagy Undo/Redo adatok integritásellenőrzése sikertelen.");
     }
     const session = new RepairSession({
       sourceMesh,
