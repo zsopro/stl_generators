@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./css/studioHeader.css">
   <link rel="stylesheet" href="./css/parametric3d/studio.css">
   <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","manifold-3d":"https://cdn.jsdelivr.net/npm/manifold-3d@3.5.5/manifold.js"}}
   </script>
 </head>
 <body class="app-body parametric-app">
@@ -49,6 +49,14 @@
         <button type="button" class="tool-btn" id="alignYBtn" title="Igazítás Y tengelyen">Y↔ <span>Igazítás Y</span></button>
         <button type="button" class="tool-btn" id="alignZBtn" title="Igazítás Z tengelyen">Z↔ <span>Igazítás Z</span></button>
       </div>
+      <div class="tool-separator"></div>
+      <div class="tool-group boolean-tools" aria-label="Boolean geometriai műveletek">
+        <button type="button" class="tool-btn" id="booleanUnionBtn" title="Egyesítés – a két kijelölt test uniója" disabled>∪ <span>Egyesítés</span></button>
+        <button type="button" class="tool-btn" id="booleanSubtractBtn" title="Kivonás – első kijelölt mínusz második" disabled>− <span>Kivonás</span></button>
+        <button type="button" class="tool-btn" id="booleanIntersectBtn" title="Metszés – közös térfogat" disabled>∩ <span>Metszés</span></button>
+        <button type="button" class="tool-btn unavailable-tool" id="filletBtn" title="A valódi él menti lekerekítés külön kernel-fejlesztést igényel." disabled>⌒ <span>Lekerekítés</span></button>
+        <button type="button" class="tool-btn unavailable-tool" id="chamferBtn" title="A valódi él menti letörés külön kernel-fejlesztést igényel." disabled>◩ <span>Letörés</span></button>
+      </div>
       <label class="snap-control"><input type="checkbox" id="snapToggle" checked> Illesztés <input type="number" id="snapSize" min="0.1" max="100" step="0.1" value="1"> mm</label>
       <div class="toolbar-spacer"></div>
       <span class="scene-status" id="sceneStatus" role="status">4 primitív · mm</span>
@@ -87,6 +95,7 @@
           <section class="inspector-section">
             <h3>Geometria <span>MM</span></h3>
             <div id="geometryFields" class="field-stack"></div>
+            <p id="meshGeometryNote" class="mesh-geometry-note" hidden>Ez egy Boolean műveletből származó háló. Az eredeti primitív paraméterei már nem szerkeszthetők; a háló exportálható és transzformálható.</p>
           </section>
           <section class="inspector-section">
             <h3>Transzformáció</h3>
