@@ -22,6 +22,7 @@ import { saveProject, listProjects, loadProject, deleteProject } from "./project
 import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
 import { ExportManagerUI } from "./exportManagerUI.js";
+import { ImageAnalysisUI } from "./imageAnalysisUI.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -51,6 +52,7 @@ class StudioAppShell {
 
     const panelContainer = document.getElementById("modePanelContainer");
     this.preview2D = new Preview2DPanel(panelContainer);
+    this.imageAnalysisUI = new ImageAnalysisUI(panelContainer, () => this.preview2D?.getPreparedImageData());
 
     const langSelect = document.getElementById("langSelect");
     if (langSelect) {
@@ -77,6 +79,7 @@ class StudioAppShell {
     this.sourceImg = demoImg;
     this.isUserImage = false;
     this.preview2D.setSourceImage(demoImg, false);
+    this.imageAnalysisUI?.setSourceImage();
     this.rebuildAndRender();
     this.undoManager.reset();
   }
@@ -183,6 +186,7 @@ class StudioAppShell {
       }
 
       this.preview2D.setSourceImage(img, true);
+      this.imageAnalysisUI?.setSourceImage();
       // A paletta és a 3D háló ugyanabból a betöltött képből épül fel.
       try {
         this.applyAutomaticPalette();
@@ -391,6 +395,7 @@ class StudioAppShell {
     const status = document.getElementById("imageStatusText");
     if (status) status.textContent = `${record.name} (${image.naturalWidth}×${image.naturalHeight}px)`;
     this.preview2D?.setSourceImage(image, true);
+    this.imageAnalysisUI?.setSourceImage();
     this.renderCatalog(document.getElementById("catalogSearchInput")?.value || "");
     this.renderInspector();
     this.updateHeaderBadges();
