@@ -14,7 +14,7 @@ Module: `meshFingerprint.js`
 - Includes positions, indices, vertex attributes, material assignments and plain mesh metadata present in the mesh object.
 - Object property insertion order does not change the digest.
 - Changes to geometry, topology, colors, UVs, normals, materials or metadata change the digest.
-- Default canonical-input limit is 256 MiB; callers may supply a lower/higher explicit `maxBytes`.
+- Default canonical-input limit is 256 MiB; callers may supply a lower/higher explicit `maxBytes`. A character-budget guard runs during canonical traversal, followed by an exact UTF-8 byte-length check.
 - Cyclic values, host objects, class instances and accessor properties are rejected.
 - The fingerprint is calculated from the session's protected source snapshot, not from caller-owned input after session creation.
 
@@ -37,7 +37,7 @@ Module: `operationJournal.js`
 
 - Append-only in-memory event sequence with monotonically increasing sequence numbers and UTC timestamps.
 - Payloads are defensive copies; returned entries cannot mutate stored history.
-- Cyclic/unsupported payloads are rejected at append time.
+- Cyclic/unsupported payloads are rejected at append time; each event payload has a 16 MiB canonical-character limit.
 - `seal()` creates a stable snapshot and sequential SHA-256 hash chain with a genesis value.
 - `verifyJournalSeal()` validates sequence, previous-hash links, event contents and final head hash.
 - A later append does not invalidate an earlier sealed snapshot.
@@ -87,6 +87,6 @@ The tests are included in `npm run test:export`.
 - The synchronous `new RepairSession()` path remains backward compatible but does not calculate a fingerprint; migrate new call sites to `await RepairSession.create()`.
 - The journal is in-memory only. Persistent save/restore and external anchoring of the seal are future work.
 - SHA-256 requires Web Crypto support.
-- Canonicalization currently builds a bounded canonical representation in memory; the byte limit guards the final encoded input but is not a streaming hash implementation.
+- Canonicalization builds a bounded canonical representation in memory and checks the final UTF-8 byte count; it is not a streaming hash implementation.
 - No undo/redo replay engine is implemented yet. The journal records history; it does not yet reverse or replay mesh operations.
 - No production verifier or legacy repair adapter is added in this step.
