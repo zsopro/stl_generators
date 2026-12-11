@@ -499,7 +499,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 ## Intelligens Mesh Repair – Undo/Redo, session restore és mintafelismerés (2026-12-11)
 
 - `js/intelligentMeshRepair/undoRedoHistory.js` – bounded snapshot-alapú candidate Undo/Redo előzmény, redo-ág kezelése és snapshot restore.
-- `js/intelligentMeshRepair/sessionSerialization.js` – verziózott, typed-array-aware Repair Session bundle encode/decode.
+- `js/intelligentMeshRepair/sessionSerialization.js` – verziózott, typed-array-aware Repair Session bundle encode/decode, közös dekódolt byte/node limit és candidate/history integritás-checkpoint.
 - `js/intelligentMeshRepair/repairSession.js` – Undo/Redo, bundle export, fingerprint- és journal-ellenőrzött restore.
 - `js/intelligentMeshRepair/repairCandidate.js` – tranzakciós mesh-csere és session által engedélyezett history restore.
 - `js/intelligentMeshRepair/repairLifecycleAuthority.js` – belső history capability.
