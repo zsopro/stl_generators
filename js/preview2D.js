@@ -129,6 +129,8 @@ export class Preview2DPanel {
   }
 
   updateSettings(next) {
+    const imageSettings = ["shapeId", "innerMarginPx", "zoomPct", "offsetXPct", "offsetYPct", "flipHorizontal"];
+    const preparedImageChanged = imageSettings.some(key => Object.prototype.hasOwnProperty.call(next, key) && this.settings[key] !== next[key]);
     this.settings = { ...this.settings, ...next };
     if (this.hostEl) applyTranslationsToDOM(this.hostEl);
     this.render();
