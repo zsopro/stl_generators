@@ -184,7 +184,7 @@ export class RepairSession {
   async exportBundle() {
     if (!this.#sourceFingerprint) throw new Error("A munkamenet visszaállítható exportjához fingerprint szükséges; használd a RepairSession.create() factoryt.");
     const history = this.#history.exportSnapshot();
-    const historyDigest = await sha256Hex(stableSerialize(history));
+    const historyDigest = await sha256Hex(stableSerialize(history, { maxLength: 256 * 1024 * 1024 }));
     const candidates = [...this.#candidates.values()].map(candidate => ({
       id: candidate.id, strategyId: candidate.strategyId,
       mesh: encodeSessionData(candidate.getMesh()),
@@ -228,7 +228,7 @@ export class RepairSession {
       throw new TypeError("Malformed repair-session metadata.");
     }
     const decodedHistory = decodeSessionData(bundle.history, decodeBudget);
-    const actualHistoryDigest = await sha256Hex(stableSerialize(decodedHistory));
+    const actualHistoryDigest = await sha256Hex(stableSerialize(decodedHistory, { maxLength: 256 * 1024 * 1024 }));
     const historyCheckpoint = [...bundle.journalSeal.entries].reverse()
       .find(entry => entry.type === "session.history.checkpoint");
     const actualCandidateDigest = await sha256Hex(stableSerialize(bundle.candidates, { maxLength: 256 * 1024 * 1024 }));
