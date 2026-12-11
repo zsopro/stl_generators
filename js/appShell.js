@@ -5,7 +5,7 @@
  * és a bináris STL exportot.
  */
 
-import { ThreeViewport } from "./threeViewport.js?v=touch-grid-1";
+import { ThreeViewport } from "./threeViewport.js?v=touch-orbit-20261211-1";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { Preview2DPanel } from "./preview2D.js";
 import { createStudioModelData } from "./studioCore.js";
