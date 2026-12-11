@@ -184,3 +184,8 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
  #workspaceRoot .studio-tool-btn{width:42px;height:40px;flex-basis:42px}
  #workspaceRoot .studio-category-btn{width:43px;flex-basis:43px}
 }
+
+#workspaceRoot .studio-editor-heading{position:relative}
+#workspaceRoot .studio-save-status{font-size:.62rem;color:#9ce8c3;white-space:nowrap}
+#workspaceRoot .studio-editor-heading-copy h1{max-width:min(36vw,420px)}
+@media(max-width:760px){#workspaceRoot .studio-save-status{display:none}}
