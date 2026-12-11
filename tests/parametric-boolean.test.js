@@ -19,7 +19,7 @@ class FakeManifold {
   isEmpty(){return false;}
   getMesh(){return {numProp:3,vertProperties:new Float32Array([0,0,0,10,0,0,0,10,0,0,0,10]),triVerts:new Uint32Array([0,2,1,0,1,3,0,3,2,1,2,3])};}
   boundingBox(){return {min:[0,0,0],max:[10,10,10]};}
-  volume(){return 100;}
+  volume(){return 1000/6;}
   delete(){this.deleted=true;}
 }
 class FakeMesh { constructor(data){this.data=data;} merge(){return this;} }
@@ -32,7 +32,7 @@ test("Manifold WASM initializes once and performs a Boolean union",async()=>{
   const result=await kernel.booleanOperation([object("a"),object("b",5)],"union");
   assert.equal(initCount,1);
   assert.equal(result.triangleCount,4);
-  assert.equal(result.volumeMm3,100);
+  assert.ok(Math.abs(result.volumeMm3-1000/6)<1e-8);
   assert.ok(result.positions.every(Number.isFinite));
   assert.deepEqual(FakeManifold.calls.filter(call=>call[0]==="union").length,1);
   await kernel.booleanOperation([object("a"),object("b",5)],"subtract");
@@ -58,7 +58,7 @@ test("Manifold level-set edge treatment generates rounded and chamfered box mesh
   assert.ok(filletCall[1]>0,"rounded-box SDF must be positive inside");
   assert.ok(filletCall[2]<0,"rounded-box SDF must be negative outside");
   const chamfer=await kernel.edgeTreatment(box,"chamfer",2);
-  assert.equal(chamfer.volumeMm3,100);
+  assert.ok(Math.abs(chamfer.volumeMm3-1000/6)<1e-8);
   assert.ok(FakeManifold.calls.filter(call=>call[0]==="levelSet").length===2);
 });
 test("edge treatment rejects unsupported shapes and unsafe radii",async()=>{
