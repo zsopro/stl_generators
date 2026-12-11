@@ -19,7 +19,7 @@ function normalizeParameters(type, parameters = {}) {
 }
 function normalizeMeshData(data, id) {
   if (!data || !Array.isArray(data.positions) || !Array.isArray(data.indices)) throw new TypeError(`Parametric Scene: mesh ${id} requires positions and indices arrays.`);
-  if (data.positions.length < 12 || data.positions.length % 3 || data.indices.length < 12 || data.indices.length % 3) throw new RangeError(`Parametric Scene: mesh ${id} has incomplete geometry.`);
+  if (data.positions.length < 9 || data.positions.length % 3 || data.indices.length < 3 || data.indices.length % 3) throw new RangeError(`Parametric Scene: mesh ${id} has incomplete geometry.`);
   if (!data.positions.every(Number.isFinite)) throw new TypeError(`Parametric Scene: mesh ${id} contains non-finite coordinates.`);
   const count=data.positions.length/3;
   if (!data.indices.every(index=>Number.isInteger(index)&&index>=0&&index<count)) throw new RangeError(`Parametric Scene: mesh ${id} contains an invalid vertex index.`);
