@@ -18,9 +18,11 @@ const DESCRIPTIONS = {
 };
 
 export function getExportUiFormats({ genericOnly = false } = {}) {
+  const order = genericOnly ? ["stl", "3mf", ...GENERIC_FORMATS] : GENERIC_FORMATS;
   const available = listExportFormats({ availableOnly: true })
-    .filter(format => (genericOnly ? ["stl", "3mf", ...GENERIC_FORMATS] : GENERIC_FORMATS).includes(format.id))
-    .map(format => ({ ...format, description: DESCRIPTIONS[format.id] || "" }));
+    .filter(format => order.includes(format.id))
+    .map(format => ({ ...format, description: DESCRIPTIONS[format.id] || "" }))
+    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   return genericOnly ? available : [...LEGACY_FORMATS.map(item => ({ ...item, status: "available", legacy: true })), ...available];
 }
 
