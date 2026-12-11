@@ -5,7 +5,7 @@
  */
 export const PROJECT_SCHEMA_VERSION = 2;
 export const PROJECT_DATABASE_NAME = "stl-studio-projects";
-export const PROJECT_STORE_NAME = "projects";
+export const PROJECT_STORE_NAME = "projects";\nexport const STUDIO_RECOVERY_ID = "__studio_recovery__";
 
 const DATABASE_VERSION = 1;
 const MAX_PROJECT_NAME_LENGTH = 100;
@@ -88,7 +88,7 @@ function validateSourceImage(sourceImage) {
 }
 
 /** Save a new project or update an existing project. Returns the persisted record. */
-export async function saveProject({ id, name, state, sourceImage = null, analysis = undefined }) {
+export async function saveProject({ id, name, state, sourceImage = null, analysis = undefined, recordType = "project" }) {
   const database = await openDatabase();
   const now = new Date().toISOString();
   const normalizedState = cloneSerializableState(state);
@@ -175,3 +175,25 @@ export async function deleteProject(id) {
 }
 
 export const PROJECT_NAME_LIMIT = MAX_PROJECT_NAME_LENGTH;
+/** Persist a private local recovery snapshot, excluded from the visible project list. */
+export async function saveRecovery({ state, sourceImage, analysis = null }) {
+  return saveProject({
+    id: STUDIO_RECOVERY_ID,
+    name: "Automatikus helyreállítás",
+    state,
+    sourceImage,
+    analysis,
+    recordType: "recovery"
+  });
+}
+
+/** Read the last local recovery snapshot without exposing it as a user project. */
+export async function loadRecovery() {
+  const record = await loadProject(STUDIO_RECOVERY_ID);
+  return record?.recordType === "recovery" ? record : null;
+}
+
+/** Clear only the private recovery snapshot; named user projects are never affected. */
+export async function clearRecovery() {
+  return deleteProject(STUDIO_RECOVERY_ID);
+}
