@@ -155,30 +155,35 @@
 
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
-      <section class="toolbar-strip">
-        <button type="button" class="icon-btn page-back-btn" data-page-back data-i18n-title="nav.back" title="Vissza" aria-label="Vissza">←</button>
-        <button type="button" class="icon-btn shape-tools-btn" id="navShapesBtn" data-i18n-title="nav.shapes" title="Alakzatok" aria-label="Alakzatok">◇</button>
-        <label class="studio-editor-switch"><span class="sr-only">Szerkesztő kiválasztása</span><select id="studioEditorSelect" aria-label="Szerkesztő kiválasztása"><option value="lithophane">Litofán</option><option value="emboss">Dombormű</option></select></label>
-        <label class="upload-btn">
-          <span data-i18n="ui.uploadImage">Kép feltöltése</span>
-          <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
-        </label>
-
-        <div class="active-selection-info">
-          <span class="info-chip"><strong data-i18n="ui.activeShape">Alakzat</strong>: <span id="activeShapeLabel">Téglalap / Négyzet</span></span>
-          <span class="info-chip" id="imageStatusText" data-i18n="ui.noImageLoaded">Alap minta (nincs kép)</span>
+      <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
+        <div class="studio-toolbar-main">
+          <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
+          <div class="studio-tool-group" role="toolbar" aria-label="Szerkesztő eszközök">
+            <button type="button" class="studio-tool-btn is-active" data-studio-tool="select" title="Kijelölés" aria-label="Kijelölés"><span>↖</span></button>
+            <button type="button" class="studio-tool-btn" data-studio-tool="move" title="Mozgatás" aria-label="Mozgatás"><span>✥</span></button>
+            <button type="button" class="studio-tool-btn" data-studio-tool="rotate" title="Forgatás" aria-label="Forgatás"><span>⟳</span></button>
+            <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span></button>
+          </div>
+          <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák">
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="image" title="Kép" aria-label="Kép"><span>▧</span><small>Kép</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="settings" title="Beállítások" aria-label="Beállítások"><span>☷</span><small>Beállítások</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="mode" title="Mód" aria-label="Mód"><span>▱</span><small>Mód</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="geometry" title="Geometria" aria-label="Geometria"><span>⬡</span><small>Geometria</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="frame" title="Keret" aria-label="Keret"><span>▣</span><small>Keret</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="material" title="Színek és anyag" aria-label="Színek és anyag"><span>◉</span><small>Színek/Anyag</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="check" title="Ellenőrzés" aria-label="Ellenőrzés"><span>✓</span><small>Ellenőrzés</small></button>
+          </div>
+          <div class="studio-toolbar-actions">
+            <div class="history-controls" role="group" aria-label="Szerkesztési előzmények">
+              <button class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
+              <button class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
+            </div>
+            <button type="button" class="ghost-btn compact-btn projects-toolbar-btn" id="projectsToolbarBtn">Projektek</button>
+            <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
+          </div>
         </div>
-
-        <div class="history-controls" role="group" aria-label="Szerkesztési előzmények">
-          <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
-          <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
-          <span class="history-count" id="historyCount" aria-live="polite">0/20</span>
-        </div>
-        <button type="button" class="ghost-btn compact-btn projects-toolbar-btn" id="projectsToolbarBtn" data-i18n="nav.projects">Projektek</button>
-        <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">Exportálás</button>
-        <button type="button" class="ghost-btn compact-btn" id="toggleInspectorBtn" data-i18n="ui.settings">
-          Beállítások
-        </button>
+        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
+        <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
       </section>
 
       <!-- Középső terület: 3D Three.js nézet + beállítási panel -->
