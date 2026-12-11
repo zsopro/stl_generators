@@ -5,7 +5,8 @@
  */
 export const PROJECT_SCHEMA_VERSION = 2;
 export const PROJECT_DATABASE_NAME = "stl-studio-projects";
-export const PROJECT_STORE_NAME = "projects";\nexport const STUDIO_RECOVERY_ID = "__studio_recovery__";
+export const PROJECT_STORE_NAME = "projects";
+export const STUDIO_RECOVERY_ID = "__studio_recovery__";
 
 const DATABASE_VERSION = 1;
 const MAX_PROJECT_NAME_LENGTH = 100;
