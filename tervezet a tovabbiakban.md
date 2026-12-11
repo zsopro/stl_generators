@@ -602,6 +602,21 @@ A közös funkciók ne csak a Lézer kategóriából legyenek elérhetők. A kat
 - [TERVEZETT] G-code vagy más gépfájl exportja előtt ellenőrizze a munkaterületen kívüli koordinátákat, a nem támogatott parancsokat, a hiányzó gépprofilt és a szélsőséges paramétereket. A gép tényleges viselkedését csak megfelelő gépen, felügyelettel végzett próba igazolhatja.
 - [TERVEZETT] Legyen tesztprojekt és szimulált kimenet, amellyel a geometria, az útvonalak, a sorrend és a határérték-ellenőrzés gép nélkül is tesztelhető. A valós géppróba külön elfogadási szint maradjon.
 
+
+### 8.7. Gyors képelőkészítés – önálló, vezetett felhasználói munkafolyamat
+
+**Állapot:** [ELFOGADOTT TERMÉKIRÁNY] A Lézer kategóriában a teljes értékű vektoros szerkesztő mellett külön, egyszerű képelőkészítő belépési pont is legyen. A célcsoport az a felhasználó, aki nem akar rajzolni, csomópontokat szerkeszteni vagy útvonalakat építeni: csak képet importál, a saját gépéhez és anyagához igazítja, ellenőrzi az előnézetet, majd a megfelelő gépkimenetet készíti elő.
+
+- [ELFOGADOTT] A gyors képelőkészítő önálló eszközként jelenjen meg a Lézer kategóriában, a Vektoros rajzoló és szerkesztő mellett. Nem új fő kategória, és nem a vektorszerkesztő leegyszerűsített módja.
+- [ELFOGADOTT] Varázsló jellegű, lépésenkénti folyamat: (1) kép importálása, (2) felhasználási mód – fénykép vagy logó/grafika, (3) gép- és anyagprofil, automatikus javaslatok és kézi finomhangolás, (4) eredmény ellenőrzése és kimenet.
+- [ELFOGADOTT] A felhasználó minden lényeges automatikus módosítás után azonnal lássa az előnézetet, és legyen lehetősége az eredeti/feldolgozott kép összehasonlítására. Az automatikus beállítások javaslatok, nem megváltoztathatatlan döntések.
+- [ELFOGADOTT] A gyakori paraméterek – szürkeárnyalat, dithering, küszöbérték, fényerő, kontraszt, gamma, felbontás és képméret – egyszerű, kontextusfüggő kezelőfelületet kapjanak. A haladó értékek szükség esetén kézzel módosíthatók.
+- [ELFOGADOTT ARCHITEKTÚRA] A varázsló és a vektoros szerkesztő ugyanazt a közös js/image/imagePipeline.js feldolgozómotort használja. A varázsló nem hozhat létre párhuzamos raszterfeldolgozási algoritmusokat. A későbbi M06 Image Analysis és az anyag-/gépprofil-rendszer strukturált ajánlásokat adhat a varázslónak.
+- [ELFOGADOTT ARCHITEKTÚRA] A varázslóban létrehozott előkészítési eredmény később átadható legyen a teljes vektoros szerkesztőnek, a forráskép és a feldolgozási beállítások megőrzésével.
+- [BIZTONSÁGI HATÁR] A képelőkészítés, a géphez tartozó javaslatok és a gépvezérlés külön felelősségi kör. A sebesség/teljesítmény értékek csak megfelelően azonosított és ellenőrzött gép-/anyagprofilból ajánlhatók; általános preset nem állítható be univerzális, biztonságos lézerreceptként. A közvetlen gépindítás, USB/Wi-Fi vezérlés és felügyelet nélküli égetés külön biztonsági és architekturális jóváhagyást igényel.
+- [ELSŐ IMPLEMENTÁCIÓ] A gyors felület első verziója előkészített raszterfájlt exportál. Ez nem G-code és nem közvetlen gépvezérlő kimenet; a gépspecifikus exportot a későbbi gépprofil- és kimeneti modulokhoz kell kötni.
+
+**Elfogadási kritériumok:** képfeltöltési hiba és fájlméretkorlát látható; az előnézet minden módosítás után frissül; a felhasználó vissza tud lépni; az eredeti kép összehasonlítható a feldolgozottal; az exportált raszter a megjelenített feldolgozási állapotot tartalmazza; a felület mobilon is használható; gépvezérlés nem indul el véletlenül.
 ### 8.6. Javasolt fejlesztési sorrend
 
 1. A 8. kategória és a lézeres célcsoport felvétele a termék- és menütervbe; kategóriák, jogosultságok, keresés és HU/EN fordítás előkészítése.
