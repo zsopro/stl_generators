@@ -47,7 +47,9 @@ export function bindStudioNavigation(app) {
     if (current.view !== "classic" || current.mode !== nextMode) viewHistory.push(current);
     if (home) home.hidden = true;
     if (workspace) workspace.hidden = false;
-    sidebar?.classList.remove("is-collapsed");
+    sidebar?.classList.add("is-collapsed");
+    sidebar?.classList.remove("is-mobile-open");
+    backdrop?.classList.remove("is-visible");
     if (aiWorkspace) aiWorkspace.hidden = true;
     if (classicWorkspace) classicWorkspace.hidden = false;
   };
@@ -72,15 +74,46 @@ export function bindStudioNavigation(app) {
 
   shapes?.addEventListener("click", () => {
     enterClassicWorkspace(app.state.mode);
-    if (window.innerWidth <= 900) {
-      const open = !sidebar?.classList.contains("is-mobile-open");
-      sidebar?.classList.toggle("is-mobile-open", open);
-      sidebar?.classList.toggle("is-collapsed", !open);
-      backdrop?.classList.toggle("is-visible", open);
-    } else {
-      sidebar?.classList.toggle("is-collapsed");
-    }
+    activateStudioCategory("geometry");
   });
+
+  const activateStudioCategory = (category) => {
+    document.querySelectorAll("[data-studio-category]").forEach(button => {
+      button.classList.toggle("is-active", button.dataset.studioCategory === category);
+      button.setAttribute("aria-pressed", String(button.dataset.studioCategory === category));
+    });
+    document.querySelectorAll("[data-studio-section]").forEach(section => {
+      const categories = (section.dataset.studioSection || "").split(/\\s+/);
+      section.hidden = category !== "settings" && !categories.includes(category);
+    });
+    const pane = document.getElementById("inspectorPane");
+    if (pane) pane.classList.remove("is-hidden-panel");
+    const viewport = document.getElementById("threeViewportContainer");
+    if (viewport) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  };
+  window.activateStudioCategory = activateStudioCategory;
+  document.querySelectorAll("[data-studio-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      const category = button.dataset.studioCategory;
+      if (category === "image") {
+        document.getElementById("imageUploadInput")?.click();
+        activateStudioCategory("image");
+      } else if (category === "check") {
+        activateStudioCategory("check");
+        const diagnostic = document.getElementById("openExportDiagnosticsBtn") || document.getElementById("exportDiagnosticsBtn");
+        diagnostic?.click();
+      } else {
+        activateStudioCategory(category);
+      }
+    });
+  });
+  document.querySelectorAll("[data-studio-tool]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-studio-tool]").forEach(item => item.classList.toggle("is-active", item === button));
+      if (button.dataset.studioTool === "fit") window.dispatchEvent(new Event("resize"));
+    });
+  });
+
 
   projects?.addEventListener("click", () => app.openProjects());
 
@@ -127,5 +160,6 @@ export function bindStudioNavigation(app) {
   emboss?.classList.toggle("is-active", app.state.mode === "emboss");
   const editorSelect = document.getElementById("studioEditorSelect");
   if (editorSelect) editorSelect.value = app.state.mode;
+  activateStudioCategory("settings");
   editorSelect?.addEventListener("change", () => setMode(editorSelect.value));
 }
