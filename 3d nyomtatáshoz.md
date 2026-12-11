@@ -1153,3 +1153,18 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - A kulcstartó és a javított importált háló közös Export Manager listájában most már a generikus 3MF is megjelenik; a Litofán/Dombor oldalon továbbra is a korábbi színes 3MF exportútvonal marad az alapértelmezett.
 - A generikus 3MF ZIP-csomagolás és anyagszín-hozzárendelés automatizált tesztje bekerült a `tests/export-packaging.test.js` fájlba.
 - Korlát: a csúcsonkénti színadatok 3MF-ben háromszögönként átlagolt anyagszínként kerülnek át, ezért a finom, csúcsonkénti színátmenetek nem őrződnek meg veszteség nélkül.
+
+
+## 2026-12-11 – Exportfájlok független szerkezeti validálása
+
+- `tests/export-validation-fixtures.js` – reprodukálható STL, 3MF, OBJ/MTL, bináris PLY és ASCII PLY fájlokat állít elő a valódi exportadapterekből.
+- `tests/validate-export-artifacts.py` – Python standard library alapú, az exportáló kódtól független visszaolvasó ellenőrzés.
+- A 3MF vizsgálat ZIP CRC-t, kötelező csomagelemeket, Content Types XML-t, Relationships XML-t, modell XML-t, mm egységet, csúcs- és háromszögszámot, indexhatárokat, anyagindexeket és véges koordinátákat ellenőriz.
+- Az STL vizsgálat bináris fejlécet, pontos fájlméretet, háromszögszámot és véges koordinátákat ellenőriz.
+- Az OBJ/MTL vizsgálat anyagkönyvtár-hivatkozást, anyagdefiníciókat, csúcs- és felületszámot, valamint indexhatárokat ellenőriz.
+- A PLY vizsgálat bináris és ASCII fejlécet, rekorddarabszámot, payload méretet és véges ASCII csúcsadatokat ellenőriz.
+- `js/plyExporter.js` javítás: vegyes RGB, RGBA és szín nélküli mesh-eknél egységes csúcsrekord készül; hiányzó alfa csatorna 255, szín nélküli mesh semleges szürke alapértéket kap.
+- `tests/export-packaging.test.js` új regressziós tesztje lefedi a vegyes RGB/RGBA/szín nélküli PLY bináris rekordméretét és csatornáit.
+- A CI `npm run validate:exports` lépése sikeresen lefutott: **31 független szerkezeti ellenőrzés PASS**, továbbá a teljes Node regressziós tesztkészlet **17/17 PASS**, a generátor tesztek **9/9 PASS**.
+
+**Amit ez még nem bizonyít:** a fájlok külső szeletelőben/CAD programban való megnyitását és a Three.js GLTFExporter valós böngészős futását. A glTF/GLB Node-teszt jelenleg mock exporterrel a scene-összeállítást és a konténerfejlécet ellenőrzi; valódi GLB interoperabilitási teszt és Bambu Studio/Blender kézi elfogadási teszt még szükséges.
