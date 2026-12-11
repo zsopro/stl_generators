@@ -10,6 +10,7 @@ const LEGACY_FORMATS = [
 const GENERIC_FORMATS = ["obj", "ply", "gltf", "glb"];
 const DESCRIPTIONS = {
   stl: "Bináris STL háromszögháló, milliméteres koordinátákkal.",
+  "3mf": "3MF gyártási csomag; több mesh és anyagszín támogatásával.",
   obj: "OBJ geometria, normálok és MTL anyagleíró fájl; ZIP-be csomagolva.",
   ply: "PLY geometria; ASCII vagy bináris little-endian kimenet.",
   gltf: "glTF jelenet, külön fájlokkal.",
@@ -18,7 +19,7 @@ const DESCRIPTIONS = {
 
 export function getExportUiFormats({ genericOnly = false } = {}) {
   const available = listExportFormats({ availableOnly: true })
-    .filter(format => (genericOnly ? ["stl", ...GENERIC_FORMATS] : GENERIC_FORMATS).includes(format.id))
+    .filter(format => (genericOnly ? ["stl", "3mf", ...GENERIC_FORMATS] : GENERIC_FORMATS).includes(format.id))
     .map(format => ({ ...format, description: DESCRIPTIONS[format.id] || "" }));
   return genericOnly ? available : [...LEGACY_FORMATS.map(item => ({ ...item, status: "available", legacy: true })), ...available];
 }
