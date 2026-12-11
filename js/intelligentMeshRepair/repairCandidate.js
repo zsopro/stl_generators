@@ -1,0 +1,141 @@
+import { cloneMeshData } from "./meshClone.js";
+
+export const REPAIR_CANDIDATE_STATUS = Object.freeze({
+  PROPOSED: "proposed",
+  PREVIEWED: "previewed",
+  SELECTED: "selected",
+  VERIFIED: "verified",
+  APPLIED: "applied",
+  REJECTED: "rejected",
+  FAILED: "failed"
+});
+
+const TRANSITIONS = Object.freeze({
+  proposed: new Set(["previewed", "selected", "rejected", "failed"]),
+  previewed: new Set(["selected", "rejected", "failed"]),
+  selected: new Set(["previewed", "verified", "rejected", "failed"]),
+  verified: new Set(["applied", "rejected", "failed"]),
+  applied: new Set(),
+  rejected: new Set(),
+  failed: new Set()
+});
+
+function requiredText(value, label) {
+  const text = String(value ?? "").trim();
+  if (!text) throw new TypeError(label + " is required.");
+  return text;
+}
+
+/**
+ * An isolated repair proposal. Mesh data is only replaced through replaceMesh;
+ * callers receive a defensive copy from getMesh().
+ */
+export class RepairCandidate {
+  #mesh;
+  #metadata;
+  #diagnostics;
+  #verification = null;
+
+  constructor({ id, sourceId, strategyId, mesh, metadata = {}, diagnostics = null }) {
+    this.id = requiredText(id, "Candidate id");
+    this.sourceId = requiredText(sourceId, "Source id");
+    this.strategyId = requiredText(strategyId, "Strategy id");
+    this.status = REPAIR_CANDIDATE_STATUS.PROPOSED;
+    this.createdAt = new Date().toISOString();
+    this.updatedAt = this.createdAt;
+    this.#mesh = cloneMeshData(mesh);
+    this.#metadata = cloneMeshData(metadata);
+    this.#diagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+  }
+
+  getMesh() {
+    return cloneMeshData(this.#mesh);
+  }
+
+  replaceMesh(mesh) {
+    if (["applied", "rejected", "failed"].includes(this.status)) {
+      throw new Error("A lezárt javítási jelölt már nem módosítható.");
+    }
+    this.#mesh = cloneMeshData(mesh);
+    this.updatedAt = new Date().toISOString();
+    return this;
+  }
+
+  getMetadata() {
+    return cloneMeshData(this.#metadata);
+  }
+
+  getDiagnostics() {
+    return this.#diagnostics === null ? null : cloneMeshData(this.#diagnostics);
+  }
+
+  getVerification() {
+    return this.#verification === null ? null : cloneMeshData(this.#verification);
+  }
+
+  markPreviewed() {
+    return this.#transition("previewed");
+  }
+
+  markSelected() {
+    return this.#transition("selected");
+  }
+
+  markDeselected() {
+    return this.#transition("previewed");
+  }
+
+  markVerified(result) {
+    if (this.status !== "selected") {
+      throw new Error("Ellenőrzés csak kiválasztott javítási jelöltnél indítható.");
+    }
+    if (!result || result.status !== "pass" || !String(result.verifierId ?? "").trim()) {
+      this.#transition("failed");
+      throw new Error("A jelölt csak azonosított, sikeres független ellenőrzéssel hitelesíthető.");
+    }
+    this.#verification = cloneMeshData(result);
+    return this.#transition("verified");
+  }
+
+  markApplied() {
+    if (this.status !== "verified" || !this.#verification) {
+      throw new Error("Javítás csak sikeresen visszaellenőrzött jelöltből véglegesíthető.");
+    }
+    return this.#transition("applied");
+  }
+
+  reject(reason = "") {
+    this.rejectionReason = String(reason);
+    return this.#transition("rejected");
+  }
+
+  fail(reason = "") {
+    this.failureReason = String(reason);
+    return this.#transition("failed");
+  }
+
+  toJSON() {
+    return {
+      id: this.id,
+      sourceId: this.sourceId,
+      strategyId: this.strategyId,
+      status: this.status,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+      metadata: this.getMetadata(),
+      diagnostics: this.getDiagnostics(),
+      verification: this.getVerification(),
+      rejectionReason: this.rejectionReason ?? null,
+      failureReason: this.failureReason ?? null
+    };
+  }
+
+  #transition(nextStatus) {
+    if (!TRANSITIONS[this.status]?.has(nextStatus)) {
+      throw new Error("Érvénytelen javítási jelölt állapotváltás: " + this.status + " → " + nextStatus);
+    }
+    this.status = nextStatus;
+    this.updatedAt = new Date().toISOString();
+    return this;
+  }
+}
