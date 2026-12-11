@@ -36,7 +36,9 @@ async function initViewer(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(width,height);renderer.outputColorSpace=THREE.SRGBColorSpace;preview.replaceChildren(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;
   viewerTools=new RepairViewerTools({THREE,renderer,camera,scene,controls,getModelObject:()=>modelObject,getGuidance:()=>repairGuidance,onChange:renderGuidanceStatus});
-  setGuidanceButtonsEnabled(false);
+  setGuidanceButtonsEnabled(!!imported);
+  viewerTools.setVisible(!!imported);
+  if(imported)showMesh(imported.mesh);
   scene.add(new THREE.HemisphereLight(0xdceaff,0x263244,2));
   const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(1,-2,3);scene.add(key);
   const grid=new THREE.GridHelper(200,20,0x42536b,0x26364b);grid.rotation.x=Math.PI/2;grid.position.z=-.01;scene.add(grid);
@@ -166,7 +168,7 @@ async function loadFile(file){
 }
 function runDiagnostics(){
   if(!imported||busy)return;
-  repaired=null;repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
+  repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
 }
@@ -271,7 +273,7 @@ async function generateRepairCandidatesUI(){
     });
     const result=await generateRepairCandidates({session:repairSession,maxCandidates:8});
     if(!result.candidates.length){
-      repairPreview=null;$("candidatePanel").hidden=true;showMesh(imported.mesh);
+      repairPreview=null;$("candidatePanel").hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);
       const detail=result.skipped?.map(item=>item.detail||item.reason).join(" · ")||"Nem találtam biztonságosan végrehajtható javítási változatot.";
       renderChecks([{name:"Javítási javaslatok",status:"warn",detail},
         {name:"Nem támogatott stratégiák",status:"data",detail:(result.unsupportedStrategyIds||[]).join(", ")||"Nincs."}],
@@ -284,7 +286,7 @@ async function generateRepairCandidatesUI(){
     $("candidateStatus").textContent="A jelöltek előnézetben láthatók. Válassz egyet, majd indítsd el a független ellenőrzést.";
     setStatus(result.candidates.length+" különböző javítási javaslat készült. Egyik sincs automatikusan alkalmazva.");
   }catch(error){
-    repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;showMesh(imported.mesh);
+    repairSession=null;repairPreview=null;$("candidatePanel").hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);
     renderChecks([{name:"Jelöltgenerálás",status:"fail",detail:error.message||String(error)}],"Jelöltgenerálás sikertelen");
     setStatus("Jelöltgenerálási hiba: "+(error.message||String(error)),true);
   }finally{
@@ -345,7 +347,7 @@ $("candidateReject").addEventListener("click",()=>{
   if(!repairPreview)return;
   const state=repairPreview.reject();
   if(state.candidate)renderCandidateState(repairPreview.show(state.index));
-  else{$("candidatePanel").hidden=true;showMesh(imported.mesh);setStatus("Minden javítási javaslat elutasítva; az eredeti modell változatlan.");}
+  else{$("candidatePanel").hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);setStatus("Minden javítási javaslat elutasítva; az eredeti modell változatlan.");}
 });
 $("exportStl").addEventListener("click",async()=>{
   const mesh=repaired;if(!mesh||!imported||busy)return;
