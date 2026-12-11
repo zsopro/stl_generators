@@ -1,0 +1,25 @@
+name: Platform UI regression
+
+on:
+  push:
+    branches:
+      - feature/multicolor-3mf
+  pull_request:
+    branches:
+      - feature/multicolor-3mf
+
+permissions:
+  contents: read
+
+jobs:
+  platform-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run platform UI regression tests
+        run: npm run test:platform-ui
