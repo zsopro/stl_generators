@@ -128,35 +128,10 @@
   </main>
 
   <div class="workspace" id="workspaceRoot" hidden>
-    <aside class="sidebar is-collapsed" id="catalogSidebar" aria-label="Készlet és alakzatok">
-      <div class="sidebar-header">
-        <input
-          type="search"
-          id="catalogSearchInput"
-          class="search-input"
-          data-i18n-placeholder="ui.searchPlaceholder"
-          placeholder="Keresés a készletben..."
-          autocomplete="off"
-        />
-        <button type="button" class="icon-btn collapse-desktop-btn" id="collapseSidebarBtn" data-i18n-title="ui.collapseMenu" title="Menü összecsukása">
-          ‹
-        </button>
-      </div>
-
-      <div class="sidebar-content" id="catalogListContainer"></div>
-
-      <div class="sidebar-footer">
-        <div class="quota-box" id="quotaSummaryBox">
-          <span data-i18n="ui.historyQuota">Előzmény keret</span>:
-          <strong id="quotaCounterText">0 / 5</strong>
-        </div>
-      </div>
-    </aside>
-
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
       <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
-        <div class="studio-toolbar-main">
+        <div class="studio-editor-heading"><button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button><div class="studio-editor-heading-copy"><span class="studio-mode-pill">3D GENERÁTOR</span><h1 id="studioCurrentEditorTitle">Dombormű Studio</h1></div><label class="studio-editor-switch"><span class="sr-only">Szerkesztő kiválasztása</span><select id="studioEditorSelect" aria-label="Szerkesztő kiválasztása"><option value="lithophane">Litofán</option><option value="emboss">Dombormű</option></select></label><div class="studio-heading-actions"><button type="button" class="ghost-btn compact-btn" id="studioSaveBtn">Mentés</button><button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button><button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button></div></div><div class="studio-toolbar-main">
           <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
           <div class="studio-tool-group" role="toolbar" aria-label="Szerkesztő eszközök">
             <button type="button" class="studio-tool-btn is-active" data-studio-tool="select" title="Kijelölés" aria-label="Kijelölés"><span>↖</span></button>
@@ -182,7 +157,7 @@
             <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
           </div>
         </div>
-        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
+        <nav class="studio-mobile-nav" aria-label="Mobil Studio navigáció"><button type="button" data-mobile-category="image">▧<small>Kép</small></button><button type="button" data-mobile-category="settings">☷<small>Beállítások</small></button><button type="button" data-mobile-category="mode">◈<small>Mód</small></button><button type="button" data-mobile-category="geometry">⬡<small>Geometria</small></button><button type="button" data-mobile-category="frame">▣<small>Keret</small></button><button type="button" data-mobile-category="material">◉<small>Anyag</small></button><button type="button" data-mobile-category="check">✓<small>Ellenőrzés</small></button></nav>\n        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
         <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
       </section>
 
