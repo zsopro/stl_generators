@@ -1,6 +1,6 @@
 # Phase 6 – Verified repair knowledge base
 
-**Status:** Implemented as a recipe store, verification-gated learning API and deterministic similarity search. IndexedDB persistence adapter is available; persistent storage is opt-in.  
+**Status:** Implemented as a recipe store, verification-gated learning API and deterministic similarity search. The import workspace now initializes IndexedDB persistence by default when supported; it falls back to in-memory storage with an explicit UI notice.  
 **Branch:** `feature/multicolor-3mf`
 
 ## Admission policy
@@ -29,9 +29,10 @@ Raw source meshes, candidate meshes, original coordinate arrays and imported fil
 ## Storage
 
 - `createMemoryRepairRecipeStore()` provides an in-memory store for tests and temporary sessions.
-- `createIndexedDBRepairRecipeStore()` provides opt-in browser persistence.
+- `createIndexedDBRepairRecipeStore()` provides browser-local persistence and is initialized by the import workspace by default when available.
+- If IndexedDB is unavailable, the UI falls back to an in-memory store and warns that recipes will not survive the current session.
 - A store adapter must implement `put/get/list/delete`.
-- No data is written to IndexedDB unless the caller explicitly constructs and uses that adapter.
+- Recipes are stored locally in the browser; raw meshes and imported files are not persisted.
 
 ## Similarity suggestions
 
@@ -53,3 +54,11 @@ const suggestions = await knowledge.findSimilarRecipes(newAnalysis);
 ```
 
 See `tests/intelligent-mesh-repair-knowledge-base.test.js`.
+
+
+## Import workspace integration
+
+- The workspace searches for up to five similar recipes after analyzing the imported mesh.
+- Recommendations are displayed as descriptor similarity, never as success probability.
+- A separate user action saves the active candidate only after independent verification succeeds.
+- No recommendation automatically selects or applies a repair.
