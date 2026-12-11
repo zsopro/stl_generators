@@ -83,7 +83,7 @@ export function bindStudioNavigation(app) {
       button.setAttribute("aria-pressed", String(button.dataset.studioCategory === category));
     });
     document.querySelectorAll("[data-studio-section]").forEach(section => {
-      const categories = (section.dataset.studioSection || "").split(/\\s+/);
+      const categories = (section.dataset.studioSection || "").split(/\s+/);
       section.hidden = category !== "settings" && !categories.includes(category);
     });
     const pane = document.getElementById("inspectorPane");
