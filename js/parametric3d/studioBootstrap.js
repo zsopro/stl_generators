@@ -1,6 +1,8 @@
 import { ParametricSceneController } from "./sceneController.js";
 import { ParametricViewportAdapter } from "./viewportAdapter.js";
 import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
+import { saveProject, listProjects, loadProject, deleteProject } from "../projectRepository.js";
+import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -11,7 +13,7 @@ const geometryFields={
   sphere:[["radiusMm","Sugár"],["widthSegments","Vízszintes szegmens"],["heightSegments","Függőleges szegmens"]],
   cone:[["radiusMm","Sugár"],["heightMm","Magasság"],["radialSegments","Szegmensek"]]
 };
-let state,controller,viewport,transformBefore=null;
+let state,controller,viewport,transformBefore=null,currentProjectId=null;
 const toast=message=>{const el=$("studioToast");el.textContent=message;el.classList.add("visible");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("visible"),2100);};
 const selected=()=>state.scene.objects.find(item=>item.id===state.selectedId)||null;
 const fmt=value=>Number(value.toFixed(3));
@@ -73,8 +75,32 @@ document.querySelectorAll("[data-tool]").forEach(button=>button.addEventListener
 $("objectName").addEventListener("change",event=>{if(selected())controller.updateSelected({name:event.target.value.trim()||selected().name});});
 $("objectVisible").addEventListener("change",event=>{if(selected())controller.updateSelected({visible:event.target.checked});});
 $("objectLocked").addEventListener("change",event=>{if(selected())controller.updateSelected({locked:event.target.checked});});
-$("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("collapsed"));\n$("openShapesBtn").addEventListener("click",()=>$("shapePanel").classList.toggle("mobile-open"));\n$("openInspectorBtn").addEventListener("click",()=>$("inspectorPanel").classList.toggle("mobile-open"));
-$("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state.scene,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(state.scene.name||"parametric-scene").replace(/[^a-z0-9-_]+/gi,"-")+".json";a.click();URL.revokeObjectURL(url);toast("Jelenetdokumentum mentve.");});
-$("exportBtn").addEventListener("click",()=>{try{const asset=createGenericAssetFromParametricScene(state.scene);const blob=new Blob([JSON.stringify({name:asset.name,unit:asset.unit,meshes:asset.meshes.map(mesh=>({name:mesh.name,vertexCount:mesh.vertexCount,triangleCount:mesh.triangleCount}))},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="parametric-export-preview.json";a.click();URL.revokeObjectURL(url);toast("Export-adapter ellenőrzés kész. A formátumválasztó bekötése a következő integrációs lépés.");}catch(error){toast(error.message);}});
+$("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("collapsed"));
+$("openShapesBtn").addEventListener("click",()=>$("shapePanel").classList.toggle("mobile-open"));
+$("openInspectorBtn").addEventListener("click",()=>$("inspectorPanel").classList.toggle("mobile-open"));
+async function persistCurrentProject(){
+  try{
+    const name=window.prompt("A projekt neve:",state.scene.name||"Új parametrikus terv");
+    if(name===null)return;
+    const record=await saveProject({id:currentProjectId||undefined,name,state:{mode:"parametric",scene:state.scene}});
+    currentProjectId=record.id;toast("Projekt mentve ezen az eszközön.");
+  }catch(error){toast(error.message||"A projekt mentése nem sikerült.");}
+}
+async function refreshProjectPicker(){
+  const select=$("projectSelect"),empty=$("projectDialogEmpty");
+  const projects=(await listProjects()).filter(item=>item.mode==="parametric");
+  select.replaceChildren(...projects.map(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name+" · "+new Date(project.updatedAt).toLocaleString("hu-HU");return option;}));
+  empty.hidden=projects.length>0;$("loadProjectBtn").disabled=projects.length===0;$("deleteProjectBtn").disabled=projects.length===0;
+  if(currentProjectId&&projects.some(item=>item.id===currentProjectId))select.value=currentProjectId;
+}
+$("saveBtn").addEventListener("click",persistCurrentProject);
+$("openProjectBtn").addEventListener("click",async()=>{try{await refreshProjectPicker();$("projectDialog").showModal();}catch(error){toast(error.message||"A projektek nem tölthetők be.");}});
+$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");currentProjectId=record.id;controller.replaceScene(record.state.scene);viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
+$("deleteProjectBtn").addEventListener("click",async()=>{try{const id=$("projectSelect").value;if(!id)return;if(!window.confirm("Biztosan törlöd ezt a helyi projektet?"))return;await deleteProject(id);if(currentProjectId===id)currentProjectId=null;await refreshProjectPicker();toast("Projekt törölve.");}catch(error){toast(error.message||"A projekt törlése nem sikerült.");}});
+$("projectDialog").addEventListener("click",event=>{if(event.target===$("projectDialog"))$("projectDialog").close();});
+mountExportManagerDialog();
+const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
+exportManager.bind();
+
 document.addEventListener("keydown",event=>{if(event.ctrlKey||event.metaKey){if(event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?controller.redo():controller.undo();}if(event.key.toLowerCase()==="y"){event.preventDefault();controller.redo();}return;}if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const key=event.key.toLowerCase();const tool={q:"select",w:"translate",e:"rotate",r:"scale"}[key];if(tool)document.querySelector(`[data-tool="${tool}"]`)?.click();if(key==="delete"||key==="backspace")controller.removeSelected();if(key==="escape")controller.select(null);});
 window.addEventListener("beforeunload",()=>viewport?.dispose());
