@@ -5,7 +5,7 @@ export function addObject(doc,obj){
   const fallbackLayer=doc.layers?.[0]?.id||"l1";
   const layerId=doc.layers?.some(layer=>layer.id===obj.layerId)?obj.layerId:(doc.activeLayerId||fallbackLayer);
   const item={
-    id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,
+    id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,rotation:obj.rotation??0,
     points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
     stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
     visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,operation:normalizeOperation(obj.operation),text:obj.text??"",fontSize:obj.fontSize??12,fontFamily:obj.fontFamily??"Arial",cornerRadius:obj.cornerRadius??4,imageSource:obj.imageSource??"",imageData:obj.imageData??"",rasterWidth:obj.rasterWidth??0,rasterHeight:obj.rasterHeight??0,sourceWidth:obj.sourceWidth??0,sourceHeight:obj.sourceHeight??0,rasterOptions:obj.rasterOptions??null,layerId
