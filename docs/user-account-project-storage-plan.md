@@ -337,3 +337,16 @@ Ez a jelenlegi munkacsomag hatókörén kívül esik. A csomag- és jogosultság
 **A helyi mentés védi a folyamatban lévő munkát. A felhőszinkron biztosítja az eszközök közötti folytonosságot. A tárhelycsomag a felhőben tárolt adatmennyiséget korlátozza, nem a felhasználó saját eszközén végzett munkáját.**
 
 Ezt a különbséget a felületen, a csomagleírásokban és a súgóban is következetesen kommunikálni kell.
+
+
+## 14. A mentési modell és a platform Design Systemjének kapcsolata
+
+A fiók-, projekt- és tárhelyszolgáltatás közös platformszolgáltatás, de nem minden eszköz köteles projektalapú mentést használni.
+
+- A projektalapú munkafolyamatok (elsősorban Generátorok/Studio, valamint a szerkeszthető Lézer Studio és későbbi Textúra-szerkesztő) használják a verziózott projektformátumot, helyi automatikus mentést és opcionális felhőszinkront.
+- Az ideiglenes feldolgozási munkamenetek (például Háló/Mesh Repair), a kötegelt konverziók és az egyszerű Viewer-munkamenetek alapértelmezésben nem hoznak létre tartós projektet. Eredményük letölthető; előzmény vagy projektmentés később opcionálisan adható hozzá.
+- A Nyomtatás kategória a feladat jellegétől függően gyártási feladatot, gép-/anyagprofilt és opcionálisan menthető előkészítési projektet használhat. Nem kell minden egyszeri ellenőrzést teljes projektté alakítani.
+- Az AI 3D generálási munkameneteknél a promptok, generálási változatok és kiválasztott eredmények munkamenetként kezelhetők; tartós projekt csak akkor jön létre, amikor a felhasználó szerkeszthető Studio-projektként folytatja vagy kifejezetten elmenti az eredményt.
+- A közös tárhelykezelő és fiókbeállítások a platform egységes arculatát követik, de a mentési funkciók csak ott jelennek meg, ahol az adott munkafolyamat támogatja őket.
+
+A felületi és vizuális egységesség szabályait a `docs/platform-design-system.md`, az adott munkafolyamatok elrendezését pedig az egyes kategóriaspecifikus UI-specifikációk határozzák meg.
