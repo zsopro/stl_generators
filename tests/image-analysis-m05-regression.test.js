@@ -21,7 +21,7 @@ test("M06.8 M05 prepared grayscale lithophane fixture preserves annular topology
 
 test("M06.8 M05 prepared color fixture keeps separate color regions and preparation metadata",()=>{
   const prepared=makeM05ColorFixture(),input=createImageAnalysisInput(prepared);
-  const result=analyzeImage(input,{colorMode:true,colorDistance:24,minRegionArea:4,connectivity:4});
+  const result=analyzeImage(input,{colorMode:"color",colorDistance:24,minRegionArea:4,connectivity:4});
   assert.equal(result.source.metadata.stage,"M05-prepared");
   assert.equal(result.source.metadata.flipHorizontal,true);
   assert.ok(result.statistics.detectedRegions>=2);
