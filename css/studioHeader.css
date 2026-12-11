@@ -67,3 +67,6 @@
  .studio-header-actions .studio-header-secondary-label{display:none}
  .studio-site-header .studio-brand-title{font-size:.8rem}
 }
+
+.studio-site-header .studio-header-title{width:auto;margin-left:auto;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.studio-site-header .studio-header-title{width:auto;margin-left:auto;font-size:.72rem}}
