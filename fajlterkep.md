@@ -612,5 +612,6 @@ Hatókör: a közös platformréteg és a főoldali shell. A Generátorok kateg�
 - `js/categoryPage.js` – kategóriatéma beállítása és elérhető/tervezett állapot feliratozása.
 - `import.html`, `laser-vector.html`, `laser-image-wizard.html`, `tool.html` – közös token- és shell-stílusok betöltése.
 - `tests/platform-design-system.test.js` – statikus platform UI regressziós tesztek.
+- `.github/workflows/platform-ui-regression.yml` – célágra érkező push/PR eseményeknél futó platform UI CI.
 
 A Generátorok munkafelületei és belső logikája ebben a körben kizárva; a kategóriajegyzékben és főoldali navigációban való megjelenésük megmaradt.
