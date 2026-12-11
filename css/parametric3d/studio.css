@@ -28,3 +28,9 @@
 .parametric-project-card select{width:100%;min-height:42px;padding:9px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-main);color:var(--text-main)}
 .parametric-project-actions{display:flex;justify-content:space-between;gap:10px}
 .project-storage-note{margin:0;color:var(--text-muted);font-size:.72rem}
+
+.boolean-tools{border-left:1px solid var(--border-subtle);padding-left:7px}
+.boolean-tools .tool-btn:disabled{opacity:.34;cursor:not-allowed}
+.boolean-tools .unavailable-tool{color:var(--text-muted);opacity:.48}
+.mesh-geometry-note{margin:10px 0 0;padding:10px;border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-muted);font-size:.68rem;line-height:1.5;background:var(--bg-elevated)}
+@media(max-width:760px){.boolean-tools{padding-left:4px}.boolean-tools .tool-btn{padding:0 6px}.boolean-tools .tool-btn span{display:none}}
