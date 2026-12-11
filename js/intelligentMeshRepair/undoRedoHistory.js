@@ -8,8 +8,11 @@ function estimateBytes(value, seen = new WeakSet()) {
   if (value == null || typeof value !== "object") return typeof value === "string" ? value.length * 2 : 8;
   if (seen.has(value)) throw new TypeError("Undo/redo snapshots cannot contain cyclic values.");
   seen.add(value);
-  if (value instanceof ArrayBuffer) return value.byteLength;
-  if (ArrayBuffer.isView(value)) { seen.delete(value); return value.byteLength; }
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
+    const bytes = value instanceof ArrayBuffer ? value.byteLength : value.byteLength;
+    seen.delete(value);
+    return bytes;
+  }
   const bytes = Array.isArray(value)
     ? value.reduce((sum, item) => sum + estimateBytes(item, seen), 0)
     : Object.values(value).reduce((sum, item) => sum + estimateBytes(item, seen), 0);
