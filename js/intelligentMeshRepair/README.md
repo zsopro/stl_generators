@@ -1,6 +1,6 @@
 # Intelligent Mesh Repair – subsystem boundary
 
-**Status:** Phase 1–4 core implemented. New candidate/verifier tests pass (6/6), export suite passes (66/66), Image Analysis passes (15/15). The full 3D workflow remains red only because the existing Parametric Studio controller regression still expects 24 transformed vertices but receives undefined; Laser workflow passes.  
+**Status:** Phase 1–4 core implemented. New candidate/verifier tests pass (7/7), export suite passes (67/67), Image Analysis passes (19/19). The full 3D workflow remains red only because the existing Parametric Studio controller regression still expects 24 transformed vertices but receives undefined; Laser workflow passes.  
 **Repository:** `zsopro/stl_generators`  
 **Branch:** `feature/multicolor-3mf`  
 **Specification:** `intelligens mesh repair.md`  
