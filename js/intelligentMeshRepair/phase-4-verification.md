@@ -1,6 +1,6 @@
 # Phase 4 – Independent candidate verification
 
-**Status:** Implemented. New candidate/verifier tests: 7/7 passed; export suite: 67/67 passed; Image Analysis: 19/19 passed. Full 3D workflow still reports the pre-existing Parametric Studio controller regression (expected 24 transformed vertices, received undefined).  
+**Status:** Implemented. Candidate/verifier tests: 8/8 passed; export suite: 77/77 passed; Image Analysis: 26/26 passed; Parametric Studio tests: 10/10 passed. Latest full 3D workflow, independent export validation and JavaScript syntax checks pass.  
 **Branch:** `feature/multicolor-3mf`
 
 ## Purpose
