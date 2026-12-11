@@ -52,12 +52,12 @@ export class ParametricViewportAdapter {
     }
     this.select(scene.objects.some(item=>item.id===this.selectedId)?this.selectedId:null);
   }
-  select(id){this.selectedId=id;const object=id?this.objects.get(id):null;if(object&&!object.userData.locked)this.transform.attach(object);else this.transform.detach();for(const [key,mesh] of this.objects){mesh.material.emissive.set(key===id?0x28350a:0x000000);mesh.material.emissiveIntensity=key===id?.55:0;} }
+  select(selection){const ids=Array.isArray(selection)?selection:(selection?[selection]:[]);this.selectedId=ids.length===1?ids[0]:null;const object=this.selectedId&&this.objects.get(this.selectedId);if(object&&!object.userData.locked)this.transform.attach(object);else this.transform.detach();const selected=new Set(ids);for(const [key,mesh] of this.objects){mesh.material.emissive.set(selected.has(key)?0x28350a:0x000000);mesh.material.emissiveIntensity=selected.has(key)?.55:0;} }
   setTool(tool){if(["translate","rotate","scale"].includes(tool))this.transform.setMode(tool);else this.transform.detach();}
   handlePointerUp(event){
     if(!this.pointerDown||Math.hypot(event.clientX-this.pointerDown.x,event.clientY-this.pointerDown.y)>5){this.pointerDown=null;return;}
     this.pointerDown=null;const rect=this.renderer.domElement.getBoundingClientRect();this.pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);this.raycaster.setFromCamera(this.pointer,this.camera);
-    const hits=this.raycaster.intersectObjects([...this.objects.values()].filter(item=>item.visible),false);const id=hits[0]?.object.userData.parametricId||null;this.callbacks.onSelect(id);
+    const hits=this.raycaster.intersectObjects([...this.objects.values()].filter(item=>item.visible),false);const id=hits[0]?.object.userData.parametricId||null;this.callbacks.onSelect(id,event.shiftKey);
   }
   focus(id){const object=id&&this.objects.get(id);if(!object)return;const box=new THREE.Box3().setFromObject(object),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),distance=Math.max(size.length()*2.6,45);this.controls.target.copy(center);this.camera.position.copy(center).add(new THREE.Vector3(distance*.85,-distance,distance*.75));this.controls.update();}
   home(){this.controls.target.set(0,0,8);this.camera.position.set(145,-175,125);this.controls.update();}
