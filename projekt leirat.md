@@ -234,3 +234,11 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [KÉSŐBBI LÉPÉS] A 3D Studio ugyanazt a core/context menu modult használja majd saját 3D adapterrel; a 3D felület jelenleg nem módosult.
 
 **Következő integrációs sorrend:** (1) lézeres adapter bekötése és move/resize/rotate handle kezelés, (2) közös kontextusmenü desktopon és dedikált mobil gombbal, (3) státuszsáv zoomfüggetlen layoutja, (4) képfeldolgozás automatikus, késleltetett frissítése. A böngészős mobil/desktop ellenőrzés továbbra is külön felhasználói teszt.
+
+
+## Lézeres vászon – közös menü és automatikus képelőnézet
+- [MEGVALÓSÍTOTT, KÓDSZINTEN] Desktopon a saját kontextusmenü kizárólag a lézeres SVG munkarácson nyílik meg. Kijelölt objektumnál másolás/törlés/csoportműveletek, üres területen nézet- és rácsműveletek érhetők el.
+- [MEGVALÓSÍTOTT, KÓDSZINTEN] Mobilon a kijelölés mellett megjelenő „Objektumműveletek” gomb ugyanazt a kontextusmenüt nyitja meg.
+- [MEGVALÓSÍTOTT, KÓDSZINTEN] A képfeldolgozó panelen a beállítások 140 ms-os késleltetett automatikus frissítést indítanak. A kérésazonosító megakadályozza, hogy egy korábbi, lassabban lefutó feldolgozás felülírja az újabb beállítás eredményét.
+- [MEGVALÓSÍTOTT, KÓDSZINTEN] A státuszsáv a munkarács flex-layoutjának külön, nem nagyítható elemévé vált; a nagyított SVG belső görgetése nem része a státuszsávnak.
+- [MÉG HÁTRAVAN] A resize/rotate fogantyúk tényleges megjelenítése és pointeres vezérlése. A desktop jobbklikk, mobil gomb, státuszsáv zoom alatti megjelenése és élő képfeldolgozás böngészős tesztelése külön szükséges; a kódszintű megvalósítás önmagában nem igazolja a valós eszközön való hibátlan működést.
