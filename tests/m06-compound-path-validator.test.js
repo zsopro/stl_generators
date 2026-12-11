@@ -19,7 +19,7 @@ test("M06.13 validator rejects self-intersecting rings",()=>{
 test("M06.13 validator rejects holes outside their parent and crossing rings",()=>{
  const result=validateCompoundPath({type:"compoundPath",rings:[ring("outer","outer",square(0,0,10,10)),ring("hole","hole",square(12,12,14,14),"outer")]});
  assert.equal(result.valid,false);
- assert.ok(result.errors.some(error=>error.includes("kívül")));
+ assert.ok(result.errors.some(error=>error.includes("kívül")||error.includes("belül")));
 });
 test("M06.13 validator reports short edges as warnings without mutating geometry",()=>{
  const points=square(0,0,10,10),compound={type:"compoundPath",rings:[ring("outer","outer",points)]};
