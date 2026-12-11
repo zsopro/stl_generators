@@ -6,6 +6,16 @@ const TYPED_ARRAYS = Object.freeze({
 });
 const SCHEMA_VERSION = "imr-repair-session-v1";
 
+export function createDecodeBudget(maxBytes = 512 * 1024 * 1024) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError("maxBytes must be a positive safe integer.");
+  return { bytes: 0, nodes: 0, maxBytes, maxNodes: 10_000_000 };
+}
+
+function charge(budget, bytes) {
+  budget.bytes += bytes;
+  if (budget.bytes > budget.maxBytes) throw new RangeError("Repair session bundle exceeds the configured decoded byte limit.");
+}
+
 export function encodeSessionData(value, seen = new WeakSet()) {
   if (value === null || typeof value !== "object") return value;
   if (seen.has(value)) throw new TypeError("Session persistence does not support cyclic values.");
@@ -38,13 +48,21 @@ export function encodeSessionData(value, seen = new WeakSet()) {
   return result;
 }
 
-export function decodeSessionData(value, budget = { used: 0, max: 512 * 1024 * 1024 }) {
-  if (value === null || typeof value !== "object") return value;
-  if (++budget.used > budget.max) throw new RangeError("Session bundle contains too many data objects.");
-  if (Array.isArray(value)) return value.map(item => decodeSessionData(item, budget));
+export function decodeSessionData(value, budget = createDecodeBudget()) {
+  if (typeof value === "string") { charge(budget, value.length * 2); return value; }
+  if (value === null || typeof value !== "object") { charge(budget, 8); return value; }
+  if (++budget.nodes > budget.maxNodes) throw new RangeError("Repair session bundle contains too many data nodes.");
+  if (Array.isArray(value)) {
+    charge(budget, value.length * 8);
+    return value.map(item => decodeSessionData(item, budget));
+  }
   if (typeof value.$type === "string") {
     if (value.$type === "ArrayBuffer" || value.$type === "DataView") {
-      if (!Array.isArray(value.bytes) || value.bytes.length > budget.max) throw new TypeError("Malformed binary session data.");
+      if (!Array.isArray(value.bytes)) throw new TypeError("Malformed binary session data.");
+      charge(budget, value.bytes.length);
+      for (const byte of value.bytes) {
+        if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new TypeError("Invalid byte in session binary data.");
+      }
       const bytes = Uint8Array.from(value.bytes);
       return value.$type === "ArrayBuffer" ? bytes.buffer : new DataView(bytes.buffer);
     }
@@ -52,11 +70,13 @@ export function decodeSessionData(value, budget = { used: 0, max: 512 * 1024 * 1
       throw new TypeError("Unsupported or malformed typed-array session data.");
     }
     const Constructor = TYPED_ARRAYS[value.$type];
+    charge(budget, value.values.length * Constructor.BYTES_PER_ELEMENT);
     const values = value.$type.startsWith("Big") ? value.values.map(item => BigInt(item)) : value.values;
     return new Constructor(values);
   }
   const output = Object.create(null);
   for (const [key, item] of Object.entries(value)) {
+    charge(budget, key.length * 2);
     Object.defineProperty(output, key, {
       value: decodeSessionData(item, budget),
       enumerable: true, writable: true, configurable: true
