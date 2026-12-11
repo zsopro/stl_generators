@@ -1,3 +1,4 @@
+import { APPLY_AUTHORITY, SESSION_AUTHORITY, VERIFIER_AUTHORITY } from "./repairLifecycleAuthority.js";
 import { cloneMeshData } from "./meshClone.js";
 
 export const REPAIR_CANDIDATE_STATUS = Object.freeze({
@@ -83,15 +84,18 @@ export class RepairCandidate {
     return this.#transition("previewed");
   }
 
-  markSelected() {
+  markSelected(authority) {
+    if (authority !== SESSION_AUTHORITY) throw new Error("A jelölt kiválasztását kizárólag a munkamenet vezérelheti.");
     return this.#transition("selected");
   }
 
-  markDeselected() {
+  markDeselected(authority) {
+    if (authority !== SESSION_AUTHORITY) throw new Error("A jelölt kiválasztását kizárólag a munkamenet vezérelheti.");
     return this.#transition("previewed");
   }
 
-  markVerified(result) {
+  markVerified(result, authority) {
+    if (authority !== VERIFIER_AUTHORITY) throw new Error("Hitelesítési állapotot kizárólag a belső verifier állíthat be.");
     if (this.status !== "selected") {
       throw new Error("Ellenőrzés csak kiválasztott javítási jelöltnél indítható.");
     }
@@ -103,7 +107,8 @@ export class RepairCandidate {
     return this.#transition("verified");
   }
 
-  markApplied() {
+  markApplied(authority) {
+    if (authority !== APPLY_AUTHORITY) throw new Error("Alkalmazott állapotot kizárólag a javítási munkamenet véglegesítő rétege állíthat be.");
     if (this.status !== "verified" || !this.#verification) {
       throw new Error("Javítás csak sikeresen visszaellenőrzött jelöltből véglegesíthető.");
     }
