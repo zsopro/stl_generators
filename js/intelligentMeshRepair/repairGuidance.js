@@ -1,4 +1,5 @@
 import { fingerprintMesh } from "./meshFingerprint.js";
+import { cloneMeshData } from "./meshClone.js";
 
 const clone = value => {
   if (Array.isArray(value)) return value.map(clone);
@@ -43,22 +44,29 @@ export class RepairGuidance {
 
   static async create(sourceMesh) {
     const guidance = new RepairGuidance(sourceMesh);
-    guidance.#fingerprint = await fingerprintMesh(sourceMesh);
+    guidance.#fingerprint = await fingerprintMesh(guidance.#mesh);
     return guidance;
   }
 
   constructor(sourceMesh) {
     if (!sourceMesh || !sourceMesh.positions || !sourceMesh.indices ||
+        (!ArrayBuffer.isView(sourceMesh.positions) && !Array.isArray(sourceMesh.positions)) ||
+        (!ArrayBuffer.isView(sourceMesh.indices) && !Array.isArray(sourceMesh.indices)) ||
+        sourceMesh.positions.length === 0 || sourceMesh.positions.length % 3 !== 0 ||
+        sourceMesh.indices.length === 0 || sourceMesh.indices.length % 3 !== 0 ||
         sourceMesh.vertexCount !== sourceMesh.positions.length / 3 ||
         sourceMesh.triangleCount !== sourceMesh.indices.length / 3) {
       throw new TypeError("Valid source mesh arrays and counts are required.");
     }
-    this.#mesh = {
-      positions: new Float64Array(sourceMesh.positions),
-      indices: new Uint32Array(sourceMesh.indices),
-      vertexCount: sourceMesh.vertexCount,
-      triangleCount: sourceMesh.triangleCount
-    };
+    for (const value of sourceMesh.positions) {
+      if (!Number.isFinite(value)) throw new TypeError("Guidance source mesh coordinates must be finite.");
+    }
+    for (const index of sourceMesh.indices) {
+      if (!Number.isInteger(index) || index < 0 || index >= sourceMesh.vertexCount) {
+        throw new RangeError("Guidance source mesh contains an invalid vertex index.");
+      }
+    }
+    this.#mesh = cloneMeshData(sourceMesh);
   }
 
   addPoint(anchor, label = "") {
