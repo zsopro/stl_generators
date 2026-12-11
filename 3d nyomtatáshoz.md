@@ -1099,3 +1099,14 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - `tests/gltf-exporter.test.js` – izolált teszt a scene-összeállításra, attribútumokra, transzformációkra, mértékegységváltásra, glTF JSON-ra és GLB fejlécére.
 
 **Megvalósítási korlátok:** a Generic Asset jelenleg nem tartalmaz textúraképeket, ezért a glTF/GLB adapter textúra-beágyazást még nem tud érdemben használni. Az RGBA csúcsszínből jelenleg az RGB csatornák kerülnek át; az alfa csatorna megőrzése külön fejlesztés. Az exportok az Export Manageren keresztül kódszinten elérhetők, de külön felületi exportablak és felhasználói letöltési folyamat még nincs bekötve. A böngészős Three.js exporter tényleges futtatását és külső glTF-validátorral történő ellenőrzését még el kell végezni.
+
+
+### Közös folyamat-visszajelző alap
+
+- `js/operationFeedback.js` – közös, nem modális művelet-visszajelző vezérlő. A munkaterületen belüli állapotsávot csak akkor hozza létre, amikor folyamat indul; támogatja az induló, folyamatban lévő, sikeres és hibás állapotokat, valamint a tényleges százalékos előrehaladást.
+- `css/layout.css` – az állapotsáv vizuális megjelenése, mobilnézeti igazítása, futásjelző animációja és siker/hiba állapotai.
+- `tests/operation-feedback.test.js` – állapotátmenetek, előrehaladás, sikeres befejezés, hibakezelés és lezárás tesztjei.
+
+**UX-elv:** nincs felugró értesítési ablak és nincs hamis százalékos folyamatjelzés. Ha egy művelet nem tud pontos előrehaladást szolgáltatni, animált folyamatjelző és szöveges fázis látszik. Sikeres letöltésnél a visszajelzés a letöltés elindítását jelenti; a böngésző letöltési mappájának tényleges mentését a webalkalmazás nem tudja garantálni.
+
+**Következő integráció:** az Export Manager ablak, majd az exportálási folyamat bekötése az állapotvezérlőbe; ezután a mentés, javítás, generálás és más hosszabb műveletek fokozatos átvezetése.
