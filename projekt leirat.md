@@ -336,3 +336,14 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 - [BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A változtatások valós desktop és mobil böngészőben történő vizuális és interakciós regressziótesztje.
 
 **Kifejezett kizárás:** a Generátorok kategória és annak párhuzamos átalakítása nem lett módosítva. Nem történt generátoroldali HTML-, CSS- vagy JavaScript-migráció.
+
+
+## Platform Design System – 5–10. szakasz (2026-12-12)
+
+**MEGVALÓSÍTOTT – kódszintű állapot:** A főoldali dashboard a közös Design System tokenjeire épülő kategóriacsempéket kapott. A kategóriaoldal közös márkafejlécet, mind a nyolc kategóriát elérő asztali navigációt, mobil kategóriamenüt, kategóriaszín-tokeneket, reszponzív csempéket és egyértelmű elérhető/tervezett státuszfeliratokat használ.
+
+**MEGVALÓSÍTOTT – közös workflow alap:** A UI-komponensréteg workflow-fejléc, munkaterület-rács, főpanel, oldalsó panel, eszköztár és állapotjelző alapelemekkel bővült. A Háló import/javítás, Lézer vektorszerkesztő, Lézer képelőkészítő és általános eszköz-előnézeti oldalak betöltik a közös token- és shell-CSS-t.
+
+**GENERÁTOROK KIZÁRÁSA:** A Litofán, Dombormű, Kulcstartó, parametrikus Studio és a generátorok belső munkafelületei nem lettek módosítva. Csak a kategória navigációs megjelenítése maradt a főoldalon és a kategóriaoldalon.
+
+**ELLENŐRZÉS:** A `tests/platform-design-system.test.js` teszt elkészült és bekerült az `npm test` folyamatba. A tesztfuttatás és böngészős vizuális ellenőrzés ebben a munkamenetben nem történt meg; az érintett felületek ezért nem jelölhetők ELLENŐRZÖTT státuszúnak.
