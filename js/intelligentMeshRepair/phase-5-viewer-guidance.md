@@ -35,6 +35,6 @@
 
 ## Hátralévő munka
 
-- Pont- és vezetővonal-alapú javítási stratégiák, illetve nem síkbeli és összetettebb kontúrok kezelése.
+- Nem síkbeli és összetettebb kontúrok kezelése.
 - Nagy mesh-eknél a delta összehasonlítás memória- és időoptimalizálása.
 - Böngészőben és mobil eszközön végzett teljes interakciós/regressziós teszt.
