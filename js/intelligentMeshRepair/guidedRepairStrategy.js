@@ -170,7 +170,7 @@ function segmentsIntersect(a,b,c,d,eps=1e-10){
   const ab1=cross2(a,b,c),ab2=cross2(a,b,d),cd1=cross2(c,d,a),cd2=cross2(c,d,b);
   return ((ab1>eps&&ab2< -eps)||(ab1< -eps&&ab2>eps))&&((cd1>eps&&cd2< -eps)||(cd1< -eps&&cd2>eps));
 }
-function triangulateSimplePolygon(points) {
+function triangulateSimplePolygon(points, startOffset = 0) {
   const n=points.length;
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
     if(j===i||j===(i+1)%n||i===(j+1)%n)continue;
@@ -186,7 +186,8 @@ function triangulateSimplePolygon(points) {
   let guard=0;
   while(remaining.length>3&&guard++<n*n){
     let clipped=false;
-    for(let i=0;i<remaining.length;i++){
+    for(let step=0;step<remaining.length;step++){
+      const i=(startOffset+step)%remaining.length;
       const prev=remaining[(i-1+remaining.length)%remaining.length],cur=remaining[i],next=remaining[(i+1)%remaining.length];
       if(orientation*cross2(points[prev],points[cur],points[next])<=1e-10)continue;
       if(remaining.some(id=>id!==prev&&id!==cur&&id!==next&&inside(points[id],points[prev],points[cur],points[next])))continue;
@@ -228,33 +229,53 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
   const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*0.003);
   const loop=selectBoundaryLoopForGuidance(source,guidedItem,loops,tolerance);
   const projected=projectLoop(source,loop);
-  const faceIndices=triangulateSimplePolygon(projected.points).flatMap(face=>face.map(index=>loop[index]));
-  const positions=new Float32Array(source.positions);
-  const indices=new Uint32Array([...source.indices,...faceIndices]);
-  const triangleMaterials=source.triangleMaterials
-    ? new Uint32Array([...source.triangleMaterials,...Array(faceIndices.length/3).fill(0xffffffff)])
-    : source.triangleMaterials;
-  const mesh={...source,positions,indices,triangleMaterials,vertexCount:source.vertexCount,triangleCount:indices.length/3};
-  const candidateFingerprint=await fingerprintMesh(mesh);
-  const candidate=session.createCandidate({
+  const candidateRecords=[];
+  const seenTriangulations=new Set();
+  const variantCount=Math.min(3,loop.length);
+  for(let variant=0;variant<variantCount;variant++){
+    const faces=triangulateSimplePolygon(projected.points,variant);
+    const signature=faces.map(face=>face.slice().sort((a,b)=>a-b).join(",")).sort().join("|");
+    if(seenTriangulations.has(signature))continue;
+    seenTriangulations.add(signature);
+    const faceIndices=faces.flatMap(face=>face.map(index=>loop[index]));
+    const positions=new Float32Array(source.positions);
+    const indices=new Uint32Array([...source.indices,...faceIndices]);
+    const triangleMaterials=source.triangleMaterials
+      ? new Uint32Array([...source.triangleMaterials,...Array(faceIndices.length/3).fill(0xffffffff)])
+      : source.triangleMaterials;
+    const mesh={...source,positions,indices,triangleMaterials,vertexCount:source.vertexCount,triangleCount:indices.length/3};
+    const candidateFingerprint=await fingerprintMesh(mesh);
+    const candidate=session.createCandidate({
+      strategyId:STRATEGY_ID,
+      mesh,
+      metadata:{
+        generatorSchema:"imr-guided-repair-v1",
+        adapterId:"guided.boundary.simple-planar-loop.v1",
+        guidanceType:guidedItem.type,
+        triangulationVariant:"ear-offset-"+variant,
+        sourceFingerprint:fingerprint,
+        candidateFingerprint,
+        guidanceId:guidedItem.id,
+        matchedBoundaryVertices:loop.slice(),
+        matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length&&region.vertexIds.every(vertex=>loop.includes(vertex))).map(region=>region.id),
+        risk:"medium",
+        changes:{filledLoops:1,filledTriangles:faceIndices.length/3,addedVertices:0},
+        finalizationAllowed:false
+      },
+      diagnostics:{preliminary:true,authoritative:false,afterChecks:[]}
+    });
+    candidateRecords.push({candidate,addedTriangleCount:faceIndices.length/3,triangulationVariant:"ear-offset-"+variant});
+  }
+  if(!candidateRecords.length)throw new Error("Nem sikerült különböző, érvényes triangulációs jelöltet előállítani.");
+  return {
+    candidate:candidateRecords[0].candidate,
+    candidates:candidateRecords.map(record=>record.candidate),
+    candidateCount:candidateRecords.length,
+    loopVertexCount:loop.length,
+    addedTriangleCount:candidateRecords[0].addedTriangleCount,
     strategyId:STRATEGY_ID,
-    mesh,
-    metadata:{
-      generatorSchema:"imr-guided-repair-v1",
-      adapterId:"guided.boundary.simple-planar-loop.v1",
-      guidanceType:guidedItem.type,
-      sourceFingerprint:fingerprint,
-      candidateFingerprint,
-      guidanceId:guidedItem.id,
-      matchedBoundaryVertices:loop.slice(),
-      matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length&&region.vertexIds.every(vertex=>loop.includes(vertex))).map(region=>region.id),
-      risk:"medium",
-      changes:{filledLoops:1,filledTriangles:faceIndices.length/3,addedVertices:0},
-      finalizationAllowed:false
-    },
-    diagnostics:{preliminary:true,authoritative:false,afterChecks:[]}
-  });
-  return {candidate,loopVertexCount:loop.length,addedTriangleCount:faceIndices.length/3,strategyId:STRATEGY_ID,guidanceType:guidedItem.type};
+    guidanceType:guidedItem.type
+  };
 }
 
 export const GUIDED_BOUNDARY_STRATEGY_ID=STRATEGY_ID;
