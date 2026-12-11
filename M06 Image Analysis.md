@@ -59,7 +59,7 @@ A tömbök gépen belüli futásra készülnek; JSON mentés vagy worker/üzenet
 ## M06.3 – Vizuális elemzőfelület
 
 - `js/imageAnalysisUI.js` – eredeti előkészített raszter és szegmentált maszk egymás melletti előnézete.
-- Automatikus Otsu vagy kézi küszöbérték, sötét/világos előtér választás, minimális régióméret és 4/8 szomszédos kapcsolódás.
+- Otsu, kézi vagy lokális adaptív küszöbölés; sötét/világos előtér; fényesség- vagy színalapú elemzés; minimális régióméret és 4/8 szomszédos kapcsolódás.
 - Luminanciahisztogram, régiószám, előtérpixel-szám, küszöbérték és tónusstatisztika.
 - Kattintható régiólista és közvetlen kijelölés az eredményképen.
 - A kijelölt régió részletes geometriai és statisztikai adatai: terület, befoglaló téglalap, súlypont, kerület, átlagos luminancia, kontúrok és kontúrpontok.
@@ -86,10 +86,10 @@ Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket.
 ## Következő fejlesztési lépések
 
 1. M06.5 – kontúrok topológiai javítása, belső lyukak és többhurkos alakzatok explicit kezelése, kontúregyszerűsítés.
-3. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
-4. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
-5. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
+2. M06.6 – Web Worker feldolgozás, megszakítás és nagy képek teljesítménytesztje.
+3. M06.7 – régióadatok verziózott szerializálása és projektmentéshez kapcsolása.
+4. M06.8 – valós M05 mintaképeken regresszió, majd Vector Engine adapter.
 
 ## Korlátok
 
-A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít, nem végez szemantikus objektumfelismerést. Nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; összetett, átlósan érintkező alakzatoknál a 8-konnektivitású komponens kontúr-topológiája további finomítást igényel. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
+A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít; nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; összetett, átlósan érintkező alakzatoknál a 8-konnektivitású komponens kontúr-topológiája további finomítást igényel. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
