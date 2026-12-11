@@ -346,4 +346,4 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 
 **GENERÁTOROK KIZÁRÁSA:** A Litofán, Dombormű, Kulcstartó, parametrikus Studio és a generátorok belső munkafelületei nem lettek módosítva. Csak a kategória navigációs megjelenítése maradt a főoldalon és a kategóriaoldalon.
 
-**ELLENŐRZÉS:** A `tests/platform-design-system.test.js` teszt elkészült és bekerült az `npm test` folyamatba. A tesztfuttatás és böngészős vizuális ellenőrzés ebben a munkamenetben nem történt meg; az érintett felületek ezért nem jelölhetők ELLENŐRZÖTT státuszúnak.
+**ELLENŐRZÉS:** A `tests/platform-design-system.test.js` teszt elkészült és bekerült az `npm test` folyamatba. A GitHub Actions `Platform UI regression` workflow sikeresen lefutott (run: https://github.com/zsopro/stl_generators/actions/runs/48897198123). A böngészős vizuális és Android érintéses ellenőrzés még nem történt meg.
