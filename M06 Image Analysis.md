@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: első, önálló elemzőmotor (M06.1) implementálva; UI-integráció és valós képeken végzett elfogadási teszt még hátravan.
+Állapot: M06.2 M05-adapter és M06.3 vizuális elemzőfelület implementálva; valós képeken végzett böngészős elfogadási teszt még hátravan.
 
 ## Cél és helye az architektúrában
 
@@ -44,6 +44,27 @@ Alapbeállítások: Otsu küszöb, nem invertált maszk, 4-es konnektivitás, 1 
 - `statistics`: régió- és zajszűrési összesítő.
 
 A tömbök gépen belüli futásra készülnek; JSON mentés vagy worker/üzenetküldés előtt a typed array-ek szerializálási módját külön adapternek kell kezelnie.
+
+## M06.2 – M05 integráció és képátadási szerződés
+
+- A `Preview2DPanel.getPreparedImageData()` a jelenlegi M05 előkészítési beállításokból (alakzatmaszk, margó, zoom, eltolás, tükrözés) előállít egy külön RGBA rasztert.
+- A maszk külső része átlátszóvá válik; az eredeti kép és a preview forrása változatlan.
+- A nagy képek alapértelmezett elemzési mérete legfeljebb 1024 × 1024 pixel, a forrásméret és az átméretezési arány metaadatként megmarad.
+- `js/imageAnalysisAdapter.js` validálja és másolja az M05 RGBA puffert, így az M06 saját, izolált bemeneti memóriával dolgozik.
+- Az alkalmazás indulásakor, képfeltöltéskor és projektmegnyitáskor frissül az elemzés.
+
+## M06.3 – Vizuális elemzőfelület
+
+- `js/imageAnalysisUI.js` – eredeti előkészített raszter és szegmentált maszk egymás melletti előnézete.
+- Automatikus Otsu vagy kézi küszöbérték, sötét/világos előtér választás, minimális régióméret és 4/8 szomszédos kapcsolódás.
+- Luminanciahisztogram, régiószám, előtérpixel-szám, küszöbérték és tónusstatisztika.
+- Kattintható régiólista és közvetlen kijelölés az eredményképen.
+- A kijelölt régió részletes geometriai és statisztikai adatai: terület, befoglaló téglalap, súlypont, kerület, átlagos luminancia, kontúrok és kontúrpontok.
+- `getAnalysisResult()` és `getSelectedRegion()` API-n keresztül a teljes strukturált eredmény más modulok számára is elérhető.
+
+### Régió-adatmegőrzési szerződés
+
+Minden régió külön objektumban őrzi a `geometry` és `statistics` mezőket. A kompatibilitás miatt a korábbi felső szintű mezők is megmaradnak. A teljes elemzési eredmény a `ImageAnalysisUI` példányban marad elérhető az újraelemzésig; a tartós projektmentéshez később külön verziózott szerializáló és projekt-repository integráció szükséges.
 
 ## Következő fejlesztési lépések
 
