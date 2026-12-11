@@ -28,3 +28,9 @@ test("M06.13 validator reports short edges as warnings without mutating geometry
  assert.equal(result.warnings.length,1);
  assert.equal(JSON.stringify(compound),before);
 });
+
+test("M06.13 validator rejects nested outer rings that would invert even-odd fill",()=>{
+ const result=validateCompoundPath({type:"compoundPath",rings:[ring("outer-a","outer",square(0,0,20,20)),ring("outer-b","outer",square(5,5,10,10))]});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(error=>error.includes("nem ágyazódhatnak")));
+});
