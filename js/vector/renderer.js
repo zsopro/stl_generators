@@ -1,4 +1,5 @@
 import {bounds} from "./objectModel.js";
+import {getSelectionHandles,getRotatedBounds} from "../interaction/selectionHandles.js";
 const NS="http://www.w3.org/2000/svg";
 const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
 export function pathData(points,closed=false){if(!points?.length)return"";let d="M "+points[0].x+" "+points[0].y;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}else d+=` L ${b.x} ${b.y}`;}if(closed&&points.length>2){const a=points.at(-1),b=points[0];if(a.out||b.in){const c1=a.out||a,c2=b.in||b;d+=` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;}d+=" Z";}return d;}
@@ -20,15 +21,17 @@ export function render(doc,art,selection,selectedIds=[],activeNode=null){
  const objects=[...doc.objects].sort((a,b)=>(layerMap.get(a.layerId)?.index??0)-(layerMap.get(b.layerId)?.index??0));
  for(const o of objects){
   const layer=layerMap.get(o.layerId);if(!o.visible||layer?.visible===false)continue;
-  const n=styleObject(makeObjectNode(o),o);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
+  const n=styleObject(makeObjectNode(o),o);if(o.rotation)n.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
   if(hitLayer){
-   const hit=["image","text"].includes(o.type)?el("rect",{x:o.x,y:o.y,width:Math.max(.01,Math.abs(o.w||0)),height:Math.max(.01,Math.abs(o.h||0))}):makeObjectNode(o);
+   const hit=["image","text"].includes(o.type)?el("rect",{x:o.x,y:o.y,width:Math.max(.01,Math.abs(o.w||0)),height:Math.max(.01,Math.abs(o.h||0))}):makeObjectNode(o);if(o.rotation)hit.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);
    const closed=["rect","roundedRect","ellipse","polygon","star"].includes(o.type)||(o.closed&&["polyline","bezier","freehand"].includes(o.type));
    hit.setAttribute("fill",closed||["image","text"].includes(o.type)?"transparent":"none");
    hit.setAttribute("stroke","transparent");hit.setAttribute("stroke-width","14");hit.setAttribute("stroke-linecap","round");hit.setAttribute("stroke-linejoin","round");hit.setAttribute("vector-effect","non-scaling-stroke");hit.setAttribute("pointer-events","all");hit.dataset.id=o.id;hit.dataset.hitTarget="true";hitLayer.append(hit);
   }
   if(selected.has(o.id)){
-   const b=bounds(o);selection.append(el("rect",{x:b.x-1,y:b.y-1,width:Math.max(2,b.w+2),height:Math.max(2,b.h+2),fill:"none",stroke:"#1683ff","stroke-width":.7,"stroke-dasharray":"2 1","pointer-events":"none"}));
+   const rawBounds=bounds(o),b=getRotatedBounds(rawBounds,o.rotation||0),svg=selection.ownerSVGElement,screenScale=svg?.getBoundingClientRect().width/Math.max(1,doc.width)||1;
+   selection.append(el("rect",{x:b.x-1,y:b.y-1,width:Math.max(2,b.w+2),height:Math.max(2,b.h+2),fill:"none",stroke:"#1683ff","stroke-width":.7,"stroke-dasharray":"2 1","pointer-events":"none"}));
+   if(selected.size===1&&!activeNode){for(const handle of getSelectionHandles(b,{zoom:screenScale})){const node=el("circle",{cx:handle.x,cy:handle.y,r:handle.r,fill:handle.kind==="rotate"?"#f59e0b":"#fff",stroke:handle.kind==="rotate"?"#b45309":"#0878e8","stroke-width":Math.max(.45,1/screenScale),"pointer-events":"all"});node.dataset.id=o.id;node.dataset.transformHandle=handle.name;node.dataset.transformKind=handle.kind;selection.append(node);}}
    if(["polyline","polygon","star","freehand","bezier"].includes(o.type))for(let i=0;i<o.points.length;i++){const p=o.points[i];if(o.type==="bezier")for(const side of ["in","out"])if(p[side]){const h=p[side];selection.append(el("line",{x1:p.x,y1:p.y,x2:h.x,y2:h.y,stroke:"#1683ff","stroke-width":.45,"pointer-events":"none"}));const handle=el("circle",{cx:h.x,cy:h.y,r:1.5,fill:"#60a5fa",stroke:"#0756a5","stroke-width":.5});handle.dataset.handle=side;handle.dataset.node=i;handle.dataset.id=o.id;selection.append(handle);}
     const isActive=activeNode&&activeNode.id===o.id&&activeNode.index===i,h=el("circle",{cx:p.x,cy:p.y,r:isActive?2.8:2.1,fill:isActive?"#f59e0b":"#fff",stroke:"#0878e8","stroke-width":.8});h.dataset.node=i;h.dataset.id=o.id;selection.append(h);
    }
@@ -38,6 +41,6 @@ export function render(doc,art,selection,selectedIds=[],activeNode=null){
 export function exportSvg(doc){
  const svg=el("svg",{xmlns:NS,viewBox:`0 0 ${doc.width} ${doc.height}`,width:doc.width+"mm",height:doc.height+"mm"}),layerMap=new Map((doc.layers||[]).map(layer=>[layer.id,layer]));
  const objects=[...doc.objects].sort((a,b)=>(doc.layers||[]).findIndex(layer=>layer.id===a.layerId)-(doc.layers||[]).findIndex(layer=>layer.id===b.layerId));
- for(const o of objects){if(!o.visible||layerMap.get(o.layerId)?.visible===false)continue;svg.append(styleObject(makeObjectNode(o),o));}
+ for(const o of objects){if(!o.visible||layerMap.get(o.layerId)?.visible===false)continue;const node=styleObject(makeObjectNode(o),o);if(o.rotation)node.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);svg.append(node);}
  return new XMLSerializer().serializeToString(svg);
 }
