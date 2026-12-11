@@ -95,6 +95,7 @@ export class ImageAnalysisUI {
     const invert=this.panel.querySelector('[data-m06="invert"]').checked;
     const connectivity=Number(this.panel.querySelector('[data-m06="connectivity"]').value)===8?8:4;
     const options={threshold,thresholdMode,minRegionArea,invert,connectivity,localWindowSize:Number(this.localWindow.value)||31,localBias:Number(this.localBias.value)||0,colorMode:this.modeSelect.value==="color",colorDistance:Number(this.colorDistance.value),contourSimplifyTolerance:Number(this.simplifyTolerance.value)};
+    this.result=null;
     this.busy=true;runButton.disabled=true;cancelButton.disabled=false;this.summary.textContent="Elemzés folyamatban…";
     try {
       const result=await runImageAnalysis(this.source,options);
