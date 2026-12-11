@@ -2,7 +2,7 @@
 
 **Szakasz:** 1.2 – műveleti előzmények és session persistence  
 **Dátum:** 2026-12-11  
-**Állapot:** implementálva; a 3D workflow `test:export` csoportja 59/59 teszttel sikeres. A teljes `npm test` továbbra is egy külön M06 verzióelvárás miatt piros.
+**Állapot:** implementálva; a 3D workflow `test:export` csoportja 60/60 teszttel sikeres. A teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros.
 
 ## Megvalósított elemek
 
@@ -49,7 +49,16 @@ const restored = await RepairSession.restore(bundle);
 - Typed array round-trip, fingerprint és journal ellenőrzés, manipulált bundle elutasítása.
 - Lifecycle állapot biztonságos visszaállítása és lezárt session read-only viselkedése.
 
-## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- A `test:export` csoport 59/59 tesztje sikeres, benne mind a 6 Undo/Redo és session restore teszt. (Ez a korábbi CI-futás eredménye; az azóta hozzáadott dekódolási limit és többlépéses Redo sorrend tesztek új CI-futtatást igényelnek.)\n- A teljes `npm test` a külön `test:image-analysis` lépésben bukik: a teszt `m06.2`-t vár, az implementáció `m06.4`-et ad vissza. Ez nem Mesh Repair hiba.\n- A független export artifact validálás és a workflow végső szintaxislépése a korai M06 hiba miatt kimaradt.\n- A Laser vector editor workflow sikeres.\n\n## Még nincs megvalósítva
+## CI-visszaellenőrzés
+
+- GitHub Actions run: [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944).
+- A `test:export` csoport 60/60 tesztje sikeres, benne mind a 6 Undo/Redo/session restore és mind a 7 mintafelismerési teszt.
+- A `test:image-analysis` 14/14 tesztje sikeres.
+- A teljes `npm test` egy külön Parametric 3D Studio tesztben bukik: `tests/parametric-studio-controller.test.js:18`, a `converts transformed visible scene objects into Generic Asset meshes` teszt `24` értéket vár, de `undefined` értéket kap. Ez nem Mesh Repair hiba.
+- A független export artifact validálás és a workflow végső szintaxislépése a korai parametric teszthiba miatt kimaradt.
+- A Laser vector editor workflow sikeres: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
+
+## Még nincs megvalósítva
 
 - Automatikus fájlba/IndexedDB-be mentés, autosave és session listázó UI.
 - Cross-device restore és külső, megbízható seal anchoring.
