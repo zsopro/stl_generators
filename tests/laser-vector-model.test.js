@@ -135,6 +135,7 @@ test("route optimizer reports and excludes non-finite path coordinates",()=>{
 });
 
 import {normalizeImageOptions,rotatedImageDimensions,fitImageToBounds} from "../js/image/imagePipeline.js";
+import {getRotatedBounds,getSelectionHandles} from "../js/interaction/selectionHandles.js";
 
 test("image pipeline normalizes rotation, crop, tone and dithering options",()=>{
  const options=normalizeImageOptions({rotation:91,brightness:140,contrast:-140,gamma:9,threshold:300,dither:"unknown",colorMode:"color",flipX:1,crop:{x:2,y:-1,width:0,height:.5}});
@@ -172,4 +173,18 @@ test("image pipeline document migration preserves transform and crop options",()
  assert.equal(legacy.colorMode,"grayscale");assert.equal(legacy.rotation,0);assert.deepEqual(legacy.crop,{x:0,y:0,width:1,height:1});
  const edge=normalizeDocument({objects:[{id:"edge",type:"image",rasterOptions:{crop:{x:.99,y:.99,width:1,height:1}}}]}).objects[0].rasterOptions.crop;
  assert.equal(edge.x,.99);assert.equal(edge.y,.99);assert.ok(Math.abs(edge.width-.01)<1e-12);assert.ok(Math.abs(edge.height-.01)<1e-12);
+});
+
+test("laser document preserves an object's rotation with backward-compatible zero default",()=>{
+ const rotated=normalizeDocument({objects:[{id:"r1",type:"rect",rotation:45}]});
+ assert.equal(rotated.objects[0].rotation,45);
+ const legacy=normalizeDocument({objects:[{id:"r2",type:"rect"}]});
+ assert.equal(legacy.objects[0].rotation,0);
+});
+test("selection handle bounds include object rotation",()=>{
+ const b=getRotatedBounds({x:0,y:0,w:100,h:50},90);
+ assert.ok(Math.abs(b.x-25)<1e-9);assert.ok(Math.abs(b.y+25)<1e-9);
+ assert.ok(Math.abs(b.w-50)<1e-9);assert.ok(Math.abs(b.h-100)<1e-9);
+ const handles=getSelectionHandles(b,{zoom:2});
+ assert.equal(handles.find(h=>h.name==="rotate").kind,"rotate");
 });
