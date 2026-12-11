@@ -7,6 +7,11 @@ import { RepairSession } from "./intelligentMeshRepair/repairSession.js";
 import { generateRepairCandidates } from "./intelligentMeshRepair/repairCandidateGenerator.js";
 import { verifyRepairCandidate } from "./intelligentMeshRepair/repairVerifier.js";
 import { RepairPreviewController } from "./intelligentMeshRepair/repairPreview.js";
+import { RepairGuidance } from "./intelligentMeshRepair/repairGuidance.js";
+import { RepairViewerTools } from "./intelligentMeshRepair/repairViewerTools.js";
+import { computeTriangleDelta } from "./intelligentMeshRepair/repairDelta.js";
+import { analyzeMeshPatterns } from "./intelligentMeshRepair/meshPatternAnalyzer.js";
+import { VerifiedRepairKnowledgeBase, createIndexedDBRepairRecipeStore, createMemoryRepairRecipeStore } from "./intelligentMeshRepair/repairKnowledgeBase.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
@@ -16,7 +21,7 @@ import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js"
 
 const $ = id => document.getElementById(id);
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
-let repairSession=null, repairPreview=null;
+let repairSession=null, repairPreview=null, repairGuidance=null, viewerTools=null, knowledgeBase=null, knowledgePersistence="memory", currentPatternAnalysis=null, repairDeltaGroup=null;
 const preview=$("preview");
 async function initViewer(){
   try{
@@ -30,6 +35,8 @@ async function initViewer(){
   camera=new THREE.PerspectiveCamera(42,width/height,.01,1e7);camera.position.set(100,-130,100);
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(width,height);renderer.outputColorSpace=THREE.SRGBColorSpace;preview.replaceChildren(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;
+  viewerTools=new RepairViewerTools({THREE,renderer,camera,scene,controls,getModelObject:()=>modelObject,getGuidance:()=>repairGuidance,onChange:renderGuidanceStatus});
+  setGuidanceButtonsEnabled(false);
   scene.add(new THREE.HemisphereLight(0xdceaff,0x263244,2));
   const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(1,-2,3);scene.add(key);
   const grid=new THREE.GridHelper(200,20,0x42536b,0x26364b);grid.rotation.x=Math.PI/2;grid.position.z=-.01;scene.add(grid);
@@ -58,8 +65,34 @@ function drawFallbackMesh(mesh){
   canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.2,Math.min(8,zoom*(e.deltaY<0?1.12:.89)));render();},{passive:false});
   render();return canvas;
 }
+function clearRepairDeltaOverlay(){
+  if(!repairDeltaGroup)return;
+  scene?.remove(repairDeltaGroup);
+  repairDeltaGroup.traverse?.(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});
+  repairDeltaGroup=null;
+}
+function showRepairDeltaOverlay(sourceMesh,candidateMesh){
+  clearRepairDeltaOverlay();
+  if(!renderer||!modelObject||!THREE)return;
+  const delta=computeTriangleDelta(sourceMesh,candidateMesh);
+  repairDeltaGroup=new THREE.Group();repairDeltaGroup.name="repair-candidate-delta";
+  repairDeltaGroup.position.copy(modelObject.position);
+  const addSurface=(positions,color,opacity)=>{
+    if(!positions.length)return;
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geometry.computeVertexNormals();
+    const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+    const surface=new THREE.Mesh(geometry,material);surface.renderOrder=10;repairDeltaGroup.add(surface);
+  };
+  addSurface(delta.removedPositions,0xff5364,.9);
+  addSurface(delta.addedPositions,0x39e6a1,.9);
+  scene.add(repairDeltaGroup);
+  return delta;
+}
 function showMesh(mesh){
   activeMesh=mesh;
+  clearRepairDeltaOverlay();
   if(modelObject&&renderer){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}
   if(!renderer){drawFallbackMesh(mesh);return;}
   try{
@@ -68,14 +101,34 @@ function showMesh(mesh){
     modelObject=new THREE.Mesh(geometry,material);scene.add(modelObject);
     const box=geometry.boundingBox,size=new THREE.Vector3();box.getSize(size);const center=new THREE.Vector3();box.getCenter(center);modelObject.position.sub(center);
     const span=Math.max(size.x,size.y,size.z,1),distance=span*2.35;
-    camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.position.set(distance,-distance,distance*.78);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();
+    camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.position.set(distance,-distance,distance*.78);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();
   }catch(error){if(modelObject){scene.remove(modelObject);modelObject=null;}drawFallbackMesh(mesh);setStatus("A WebGL előnézet nem indult el; egyszerűsített nézet látható. "+error.message,true);}
 }
-function showEmptyPreview(){if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
+function showEmptyPreview(){clearRepairDeltaOverlay();if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
+function setGuidanceButtonsEnabled(enabled){
+  for(const id of ["guidancePoint","guidancePath","guidanceContour","guidanceFinish","guidanceUndo","guidanceClear"])$(id).disabled=!enabled;
+}
+function renderGuidanceStatus(state=viewerTools?.getState()){
+  const host=$("guidanceStatus");if(!host)return;
+  if(!state){host.textContent="A kézi jelöléshez WebGL nézet szükséges.";return;}
+  host.textContent="Rögzített jelölések: "+state.itemCount+" · folyamatban: "+state.draftAnchorCount;
+  $("guidanceFinish").disabled=!["path","closed-contour"].includes(state.mode)||state.draftAnchorCount<(state.mode==="path"?2:3);
+  $("guidanceUndo").disabled=state.itemCount===0&&state.draftAnchorCount===0;
+}
+function setGuidanceMode(mode){
+  if(!imported||!repairGuidance||!viewerTools){setStatus("A kézi jelöléshez betöltött modell és WebGL nézet szükséges.",true);return;}
+  viewerTools.setVisible(true);showMesh(imported.mesh);viewerTools.setMode(mode);
+  for(const [id,value] of [["guidancePoint","point"],["guidancePath","path"],["guidanceContour","closed-contour"]]){
+    const button=$(id);button.classList.toggle("is-active",value===mode);button.setAttribute("aria-pressed",String(value===mode));
+  }
+  setStatus(mode==="none"?"Kézi jelölés kikapcsolva.":"Kézi jelölési mód: "+({point:"pont",path:"vonal","closed-contour":"zárt kontúr"}[mode])+". Kattints a modell felületére; kétujjas mozdulattal továbbra is pásztázhatsz és nagyíthatsz.");
+}
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
-  imported=null;repaired=null;lastChecks=[];repairSession=null;repairPreview=null;$("diagnosticHelp").disabled=true;
+  imported=null;repaired=null;lastChecks=[];repairSession=null;repairPreview=null;repairGuidance=null;currentPatternAnalysis=null;
+  viewerTools?.setMode("none");viewerTools?.setVisible(false);setGuidanceButtonsEnabled(false);renderGuidanceStatus(null);
+  $("diagnosticHelp").disabled=true;$("knowledgeSave").disabled=true;$("knowledgeSuggestions").textContent="Tölts be egy modellt a hasonló, korábban ellenőrzött javítási receptek kereséséhez.";$("knowledgeStatus").textContent="A tudásbázis még nem aktív.";
   const candidatePanel=$("candidatePanel");if(candidatePanel)candidatePanel.hidden=true;
   for(const id of ["fileName","fileFormat","vertexCount","triangleCount","bounds","materials"])$(id).textContent="—";
   $("formatChip").textContent="Nincs fájl";$("previewMeta").textContent="—";$("warnings").hidden=true;$("warnings").replaceChildren();
@@ -105,7 +158,8 @@ async function loadFile(file){
   if(!file||busy)return;
   resetResults();busy=true;$("modelFile").disabled=true;setStatus("Fájl beolvasása folyamatban…");
   try{
-    const result=await importAny3DModel(file,{tolerant:true});imported=result;showMesh(result.mesh);showMetadata(result);
+    const result=await importAny3DModel(file,{tolerant:true});imported=result;repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
+    setGuidanceButtonsEnabled(!!viewerTools);renderGuidanceStatus(viewerTools?.getState());
     $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setStatus((result.mesh.partial?"Részleges helyreállítás":"Sikeres import")+": "+file.name+" · indítsd el az ellenőrzést.",!!result.mesh.partial);
   }catch(error){resetResults();$("formatChip").textContent="Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
   finally{busy=false;$("modelFile").disabled=false;}
@@ -116,6 +170,61 @@ function runDiagnostics(){
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
 }
+
+async function initializeKnowledgeBase(){
+  try{
+    knowledgeBase=new VerifiedRepairKnowledgeBase({store:createIndexedDBRepairRecipeStore()});
+    knowledgePersistence="indexeddb";
+    $("knowledgeStatus").textContent="A helyi, tartós tudásbázis készen áll.";
+  }catch(error){
+    knowledgeBase=new VerifiedRepairKnowledgeBase({store:createMemoryRepairRecipeStore()});
+    knowledgePersistence="memory";
+    $("knowledgeStatus").textContent="A tartós böngészőtár nem érhető el; a receptek csak ebben a munkamenetben maradnak meg.";
+  }
+  if(imported)await refreshKnowledgeSuggestions();
+}
+async function refreshKnowledgeSuggestions(){
+  if(!knowledgeBase||!imported)return;
+  try{
+    currentPatternAnalysis=currentPatternAnalysis||analyzeMeshPatterns(imported.mesh);
+    const suggestions=await knowledgeBase.findSimilarRecipes(currentPatternAnalysis,{limit:5,minScore:.55});
+    const host=$("knowledgeSuggestions");host.replaceChildren();
+    if(!suggestions.length){
+      host.textContent="Nincs még ehhez hasonló, ellenőrzött javítási recept a tudásbázisban.";
+      return;
+    }
+    const list=document.createElement("ol");
+    for(const item of suggestions){
+      const li=document.createElement("li");
+      li.textContent=candidateStrategyLabel(item.recipe.strategyId)+" · leíróhasonlóság: "+Math.round(item.score*100)+"%";
+      list.append(li);
+    }
+    host.append(list);
+    const note=document.createElement("small");note.textContent="A hasonlósági érték nem javítási siker-valószínűség. Ezek kizárólag ajánlások; semmit nem alkalmazunk automatikusan.";
+    host.append(note);
+  }catch(error){$("knowledgeSuggestions").textContent="A receptkeresés nem sikerült: "+(error.message||String(error));}
+}
+async function saveVerifiedRecipe(){
+  if(!knowledgeBase||!repairSession||!repairPreview)return;
+  const candidate=repairPreview.getActiveCandidate();
+  if(!candidate||!["verified","applied"].includes(candidate.status)){
+    $("knowledgeStatus").textContent="Mentés blokkolva: csak függetlenül ellenőrzött javítás menthető.";
+    return;
+  }
+  $("knowledgeSave").disabled=true;
+  try{
+    const analysis=currentPatternAnalysis||analyzeMeshPatterns(imported.mesh);
+    const recipe=await knowledgeBase.learnFromVerifiedCandidate({
+      session:repairSession,candidateId:candidate.id,analysis,sourceFormat:imported.mesh.format||"unknown"
+    });
+    $("knowledgeStatus").textContent="Ellenőrzött recept mentve: "+recipe.id+" · "+(knowledgePersistence==="indexeddb"?"tartós helyi tárolás":"csak aktuális munkamenet");
+    await refreshKnowledgeSuggestions();
+  }catch(error){
+    $("knowledgeStatus").textContent="A recept mentése nem sikerült: "+(error.message||String(error));
+    $("knowledgeSave").disabled=false;
+  }
+}
+
 function candidateStrategyLabel(strategyId){
   return ({
     "legacy.conservative.cleanup-only.v1":"Biztonságos tisztítás",
@@ -124,7 +233,8 @@ function candidateStrategyLabel(strategyId){
 }
 function renderCandidateState(view){
   const panel=$("candidatePanel");
-  if(!view?.candidate){panel.hidden=true;showMesh(imported.mesh);$("candidateStatus").textContent="Nincs további javítási javaslat.";return;}
+  if(!view?.candidate){panel.hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);$("candidateStatus").textContent="Nincs további javítási javaslat.";return;}
+  viewerTools?.setVisible(false);viewerTools?.setMode("none");
   panel.hidden=false;
   const candidate=view.candidate,meta=view.metadata||{},ranking=meta.ranking||{};
   $("candidateCounter").textContent=(view.index+1)+" / "+view.count;
@@ -137,6 +247,9 @@ function renderCandidateState(view){
   $("candidateApply").disabled=candidate.status!=="verified";
   $("candidateReject").disabled=["verified","applied","failed","rejected"].includes(candidate.status);
   showMesh(view.candidateMesh);
+  const delta=showRepairDeltaOverlay(view.sourceMesh,view.candidateMesh);
+  if(delta)$("candidateDescription").textContent+=" · változás: −"+delta.removedTriangleCount+" / +"+delta.addedTriangleCount+" felület";
+  $("knowledgeSave").disabled=!["verified","applied"].includes(candidate.status);
   const checks=view.diagnostics?.afterChecks||[];
   renderChecks(checks.map(item=>({name:item.name||item.id,status:item.status,detail:item.detail||""})),
     "Jelölt előzetes diagnosztikája · nem végleges validáció");
@@ -149,6 +262,8 @@ async function generateRepairCandidatesUI(){
   busy=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javaslatok készítése…";
   $("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;repaired=null;
   try{
+    currentPatternAnalysis=analyzeMeshPatterns(imported.mesh);
+    await refreshKnowledgeSuggestions();
     repairSession=await RepairSession.create({
       sourceMesh:imported.mesh,
       sourceMetadata:{format:imported.mesh.format||"unknown",sourceName:imported.mesh.sourceName||""},
@@ -184,6 +299,7 @@ async function verifyActiveCandidate(){
   try{
     const result=await verifyRepairCandidate({session:repairSession,candidateId:candidate.id});
     renderCandidateState(repairPreview.getState());
+    $("knowledgeSave").disabled=result.status!=="pass";
     renderChecks(result.checks.map(item=>({name:item.id,status:item.status,detail:item.detail})),
       result.status==="pass"?"Független ellenőrzés sikeres":"Független ellenőrzés sikertelen");
     $("candidateStatus").textContent=result.status==="pass"
@@ -218,6 +334,13 @@ $("candidateNext").addEventListener("click",()=>{if(repairPreview)renderCandidat
 $("candidateSelect").addEventListener("click",()=>{if(repairPreview)renderCandidateState(repairPreview.select());});
 $("candidateVerify").addEventListener("click",verifyActiveCandidate);
 $("candidateApply").addEventListener("click",applyActiveCandidate);
+$("guidancePoint").addEventListener("click",()=>setGuidanceMode("point"));
+$("guidancePath").addEventListener("click",()=>setGuidanceMode("path"));
+$("guidanceContour").addEventListener("click",()=>setGuidanceMode("closed-contour"));
+$("guidanceFinish").addEventListener("click",()=>{try{viewerTools?.finish();setStatus("A kézi útmutató rögzítve.");}catch(error){setStatus(error.message||String(error),true);}});
+$("guidanceUndo").addEventListener("click",()=>viewerTools?.undo());
+$("guidanceClear").addEventListener("click",()=>{viewerTools?.clear();setStatus("A kézi jelölések törölve.");});
+$("knowledgeSave").addEventListener("click",saveVerifiedRecipe);
 $("candidateReject").addEventListener("click",()=>{
   if(!repairPreview)return;
   const state=repairPreview.reject();
@@ -246,6 +369,7 @@ for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventD
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
 $("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Háló importálás és javítás",checks:lastChecks,context:"3D STL Stúdió – Háló importálás és javítás"}));
 resetResults();
+void initializeKnowledgeBase();
 registerThreeGltfExporters();
 mountExportManagerDialog();
 const importedExportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!repaired)throw new Error("A közös exporthoz előbb sikeresen javítsd és ellenőrizd a hálót.");return createAssetFromImportedMesh(repaired,{name:repaired.sourceName||"Importált modell"});}});
