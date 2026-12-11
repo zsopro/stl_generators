@@ -3,7 +3,10 @@
  * Input is an immutable RGBA pixel buffer. No DOM/canvas dependency.
  */
 
-const clampInt = (value, min, max) => Math.max(min, Math.min(max, Math.round(value)));
+const clampInt = (value, min, max) => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? Math.max(min, Math.min(max, Math.round(numeric))) : min;
+};
 const assertImage = (image) => {
   if (!image || !Number.isInteger(image.width) || !Number.isInteger(image.height) ||
       image.width < 1 || image.height < 1 || !image.data ||
