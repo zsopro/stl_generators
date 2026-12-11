@@ -96,6 +96,50 @@ function mapContourToBoundary(mesh, contour, loops, tolerance) {
   return loop;
 }
 
+function nearestBoundaryEdge(mesh, anchor, loops) {
+  let best = null;
+  for (let loopIndex = 0; loopIndex < loops.length; loopIndex++) {
+    const loop = loops[loopIndex];
+    for (let edgeIndex = 0; edgeIndex < loop.length; edgeIndex++) {
+      const a = loop[edgeIndex] * 3, b = loop[(edgeIndex + 1) % loop.length] * 3;
+      const ab = [mesh.positions[b] - mesh.positions[a], mesh.positions[b + 1] - mesh.positions[a + 1], mesh.positions[b + 2] - mesh.positions[a + 2]];
+      const ap = [anchor.position[0] - mesh.positions[a], anchor.position[1] - mesh.positions[a + 1], anchor.position[2] - mesh.positions[a + 2]];
+      const length2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+      if (length2 <= 1e-20) continue;
+      const t = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / length2));
+      const distance = Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t);
+      if (!best || distance < best.distance) best = { loopIndex, edgeIndex, distance };
+    }
+  }
+  return best;
+}
+
+function selectBoundaryLoopForGuidance(mesh, item, loops, tolerance) {
+  if (item.type === "closed-contour") return mapContourToBoundary(mesh, item, loops, tolerance);
+  if (item.type !== "point" && item.type !== "path") {
+    throw new Error("Ez a kézi jelöléstípus még nem használható irányított javításhoz.");
+  }
+  if (item.type === "path" && (!Array.isArray(item.anchors) || item.anchors.length < 2)) {
+    throw new Error("A vezetővonalhoz legalább két felületi pont szükséges.");
+  }
+  const anchors = item.type === "point" ? item.anchors.slice(0, 1) : item.anchors;
+  if (item.type === "point" && anchors.length !== 1) throw new Error("Pontvezérelt javításhoz pontosan egy pontjelölés szükséges.");
+  const mapped = anchors.map(anchor => {
+    const best = nearestBoundaryEdge(mesh, anchor, loops);
+    if (!best || best.distance > tolerance) {
+      throw new Error("A kézi jelölés nincs elég közel egy határhurokhoz. Jelöld a sérülés peremét.");
+    }
+    return best;
+  });
+  const loopIds = new Set(mapped.map(value => value.loopIndex));
+  if (loopIds.size !== 1) throw new Error("A vezetővonal pontjai több különböző határhurokra esnek.");
+  if (item.type === "path" && new Set(mapped.map(value => value.edgeIndex)).size < 2) {
+    throw new Error("A vezetővonal legalább két különböző határélszakaszt érintsen.");
+  }
+  const loop = loops[mapped[0].loopIndex];
+  return loop;
+}
+
 function projectLoop(mesh, loop) {
   const points=loop.map(id=>Array.from(mesh.positions.slice(id*3,id*3+3)));
   const origin=points[0],normal=[0,0,0];
@@ -166,12 +210,15 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
   const source=session.getSourceMesh(),fingerprint=session.sourceFingerprint;
   const exported=guidance.export();
   if(!fingerprint||exported.sourceFingerprint.digest!==fingerprint.digest)throw new Error("A kézi jelölések másik vagy módosult forrásmodellhez tartoznak.");
-  const contours=exported.items.filter(item=>item.type==="closed-contour"&&(!contourId||item.id===contourId));
-  if(contours.length!==1)throw new Error("Pontosan egy kiválasztott zárt kontúr szükséges az irányított lezáráshoz.");
+  const guidedItems=exported.items.filter(item=>
+    ["point","path","closed-contour"].includes(item.type)&&(!contourId||item.id===contourId)
+  );
+  if(guidedItems.length!==1)throw new Error("Pontosan egy pontot, vezetővonalat vagy zárt kontúrt válassz ki az irányított javításhoz. Több jelölés esetén töröld a feleslegeseket.");
+  const guidedItem=guidedItems[0];
   const analysis=analyzeMeshPatterns(source);
   const loops=directedBoundaryLoops(source);
   const diagonal=boundsDiagonal(source),tolerance=Math.max(1e-7,diagonal*0.003);
-  const loop=mapContourToBoundary(source,contours[0],loops,tolerance);
+  const loop=selectBoundaryLoopForGuidance(source,guidedItem,loops,tolerance);
   const projected=projectLoop(source,loop);
   const faceIndices=triangulateSimplePolygon(projected.points).flatMap(face=>face.map(index=>loop[index]));
   const positions=new Float32Array(source.positions);
@@ -187,9 +234,10 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
     metadata:{
       generatorSchema:"imr-guided-repair-v1",
       adapterId:"guided.boundary.simple-planar-loop.v1",
+      guidanceType:guidedItem.type,
       sourceFingerprint:fingerprint,
       candidateFingerprint,
-      guidanceId:contours[0].id,
+      guidanceId:guidedItem.id,
       matchedBoundaryVertices:loop.slice(),
       matchedRegionIds:analysis.regions.filter(region=>region.family==="boundary_loop"&&region.vertexIds.length===loop.length&&region.vertexIds.every(vertex=>loop.includes(vertex))).map(region=>region.id),
       risk:"medium",
@@ -198,7 +246,7 @@ export async function generateGuidedBoundaryCandidate({session,guidance,contourI
     },
     diagnostics:{preliminary:true,authoritative:false,afterChecks:[]}
   });
-  return {candidate,loopVertexCount:loop.length,addedTriangleCount:faceIndices.length/3,strategyId:STRATEGY_ID};
+  return {candidate,loopVertexCount:loop.length,addedTriangleCount:faceIndices.length/3,strategyId:STRATEGY_ID,guidanceType:guidedItem.type};
 }
 
 export const GUIDED_BOUNDARY_STRATEGY_ID=STRATEGY_ID;
