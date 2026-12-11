@@ -90,3 +90,8 @@ The tests are included in `npm run test:export`.
 - Canonicalization builds a bounded canonical representation in memory and checks the final UTF-8 byte count; it is not a streaming hash implementation.
 - No undo/redo replay engine is implemented yet. The journal records history; it does not yet reverse or replay mesh operations.
 - No production verifier or legacy repair adapter is added in this step.
+
+
+## CI confirmation
+
+On 2026-12-11, GitHub Actions run [48704497062](https://github.com/zsopro/stl_generators/actions/runs/48704497062) executed the export regression group successfully: **47/47 tests passed**, including all **9/9 provenance tests**. The subsequent separate `test:image-analysis` step failed because the existing image-analysis test expects `m06.2` while the current implementation returns `m06.4`. The full `npm test` workflow therefore remains non-green for this unrelated M06 version assertion.
