@@ -564,3 +564,6 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - css/keychain.css – Kulcstartó készítő paneljei, rögzített 3D előnézete és kompakt mobilbeállításai.
 - css/laserVector.css – Lézeres vektorszerkesztő, rács, eszköztár, mobil görgetés és kontextusmenü megjelenítése.
 - js/vector/editor.js – Vektoros szerkesztő interakciói, egér- és érintéses rajzolás, kétujjas rácsnavigáció, kontextusmenü és mobil panelkapcsolók.
+
+
+- `docs/platform-design-system.md` – a teljes platform kötelező, közös vizuális Design Systemje; globális márkaelemek, komponensek, szabályozott kategóriaszínek, reszponzív alapelvek és munkafolyamat-sablonok.
