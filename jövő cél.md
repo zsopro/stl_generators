@@ -9,16 +9,30 @@
 A legoptimálisabb sorrend nem az AI-val kezdődik. Először a megbízható adatmodell, diagnosztika, nem destruktív jelöltkezelés és független ellenőrzés készül el. Erre épül a kézi útmutatás és a több-jelöltes viewer. A tudásbázis csak a teljes ellenőrzési lánc után következik. Az AI adapter az utolsó réteg, és csak ott kap szerepet, ahol a szabályalapú megoldásnak valóban hiányossága van.
 
 ## 0. szakasz – Meglévő javító- és importútvonal felmérése
+<badge color="success">Kódaudit elkészült</badge>
+
 **Cél:** a jelenlegi kód és tesztelhetőség pontos állapotának rögzítése, hogy az új rendszer ne bontsa meg a működő importot és exportot.
 
-Feladatok:
-- `meshRepair.js`, `meshImportAdapters.js`, `importWorkspace.js`, `threeViewport.js`, export adapterek és diagnosztikai tesztek áttekintése.
-- A belső mesh-adatmodell és az attribútummegőrzés szerződésének dokumentálása.
-- A jelenlegi javítási lépések, korlátok és regressziós lefedettség feltérképezése.
-- A fájlkonténer-hiba, XML-hiba, importveszteség és topológiai hálóhiba külön diagnosztikai kategóriába rendezése.
-- Baseline CI-futtatás és teszt-fixture-ek rögzítése.
+Elvégzett feladatok:
+- `meshRepair.js`, `meshImport.js`, `meshImportAdapters.js`, `importWorkspace.js`, `threeViewport.js`, diagnosztikai és exportmodulok forráskódjának áttekintése.
+- A közös mesh-adatmodell, attribútumok, anyag-hozzárendelések és importfigyelmeztetések felmérése.
+- A jelenlegi javítási algoritmus határainak és a nagy hálóknál kihagyott topológiai vizsgálatnak dokumentálása.
+- A fájlkonténer/XML-hiba, részleges import és topológiai hálóhiba külön kezelésének szükségessége rögzítve.
+- A branch head CI-baseline ellenőrizve: a 3D generator regression és a laser vector editor workflow is sikeres.
 
-**Kész, ha:** a jelenlegi rendszer reprodukálhatóan tesztelhető, a korlátai ismertek, és van stabil belépési pont az új javítási munkafolyamathoz.
+Fő auditmegállapítások:
+- A jelenlegi `meshRepair.js` csak konzervatív, kis, közel síkbeli határhurkokat zár le; nem általános felület-rekonstruktor.
+- A javítási UI, a viewer és az exportfolyamat az `importWorkspace.js` modulban szorosan összekapcsolódik.
+- A részletes topológiai diagnosztika 250 000 háromszög felett kihagyásra kerül; ez nem tekinthető sikeres validációnak.
+- Az újonnan létrehozott cap-csúcsok vertex attribútumainak interpolációja és az új lapok anyagindex-sentinelje további célzott tesztet igényel.
+- Az importadaptereknél az OBJ MTL/textúra, glTF textúra/animáció és a PLY további mezőinek megőrzése korlátozott.
+- Nincs még Repair Session, izolált candidate modell, többjavaslatos folyamat, kézi útmutatás vagy ellenőrzött recepttár.
+
+**Korlát:** böngészős, mobilos és Bambu Studio/szeletelő elfogadási teszt ebben a szakaszban nem történt. A CI csak a commiton futó automatizált ellenőrzések sikerét igazolja.
+
+**Részletes audit:** `js/intelligentMeshRepair/phase-0-audit.md`. Az új alrendszer határa: `js/intelligentMeshRepair/README.md`.
+
+**Készültség:** a kódaudit és CI-baseline teljesült; a kézi böngészős/szeletelő baseline későbbi integrációs kapu marad. Az 1. szakasz izolált core adatmodellje biztonságosan elkezdhető.
 
 ## 1. szakasz – Közös javítási adatmodell és nem destruktív munkamenet
 **Cél:** a forrásmesh, a javítási jelöltek és a javított példány szigorú szétválasztása.
