@@ -169,3 +169,11 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - `tests/parametric-boolean.test.js` – izolált Manifold API adaptertesztek.
 - `tests/parametric-studio-controller.test.js` – csoport, igazítás, mesh csere, Undo és validáció regressziók.
 - `THIRD_PARTY_NOTICES.md` – Manifold Apache-2.0 licenc- és forrásmegjelölés.
+
+## Kiegészítés – téglatest élkezelés (2026-12-11)
+
+- A korábban letiltott Lekerekítés és Letörés műveletek első, valós implementációja elkészült **téglatestek összes élére**.
+- A Manifold WASM `levelSet` implicit felületépítője hozza létre a lekerekített vagy letört téglatest zárt hálóját; a felhasználó mm-ben adja meg a sugarat/méretet.
+- A sugár/letörés méretét a rendszer a téglatest legkisebb félméretéhez viszonyítva korlátozza.
+- A létrejövő eredmény származtatott mesh objektum lesz, amelynek metaadatai megőrzik a művelet típusát. A forrásprimitív helyére kerül, Undo-val visszaállítható.
+- **Korlát:** ez nem tetszőleges háló bármelyik élének kijelölhető fillet/chamfer művelete. Jelenleg kizárólag parametrikus téglatest minden élére alkalmazható; a felületi felbontás az implicit felület mintavételezéséből ered, ezért a böngészős minőség/terhelés ellenőrzése szükséges.
