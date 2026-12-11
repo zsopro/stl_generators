@@ -1,4 +1,4 @@
-import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js";
+import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js?v=m06-6-7-20261211-1";
 import { createImageAnalysisInput } from "./imageAnalysisAdapter.js";
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
