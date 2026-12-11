@@ -1,7 +1,7 @@
 # Intelligens Mesh Repair – Phase 2: determinisztikus mintafelismerés
 
 **Dátum:** 2026-12-11  
-**Állapot:** első elemző és szabályalapú matcher implementálva; a 3D workflow `test:export` csoportja 59/59 teszttel sikeres. A teljes workflowt egy külön M06 verzióeltérés állítja meg.
+**Állapot:** első elemző és szabályalapú matcher implementálva; a 3D workflow `test:export` csoportja 60/60 teszttel sikeres. A teljes `npm test` egy külön Parametric 3D Studio teszthiba miatt piros.
 
 ## Cél és határ
 
@@ -61,6 +61,14 @@ Ez a szakasz nem javítja meg a modellt. Feladata a hálóhibák determinisztiku
 - szabályalapú illesztés és stratégiajavaslat;
 - regiszterduplikáció, hibás pontszám, hibás/nagy mesh és forrásváltozatlanság.
 
-## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- Mind a 7 mintafelismerési teszt sikeres; az összes `test:export` teszt 59/59 sikeres.\n- A teljes `npm test` a külön M06 image-analysis tesztnél bukik: `m06.2` elvárt, `m06.4` tényleges.\n- A laser vector editor ellenőrzés sikeres.\n\n## Következő szakasz
+## CI-visszaellenőrzés
+
+- GitHub Actions run: [48710110944](https://github.com/zsopro/stl_generators/actions/runs/48710110944).
+- Mind a 7 mintafelismerési teszt sikeres; az összes `test:export` teszt 60/60 sikeres.
+- A `test:image-analysis` 14/14 tesztje sikeres.
+- A teljes `npm test` egy külön Parametric 3D Studio tesztben bukik (`tests/parametric-studio-controller.test.js:18`, elvárt 24, kapott undefined).
+- A laser vector editor workflow sikeres: [48710110974](https://github.com/zsopro/stl_generators/actions/runs/48710110974).
+
+## Következő szakasz
 
 **3. szakasz – Javítási jelöltmotor és rangsorolás.** A matcher által javasolt stratégiaazonosítókat a candidate generator fogja végrehajtható, egymástól független RepairCandidate objektumokká alakítani. Minden jelölt külön előzetes validáción megy át; automatikus véglegesítés nem lesz.
