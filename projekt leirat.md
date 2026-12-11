@@ -251,3 +251,10 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT] A csomópont-szerkesztő módban a transzformációs fogantyúk nem jelennek meg, így nem keverednek a Bézier- és csomópontfogantyúkkal.
 - [ELLENŐRZÉS] A lézeres GitHub Actions ellenőrzés sikeres, beleértve a lézeres modell- és új interakciós teszteket. A valós böngészős egér/touch teszt még hátravan.
 - [CI-MEGJEGYZÉS] A külön 3D generátor regressziós workflow ezen a branch-en már a korábbi, a fogantyú-integrációt megelőző commitokon is hibával zárult; ez nem a lézeres CI eredménye. A hiba részletes naplója a GitHub connectoron keresztül nem volt elérhető, ezért az okát nem állítom biztosan.
+
+
+## Interakciós core – lézeres bekötés
+- [MEGVALÓSÍTOTT, CI-SIKERES] A lézeres vászon kijelölési/mozgatási és transzformációs műveletei a közös `InteractionCore`-t használják a `createLaserInteractionAdapter` adapteren keresztül; így a lézer nem külön, párhuzamos drag-motort kapott.
+- [MEGVALÓSÍTOTT] Az adapter a dokumentum mindenkori aktuális példányát követi, ezért az undo/redo utáni dokumentumcsere sem hagy elavult referenciát.
+- [TESZTELT] Az interakciós teszt a közös core-on keresztül ellenőrzi a milliméteres mozgatást, a sarokfogantyús méretezést és a forgatást.
+- [KÉSŐBBI 3D LÉPÉS] A 3D adapter jelenleg szerződéses híd; a 3D editorba való bekötést csak a lézeres mobil/desktop elfogadási tesztek után végezzük.
