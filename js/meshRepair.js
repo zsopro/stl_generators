@@ -32,8 +32,9 @@ function findBoundaryLoops(indices){
   }
   return {loops,openBoundaryCount:boundary.length};
 }
-export function repairMeshConservatively(mesh){
+export function repairMeshConservatively(mesh,options={}){
   validateRepairInput(mesh);
+  const capPlanarBoundaries=options.capPlanarBoundaries!==false;
   const kept=[],keptFaceIds=[],seen=new Set();let removedDegenerate=0,removedDuplicate=0;
   for(let i=0;i<mesh.indices.length;i+=3){
     const a=mesh.indices[i],b=mesh.indices[i+1],c=mesh.indices[i+2];
@@ -46,7 +47,7 @@ export function repairMeshConservatively(mesh){
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],positions[i+k]);max[k]=Math.max(max[k],positions[i+k]);}
   const diagonal=Math.hypot(max[0]-min[0],max[1]-min[1],max[2]-min[2]),tolerance=Math.max(1e-5,diagonal*1e-5);
-  for(const loop of boundary.loops){
+  for(const loop of (capPlanarBoundaries?boundary.loops:[])){
     const center=[0,0,0];for(const vertex of loop)for(let k=0;k<3;k++)center[k]+=positions[vertex*3+k]/loop.length;
     const a=loop[0],b=loop[1],c=loop[2],u=[positions[b*3]-positions[a*3],positions[b*3+1]-positions[a*3+1],positions[b*3+2]-positions[a*3+2]],v=[positions[c*3]-positions[a*3],positions[c*3+1]-positions[a*3+1],positions[c*3+2]-positions[a*3+2]];
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],nl=Math.hypot(...n);if(nl<1e-12){skippedLoops++;continue;}
