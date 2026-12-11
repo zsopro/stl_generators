@@ -182,3 +182,34 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - A sugár/letörés méretét a rendszer a téglatest legkisebb félméretéhez viszonyítva korlátozza.
 - A létrejövő eredmény származtatott mesh objektum lesz, amelynek metaadatai megőrzik a művelet típusát. A forrásprimitív helyére kerül, Undo-val visszaállítható.
 - **Korlát:** ez nem tetszőleges háló bármelyik élének kijelölhető fillet/chamfer művelete. Jelenleg kizárólag parametrikus téglatest minden élére alkalmazható; a felületi felbontás az implicit felület mintavételezéséből ered, ezért a böngészős minőség/terhelés ellenőrzése szükséges.
+
+## Felzárkóztatási iteráció – 4–7. szakasz (2026-12-11)
+
+### 4. szakasz – Parametrikus Inspector
+- A geometriai paraméterek numerikus mezői már elérhetők a primitívekhez.
+- Az objektumnév, láthatóság és zárolás szerkeszthető.
+- Új objektumszín mező került az Inspectorba; a színváltozás egyetlen visszavonható műveletként kerül a jelenetbe.
+- A Generic Asset adapter most az objektum saját színét adja át anyagszínként, nem minden objektumhoz fix alapértelmezett színt.
+- Nyitott: a numerikus mező–slider páros, részletes anyag/átlátszóság kezelés, minőségi presetek és a valós böngészős UX-ellenőrzés.
+
+### 5. szakasz – Előzmények és dokumentumkezelés
+- 20 lépéses Undo/Redo, húzás-tranzakciók, helyi IndexedDB mentés, projektek listázása, betöltése és törlése már implementálva.
+- Betöltéskor a jelenetvalidálás, kijelölés- és előzményürítés a vezérlőrétegben történik.
+- A tárolás böngészőnként/helyi eszközönként különálló; felhőszinkron nincs.
+- Nyitott: automatikus munkamenet-helyreállítás, dokumentumséma-migrációs stratégia és megszakadt/hibás mentés felhasználói tesztje.
+
+### 6. szakasz – Core és export integráció
+- Parametrikus jelenetből Generic Asset készül, a látható objektumok külön meshként, transzformált világkoordinátában kerülnek átadásra.
+- A közös Export Manager a regisztrált exportadaptereket használja.
+- Az objektumszínek most már megőrződnek az anyag-hozzárendelésben.
+- Nyitott: valós böngészős STL/3MF/OBJ/PLY/glTF/GLB export, többobjektumos 3MF szín- és slicer-ellenőrzés, export utáni független validálás.
+
+### 7. szakasz – Geometriai műveletek és kernel
+- Manifold WASM 3.5.5 adapter: union, subtract, intersect.
+- A Boolean eredmény származtatott meshként kerül a jelenetbe; az operandusok Undo-val visszaállíthatók.
+- Téglatest összes élére első fillet/chamfer megoldás készült implicit felületből.
+- Új független strukturális ellenőrző vizsgálja a kernelből érkező mesh indexeit, degenerált és duplikált háromszögeit, nyitott/nem-manifold éleit, élirány-konzisztenciáját és térfogatát; a kernel által közölt térfogattal is összeveti.
+- Nyitott: a valódi CDN/WASM böngészős futás, a fillet/chamfer geometriai minőségének vizuális és metrológiai ellenőrzése, összetett/hibás bemeneti esetek, valamint a kernel-alternatívák dokumentált összehasonlítása.
+- A jelenlegi fillet/chamfer nem tetszőleges élkijelölés: kizárólag parametrikus téglatest összes élére alkalmazható.
+
+**Állapotjelölés:** az itt felsorolt „implementált” kifejezés forráskódba került funkciót jelent. A mock/Node teszt nem bizonyít valós böngészős WASM-, WebGL- vagy szeletelő-kompatibilitást.
