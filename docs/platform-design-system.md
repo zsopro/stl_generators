@@ -249,3 +249,43 @@ Státuszjelölések a kapcsolódó dokumentumokban: **TERVEZETT** = elfogadott t
 
 ### Következő munkacsomag
 Az ötödik szakasz a kategóriatémák és témakezelés teljes összehangolása. Ezt követheti a munkafolyamat-sablonok migrációja. A Generátorok kategória külön, későbbi áttekintést kap, miután a párhuzamos átalakítása lezárult.
+
+
+## 12. Bevezetés – 5–10. szakasz (2026-12-12)
+
+A második implementációs kör a Generátorok munkafelületeinek és generátorlogikájának módosítása nélkül készült. A főoldali Generátorok csempe és a kategóriajegyzék megmaradt, mert ezek a platform navigációs térképének részei; a generátorok belső Studio-felületeihez nem nyúltunk.
+
+### 5. szakasz – Kategóriatémák
+- [MEGVALÓSÍTOTT] A főoldali kategóriacsempék a közös kategória-tokenekből kapnak hangsúlyszínt.
+- [MEGVALÓSÍTOTT] A kategóriaoldal a betöltött kategóriaazonosító alapján beállítja a `data-category` témát.
+- [MEGVALÓSÍTOTT] A kategóriaszín csak az akcentusokat, jelölőket és fókuszállapotokat vezérli; a globális felületi és státuszszínek közösek.
+
+### 6. szakasz – Munkafolyamat-sablonok
+- [MEGVALÓSÍTOTT – ALAPRÉTEG] A közös UI-komponensréteg újrahasználható workflow-fejléc, munkaterület-rács, főpanel, oldalsó panel, eszköztár és szemantikus állapotjelző osztályokat kapott.
+- [MEGVALÓSÍTOTT – INTEGRÁCIÓS ALAP] A Háló import/javítás, Lézer vektorszerkesztő, Lézer képelőkészítő és általános eszköz-előnézeti oldalak betöltik a közös token- és shell-stílusokat.
+- [KORLÁTOZÁS] Ez a közös elrendezési alap nem állítja, hogy a még tervezett Konverter, Nyomtatás vagy Viewer funkciómotorjai elkészültek. Ezek a saját munkafolyamatuk szerint épülhetnek rá.
+
+### 7. szakasz – Reszponzív és mobil rendszer
+- [MEGVALÓSÍTOTT] A főoldali kártyarács mobilon egy oszlopra vált; a kártyák és fókuszállapotok a közös tokeneket használják.
+- [MEGVALÓSÍTOTT] A kategóriaoldal asztali kategóriasávot és külön mobil kategóriamenüt használ; a mobil menü Escape-re és külső kattintásra bezár.
+- [MEGVALÓSÍTOTT] A kategóriaoldali rács mobilon egyoszlopos, a munkafolyamat-panelek közös sablonja 820 px alatt egymás alá rendeződik.
+- [BÖNGÉSZŐBEN ELLENŐRIZENDŐ] Valós eszközön a fókusz, görgetés, érintési célméret és különböző képernyőméretek.
+
+### 8. szakasz – Kategóriák átvezetése
+- [MEGVALÓSÍTOTT – NAVIGÁCIÓS RÉTEG] Mind a nyolc kategória a közös főoldali csempékről és kategóriaoldali navigációból elérhető.
+- [MEGVALÓSÍTOTT – OLDALKERET] A Háló és Lézer aktív munkafelületei betöltik a közös design tokeneket és shell-szabályokat.
+- [KIZÁRÁS] A Generátorok eszközoldalai, a 3D Studio, a Litofán, a Dombormű és a Kulcstartó belső működése nem módosult. A kategóriacsempe és a kategóriajegyzék csak navigációs szinten maradt elérhető.
+- [TERVEZETT] A még nem létező Nyomtatás, Konvertálás, Nézegetők és Textúrák eszközmotorjai nem válnak működő funkcióvá pusztán a kategóriaoldal elkészültével.
+
+### 9. szakasz – Keresztkategóriás integráció
+- [MEGVALÓSÍTOTT] A főoldal és a kategóriaoldalak között egységes, közvetlen navigáció van; a kategóriaoldalak mind a nyolc kategóriát elérik.
+- [MEGVALÓSÍTOTT] A kategóriacsempék és az eszközcsempék az elérhető/tervezett állapotot szövegesen is közlik; a szín önmagában nem jelzi a státuszt.
+- [MEGVALÓSÍTOTT] A Háló és Lézer oldalak közös tokenforrást töltenek be, így a kategóriahangsúlyok és globális státuszszínek külön kezelhetők.
+
+### 10. szakasz – Vizuális és használhatósági végellenőrzés
+- [MEGVALÓSÍTOTT] Létrejött a `tests/platform-design-system.test.js` statikus regressziós teszt a tokenekre, a főoldali kategóriákra, a kategóriaoldali navigációra, a mobilstílusokra és a nem-generátor munkafelületek közös stílusbetöltésére.
+- [MEGVALÓSÍTOTT] A teszt bekerült az `npm test` folyamatba `test:platform-ui` néven.
+- [NEM FUTTATOTT] Ebben a munkamenetben nem futott Node/npm teszt, nem készült böngészős screenshot-ellenőrzés, és nem történt Android/desktop kézi használhatósági teszt. Ezért a szakasz kód- és tesztelőkészítési része elkészült, a valós UI-végellenőrzés még nyitott.
+
+### Végső hatókör
+A 10 szakasz közös platformrétegének és navigációs/UI-alapjának implementációja elkészült. Ez nem jelenti azt, hogy minden felsorolt kategóriában már létezik teljes funkcionalitású eszköz. A kategóriajegyzékben a `planned` állapot továbbra is tervezett funkciót jelent. A Generátorok külön migrációja és belső felületének felülvizsgálata későbbi, önálló munkacsomag.
