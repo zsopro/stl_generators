@@ -1,6 +1,7 @@
 /** Versioned, renderer-independent document model for the Parametric 3D Studio. */
 export const PARAMETRIC_SCENE_SCHEMA_VERSION = 1;
 const PRIMITIVE_TYPES = new Set(["box", "cylinder", "sphere", "cone"]);
+const DEFAULT_GROUPS = () => [];
 const DEFAULT_TRANSFORM = () => ({ position: [0, 0, 0], rotationDeg: [0, 0, 0], scale: [1, 1, 1] });
 
 function finiteVector(value, label, { positive = false } = {}) {
@@ -44,7 +45,7 @@ function normalizeObject(object, index) {
   finiteVector(transform.rotationDeg, `${id}.rotationDeg`);
   finiteVector(transform.scale, `${id}.scale`, { positive: true });
   return {
-    id, name: String(object.name || `Object ${index + 1}`), type: object.type,
+    id, name: String(object.name || `Object ${index + 1}`), type: object.type, groupId: object.groupId == null ? null : String(object.groupId),
     parameters: normalizeParameters(object.type, object.parameters),
     transform: { position: [...transform.position], rotationDeg: [...transform.rotationDeg], scale: [...transform.scale] },
     visible: object.visible !== false, locked: object.locked === true
@@ -87,7 +88,7 @@ export function updateParametricObject(scene, objectId, patch) {
 export function removeParametricObject(scene, objectId) {
   validateParametricScene(scene);
   if (!scene.objects.some(object => object.id === objectId)) return scene;
-  return { ...scene, objects: scene.objects.filter(object => object.id !== objectId) };
+  const objects = scene.objects.filter(object => object.id !== objectId);\n  const groups = (scene.groups || []).filter(group => objects.some(object => object.groupId === group.id));\n  return { ...scene, objects, groups };
 }
 export function cloneParametricScene(scene) {
   validateParametricScene(scene);
