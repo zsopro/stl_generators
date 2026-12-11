@@ -6,7 +6,7 @@ export function addObject(doc,obj){
   const layerId=doc.layers?.some(layer=>layer.id===obj.layerId)?obj.layerId:(doc.activeLayerId||fallbackLayer);
   const item={
     id:"v"+doc.nextId++,type:obj.type,x:obj.x??0,y:obj.y??0,w:obj.w??0,h:obj.h??0,rotation:obj.rotation??0,
-    points:Array.isArray(obj.points)?obj.points:[],fill:obj.fill??"none",
+    points:Array.isArray(obj.points)?obj.points:[],rings:Array.isArray(obj.rings)?obj.rings:[],fill:obj.fill??"none",
     stroke:obj.stroke??"#111827",strokeWidth:obj.strokeWidth??.5,
     visible:obj.visible!==false,groupId:obj.groupId??null,closed:obj.closed===true,operation:normalizeOperation(obj.operation),analysisSource:obj.analysisSource??null,text:obj.text??"",fontSize:obj.fontSize??12,fontFamily:obj.fontFamily??"Arial",cornerRadius:obj.cornerRadius??4,imageSource:obj.imageSource??"",imageData:obj.imageData??"",rasterWidth:obj.rasterWidth??0,rasterHeight:obj.rasterHeight??0,sourceWidth:obj.sourceWidth??0,sourceHeight:obj.sourceHeight??0,rasterOptions:obj.rasterOptions??null,layerId
   };
@@ -14,9 +14,10 @@ export function addObject(doc,obj){
 }
 
 export function bounds(object){
-  if(object.points?.length){
+  if(object.points?.length||object.rings?.length){
     const points=[];
-    for(const point of object.points){points.push(point);if(point.in)points.push(point.in);if(point.out)points.push(point.out);}
+    const source=object.rings?.length?object.rings.flatMap(ring=>ring.points||[]):(object.points||[]);
+    for(const point of source){points.push(point);if(point.in)points.push(point.in);if(point.out)points.push(point.out);}
     const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
     return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
   }
