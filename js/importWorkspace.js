@@ -5,6 +5,9 @@ import { repairMeshConservatively } from "./meshRepair.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
+import { createAssetFromImportedMesh } from "./studioAssetAdapters.js";
+import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
+import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $ = id => document.getElementById(id);
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
@@ -72,7 +75,7 @@ function resetResults(){
   $("diagnosticSummary").textContent="Még nem futott";
   const list=$("diagnosticList");list.replaceChildren();const li=document.createElement("li");li.className="iw-placeholder";li.textContent="Tölts be egy modellt, majd indítsd el az ellenőrzést.";list.append(li);
   $("runDiagnostics").disabled=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javítás";$("repairMesh").className="iw-button iw-repair-action";
-  $("exportStl").disabled=true;showEmptyPreview();
+  $("exportStl").disabled=true;const advanced=$("openExportManagerBtn");if(advanced)advanced.disabled=true;showEmptyPreview();
 }
 function showMetadata(result){
   const m=result.mesh;$("fileName").textContent=m.sourceName;$("fileFormat").textContent=m.format.toUpperCase();$("formatChip").textContent=m.format.toUpperCase();
@@ -126,7 +129,7 @@ async function repairMesh(){
       repaired=null;renderChecks(checks,"Javítás sikertelen");$("repairMesh").textContent="Javítás sikertelen";$("repairMesh").className="iw-button iw-repair-action is-failed";showMesh(result.mesh);
       setStatus("A javítás nem volt elegendő. A részleteket a vizsgálati listában látod; letöltés nem engedélyezett.",true);
     }else{
-      repaired=result.mesh;checks.push({name:"Javítás utáni visszaellenőrzés",status:"pass",detail:"A geometriai és él-topológiai ellenőrzés sikeres."});
+      repaired=result.mesh;const advanced=$("openExportManagerBtn");if(advanced)advanced.disabled=false;checks.push({name:"Javítás utáni visszaellenőrzés",status:"pass",detail:"A geometriai és él-topológiai ellenőrzés sikeres."});
       renderChecks(checks,"Javítás sikeres");showMesh(repaired);$("vertexCount").textContent=fmt(repaired.vertexCount);$("triangleCount").textContent=fmt(repaired.triangleCount);$("previewMeta").textContent=fmt(repaired.triangleCount)+" háromszög · javított nézet";
       $("repairMesh").textContent="✓ Javítva";$("repairMesh").className="iw-button iw-repair-action is-success";$("exportStl").disabled=false;setStatus("A javítás és a visszaellenőrzés sikeres. A letöltés engedélyezve.");
     }
@@ -159,4 +162,9 @@ const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventLi
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
 $("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Háló importálás és javítás",checks:lastChecks,context:"3D STL Stúdió – Háló importálás és javítás"}));
-resetResults();initViewer();
+resetResults();
+registerThreeGltfExporters();
+mountExportManagerDialog();
+const importedExportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!repaired)throw new Error("A közös exporthoz előbb sikeresen javítsd és ellenőrizd a hálót.");return createAssetFromImportedMesh(repaired,{name:repaired.sourceName||"Importált modell"});}});
+importedExportUI.bind();
+initViewer();
