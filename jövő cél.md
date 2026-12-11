@@ -201,3 +201,23 @@ A következő fejlesztési ciklusban kizárólag a 0–1. szakasz induljon el:
 5. dokumentáció és fájltérkép frissítése.
 
 Ezzel stabil alapot hozunk létre anélkül, hogy túl korán bonyolult UI-t, AI-t vagy tanulási rendszert építenénk.
+
+
+## 1. szakasz – első implementációs kör (2026-12-11)
+
+**Státusz: részben megvalósítva; a CI-visszaellenőrzés még hátravan.**
+
+Elkészült kódban:
+- `js/intelligentMeshRepair/meshClone.js` – védett másolatkészítés typed array, ArrayBuffer, DataView, tömb és egyszerű objektum metaadatok számára; a közös bufferrel rendelkező nézetek kapcsolata a másolatban is megmarad.
+- `js/intelligentMeshRepair/repairSession.js` – privát forrásmesh-snapshot, másolatot visszaadó getterek, forrásmesh szerkezeti ellenőrzése, jelöltregiszter és egyszerre egy aktív jelölt kiválasztása.
+- `js/intelligentMeshRepair/repairCandidate.js` – független mesh-példány, stratégiaazonosító, metaadat/diagnosztika másolat, valamint korlátozott állapotgép.
+- `tests/intelligent-mesh-repair-core.test.js` – klónozás, forrásvédelem, jelöltek függetlensége, attribútum- és anyagmegőrzés, hibás bemenet és állapotátmenetek tesztjei.
+- A core teszt bekerült a `test:export` futtatási csoportba, így a teljes `npm test` részeként is lefut.
+
+**Szándékos korlátok ebben a körben:**
+- Nincs még legacy javítóadapter, mintafelismerés, javítási algoritmus, viewer-előnézet vagy UI-integráció.
+- Nincs még undo/redo és munkamenet-újraállítás; ezekhez a műveleti napló és a jelöltgenerálás szerződését előbb stabilizálni kell.
+- A forrásazonosító jelenleg munkamenet-azonosító, nem tartalom-fingerprint. A fingerprintet a későbbi provenance-rétegben, stabil hash-stratégiával kell bevezetni.
+- A `verified` állapot csak azonosított, sikeres verifier-eredménnyel érhető el; az `applied` állapot csak ezt követően engedélyezett.
+- A CI sikeréről csak a GitHub Actions futás befejezése után számolunk be.
+
