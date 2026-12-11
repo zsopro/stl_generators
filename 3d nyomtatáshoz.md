@@ -1213,3 +1213,19 @@ A `tests/export-manager.test.js` már tényleges OBJ/MTL és ASCII/bináris PLY 
 - A CI `npm run validate:exports` lépése sikeresen lefutott: **31 független szerkezeti ellenőrzés PASS**, továbbá a teljes Node regressziós tesztkészlet **17/17 PASS**, a generátor tesztek **9/9 PASS**.
 
 **Amit ez még nem bizonyít:** a fájlok külső szeletelőben/CAD programban való megnyitását és a Three.js GLTFExporter valós böngészős futását. A glTF/GLB Node-teszt jelenleg mock exporterrel a scene-összeállítást és a konténerfejlécet ellenőrzi; valódi GLB interoperabilitási teszt és Bambu Studio/Blender kézi elfogadási teszt még szükséges.
+
+
+## 2.4. Mesh Repair – bemeneti szerződés és attribútumkezelés (2026-12-11)
+
+A közös javítómotor a javítás megkezdése előtt ellenőrzi a mesh belső konzisztenciáját:
+
+- a pozíciótömb hossza hárommal osztható, és megfelel a megadott csúcsszámnak;
+- a háromszögindex-lista hossza hárommal osztható, és megfelel a háromszögszámnak;
+- minden koordináta véges, minden index egész és a csúcstartományon belüli;
+- a vertexColors (RGB/RGBA), UV, normál és háromszög-anyagindex tömbök hossza összhangban van a háló méretével.
+
+A konzervatív, síkbeli nyíláslezáráskor az új középcsúcs nem kap üres/érvénytelen attribútumot: a szín és UV a peremcsúcsok átlagából készül, a normál átlagolás után normalizálódik. Az új fedőháromszögek anyagindexe explicit, ismeretlen érték marad (0xFFFFFFFF), nem örököl önkényesen szomszédos anyagot.
+
+A forrásmesh és a hozzá tartozó tömbök változatlanok maradnak. A javítás csak új kimeneti mesh-t állít elő. A részletes regressziók a tests/mesh-repair.test.js fájlban vannak; a CI-futtatás eredményét külön kell rögzíteni, miután a GitHub Actions lefutott.
+
+**Korlát:** a síkbeli fedés továbbra sem általános lyukkitöltő algoritmus. Összetett, nem síkbeli, nagy vagy elágazó határhurkok kimaradnak, és külön diagnosztikai figyelmeztetést igényelnek. A sikeres javítás utáni független visszaellenőrzés továbbra is kötelező.
