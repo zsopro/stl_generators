@@ -13,6 +13,7 @@ import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { getLanguage, setLanguage, applyTranslationsToDOM, t } from "./i18n.js";
 import { bindStudioNavigation } from "./studioNavigation.js";
+import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
 import { renderStudioInspector } from "./inspectorRenderer.js";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
@@ -97,10 +98,7 @@ class StudioAppShell {
   }
 
   bindShellChrome() {
-    const menuBtn = document.getElementById("menuToggleBtn");
     const appMenu = document.getElementById("appMenuDrawer");
-    const appMenuBackdrop = document.getElementById("appMenuBackdrop");
-    const closeAppMenu = document.getElementById("closeAppMenuBtn");
     const collapseBtn = document.getElementById("collapseSidebarBtn");
     const sidebar = document.getElementById("catalogSidebar");
     const backdrop = document.getElementById("mobileBackdrop");
@@ -135,13 +133,7 @@ class StudioAppShell {
       }
     });
 
-    const setAppMenu = (open) => {
-      appMenu?.classList.toggle("is-open", open);
-      appMenuBackdrop?.classList.toggle("is-visible", open);
-    };
-    menuBtn?.addEventListener("click", () => setAppMenu(true));
-    closeAppMenu?.addEventListener("click", () => setAppMenu(false));
-    appMenuBackdrop?.addEventListener("click", () => setAppMenu(false));
+    const setAppMenu = bindPlatformShell();
     document.getElementById("appMenuProfileBtn")?.addEventListener("click", () => { setAppMenu(false); document.getElementById("desktopProfileAccountBtn")?.click(); });
     appMenu?.querySelectorAll("[data-open-tool]")?.forEach((button) => {
       button.addEventListener("click", () => {
