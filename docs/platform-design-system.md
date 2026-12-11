@@ -291,3 +291,18 @@ A második implementációs kör a Generátorok munkafelületeinek és generáto
 
 ### Végső hatókör
 A 10 szakasz közös platformrétegének és navigációs/UI-alapjának implementációja elkészült. Ez nem jelenti azt, hogy minden felsorolt kategóriában már létezik teljes funkcionalitású eszköz. A kategóriajegyzékben a `planned` állapot továbbra is tervezett funkciót jelent. A Generátorok külön migrációja és belső felületének felülvizsgálata későbbi, önálló munkacsomag.
+
+
+## 13. Projektkezelő – elfogadott referencia-elrendezés
+
+A projektkezelő önálló munkafelület a felhasználó által jóváhagyott két referencia kombinációjával:
+- Desktop/tablet széles nézet: első referencia – felső globális navigáció, bal oldali projektmenü, középső projektkártya-rács, jobb oldali kiválasztott projekt panel, alsó mentés/szinkron összefoglaló.
+- Mobil: második referencia – hamburgeres oldalsó projektmenü, keresés/szűrés, egymás alatti projektkártyák, lebegő helyett egyszerűen elérhető új projekt belépés, alsó rögzített öt elemű navigáció.
+- A profil menü külön tartalmazza a Profilom, Beállítások, Tárhely és szinkron, Előfizetés, Fiók és biztonság pontokat.
+
+### Implementációs határ és adatvalóság
+A projektkezelő a meglévő IndexedDB `projectRepository.js` adattárat használja. A projektlista, előnézeti forráskép, kedvencek (böngészőoldali preferencia), keresés, rendezés és helyi törlés működő kliensoldali funkció. A kiválasztott projekt Studio-ba történő átadása az app shell projektazonosító-paraméterén keresztül történik.
+
+A felhőszinkron, többeszközös konfliktuskezelés, fizetés, megosztás, valós felhasználói hitelesítés, verziótörténet és tárhelykvóta-szolgáltatás nem létező backendként jelenik meg; a felület egyértelműen jelzi a hiányzó szolgáltatásokat. A projektkezelő UI nem hoz létre hamis szinkronállapotot vagy Pro jogosultságot.
+
+A Generátorok munkafelületének és generátorlogikájának átalakítása továbbra sem része ennek a feladatnak. Az app shell csak a kiválasztott projekt visszaadásához szükséges minimális URL-hidat kapta meg.
