@@ -472,3 +472,5 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `package.json` – Az új core teszt a `test:export` csoport része.
 - `js/intelligentMeshRepair/phase-1-core.md` – Az első implementációs kör API-szerződései, állapotai és korlátai.
 - **Státusz:** az 1. szakasz adatmodelljének első magja kódban elkészült; a GitHub Actions visszaellenőrzése és a fennmaradó 1. szakasz feladatai még hátravannak.
+
+- `js/intelligentMeshRepair/repairLifecycleAuthority.js` – Belső capability tokenek a munkamenet által vezérelt kiválasztáshoz, a verifier-eredmény elfogadásához és az alkalmazott állapot beállításához; nem publikus API.
