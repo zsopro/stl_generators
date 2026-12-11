@@ -225,7 +225,7 @@ export class RepairSession {
       id: bundle.session.id
     });
     session.#sourceFingerprint = cloneMeshData(bundle.sourceFingerprint);
-    session.#journal = OperationJournal.fromSeal(bundle.journalSeal);
+    session.#journal = await OperationJournal.fromSeal(bundle.journalSeal);
     const seenIds = new Set();
     for (const item of bundle.candidates) {
       if (!item || typeof item.id !== "string" || seenIds.has(item.id) ||
