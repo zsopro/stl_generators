@@ -15,3 +15,10 @@ export function hitSelectionHandle(handles,point,tolerance=1){
  for(const handle of handles){if(Math.hypot(point.x-handle.x,point.y-handle.y)<=handle.r+tolerance)return handle;}
  return null;
 }
+
+export function getRotatedBounds(bounds,rotation=0){
+ const angle=(Number(rotation)||0)*Math.PI/180;if(Math.abs(angle)<1e-10)return {...bounds};
+ const cx=bounds.x+bounds.w/2,cy=bounds.y+bounds.h/2,c=Math.cos(angle),s=Math.sin(angle);
+ const corners=[[bounds.x,bounds.y],[bounds.x+bounds.w,bounds.y],[bounds.x+bounds.w,bounds.y+bounds.h],[bounds.x,bounds.y+bounds.h]].map(([x,y])=>({x:cx+(x-cx)*c-(y-cy)*s,y:cy+(x-cx)*s+(y-cy)*c}));
+ const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+}
