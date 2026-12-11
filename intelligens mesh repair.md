@@ -1,0 +1,222 @@
+# Intelligens Mesh Repair
+**Projekt:** stl_generators  
+**Állapot:** elfogadott architekturális és termékterv; a dokumentumban szereplő új funkciók még nem tekintendők megvalósítottnak.  
+**Cél:** megbízható, fokozatosan bővíthető, AI-takarékos hálójavító rendszer STL/3MF és később további hálóformátumok számára.
+
+## 1. Alapvető termékvízió
+
+Az Intelligens Mesh Repair ne egyszerű automatikus „lyukbetömő” legyen, hanem diagnosztikai, felhasználó által irányítható és ellenőrzött javítási környezet. A rendszer:
+- felismeri és osztályozza a hálóhibákat;
+- a javítható esetekre több, egymástól különböző javítási stratégiát képes előállítani;
+- minden javaslatot külön, nem destruktív előnézetben mutat meg;
+- lehetővé teszi, hogy a felhasználó a viewerben forgassa, nagyítsa, vizsgálja és összehasonlítsa a jelölt modelleket;
+- pontokkal, vezetővonalakkal/útvonalakkal és zárt határvonalakkal kézzel segíthesse a javítást;
+- csak a kiválasztott, ténylegesen ellenőrzött javítást alkalmazza;
+- kizárólag függetlenül visszaellenőrzött sikeres javításokból építsen tudásbázist.
+
+**Elsődleges architekturális elv:** a determinisztikus, strukturált mintafelismerés és szabályalapú javítás legyen az elsődleges motor. Az AI később kiegészítő szakértőként kapcsolódjon hozzá, ne váljon a teljes rendszer kötelező és költséges függőségévé.
+
+## 2. A strukturált rendszer és az AI együttműködése
+
+A rendszer több, egymásra épülő szintből álljon:
+
+1. **Determinista alap:** topológiai diagnosztika, hibacsoportosítás, geometriai jellemzők, szabályalapú javítások és validáció.
+2. **Mintafelismerő réteg:** ismert hibamintákhoz és ellenőrzött javítási receptekhez keres megfelelő megoldást.
+3. **Bizonytalanságmérő réteg:** jelzi, ha nincs elég megbízható találat, vagy a lehetséges megoldások kockázatosak.
+4. **AI-kiegészítő réteg (későbbi):** csak a szabályrendszer hiányosságainál, ismeretlen mintáknál vagy összetett javítási stratégiák kidolgozásánál kap szerepet.
+5. **Visszacsatolás:** az AI által javasolt új szabály vagy recept csak tesztelés és független ellenőrzés után kerülhet a strukturált tudásbázisba.
+
+A cél, hogy az ismétlődő és már megoldott problémákat később gyorsan, helyben, AI-hívás nélkül kezelje a program. Az AI ne legyen minden javítás futásidejű előfeltétele. A későbbi AI-modul cserélhető, kikapcsolható és költségkerethez köthető legyen.
+
+## 3. Diagnosztika és hibaminták
+
+A javítás előtt a rendszer rögzítse a bemeneti modell állapotát és a diagnosztika eredményét. A releváns jellemzők közé tartozhatnak:
+- nyitott élek és határhurkok száma, hossza, kerülete és alakja;
+- manifold / non-manifold élek és csúcsok;
+- komponensek száma, összefüggősége és egymáshoz viszonyított helyzete;
+- háromszögek iránya, normálok konzisztenciája;
+- degenerált és duplikált lapok;
+- önmetszések, egymást átfedő felületek, ha a vizsgálómodul képes megbízhatóan kimutatni;
+- befoglaló méret, léptékfüggetlen arányok, lokális görbület és szomszédsági/topológiai leírók;
+- fájlformátum- és importfigyelmeztetések, illetve az import során elveszett vagy nem támogatott adatok.
+
+A mintaleírók lehetőleg méret- és orientációfüggetlenek legyenek, miközben a tényleges javításhoz a világkoordináták és a modell transzformációi pontosan megmaradnak. A diagnosztika különböztesse meg a geometriai hálóhibát a sérült fájlcsomagtól.
+
+### Fontos 3MF-korlát
+
+A sérült vagy csonka 3MF két eltérő problémát takarhat:
+- **A csomag/XML részben olvasható, a háló részben visszanyerhető:** a toleráns importból kinyert geometria topológiai javítása lehetséges lehet.
+- **A modell XML vagy a szükséges geometriai adatok hiányoznak/értelmezhetetlenek:** a viewerben nincs elegendő adat a hiányzó részek rekonstruálásához. Ezt a rendszernek világosan jeleznie kell, és nem szabad úgy tennie, mintha a háló javítható lenne.
+
+A sikeres részleges import nem jelent veszteségmentes 3MF-helyreállítást. Az elveszett objektum-, transzformáció-, anyag-, szín- vagy textúraadatokat külön jelenteni kell.
+
+## 4. Több javítási javaslat – lapozható jelöltek
+
+A rendszer ne csak egyetlen „legjobb” javítást kínáljon. Ha több érvényes stratégia létezik, külön javítási jelölteket készítsen.
+
+Példa felületi visszajelzés:
+- „5 lehetséges javítási javaslatot találtunk.”
+- navigáció: **1/5**, **2/5**, … **5/5**;
+- minden jelölt külön előnézetként jelenik meg ugyanabban a viewerben;
+- a felhasználó forgathatja, nagyíthatja és közelről megvizsgálhatja a javított területet;
+- jelöltenként jelenjen meg a módszer neve, a módosított terület, a várható előny, a kockázat, a diagnosztikai eredmény és a bizalmi szint;
+- lehessen a jelölteket egymás után megtekinteni, majd egyet kiválasztani, vagy elutasítani az összeset.
+
+A jelöltek sorrendjét ne pusztán egy AI-bizalmi pontszám határozza meg. Elsődleges rangsorolási szempontok:
+1. topológiai érvényesség;
+2. a javítandó régióhoz való illeszkedés;
+3. a megváltoztatott geometria mennyisége és a forrástól való eltérés;
+4. geometriai folytonosság és lokális felületi minőség;
+5. nyomtatási alkalmasság;
+6. számítási költség és futási idő.
+
+A rendszer ne állítsa, hogy egy jelölt nyomtatásra alkalmas, amíg az ehhez szükséges ellenőrzések nem futottak le.
+
+## 5. Kézi útmutatás a felhasználótól
+
+A felhasználó a viewerben nagyíthasson a sérült részre, és adhasson geometriai útmutatást. A kézi jelölések első verzióban:
+
+### 5.1 Pontpár / pontjelölés
+- Két vagy több pont kijelölése a háló felületén vagy határán.
+- A pontok lehetnek kapcsolódási célok, referenciák vagy javítási korlátok.
+- A pontokat raycast/picking útján a modell felületéhez kell kötni, nem képernyőpixelekként tárolni.
+
+### 5.2 Vezetővonal / útvonal
+- A felhasználó vonalat vagy több pontból álló útvonalat rajzol a hiányzó felület kívánt lefutásának megadására.
+- A rendszer ezt geometriai korlátként használja, és a szomszédos meglévő felületekhez illeszti.
+
+### 5.3 Zárt határvonal / felületi régió
+- A felhasználó körberajzolhatja a javítandó nyílást vagy területet.
+- A rendszer ellenőrzi a zártságot, a pontok sorrendjét és a hálóhoz illeszthetőséget.
+- A zárt kontúr felületi kitöltés, trianguláció vagy összetettebb felület-rekonstrukció alapja lehet.
+
+### 5.4 Interakciós szabályok
+- A jelölések a modell lokális vagy világkoordinátáihoz, valamint az érintett topológiai elemekhez kapcsolódjanak; ne csak képernyőkoordinátát tároljanak.
+- Kamera forgatása/nagyítása és rajzolás ne ütközzön: a szerkesztési mód legyen egyértelműen aktiválható és kikapcsolható.
+- A kézi jelölés nem módosíthatja az eredeti hálót.
+- A jelölés visszavonható és újrarajzolható legyen.
+- A felhasználói útmutatás csak egy javítási jelölt bemenete; nem automatikusan elfogadott javítás.
+
+## 6. Nem destruktív javítási előnézet és színkódok
+
+Az eredeti modell változatlanul maradjon meg, a jelöltek pedig különálló, ideiglenes geometriaként vagy overlay-ként jelenjenek meg.
+
+Javasolt vizuális jelölés:
+- eredeti, változatlan háló: semleges szürke;
+- felismert hibás régió: piros;
+- automatikusan javasolt új felület: cián/türkiz;
+- felhasználói útmutatás alapján létrehozott rész: lila;
+- bizonytalan vagy további ellenőrzést igénylő rész: sárga.
+
+A színek ne legyenek kizárólagos információhordozók: felirat, jelmagyarázat és szükség esetén mintázat is segítse a megkülönböztetést.
+
+A preview motor:
+- különálló candidate mesheket kezeljen;
+- ne írja át az eredeti BufferGeometry-t vagy attribútumokat;
+- képes legyen az eredeti és a javított régió összehasonlítására;
+- jelenítse meg, mely csúcsok/lapok újonnan létrehozottak vagy módosítottak;
+- adjon lehetőséget az előnézet eldobására és újragenerálására.
+
+## 7. Elfogadás, véglegesítés és visszaellenőrzés
+
+A felhasználó csak a kiválasztott jelöltet véglegesíthesse. A „Javítás alkalmazása” művelet előtt és után is történjen ellenőrzés.
+
+Kötelező folyamat:
+1. Eredeti háló és diagnosztikai eredmény rögzítése.
+2. Jelölt javítás előállítása az eredeti háló másolatán.
+3. Jelölt előzetes validálása.
+4. Előnézet és felhasználói kiválasztás.
+5. A kiválasztott jelölt alkalmazása külön javított munkapéldányra.
+6. Teljes diagnosztika ismételt futtatása.
+7. Az eredeti hiba célzott ellenőrzése: például a kijelölt határhurkok megszűntek-e.
+8. Nem kívánt mellékhatások vizsgálata: új nyitott élek, non-manifold elemek, degenerált/duplikált háromszögek, inkonzisztens normálok és egyéb támogatott hibák.
+9. Fájlba exportálás után visszaolvasás és formátumspecifikus ellenőrzés.
+10. Csak sikeres ellenőrzés után jelölhető a javítás „ellenőrzött sikeresnek”, és csak ekkor válhat tudásbázis-bejegyzés alapjává.
+
+A felhasználói „elfogadom” nem azonos a technikai sikerrel. Ha a validáció sikertelen, a rendszer ne tegye a javítást tudásbázisba, és ne mutassa sikeresként.
+
+## 8. Ellenőrzött javítási tudásbázis és tanulás
+
+**Szigorú szabály: kizárólag visszaellenőrzött, sikeres javítási eset kerülhet a tudásbázisba.**
+
+Nem kerülhet be:
+- pusztán felhasználó által elfogadott, de nem validált javítás;
+- elutasított javaslat;
+- sikertelen vagy részlegesen sikeres javítás;
+- olyan javítás, amely új hibát vezetett be;
+- bizonytalan eredmény, amelynél nem futott le a szükséges ellenőrzés.
+
+Egy jóváhagyható tudásbázis-recept tartalmazza:
+- hibacsalád és normalizált geometriai/topológiai leírók;
+- a forrásmodell formátum- és importmetaadatai;
+- a javítási stratégia és paraméterei;
+- a kézi útmutatások típusa és normalizált geometriai kapcsolatai, ha voltak;
+- a javítás előtti és utáni diagnosztikai összegzés;
+- az ellenőrzési profil és eredményei;
+- receptverzió, kompatibilitási tartomány és megbízhatósági statisztika;
+- a javított régióra vonatkozó, új modellre illeszthető stratégia, nem pedig vakon újrahasznált régi koordináták.
+
+A tudásbázisban tárolt receptet új modellen újra kell illeszteni és validálni. A korábbi siker nem garancia az új modell sikerére.
+
+A sikertelen vagy elutasított próbálkozás megmaradhat az aktuális munkamenet diagnosztikai naplójában, de nem válhat jóváhagyott javítási tudássá. A későbbi tanítóadatokhoz csak elkülönített, ellenőrzött és megfelelően anonimizált adatok használhatók; nyers felhasználói modell feltöltése vagy megosztása nem lehet alapértelmezés.
+
+## 9. Hasonló hiba felismerése és javaslattétel
+
+Új modell importjakor a rendszer:
+1. diagnosztizálja a hibát;
+2. létrehozza a normalizált hibaleírást;
+3. megkeresi a hasonló, ellenőrzött recepteket;
+4. összeveti a geometriai/topológiai feltételeket;
+5. becsüli a recept alkalmazhatóságát;
+6. megfelelő egyezés esetén felajánlja a javítási stratégiát;
+7. a receptet az új modell geometriájára illeszti;
+8. külön preview-jelöltet generál;
+9. csak újabb ellenőrzés és felhasználói döntés után alkalmazza.
+
+A javaslat mindig ajánlat legyen, soha ne automatikus, visszafordíthatatlan javítás. A felület közölje, hogy a javaslat korábbi ellenőrzött mintán alapul, és mennyire hasonló a mostani hiba.
+
+## 10. Javasolt moduláris felépítés
+
+A pontos fájlnevek a tényleges integráció során véglegesítendők; a felelősségi körök:
+
+| Tervezett modul | Felelősség |
+|---|---|
+| `js/meshPatternAnalyzer.js` | Geometriai/topológiai jellemzők és hibaminták leírása |
+| `js/meshRepairCandidates.js` | Több javítási stratégia előállítása és rangsorolása |
+| `js/meshGuidedRepair.js` | Pont-, útvonal- és zárt kontúr alapú felhasználói útmutatás |
+| `js/meshRepairPreview.js` | Nem destruktív jelöltgeometria és színkódolt előnézet |
+| `js/meshRepairLearning.js` | Ellenőrzött sikeres javításból receptjelölt képzése |
+| `js/meshRepairKnowledgeBase.js` | Verziózott, ellenőrzött recepttár és keresés |
+| `js/meshRepairVerifier.js` | Javítás előtti/utáni és célzott topológiai ellenőrzés |
+| `js/meshRepairAIAdapter.js` | Későbbi, opcionális AI-integráció; szabályos adat- és eredményszerződéssel |
+
+Az alaprendszer a meglévő `js/meshRepair.js`, `js/meshImportAdapters.js`, `js/importWorkspace.js` és `js/threeViewport.js` modulokhoz adaptereken keresztül kapcsolódjon. A jelenlegi import/export útvonalakat fokozatosan kell bővíteni; a stabil működő útvonalakat nem szabad egyszerre lecserélni.
+
+## 11. Minőségi, biztonsági és teljesítményelvek
+
+- Az eredeti feltöltött fájl és az eredeti mesh soha nem módosulhat helyben.
+- Minden javítás külön munkapéldányon fusson, legyen visszavonható.
+- Nagy hálóknál a diagnosztika és a jelöltgenerálás később Web Workerbe szervezhető.
+- Legyenek memória-, csúcs-, lap-, idő- és jelöltszám-korlátok.
+- A drága önmetszés- és felületi rekonstrukciós tesztek csak indokolt esetben fussanak.
+- A tudásbázis-verzió és receptverzió legyen követhető és migrálható.
+- A javítási algoritmusok determinisztikusak és reprodukálhatók legyenek, ahol ez lehetséges.
+- A UI ne ígérjen 100%-os javíthatóságot, nyomtatási alkalmasságot vagy formátumhű helyreállítást, ha ezt nem ellenőrizte.
+- A bizonytalanságot és az ismert korlátokat a felhasználó számára érthetően jelezze.
+- Az AI adapter később kapcsolható legyen, és az alapfunkciók AI nélkül is működjenek.
+
+## 12. Elfogadási kritériumok
+
+Egy fejlesztési szakasz csak akkor tekinthető késznek, ha:
+- automatizált teszt fedi a normál és hibás eseteket;
+- az eredeti háló változatlansága igazolt;
+- a javított mesh önálló validációja megtörtént;
+- a sikertelen eset nem szennyezi a tudásbázist;
+- a felhasználói felület a valós állapotot mutatja;
+- a korábbi import/export funkciók regressziótesztjei továbbra is sikeresek.
+
+A teljes alrendszer csak akkor tekinthető első stabil kiadásnak, ha a több-jelöltes viewer, a kézi útmutatás, a visszaellenőrzött elfogadás és az ellenőrzött recepttár együtt működik.
+
+## 13. Kapcsolódó terv
+
+A szakaszos, függőségeket és belépési feltételeket is tartalmazó ütemterv a `jövő cél.md` fájlban található. A fájltérképben az alrendszer és tervezett moduljai is szerepelnek.
