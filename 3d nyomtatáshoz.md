@@ -113,8 +113,8 @@ A javító pipeline-nak a geometriai topológia módosításakor is összehangol
 
 ### Következő fejlesztési lépések
 
-- [MEGVALÓSÍTOTT, TESZTELENDŐ] Adapteralapú STL/3MF/OBJ/PLY/glTF/GLB importútvonal.
-- [MEGVALÓSÍTOTT, REGRESSZIÓTESZT SZÜKSÉGES] Javításkor a vertex színek, UV-k, normálok és háromszög-anyagindexek megőrzése.
+- [MEGVALÓSÍTOTT, CI REGRESSZIÓTESZTTEL ELLENŐRZÖTT] Adapteralapú STL/3MF/OBJ/PLY/glTF/GLB importútvonal; közös fájlméret- és hálóméret-korlátokkal.
+- [MEGVALÓSÍTOTT, CI REGRESSZIÓTESZTTEL ELLENŐRZÖTT] Javításkor a vertex színek, UV-k, normálok és háromszög-anyagindexek megőrzése.
 - [KÖVETKEZŐ] AMF importadapter és teljes round-trip tesztkészlet.
 - [KÖVETKEZŐ] Javítás utáni visszaolvasás minden támogatott exportformátumnál.
 - [KÖVETKEZŐ] Nagy hálókhoz Web Worker-alapú javítás és megszakítható folyamat.
