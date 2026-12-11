@@ -115,3 +115,12 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - Automatizáltan tesztelhető a Studio kategóriarendszer és a panelcsoport-szűrés.
 - **Még nem igazolt:** teljes npm tesztfuttatás, tényleges Android/desktop böngészős elfogadási teszt, IndexedDB recovery próba valós böngészőben, STL/3MF export gyakorlati ellenőrzése.
 - Ezért a teljes 0–7. szakasz nem minősíthető véglegesnek addig, amíg ezek a tesztek nem futnak le.
+
+
+## Használhatósági javítások – kategóriapanelek, Viewer és indulás
+- A panelcsoportok rejtett állapotát kényszerített `display:none!important` szabály védi, így a komponens saját display stílusa nem írhatja felül a kiválasztott kategóriát.
+- A beállítási csoportok nagyobb kontrasztot, térközt, címsor-elválasztást és legalább 39 px-es beviteli mezőket kaptak.
+- Desktop/tablet módban a Viewer+Inspector sor explicit módon kitölti a Studio elérhető magasságát.
+- Mobilon a Viewer sticky pozícióban marad a felső Studio eszköztár alatt, miközben az Inspector normál oldalgörgetéssel használható.
+- A közvetlen `?open=lithophane` / `?open=emboss` útvonalat korai bootstrap kezeli, így a kezdőlap nem villan fel a Studio inicializálása előtt. A generátorválasztás az URL-t is frissíti, így frissítés után ugyanaz a szerkesztő nyílik meg.
+- Vizuális elfogadási teszt desktop és Android böngészőben továbbra is szükséges.
