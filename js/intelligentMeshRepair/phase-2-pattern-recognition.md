@@ -1,7 +1,7 @@
 # Intelligens Mesh Repair – Phase 2: determinisztikus mintafelismerés
 
 **Dátum:** 2026-12-11  
-**Állapot:** első elemző és szabályalapú matcher implementálva; automatizált CI-visszaellenőrzés szükséges.
+**Állapot:** első elemző és szabályalapú matcher implementálva; a 3D workflow `test:export` csoportja 59/59 teszttel sikeres. A teljes workflowt egy külön M06 verzióeltérés állítja meg.
 
 ## Cél és határ
 
@@ -61,6 +61,6 @@ Ez a szakasz nem javítja meg a modellt. Feladata a hálóhibák determinisztiku
 - szabályalapú illesztés és stratégiajavaslat;
 - regiszterduplikáció, hibás pontszám, hibás/nagy mesh és forrásváltozatlanság.
 
-## Következő szakasz
+## CI-visszaellenőrzés\n\n- GitHub Actions run: [48709725802](https://github.com/zsopro/stl_generators/actions/runs/48709725802).\n- Mind a 7 mintafelismerési teszt sikeres; az összes `test:export` teszt 59/59 sikeres.\n- A teljes `npm test` a külön M06 image-analysis tesztnél bukik: `m06.2` elvárt, `m06.4` tényleges.\n- A laser vector editor ellenőrzés sikeres.\n\n## Következő szakasz
 
 **3. szakasz – Javítási jelöltmotor és rangsorolás.** A matcher által javasolt stratégiaazonosítókat a candidate generator fogja végrehajtható, egymástól független RepairCandidate objektumokká alakítani. Minden jelölt külön előzetes validáción megy át; automatikus véglegesítés nem lesz.
