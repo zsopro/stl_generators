@@ -29,6 +29,8 @@
   - `proposed/previewed/selected/verified → rejected|failed`
   - a selected candidate may return to `previewed` when another candidate is selected.
 - Verification requires `{ status: "pass", verifierId: "<non-empty id>" }`.
+- Candidate identity and lifecycle status are read-only to consumers.
+- Session selection, verifier acceptance and final application require internal capability tokens that are not exported through a public entry point.
 - Application is blocked unless verification passed.
 - Applied, rejected and failed candidates cannot be edited.
 
@@ -50,14 +52,11 @@ const candidate = session.createCandidate({
 });
 
 session.selectCandidate(candidate.id);
-candidate.markVerified({
-  status: "pass",
-  verifierId: "mesh-verifier-v1"
-});
-candidate.markApplied();
+// The real verifier and apply orchestrator will use internal capabilities.
+// They are intentionally omitted from this public API sketch.
 ```
 
-This example documents the intended core contract. It does not imply that a production verifier or legacy repair adapter has already been implemented.
+This example documents the intended core contract. It does not imply that a production verifier or legacy repair adapter has already been implemented. The internal lifecycle capability symbols are deliberately not part of the public API; the future verifier/apply orchestrator will be the only production caller allowed to complete those transitions.
 
 ## Test coverage added
 
