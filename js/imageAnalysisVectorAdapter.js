@@ -66,7 +66,7 @@ export function createVectorDocumentFromAnalysis(result,options={}){
       if(!pixelPoints.every(validPoint))throw new Error("A kontúr egyszerűsített pontsora érvénytelen.");
       const points=pixelPoints.map(point=>({x:originX+Number(point[0])*scaleMmPerPixel,y:originY+Number(point[1])*scaleMmPerPixel}));
       if(ring.role==="hole")holeCount++;
-      return {id:String(ring.id),role:ring.role,parentRingId:ring.parentRingId??null,points,analysisSource:{
+      return {id:String(ring.id),role:ring.role,parentRingId:ring.parentRingId===null||ring.parentRingId===undefined?null:String(ring.parentRingId),points,analysisSource:{
         kind:"m06-image-analysis",engineVersion:result.version,regionId:region.id,ringId:ring.id,
         role:ring.role,parentRingId:ring.parentRingId,sourceWidth:result.source.width,sourceHeight:result.source.height,
         areaPixels:ring.area,meanLuminance:region.meanLuminance,meanRgb:region.meanRgb||region.statistics?.meanRgb||[0,0,0],
