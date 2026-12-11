@@ -121,7 +121,7 @@ class StudioAppShell {
     const inspectorPane = document.getElementById("inspectorPane");
     const uploadInput = document.getElementById("imageUploadInput");
     document.getElementById("projectsToolbarBtn")?.addEventListener("click", () => this.openProjects());
-    document.getElementById("mobileProjectsBtn")?.addEventListener("click", () => { document.getElementById("appMenuDrawer")?.classList.remove("is-open"); document.getElementById("appMenuBackdrop")?.classList.remove("is-visible"); this.openProjects(); });
+    document.getElementById("mobileProjectsBtn")?.addEventListener("click", (event) => { event.preventDefault(); window.location.href = "./projects.html"; });
     const langSelect = document.getElementById("langSelect");
     const profileBtn = document.getElementById("profileBtn");
     const profileDialog = document.getElementById("profileDialog");
@@ -227,7 +227,7 @@ class StudioAppShell {
       }
       profileDialog?.showModal();
     });
-    document.getElementById("desktopProjectsBtn")?.addEventListener("click", () => { setProfileMenu(false); this.openProjects(); });
+    document.getElementById("desktopProjectsBtn")?.addEventListener("click", () => { setProfileMenu(false); window.location.href = "./projects.html"; });
     document.getElementById("desktopSettingsBtn")?.addEventListener("click", () => { setProfileMenu(false); document.getElementById("appMenuSettingsBtn")?.click(); });
     document.addEventListener("click", (event) => { if (!event.target.closest(".profile-menu-wrap")) setProfileMenu(false); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") setProfileMenu(false); });
