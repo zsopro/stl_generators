@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.13 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
+Állapot: M06.2–M06.14 implementálva; a 3D generátorok közvetlen compound-path fogyasztása külön következő integrációs feladat. a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
 
 ## Cél és helye az architektúrában
 
@@ -170,7 +170,7 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 - A teljes import és a részleges import ugyanazt a Vector Editor réteges, visszavonható átadási útvonalat használja.
 - A regressziós teszt több régiót szimulál, ellenőrzi a kiválasztott régió azonosítóját, a kihagyott régió számlálását és a nem létező régió elutasítását.
 
-## M06.11–M06.14 – következő implementációs bontás
+## M06.11–M06.14 – implementációs bontás
 
 A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.14 specifikációt. Az alábbi bontás ezért a meglévő M06 adatmodell és Vector Engine architektúra alapján rögzített fejlesztési sorrend, nem korábbi, már elfogadott specifikáció.
 
@@ -186,14 +186,17 @@ A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.
 ### M06.13 – Gyártási geometria ellenőrzése
 **Állapot: implementálva.** A validátor önmetszést, területet, lyukbefoglalást, parent kapcsolatot és gyűrűhatár-metszést ellenőriz; a hibás geometriát elutasítja, és nem javítja át észrevétlenül.
 
-### M06.14 – Generátor-integráció és végponttól végpontig regresszió
-- A validált régió/compound path adatok átadása a közös 3D generátor-alapnak, elsőként domborítási és litofán felhasználással.
-- Forráskép, M05 előkészítési metadata, M06 régiók, vektordokumentum és generált geometria közötti provenance-lánc megőrzése.
-- E2E regresszió: M05 → M06 → Vector Editor → mentés/visszatöltés → generátor/preview.
-- Eredeti, nyers litofán/dombor forrásfotókon végzett böngészős regresszió szükséges; a jelenlegi szintetikus fixture-ök ezt nem helyettesítik. Ehhez eredeti forrásképfájl szükséges.
+### M06.14 – Végponttól végpontig M06 → Vector regresszió
+**Állapot: implementálva a M06 és Vector Engine közötti adatfolyamra.**
+- E2E teszt: M05 előkészített raszter → M06 elemzés → validált compoundPath → Vector Document mentés/visszatöltés → lézeres vonal- és even-odd kitöltési útvonalak.
+- Ellenőrzi a külső/lyuk topológiát és a provenance lánc megőrzését.
+- A közös 3D generátorok közvetlen compoundPath fogyasztása még külön integrációs feladat; a jelenlegi E2E nem állítja, hogy a litofán/dombor 3D mesh már az M06 compound pathból épül.
+- Eredeti, nyers litofán/dombor forrásfotókon végzett böngészős regresszió továbbra is szükséges; a jelenlegi szintetikus fixture-ök ezt nem helyettesítik. Ehhez eredeti forrásképfájl szükséges.
 
 
 
 ## Korlátok
+
+A Vector Editor compound path és a lézeres toolpath adatút már topológiahelyes; a 3D litofán/dombor generátorok közvetlen compoundPath bemenete még nem része az M06.14-nek.
 
 A luminancia-alapú globális mód Otsu vagy fix küszöbölést használ; az adaptív lokális mód helyi átlagot alkalmaz. A színalapú mód szomszédos pixelek színtávolsága alapján csoportosít; nem végez szemantikus objektumfelismerést, nem állít elő kész SVG-t, és nem módosítja a forrásképet. A kontúrok pixelhatár-vonalak; a topológiai gyűrűk már külön kezelik a lyukakat és az átlós érintkezéseket, de összetett 8-konnektivitású alakzatok gyártási célú validálása továbbra is szükséges. A jelenlegi verzió nem helyettesíti a későbbi AI-alapú felismerést.
