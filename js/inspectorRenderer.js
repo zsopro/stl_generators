@@ -25,7 +25,7 @@ export function renderStudioInspector(app) {
     modeCard.className = "control-group";
     modeCard.dataset.studioSection = "mode geometry";
     modeCard.innerHTML = `
-      <h4>${t("group.modeSize")}</h4>
+      <h4>${t("group.modeSize")}</h4>\n      <label class="param-field"><span>Alakzat</span><select id="ctrlShapeSelect">${(app.catalog?.categories || []).filter(cat => !["generators"].includes(cat.id)).flatMap(cat => cat.items || []).map(item => `<option value="${item.id}" ${app.state.shapeId === item.id ? "selected" : ""}>${app.getItemLabel(item.id, item.labelKey)}</option>`).join("")}</select></label>
       <label class="param-field">
         <span>${t("param.mode")}</span>
         <select id="ctrlModeSelect">
