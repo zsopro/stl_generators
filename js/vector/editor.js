@@ -1,11 +1,11 @@
-import {createDocument} from "./document.js?v=m06-vector-v8"
-import {addObject,clone,bounds} from "./objectModel.js?v=m06-vector-v8"
+import {createDocument} from "./document.js?v=m06-vector-v9"
+import {addObject,clone,bounds} from "./objectModel.js?v=m06-vector-v9"
 import {render,exportSvg} from "./renderer.js?v=laser-transform-handles-1";
 import {SnapshotHistory} from "./history.js";
 import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject} from "./layerManager.js";
 import {resolveSelection,selectedObjects as getSelectedObjects} from "./selection.js";
 import {translateObject,resizeObjectToBounds,cloneOffsetObject} from "./transforms.js";
-import {serializeProject,parseProject} from "./projectIO.js?v=m06-vector-v8"
+import {serializeProject,parseProject} from "./projectIO.js?v=m06-vector-v9"
 import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
 import {fileToDataUrl,processRasterImage} from "../image/imagePipeline.js?v=image-pipeline-2";
 import {generateToolpaths} from "./toolpathGenerator.js?v=laser-paths-2";
