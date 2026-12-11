@@ -99,6 +99,7 @@ test("session rejects structurally inconsistent source meshes", () => {
 test("candidate lifecycle requires selection and a passing identified verifier before application", () => {
   const session = new RepairSession({ sourceMesh: fixture() });
   const candidate = session.createCandidate({ strategyId: "test" });
+  session.selectCandidate(candidate.id);
 
   assert.throws(() => candidate.markApplied(), /visszaellenőrzött/);
   assert.throws(() => candidate.markVerified({ status: "pass", verifierId: "" }), /azonosított/);
