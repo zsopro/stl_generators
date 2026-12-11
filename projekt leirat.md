@@ -285,3 +285,14 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [TESZT] Új Node tesztek ellenőrzik a módfüggő javaslatokat és a sebesség/teljesítmény mezők tartományvalidálását; a tesztek bekerültek a lézeres GitHub Actions workflow-ba.
 - [FONTOS KORLÁT] Ez az első verzió képelőkészítő és PNG-exportáló eszköz. Nem készít gépspecifikus G-code-ot, nem hitelesít gép/anyag beállításokat, és nem indít lézert. A valós géphez illesztett presetek, anyagkönyvtár, M06 képelemzés és a későbbi gépkimenet külön fejlesztési feladatok.
 - [ELLENŐRZÉS KORLÁTJA] A kód és az egységtesztek CI-be kerültek; a böngészős, mobil/asztali, valós képállományos és fizikai lézeres elfogadási tesztet még el kell végezni.
+
+
+## Közös Studio UI és mobil munkaterület
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] Létrejött a css/studioTheme.css közös navy–narancs témaváltozó-készlet, és a css/studioHeader.css egységes fejlécstílusa.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A közös téma a főoldalra, kategóriaoldalra, Kulcstartó készítőre, Parametrikus Studio oldalra, Litofán/Dombor alternatív oldalra, hálóimport oldalra, tesztlaborra és lézeres oldalakra bekötve.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A Parametrikus Studio és a Kulcstartó készítő fejléc-/színvilága közös irányba került; a funkcióspecifikus fejlécgombok nem kerültek át olyan oldalakra, ahol nincs mögöttük művelet.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A lézeres vektorszerkesztő külön Eszköztár és Beállítások kapcsolót kapott, a visszavonás/újra a közös fejlécbe került.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A lézeres mobil oldalelrendezés visszaengedi a weboldal görgetését, miközben a fejléc és az eszközsáv sticky marad; a beállítások külön panelként nyithatók.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN MÉG NEM ELLENŐRZÖTT] A kétujjas rácsnavigáció aktív állapota az utolsó ujj felemeléséig fennmarad, így a második ujj elengedése után a megmaradó ujj nem indít véletlen rajzolást.
+- A teljes UI-szabályrendszer a docs/studio-ui-design-system.md fájlban található.
+- [TESZTELENDŐ] Android Chrome normál/asztali nézet, böngészőzoom + rácszoom, eszköztár ki/be, beállítás panel ki/be, jobb kattintás és mentési/export munkafolyamatok.
