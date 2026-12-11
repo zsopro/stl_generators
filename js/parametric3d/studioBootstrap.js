@@ -140,7 +140,6 @@ $("snapToggle").addEventListener("change",event=>{if(viewport)viewport.transform
 $("snapSize").addEventListener("change",()=>{if($("snapToggle").checked)viewport?.transform.setTranslationSnap(Number($("snapSize").value));});
 document.querySelectorAll("[data-tool]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-tool]").forEach(item=>item.classList.toggle("active",item===button));const tool=button.dataset.tool;viewport?.setTool(tool==="select"?"select":tool);}));
 $("objectName").addEventListener("change",event=>{if(selected())controller.updateSelected({name:event.target.value.trim()||selected().name});});
-$("objectColor").addEventListener("input",event=>{if(selected())controller.updateSelected({color:event.target.value},{history:false,reason:"appearance-preview"});});
 $("objectColor").addEventListener("change",()=>{if(selected())controller.updateSelected({color:$("objectColor").value},{history:true,reason:"appearance"});});
 $("objectVisible").addEventListener("change",event=>{if(selected())controller.updateSelected({visible:event.target.checked});});
 $("objectLocked").addEventListener("change",event=>{if(selected())controller.updateSelected({locked:event.target.checked});});
