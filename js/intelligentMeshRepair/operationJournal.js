@@ -49,6 +49,20 @@ export class OperationJournal {
     return this.#entries.length;
   }
 
+  static fromSeal(seal) {
+    if (!seal || seal.schemaVersion !== SCHEMA_VERSION || seal.algorithm !== "SHA-256" ||
+        !Array.isArray(seal.entries) || seal.entryCount !== seal.entries.length) {
+      throw new TypeError("Cannot restore an invalid operation journal seal.");
+    }
+    const journal = new OperationJournal();
+    journal.#entries = seal.entries.map(entry => {
+      const { previousHash, hash, ...body } = entry;
+      return freezePlain(cloneMeshData(body));
+    });
+    journal.#sequence = journal.#entries.length;
+    return journal;
+  }
+
   async seal() {
     const snapshot = this.getEntries();
     let previousHash = GENESIS;
