@@ -72,3 +72,14 @@ A viewport/UI integráció még nem készült el; az eddigi eredmény nem tekint
 - A generált háló indexelt, véges koordinátájú, háromszögindex-száma 3-mal osztható.
 - A régi Litofán/Dombormű/Kulcstartó folyamatok regressziómentesek maradnak.
 - Minden új funkció külön jelzi: tervezett, implementált, automatizáltan tesztelt vagy böngészőben ellenőrzött.
+
+
+## Önálló modul-dokumentáció
+
+A Parametrikus 3D Studio három saját dokumentuma a repository gyökerében található `parametric-3d-studio/` mappában:
+
+- `parametric-3d-studio/projekt_leirat.md` – megvalósult állapot és architekturális döntések.
+- `parametric-3d-studio/jovo_tervezet.md` – termékirány, fejlesztési szakaszok és MVP-elfogadási kritériumok.
+- `parametric-3d-studio/fajlterkep.md` – a modul tényleges és tervezett fájljai, felelősségi határai.
+
+A dokumentáció külön mappában van, de a jelenlegi JavaScript-források továbbra is a közös `js/parametric3d/` könyvtárban maradnak. Ezek áthelyezése csak az importútvonalak és a build/deploy működésének együttes áttervezése után indokolt.
