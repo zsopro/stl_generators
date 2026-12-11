@@ -110,8 +110,8 @@ function loopGeometry(vertexIds, positions, diagonal, incidentNormals) {
   const normal = normalize(newell);
   const deviations = points.map(point => Math.abs(dot(point.map((value, axis) => value - centroid[axis]), normal)));
   const eigenvalues = jacobiEigenvalues(covariance).map(value => Math.max(0, value));
-  const planarSpread = Math.sqrt(eigenvalues[1] || 0);
-  const shapeRatio = planarSpread > 0 ? Math.sqrt((eigenvalues[2] || 0) / planarSpread) : 1;
+  const planarMinor = eigenvalues[1] || 0;
+  const shapeRatio = planarMinor > 0 ? Math.sqrt((eigenvalues[2] || 0) / planarMinor) : 1;
   const meanNormal = normalize(incidentNormals.reduce((sum, normalValue) => sum.map((value, axis) => value + normalValue[axis]), [0, 0, 0]));
   const scale = diagonal > 0 ? diagonal : 1;
   return {
@@ -165,13 +165,14 @@ function collectBoundaryLoops(boundaryEdges, positions, diagonal) {
       current = next;
       if (current === start) { closed = true; break; }
     }
-    const uniqueVertices = [...new Set(vertices)];
+      const uniqueVertices = [...new Set(vertices)];
+    const localEdgeCount = vertices.length > 0 ? vertices.length - (closed ? 0 : 1) : 0;
     const kind = closed && !branched ? "boundary_loop" : "boundary_open_or_branching";
     const geometry = closed && uniqueVertices.length >= 3
       ? loopGeometry(uniqueVertices, positions, diagonal, incidentNormals)
       : {
           vertexCount: uniqueVertices.length,
-          edgeCount: visited.size,
+          edgeCount: localEdgeCount,
           centroid: uniqueVertices.length
             ? uniqueVertices.map(id => pointAt(positions, id)).reduce((sum, point) => sum.map((value, axis) => value + point[axis] / uniqueVertices.length), [0, 0, 0])
             : [0, 0, 0]
