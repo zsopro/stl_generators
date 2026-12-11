@@ -12,6 +12,7 @@ export function renderStudioInspector(app) {
     if (!container) return;
 
     const existing2D = container.querySelector("#restored2dPreviews");
+    const existingM06 = container.querySelector("#m06AnalysisPanel");
     container.innerHTML = "";
     if (existing2D) {
       container.appendChild(existing2D);
@@ -106,6 +107,7 @@ export function renderStudioInspector(app) {
     container.appendChild(frameCard);
     container.appendChild(specificCard);
     container.appendChild(extraCard);
+    if (existingM06) container.appendChild(existingM06);
 
     bindStudioInspectorEvents(app);
     app.renderPaletteControls?.();
