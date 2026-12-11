@@ -21,6 +21,7 @@ import { bindPullToRefresh } from "./pullToRefresh.js";
 import { saveProject, listProjects, loadProject, deleteProject } from "./projectRepository.js";
 import { initAi3DStudioUI } from "./ai3DStudioUI.js?v=undo-history-20261209-1";
 import { UndoManager } from "./undoManager.js";
+import { ExportManagerUI } from "./exportManagerUI.js";
 
 function getShapeLabel(shapeId) {
   return t(`shape.${shapeId}`);
@@ -110,6 +111,8 @@ class StudioAppShell {
     const closeProfileBtn = document.getElementById("closeProfileBtn");
 
     bindStudioNavigation(this);
+    this.exportManagerUI = new ExportManagerUI(this);
+    this.exportManagerUI.bind();
     bindThemeSettings();
     bindPullToRefresh();
     this.bindProjectManagement();
