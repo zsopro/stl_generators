@@ -66,3 +66,8 @@ body.studio-app:has(#workspaceRoot:not([hidden])){overflow:hidden}
  #workspaceRoot .toolbar-strip #openExportManagerBtn{padding:0 8px;font-size:.66rem}
  #workspaceRoot .viewport-pane{height:clamp(245px,40dvh,330px)}
 }
+/* Category-local editor selector */
+#workspaceRoot .studio-editor-switch{display:flex;align-items:center;flex:0 0 auto}
+#workspaceRoot .studio-editor-switch select{height:34px;min-width:118px;padding:0 27px 0 10px;border:1px solid #6b594b;border-radius:9px;background:#20283a;color:#edf2fa;font:700 .72rem system-ui;accent-color:#f08a45}
+#workspaceRoot .studio-editor-switch select:focus-visible{outline:2px solid #f08a45;outline-offset:2px}
+@media(max-width:420px){#workspaceRoot .studio-editor-switch select{min-width:96px;height:32px;padding-left:7px;font-size:.66rem}}
