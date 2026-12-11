@@ -45,7 +45,8 @@ class StudioAppShell {
     this.latestModelData = null;
 
     this.state = createInitialStudioState();
-    this.undoManager = new UndoManager(this, 20);\n    this.recoverySaveTimer = null;
+    this.undoManager = new UndoManager(this, 20);
+    this.recoverySaveTimer = null;
   }
 
   async init() {
@@ -484,7 +485,8 @@ class StudioAppShell {
   updateHeaderBadges() {
     document.getElementById("navLithophaneBtn")?.classList.toggle("is-active", this.state.mode === "lithophane");
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
-    const studioTitle = document.getElementById("studioCurrentEditorTitle");\n    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";\n    const modeBadge = document.getElementById("activeModeBadge");
+    const studioTitle = document.getElementById("studioCurrentEditorTitle");
+    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";\n    const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
       modeBadge.textContent = this.state.mode === "lithophane" ? t("badge.lithophane") : t("badge.emboss");
     }
