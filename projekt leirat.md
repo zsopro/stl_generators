@@ -242,3 +242,12 @@ A dokumentációt minden érdemi fejlesztési döntés vagy fájlszerkezeti vál
 - [MEGVALÓSÍTOTT, KÓDSZINTEN] A képfeldolgozó panelen a beállítások 140 ms-os késleltetett automatikus frissítést indítanak. A kérésazonosító megakadályozza, hogy egy korábbi, lassabban lefutó feldolgozás felülírja az újabb beállítás eredményét.
 - [MEGVALÓSÍTOTT, KÓDSZINTEN] A státuszsáv a munkarács flex-layoutjának külön, nem nagyítható elemévé vált; a nagyított SVG belső görgetése nem része a státuszsávnak.
 - [MÉG HÁTRAVAN] A resize/rotate fogantyúk tényleges megjelenítése és pointeres vezérlése. A desktop jobbklikk, mobil gomb, státuszsáv zoom alatti megjelenése és élő képfeldolgozás böngészős tesztelése külön szükséges; a kódszintű megvalósítás önmagában nem igazolja a valós eszközön való hibátlan működést.
+
+
+## Lézeres objektumtranszformáció – közvetlen fogantyúk
+- [MEGVALÓSÍTOTT, CI-SIKERES] Egyetlen kijelölt objektumnál a vásznon nyolc méretező fogantyú és egy külön forgató fogantyú jelenik meg. A fogantyúk képernyőmérete a zoom változásától független.
+- [MEGVALÓSÍTOTT] A méretezés és forgatás közvetlen pointerhúzással működik; a művelet előtti állapot bekerül a SnapshotHistory előzménybe.
+- [MEGVALÓSÍTOTT] A forgatási szög a dokumentummodellben megmarad, és a vászon renderelése, hit-test rétege és SVG exportja is figyelembe veszi.
+- [MEGVALÓSÍTOTT] A csomópont-szerkesztő módban a transzformációs fogantyúk nem jelennek meg, így nem keverednek a Bézier- és csomópontfogantyúkkal.
+- [ELLENŐRZÉS] A lézeres GitHub Actions ellenőrzés sikeres, beleértve a lézeres modell- és új interakciós teszteket. A valós böngészős egér/touch teszt még hátravan.
+- [CI-MEGJEGYZÉS] A külön 3D generátor regressziós workflow ezen a branch-en már a korábbi, a fogantyú-integrációt megelőző commitokon is hibával zárult; ez nem a lézeres CI eredménye. A hiba részletes naplója a GitHub connectoron keresztül nem volt elérhető, ezért az okát nem állítom biztosan.
