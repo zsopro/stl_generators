@@ -1,6 +1,6 @@
 # M06 – Image Analysis
 
-Állapot: M06.2–M06.10 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
+Állapot: M06.2–M06.11 implementálva; a 2026-12-11-i GitHub Actions futásban az M06 tesztcsomag 26/26 teszttel, a teljes 3D regressziós workflow minden tesztcsoportja sikeresen lefutott. Az eredeti forrásfotókon végzett fotóregresszió és a M06.10 Vector Editor átadás implementálva; a böngészős, valós forrásfotós elfogadás továbbra is nyitott.
 
 ## Cél és helye az architektúrában
 
@@ -147,15 +147,23 @@ A képelemző motor tesztjei ellenőrzik a külső kontúrt és belső lyukat, a
 - Új teszt: tests/m06-vector-import-bridge.test.js; ellenőrzi az egyszeri fogyasztást, a lejáratot és a sérült/verzióidegen payload elutasítását.
 - A projekt- és editor oldali import UI böngészős kézi ellenőrzése még szükséges. A Node teszt önmagában nem bizonyítja a popup/sessionStorage böngészőviselkedést.
 
+## M06.11 – Régiószintű import
+
+- Az M06 vektoradapter támogatja a `regionIds` szűrőt: a teljes elemzés helyett kizárólag a kijelölt régiók gyűrűit készíti elő.
+- Az import-előnézetben bekapcsolható a „Csak a kijelölt régió importálása” opció. Kijelölés nélkül a művelet nem indítható el.
+- Az előnézet külön jelzi az importált és kihagyott régiók számát; a létrehozott objektumok megőrzik a kiválasztott régió eredeti azonosítóját és gyűrűprovenienciáját.
+- A teljes import és a részleges import ugyanazt a Vector Editor réteges, visszavonható átadási útvonalat használja.
+- A regressziós teszt több régiót szimulál, ellenőrzi a kiválasztott régió azonosítóját, a kihagyott régió számlálását és a nem létező régió elutasítását.
+
 ## M06.11–M06.14 – következő implementációs bontás
 
 A korábbi dokumentáció M06.10 után nem tartalmazott részletes M06.11–M06.14 specifikációt. Az alábbi bontás ezért a meglévő M06 adatmodell és Vector Engine architektúra alapján rögzített fejlesztési sorrend, nem korábbi, már elfogadott specifikáció.
 
 ### M06.11 – Régiószintű import és beállítások
-- Teljes elemzés vagy csak kijelölt régió(k) importálása.
-- Régiók külön szerkeszthető rétegre/csoportba rendezése, régiószínek és forrásazonosítók megőrzése.
-- Import-előnézetben régiónkénti objektum- és lyukszám, kihagyott régiók és validációs hibák jelzése.
-- Tesztek: kiválasztott régió, több kiválasztott régió, üres kijelölés, csoport- és provenance-megőrzés.
+<badge>Implementálva</badge>
+- Teljes elemzés vagy csak egy kijelölt régió importálása.
+- A régióazonosító és a gyűrűproveniencia megőrzése; az előnézet külön jelzi a kihagyott régiók számát.
+- Több régió együttes kijelölése és külön rétegre bontása a következő bővítés része.
 
 ### M06.12 – Compound path és lyukgeometria
 - A Vector Documentben natív, többgyűrűs compound path reprezentáció.
