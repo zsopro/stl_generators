@@ -491,7 +491,7 @@ async function run() {
   }
   const elapsed = Math.round(performance.now() - startedAt);
   summary.textContent = `Befejezve: ${passed} sikeres, ${failed} sikertelen / ${selectedTests.length} teszt.`;
-  lastRunReport = { product: "STL Generators", reportType: "browser-regression", createdAt: new Date().toISOString(), durationMs: elapsed, totals: { total: selectedTests.length, passed, failed }, tests: reportItems };
+  lastRunReport = { product: "STL Generators", reportType: "browser-regression", createdAt: new Date().toISOString(), durationMs: elapsed, environment: { userAgent: navigator.userAgent, language: navigator.language, platform: navigator.platform || "unknown", viewport: { width: window.innerWidth, height: window.innerHeight, devicePixelRatio: window.devicePixelRatio || 1 }, screen: { width: screen.width, height: screen.height }, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, totals: { total: selectedTests.length, passed, failed }, tests: reportItems };
   if (exportButton) exportButton.disabled = false;
   if (reportNote) reportNote.textContent = `A jelentés ${selectedTests.length} ellenőrzés eredményét tartalmazza.`;
   if (durationNode) durationNode.textContent = elapsed < 1000 ? `${elapsed} ms` : `${(elapsed / 1000).toFixed(2)} s`;
