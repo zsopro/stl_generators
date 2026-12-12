@@ -424,14 +424,30 @@ endsolid";
 async function run() {
   runButton.disabled = true; results.replaceChildren();
   let passed = 0, failed = 0;
+  const startedAt = performance.now();
+  const totalNode = document.getElementById("totalCount");
+  const passedNode = document.getElementById("passedCount");
+  const failedNode = document.getElementById("failedCount");
+  const durationNode = document.getElementById("duration");
+  const stateNode = document.getElementById("runState");
+  if (totalNode) totalNode.textContent = String(tests.length);
+  if (passedNode) passedNode.textContent = "0";
+  if (failedNode) failedNode.textContent = "0";
+  if (durationNode) durationNode.textContent = "Fut…";
+  if (stateNode) stateNode.textContent = "Folyamatban";
   summary.textContent = "Tesztelés folyamatban…";
   for (const test of tests) {
     const item = document.createElement("li"); item.className = "running"; item.textContent = `Fut: ${test.name}`; results.append(item);
     await new Promise(resolve => requestAnimationFrame(resolve));
     try { await test.run(); passed++; item.className = "pass"; item.textContent = `SIKERES – ${test.name}`; }
     catch (error) { failed++; item.className = "fail"; item.textContent = `HIBA – ${test.name}: ${error?.message || error}`; }
+    if (passedNode) passedNode.textContent = String(passed);
+    if (failedNode) failedNode.textContent = String(failed);
   }
+  const elapsed = Math.round(performance.now() - startedAt);
   summary.textContent = `Befejezve: ${passed} sikeres, ${failed} sikertelen / ${tests.length} teszt.`;
+  if (durationNode) durationNode.textContent = elapsed < 1000 ? `${elapsed} ms` : `${(elapsed / 1000).toFixed(2)} s`;
+  if (stateNode) stateNode.textContent = failed ? "Hibával zárult" : "Sikeresen befejezve";
   runButton.disabled = false;
 }
 
