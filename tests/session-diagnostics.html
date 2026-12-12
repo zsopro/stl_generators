@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827"><title>Munkamenet-diagnosztika · STL Generators</title>
 <link rel="stylesheet" href="../css/design-tokens.css"><link rel="stylesheet" href="../css/ui-components.css">
-<script src="../js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script>
+<script src="../js/sessionDiagnostics.js?v=session-diagnostics-20261213-4"></script>
 <script src="../js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:20px;background:#101827;color:#e8eef8;font:14px/1.5 system-ui,sans-serif}
@@ -38,7 +38,15 @@ document.getElementById("download").addEventListener("click",()=>{
  const a=document.createElement("a");a.href=url;a.download="stl-generators-session-diagnostics.json";a.click();URL.revokeObjectURL(url);
 });
 document.getElementById("clear").addEventListener("click",()=>{
- if(confirm("Biztosan törlöd a diagnosztikai naplót?")){window.STLSessionDiagnostics?.clear?.();render()}
+ if(!confirm("Biztosan törlöd a diagnosztikai naplót?")) return;
+ const cleared=window.STLSessionDiagnostics?.clear?.()===true;
+ if(cleared){
+  count.textContent="A diagnosztikai napló sikeresen törölve.";
+  host.textContent="A napló üres. Az új események ezután jelennek meg.";
+ }else{
+  count.textContent="A napló törlése nem sikerült. Ellenőrizd a böngésző tárhely-hozzáférését.";
+  render();
+ }
 });
 render();
 </script></body></html>
