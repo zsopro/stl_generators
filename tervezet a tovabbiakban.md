@@ -813,3 +813,13 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - [ELKÉSZÜLT] Meglévő böngészős tesztek csoportosítása, tesztenkénti cél- és modulmegjelölés, részletes hibakiírás, JSON-jelentés export.
 - [KÖVETKEZŐ] Új tesztcsomagok hozzáadása a Kulcstartóhoz, projektmentéshez, 3MF validátorhoz, exportálókhoz és a többi aktív modulhoz.
 - [KÉSŐBB] Playwright alapú desktop/mobil böngészős E2E tesztek, képernyőkép-összehasonlítás, valós slicer-validációs ellenőrzőlista.
+
+
+## Átmeneti Studio-belépés – 2026-12-12
+
+- [ELFOGADOTT] Amíg a teljes felhasználói fiókrendszer és adatbázis nincs napirenden, a nyilvános oldalról csak egyetlen, előre engedélyezett felhasználó léphessen be a Studio-ba, felhasználónév és jelszó megadásával.
+- [ELFOGADOTT] A megadott hitelesítő adatok pontos értékei nem kerülhetnek a repóba vagy a kliensoldali kódba; biztonságos, szerveroldali konfigurációban kell majd megadni őket.
+- [ELFOGADOTT] A böngésző/jelszókezelő szabványos mentési ajánlata legyen támogatott; az alkalmazás ne tárolja a jelszót localStorage-ban.
+- [ELFOGADOTT] A regisztráció maradjon kikapcsolva. Később kötelező lesz a jelszóerősség ellenőrzése, az e-mail-cím formátumának ellenőrzése és a visszaigazoló e-mailes címhitelesítés.
+- [HALASZTVA] Új hitelesítési háttérszolgáltatás (például Cloudflare Worker) és adatbázis bevezetése. Ezt most nem kezdjük el; a felhasználó később ismerteti a további szempontokat.
+- [FONTOS] Ez jelenleg követelmény és terv, nem működő beléptetés. A statikus GitHub Pages klienskódban tárolt jelszó nem elfogadható biztonsági megoldás.
