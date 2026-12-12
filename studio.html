@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title data-i18n="app.title">3D STL Stúdió</title>
+  <link rel="stylesheet" href="./css/layout.css?v=studio-ui-20261211-2" />
+  <link rel="stylesheet" href="./css/design-tokens.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/ui-components.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2" />
+<link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
+  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-7">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+.dashboard-home{min-height:calc(100dvh - 68px);overflow:auto;padding:clamp(34px,5vw,68px) clamp(14px,3vw,28px) 58px;background:radial-gradient(ellipse at 12% 0%,rgba(129,83,190,.18),transparent 38%),radial-gradient(ellipse at 90% 8%,rgba(69,102,160,.13),transparent 34%),var(--ds-bg-canvas)}
+.dashboard-hero{max-width:1180px;margin:0 auto}.dashboard-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--ds-brand-accent);font-size:.7rem;font-weight:850;letter-spacing:.18em}
+.dashboard-kicker:before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor}
+.dashboard-hero h1{margin:14px 0;font-size:clamp(2.2rem,5.3vw,3.8rem);line-height:1.02;letter-spacing:-.05em;color:var(--ds-text)}
+.dashboard-hero>p{max-width:720px;color:var(--ds-text-muted);font-size:.96rem;line-height:1.7}
+.dashboard-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:38px 0 16px}.dashboard-section-title h2{margin:0;font-size:1.12rem}.dashboard-section-title span{color:var(--ds-text-subtle);font-size:.72rem}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dashboard-card{--tile-accent:var(--ds-brand-accent);position:relative;display:flex;align-items:flex-start;gap:16px;min-width:0;min-height:148px;padding:20px;text-align:left;color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-radius-xl);background:linear-gradient(145deg,var(--ds-bg-raised),var(--ds-bg-surface));box-shadow:var(--ds-shadow-panel);cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.dashboard-card:before{position:absolute;inset:0 auto 0 0;width:3px;border-radius:18px 0 0 18px;background:var(--tile-accent);content:"";opacity:.8}
+.dashboard-card[data-dashboard-category="ai"]{--tile-accent:var(--ds-category-ai)}.dashboard-card[data-dashboard-category="generators"]{--tile-accent:var(--ds-category-generators)}.dashboard-card[data-dashboard-category="textures"]{--tile-accent:var(--ds-category-textures)}.dashboard-card[data-dashboard-category="mesh"]{--tile-accent:var(--ds-category-mesh)}.dashboard-card[data-dashboard-category="printing"]{--tile-accent:var(--ds-category-print)}.dashboard-card[data-dashboard-category="convert"]{--tile-accent:var(--ds-category-convert)}.dashboard-card[data-dashboard-category="viewers"]{--tile-accent:var(--ds-category-viewers)}.dashboard-card[data-dashboard-category="laser"]{--tile-accent:var(--ds-category-laser)}
+.dashboard-card:hover{transform:translateY(-2px);border-color:var(--tile-accent);background:linear-gradient(145deg,var(--ds-bg-hover),var(--ds-bg-surface))}.dashboard-card:focus-visible{outline:2px solid var(--tile-accent);outline-offset:3px}
+.dashboard-featured{background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 11%,var(--ds-bg-raised)),var(--ds-bg-surface))}
+.dashboard-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border:1px solid color-mix(in srgb,var(--tile-accent) 35%,var(--ds-border));border-radius:15px;background:color-mix(in srgb,var(--tile-accent) 12%,var(--ds-bg-canvas));color:var(--tile-accent);font-size:1.8rem}
+.dashboard-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}.dashboard-card-copy strong{font-size:.98rem;line-height:1.3}.dashboard-card-copy small{color:var(--ds-text-muted);font-size:.75rem;line-height:1.55}.dashboard-card-copy em{margin-top:3px;color:var(--tile-accent);font-size:.72rem;font-style:normal;font-weight:750}
+.dashboard-subcategory{display:inline}.dashboard-subcategory:not(:last-child):after{content:" · ";color:var(--ds-text-subtle)}.dashboard-subcategory.is-planned{color:var(--ds-text-subtle)}.dashboard-subcategory.is-live{color:var(--ds-text-muted)}
+.dashboard-footnote{margin-top:20px;padding:13px 15px;border:1px solid var(--ds-border);border-radius:var(--ds-radius-md);background:var(--ds-bg-surface);color:var(--ds-text-muted);font-size:.76rem;line-height:1.5}
+@media(max-width:900px){.studio-nav{display:none!important;visibility:hidden!important}#menuToggleBtn{display:inline-flex!important}.topbar-right{display:none!important}.topbar{height:58px!important;min-height:58px!important;flex-wrap:nowrap!important}:root{--topbar-h:58px!important}}
+@media(min-width:901px){#menuToggleBtn{display:none!important}.studio-nav{display:flex!important;visibility:visible!important}.app-menu-backdrop,.app-menu-drawer{display:none!important}}
+@media(max-width:700px){.dashboard-home{min-height:calc(100dvh - 58px);padding:32px 13px 46px}.dashboard-grid{grid-template-columns:1fr;gap:10px}.dashboard-card{min-height:118px;padding:15px}.dashboard-section-title{align-items:flex-start;flex-direction:column}.dashboard-hero>p{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){.dashboard-card{transition:none}}
+</style>
+
+  <script>
+    (function () {
+      try {
+        var tool = new URLSearchParams(location.search).get("open");
+        if (tool === "lithophane" || tool === "emboss") {
+          document.documentElement.dataset.studioBoot = tool;
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    html[data-studio-boot="lithophane"] #dashboardHome,
+    html[data-studio-boot="emboss"] #dashboardHome { display:none !important; }
+    html[data-studio-boot="lithophane"] #workspaceRoot,
+    html[data-studio-boot="emboss"] #workspaceRoot { display:block !important; }
+  </style>
+</head>
+<body class="app-body studio-app">
+  <!-- Felső sáv: összecsukható/mobil menügomb, cím, nyelvválasztó, profil/csomag jelző -->
+  <header class="topbar studio-site-header">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása" aria-controls="appMenuDrawer" aria-expanded="false"><span class="hamburger-icon">☰</span></button>
+      <a class="brand-lockup studio-brand" href="./projects.html" aria-label="3D STL Stúdió főoldal">
+        <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
+        <span class="brand-title studio-brand-title" data-i18n="app.title">3D STL Stúdió</span>
+      </a>
+    </div>
+    <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Eszközkategóriák"></nav>
+    <div class="topbar-right">
+      <div class="profile-menu-wrap"><button type="button" class="ghost-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span><span class="profile-menu-chevron">⌄</span></button><div class="desktop-profile-menu" id="desktopProfileMenu" hidden><div class="desktop-profile-menu-heading" data-i18n="menu.accountSettings">Fiók és beállítások</div><button type="button" id="desktopProfileAccountBtn">◉ <span data-i18n="menu.accountProfile">Fiók és profil</span></button><button type="button" id="desktopProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button><div class="desktop-profile-menu-divider"></div><button type="button" id="desktopSettingsBtn">⚙ <span data-i18n="menu.settings">Alapbeállítások</span></button><button type="button" id="desktopPersonalizeBtn" disabled>✦ <span data-i18n="menu.personalize">Személyre szabás</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div></div>
+    </div>
+  </header>
+
+  <div class="app-menu-backdrop" id="appMenuBackdrop"></div>
+  <aside class="app-menu-drawer" id="appMenuDrawer" aria-label="Navigáció és fiók" aria-hidden="true">
+    <div class="app-menu-header">
+      <strong data-i18n="menu.navigation">Eszközkategóriák</strong>
+      <button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button>
+    </div>
+    <div class="mobile-category-list" id="dynamicMobileNav" aria-label="Eszközkategóriák"></div>
+    
+    <div class="app-menu-header mobile-menu-account-heading"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong></div>
+    <a class="app-menu-item" id="mobileProjectsBtn" href="./projects.html">▱ <span data-i18n="nav.projects">Projektek</span></a>\n    <button type="button" class="app-menu-item" id="appMenuProfileBtn" data-i18n="menu.accountProfile">Fiók és profil</button>
+    <button type="button" class="app-menu-item" id="appMenuSettingsBtn"><span data-i18n="menu.settings">Alapbeállítások</span> <span data-i18n="menu.appearance">Megjelenés</span></button>
+    <button type="button" class="app-menu-item" id="appMenuPersonalizeBtn"><span data-i18n="menu.personalize">Személyre szabás</span> <span data-i18n="category.comingSoon">Hamarosan</span></button>
+    <div class="mobile-menu-language"><label class="lang-picker-wrap">
+        <span class="sr-only" data-i18n="ui.language">Nyelv</span>
+        <select id="langSelect" class="lang-select" aria-label="Nyelvválasztás">
+          <option value="hu">HU</option><option value="en">EN</option>
+        </select>
+      </label></div>
+  </aside>
+
+  <!-- Háttérfátyol mobil fiók (drawer) esetén -->
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+  <!-- Fő munkaterület: bal oldali készletmenü + 3D nézet + jobb/alsó beállítási sáv -->
+
+  <main class="dashboard-home" id="dashboardHome">
+    <section class="dashboard-hero">
+      <span class="dashboard-kicker" data-i18n="home.kicker">3D STL STÚDIÓ / MUNKATÉR</span>
+      <h1 data-i18n="home.title">Mivel szeretnél<br>dolgozni?</h1>
+      <p data-i18n="home.description">Válassz kategóriát, majd nyisd meg a hozzá tartozó 3D eszközt. A stúdió egy helyen gyűjti a modellezést, az AI-generálást és a nyomtatás-előkészítést.</p>
+      <div class="dashboard-section-title"><h2 data-i18n="home.categories">Eszközkategóriák</h2><span data-i18n="home.categoryCount">8 fő kategória</span></div>
+      <div class="dashboard-grid">
+        <button class="dashboard-card dashboard-featured" type="button" data-dashboard-action="ai" data-dashboard-category="ai">
+          <span class="dashboard-icon">✦</span><span class="dashboard-card-copy"><strong data-i18n="category.ai">AI 3D modellgenerátorok</strong><small class="dashboard-subcategory-list" data-dashboard-items="ai"></small><em data-i18n="category.openAi">AI 3D Stúdió megnyitása</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="emboss" data-dashboard-category="generators">
+          <span class="dashboard-icon">◇</span><span class="dashboard-card-copy"><strong data-i18n="category.generators">3D generátorok</strong><small class="dashboard-subcategory-list" data-dashboard-items="generators"></small><em data-i18n="category.openEmboss">Dombormű megnyitása</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="textures">
+          <span class="dashboard-icon">◉</span><span class="dashboard-card-copy"><strong data-i18n="category.texture">Textúrázás és UV-eszközök</strong><small class="dashboard-subcategory-list" data-dashboard-items="textures"></small><em data-i18n="category.planned">Tervezett kategória</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="mesh" data-dashboard-category="mesh">
+          <span class="dashboard-icon">⌘</span><span class="dashboard-card-copy"><strong data-i18n="category.mesh">Háló és nyomtatás-előkészítés</strong><small class="dashboard-subcategory-list" data-dashboard-items="mesh"></small><em data-i18n="category.planned">Tervezett kategória</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="lithophane" data-dashboard-category="printing">
+          <span class="dashboard-icon">▧</span><span class="dashboard-card-copy"><strong data-i18n="category.print">3D nyomtatási generátorok</strong><small class="dashboard-subcategory-list" data-dashboard-items="printing"></small><em data-i18n="category.openLitho">Litofán készítő megnyitása</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="convert">
+          <span class="dashboard-icon">⇄</span><span class="dashboard-card-copy"><strong data-i18n="category.convert">3D fájlkonverterek</strong><small class="dashboard-subcategory-list" data-dashboard-items="convert"></small><em data-i18n="category.planned">Tervezett kategória</em></span>
+        </button>
+        <button class="dashboard-card" type="button" data-dashboard-action="planned" data-dashboard-category="viewers">
+          <span class="dashboard-icon">▱</span><span class="dashboard-card-copy"><strong data-i18n="category.viewer">3D nézegetők</strong><small class="dashboard-subcategory-list" data-dashboard-items="viewers"></small><em data-i18n="category.planned">Tervezett kategória</em></span>
+        </button>
+        <button class="dashboard-card dashboard-laser-card" type="button" data-dashboard-action="laser" data-dashboard-category="laser">
+          <span class="dashboard-icon">⌁</span><span class="dashboard-card-copy"><strong data-i18n="category.laser">Lézer</strong><small class="dashboard-subcategory-list" data-dashboard-items="laser"></small><em data-i18n="category.laserSoon">Hamarosan – új eszközkategória</em></span>
+        </button>
+      </div>
+      <p class="dashboard-footnote" id="dashboardNotice" role="status"><span data-i18n="home.notice">A meglévő Litofán és Dombormű eszközök már megnyithatók. A többi kategória fokozatosan kap működő generátorokat.</span></p>
+    </section>
+  </main>
+
+  <div class="workspace" id="workspaceRoot" hidden>
+    <main class="editor-main">
+      <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
+      <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
+        <div class="studio-editor-heading" aria-label="Szerkesztő műveletek">
+          <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
+          <label class="studio-editor-switch"><span class="sr-only">Generátor kiválasztása</span>
+            <select id="studioEditorSelect" aria-label="Generátor kiválasztása">
+              <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
+            </select>
+          </label>
+          <div class="studio-heading-actions" aria-label="Munkamenet műveletek">
+            <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
+            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
+            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
+            <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
+            <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
+            <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
+          </div>
+          <button type="button" class="btn-primary compact-btn studio-export-action" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
+        </div>
+        <div class="studio-toolbar-main">
+          <div class="studio-tool-group" role="toolbar" aria-label="Nézet eszközök">
+            <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
+          </div>
+          <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák">
+            <button type="button" class="studio-tool-btn studio-category-btn category-image" data-studio-category="image" title="Kép és képkivágás" aria-label="Kép és képkivágás"><span>▧</span><small>Kép</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn category-mode" data-studio-category="mode" title="Generálási mód és alapforma" aria-label="Generálási mód és alapforma"><span>◈</span><small>Mód</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn category-geometry" data-studio-category="geometry" title="Geometria és méretek" aria-label="Geometria és méretek"><span>⬡</span><small>Geometria</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn category-frame" data-studio-category="frame" title="Keret és perem" aria-label="Keret és perem"><span>▣</span><small>Keret</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn category-material" data-studio-category="material" title="Színek és anyagok" aria-label="Színek és anyagok"><span>◉</span><small>Anyag</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn category-check" data-studio-category="check" title="Ellenőrzés és javítás" aria-label="Ellenőrzés és javítás"><span>✓</span><small>Ellenőrzés</small></button>
+          </div>
+          <div class="studio-toolbar-actions"></div>
+        </div>
+        <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
+        <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
+      </section>
+
+      <!-- Középső terület: 3D Three.js nézet + beállítási panel -->
+      <section class="ai3d-workspace" id="ai3dWorkspace" hidden aria-labelledby="ai3dTitle">
+        <div class="ai3d-heading">
+          <button type="button" class="icon-btn page-back-btn ai3d-back-btn" data-page-back data-i18n-title="nav.back" title="Vissza" aria-label="Vissza">←</button>
+          <div><span class="ai3d-eyebrow">3D STL STUDIO / AI</span><h1 id="ai3dTitle" data-i18n="ai3d.title">AI 3D Stúdió</h1><p data-i18n="ai3d.subtitle">Készíts 3D modelltervet egy képből és egy rövid leírásból.</p></div>
+          <span class="ai3d-preview-tag" data-i18n="ai3d.previewOnly">LÁTVÁNYTERV</span>
+        </div>
+        <div class="ai3d-layout">
+          <section class="ai3d-input-card">
+            <div class="ai3d-step"><span>01</span><div><strong data-i18n="ai3d.imageTitle">Referencia-kép</strong><small data-i18n="ai3d.imageHint">Tölts fel egy képet, amelyből a modell kiindul.</small></div></div>
+            <label class="ai3d-upload" for="ai3dImageInput" id="ai3dUploadDrop">
+              <input id="ai3dImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              <span class="ai3d-upload-icon">＋</span><strong data-i18n="ai3d.uploadTitle">Kép kiválasztása</strong><small data-i18n="ai3d.uploadHint">JPG, PNG vagy WebP · legfeljebb 12 MB</small>
+              <img id="ai3dImagePreview" alt="A kiválasztott referencia-kép előnézete" hidden />
+              <span id="ai3dFileName" class="ai3d-file-name"></span>
+            </label>
+            <button type="button" class="ai3d-text-button" id="ai3dRemoveImage" hidden data-i18n="ai3d.removeImage">Kép eltávolítása</button>
+            <div class="ai3d-step ai3d-prompt-step"><span>02</span><div><strong data-i18n="ai3d.promptTitle">Mit szeretnél létrehozni?</strong><small data-i18n="ai3d.promptHint">Írd le, hogyan nézzen ki a 3D modell.</small></div></div>
+            <textarea id="ai3dPrompt" maxlength="1200" rows="5" data-i18n-placeholder="ai3d.promptPlaceholder" placeholder="Például: Készíts részletgazdag, önállóan megálló 3D figurát. Őrizd meg a kép fő formáit és jellegzetes részleteit."></textarea>
+            <div class="ai3d-prompt-footer"><span data-i18n="ai3d.promptTip">A pontos méreteket később állíthatod be.</span><span id="ai3dPromptCount">0 / 1200</span></div>
+            <div class="ai3d-examples"><span data-i18n="ai3d.examples">Ötletek</span><button type="button" data-ai3d-example="Alakítsd a képen látható tárgyat letisztult, nyomtatható 3D modellé.">Tárgy</button><button type="button" data-ai3d-example="Készíts barátságos, stilizált 3D figurát, jól elkülönülő részletekkel.">Figura</button><button type="button" data-ai3d-example="Készíts domború, részletgazdag emblémát a kép alapján.">Embléma</button></div>
+            <button type="button" class="ai3d-generate-button" id="ai3dGenerateButton" disabled><span>✦</span><span data-i18n="ai3d.generate">3D modell generálása</span><small data-i18n="ai3d.comingSoon">Hamarosan</small></button>
+            <p class="ai3d-disabled-note" data-i18n="ai3d.disabledNote">Ez most csak a felület előnézete. A generálás még nincs bekapcsolva.</p>
+          </section>
+          <aside class="ai3d-result-card">
+            <div class="ai3d-result-top"><div><span class="ai3d-eyebrow" data-i18n="ai3d.resultEyebrow">MUNKATERÜLET</span><h2 data-i18n="ai3d.resultTitle">3D előnézet</h2></div><span class="ai3d-status"><i></i><span data-i18n="ai3d.waiting">Várakozik</span></span></div>
+            <div class="ai3d-empty-preview"><div class="ai3d-cube"><span></span><span></span><span></span></div><strong data-i18n="ai3d.emptyTitle">Itt jelenik majd meg a modelled</strong><p data-i18n="ai3d.emptyHint">A kép és a leírás megadása után a generált 3D modell interaktív előnézete látható itt.</p></div>
+            <div class="ai3d-specs"><div><span data-i18n="ai3d.output">Kimenet</span><strong>GLB · STL · 3MF</strong></div><div><span data-i18n="ai3d.units">Mértékegység</span><strong>mm</strong></div><div><span data-i18n="ai3d.printCheck">Nyomtathatóság</span><strong data-i18n="ai3d.printPending">Ellenőrzés később</strong></div></div>
+          </aside>
+        </div>
+        <div class="ai3d-footer-note"><span>ⓘ</span><span data-i18n="ai3d.privacyNote">A kiválasztott kép egyelőre csak ebben a böngészőben jelenik meg; nem töltődik fel és nem indul feldolgozás.</span></div>
+      </section>
+      <div class="viewport-and-inspector" id="classicStudioWorkspace">
+        <section class="viewport-pane" aria-label="3D előnézet">
+          <div id="threeViewportContainer" class="three-container"></div>
+          <div class="viewport-toolbar"><span class="viewport-mode-label">3D ELŐNÉZET</span><span class="viewport-view-chip">360° · MM</span></div>
+          <div class="viewport-hint" data-i18n="ui.touchHint">
+            1 ujj: forgatás · 2 ujj: nagyítás (pinch zoom)
+          </div>
+        </section>
+
+        <aside class="inspector-pane" id="inspectorPane" aria-label="Paraméterek">
+          <div id="modePanelContainer"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+
+  <dialog class="modal-dialog export-manager-dialog" id="exportManagerDialog" aria-labelledby="exportManagerTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="export-manager-eyebrow">3D STUDIO / EXPORT</span>
+          <h3 id="exportManagerTitle">Export Manager</h3>
+          <p>Válaszd ki a modellhez használni kívánt fájlformátumot.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeExportManagerBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body export-manager-body">
+        <label class="export-manager-label" for="exportFormatSelect">Kimeneti formátum</label>
+        <select id="exportFormatSelect" class="search-input export-format-select"></select>
+        <div id="exportManagerWarnings" class="export-manager-info" aria-live="polite"></div>
+        <div id="plyEncodingRow" class="export-manager-option" hidden>
+          <label for="plyEncodingSelect">PLY kódolás</label>
+          <select id="plyEncodingSelect" class="search-input">
+            <option value="binary">Bináris little-endian (ajánlott)</option>
+            <option value="ascii">ASCII (szöveges)</option>
+          </select>
+        </div>
+        <div class="export-manager-footer">
+          <span>Az STL és 3MF a meglévő, bevált exportálóval készül.</span>
+          <button type="button" class="btn-primary" id="runExportButton">Exportálás indítása</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Globális megjelenési beállítások -->
+  <dialog class="modal-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="appearanceTitle">Alapbeállítások</h3>
+          <p class="appearance-subtitle">Az alkalmazás színtémája</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeAppearanceBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body appearance-options">
+        <section class="interaction-settings" aria-labelledby="interactionSettingsTitle">
+          <h4 id="interactionSettingsTitle" data-i18n="settings.interactionTitle">Érintési beállítások</h4>
+          <label class="interaction-setting-row" for="pullRefreshToggle">
+            <span><strong data-i18n="settings.pullRefresh">Lehúzásos frissítés</strong><small data-i18n="settings.pullRefreshHint">A felső eszköztáron lefelé húzva újratölti az oldalt.</small></span>
+            <input id="pullRefreshToggle" type="checkbox" />
+          </label>
+          <p class="interaction-setting-note" data-i18n="settings.screenshotNote">A képernyőkép tiltását a böngésző vagy az Android szabályozza; a weboldal ezt nem tudja kapcsolni.</p>
+        </section>
+        <button type="button" class="theme-option" data-theme-choice="orange-red" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-orange"></span>
+          <span><strong>Narancs – piros</strong><small>Meleg, élénk kiemelés</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="green" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-green"></span>
+          <span><strong>Zöld – sötétzöld</strong><small>Természetes, visszafogott</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="yellow" aria-pressed="false">
+          <span class="theme-swatch theme-swatch-yellow"></span>
+          <span><strong>Sárga – sötétsárga</strong><small>Kontrasztos, jól látható</small></span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog class="modal-dialog projects-dialog" id="projectsDialog" aria-labelledby="projectsTitle">
+    <div class="modal-card">
+      <div class="modal-header projects-modal-header">
+        <div>
+          <h3 id="projectsTitle" data-i18n="projects.title">Projektek</h3>
+          <p data-i18n="projects.subtitle">Mentsd el a munkádat, és folytasd később.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeProjectsBtn" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body projects-modal-body">
+        <section class="project-editor-card" aria-labelledby="projectEditorTitle">
+          <div class="project-section-heading">
+            <span class="project-section-icon" aria-hidden="true">✦</span>
+            <div>
+              <strong id="projectEditorTitle" data-i18n="projects.saveCurrent">Aktuális munka mentése</strong>
+              <small data-i18n="projects.saveHint">Adj nevet a projektnek.</small>
+            </div>
+          </div>
+          <label class="project-name-label" for="projectNameInput" data-i18n="projects.name">Projekt neve</label>
+          <input id="projectNameInput" class="search-input project-name-input" type="text" maxlength="100" data-i18n-placeholder="projects.namePlaceholder" placeholder="Adj nevet a projektnek" />
+          <div class="project-actions">
+            <button type="button" class="btn-primary project-save-primary" id="saveProjectBtn" data-i18n="projects.save">Projekt mentése</button>
+            <button type="button" class="ghost-btn project-save-secondary" id="saveProjectAsNewBtn" data-i18n="projects.saveAsNew">Másolat mentése</button>
+          </div>
+        </section>
+        <p id="projectsStatus" class="projects-status" role="status" aria-live="polite"></p>
+        <div class="projects-list-heading" data-i18n="projects.savedProjects">Mentett projektek</div>
+        <div id="projectsList" class="projects-list"></div>
+        <p class="projects-storage-note"><span aria-hidden="true">ⓘ</span> <span data-i18n="projects.localOnly">A projektek ezen a böngészőn, helyben tárolódnak. Másik eszközön nem jelennek meg automatikusan.</span></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Alap profil / előfizetés / státusz modális ablak -->
+  <dialog class="modal-dialog" id="profileDialog">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="profile.title">Profil és előfizetés</h3>
+        <button type="button" class="icon-btn" id="closeProfileBtn">✕</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/toolDirectory.js?v=tool-directory-20261210-1"></script>
+  <script type="module" src="./js/dashboardCategoryStatus.js?v=dashboard-status-20261211-2"></script>
+  <script type="module" src="./js/appShell.js?v=studio-universal-20261212-3"></script>
+
+  <script>
+    (() => {
+      const home = document.getElementById("dashboardHome");
+      const workspace = document.getElementById("workspaceRoot");
+      const notice = document.getElementById("dashboardNotice");
+      const openModule = (id) => {
+        home.hidden = true;
+        workspace.hidden = false;
+        const target = document.getElementById(id);
+        target?.click();
+        window.scrollTo({top:0,behavior:"instant"});
+      };
+      document.querySelectorAll("[data-dashboard-action]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const category = card.dataset.dashboardCategory;
+          if (category) { window.location.href = "./category.html?category=" + encodeURIComponent(category); return; }
+        });
+      });
+      document.querySelector(".brand-lockup")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        workspace.hidden = true;
+        home.hidden = false;
+        document.getElementById("ai3dWorkspace")?.setAttribute("hidden","");
+        document.getElementById("classicStudioWorkspace")?.removeAttribute("hidden");
+        window.scrollTo({top:0,behavior:"instant"});
+      });
+    })();
+  </script>
+
+</body>
+</html>
