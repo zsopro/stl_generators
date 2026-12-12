@@ -1,0 +1,23 @@
+/* Shared two-level Workshop navigation. */
+[data-workshop-nav]{position:relative;display:flex;align-items:center;min-width:0}
+.workshop-trigger{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}
+.workshop-trigger:hover,.workshop-trigger[aria-expanded=true]{background:rgba(125,75,220,.2);border-color:rgba(173,126,255,.45)}
+.workshop-trigger-icon{font-size:1.2rem;color:#b78aff}.workshop-chevron{opacity:.7}
+.workshop-panel{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);z-index:1200;width:max(100%,230px);max-width:min(320px,calc(100vw - 20px));max-height:min(70vh,560px);overflow:auto;padding:10px;border:1px solid #40516b;border-radius:15px;background:rgba(17,27,43,.98);box-shadow:0 18px 48px #0008;backdrop-filter:blur(16px);color:#e8eef8}
+.workshop-panel[hidden],.workshop-submenu[hidden]{display:none}
+.workshop-panel-heading{display:flex;align-items:center;justify-content:space-between;padding:5px 7px 10px;color:#b9c7dc;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.workshop-close{width:30px;height:30px;border:0;border-radius:8px;background:#26364d;color:#e8eef8;font-size:20px;cursor:pointer}
+.workshop-categories,.workshop-tools{display:grid;gap:4px}
+.workshop-category,.workshop-tool{display:flex;align-items:center;gap:10px;min-width:0;width:100%;min-height:43px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#e4ebf6;text-align:left;text-decoration:none;font:500 .84rem system-ui;cursor:pointer}
+.workshop-category:hover,.workshop-tool:hover{background:#26364d;border-color:#485b78}
+.workshop-category-icon{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#342854;color:#c5a5ff;font-size:1rem}
+.workshop-category>span:nth-child(2),.workshop-tool>span{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.35}
+.workshop-arrow{margin-left:auto;color:#a98aff;font-size:1.2rem}
+.workshop-back{width:100%;min-height:38px;margin-bottom:8px;padding:7px 9px;border:0;border-radius:8px;background:#26364d;color:#cbb5ff;text-align:left;font:600 .76rem system-ui;cursor:pointer}
+.workshop-submenu-title{padding:5px 8px 10px;color:#f1eaff;font-weight:800;font-size:.94rem;overflow-wrap:anywhere}
+.workshop-tool{justify-content:space-between;gap:8px}
+.workshop-tool small{flex:0 0 auto;font-size:.64rem;font-weight:750;white-space:nowrap;color:#f0a04b}
+.workshop-tool.is-live small{color:#78d8aa}
+.workshop-trigger:focus-visible,.workshop-panel button:focus-visible,.workshop-panel a:focus-visible{outline:2px solid #b78aff;outline-offset:2px}
+@media(max-width:900px){[data-workshop-nav]{min-width:0}.workshop-panel{position:fixed;top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px));max-height:min(68dvh,520px)}.workshop-trigger{min-width:0;padding:0 8px;gap:5px;flex-direction:column;min-height:54px;font-size:.65rem}.workshop-trigger-icon{font-size:1.15rem}}
+@media(prefers-reduced-motion:reduce){.workshop-panel{scroll-behavior:auto}}
