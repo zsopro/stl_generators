@@ -674,3 +674,9 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `category.html` – Közös Műhely navigáció a kategóriaoldalakon.
 - `laser-vector.html`, `laser-image-wizard.html` – Közös Műhely navigáció a jelenleg elérhető lézeres munkafelületeken.
 - `js/toolDirectory.js` – A régi kategóriamenü-renderelés nem írja felül a Műhely hostokat.
+
+
+## 2026-12-13 – Műhely és diagnosztika célzott javításai
+- `js/workshopNavigation.js` – A Műhely menü bezáró és visszalépő gombjainak DOM-lekérdezése javítva; a helper helyes root/selector paramétersorrendjét használják.
+- `tests/session-diagnostics.html` – Naplótörlés siker-/hiba-visszajelzése, valamint üres napló állapotának megjelenítése.
+- `projects.html` – Műhely modul cache-verziójának frissítése a böngészőben elavult JS betöltésének elkerülésére.
