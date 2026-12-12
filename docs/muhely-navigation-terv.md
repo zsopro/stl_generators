@@ -222,3 +222,11 @@ A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/l
 - [MEGVALÓSÍTOTT] A fájltérkép és a hosszú távú fejlesztési terv frissítendő/nyomon követendő.
 - [AUTOMATIZÁLT CI SIKERES] A Platform UI regression, 3D generator regression tests, Laser vector editor checks és M06 image analysis regression futások sikeresen lezárultak a navigációs és tesztelési frissítések után.\n- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A menü egérrel, érintéssel, billentyűzettel, nyelvváltással és minden élő eszközútvonallal történő valós böngészős regressziótesztje.
 - [KORLÁT] A GitHub forrásmódosítások elkészültek, de a jelen munkamenetben nem történt tényleges Chrome/Android/desktop vizuális futtatás. A W03–W06 ezért a forráskód szintjén elkészült, a végleges lezárás a felhasználói teszt után lehetséges.
+
+
+## 2026-12-13 – Műhely inicializálási hiba és diagnosztikai naplótörlés javítása
+
+- [JAVÍTVA] A `js/workshopNavigation.js` DOM-kereső segédfüggvénye `(root, selector)` paramétersorrendet vár. A bezáró és visszalépő gomb lekérdezése korábban fordítva adta át a paramétereket (`$(".workshop-close", panel)`, `$(".workshop-back", panel)`), ezért a modul `root.querySelector is not a function` hibával megszakadt. Mindkét hívás helyes sorrendre javítva.
+- [JAVÍTVA] A `tests/session-diagnostics.html` naplótörlő gombja most külön, egyértelmű sikerüzenetet ad, ha a tárolóból való törlés sikerült; sikertelenség esetén hibaüzenetet mutat és újra kirajzolja a megmaradt eseményeket. A megerősítő párbeszéd megszakítása változatlanul nem töröl.
+- [ELLENŐRIZENDŐ] A Műhely kategórialista, almenü, vissza, bezárás, panelen kívüli kattintás és Escape működése valós böngészőben, desktopon és mobilon.
+- [ELLENŐRIZENDŐ] A diagnosztikai napló törlése után a felület üres naplót jelez; az ezt követően keletkező új események külön Frissítés után jelennek meg.
