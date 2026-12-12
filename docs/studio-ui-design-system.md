@@ -130,5 +130,7 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - A platform fejléc alatt külön, keskeny műveleti sáv jelenik meg: vissza, generátorválasztó, képmegnyitás, mentés, visszavonás/újra és export.
 - A Litofán/Dombormű dinamikus cím kikerül a Studio címsorából; a generátor típusát a választó egyértelműen jelzi.
 - Az alatta lévő második eszközsor kizárólag a Viewerhez és a modell kategóriáihoz tartozó eszközöket tartalmazza.
-- A sík képalapú modellek és az általános 3D assetek megjelenítési csoportja 90 fokos X tengelyű forgatást kap, majd a rács síkjára kerül. Ez nem írja át a forrás geometriát vagy az exportadatokat.
-- A kamera célpontja és a rács pozíciója az álló megjelenítéshez igazodik.
+- A munkatér Y-up koordinátarendszert használ: az XZ sík a vízszintes építőlap, az Y tengely a függőleges.
+- A forrásból érkező, Z-up síkmodellek megjelenítési csoportja 90 fokkal Y tengely körül fordul, így a modell síkja függőleges lesz; az importált mesh-ek ugyanezt a megjelenítési orientációt kapják.
+- A modell alsó határa a Y=0 építőlapra kerül. A forrásgeometria és az exportadatok változatlanok maradnak.
+- A kamera kezdőpozíciója, fit nézete és a világítás iránya a Y-up koordinátarendszerhez igazodik. A főfény a modell elülső (+X) oldalát világítja, a külön hátsó fény (-X) irányból érkezik; a litofán háttérvilágítása külön intenzitást kap.
