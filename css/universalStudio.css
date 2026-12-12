@@ -491,3 +491,102 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
   #workspaceRoot .studio-heading-actions #studioSaveBtn { font-size:0; width:32px; padding:0; }
   #workspaceRoot .studio-heading-actions #studioSaveBtn::before { content:"✓"; font-size:.9rem; }
 }
+
+
+/* Studio toolbars: clear two-level hierarchy, with no duplicated image-open action. */
+#workspaceRoot .studio-editor-heading {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+#workspaceRoot .studio-heading-actions { flex:0 1 auto; min-width:0; }
+#workspaceRoot .studio-heading-actions .studio-save-status { white-space:nowrap; }
+#workspaceRoot .studio-heading-actions button,
+#workspaceRoot .studio-export-action { min-height:36px; border-radius:9px; }
+#workspaceRoot .studio-heading-actions #studioOpenImageBtn,
+#workspaceRoot .studio-heading-actions #studioSaveBtn { display:inline-flex; align-items:center; gap:5px; }
+#workspaceRoot .studio-export-action { flex:0 0 auto; }
+#workspaceRoot .studio-toolbar-main {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  overflow:hidden;
+}
+#workspaceRoot .studio-toolbar-main > .studio-tool-group:first-child { flex:0 0 auto; }
+#workspaceRoot .studio-category-tools {
+  flex:1 1 0;
+  min-width:0;
+  justify-content:flex-start;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:2px 2px 5px;
+}
+#workspaceRoot .studio-category-tools .studio-tool-btn { flex:0 0 46px; width:46px; min-width:46px; }
+#workspaceRoot .studio-tool-btn { min-height:42px; }
+@media (max-width:760px) {
+  #workspaceRoot .studio-editor-heading {
+    display:grid;
+    grid-template-columns:36px minmax(0,1fr) auto;
+    grid-template-areas:"back selector export" "actions actions actions";
+    gap:7px;
+    padding:3px 2px 7px;
+  }
+  #workspaceRoot .studio-editor-heading > .page-back-btn { grid-area:back; width:36px; height:36px; }
+  #workspaceRoot .studio-editor-switch { grid-area:selector; min-width:0; width:100%; }
+  #workspaceRoot .studio-heading-actions {
+    grid-area:actions;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:7px;
+    width:100%;
+  }
+  #workspaceRoot .studio-heading-actions .studio-save-status,
+  #workspaceRoot .studio-heading-actions #projectsToolbarBtn { display:none !important; }
+  #workspaceRoot .studio-heading-actions button { min-width:40px; min-height:36px; justify-content:center; }
+  #workspaceRoot .studio-heading-actions #studioOpenImageBtn,
+  #workspaceRoot .studio-heading-actions #studioSaveBtn { width:42px; padding:0; font-size:1rem; }
+  #workspaceRoot .studio-heading-actions #studioOpenImageBtn span,
+  #workspaceRoot .studio-heading-actions #studioSaveBtn span { display:none; }
+  #workspaceRoot .studio-heading-actions .history-btn { flex:0 0 40px; width:40px; height:36px; }
+  #workspaceRoot .studio-export-action { grid-area:export; min-height:36px; padding:0 10px; font-size:.72rem; white-space:nowrap; }
+  #workspaceRoot .studio-toolbar-main {
+    display:flex;
+    flex-direction:row;
+    justify-content:flex-start;
+    align-items:center;
+    gap:6px;
+    width:100%;
+    overflow:hidden;
+    padding:0 1px 3px;
+  }
+  #workspaceRoot .studio-toolbar-main > .studio-tool-group:first-child { flex:0 0 auto; }
+  #workspaceRoot .studio-category-tools {
+    flex:1 1 0;
+    justify-content:flex-start;
+    overflow-x:auto;
+    overflow-y:hidden;
+    min-width:0;
+  }
+  #workspaceRoot .studio-category-tools .studio-tool-btn {
+    flex:0 0 42px;
+    width:42px;
+    min-width:42px;
+    height:40px;
+  }
+  #workspaceRoot .studio-category-tools .studio-tool-btn small { display:none; }
+  #workspaceRoot .studio-category-tools .studio-tool-btn>span { font-size:1.15rem; }
+}
+@media (max-width:380px) {
+  #workspaceRoot .studio-heading-actions { gap:5px; }
+  #workspaceRoot .studio-heading-actions button { min-width:36px; }
+  #workspaceRoot .studio-heading-actions .history-btn { flex-basis:36px; width:36px; }
+  #workspaceRoot .studio-export-action { padding:0 7px; font-size:.66rem; }
+}
