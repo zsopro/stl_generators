@@ -26,9 +26,13 @@ test("dashboard uses shared design tokens and category-specific accent hooks", a
 test("category pages share the platform shell and expose all eight categories", async () => {
   const html = await read("../category.html");
   for (const file of ["design-tokens.css", "ui-components.css", "platform-shell.css"]) assert.ok(html.includes(file));
+  assert.match(html, /data-workshop-nav="desktop"/);
+  assert.match(html, /data-workshop-nav="mobile"/);
+  const directory = await read("../data/toolDirectory.json");
   for (const category of ["ai", "generators", "textures", "mesh", "printing", "convert", "viewers", "laser"]) {
-    assert.ok(html.includes(`category=${category}`), `missing category navigation: ${category}`);
+    assert.ok(directory.includes(`"id": "${category}"`), `missing catalogue category: ${category}`);
   }
+  assert.match(await read("../js/workshopNavigation.js"), /workshop-submenu/);
 });
 
 test("category workflow styling includes keyboard focus and mobile layout", async () => {
