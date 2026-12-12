@@ -83,3 +83,13 @@
  .pm-bottom-nav [data-workshop-nav] .workshop-trigger-icon{display:grid;width:21px;height:21px;flex:0 0 21px;color:inherit}
  .pm-bottom-nav [data-workshop-nav] .workshop-trigger-icon svg{display:block;width:21px;height:21px}
 }
+
+/* Keep both responsive Workshop hosts independently visible at their breakpoints. */
+@media(min-width:951px){
+ .pm-primary-nav [data-workshop-nav="desktop"]{display:flex!important}
+ .pm-bottom-nav{display:none!important}
+}
+@media(max-width:950px){
+ .pm-primary-nav [data-workshop-nav="desktop"]{display:none!important}
+ .pm-bottom-nav [data-workshop-nav="mobile"]{display:flex!important}
+}
