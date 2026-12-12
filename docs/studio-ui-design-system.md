@@ -124,3 +124,11 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - Mobilon a Viewer sticky pozícióban marad a felső Studio eszköztár alatt, miközben az Inspector normál oldalgörgetéssel használható.
 - A közvetlen `?open=lithophane` / `?open=emboss` útvonalat korai bootstrap kezeli, így a kezdőlap nem villan fel a Studio inicializálása előtt. A generátorválasztás az URL-t is frissíti, így frissítés után ugyanaz a szerkesztő nyílik meg.
 - Vizuális elfogadási teszt desktop és Android böngészőben továbbra is szükséges.
+
+
+## Kompakt Studio műveleti sáv és álló modellnézet
+- A platform fejléc alatt külön, keskeny műveleti sáv jelenik meg: vissza, generátorválasztó, képmegnyitás, mentés, visszavonás/újra és export.
+- A Litofán/Dombormű dinamikus cím kikerül a Studio címsorából; a generátor típusát a választó egyértelműen jelzi.
+- Az alatta lévő második eszközsor kizárólag a Viewerhez és a modell kategóriáihoz tartozó eszközöket tartalmazza.
+- A sík képalapú modellek és az általános 3D assetek megjelenítési csoportja 90 fokos X tengelyű forgatást kap, majd a rács síkjára kerül. Ez nem írja át a forrás geometriát vagy az exportadatokat.
+- A kamera célpontja és a rács pozíciója az álló megjelenítéshez igazodik.
