@@ -823,3 +823,14 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - [ELFOGADOTT] A regisztráció maradjon kikapcsolva. Később kötelező lesz a jelszóerősség ellenőrzése, az e-mail-cím formátumának ellenőrzése és a visszaigazoló e-mailes címhitelesítés.
 - [HALASZTVA] Új hitelesítési háttérszolgáltatás (például Cloudflare Worker) és adatbázis bevezetése. Ezt most nem kezdjük el; a felhasználó később ismerteti a további szempontokat.
 - [FONTOS] Ez jelenleg követelmény és terv, nem működő beléptetés. A statikus GitHub Pages klienskódban tárolt jelszó nem elfogadható biztonsági megoldás.
+
+
+## Átmeneti fejlesztői belépés – megvalósítva
+
+- A nyilvános kezdőlap bejelentkezési útvonala az átmeneti, egyszemélyes fejlesztői belépőre vezet.
+- Az azonosító mező kizárólag a korábban megadott pontos azonosítót fogadja el; a jelszó is pontos egyezést követel.
+- A regisztrációs mód jelenleg nem használható.
+- Sikeres belépés után a böngészőlap `sessionStorage` munkamenet-jelölést kap; a Studio, kategóriaoldalak és projektkezelő ezt ellenőrzi, és jelölés nélkül a belépőoldalra irányít.
+- A jelszó és az azonosító SHA-256 lenyomata szerepel a kliensoldali kódban, a nyers értékek nem kerültek a repóba. Ez csak a véletlen közvetlen belépést akadályozó fejlesztői kényelmi kapu: a hash, a vezérlés és a munkamenet-jelölés a böngészőből megvizsgálható és megkerülhető.
+- Ez nem hitelesítés, nem hozzáférés-védelem, és nem alkalmas bizalmas adatok védelmére. Később valódi szerveroldali hitelesítésre kell cserélni.
+- A jelszómező `autocomplete="current-password"`, az azonosítómező `autocomplete="username"` értéket használ, hogy a böngésző jelszókezelője felajánlhassa a mentést.
