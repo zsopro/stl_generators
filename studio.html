@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./css/layout.css?v=studio-ui-20261211-2" />
   <link rel="stylesheet" href="./css/design-tokens.css?v=ds-20261211-1" />
   <link rel="stylesheet" href="./css/ui-components.css?v=ds-20261211-1" />
-  <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />
+  <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />\n  <link rel="stylesheet" href="./css/workshop-navigation.css?v=workshop-1" />
   <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2" />
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
   <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-7">
@@ -71,7 +71,7 @@
         <span class="brand-title studio-brand-title" data-i18n="app.title">3D STL Stúdió</span>
       </a>
     </div>
-    <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Eszközkategóriák"></nav>
+    <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Műhely navigáció"><div data-workshop-nav="desktop"></div><button id="navAi3DBtn" hidden type="button"></button><button id="navEmbossBtn" hidden type="button"></button><button id="navLithophaneBtnGenerator" hidden type="button"></button></nav>
     <div class="topbar-right">
       <div class="profile-menu-wrap"><button type="button" class="ghost-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu"><span data-i18n="ui.profile">Profil</span><span class="plan-tag" id="userPlanTag">FREE</span><span class="profile-menu-chevron">⌄</span></button><div class="desktop-profile-menu" id="desktopProfileMenu" hidden><div class="desktop-profile-menu-heading" data-i18n="menu.accountSettings">Fiók és beállítások</div><button type="button" id="desktopProfileAccountBtn">◉ <span data-i18n="menu.accountProfile">Fiók és profil</span></button><button type="button" id="desktopProjectsBtn">▤ <span data-i18n="nav.projects">Projektek</span></button><div class="desktop-profile-menu-divider"></div><button type="button" id="desktopSettingsBtn">⚙ <span data-i18n="menu.settings">Alapbeállítások</span></button><button type="button" id="desktopPersonalizeBtn" disabled>✦ <span data-i18n="menu.personalize">Személyre szabás</span> <small data-i18n="category.comingSoon">Hamarosan</small></button></div></div>
     </div>
@@ -83,7 +83,7 @@
       <strong data-i18n="menu.navigation">Eszközkategóriák</strong>
       <button type="button" class="icon-btn" id="closeAppMenuBtn" aria-label="Bezárás">✕</button>
     </div>
-    <div class="mobile-category-list" id="dynamicMobileNav" aria-label="Eszközkategóriák"></div>
+    <div class="mobile-category-list" id="dynamicMobileNav" aria-label="Műhely navigáció"><div data-workshop-nav="mobile"></div></div>
     
     <div class="app-menu-header mobile-menu-account-heading"><strong data-i18n="menu.accountSettings">Fiók és beállítások</strong></div>
     <a class="app-menu-item" id="mobileProjectsBtn" href="./projects.html">▱ <span data-i18n="nav.projects">Projektek</span></a>\n    <button type="button" class="app-menu-item" id="appMenuProfileBtn" data-i18n="menu.accountProfile">Fiók és profil</button>
@@ -339,7 +339,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./js/toolDirectory.js?v=tool-directory-20261210-1"></script>
+  <script type="module" src="./js/toolDirectory.js?v=tool-directory-workshop-1"></script>\n  <script type="module" src="./js/workshopNavigation.js?v=workshop-1"></script>
   <script type="module" src="./js/dashboardCategoryStatus.js?v=dashboard-status-20261211-2"></script>
   <script type="module" src="./js/appShell.js?v=studio-universal-20261212-3"></script>
 
