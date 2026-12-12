@@ -633,3 +633,6 @@ A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kés
 
 - `css/universalStudio.css` – kompakt műveleti sáv, generátorválasztó, mobil/desktop Studio elrendezés.
 - `js/threeViewport.js` – megjelenítési orientáció: a síkmodellek álló helyzetben, a munkarácson jelennek meg.
+
+- `css/universalStudio.css` – két soros mobil műveleti sáv, görgethető ikon-kategóriasor, egyértelmű ikonméretek és távolságok.
+- `js/studioWorkspace.js` – a Kép kategória kizárólag képbeállításokat jelenít meg; a fájlmegnyitás külön művelet.
