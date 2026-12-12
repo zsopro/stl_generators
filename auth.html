@@ -18,9 +18,9 @@ form.addEventListener("submit",async event=>{
   try{
     const [userHash,passwordHash]=await Promise.all([digest(user),digest(password)]);
     if(userHash===expectedUser && passwordHash===expectedPassword){
-      sessionStorage.setItem("stlGeneratorsDevSession","active");
+      localStorage.setItem("stlGeneratorsDevSession","active");
       feedback.textContent="Sikeres belépés. A Studio megnyitása…";
-      location.replace("./studio.html");
+      location.replace("./profile.html");
     }else{
       feedback.textContent="Hibás azonosító vagy jelszó.";
       document.getElementById("password").value="";
