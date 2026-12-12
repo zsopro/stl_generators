@@ -92,6 +92,41 @@
     record("visibility-change");
   });
   document.addEventListener("click", event => {
+    const target = event.target?.closest?.("[data-workshop-nav], .workshop-trigger, .workshop-category, .workshop-back, .workshop-close, .workshop-tool, [data-workshop-action]");
+    if (!target) return;
+    record("workshop-ui-click", {
+      target: target.matches(".workshop-trigger") ? "trigger" :
+        target.matches(".workshop-category") ? "category" :
+        target.matches(".workshop-back") ? "back" :
+        target.matches(".workshop-close") ? "close" :
+        target.matches(".workshop-tool") ? "tool" : "workshop-host",
+      host: target.closest("[data-workshop-nav]")?.dataset.workshopNav || null,
+      categoryId: target.dataset.category || target.closest("[data-category]")?.dataset.category || null,
+      action: target.dataset.workshopAction || null,
+      href: target.matches("a[href]") ? target.getAttribute("href") : null
+    });
+  }, true);
+
+  // Observe Workshop hosts so a failed module can still be diagnosed from DOM changes.
+  const workshopObserver = new MutationObserver(records => {
+    for (const mutation of records) {
+      const host = mutation.target.closest?.("[data-workshop-nav]");
+      if (!host) continue;
+      record("workshop-dom-change", {
+        host: host.dataset.workshopNav || null,
+        childCount: host.childElementCount,
+        triggerPresent: Boolean(host.querySelector(".workshop-trigger")),
+        panelPresent: Boolean(host.querySelector(".workshop-panel")),
+        categoryCount: host.querySelectorAll(".workshop-category").length,
+        toolCount: host.querySelectorAll(".workshop-tool").length
+      });
+    }
+  });
+  document.querySelectorAll("[data-workshop-nav]").forEach(host => {
+    workshopObserver.observe(host, { childList: true, subtree: true });
+  });
+
+  document.addEventListener("click", event => {
     const link = event.target?.closest?.("a[href]");
     if (!link) return;
     let destination = null;
