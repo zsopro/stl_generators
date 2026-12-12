@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />
   <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2" />
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
-  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-4">
+  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-5">
   <script type="importmap">
     {
       "imports": {
@@ -141,21 +141,20 @@
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
       <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
-        <div class="studio-editor-heading">
+        <div class="studio-editor-heading" aria-label="Szerkesztő műveletek">
           <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
-          <div class="studio-editor-heading-copy">
-            <span class="studio-mode-pill">3D GENERÁTOR</span>
-            <h1 id="studioCurrentEditorTitle">Dombormű Studio</h1>
-          </div>
-          <label class="studio-editor-switch"><span class="sr-only">Szerkesztő kiválasztása</span>
-            <select id="studioEditorSelect" aria-label="Szerkesztő kiválasztása">
+          <label class="studio-editor-switch"><span class="sr-only">Generátor kiválasztása</span>
+            <select id="studioEditorSelect" aria-label="Generátor kiválasztása">
               <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
             </select>
           </label>
           <div class="studio-heading-actions">
             <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
+            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn">＋ Kép megnyitása</button>
             <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn">Mentés</button>
             <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
+            <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
+            <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
             <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
           </div>
         </div>
@@ -172,12 +171,7 @@
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="material" title="Színek és anyag" aria-label="Színek és anyag"><span>◉</span><small>Színek/Anyag</small></button>
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="check" title="Ellenőrzés" aria-label="Ellenőrzés"><span>✓</span><small>Ellenőrzés</small></button>
           </div>
-          <div class="studio-toolbar-actions">
-            <div class="history-controls" role="group" aria-label="Szerkesztési előzmények">
-              <button class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
-              <button class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
-            </div>
-          </div>
+          <div class="studio-toolbar-actions"></div>
         </div>
         <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
         <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
@@ -347,7 +341,7 @@
 
   <script type="module" src="./js/toolDirectory.js?v=tool-directory-20261210-1"></script>
   <script type="module" src="./js/dashboardCategoryStatus.js?v=dashboard-status-20261211-2"></script>
-  <script type="module" src="./js/appShell.js?v=studio-universal-20261212-2"></script>
+  <script type="module" src="./js/appShell.js?v=studio-universal-20261212-3"></script>
 
   <script>
     (() => {
