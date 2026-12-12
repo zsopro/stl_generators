@@ -2,10 +2,9 @@
  * Shared workspace behavior for image-driven 3D generators.
  * The controller only orchestrates the common shell; generator logic stays in its own modules.
  */
-export const STUDIO_CATEGORIES = Object.freeze(["image", "settings", "mode", "geometry", "frame", "material", "check"]);
+export const STUDIO_CATEGORIES = Object.freeze(["image", "mode", "geometry", "frame", "material", "check"]);
 
 export function getStudioSectionsForCategory(category, sections) {
-  if (category === "settings") return sections.map(section => section.id);
   return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
 }
 
@@ -57,7 +56,7 @@ export function bindUniversalStudioWorkspace(app) {
     const target = event.target.value === "lithophane" ? "navLithophaneBtnGenerator" : "navEmbossBtnPrint";
     document.getElementById(target)?.click();
   });
-  const initialCategory = root?.dataset.activeStudioCategory || "settings";
+  const initialCategory = root?.dataset.activeStudioCategory || "mode";
   setCategory(initialCategory);
   return { setCategory };
 }
