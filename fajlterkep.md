@@ -680,3 +680,10 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/workshopNavigation.js` – A Műhely menü bezáró és visszalépő gombjainak DOM-lekérdezése javítva; a helper helyes root/selector paramétersorrendjét használják.
 - `tests/session-diagnostics.html` – Naplótörlés siker-/hiba-visszajelzése, valamint üres napló állapotának megjelenítése.
 - `projects.html` – Műhely modul cache-verziójának frissítése a böngészőben elavult JS betöltésének elkerülésére.
+
+
+## 2026-12-13 – Reszponzív Műhely és Profil navigáció
+- `js/workshopNavigation.js` – A hostonkénti inicializálási hibakezelés független; részletesebb query-root diagnosztika.
+- `projects.html` – Műhely modul cache-verziója `workshop-16`; a desktop fiókgomb explicit Profil feliratot kapott.
+- `css/project-manager.css` – A desktop profil/fiók gomb láthatósága és aktív állapota megerősítve.
+- `css/workshop-navigation.css` – Desktop és mobil Műhely host breakpoint szerinti megjelenítése explicit szabályozva.
