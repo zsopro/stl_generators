@@ -639,3 +639,16 @@ A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kés
 
 - `js/studioWorkspace.js` – célzott Studio-kategóriák, általános mindent mutató beállításfül nélkül.
 - `css/universalStudio.css` – kategóriaspecifikus ikon-akcentusok és aktív állapot.
+
+
+## 2026-12-12 – Nyilvános bemutatóoldal és fiókbelépési felület
+
+- `index.html` – nyilvános STL Generators bemutatóoldal; logó, bejelentkezés/regisztráció, időzített hírtábla, katalógus-kategóriák, előfizetési tájékoztató és lábléc.
+- `studio.html` – a korábbi Studio alkalmazás külön belépési pontja; a meglévő generátor munkafelület megőrzésével.
+- `auth.html` – bejelentkezési/regisztrációs felület-előkészítés; hitelesítési backend nélkül nem hoz létre fiókot.
+- `legal.html` – ÁSZF, előfizetés, licenc, adatvédelem, támogatás és kapcsolat tartalmi helyőrzői.
+- `css/public-home.css` – nyilvános bemutatóoldal reszponzív stílusai.
+- `js/publicHome.js` – közös `data/toolDirectory.json` katalógus betöltése, kategória-accordionok és automatikusan lapozó hírtábla.
+- `tests/public-home.test.js` – nyilvános oldal és fiókbelépési felület regressziós tesztjei.
+
+A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: az első verzió felület-előnézeteket használ, amelyek ezt egyértelműen jelzik. A tényleges képernyőképek később, a valós eszközfelületekről kerülnek be.
