@@ -360,3 +360,16 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 **GENERÁTOROK HATÁRA:** A Litofán/Dombormű/Kulcstartó generátorlogika és belső Studio munkafelülete nem lett átalakítva. Az app shell csak a projektazonosító visszaadásához szükséges minimális hídmódosítást kapta.
 
 **TESZTELÉS:** A projektkezelőhöz statikus regressziós teszt készült, a platform UI CI workflow futtatja. Böngészős vizuális/érintéses ellenőrzés még szükséges.
+
+
+## Nyilvános bemutatóoldal – 2026-12-12
+
+**MEGVALÓSÍTOTT:** A korábbi Studio belépőpont külön `studio.html` fájlba került, a `index.html` pedig nyilvános termékbemutató oldallá alakult. A bemutatóoldal minimális fejlécet, kézzel és időzítve lapozható hírtáblát, a közös `data/toolDirectory.json` forrásból felépülő nyolc kategóriát, kinyitható alkategória-listákat, előfizetési tájékoztatót és láblécet tartalmaz.
+
+**MEGVALÓSÍTOTT:** A `auth.html` bejelentkezési és regisztrációs felület-előkészítést tartalmaz. A háttér-hitelesítés még nincs csatlakoztatva; az űrlap ezt egyértelműen közli, és nem küld adatot, nem hoz létre fiókot. A bejelentkezés utáni munkakörnyezet végleges védelme csak a valódi auth szolgáltatás integrációjával készülhet el.
+
+**MEGVALÓSÍTOTT:** A `legal.html` létrehozza az ÁSZF, előfizetés, licenc, adatvédelem, támogatás és kapcsolat céloldalainak navigációs helyét. Ezek nem végleges jogi dokumentumok; a lap ezt jelzi.
+
+**KÉPERNYŐKÉPEK:** A katalógusban jelenleg sematikus, egyértelműen „Felület-előnézet” címkéjű kártyák vannak, nem valós screenshotok. A tényleges képernyőképek rögzítése és beillesztése külön vizuális munkacsomag.
+
+**GENERÁTOROK HATÁRA:** A korábbi Studio HTML és generátorlogika átkerült a `studio.html` belépőpont mögé; a Litofán/Dombormű belső DOM-ot és generátor működését nem terveztük át ebben a körben. A projektkezelőből a Studio külön fájlon keresztül nyitható.
