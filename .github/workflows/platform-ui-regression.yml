@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: 22
       - name: Run platform UI regression tests
-        run: npm run test:platform-ui && npm run test:project-manager
+        run: npm run test:platform-ui && npm run test:project-manager && npm run test:public-home
