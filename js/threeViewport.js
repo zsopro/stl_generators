@@ -67,7 +67,7 @@ export class ThreeViewport {
     this.scene.background = new THREE.Color(0x101520);
 
     this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 2000);
-    this.camera.position.set(0, -135, 95);
+    this.camera.position.set(135, 95, 110);
 
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height);
@@ -280,7 +280,7 @@ export class ThreeViewport {
     if (!this._hasFramedModel && this.camera && this.controls) {
       this.controls.target.copy(standingCenter);
       const distance = radius * 2.8;
-      this.camera.position.set(standingCenter.x + distance * 0.72, standingCenter.y - distance * 0.95, standingCenter.z + distance * 0.72);
+      this.camera.position.set(standingCenter.x + distance * 0.95, standingCenter.y + distance * 0.72, standingCenter.z + distance * 0.72);
       this.camera.near = Math.max(0.1, radius / 100);
       this.camera.far = Math.max(2000, radius * 12);
       this.camera.updateProjectionMatrix();
@@ -334,7 +334,7 @@ export class ThreeViewport {
       center.y += standingHeight / 2;
       const distance = radius * 2.8;
       this.controls.target.copy(center);
-      this.camera.position.set(center.x + distance * 0.72, center.y - distance * 0.95, center.z + distance * 0.72);
+      this.camera.position.set(center.x + distance * 0.95, center.y + distance * 0.72, center.z + distance * 0.72);
       this.camera.near = Math.max(0.1, radius / 100);
       this.camera.far = Math.max(2000, radius * 12);
       this.camera.updateProjectionMatrix();
