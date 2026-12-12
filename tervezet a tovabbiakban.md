@@ -849,5 +849,5 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - [MEGVALÓSÍTOTT] A Projektkezelő, Studio, kategóriaoldal, Lézer vektoros szerkesztő és gyors képelőkészítő oldal a közös Műhely komponenst használja.
 - [MEGVALÓSÍTOTT] A fő navigációban a Generátorok külön pontja megszűnt; a Studio fő navigációs bejárata Műhely lett. A mobil Projektkezelő navigáció négy elemes.
 - [MEGVALÓSÍTOTT] A kategória → almenü → eszköz folyamat, visszalépés, Escape és panelen kívüli bezárás elkészült.
-- [ELLENŐRIZENDŐ] A magyar/angol, kis képernyős, tablet és desktop vizuális teszt, valamint az összes élő eszközútvonal felhasználói ellenőrzése még hátravan. A forráskódos megvalósítás nem helyettesíti a böngészős tesztet.
+- [AUTOMATIZÁLT CI SIKERES] A Platform UI regression, 3D generator regression tests, Laser vector editor checks és M06 image analysis regression futások sikeresen lefutottak.\n- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A magyar/angol, kis képernyős, tablet és desktop vizuális teszt, valamint az összes élő eszközútvonal felhasználói ellenőrzése. A forráskódos megvalósítás és az automatizált teszt nem helyettesíti a valós böngészős ellenőrzést.
 - Részletes megvalósítási napló: `docs/muhely-navigation-terv.md`.
