@@ -660,3 +660,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - tests/regression.js – Böngészős regressziós futtató; tesztcsoport-besorolás, részletes eredmények és JSON-jelentés készítése.
 - tests/test-center.test.js – A Tesztközpont csoportszűrőjének, részletes futtatójának és jelentés-exportjának Node.js regressziós ellenőrzése.
+
+## Közös Műhely-navigáció
+- docs/muhely-navigation-terv.md – A közös Műhely menü elfogadott koncepciója, kétszintű kategória/eszközválasztója, reszponzív és lokalizációs szabályai, migrációs üteme és elfogadási kritériumai.
