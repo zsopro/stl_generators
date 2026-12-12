@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261211-1" />
   <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2" />
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
-  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-5">
+  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261212-6">
   <script type="importmap">
     {
       "imports": {
@@ -148,22 +148,22 @@
               <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
             </select>
           </label>
-          <div class="studio-heading-actions">
+          <div class="studio-heading-actions" aria-label="Munkamenet műveletek">
             <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
-            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn">＋ Kép megnyitása</button>
-            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn">Mentés</button>
+            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
+            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
             <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
             <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
             <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
-            <button type="button" class="btn-primary compact-btn" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
           </div>
+          <button type="button" class="btn-primary compact-btn studio-export-action" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
         </div>
         <div class="studio-toolbar-main">
           <div class="studio-tool-group" role="toolbar" aria-label="Nézet eszközök">
             <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
           </div>
           <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák">
-            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="image" title="Kép" aria-label="Kép"><span>▧</span><small>Kép</small></button>
+            <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="image" title="Képbeállítások" aria-label="Képbeállítások"><span>▧</span><small>Kép</small></button>
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="settings" title="Beállítások" aria-label="Beállítások"><span>☷</span><small>Beállítások</small></button>
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="mode" title="Mód" aria-label="Mód"><span>▱</span><small>Mód</small></button>
             <button type="button" class="studio-tool-btn studio-category-btn" data-studio-category="geometry" title="Geometria" aria-label="Geometria"><span>⬡</span><small>Geometria</small></button>
