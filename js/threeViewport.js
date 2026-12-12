@@ -385,6 +385,12 @@ export class ThreeViewport {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     this.meshGroup.add(mesh);
+    // The source image plane is centered around the origin; after the visual
+    // quarter-turn its lower edge is placed exactly on the build grid.
+    const standingHeight = Number(modelData.artHeightMm || modelData.heightMm || 100);
+    this.meshGroup.position.z = standingHeight / 2;
+    this.meshGroup.updateMatrixWorld(true);
+    if (this.refGrid) this.refGrid.position.z = 0;
   }
 
   createMaterial(mode, preset, backlit) {
