@@ -363,3 +363,14 @@ A felületi és vizuális egységesség szabályait a `docs/platform-design-syst
 - [HALASZTVA] A jelszóerősség-vizsgálat, e-mail-formátum-ellenőrzés és visszaigazoló e-mailes címhitelesítés a későbbi nyilvános regisztráció része lesz, de a regisztráció most maradjon kikapcsolva.
 - [NEM JÓVÁHAGYOTT MOST] Cloudflare Worker, adatbázis vagy más új háttérszolgáltatás bevezetése. Ezekről később, a felhasználó külön indoklása és jóváhagyása alapján születik döntés.
 - [STÁTUSZ] Ez a szakasz elfogadott termékkövetelményt rögzít, nem kész implementációt. A jelenlegi `auth.html` még nem végez tényleges hitelesítést; a biztonságos megvalósítás módját a későbbi egyeztetés határozza meg.
+
+
+## Átmeneti fejlesztői belépés – megvalósítva
+
+- A nyilvános kezdőlap bejelentkezési útvonala az átmeneti, egyszemélyes fejlesztői belépőre vezet.
+- Az azonosító mező kizárólag a korábban megadott pontos azonosítót fogadja el; a jelszó is pontos egyezést követel.
+- A regisztrációs mód jelenleg nem használható.
+- Sikeres belépés után a böngészőlap `sessionStorage` munkamenet-jelölést kap; a Studio, kategóriaoldalak és projektkezelő ezt ellenőrzi, és jelölés nélkül a belépőoldalra irányít.
+- A jelszó és az azonosító SHA-256 lenyomata szerepel a kliensoldali kódban, a nyers értékek nem kerültek a repóba. Ez csak a véletlen közvetlen belépést akadályozó fejlesztői kényelmi kapu: a hash, a vezérlés és a munkamenet-jelölés a böngészőből megvizsgálható és megkerülhető.
+- Ez nem hitelesítés, nem hozzáférés-védelem, és nem alkalmas bizalmas adatok védelmére. Később valódi szerveroldali hitelesítésre kell cserélni.
+- A jelszómező `autocomplete="current-password"`, az azonosítómező `autocomplete="username"` értéket használ, hogy a böngésző jelszókezelője felajánlhassa a mentést.
