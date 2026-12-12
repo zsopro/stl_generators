@@ -107,6 +107,7 @@ export class ThreeViewport {
 
     this.setupLighting();
     this.meshGroup = new THREE.Group();
+    this.meshGroup.rotation.x = Math.PI / 2;
     this.scene.add(this.meshGroup);
 
     if (this.lastGenericAsset) {
@@ -264,20 +265,28 @@ export class ThreeViewport {
       this.meshGroup.add(object);
     }
 
-    const center = boundsMin.map((value, axis) => (value + boundsMax[axis]) / 2);
-    const size = boundsMax.map((value, axis) => value - boundsMin[axis]);
-    const radius = Math.max(Math.hypot(...size) / 2, 1);
+    this.meshGroup.position.set(0, 0, 0);
+    this.meshGroup.updateMatrixWorld(true);
+    const standingBounds = new THREE.Box3().setFromObject(this.meshGroup);
+    if (!standingBounds.isEmpty()) this.meshGroup.position.z -= standingBounds.min.z;
+    this.meshGroup.updateMatrixWorld(true);
+    const standingSize = new THREE.Vector3();
+    const standingCenter = new THREE.Vector3();
+    standingBounds.setFromObject(this.meshGroup);
+    standingBounds.getSize(standingSize);
+    standingBounds.getCenter(standingCenter);
+    const radius = Math.max(standingSize.length() / 2, 1);
     if (!this._hasFramedModel && this.camera && this.controls) {
-      this.controls.target.set(center[0], center[1], center[2]);
+      this.controls.target.copy(standingCenter);
       const distance = radius * 2.8;
-      this.camera.position.set(center[0] + distance * 0.72, center[1] - distance * 0.95, center[2] + distance * 0.72);
+      this.camera.position.set(standingCenter.x + distance * 0.72, standingCenter.y - distance * 0.95, standingCenter.z + distance * 0.72);
       this.camera.near = Math.max(0.1, radius / 100);
       this.camera.far = Math.max(2000, radius * 12);
       this.camera.updateProjectionMatrix();
       this.controls.update();
       this._hasFramedModel = true;
     }
-    if (this.refGrid) this.refGrid.position.z = Math.min(-8, boundsMin[2] - 6);
+    if (this.refGrid) this.refGrid.position.z = 0;
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
   }
 
@@ -315,8 +324,10 @@ export class ThreeViewport {
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
     geometry.computeBoundingSphere();
     if (!this._hasFramedModel && geometry.boundingSphere && this.camera && this.controls) {
-      const center = geometry.boundingSphere.center;
+      const center = geometry.boundingSphere.center.clone().applyEuler(this.meshGroup.rotation);
       const radius = Math.max(geometry.boundingSphere.radius, 1);
+      const standingHeight = Number(modelData.artHeightMm || modelData.heightMm || 0);
+      center.z += standingHeight / 2;
       const distance = radius * 2.8;
       this.controls.target.copy(center);
       this.camera.position.set(center.x + distance * 0.72, center.y - distance * 0.95, center.z + distance * 0.72);
@@ -358,7 +369,7 @@ export class ThreeViewport {
     geometry.computeBoundingBox();
     if (this.refGrid && geometry.boundingBox) {
       const minZ = geometry.boundingBox.min.z;
-      this.refGrid.position.z = Math.min(-8, minZ - 6);
+      this.refGrid.position.z = 0;
     }
 
     const material = this.createMaterial(modelData.mode, materialPreset, backlit);
@@ -466,8 +477,8 @@ export class ThreeViewport {
     const width = Number(this.lastModelData?.widthMm) || 100;
     const height = Number(this.lastModelData?.heightMm) || 100;
     const span = Math.max(width, height, 40);
-    this.controls.target.set(0, 0, 0);
-    this.camera.position.set(0, -span * 1.65, span * 1.2);
+    this.controls.target.set(0, 0, height / 2);
+    this.camera.position.set(span * 0.72, -span * 1.65, height / 2 + span * 1.2);
     this.camera.near = Math.max(0.1, span / 1000);
     this.camera.far = Math.max(2000, span * 20);
     this.camera.updateProjectionMatrix();
