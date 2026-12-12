@@ -5,12 +5,13 @@
   "scripts": {
     "test:generators": "node --test tests/generator-modules.test.js tests/editor-inline-syntax.test.js tests/font-system.test.js",
     "test:export": "node --test tests/export-manager.test.js tests/gltf-exporter.test.js tests/operation-feedback.test.js tests/export-manager-ui.test.js tests/export-packaging.test.js tests/mesh-import-adapters.test.js tests/mesh-repair.test.js tests/intelligent-mesh-repair-core.test.js tests/intelligent-mesh-repair-provenance.test.js tests/intelligent-mesh-repair-report.test.js tests/intelligent-mesh-repair-undo-restore.test.js tests/intelligent-mesh-repair-patterns.test.js tests/intelligent-mesh-repair-candidates-verifier.test.js tests/intelligent-mesh-repair-preview-guidance.test.js tests/intelligent-mesh-repair-knowledge-base.test.js tests/intelligent-mesh-repair-viewer-tools.test.js tests/intelligent-mesh-repair-guided-strategy.test.js tests/intelligent-mesh-repair-delta.test.js",
-    "test": "npm run test:generators && npm run test:export && npm run test:image-analysis && npm run test:parametric && npm run test:studio-workspace && npm run test:platform-ui && npm run test:project-manager",
+    "test": "npm run test:generators && npm run test:export && npm run test:image-analysis && npm run test:parametric && npm run test:studio-workspace && npm run test:platform-ui && npm run test:project-manager && npm run test:public-home",
     "validate:exports": "node tests/export-validation-fixtures.js && python3 tests/validate-export-artifacts.py /tmp/stl-generators-export-validation",
     "test:image-analysis": "node --test tests/image-analysis.test.js tests/image-analysis-adapter.test.js tests/image-analysis-persistence.test.js tests/image-analysis-performance.test.js tests/image-analysis-m05-regression.test.js tests/image-analysis-vector-adapter.test.js tests/m06-vector-import-bridge.test.js tests/m06-compound-path.test.js tests/m06-compound-path-validator.test.js tests/m06-end-to-end.test.js",
     "test:parametric": "node --test tests/parametric-3d-studio.test.js tests/parametric-studio-controller.test.js tests/parametric-boolean.test.js tests/parametric-geometry-validation.test.js",
     "test:studio-workspace": "node --check js/studioWorkspace.js && node --check js/studioNavigation.js && node --check js/inspectorController.js && node --check js/threeViewport.js && node --check js/projectRepository.js && node --check js/appShell.js && node --check js/inspectorRenderer.js && node --test tests/studio-workspace.test.js",
     "test:platform-ui": "node --test tests/platform-design-system.test.js",
-    "test:project-manager": "node --test tests/project-manager-ui.test.js"
+    "test:project-manager": "node --test tests/project-manager-ui.test.js",
+    "test:public-home": "node --test tests/public-home.test.js"
   }
 }
