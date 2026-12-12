@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>Munkamenet-diagnosztika · STL Generators</title>
+<link rel="stylesheet" href="../css/design-tokens.css"><link rel="stylesheet" href="../css/ui-components.css">
+<script src="../js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script>
+<script src="../js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#101827;color:#e8eef8;font:14px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto}.panel{background:#17243a;border:1px solid #344966;border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:24px;margin:0 0 6px}.muted{color:#aab9cf}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button,a.button{border:1px solid #627b9e;border-radius:10px;padding:10px 14px;background:#243957;color:#fff;text-decoration:none;font:inherit;cursor:pointer}
+button.primary{background:#6739b8;border-color:#a66be9}.event{border-top:1px solid #344966;padding:12px 0;overflow-wrap:anywhere}.event:first-child{border-top:0}
+.event strong{color:#b9d8ff}.event pre{white-space:pre-wrap;margin:6px 0 0;color:#c5d0e0;font-size:12px}
+.status{padding:10px;border-radius:10px;background:#102d32;color:#9be5ca}
+@media(max-width:600px){body{padding:12px}.panel{padding:14px}h1{font-size:21px}}
+</style>
+</head>
+<body><main>
+<a class="button" href="../projects.html">← Vissza a Projektkezelőbe</a>
+<section class="panel"><h1>Munkamenet-diagnosztika</h1><p class="muted">A bejelentkezési és Chrome-nézetváltási folyamat eseményei. A napló nem tartalmaz jelszót vagy űrlapértéket.</p>
+<div class="status" id="count">Napló betöltése…</div>
+<div class="actions"><button class="primary" id="download">Diagnosztikai napló letöltése (JSON)</button><button id="refresh">Frissítés</button><button id="clear">Napló törlése</button></div></section>
+<section class="panel"><h2>Események</h2><div id="events" class="muted">Betöltés…</div></section>
+</main>
+<script>
+const host=document.getElementById("events"),count=document.getElementById("count");
+function render(){
+ const events=window.STLSessionDiagnostics?.getEvents?.()||[];
+ count.textContent=events.length+" esemény a naplóban. A legújabb események alul láthatók.";
+ host.innerHTML=events.length?events.slice().reverse().map(item=>'<article class="event"><strong>'+String(item.event||"event")+'</strong> · '+String(item.at||"")+'<pre>'+JSON.stringify(item,null,2).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+'</pre></article>').join(""):"Még nincs rögzített esemény.";
+}
+document.getElementById("refresh").addEventListener("click",render);
+document.getElementById("download").addEventListener("click",()=>{
+ const data=window.STLSessionDiagnostics?.exportJSON?.()||"[]";
+ const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="stl-generators-session-diagnostics.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("clear").addEventListener("click",()=>{
+ if(confirm("Biztosan törlöd a diagnosztikai naplót?")){window.STLSessionDiagnostics?.clear?.();render()}
+});
+render();
+</script></body></html>
