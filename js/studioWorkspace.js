@@ -43,7 +43,6 @@ export function bindUniversalStudioWorkspace(app) {
     button.addEventListener("click", () => {
       const category = button.dataset.studioCategory;
       setCategory(category);
-      if (category === "image") document.getElementById("imageUploadInput")?.click();
     });
   });
   document.querySelectorAll("[data-mobile-category]").forEach(button => {
