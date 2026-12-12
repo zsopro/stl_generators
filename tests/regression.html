@@ -1,29 +1,19 @@
 <!doctype html>
 <html lang="hu">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3D Studio és lézer – regressziós tesztek</title>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
-  </script>
-  <style>
-    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101522;color:#edf1fa}
-    body{max-width:900px;margin:0 auto;padding:24px}
-    h1{font-size:1.6rem} .muted{color:#aab5c8}
-    button{padding:11px 18px;border:0;border-radius:9px;background:#a78bfa;color:#171324;font-weight:700;cursor:pointer}
-    #summary{margin:18px 0;padding:14px;border:1px solid #39445a;border-radius:10px}
-    #results{padding:0;list-style:none} li{padding:12px;margin:8px 0;border-radius:9px;background:#1a2333}
-    .pass{border-left:4px solid #39c98a}.fail{border-left:4px solid #f06b75}.running{border-left:4px solid #e8b75b}
-    code{color:#c4b5fd}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1220">
+<title>Tesztközpont – STL Generators Studio</title>
+<link rel="stylesheet" href="../css/design-tokens.css"><link rel="stylesheet" href="../css/test-center.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 </head>
-<body>
-  <h1>3D Studio és lézer – regressziós tesztkörnyezet</h1>
-  <p class="muted">A tesztek a 3D modellek mellett a lézeres dokumentummodellt, rétegeket, Bézier-geometriát, projektfájlokat és előzménykezelést is ellenőrzik. Nem módosítják a felhasználói projektet és nem töltenek fel adatot külső szolgáltatásba.</p>
-  <button id="runTests">Tesztek futtatása</button>
-  <div id="summary" aria-live="polite">A tesztek még nem futottak le.</div>
-  <ul id="results"></ul>
-  <script type="module" src="./regression.js?v=laser-stage2-3"></script>
-</body>
-</html>
+<body class="test-center">
+<header class="tc-header"><a class="tc-brand" href="../index.html"><span class="tc-mark">⬡</span><span><strong>STL Generators</strong><small>Studio · Tesztközpont</small></span></a><nav><a href="../index.html">Kezdőlap</a><a href="../studio.html">Studio</a><a href="https://github.com/zsopro/stl_generators/actions" target="_blank" rel="noreferrer">GitHub Actions ↗</a></nav></header>
+<main class="tc-main">
+<section class="tc-hero"><span class="tc-eyebrow">MINŐSÉGBIZTOSÍTÁS</span><h1>Tesztközpont</h1><p>Itt kézzel is elindíthatod a böngészőben futtatható ellenőrzéseket. A háttérben futó automatizált tesztek állapotát külön mutatjuk.</p></section>
+<section class="tc-section"><div class="tc-section-heading"><div><h2>Automatikus ellenőrzések</h2><p>GitHub Actions – legutóbbi futások a fejlesztői ágon</p></div><button id="refreshCi" class="tc-button tc-secondary" type="button">Állapot frissítése</button></div><div id="ciStatus" class="tc-ci-grid" aria-live="polite"><article class="tc-ci-card"><strong>Állapot lekérése…</strong><small>Kapcsolódás a GitHub Actionshez</small></article></div><p class="tc-note">Ezek a státuszok a GitHubon ténylegesen lefutott automatizált teszteket jelzik. Az oldalról jelenleg nem indítunk szerveroldali tesztfutást.</p></section>
+<section class="tc-section"><div class="tc-section-heading"><div><h2>Böngészős funkcionális tesztek</h2><p>Szintetikus adatokkal, a meglévő projekted módosítása nélkül</p></div><button id="runTests" class="tc-button" type="button">Tesztcsomag indítása</button></div>
+<div class="tc-summary-grid"><article class="tc-metric"><small>Összes teszt</small><strong id="totalCount">–</strong></article><article class="tc-metric"><small>Sikeres</small><strong id="passedCount" class="tc-success">0</strong></article><article class="tc-metric"><small>Hibás</small><strong id="failedCount" class="tc-danger">0</strong></article><article class="tc-metric"><small>Futási idő</small><strong id="duration">–</strong></article></div>
+<div id="summary" class="tc-run-summary" aria-live="polite">A böngészős tesztek még nem futottak le.</div><div class="tc-results-heading"><h3>Tételes eredmények</h3><span id="runState">Várakozás</span></div><ul id="results" class="tc-results" aria-live="polite"></ul></section>
+<section class="tc-section tc-legend"><h2>Mit jelentenek az eredmények?</h2><ul><li><b class="tc-success">Sikeres</b> – az ellenőrzés elvárt eredményt adott.</li><li><b class="tc-danger">Hiba</b> – eltérést találtunk; a részletes hibaüzenet a tesztsornál látható.</li><li><b class="tc-warning">Figyelmeztetés / nem ellenőrzött</b> – egy funkció még nincs automatizáltan vagy valós eszközön igazolva.</li></ul><p class="tc-note">A zöld automatizált teszt nem helyettesíti a valódi böngészős, mobilos vagy szeletelőprogramban végzett felhasználói ellenőrzést. A jelenlegi böngészős csomag szintetikus 3D import/háló és lézeres dokumentum-/útvonalkezelési teszteket futtat.</p></section>
+</main><script type="module" src="../js/testCenterStatus.js"></script><script type="module" src="./regression.js?v=test-center-1"></script>
+</body></html>
