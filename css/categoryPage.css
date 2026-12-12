@@ -26,3 +26,6 @@
 @media(max-width:1050px){.category-global-nav{justify-content:flex-start}.category-global-nav a{padding:8px 7px;font-size:.72rem}}
 @media(max-width:760px){.category-topbar{min-height:58px;padding:8px 13px;gap:10px}.category-global-nav{display:none}.category-menu-toggle{display:inline-flex}.category-header-actions{margin-left:auto}.category-mobile-nav:not([hidden]){position:sticky;top:58px;z-index:var(--ds-z-header);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:10px 13px;border-bottom:1px solid var(--ds-border);background:var(--ds-bg-surface)}.category-mobile-nav a{padding:11px}.category-main{width:calc(100% - 24px);margin:28px auto 50px}.tool-tile-grid{grid-template-columns:1fr;gap:10px}.tool-tile{min-height:122px;padding:13px;grid-template-columns:68px minmax(0,1fr);gap:12px}.tile-art{width:68px;height:74px}.tile-art svg{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){.tool-tile{transition:none}}
+
+/* Allow the shared Workshop dropdown to extend beyond the horizontal nav row. */
+.category-global-nav{overflow:visible}
