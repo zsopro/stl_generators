@@ -19,7 +19,7 @@ function mount(host,data,l){
  const choose=cat=>{categories.hidden=true;submenu.hidden=false;$(".workshop-submenu-title",submenu).textContent=categoryName(cat,l);tools.innerHTML=cat.items.map(item=>item.action?'<button type="button" class="workshop-tool is-live" data-workshop-action="'+esc(item.action)+'"><span>'+esc(itemName(item,l))+'</span><small>'+t.available+'</small></button>':'<a class="workshop-tool '+(item.status==="live"?"is-live":"is-planned")+'" href="'+esc(href(item))+'"><span>'+esc(itemName(item,l))+'</span><small>'+(item.status==="live"?t.available:t.planned)+'</small></a>').join("")};
  categories.innerHTML=data.categories.map(cat=>'<button type="button" class="workshop-category" data-category="'+esc(cat.id)+'"><span class="workshop-category-icon" aria-hidden="true">'+esc(cat.icon||"◇")+'</span><span>'+esc(categoryName(cat,l))+'</span><span class="workshop-arrow">›</span></button>').join("");
  categories.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){const cat=data.categories.find(x=>x.id===b.dataset.category);if(cat)choose(cat)}});
- trigger.addEventListener("click",()=>panel.hidden?open():close());
+ trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(panel.hidden)open();else close()});
  $(".workshop-close",panel).addEventListener("click",close);
  $(".workshop-back",panel).addEventListener("click",()=>{submenu.hidden=true;categories.hidden=false});
  panel.addEventListener("click",e=>{const action=e.target.closest("[data-workshop-action]");if(action){const id=({ai:"navAi3DBtn",emboss:"navEmbossBtn",lithophane:"navLithophaneBtnGenerator"})[action.dataset.workshopAction];document.getElementById(id)?.click();close();return}if(e.target.closest("a"))close()});
