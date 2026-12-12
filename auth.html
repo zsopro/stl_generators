@@ -20,7 +20,7 @@ form.addEventListener("submit",async event=>{
     if(userHash===expectedUser && passwordHash===expectedPassword){
       localStorage.setItem("stlGeneratorsDevSession","active");
       feedback.textContent="Sikeres belépés. A Studio megnyitása…";
-      location.replace("./profile.html");
+      location.replace("./projects.html");
     }else{
       feedback.textContent="Hibás azonosító vagy jelszó.";
       document.getElementById("password").value="";
