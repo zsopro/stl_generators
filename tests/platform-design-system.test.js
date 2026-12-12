@@ -13,10 +13,13 @@ test("shared design tokens define global surfaces, semantic states and category 
 
 test("dashboard uses shared design tokens and category-specific accent hooks", async () => {
   const html = await read("../index.html");
+  const studio = await read("../studio.html");
   assert.match(html, /css\/design-tokens\.css/);
-  assert.match(html, /--tile-accent/);
+  assert.match(html, /publicCategories/);
+  assert.match(html, /public-home\.css/);
+  assert.match(studio, /--tile-accent/);
   for (const category of ["ai", "generators", "textures", "mesh", "printing", "convert", "viewers", "laser"]) {
-    assert.match(html, new RegExp(`data-dashboard-category="${category}"`));
+    assert.ok((await read("../data/toolDirectory.json")).includes(`"id": "${category}"`));
   }
 });
 
