@@ -842,3 +842,12 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - [TERV RÖGZÍTVE] Közös navigációs komponens készül, amelyet a Projektkezelő, Studio belépő, kategóriaoldalak és lézeres felületek használnak. A generátorok belső működése, a lézeres munkatér és a helyi projektmentés nem része a navigációs refaktornak.
 - [TERV RÖGZÍTVE] A magyar/angol szöveghossz, mobil/tablet/desktop tördelés, billentyűzetes és érintéses használat külön elfogadási kritérium.
 - Részletes terv: docs/muhely-navigation-terv.md (W01–W06 megvalósítási szakaszok és elfogadási feltételek).
+
+
+## Műhely navigáció – W01–W06 forráskódos megvalósítása
+- [MEGVALÓSÍTOTT] Elkészült a közös `js/workshopNavigation.js` és `css/workshop-navigation.css`; a kategóriák és eszközök a `data/toolDirectory.json` katalógusból származnak.
+- [MEGVALÓSÍTOTT] A Projektkezelő, Studio, kategóriaoldal, Lézer vektoros szerkesztő és gyors képelőkészítő oldal a közös Műhely komponenst használja.
+- [MEGVALÓSÍTOTT] A fő navigációban a Generátorok külön pontja megszűnt; a Studio fő navigációs bejárata Műhely lett. A mobil Projektkezelő navigáció négy elemes.
+- [MEGVALÓSÍTOTT] A kategória → almenü → eszköz folyamat, visszalépés, Escape és panelen kívüli bezárás elkészült.
+- [ELLENŐRIZENDŐ] A magyar/angol, kis képernyős, tablet és desktop vizuális teszt, valamint az összes élő eszközútvonal felhasználói ellenőrzése még hátravan. A forráskódos megvalósítás nem helyettesíti a böngészős tesztet.
+- Részletes megvalósítási napló: `docs/muhely-navigation-terv.md`.
