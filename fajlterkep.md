@@ -663,3 +663,14 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 ## Közös Műhely-navigáció
 - docs/muhely-navigation-terv.md – A közös Műhely menü elfogadott koncepciója, kétszintű kategória/eszközválasztója, reszponzív és lokalizációs szabályai, migrációs üteme és elfogadási kritériumai.
+
+
+## Műhely navigáció – megvalósított fájlok
+- `docs/muhely-navigation-terv.md` – A Műhely kétszintű navigációjának koncepciója, W01–W06 megvalósítási naplója és tesztelési kritériumai.
+- `js/workshopNavigation.js` – Közös, a `data/toolDirectory.json` katalógusból felépülő kategória- és almenü-navigáció.
+- `css/workshop-navigation.css` – A Műhely panel közös megjelenése, mobil/desktop pozicionálása, szövegtördelése és fókuszállapotai.
+- `projects.html` – Műhely integráció az asztali és mobil fő navigációban.
+- `studio.html` – Műhely integráció a Studio fejlécében és mobil drawerében; kompatibilitási gombok a meglévő generátorműveletekhez.
+- `category.html` – Közös Műhely navigáció a kategóriaoldalakon.
+- `laser-vector.html`, `laser-image-wizard.html` – Közös Műhely navigáció a jelenleg elérhető lézeres munkafelületeken.
+- `js/toolDirectory.js` – A régi kategóriamenü-renderelés nem írja felül a Műhely hostokat.
