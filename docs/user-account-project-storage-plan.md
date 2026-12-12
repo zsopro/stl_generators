@@ -350,3 +350,16 @@ A fiók-, projekt- és tárhelyszolgáltatás közös platformszolgáltatás, de
 - A közös tárhelykezelő és fiókbeállítások a platform egységes arculatát követik, de a mentési funkciók csak ott jelennek meg, ahol az adott munkafolyamat támogatja őket.
 
 A felületi és vizuális egységesség szabályait a `docs/platform-design-system.md`, az adott munkafolyamatok elrendezését pedig az egyes kategóriaspecifikus UI-specifikációk határozzák meg.
+
+
+## 15. Átmeneti, egyszemélyes Studio-hozzáférés – elfogadott döntés (2026-12-12)
+
+- [ELFOGADOTT KÖVETELMÉNY] A nyilvános bemutatóoldalról elérhető Studio-ba az átmeneti időszakban kizárólag az előre engedélyezett egyetlen felhasználó léphessen be.
+- [ELFOGADOTT KÖVETELMÉNY] A belépés felhasználónév és jelszó párossal történjen; más felhasználó vagy regisztráció jelenleg ne kapjon hozzáférést.
+- [ELFOGADOTT KORLÁT] A teljes regisztrációs, többfelhasználós fiókrendszer és az adatbázis bevezetése most nem része a folyamatban lévő fejlesztési fókusznak.
+- [BIZTONSÁGI KÖVETELMÉNY] A konkrét belépési titkok nem kerülhetnek Git-repóba, HTML/JavaScript klienskódba, dokumentációba vagy naplóba. Kizárólag szerveroldali titokként vagy más, nem kliensoldalon hozzáférhető biztonságos konfigurációban tárolhatók.
+- [BIZTONSÁGI KÖVETELMÉNY] A Studio védelme nem merülhet ki a belépési oldal elrejtésében: a védett munkaterület és a védett műveletek közvetlen URL-es megkerülését is meg kell akadályozni.
+- [BÖNGÉSZŐS UX] A belépési űrlap szabványos felhasználónév/jelszó autocomplete attribútumokat használjon, hogy a böngésző vagy jelszókezelő felajánlhassa az adatok mentését. A jelszó megőrzése a felhasználó böngészőjének/jelszókezelőjének döntése; az alkalmazás ne tároljon jelszót localStorage-ban.
+- [HALASZTVA] A jelszóerősség-vizsgálat, e-mail-formátum-ellenőrzés és visszaigazoló e-mailes címhitelesítés a későbbi nyilvános regisztráció része lesz, de a regisztráció most maradjon kikapcsolva.
+- [NEM JÓVÁHAGYOTT MOST] Cloudflare Worker, adatbázis vagy más új háttérszolgáltatás bevezetése. Ezekről később, a felhasználó külön indoklása és jóváhagyása alapján születik döntés.
+- [STÁTUSZ] Ez a szakasz elfogadott termékkövetelményt rögzít, nem kész implementációt. A jelenlegi `auth.html` még nem végez tényleges hitelesítést; a biztonságos megvalósítás módját a későbbi egyeztetés határozza meg.
