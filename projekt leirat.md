@@ -400,3 +400,14 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 - [TERVEZETT] A regisztráció egyelőre tiltott/inaktív marad. A későbbi regisztráció elfogadási feltétele a jelszóerősség ellenőrzése, az e-mail-cím validálása és az e-mailes visszaigazolás.
 - [HALASZTVA] Cloudflare Worker vagy más új backend/adatbázis bevezetése; a felhasználó később adja meg a további architekturális szempontokat.
 - [FONTOS STÁTUSZ] A jelenlegi `auth.html` továbbra is csak előkészített felület, nem hitelesít. A fenti döntés dokumentált követelmény, nem megvalósított hozzáférés-védelem.
+
+
+## Átmeneti fejlesztői belépés – megvalósítva
+
+- A nyilvános kezdőlap bejelentkezési útvonala az átmeneti, egyszemélyes fejlesztői belépőre vezet.
+- Az azonosító mező kizárólag a korábban megadott pontos azonosítót fogadja el; a jelszó is pontos egyezést követel.
+- A regisztrációs mód jelenleg nem használható.
+- Sikeres belépés után a böngészőlap `sessionStorage` munkamenet-jelölést kap; a Studio, kategóriaoldalak és projektkezelő ezt ellenőrzi, és jelölés nélkül a belépőoldalra irányít.
+- A jelszó és az azonosító SHA-256 lenyomata szerepel a kliensoldali kódban, a nyers értékek nem kerültek a repóba. Ez csak a véletlen közvetlen belépést akadályozó fejlesztői kényelmi kapu: a hash, a vezérlés és a munkamenet-jelölés a böngészőből megvizsgálható és megkerülhető.
+- Ez nem hitelesítés, nem hozzáférés-védelem, és nem alkalmas bizalmas adatok védelmére. Később valódi szerveroldali hitelesítésre kell cserélni.
+- A jelszómező `autocomplete="current-password"`, az azonosítómező `autocomplete="username"` értéket használ, hogy a böngésző jelszókezelője felajánlhassa a mentést.
