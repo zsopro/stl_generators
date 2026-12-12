@@ -373,3 +373,12 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 **KÉPERNYŐKÉPEK:** A katalógusban jelenleg sematikus, egyértelműen „Felület-előnézet” címkéjű kártyák vannak, nem valós screenshotok. A tényleges képernyőképek rögzítése és beillesztése külön vizuális munkacsomag.
 
 **GENERÁTOROK HATÁRA:** A korábbi Studio HTML és generátorlogika átkerült a `studio.html` belépőpont mögé; a Litofán/Dombormű belső DOM-ot és generátor működését nem terveztük át ebben a körben. A projektkezelőből a Studio külön fájlon keresztül nyitható.
+
+
+## Tesztközpont – első vizuális verzió
+- [MEGVALÓSÍTOTT] A `tests/regression.html` külön, mobilbarát Tesztközpont felületet kapott, a közös Design System tokenekkel.
+- [MEGVALÓSÍTOTT] A böngészős 3D import/háló és lézeres dokumentum-/útvonaltesztek kézzel indíthatók, tételes siker/hiba sorokkal.
+- [MEGVALÓSÍTOTT] A futás összesített siker/hiba számlálót és futási időt mutat.
+- [MEGVALÓSÍTOTT] A felület lekéri és megjeleníti a `feature/multicolor-3mf` ág négy GitHub Actions workflow-jának legutóbbi státuszát. Ez csak olvasó nézet; szerveroldali futást nem indít a böngészőből.
+- [ELLENŐRZÉSI KORLÁT] A Tesztközpont jelenlegi böngészős csomagja szintetikus teszteket futtat; nem helyettesíti a valódi mobil/desktop kézi ellenőrzést vagy a Bambu Studio/OrcaSlicer/PrusaSlicer validálást.
+- [KÖVETKEZŐ BŐVÍTÉS] További modulonkénti tesztcsoportok, részletes tesztleírások, hibajelentés-export és később böngészős E2E tesztek.
