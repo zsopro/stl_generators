@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   const KEY = "stlGeneratorsDiagnosticsV1";
-  const LIMIT = 80;
+  const LIMIT = 240;
 
   function environment() {
     return {
@@ -59,6 +59,25 @@
 
   window.STLSessionDiagnostics = Object.freeze({ record, getEvents, exportJSON, clear });
   record("page-load");
+
+
+  // Capture uncaught runtime failures without recording user-entered values.
+  window.addEventListener("error", event => {
+    record("runtime-error", {
+      message: String(event.message || "Unknown error").slice(0, 500),
+      source: event.filename ? String(event.filename).split("?")[0].slice(-180) : null,
+      line: Number(event.lineno) || null,
+      column: Number(event.colno) || null,
+      stack: event.error?.stack ? String(event.error.stack).slice(0, 1800) : null
+    });
+  });
+  window.addEventListener("unhandledrejection", event => {
+    const reason = event.reason;
+    record("unhandled-rejection", {
+      message: String(reason?.message || reason || "Unhandled promise rejection").slice(0, 500),
+      stack: reason?.stack ? String(reason.stack).slice(0, 1800) : null
+    });
+  });
 
   window.addEventListener("pageshow", event => {
     record("pageshow", { persisted: Boolean(event.persisted) });
