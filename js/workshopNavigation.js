@@ -44,6 +44,7 @@ export async function initWorkshopNavigation(){
  const hosts=[...document.querySelectorAll("[data-workshop-nav]")];if(!hosts.length)return;
  try{const response=await fetch("./data/toolDirectory.json");if(!response.ok)throw new Error("catalog");const data=await response.json();const render=()=>hosts.forEach(host=>{try{mount(host,data,lang());diagnostic("workshop-host-mounted",{host:host.dataset.workshopNav||"unknown",categoryCount:data.categories.length})}catch(error){diagnostic("workshop-error",{stage:"host-mount",host:host.dataset.workshopNav||"unknown",message:String(error?.message||error),stack:error?.stack||null});throw error}});render();document.getElementById("langSelect")?.addEventListener("change",()=>setTimeout(render,0));}
  catch(error){
+  diagnostic("workshop-error",{stage:"catalog-load-or-init",message:String(error?.message||error),stack:error?.stack||null});
   console.error("[Workshop] Navigation initialization failed:",error);
   hosts.forEach(host=>{
     host.innerHTML='<button class="workshop-trigger workshop-trigger-fallback" type="button" aria-expanded="false"><span class="workshop-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.9 6.9L3.5 17.5a2.1 2.1 0 0 0 3 3l4.3-4.3a5 5 0 0 0 6.9-6.9l-3.1 3.1-3.2-3.2 3.3-2.9Z"/></svg></span><span>Műhely</span></button>';
