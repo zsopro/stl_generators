@@ -107,7 +107,7 @@ export class ThreeViewport {
 
     this.setupLighting();
     this.meshGroup = new THREE.Group();
-    this.meshGroup.rotation.x = Math.PI / 2;
+    this.meshGroup.rotation.y = Math.PI / 2;
     this.scene.add(this.meshGroup);
 
     if (this.lastGenericAsset) {
@@ -159,7 +159,7 @@ export class ThreeViewport {
     this.scene.add(ambient);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-    keyLight.position.set(85, -105, 145);
+    keyLight.position.set(150, 190, 110);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.bias = -0.0005;
@@ -172,16 +172,17 @@ export class ThreeViewport {
     this.scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
-    rimLight.position.set(-95, 95, -90);
+    rimLight.position.set(-150, 120, -110);
     this.scene.add(rimLight);
 
     this.backLight = new THREE.PointLight(0xfff4d6, 1.8, 260);
-    this.backLight.position.set(0, 0, -45);
+    this.backLight.position.set(-90, 90, 0);
+    this.backLight.intensity = 0.65;
     this.scene.add(this.backLight);
 
     const grid = new THREE.GridHelper(180, 18, 0x2c3648, 0x1a2230);
-    grid.rotation.x = Math.PI / 2;
-    grid.position.z = -14;
+    // GridHelper alapértelmezett XZ síkja a vízszintes építőlap (Y-up).
+    grid.position.y = 0;
     this.refGrid = grid;
     this.scene.add(grid);
   }
@@ -268,7 +269,7 @@ export class ThreeViewport {
     this.meshGroup.position.set(0, 0, 0);
     this.meshGroup.updateMatrixWorld(true);
     const standingBounds = new THREE.Box3().setFromObject(this.meshGroup);
-    if (!standingBounds.isEmpty()) this.meshGroup.position.z -= standingBounds.min.z;
+    if (!standingBounds.isEmpty()) this.meshGroup.position.y -= standingBounds.min.y;
     this.meshGroup.updateMatrixWorld(true);
     const standingSize = new THREE.Vector3();
     const standingCenter = new THREE.Vector3();
@@ -286,7 +287,7 @@ export class ThreeViewport {
       this.controls.update();
       this._hasFramedModel = true;
     }
-    if (this.refGrid) this.refGrid.position.z = 0;
+    if (this.refGrid) this.refGrid.position.y = 0;
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
   }
 
@@ -311,7 +312,10 @@ export class ThreeViewport {
     }
 
     if (this.backLight) {
-      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 3.2 : 0.6;
+      // The point light is behind the upright image plane (negative X).
+      // It stays subtle for normal viewing and only supports lithophane backlighting.
+      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 2.4 : 0.18;
+      this.backLight.position.set(-90, Number(modelData.artHeightMm || 80) / 2, 0);
     }
 
     let geometry;
@@ -327,7 +331,7 @@ export class ThreeViewport {
       const center = geometry.boundingSphere.center.clone().applyEuler(this.meshGroup.rotation);
       const radius = Math.max(geometry.boundingSphere.radius, 1);
       const standingHeight = Number(modelData.artHeightMm || modelData.heightMm || 0);
-      center.z += standingHeight / 2;
+      center.y += standingHeight / 2;
       const distance = radius * 2.8;
       this.controls.target.copy(center);
       this.camera.position.set(center.x + distance * 0.72, center.y - distance * 0.95, center.z + distance * 0.72);
@@ -369,10 +373,12 @@ export class ThreeViewport {
     geometry.computeBoundingBox();
     if (this.refGrid && geometry.boundingBox) {
       const minZ = geometry.boundingBox.min.z;
-      this.refGrid.position.z = 0;
+      this.refGrid.position.y = 0;
     }
 
     const material = this.createMaterial(modelData.mode, materialPreset, backlit);
+    // Keep the front face readable after changing to a Y-up workspace.
+    material.side = THREE.DoubleSide;
     material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off" && colorMode !== "material");
     // In full-color mode, keep the photograph's RGB values neutral; the frame
     // already carries its selected preset as vertex colors.
@@ -388,9 +394,9 @@ export class ThreeViewport {
     // The source image plane is centered around the origin; after the visual
     // quarter-turn its lower edge is placed exactly on the build grid.
     const standingHeight = Number(modelData.artHeightMm || modelData.heightMm || 100);
-    this.meshGroup.position.z = standingHeight / 2;
+    this.meshGroup.position.set(0, standingHeight / 2, 0);
     this.meshGroup.updateMatrixWorld(true);
-    if (this.refGrid) this.refGrid.position.z = 0;
+    if (this.refGrid) this.refGrid.position.y = 0;
   }
 
   createMaterial(mode, preset, backlit) {
@@ -483,8 +489,8 @@ export class ThreeViewport {
     const width = Number(this.lastModelData?.widthMm) || 100;
     const height = Number(this.lastModelData?.heightMm) || 100;
     const span = Math.max(width, height, 40);
-    this.controls.target.set(0, 0, height / 2);
-    this.camera.position.set(span * 0.72, -span * 1.65, height / 2 + span * 1.2);
+    this.controls.target.set(0, height / 2, 0);
+    this.camera.position.set(span * 1.65, height / 2 + span * 1.2, span * 0.72);
     this.camera.near = Math.max(0.1, span / 1000);
     this.camera.far = Math.max(2000, span * 20);
     this.camera.updateProjectionMatrix();
