@@ -36,3 +36,14 @@
 .pm-primary-nav .workshop-trigger:hover:not([aria-expanded="true"]),.pm-bottom-nav .workshop-trigger:hover:not([aria-expanded="true"]){background:rgba(125,75,220,.12);box-shadow:none}
 .pm-bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pm-bottom-nav [data-workshop-nav]{grid-column:auto}
+
+/* Explicit, always-visible desktop account entry; mobile keeps its bottom Profile tab. */
+.pm-header-actions{display:flex!important;visibility:visible;flex:0 0 auto;align-items:center;gap:12px}
+.pm-profile-trigger{display:flex!important;visibility:visible;align-items:center;gap:9px;min-height:44px}
+.pm-profile-label{display:inline-flex;align-items:center;color:#e8eef8;font-size:12px;font-weight:700}
+.pm-profile-chevron{color:#aebbd0;font-size:14px}
+.pm-profile-trigger[aria-expanded="true"]{background:linear-gradient(140deg,#49309a,#321b73);box-shadow:inset 0 -2px #bb62ff;color:#fff}
+@media(max-width:950px){
+ .pm-header-actions{gap:4px}
+ .pm-profile-label,.pm-profile-chevron{display:none}
+}
