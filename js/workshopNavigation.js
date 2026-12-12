@@ -14,8 +14,18 @@ function mount(host,data,l){
  const currentPath=location.pathname.split("/").pop()||"index.html";
  const isWorkshopPage=currentPath==="studio.html"||currentPath==="category.html"||currentPath.startsWith("laser-")||currentPath==="parametric-3d-studio.html"||currentPath==="keychain.html"||currentPath==="import.html";
  if(isWorkshopPage)trigger.classList.add("is-current");
- const close=()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false");submenu.hidden=true;categories.hidden=false;host.classList.remove("is-open")};
- const open=()=>{panel.hidden=false;trigger.setAttribute("aria-expanded","true");host.classList.add("is-open")};
+ const nav=host.closest(".pm-bottom-nav,.pm-primary-nav");
+ const setNavActive=target=>{
+  if(!nav)return;
+  nav.querySelectorAll("a,button,.workshop-trigger").forEach(item=>item.classList.toggle("active",item===target));
+ };
+ const restorePageActive=()=>{
+  if(!nav)return;
+  const target=isWorkshopPage?trigger:nav.querySelector('[data-nav="projects"]');
+  setNavActive(target);
+ };
+ const close=()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false");submenu.hidden=true;categories.hidden=false;host.classList.remove("is-open");restorePageActive()};
+ const open=()=>{panel.hidden=false;trigger.setAttribute("aria-expanded","true");host.classList.add("is-open");setNavActive(trigger)};
  const choose=cat=>{categories.hidden=true;submenu.hidden=false;$(".workshop-submenu-title",submenu).textContent=categoryName(cat,l);tools.innerHTML=cat.items.map(item=>item.action?'<button type="button" class="workshop-tool is-live" data-workshop-action="'+esc(item.action)+'"><span>'+esc(itemName(item,l))+'</span><small>'+t.available+'</small></button>':'<a class="workshop-tool '+(item.status==="live"?"is-live":"is-planned")+'" href="'+esc(href(item))+'"><span>'+esc(itemName(item,l))+'</span><small>'+(item.status==="live"?t.available:t.planned)+'</small></a>').join("")};
  categories.innerHTML=data.categories.map(cat=>'<button type="button" class="workshop-category" data-category="'+esc(cat.id)+'"><span class="workshop-category-icon" aria-hidden="true">'+esc(cat.icon||"◇")+'</span><span>'+esc(categoryName(cat,l))+'</span><span class="workshop-arrow">›</span></button>').join("");
  categories.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){const cat=data.categories.find(x=>x.id===b.dataset.category);if(cat)choose(cat)}});
