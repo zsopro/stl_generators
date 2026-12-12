@@ -6,7 +6,7 @@
 - docs/project-manager-responsive-design.md – A Projektkezelő elfogadott desktop/tablet/mobil elrendezése, színpalettája, kártya- és állapot-szabályai.\n- docs/user-account-project-storage-plan.md – Felhasználói fiók, helyi projektmentés, opcionális felhőszinkron, csomagonkénti tárhelykvóta és tárhelykezelő műszaki/üzleti terve.
 
 - M07 Vector Engine.md – A meglévő Vector Editor/Interaction modulokból kialakítandó közös, újrafelhasználható Vector Engine auditja, szerződése és megvalósítási terve.
-- index.html – Aktív HTML-belépőpont; a js/appShell.js modult tölti be.
+- index.html – Nyilvános termékbemutató oldal; a közös eszközkatalógusból épülő kategória-accordionokkal.\n- studio.html – A korábbi Studio alkalmazás belépőpontja; a js/appShell.js modult tölti be.
 - import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
 - tool.html – A még tervezett eszközök egységes, státuszjelzett előnézeti oldala.
 - catalog.json – Gyökérszintű katalógusadat.
