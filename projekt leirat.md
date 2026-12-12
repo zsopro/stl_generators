@@ -4,7 +4,7 @@
 A stl_generators egy böngészőben futó, képből 3D nyomtatható litofán- és domborműmodelleket előállító alkalmazás. A jelenlegi kódban két fő mód szerepel: emboss (Dombor) és lithophane (Litofán). A cél a paraméterezés, 2D/3D előnézet, valamint STL- és fejlesztés alatt álló színes 3MF-export.
 
 ## 2. Aktív belépési pont és architektúra
-- Az index.html tölti be ES-modulként a js/appShell.js fájlt.
+- A nyilvános `index.html` a bemutatóoldal; a korábbi Studio alkalmazás belépési pontja `studio.html`, amely ES-modulként tölti be a `js/appShell.js` fájlt.
 - Az appShell.js összeköti a katalógust, a beállítási felületet, a 2D előnézetet, a modellépítést, a Three.js nézetet és az exportálókat.
 - A Three.js 0.169.0 importmapen keresztül érkezik; az OrbitControls kezeli a nézet mozgatását.
 - A modelBuilder.js a képből magasságrácsokat és RGB színadatokat is előállít.
