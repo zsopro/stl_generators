@@ -187,3 +187,38 @@ A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/l
 - A helyi projektmentés és a felhőszinkron módosítása.
 
 **Végső elv:** a Műhely egyetlen, minden platformoldalon közös bejárat az összes alkotóeszközhöz. A kategóriák és eszközök a központi katalógusból származnak; a navigáció egyszerű marad, miközben a platform új modulokkal bővíthető.
+
+## Megvalósítási napló
+
+### W01 – Katalógus és navigációs szerződés
+- [MEGVALÓSÍTOTT] A `data/toolDirectory.json` maradt az egyetlen kategória- és eszközforrás.
+- [MEGVALÓSÍTOTT] A közös navigáció a kategóriák címét, ikonját, eszközeit és státuszát ebből tölti be.
+- [MEGVALÓSÍTOTT] Az ismert AI, Dombormű és Litofán műveletek a Studio meglévő belső vezérlőgombjaira vannak visszakötve.
+- [ELLENŐRIZENDŐ] A katalógus minden további élő elemének célútvonala kézi böngészős tesztet igényel.
+
+### W02 – Közös Műhely komponens
+- [MEGVALÓSÍTOTT] Létrejött a `js/workshopNavigation.js` kétlépcsős kategória/eszközválasztóval.
+- [MEGVALÓSÍTOTT] Létrejött a `css/workshop-navigation.css` közös, reszponzív stílusréteggel.
+- [MEGVALÓSÍTOTT] Kategóriaválasztás után ugyanazon panelen jelenik meg az almenü; van visszalépés, bezárás, Escape és panelen kívüli kattintás.
+- [MEGVALÓSÍTOTT] A menü nyelvét a meglévő `studio_3d_lang_v1` beállítás alapján választja ki, és a Studio nyelvválasztójára frissül.
+
+### W03 – Projektkezelő integráció
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A külön Generátorok és Studio fő navigációs elemek helyére a Műhely került.
+- [MEGVALÓSÍTOTT] A mobil alsó navigáció négy elemes lett: Kezdőlap, Műhely, Projektek, Profil.
+- [MEGVALÓSÍTOTT] A Műhely panel a mobil alsó navigáció fölött nyílik meg.
+
+### W04 – Studio és kategóriaoldal integráció
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A Studio desktop fejlécében és mobil drawerében a közös Műhely jelenik meg. A korábbi katalógus-renderelő nem írja felül az új hostokat.
+- [MEGVALÓSÍTOTT] A Studio rejtett kompatibilitási vezérlői megtartják az AI, Dombormű és Litofán meglévő belső navigációs műveleteit.
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A kategóriaoldal korábbi nyolc külön navigációs linkje és külön mobil kategórialistája helyett a közös Műhely jelenik meg.
+
+### W05 – Lokalizáció és reszponzív finomítás
+- [MEGVALÓSÍTOTT, BÖNGÉSZŐBEN ELLENŐRIZENDŐ] A menü magyar/angol kategóriacímkéket, sortörést, rugalmas szövegterületet és korlátozott ikonméretet használ.
+- [MEGVALÓSÍTOTT] A mobil panel maximális magassága korlátozott és belső görgetést használ; a projektkezelő mobil menüje az alsó navigáció fölött jelenik meg.
+- [ELLENŐRIZENDŐ] 320 px, 360 px, 394 px, tablet, desktop, nagyított betűméret és hosszú magyar szavak tényleges böngészős ellenőrzése szükséges.
+
+### W06 – Regresszió és dokumentáció
+- [MEGVALÓSÍTOTT] A Projektkezelő, Studio, kategóriaoldal, Lézer vektoros szerkesztő és gyors képelőkészítő oldal bekötése elkészült.
+- [MEGVALÓSÍTOTT] A fájltérkép és a hosszú távú fejlesztési terv frissítendő/nyomon követendő.
+- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A menü egérrel, érintéssel, billentyűzettel, nyelvváltással és minden élő eszközútvonallal történő valós böngészős regressziótesztje.
+- [KORLÁT] A GitHub forrásmódosítások elkészültek, de a jelen munkamenetben nem történt tényleges Chrome/Android/desktop vizuális futtatás. A W03–W06 ezért a forráskód szintjén elkészült, a végleges lezárás a felhasználói teszt után lehetséges.
