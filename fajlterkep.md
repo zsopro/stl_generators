@@ -657,3 +657,6 @@ A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kés
 - `tests/public-home.test.js` – nyilvános oldal és fiókbelépési felület regressziós tesztjei.
 
 A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: az első verzió felület-előnézeteket használ, amelyek ezt egyértelműen jelzik. A tényleges képernyőképek később, a valós eszközfelületekről kerülnek be.
+
+- tests/regression.js – Böngészős regressziós futtató; tesztcsoport-besorolás, részletes eredmények és JSON-jelentés készítése.
+- tests/test-center.test.js – A Tesztközpont csoportszűrőjének, részletes futtatójának és jelentés-exportjának Node.js regressziós ellenőrzése.
