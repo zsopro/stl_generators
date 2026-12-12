@@ -421,8 +421,43 @@ endsolid";
   } }
 ];
 
+
+function classifyTest(name) {
+  if (/^Lézer|^Raszterfeldolgozás/.test(name)) {
+    if (/útvonal|raszter|gravírozás|kitöltés|műveleti terv|Raszterfeldolgozás/.test(name)) return { category: "Lézer – útvonal és raszter", module: "js/vector/toolpathGenerator.js, js/vector/rasterImage.js", description: "Lézeres vágási/gravírozási útvonalak, raszterfeldolgozás vagy műveleti sorrend ellenőrzése." };
+    if (/projekt|dokumentum|réteg|előzmények|kijelölés|Bézier|objektummodell/.test(name)) return { category: "Lézer – dokumentum és szerkesztés", module: "js/vector/document.js, js/vector/layerManager.js, js/vector/projectIO.js", description: "A lézeres dokumentum, objektumok, rétegek, szerkesztési műveletek és mentés ellenőrzése." };
+    return { category: "Lézer – paraméterek", module: "js/vector/operationModel.js", description: "A lézeres műveleti paraméterek és határértékek ellenőrzése." };
+  }
+  if (/^Litofán|^Dombormű|^Studio Core|^Generic Asset|^Studio adapter|^Three\.js adapter|^Import adapter|^Generator Registry|^Szerkesztési előzmények|^Hibás rácsméret/.test(name)) return { category: "3D generálás és Studio Core", module: "js/studioCore.js, js/generatorRegistry.js, js/genericAssetCore.js", description: "A generátorok, geometria, generikus objektumadatok és Studio-adapterek ellenőrzése." };
+  return { category: "3D import, háló és javítás", module: "js/meshImport.js, js/exportDiagnostics.js, js/meshRepair.js", description: "STL/3MF beolvasás, sérült fájlok kezelése, hálódiagnosztika és biztonságos javítás ellenőrzése." };
+}
+const testGroups = [...new Set(tests.map(test => classifyTest(test.name).category))];
+tests.forEach(test => Object.assign(test, classifyTest(test.name)));
+let lastRunReport = null;
+const filter = document.getElementById("testFilter");
+const exportButton = document.getElementById("exportReport");
+const reportNote = document.getElementById("reportNote");
+if (filter) {
+  for (const category of testGroups) {
+    const option = document.createElement("option"); option.value = category; option.textContent = category; filter.append(option);
+  }
+  filter.addEventListener("change", () => {
+    for (const item of results.children) item.hidden = filter.value !== "all" && item.dataset.category !== filter.value;
+  });
+}
+if (exportButton) exportButton.addEventListener("click", () => {
+  if (!lastRunReport) return;
+  const blob = new Blob([JSON.stringify(lastRunReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url; anchor.download = `stl-generators-test-report-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+  anchor.click(); URL.revokeObjectURL(url);
+});
+
 async function run() {
   runButton.disabled = true; results.replaceChildren();
+  if (filter) filter.disabled = true;
+  if (exportButton) exportButton.disabled = true;
   let passed = 0, failed = 0;
   const startedAt = performance.now();
   const totalNode = document.getElementById("totalCount");
@@ -436,18 +471,32 @@ async function run() {
   if (durationNode) durationNode.textContent = "Fut…";
   if (stateNode) stateNode.textContent = "Folyamatban";
   summary.textContent = "Tesztelés folyamatban…";
-  for (const test of tests) {
-    const item = document.createElement("li"); item.className = "running"; item.textContent = `Fut: ${test.name}`; results.append(item);
+  const reportItems = [];
+  const selectedTests = filter && filter.value !== "all" ? tests.filter(test => test.category === filter.value) : tests;
+  if (totalNode) totalNode.textContent = String(selectedTests.length);
+  for (const test of selectedTests) {
+    const item = document.createElement("li"); item.className = "running"; item.dataset.category = test.category;
+    const heading = document.createElement("strong"); heading.textContent = `FUT: ${test.name}`;
+    const details = document.createElement("small"); details.className = "tc-test-meta"; details.textContent = `${test.category} · ${test.module}`;
+    const description = document.createElement("p"); description.className = "tc-test-description"; description.textContent = test.description;
+    const message = document.createElement("p"); message.className = "tc-test-message"; message.textContent = "Ellenőrzés folyamatban…";
+    item.append(heading, details, description, message); results.append(item);
     await new Promise(resolve => requestAnimationFrame(resolve));
-    try { await test.run(); passed++; item.className = "pass"; item.textContent = `SIKERES – ${test.name}`; }
-    catch (error) { failed++; item.className = "fail"; item.textContent = `HIBA – ${test.name}: ${error?.message || error}`; }
+    let result = "success", errorMessage = "";
+    try { await test.run(); passed++; item.className = "pass"; heading.textContent = `SIKERES – ${test.name}`; message.textContent = "Az ellenőrzés elvárt eredményt adott."; }
+    catch (error) { failed++; result = "failure"; errorMessage = error?.stack || error?.message || String(error); item.className = "fail"; heading.textContent = `HIBA – ${test.name}`; message.textContent = `Hiba részletei: ${errorMessage}`; }
+    reportItems.push({ name: test.name, category: test.category, module: test.module, description: test.description, status: result, error: errorMessage });
     if (passedNode) passedNode.textContent = String(passed);
     if (failedNode) failedNode.textContent = String(failed);
   }
   const elapsed = Math.round(performance.now() - startedAt);
-  summary.textContent = `Befejezve: ${passed} sikeres, ${failed} sikertelen / ${tests.length} teszt.`;
+  summary.textContent = `Befejezve: ${passed} sikeres, ${failed} sikertelen / ${selectedTests.length} teszt.`;
+  lastRunReport = { product: "STL Generators", reportType: "browser-regression", createdAt: new Date().toISOString(), durationMs: elapsed, totals: { total: selectedTests.length, passed, failed }, tests: reportItems };
+  if (exportButton) exportButton.disabled = false;
+  if (reportNote) reportNote.textContent = `A jelentés ${selectedTests.length} ellenőrzés eredményét tartalmazza.`;
   if (durationNode) durationNode.textContent = elapsed < 1000 ? `${elapsed} ms` : `${(elapsed / 1000).toFixed(2)} s`;
   if (stateNode) stateNode.textContent = failed ? "Hibával zárult" : "Sikeresen befejezve";
+  if (filter) filter.disabled = false;
   runButton.disabled = false;
 }
 
