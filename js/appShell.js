@@ -130,6 +130,7 @@ class StudioAppShell {
     bindStudioNavigation(this);
     bindUniversalStudioWorkspace(this);
     document.getElementById("studioSaveBtn")?.addEventListener("click", () => this.openProjects());
+    document.getElementById("studioOpenImageBtn")?.addEventListener("click", () => document.getElementById("imageUploadInput")?.click());
     this.exportManagerUI = new ExportManagerUI(this);
     this.exportManagerUI.bind();
     bindThemeSettings();
@@ -500,8 +501,7 @@ class StudioAppShell {
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
     const editorSelect = document.getElementById("studioEditorSelect");
     if (editorSelect) editorSelect.value = this.state.mode;
-    const studioTitle = document.getElementById("studioCurrentEditorTitle");
-    if (studioTitle) studioTitle.textContent = this.state.mode === "lithophane" ? "Litofán Studio" : "Dombormű Studio";
+
     const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
       modeBadge.textContent = this.state.mode === "lithophane" ? t("badge.lithophane") : t("badge.emboss");
