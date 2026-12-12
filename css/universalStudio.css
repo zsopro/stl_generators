@@ -432,3 +432,62 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     gap:10px !important;
   }
 }
+
+
+/* Compact persistent action strip: title moves to the platform header; the
+   generator selector and file/history actions live on the first Studio row. */
+#workspaceRoot .studio-editor-heading {
+  min-height:42px;
+  align-items:center;
+  gap:9px;
+  padding:0 2px 3px;
+}
+#workspaceRoot .studio-editor-heading-copy { display:none !important; }
+#workspaceRoot .studio-editor-switch { flex:0 1 190px; min-width:120px; }
+#workspaceRoot .studio-editor-switch select {
+  width:100%;
+  min-height:36px;
+  border:1px solid #465873;
+  border-radius:9px;
+  background:#172337;
+  color:#edf3fb;
+  padding:0 30px 0 11px;
+  font-size:.78rem;
+}
+#workspaceRoot .studio-heading-actions {
+  display:flex;
+  align-items:center;
+  flex:1 1 auto;
+  justify-content:flex-end;
+  gap:6px;
+  min-width:0;
+}
+#workspaceRoot .studio-heading-actions .history-btn {
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+}
+#workspaceRoot .studio-heading-actions button {
+  min-height:34px;
+  white-space:nowrap;
+  font-size:.7rem;
+}
+#workspaceRoot .studio-heading-actions #projectsToolbarBtn { display:none; }
+#workspaceRoot .studio-toolbar-main { min-height:46px; }
+@media(max-width:760px) {
+  #workspaceRoot .studio-editor-heading { flex-wrap:nowrap; }
+  #workspaceRoot .studio-editor-switch { flex:0 1 118px; min-width:95px; }
+  #workspaceRoot .studio-heading-actions { gap:4px; }
+  #workspaceRoot .studio-heading-actions #studioSaveBtn { display:inline-flex; }
+  #workspaceRoot .studio-heading-actions #studioOpenImageBtn { font-size:0; width:35px; padding:0; }
+  #workspaceRoot .studio-heading-actions #studioOpenImageBtn::before { content:"＋"; font-size:1.05rem; }
+  #workspaceRoot .studio-heading-actions #openExportManagerBtn { font-size:.65rem; padding:0 8px; }
+  #workspaceRoot .studio-heading-actions .history-btn { flex-basis:30px; width:30px; height:32px; }
+  #workspaceRoot .studio-toolbar-main { flex-wrap:nowrap; }
+}
+@media(max-width:420px) {
+  #workspaceRoot .studio-editor-switch { flex-basis:100px; min-width:88px; }
+  #workspaceRoot .studio-heading-actions { gap:3px; }
+  #workspaceRoot .studio-heading-actions #studioSaveBtn { font-size:0; width:32px; padding:0; }
+  #workspaceRoot .studio-heading-actions #studioSaveBtn::before { content:"✓"; font-size:.9rem; }
+}
