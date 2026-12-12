@@ -20,6 +20,11 @@
 
 - css/universalStudio.css – Univerzális Litofán/Dombormű Studio shell: hárompaneles desktop elrendezés, kompakt eszköztár, mobil panel- és nézetkezelés; meglévő generátor DOM/ID-k megőrzésével.
 
+- tests/regression.html – Vizuális Tesztközpont: kézzel indítható böngészős regressziós csomag és GitHub Actions státuszok.
+- css/test-center.css – A Tesztközpont közös Design System tokenekre épülő reszponzív felülete.
+- js/testCenterStatus.js – A fejlesztői ág legutóbbi GitHub Actions futásainak csak olvasó státusznézete.
+- tests/test-center.test.js – A Tesztközpont felületének és integrációjának Node.js regressziós tesztje.
+
 ## CSS, adatok és lokalizáció
 - css/layout.css – Fő alkalmazás felületi elrendezése.
 - css/importWorkspace.css – Az önálló import/javítás oldal reszponzív stílusai.
