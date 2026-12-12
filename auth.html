@@ -19,6 +19,7 @@ form.addEventListener("submit",async event=>{
     const [userHash,passwordHash]=await Promise.all([digest(user),digest(password)]);
     if(userHash===expectedUser && passwordHash===expectedPassword){
       localStorage.setItem("stlGeneratorsDevSession","active");
+      sessionStorage.setItem("stlGeneratorsDevSession","active");
       document.cookie="stlGeneratorsDevSession=active; Max-Age=2592000; Path=/; SameSite=Lax";
       feedback.textContent="Sikeres belépés. A Studio megnyitása…";
       location.replace("./projects.html");
