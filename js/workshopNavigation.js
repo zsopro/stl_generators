@@ -1,5 +1,11 @@
 /** Shared two-level Workshop navigation, driven by data/toolDirectory.json. */
-const $=(root,sel)=>root.querySelector(sel);
+const $=(root,sel)=>{
+ if(!root || typeof root.querySelector!=="function"){
+  const kind=root===null?"null":root===undefined?"undefined":Object.prototype.toString.call(root);
+  throw new TypeError("Invalid Workshop query root for "+sel+": "+kind);
+ }
+ return root.querySelector(sel);
+};
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const text={hu:{name:"Műhely",back:"Vissza a kategóriákhoz",available:"Elérhető",planned:"Tervezett"},en:{name:"Workshop",back:"Back to categories",available:"Available",planned:"Planned"}};
 const enCats={ai:"AI",generators:"Generators",textures:"Textures",mesh:"Mesh & models",printing:"3D printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"};
@@ -42,7 +48,16 @@ function mount(host,data,l){
 }
 export async function initWorkshopNavigation(){
  const hosts=[...document.querySelectorAll("[data-workshop-nav]")];if(!hosts.length)return;
- try{const response=await fetch("./data/toolDirectory.json");if(!response.ok)throw new Error("catalog");const data=await response.json();const render=()=>hosts.forEach(host=>{try{mount(host,data,lang());diagnostic("workshop-host-mounted",{host:host.dataset.workshopNav||"unknown",categoryCount:data.categories.length})}catch(error){diagnostic("workshop-error",{stage:"host-mount",host:host.dataset.workshopNav||"unknown",message:String(error?.message||error),stack:error?.stack||null});throw error}});render();document.getElementById("langSelect")?.addEventListener("change",()=>setTimeout(render,0));}
+ try{const response=await fetch("./data/toolDirectory.json");if(!response.ok)throw new Error("catalog");const data=await response.json();const render=()=>hosts.forEach(host=>{
+  try{
+   mount(host,data,lang());
+   diagnostic("workshop-host-mounted",{host:host.dataset.workshopNav||"unknown",categoryCount:data.categories.length});
+  }catch(error){
+   diagnostic("workshop-error",{stage:"host-mount",host:host.dataset.workshopNav||"unknown",message:String(error?.message||error),stack:error?.stack||null});
+   console.error("[Workshop] Host mount failed:",host.dataset.workshopNav,error);
+   host.innerHTML='<button class="workshop-trigger workshop-trigger-fallback" type="button" aria-expanded="false"><span class="workshop-trigger-icon" aria-hidden="true">⚒</span><span>Műhely</span></button>';
+  }
+ });render();document.getElementById("langSelect")?.addEventListener("change",()=>setTimeout(render,0));}
  catch(error){
   diagnostic("workshop-error",{stage:"catalog-load-or-init",message:String(error?.message||error),stack:error?.stack||null});
   console.error("[Workshop] Navigation initialization failed:",error);
