@@ -390,3 +390,13 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 - [MEGVALÓSÍTOTT] Egy teljes vagy szűrt tesztfutás eredménye JSON-jelentésként letölthető; a jelentés tartalmazza a futás idejét, összesített eredményeket, tesztcsoportokat, státuszokat és hibákat.
 - [MEGVALÓSÍTOTT] A Tesztközpont integrációs tesztjei ellenőrzik a csoportszűrőt és a jelentés-export jelenlétét.
 - [KORLÁT] A tesztcsoportok a már meglévő böngészős tesztkészletet rendszerezik; nem jelentenek még minden platformmodulra kiterjedő lefedettséget. A böngészős tesztcsomag nem indít GitHub Actions workflow-t, és nem helyettesíti a valós eszközös felhasználói tesztet.
+
+
+## Átmeneti Studio-hozzáférés – elfogadott követelmény (2026-12-12)
+
+- [TERVEZETT] A nyilvános oldalról a Studio-ba átmenetileg csak egyetlen, előre engedélyezett felhasználó léphessen be felhasználónév és jelszó megadásával.
+- [TERVEZETT] A konkrét hitelesítő adatok nem kerülhetnek a GitHub-repóba vagy a böngészőben futó HTML/JavaScript kódba; azokat későbbi biztonságos megvalósításkor nem kliensoldali konfigurációban kell tárolni.
+- [TERVEZETT] A belépési mezők támogassák a böngésző/jelszókezelő szabványos mentési ajánlatát.
+- [TERVEZETT] A regisztráció egyelőre tiltott/inaktív marad. A későbbi regisztráció elfogadási feltétele a jelszóerősség ellenőrzése, az e-mail-cím validálása és az e-mailes visszaigazolás.
+- [HALASZTVA] Cloudflare Worker vagy más új backend/adatbázis bevezetése; a felhasználó később adja meg a további architekturális szempontokat.
+- [FONTOS STÁTUSZ] A jelenlegi `auth.html` továbbra is csak előkészített felület, nem hitelesít. A fenti döntés dokumentált követelmény, nem megvalósított hozzáférés-védelem.
