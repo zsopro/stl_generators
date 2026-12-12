@@ -26,5 +26,5 @@
 .pm-bottom-nav [data-workshop-nav]{justify-content:center;min-width:0}
 .pm-bottom-nav .workshop-trigger{width:100%;height:100%;padding:4px 2px;gap:2px;flex-direction:column;font-size:10px}
 .pm-bottom-nav .workshop-trigger-icon{font-size:21px}
-.pm-bottom-nav .workshop-panel{bottom:calc(100% + 8px);top:auto}
+.pm-bottom-nav .workshop-panel{position:fixed;top:auto;bottom:calc(68px + env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);z-index:1200}
 @media(max-width:950px){.pm-primary-nav [data-workshop-nav]{display:none}}
