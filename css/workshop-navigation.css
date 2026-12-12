@@ -21,3 +21,9 @@
 .workshop-trigger:focus-visible,.workshop-panel button:focus-visible,.workshop-panel a:focus-visible{outline:2px solid #b78aff;outline-offset:2px}
 @media(max-width:900px){[data-workshop-nav]{min-width:0}.workshop-panel{position:fixed;top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px));max-height:min(68dvh,520px)}.workshop-trigger{min-width:0;padding:0 8px;gap:5px;flex-direction:column;min-height:54px;font-size:.65rem}.workshop-trigger-icon{font-size:1.15rem}}
 @media(prefers-reduced-motion:reduce){.workshop-panel{scroll-behavior:auto}}
+
+@media(max-width:900px){
+ .category-header-actions [data-workshop-nav=mobile] .workshop-panel{top:64px;bottom:auto}
+ .studio-site-header [data-workshop-nav=desktop] .workshop-panel{top:64px;bottom:auto}
+ .app-menu-drawer [data-workshop-nav=mobile] .workshop-panel{top:70px;bottom:auto;left:50%;max-height:calc(100dvh - 100px)}
+}
