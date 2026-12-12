@@ -636,3 +636,6 @@ A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kés
 
 - `css/universalStudio.css` – két soros mobil műveleti sáv, görgethető ikon-kategóriasor, egyértelmű ikonméretek és távolságok.
 - `js/studioWorkspace.js` – a Kép kategória kizárólag képbeállításokat jelenít meg; a fájlmegnyitás külön művelet.
+
+- `js/studioWorkspace.js` – célzott Studio-kategóriák, általános mindent mutató beállításfül nélkül.
+- `css/universalStudio.css` – kategóriaspecifikus ikon-akcentusok és aktív állapot.
