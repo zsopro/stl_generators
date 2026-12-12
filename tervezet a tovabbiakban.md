@@ -851,3 +851,9 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - [MEGVALÓSÍTOTT] A kategória → almenü → eszköz folyamat, visszalépés, Escape és panelen kívüli bezárás elkészült.
 - [AUTOMATIZÁLT CI SIKERES] A Platform UI regression, 3D generator regression tests, Laser vector editor checks és M06 image analysis regression futások sikeresen lefutottak.\n- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A magyar/angol, kis képernyős, tablet és desktop vizuális teszt, valamint az összes élő eszközútvonal felhasználói ellenőrzése. A forráskódos megvalósítás és az automatizált teszt nem helyettesíti a valós böngészős ellenőrzést.
 - Részletes megvalósítási napló: `docs/muhely-navigation-terv.md`.
+
+
+## 2026-12-13 – Műhely navigáció és diagnosztikai napló stabilizálása
+- A Műhely modulban a DOM-kereső helper két fordított argumentumsorrendű hívása javítva; ezek okozták a `root.querySelector is not a function` inicializálási hibát.
+- A diagnosztikai napló törlőfelülete egyértelmű siker- és hibaállapotot jelez. A napló törlése után az új események új munkamenetként gyűlnek.
+- A kódmódosítások után kötelező a mobil/desktop böngészős ellenőrzés; az automatizált forrásellenőrzés önmagában nem igazolja a teljes menüinterakciót.
