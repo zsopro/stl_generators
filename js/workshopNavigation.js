@@ -26,7 +26,7 @@ function mount(host,data,l){
 }
 export async function initWorkshopNavigation(){
  const hosts=[...document.querySelectorAll("[data-workshop-nav]")];if(!hosts.length)return;
- try{const response=await fetch("./data/toolDirectory.json");if(!response.ok)throw new Error("catalog");const data=await response.json(),l=lang();hosts.forEach(host=>mount(host,data,l))}
+ try{const response=await fetch("./data/toolDirectory.json");if(!response.ok)throw new Error("catalog");const data=await response.json();const render=()=>hosts.forEach(host=>mount(host,data,lang()));render();document.getElementById("langSelect")?.addEventListener("change",()=>setTimeout(render,0));}
  catch(error){hosts.forEach(host=>{host.textContent="Műhely"})}
 }
 initWorkshopNavigation();
