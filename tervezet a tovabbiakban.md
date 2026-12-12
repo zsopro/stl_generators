@@ -808,3 +808,8 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 **Kötelezően megőrzött határ:** a Generátorok belső Studio-felületei és generátorlogikája nem része ennek a munkának. Ezeket külön későbbi munkacsomagban vizsgáljuk át.
 
 **Nyitott ellenőrzés:** a Node/npm tesztek tényleges futtatása, böngészős desktop/mobil screenshot-ellenőrzés, Android érintéses teszt, valamint a billentyűzetes navigáció gyakorlati ellenőrzése. A kategóriajegyzékben `planned` állapotú funkciókat nem tekintjük elkészült eszköznek.
+
+## Tesztközpont – következő bővítési lépések
+- [ELKÉSZÜLT] Meglévő böngészős tesztek csoportosítása, tesztenkénti cél- és modulmegjelölés, részletes hibakiírás, JSON-jelentés export.
+- [KÖVETKEZŐ] Új tesztcsomagok hozzáadása a Kulcstartóhoz, projektmentéshez, 3MF validátorhoz, exportálókhoz és a többi aktív modulhoz.
+- [KÉSŐBB] Playwright alapú desktop/mobil böngészős E2E tesztek, képernyőkép-összehasonlítás, valós slicer-validációs ellenőrzőlista.
