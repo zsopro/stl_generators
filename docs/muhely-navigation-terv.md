@@ -220,5 +220,5 @@ A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/l
 ### W06 – Regresszió és dokumentáció
 - [MEGVALÓSÍTOTT] A Projektkezelő, Studio, kategóriaoldal, Lézer vektoros szerkesztő és gyors képelőkészítő oldal bekötése elkészült.
 - [MEGVALÓSÍTOTT] A fájltérkép és a hosszú távú fejlesztési terv frissítendő/nyomon követendő.
-- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A menü egérrel, érintéssel, billentyűzettel, nyelvváltással és minden élő eszközútvonallal történő valós böngészős regressziótesztje.
+- [AUTOMATIZÁLT CI SIKERES] A Platform UI regression, 3D generator regression tests, Laser vector editor checks és M06 image analysis regression futások sikeresen lezárultak a navigációs és tesztelési frissítések után.\n- [FELHASZNÁLÓI TESZT MÉG SZÜKSÉGES] A menü egérrel, érintéssel, billentyűzettel, nyelvváltással és minden élő eszközútvonallal történő valós böngészős regressziótesztje.
 - [KORLÁT] A GitHub forrásmódosítások elkészültek, de a jelen munkamenetben nem történt tényleges Chrome/Android/desktop vizuális futtatás. A W03–W06 ezért a forráskód szintjén elkészült, a végleges lezárás a felhasználói teszt után lehetséges.
