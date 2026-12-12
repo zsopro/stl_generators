@@ -99,9 +99,47 @@
   if (file === AUTH_FILE || file === "index.html" || file === "legal.html") return;
 
   if (!status.authenticated) {
-    window.STLSessionDiagnostics?.record?.("session-rejected", { reason: "no-active-session" });
-    // A head-ben futó klasszikus script még a tartalom felépítése előtt átirányít.
-    redirectToLogin();
+    // A Chrome nézetváltáskor végzett újratöltésénél előfordulhat átmeneti
+    // tárolóolvasási késés. Azonnali átirányítás helyett röviden újraellenőrzünk.
+    const retryDelays = [120, 350, 800];
+    window.STLSessionDiagnostics?.record?.("session-check-retry-scheduled", {
+      initialSources: [...status.sources],
+      storageErrors: [...status.storageErrors],
+      retryDelays
+    });
+
+    const retry = (index) => {
+      window.setTimeout(() => {
+        const current = readStatus();
+        window.STLSessionDiagnostics?.record?.("session-check-retry", {
+          attempt: index + 1,
+          authenticated: current.authenticated,
+          sources: [...current.sources],
+          storageErrors: [...current.storageErrors]
+        });
+
+        if (current.authenticated) {
+          window.STLSessionDiagnostics?.record?.("session-recovered-before-redirect", {
+            attempt: index + 1,
+            sources: [...current.sources]
+          });
+          return;
+        }
+
+        if (index + 1 < retryDelays.length) {
+          retry(index + 1);
+          return;
+        }
+
+        window.STLSessionDiagnostics?.record?.("session-rejected", {
+          reason: "no-active-session-after-retries",
+          attempts: retryDelays.length
+        });
+        redirectToLogin();
+      }, retryDelays[index]);
+    };
+
+    retry(0);
   } else {
     window.STLSessionDiagnostics?.record?.("session-accepted");
   }
