@@ -361,14 +361,6 @@
           if (category) { window.location.href = "./category.html?category=" + encodeURIComponent(category); return; }
         });
       });
-      document.querySelector(".brand-lockup")?.addEventListener("click", (event) => {
-        event.preventDefault();
-        workspace.hidden = true;
-        home.hidden = false;
-        document.getElementById("ai3dWorkspace")?.setAttribute("hidden","");
-        document.getElementById("classicStudioWorkspace")?.removeAttribute("hidden");
-        window.scrollTo({top:0,behavior:"instant"});
-      });
     })();
   </script>
 
