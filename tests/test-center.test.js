@@ -21,3 +21,17 @@ test("A GitHub státusznézet csak olvas és a tényleges workflow futásokra hi
   assert.match(status, /run\.html_url/);
   assert.doesNotMatch(status, /workflow_dispatch|POST|Authorization/);
 });
+test("A Tesztközpont tartalmaz csoportszűrőt és JSON-jelentés exportot", () => {
+  assert.match(html, /id="testFilter"/);
+  assert.match(html, /id="exportReport"/);
+  assert.match(runner, /classifyTest/);
+  assert.match(runner, /lastRunReport/);
+  assert.match(runner, /application\/json/);
+  assert.match(runner, /errorMessage/);
+});
+test("A tesztcsoportok lefedik a jelenlegi 3D és lézer böngészős teszteket", () => {
+  assert.match(runner, /3D import, háló és javítás/);
+  assert.match(runner, /3D generálás és Studio Core/);
+  assert.match(runner, /Lézer – dokumentum és szerkesztés/);
+  assert.match(runner, /Lézer – útvonal és raszter/);
+});
