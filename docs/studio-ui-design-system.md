@@ -134,3 +134,10 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - A forrásból érkező, Z-up síkmodellek megjelenítési csoportja 90 fokkal Y tengely körül fordul, így a modell síkja függőleges lesz; az importált mesh-ek ugyanezt a megjelenítési orientációt kapják.
 - A modell alsó határa a Y=0 építőlapra kerül. A forrásgeometria és az exportadatok változatlanok maradnak.
 - A kamera kezdőpozíciója, fit nézete és a világítás iránya a Y-up koordinátarendszerhez igazodik. A főfény a modell elülső (+X) oldalát világítja, a külön hátsó fény (-X) irányból érkezik; a litofán háttérvilágítása külön intenzitást kap.
+
+
+## Eszközsor visszajelzések utáni finomítás
+- A felső műveleti sáv két jól elkülönülő részre tagolódik: generátorválasztó + export az első sorban, képmegnyitás/mentés/Undo/Redo a második sorban mobilon.
+- A második, modellhez tartozó eszközsor vízszintesen görgethető; keskeny mobilnézetben ikon-only módra vált, így nem csúsznak össze a feliratok.
+- A képmegnyitás egyetlen helyen, a felső műveleti sávban érhető el. A „Kép” kategória kizárólag a képhez tartozó Inspector-beállításokat mutatja, nem indít új fájlválasztót.
+- A kategóriaikonos, egyenként szűrt Inspector-megjelenítés a közös Studio működésének alapelve marad.
