@@ -230,3 +230,12 @@ A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/l
 - [JAVÍTVA] A `tests/session-diagnostics.html` naplótörlő gombja most külön, egyértelmű sikerüzenetet ad, ha a tárolóból való törlés sikerült; sikertelenség esetén hibaüzenetet mutat és újra kirajzolja a megmaradt eseményeket. A megerősítő párbeszéd megszakítása változatlanul nem töröl.
 - [ELLENŐRIZENDŐ] A Műhely kategórialista, almenü, vissza, bezárás, panelen kívüli kattintás és Escape működése valós böngészőben, desktopon és mobilon.
 - [ELLENŐRIZENDŐ] A diagnosztikai napló törlése után a felület üres naplót jelez; az ezt követően keletkező új események külön Frissítés után jelennek meg.
+
+
+## 2026-12-13 – A visszatesztelés tanulságai és további stabilizálás
+
+- A felhasználó által feltöltött legutóbbi diagnosztikai napló még `workshop-14` JS-t töltött be. Ez a napló a korábbi DOM-lekérdezési hibát igazolja, nem az utólag javított `workshop-15` kód futását.
+- A modul cache-verziója `workshop-16` értékre emelve. A hostok inicializálása egymástól független hibakezelést kapott, így egy hibás desktop host nem akadályozhatja a mobil host megjelenítését, és fordítva.
+- A DOM-lekérdező helper most célzott hibaüzenetet ad a hibás query root típusával.
+- A Projektkezelő fejlécében a desktop fiókmenü explicit „Profil” feliratot kapott; a mobil alsó navigáció külön Profil pontja változatlan marad.
+- Kötelező ellenőrzés: új naplóban `workshop-host-mounted` esemény desktop és mobil hostra; kategóriaválasztás után `workshop-category-select` és `workshop-submenu-render`; desktopon a Profil menü lenyitása.
