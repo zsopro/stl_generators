@@ -1,0 +1,189 @@
+# Műhely – egységes eszköz-navigációs terv
+
+**Állapot:** elfogadott koncepció, megvalósításra előkészítve  
+**Célág:** `feature/multicolor-3mf`  
+**Érintett felületek:** Projektkezelő, Studio belépőoldal, kategóriaoldalak, lézeres munkafelületek és a közös platformnavigáció.
+
+## 1. Alapvető döntés
+
+A „Generátorok” nem önálló fő navigációs pont. A generálás a platform egyik eszközcsoportja, a felhasználó pedig ugyanabból a közös eszközválasztóból érje el a 3D-s, képi, AI-os, hálókezelési, nyomtatási és lézeres munkafolyamatokat.
+
+A korábbi „Studio” főmenüpont új neve **Műhely**. Ez a platform közös eszközindítója, nem egyetlen 3D szerkesztő neve. A már megnyitott szerkesztő saját címe és munkaterülete ettől függetlenül megmarad.
+
+## 2. Fő navigáció
+
+A fő navigáció egységes sorrendje:
+
+1. **Kezdőlap** – nyilvános bemutató / belépés utáni kezdő útvonal a jelenlegi jogosultsági szabályok szerint.
+2. **Műhely** – eszközkategóriák és azok almenüi.
+3. **Projektek** – helyi projektek és később a szinkronizált projektek kezelése.
+4. **Profil** – fiók, beállítások, tárhely, előfizetés és fejlesztői funkciók.
+
+A „Generátorok” fő navigációs elem minden érintett navigációból kikerül, de a kategória és a benne lévő eszközök megmaradnak a Műhelyen belül. A lézer nem külön fő navigációs elem: ugyanúgy a Műhely egyik fő kategóriája, mint az AI vagy a 3D nyomtatás.
+
+## 3. Kétlépcsős Műhely-menü
+
+### 3.1. Első szint – fő kategóriák
+
+A Műhely gomb megnyomásakor a gombhoz igazított, önálló lenyíló panel jelenik meg. A panel szélessége a Műhely navigációs elemének szélességéhez igazodik; a tartalom függőlegesen görgethető, nem nyújtja szét a teljes fejlécet.
+
+A kategóriák ikon + felirat formában, egy oszlopban jelennek meg:
+
+| Kategória | Tartalom |
+|---|---|
+| AI | AI 3D modellkészítés és modell-előkészítés |
+| Generátorok | Parametrikus és képalapú 3D generátorok |
+| Textúrák | Anyagok, színezés, UV és felületi minták |
+| Háló és modellek | Import, hálójavítás, hálóvizsgálat |
+| 3D nyomtatás | Nyomtatási előkészítés, kalibrálás, szeletelés |
+| Konvertálás | 3D, raszter és vektor formátumok |
+| Nézegetők | 3D, vektor, útvonal és G-code nézetek |
+| Lézer | Lézeres képelőkészítés, vektor, műveletek és export |
+
+A kategóriák a központi `data/toolDirectory.json` katalógus sorrendjét, címét és ikonját használják. A menü nem tartalmazhat külön, kézzel karbantartott kategórialistát.
+
+### 3.2. Második szint – kategória eszközei
+
+Kategória kiválasztásakor a panel tartalma ugyanazon a helyen almenüre vált. Az almenü tetején vissza gomb és a kategória ikonja/neve látható, alatta a kategória eszközei.
+
+Példa a Lézer almenüre:
+- Lézeres munkatér
+- Vektoros rajzoló és szerkesztő
+- Gyors képelőkészítés
+- Kontúrkövetés és vektorizálás
+- Szöveg és felirat
+- Réteg- és műveletkezelő
+- Lézerparaméterek
+- Anyagkönyvtár és tesztmátrix
+- Elrendezés és anyagkihasználás
+- Kerf és illesztés kompenzáció
+- Útvonal-előnézet és szimuláció
+- Gépkimenet és G-code export
+- Lézervágási generátorok
+
+A lista elemei a katalógusban megadott státuszt és útvonalat használják. Elérhető eszköz közvetlenül megnyitható; tervezett eszköz a meglévő egységes előnézeti/státuszoldalra vezet. A menü nem ígérhet működő funkciót pusztán attól, hogy az szerepel a katalógusban.
+
+## 4. Interakciós szabályok
+
+- A Műhely gomb első aktiválása megnyitja a kategórialistát.
+- A már nyitott Műhely gomb ismételt aktiválása bezárja a panelt.
+- Kategória kiválasztása almenüre vált, nem navigál el azonnal.
+- Az almenü vissza gombja visszatér a kategórialistához.
+- Egy eszköz kiválasztása elindítja a katalógusban meghatározott útvonalat/műveletet, majd bezárja a menüt.
+- A panelen kívüli kattintás/érintés, az Escape billentyű és az ismételt Műhely-aktiválás bezárja a panelt.
+- Új fő navigációs pont kiválasztásakor a Műhely-panel bezárul.
+- A panel nyitott/zárt állapotát az `aria-expanded` és `aria-controls` attribútumok tükrözik.
+- Billentyűzettel is használható: Tab, Enter/Space, Escape; a fókusz nem veszhet el a bezáráskor.
+- A menü nem akadályozhatja a böngésző vissza funkcióját, és nem írhatja felül az aktuális eszköz útvonalát.
+
+## 5. Reszponzív viselkedés
+
+### Mobil
+- A Műhely a meglévő alsó fő navigáció egyik eleme marad.
+- Aktiváláskor a menü az alsó navigáció fölött, ahhoz vizuálisan kapcsolódva nyílik meg.
+- A panel szélessége a Műhely gomb szélességéhez igazodik; a képernyő széléhez közel a panel biztonságos margót tart.
+- A kategória- és eszközlista egy oszlopos, érintésbarát sorokból áll.
+- A hosszú kategória- és eszköznevek több sorba törhetnek; nem vághatják le és nem tolhatják ki a panelt.
+- A panel maximális magassága a látható viewporthoz igazodik, belül görgethető.
+- Figyelembe kell venni a safe-area inset értékeket és a mobil böngésző címsorának változását.
+
+### Tablet
+- A navigáció elrendezése a rendelkezésre álló szélességhez igazodik.
+- A menü panelje nem fedheti el használhatatlanul a teljes munkaterületet; szükség esetén lebegő panelként jelenik meg.
+
+### Asztali
+- A Műhely a felső vagy az adott oldalhoz tartozó közös fő navigációban jelenik meg.
+- A panel a Műhely gombhoz igazítva nyílik le, nem teljes szélességű mega-menu.
+- A panel szélessége és belső tördelése stabil marad nagyobb betűméret és hosszabb magyar fordítás esetén is.
+
+## 6. Lokalizáció és tartalomvédelem
+
+- Minden látható szöveg fordítási kulcsból jön; a menü nem tartalmazhat csak magyarul beégetett feliratokat.
+- A magyar és angol fordítás különböző szöveghosszával is tesztelni kell.
+- A feliratokhoz `min-width: 0`, `max-width: 100%`, `overflow-wrap: anywhere` vagy megfelelő `word-break` szabály szükséges ott, ahol a hosszú szavak különben kilógnának.
+- A szövegtartalom növekedése nem változtathatja meg a kategória ikonok méretét vagy a panel szélességét.
+- Ikonok fix, nem zsugorodó helyet kapnak; a szöveg külön rugalmas oszlopban törik.
+- Nem szabad rögzített kártyamagasságot használni olyan elemnél, amely fordítási szöveget tartalmazhat.
+- A fordítás hiányát látható kulcs vagy üres cím helyett biztonságos fallback kezelje, és diagnosztizálható legyen.
+
+## 7. Központi katalógus és architektúra
+
+A `data/toolDirectory.json` marad az eszközök egyetlen tartalmi forrása:
+- kategória azonosító, cím, ikon és sorrend;
+- eszköz azonosító, cím, leírás, státusz;
+- útvonal vagy művelet;
+- opcionális jogosultsági/hozzáférési metaadat későbbi bővítéshez.
+
+Javasolt közös modulok:
+- `js/workshopNavigation.js` – menü állapotgép, nyitás/zárás, kategória- és almenüváltás, billentyűzetes vezérlés.
+- `js/workshopMenuRenderer.js` – katalógusadatból előállított kategória- és eszközlista.
+- `css/workshop-navigation.css` – panel, sorok, tördelés, reszponzív állapotok.
+- közös navigációs adapter / platform shell integráció – az egyes oldalak csak a közös modult inicializálják, nem másolják le a menülogikát.
+
+A konkrét modulnevek az aktuális kódszerkezethez igazíthatók, de a megjelenítés és az interakció felelősségét szét kell választani. A Műhely menü nem módosíthatja a generátorok belső állapotát, és nem töltheti újra az eszköztárat a már megnyitott munkaterületen.
+
+## 8. Érintett oldalak és migráció
+
+1. **Projektkezelő (`projects.html`)** – a jelenlegi „Generátorok” és „Studio” navigációs elemek összevonása egyetlen „Műhely” menüponttá; a Projektek és Profil marad.
+2. **Studio belépő (`studio.html`)** – a külön kategória- és mobil drawer navigáció közös Műhely komponensre cserélése; a dashboard tartalma és a meglévő generátorok nem változnak ebben a lépésben.
+3. **Kategóriaoldal (`category.html`)** – a külön kategória-gyorsnavigáció lecserélése a közös Műhely menüre; az oldal tartalma továbbra is a kiválasztott kategóriát mutatja.
+4. **Lézeres oldalak** – ugyanaz a közös fő navigáció; a lézeres munkafelület saját eszköztára és rácsnézete változatlan marad.
+5. **Kezdőlap és további védett oldalak** – az egységes navigáció fokozatos bevezetése, az oldal-specifikus funkciók és a session-kezelés megőrzésével.
+
+A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/logikai működését nem szabad a navigációs refaktor részeként átírni. A meglévő eszköz-útvonalakat változatlanul kell tartani, kivéve, ha egy célzott kompatibilitási javítás szükséges.
+
+## 9. Megvalósítási szakaszok
+
+### W01 – Katalógus és navigációs szerződés
+- A katalógus adatainak és a meglévő eszköz-útvonalaknak az auditja.
+- Egységes menüállapotok és események rögzítése.
+- Fordítási kulcsok és hozzáférhetőségi követelmények meghatározása.
+
+### W02 – Közös Műhely komponens
+- Renderer és vezérlő modul elkészítése.
+- Kategória → almenü → eszköz útvonal működtetése.
+- Egér, érintés és billentyűzet támogatása.
+
+### W03 – Projektkezelő integráció
+- Fő navigáció átalakítása.
+- Mobil alsó navigáció és panel összekapcsolása.
+- Régi Generátorok és Studio linkek eltávolítása a fő navigációból.
+
+### W04 – Studio és kategóriaoldal integráció
+- Studio belépő és kategóriaoldal közös navigációra állítása.
+- Régi, duplikált navigációs kód eltávolítása csak használat ellenőrzése után.
+- Meglévő generátor- és lézerútvonalak visszaellenőrzése.
+
+### W05 – Lokalizáció és reszponzív finomítás
+- Magyar/angol szöveghossz teszt.
+- 320 px-től széles desktopig ellenőrzés.
+- Hosszú kategória- és eszköznevek, nagyított betűméret, safe-area és belső görgetés ellenőrzése.
+
+### W06 – Regresszió és dokumentáció
+- Minden fő navigációs cél tesztelése.
+- Session-kezelés, vissza gomb, logó, közvetlen URL és böngésző-vissza ellenőrzése.
+- Mobil, tablet és desktop regresszió.
+- Fájltérkép, projektleírás és fejlesztési terv frissítése.
+
+## 10. Elfogadási kritériumok
+
+- Nincs külön „Generátorok” fő navigációs elem.
+- A „Studio” fő navigációs címke helyett „Műhely” szerepel.
+- A nyolc fő kategória a katalógusból jelenik meg.
+- Kategóriaválasztáskor ugyanazon panelen nyílik az almenü.
+- A panel a Műhely gombhoz igazodik, nem válik teljes szélességű menüvé.
+- Minden elérhető eszköz a korábbi, helyes munkafelületére vezet.
+- A tervezett eszközök státusza egyértelmű.
+- A menü magyarul és angolul sem csúszik szét.
+- A menü teljesen kezelhető érintéssel és billentyűzettel.
+- A Projektkezelő, a generátorok, a lézeres munkafelületek és a session-kezelés regresszió nélkül működnek.
+
+## 11. Tudatosan nem része ennek a munkának
+
+- A generátorok belső működésének átírása.
+- A lézeres szerkesztő eszköztárának áttervezése.
+- A még nem létező kategóriafunkciók megvalósítása.
+- Új jogosultsági vagy fizetési rendszer.
+- A helyi projektmentés és a felhőszinkron módosítása.
+
+**Végső elv:** a Műhely egyetlen, minden platformoldalon közös bejárat az összes alkotóeszközhöz. A kategóriák és eszközök a központi katalógusból származnak; a navigáció egyszerű marad, miközben a platform új modulokkal bővíthető.
