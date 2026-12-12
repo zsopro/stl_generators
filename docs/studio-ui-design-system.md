@@ -141,3 +141,9 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - A második, modellhez tartozó eszközsor vízszintesen görgethető; keskeny mobilnézetben ikon-only módra vált, így nem csúsznak össze a feliratok.
 - A képmegnyitás egyetlen helyen, a felső műveleti sávban érhető el. A „Kép” kategória kizárólag a képhez tartozó Inspector-beállításokat mutatja, nem indít új fájlválasztót.
 - A kategóriaikonos, egyenként szűrt Inspector-megjelenítés a közös Studio működésének alapelve marad.
+
+
+## Kategóriaikon-család és célzott Inspector
+- A generátor eszköztár kategóriái saját, következetes ikon-akcentust kaptak: Kép (türkiz), Mód (lila), Geometria (cián), Keret (narancs), Anyag (rózsaszín), Ellenőrzés (zöld).
+- Az általános „Beállítások” / mindent megjelenítő kategória kikerült. A Studio induláskor a Mód kategóriát nyitja meg; a többi kategória kizárólag a saját hozzárendelt Inspector-szekcióit mutatja.
+- A kategóriagombok feliratai és hozzáférhető nevei a feladatukat nevezik meg, nem csak díszítő rövidítések.
