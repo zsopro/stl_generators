@@ -62,16 +62,31 @@
       document.cookie = KEY + "=active; Max-Age=2592000; Path=/; SameSite=Lax";
       if (document.cookie.split(";").some(part => part.trim() === COOKIE)) results.push("cookie");
     } catch (_) {}
+    const verification = readStatus();
+    window.STLSessionDiagnostics?.record?.("session-establish", {
+      writeResults: [...results],
+      verification: {
+        authenticated: verification.authenticated,
+        sources: [...verification.sources],
+        storageErrors: [...verification.storageErrors]
+      }
+    });
     return results;
   }
 
   function clear() {
+    window.STLSessionDiagnostics?.record?.("session-clear-request");
     try { localStorage.removeItem(KEY); } catch (_) {}
     try { sessionStorage.removeItem(KEY); } catch (_) {}
     try { document.cookie = KEY + "=; Max-Age=0; Path=/; SameSite=Lax"; } catch (_) {}
   }
 
   const status = readStatus();
+  window.STLSessionDiagnostics?.record?.("session-check", {
+    authenticated: status.authenticated,
+    sources: [...status.sources],
+    storageErrors: [...status.storageErrors]
+  });
   window.STLSession = Object.freeze({
     status: () => readStatus(),
     establish,
@@ -84,7 +99,10 @@
   if (file === AUTH_FILE || file === "index.html" || file === "legal.html") return;
 
   if (!status.authenticated) {
+    window.STLSessionDiagnostics?.record?.("session-rejected", { reason: "no-active-session" });
     // A head-ben futó klasszikus script még a tartalom felépítése előtt átirányít.
     redirectToLogin();
+  } else {
+    window.STLSessionDiagnostics?.record?.("session-accepted");
   }
 })();
