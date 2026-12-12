@@ -834,3 +834,11 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - A jelszó és az azonosító SHA-256 lenyomata szerepel a kliensoldali kódban, a nyers értékek nem kerültek a repóba. Ez csak a véletlen közvetlen belépést akadályozó fejlesztői kényelmi kapu: a hash, a vezérlés és a munkamenet-jelölés a böngészőből megvizsgálható és megkerülhető.
 - Ez nem hitelesítés, nem hozzáférés-védelem, és nem alkalmas bizalmas adatok védelmére. Később valódi szerveroldali hitelesítésre kell cserélni.
 - A jelszómező `autocomplete="current-password"`, az azonosítómező `autocomplete="username"` értéket használ, hogy a böngésző jelszókezelője felajánlhassa a mentést.
+
+
+## Műhely – egységes eszköz-navigáció
+- [TERV RÖGZÍTVE] A külön Generátorok főmenüpont megszűnik; a Studio fő navigációs neve Műhely lesz. A Műhely közös, kétlépcsős eszközválasztóként tartalmazza az AI, Generátorok, Textúrák, Háló és modellek, 3D nyomtatás, Konvertálás, Nézegetők és Lézer kategóriákat.
+- [TERV RÖGZÍTVE] A kategóriaválasztás ugyanazon, a Műhely gombhoz igazított panelen nyitja meg az adott kategória eszközlistáját. A menü tartalma a data/toolDirectory.json központi katalógusból származik; az elérhető és tervezett eszközök státusza megmarad.
+- [TERV RÖGZÍTVE] Közös navigációs komponens készül, amelyet a Projektkezelő, Studio belépő, kategóriaoldalak és lézeres felületek használnak. A generátorok belső működése, a lézeres munkatér és a helyi projektmentés nem része a navigációs refaktornak.
+- [TERV RÖGZÍTVE] A magyar/angol szöveghossz, mobil/tablet/desktop tördelés, billentyűzetes és érintéses használat külön elfogadási kritérium.
+- Részletes terv: docs/muhely-navigation-terv.md (W01–W06 megvalósítási szakaszok és elfogadási feltételek).
