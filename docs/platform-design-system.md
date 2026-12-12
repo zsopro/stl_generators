@@ -306,3 +306,12 @@ A projektkezelő a meglévő IndexedDB `projectRepository.js` adattárat haszná
 A felhőszinkron, többeszközös konfliktuskezelés, fizetés, megosztás, valós felhasználói hitelesítés, verziótörténet és tárhelykvóta-szolgáltatás nem létező backendként jelenik meg; a felület egyértelműen jelzi a hiányzó szolgáltatásokat. A projektkezelő UI nem hoz létre hamis szinkronállapotot vagy Pro jogosultságot.
 
 A Generátorok munkafelületének és generátorlogikájának átalakítása továbbra sem része ennek a feladatnak. Az app shell csak a kiválasztott projekt visszaadásához szükséges minimális URL-hidat kapta meg.
+
+
+## Nyilvános bemutatóoldal és bejelentkezési útvonal
+
+- A nyilvános `index.html` csak bemutatófeladatot lát el: minimalista logó + bejelentkezés/regisztráció fejléc, időzített hírtábla, közös katalógusadatból felépülő kategória-accordionok, előfizetési tájékoztató és lábléc.
+- A korábbi Studio belépőpont `studio.html` lett, hogy a nyilvános főoldal cseréje ne írja felül a meglévő generátor munkaterületet.
+- A `auth.html` bejelentkezési/regisztrációs UI-előkészítés; a backend nincs bekötve. Valódi hitelesítés és hozzáférésvédelem csak külön auth-integráció után állítható késznek.
+- A kategóriakártyákban jelenleg sematikus, jelölt felület-előnézet szerepel. Valódi eszköz-screenshotot csak ténylegesen rögzített képből szabad megjeleníteni.
+- A lábléc jogi linkjei a `legal.html` jelölt helyőrző szekcióira mutatnak; a végleges jogi szövegek külön ellenőrzést igényelnek.
