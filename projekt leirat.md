@@ -382,3 +382,11 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 - [MEGVALÓSÍTOTT] A felület lekéri és megjeleníti a `feature/multicolor-3mf` ág négy GitHub Actions workflow-jának legutóbbi státuszát. Ez csak olvasó nézet; szerveroldali futást nem indít a böngészőből.
 - [ELLENŐRZÉSI KORLÁT] A Tesztközpont jelenlegi böngészős csomagja szintetikus teszteket futtat; nem helyettesíti a valódi mobil/desktop kézi ellenőrzést vagy a Bambu Studio/OrcaSlicer/PrusaSlicer validálást.
 - [KÖVETKEZŐ BŐVÍTÉS] További modulonkénti tesztcsoportok, részletes tesztleírások, hibajelentés-export és később böngészős E2E tesztek.
+
+## Tesztközpont – bővített tesztcsoportok és jelentések
+- [MEGVALÓSÍTOTT] A böngészős tesztlista tesztcsoportokra szűrhető: 3D import/háló/javítás; 3D generálás/Studio Core; Lézer dokumentum/szerkesztés; Lézer útvonal/raszter; Lézer paraméterek.
+- [MEGVALÓSÍTOTT] Minden teszt mellett megjelenik a rövid ellenőrzési cél és az érintett forrásmodul.
+- [MEGVALÓSÍTOTT] A hibás tesztek részletes hibaüzenetet és stack trace-t jelenítenek meg.
+- [MEGVALÓSÍTOTT] Egy teljes vagy szűrt tesztfutás eredménye JSON-jelentésként letölthető; a jelentés tartalmazza a futás idejét, összesített eredményeket, tesztcsoportokat, státuszokat és hibákat.
+- [MEGVALÓSÍTOTT] A Tesztközpont integrációs tesztjei ellenőrzik a csoportszűrőt és a jelentés-export jelenlétét.
+- [KORLÁT] A tesztcsoportok a már meglévő böngészős tesztkészletet rendszerezik; nem jelentenek még minden platformmodulra kiterjedő lefedettséget. A böngészős tesztcsomag nem indít GitHub Actions workflow-t, és nem helyettesíti a valós eszközös felhasználói tesztet.
