@@ -857,3 +857,9 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - A Műhely modulban a DOM-kereső helper két fordított argumentumsorrendű hívása javítva; ezek okozták a `root.querySelector is not a function` inicializálási hibát.
 - A diagnosztikai napló törlőfelülete egyértelmű siker- és hibaállapotot jelez. A napló törlése után az új események új munkamenetként gyűlnek.
 - A kódmódosítások után kötelező a mobil/desktop böngészős ellenőrzés; az automatizált forrásellenőrzés önmagában nem igazolja a teljes menüinterakciót.
+
+
+## 2026-12-13 – Műhely menü és Profil láthatóság
+- A felhasználói teszt régi `workshop-14` JS-t töltött be; ezért a régi DOM-root hiba a logban ismét megjelent. A legújabb kód cache-verziója `workshop-16`.
+- A desktop és mobil Műhely hostok egymástól függetlenül inicializálódnak, így egyik hibája nem rejtheti el a másikat.
+- A desktop fejléc fiókmenüje látható „Profil” feliratot kapott, miközben mobilon megmarad a hárompontos alsó navigáció: Műhely – Projektek – Profil.
