@@ -630,3 +630,6 @@ A Generátorok munkafelületei és belső logikája ebben a körben kizárva; a 
 - `projects.html` az önálló projektkezelő belépési pontja.
 
 A projektkezelőben a felhőszinkron, fizetés és fiókhitelesítés nincs kész backendként feltüntetve; a felület ezt egyértelműen jelzi.
+
+- `css/universalStudio.css` – kompakt műveleti sáv, generátorválasztó, mobil/desktop Studio elrendezés.
+- `js/threeViewport.js` – megjelenítési orientáció: a síkmodellek álló helyzetben, a munkarácson jelennek meg.
