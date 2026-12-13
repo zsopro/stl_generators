@@ -21,6 +21,7 @@ jobs:
       - name: Check Vector Engine modules
         run: |
           node --check js/vector/engine.js
+          node --check js/vector/editor.js
           node --check tests/vector-engine-facade.test.js
       - name: Run M07.1 and M07.2 façade regression tests
         run: npm run test:vector-engine
