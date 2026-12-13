@@ -1,7 +1,7 @@
 import { ParametricSceneController } from "./sceneController.js";
 import { ParametricViewportAdapter } from "./viewportAdapter.js";
 import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
-import { saveProject, listProjects, loadProject, deleteProject } from "../projectRepository.js";
+import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, loadRecovery, clearRecovery } from "../projectRepository.js";
 import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
 import { getManifoldKernel } from "./manifoldKernel.js";
 
@@ -14,12 +14,13 @@ const geometryFields={
   sphere:[["radiusMm","Sugár"],["widthSegments","Vízszintes szegmens"],["heightSegments","Függőleges szegmens"]],
   cone:[["radiusMm","Sugár"],["heightMm","Magasság"],["radialSegments","Szegmensek"]]
 };
-let state,controller,viewport,transformBefore=null,currentProjectId=null;
+let state,controller,viewport,transformBefore=null,currentProjectId=null,recoveryTimer=null,recoveryWarningShown=false;
 const toast=message=>{const el=$("studioToast");el.textContent=message;el.classList.add("visible");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("visible"),2100);};
 const selected=()=>state.scene.objects.find(item=>item.id===state.selectedId)||null;
 const fmt=value=>Number(value.toFixed(3));
 function render(next,reason){
   state=next;
+  if(reason!=="init"&&reason!=="select"&&reason!=="select-many"&&reason!=="load")scheduleRecoverySave();
   $("objectCount").textContent=String(state.scene.objects.length);
   $("shapeCount").textContent=String(state.scene.objects.length).padStart(2,"0");
   $("sceneStatus").textContent=`${state.scene.objects.length} objektum · mm`;
@@ -46,6 +47,22 @@ function render(next,reason){
   const selectedItems=(state.selectedIds||[]).map(id=>state.scene.objects.find(item=>item.id===id)).filter(Boolean);
   $("selectionReadout").textContent=selectedItems.length>1?`${selectedItems.length} objektum kijelölve · ${selectedItems.map(item=>item.name).join(" → ")}`:selectedItems[0]?.name||"Nincs kijelölt objektum";
   $("viewportHint").textContent=selectedItems.length>1?"Boolean: a sorrend számít (első − második)":selectedItems[0]?"Kijelölve: "+selectedItems[0].name:"Objektum kijelöléséhez kattints rá";
+}
+function scheduleRecoverySave(){
+  clearTimeout(recoveryTimer);
+  recoveryTimer=setTimeout(async()=>{
+    try{await saveRecovery({state:{mode:"parametric",scene:state.scene}});}
+    catch(error){if(!recoveryWarningShown){recoveryWarningShown=true;toast("Az automatikus helyreállítás nem érhető el: "+error.message);}}
+  },900);
+}
+async function offerRecovery(){
+  try{
+    const recovery=await loadRecovery();
+    if(!recovery?.state?.scene)return;
+    const restore=window.confirm("Találtam egy korábbi, automatikusan mentett munkamenetet. Szeretnéd helyreállítani?");
+    if(restore){controller.replaceScene(recovery.state.scene);currentProjectId=null;viewport?.home();toast("A munkamenet helyreállítva.");}
+    else await clearRecovery();
+  }catch(error){toast("A helyreállítás nem sikerült: "+error.message);}
 }
 function field(label,key,value,onChange,{step="0.1",min="0.001",max="200"}={}){
   const wrap=document.createElement("label");wrap.className="param-field param-slider-field";
@@ -156,7 +173,7 @@ async function persistCurrentProject(){
     const name=window.prompt("A projekt neve:",state.scene.name||"Új parametrikus terv");
     if(name===null)return;
     const record=await saveProject({id:currentProjectId||undefined,name,state:{mode:"parametric",scene:state.scene}});
-    currentProjectId=record.id;toast("Projekt mentve ezen az eszközön.");
+    currentProjectId=record.id;await clearRecovery();toast("Projekt mentve ezen az eszközön.");
   }catch(error){toast(error.message||"A projekt mentése nem sikerült.");}
 }
 async function refreshProjectPicker(){
@@ -168,10 +185,11 @@ async function refreshProjectPicker(){
 }
 $("saveBtn").addEventListener("click",persistCurrentProject);
 $("openProjectBtn").addEventListener("click",async()=>{try{await refreshProjectPicker();$("projectDialog").showModal();}catch(error){toast(error.message||"A projektek nem tölthetők be.");}});
-$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");currentProjectId=record.id;controller.replaceScene(record.state.scene);viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
+$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");currentProjectId=record.id;controller.replaceScene(record.state.scene);await clearRecovery();viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
 $("deleteProjectBtn").addEventListener("click",async()=>{try{const id=$("projectSelect").value;if(!id)return;if(!window.confirm("Biztosan törlöd ezt a helyi projektet?"))return;await deleteProject(id);if(currentProjectId===id)currentProjectId=null;await refreshProjectPicker();toast("Projekt törölve.");}catch(error){toast(error.message||"A projekt törlése nem sikerült.");}});
 $("projectDialog").addEventListener("click",event=>{if(event.target===$("projectDialog"))$("projectDialog").close();});
 mountExportManagerDialog();
+void offerRecovery();
 const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 exportManager.bind();
 
