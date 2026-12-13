@@ -698,15 +698,16 @@
 </head>
 <body class="studio-app">
   <header class="studio-site-header">
-    <a class="studio-brand" href="./projects.html" aria-label="Vissza a Nyomtatási generátorok kategóriához" title="Vissza a Nyomtatási generátorok kategóriához"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">3D STL Stúdió</span></a><span class="studio-mode-pill">3D NYOMTATÁSI GENERÁTOROK</span>
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-      <nav class="group-nav" aria-label="Műveleti oldal váltó">
-        <button type="button" id="pageTabLit" class="tab-btn active">1. Litofán generátor</button>
-        <button type="button" id="pageTabCoin" class="tab-btn">2. Érme / Medál dombormű</button>
-      </nav>
-      <div class="top-tools"><div id="meshStats" class="val-badge">Kép betöltésére vár...</div><div class="editor-history" aria-label="Szerkesztési előzmények"><button type="button" id="editorUndo" title="Visszavonás (Ctrl+Z)" disabled>↶</button><button type="button" id="editorRedo" title="Újra (Ctrl+Y)" disabled>↷</button><output id="editorHistoryCount">0/20</output></div></div>
-    </div>
+    <a class="studio-brand" href="./projects.html" aria-label="Vissza a Generátorok kategóriához" title="Vissza a Generátorok kategóriához"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">3D STL Stúdió</span></a>
+    <a class="studio-parent-back" href="./category.html?category=generators">← Generátorok</a>
   </header>
+  <div class="generator-switchbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:#0b1220;border-bottom:1px solid #334155;">
+    <nav class="group-nav" aria-label="Műveleti oldal váltó">
+      <button type="button" id="pageTabLit" class="tab-btn active">1. Litofán generátor</button>
+      <button type="button" id="pageTabCoin" class="tab-btn">2. Érme / Medál dombormű</button>
+    </nav>
+    <div class="top-tools"><div id="meshStats" class="val-badge">Kép betöltésére vár...</div><div class="editor-history" aria-label="Szerkesztési előzmények"><button type="button" id="editorUndo" title="Visszavonás (Ctrl+Z)" disabled>↶</button><button type="button" id="editorRedo" title="Újra (Ctrl+Y)" disabled>↷</button><output id="editorHistoryCount">0/20</output></div></div>
+  </div>
 
   <div class="container">
     <section class="generator-intro"><h1>3D Litofán &amp; Érme Dombormű STL Stúdió</h1><p>Képből 3D nyomtatható átvilágítós litofán vagy kétoldalas dombormű érme / medál készítése</p></section>
