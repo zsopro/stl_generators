@@ -68,3 +68,9 @@
  .scene-status{display:none}
  .parametric-workspace:has(.shape-panel.mobile-open):after,.parametric-workspace:has(.inspector-panel.mobile-open):after{content:"";position:absolute;inset:0;background:#0006;z-index:3;pointer-events:none}
 }
+
+/* Parametric Inspector: paired numeric and range controls. */
+.param-slider-field{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:7px 10px}
+.param-slider-field>span{grid-column:1;grid-row:1}
+.param-slider-field>input[type=number]{grid-column:2;grid-row:1;width:100%;min-width:0}
+.param-slider-field>input[type=range]{grid-column:1/-1;grid-row:2;width:100%;accent-color:var(--accent-start);margin:0 0 3px}
