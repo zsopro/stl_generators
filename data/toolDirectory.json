@@ -62,14 +62,14 @@
           "label": "Dombormű",
           "desc": "Kép alapján kiemelt vagy süllyesztett dombormű készítése.",
           "status": "live",
-          "action": "emboss"
+          "href": "studio.html?open=emboss"
         },
         {
           "id": "lithophane",
           "label": "Litofán készítő",
           "desc": "Átvilágítható 3D kép készítése.",
           "status": "live",
-          "action": "lithophane"
+          "href": "studio.html?open=lithophane"
         },
         {
           "id": "3d-text",
