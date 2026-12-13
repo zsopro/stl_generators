@@ -105,3 +105,21 @@ html[data-studio-boot] .studio-nav{display:none!important;}
 html[data-studio-boot] #menuToggleBtn{display:none!important;}
 html[data-studio-boot] .studio-editor-switch{display:none!important;}
 @media(max-width:700px){.studio-site-header .studio-brand-copy strong{font-size:.84rem}.studio-site-header .studio-brand-copy small{font-size:.62rem}.studio-workspace-back{font-size:.72rem;margin-left:8px;}}
+
+/* Shared modular brand mark and lockup. Geometry is identical on every page. */
+.platform-brand{display:inline-flex;align-items:center;gap:11px;flex:0 0 auto;color:#f1f5f9!important;text-decoration:none;white-space:nowrap;line-height:1.02}
+.platform-brand-mark{display:block;width:var(--brand-mark-size,54px);height:var(--brand-mark-size,54px);flex:0 0 auto;overflow:visible}
+.platform-brand-hex{fill:none;stroke-width:5.2;stroke-linejoin:round}
+.platform-brand-hex-purple{stroke:#a64cff}
+.platform-brand-hex-cyan{stroke:#53d9ff}
+.platform-brand-copy{display:flex;flex-direction:column;gap:3px;color:#f1f5f9}
+.platform-brand-copy strong{font-size:var(--brand-name-size,1.02rem);font-weight:800;letter-spacing:.01em}
+.platform-brand-copy small{display:flex;align-items:center;gap:5px;font-size:var(--brand-studio-size,.72rem);font-weight:400;color:#a9b6c8}
+.platform-brand-copy i{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:999px;background:var(--brand-beta-bg,#8128df);color:var(--brand-beta-color,#fff);font-size:var(--brand-beta-size,.72rem);font-style:normal;font-weight:750}
+@media(max-width:700px){.platform-brand{gap:8px}.platform-brand-copy strong{font-size:var(--brand-name-size,.84rem)}.platform-brand-copy small{font-size:var(--brand-studio-size,.62rem)}.platform-brand-mark{width:var(--brand-mark-size,42px);height:var(--brand-mark-size,42px)}}
+.studio-site-header .studio-brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:#f1f5f9!important}
+.studio-site-header .studio-brand-mark{width:var(--brand-mark-size,54px);height:var(--brand-mark-size,54px);font-size:initial;text-shadow:none!important}
+.studio-site-header .studio-brand-copy{display:flex;flex-direction:column;gap:3px;line-height:1.02}
+.studio-site-header .studio-brand-copy strong{font-size:var(--brand-name-size,1.02rem);font-weight:800}
+.studio-site-header .studio-brand-copy small{font-size:var(--brand-studio-size,.72rem);color:#a9b6c8}
+.studio-site-header .studio-brand-copy i{padding:3px 10px;border-radius:999px;background:var(--brand-beta-bg,#8128df);color:var(--brand-beta-color,#fff);font-size:var(--brand-beta-size,.72rem);font-style:normal;font-weight:750}
