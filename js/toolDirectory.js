@@ -24,7 +24,7 @@ function itemMarkup(item,lang,mobile=false){
  const cls=mobile?"app-menu-item":"nav-subitem";
  const status=live?(lang==="en"?"Available":"Elérhető"):(lang==="en"?english.status:"Hamarosan");
  const badge='<small class="'+(live?"tool-status-live":"tool-status-soon")+'">'+status+'</small>';
- if(item.action==="ai")return '<button type="button" class="'+cls+'" '+(mobile?'data-open-tool="navAi3DBtn"':'id="navAi3DBtn"')+'>✦ <span>'+name+'</span>'+badge+'</button>';
+ if(item.action==="ai")return '<a class="'+cls+'" href="studio.html?open=ai">✦ <span>'+name+'</span>'+badge+'</a>';
  if(item.action==="emboss")return '<a class="'+cls+'" href="studio.html?open=emboss">◈ <span>'+name+'</span>'+badge+'</a>';
  if(item.action==="lithophane")return '<a class="'+cls+'" href="studio.html?open=lithophane">▧ <span>'+name+'</span>'+badge+'</a>';
  const icon=live?"⌘":"·";
