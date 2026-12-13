@@ -8,10 +8,13 @@ test("PlatformHeader renders configured navigation while preserving existing CSS
   const config = getPlatformHeaderConfig("keychain");
   const html = new PlatformHeader(config).render();
   assert.match(html, /class="top studio-site-header"/);
-  assert.match(html, /class="studio-brand"/);
+  assert.match(html, /class="studio-brand platform-brand"/);
   assert.match(html, /class="top-back"/);
   assert.match(html, /href="\.\/category\.html\?category=generators"/);
   assert.match(html, /← Generátorok/);
+  assert.match(html, /href="\\.\\/projects\\.html\\?view=workshop"/);
+  assert.match(html, /platform-brand-hex-purple/);
+  assert.match(html, /platform-brand-hex-cyan/);
   assert.doesNotMatch(html, /workshop-trigger|studio-mode-pill/);
 });
 
