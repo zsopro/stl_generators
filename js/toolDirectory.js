@@ -32,7 +32,8 @@ function itemMarkup(item,lang,mobile=false){
 }
 function renderMenus(data){
  const lang=language(),desktop=$("dynamicDesktopNav"),mobile=$("dynamicMobileNav");
- if(desktop?.querySelector("[data-workshop-nav]")){ if(mobile?.querySelector("[data-workshop-nav]")) return; }\n if(desktop)desktop.innerHTML=data.categories.map(cat=>'<div class="nav-category"><button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>'+esc(cat.icon)+'</span><span>'+esc(categoryLabel(cat,lang))+'</span><span class="nav-chevron">⌄</span></button><div class="nav-category-menu">'+cat.items.map(x=>itemMarkup(x,lang)).join("")+'</div></div>').join("");
+ if(desktop?.querySelector("[data-workshop-nav]")){ if(mobile?.querySelector("[data-workshop-nav]")) return; }
+ if(desktop)desktop.innerHTML=data.categories.map(cat=>'<div class="nav-category"><button type="button" class="studio-nav-link nav-category-toggle" aria-expanded="false" aria-haspopup="true"><span>'+esc(cat.icon)+'</span><span>'+esc(categoryLabel(cat,lang))+'</span><span class="nav-chevron">⌄</span></button><div class="nav-category-menu">'+cat.items.map(x=>itemMarkup(x,lang)).join("")+'</div></div>').join("");
  if(mobile)mobile.innerHTML=data.categories.map(cat=>'<details class="mobile-nav-category"><summary>'+esc(cat.icon)+' <span>'+esc(categoryLabel(cat,lang))+'</span></summary>'+cat.items.map(x=>itemMarkup(x,lang,true)).join("")+'</details>').join("")+'<button type="button" class="app-menu-item mobile-projects-link" id="mobileProjectsBtn">▤ <span>'+(lang==="en"?"Projects":"Projektek")+'</span></button>';
 }
 async function init(){
