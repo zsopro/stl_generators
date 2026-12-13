@@ -698,7 +698,7 @@
 </head>
 <body class="studio-app">
   <header class="studio-site-header">
-    <a class="studio-brand" href="./projects.html" aria-label="Vissza a Generátorok kategóriához" title="Vissza a Generátorok kategóriához"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">3D STL Stúdió</span></a>
+    <a data-platform-brand class="studio-brand platform-brand" href="./projects.html?view=workshop"></a>
     <a class="studio-parent-back" href="./category.html?category=generators">← Generátorok</a>
   </header>
   <div class="generator-switchbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:#0b1220;border-bottom:1px solid #334155;">
@@ -2903,5 +2903,5 @@
     });
     history.bind();
   </script>
-</body>
+<script type="module">import { mountPlatformBrand } from "./js/core/ui/PlatformBrand.js";document.querySelectorAll("[data-platform-brand]").forEach(node=>mountPlatformBrand(node,{}, {brandClass:node.dataset.brandClass||"platform-brand",markClass:"platform-brand-mark",copyClass:"platform-brand-copy"}));</script></body>
 </html>
