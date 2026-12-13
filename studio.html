@@ -71,10 +71,7 @@
   <header class="topbar studio-site-header">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása" aria-controls="appMenuDrawer" aria-expanded="false"><span class="hamburger-icon">☰</span></button>
-      <a class="brand-lockup studio-brand" href="./projects.html" aria-label="3D STL Stúdió főoldal">
-        <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
-        <span class="studio-brand-copy"><strong>STL Generators</strong><small>Studio <i>Beta</i></small></span>
-      </a>
+      <a data-platform-brand class="brand-lockup studio-brand platform-brand" href="./projects.html?view=workshop"></a>
       <a class="studio-workspace-back" data-studio-back href="./category.html?category=generators" hidden>← Vissza a kategóriához</a>
     </div>
     <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Műhely navigáció"><div data-workshop-nav="desktop"></div><button id="navAi3DBtn" hidden type="button"></button><button id="navEmbossBtn" hidden type="button"></button><button id="navLithophaneBtnGenerator" hidden type="button"></button></nav>
@@ -372,5 +369,5 @@
     })();
   </script>
 
-</body>
+<script type="module">import { mountPlatformBrand } from "./js/core/ui/PlatformBrand.js";document.querySelectorAll("[data-platform-brand]").forEach(node=>mountPlatformBrand(node,{}, {brandClass:node.dataset.brandClass||"platform-brand",markClass:"platform-brand-mark",copyClass:"platform-brand-copy"}));</script></body>
 </html>
