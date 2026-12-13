@@ -108,7 +108,7 @@ html[data-studio-boot] .studio-editor-switch{display:none!important;}
 
 /* Shared modular brand mark and lockup. Geometry is identical on every page. */
 .platform-brand{display:inline-flex;align-items:center;gap:11px;flex:0 0 auto;color:#f1f5f9!important;text-decoration:none;white-space:nowrap;line-height:1.02}
-.platform-brand-mark{display:block;width:var(--brand-mark-size,54px);height:var(--brand-mark-size,54px);flex:0 0 auto;overflow:visible}
+.platform-brand-mark{display:block;width:var(--brand-mark-size,44px);height:var(--brand-mark-size,54px);flex:0 0 auto;overflow:visible}
 .platform-brand-hex{fill:none;stroke-width:5.2;stroke-linejoin:round}
 .platform-brand-hex-purple{stroke:#a64cff}
 .platform-brand-hex-cyan{stroke:#53d9ff}
