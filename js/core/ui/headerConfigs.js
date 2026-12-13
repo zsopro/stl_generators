@@ -3,6 +3,7 @@
  * Existing CSS class names are preserved so this refactor does not alter appearance.
  */
 export const platformHeaderConfigs = Object.freeze({
+  brandDefaults: { brandHref: "./projects.html?view=workshop" },
   category: {
     headerClass: "category-topbar studio-site-header",
     brandClass: "category-brand studio-brand",
@@ -86,5 +87,5 @@ export const platformHeaderConfigs = Object.freeze({
 export function getPlatformHeaderConfig(pageId) {
   const config = platformHeaderConfigs[pageId];
   if (!config) throw new Error(`Unknown platform header configuration: ${pageId}`);
-  return { ...config };
+  return { ...platformHeaderConfigs.brandDefaults, ...config };
 }
