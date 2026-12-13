@@ -32,7 +32,13 @@ test("category pages share the platform shell and expose all eight categories", 
   for (const category of ["ai", "generators", "textures", "mesh", "printing", "convert", "viewers", "laser"]) {
     assert.ok(directory.includes(`"id": "${category}"`), `missing catalogue category: ${category}`);
   }
-  assert.match(await read("../js/workshopNavigation.js"), /workshop-submenu/);
+  assert.match(await read("../js/workshopNavigation.js"), /menuMode:"single-level"/);
+  const projectsHtml = await read("../projects.html");
+  const projectManager = await read("../js/projectManagerPage.js");
+  assert.match(projectsHtml, /data-main-view="workshop"/);
+  assert.doesNotMatch(projectsHtml, /data-workshop-nav=/);
+  assert.match(projectManager, /renderWorkshopCategories/);
+  assert.match(projectManager, /pm-workshop-tile/);
 });
 
 test("category workflow styling includes keyboard focus and mobile layout", async () => {
