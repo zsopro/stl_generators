@@ -31,6 +31,11 @@ export function bindStudioNavigation(app) {
   };
 
   const goBack = () => {
+    const lockedTool = new URLSearchParams(window.location.search).get("open");
+    if (lockedTool === "lithophane" || lockedTool === "emboss" || lockedTool === "ai") {
+      window.location.href = lockedTool === "ai" ? "./category.html?category=ai" : "./category.html?category=generators";
+      return;
+    }
     const previous = viewHistory.pop() || { view: "home", mode: app.state.mode };
     showView(previous);
     if (previous.view === "home") { try { const url = new URL(window.location.href); url.searchParams.delete("open"); window.history.replaceState({}, "", url); } catch (_) {} }
