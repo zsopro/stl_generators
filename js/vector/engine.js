@@ -205,3 +205,17 @@ export class VectorEngine {
 }
 
 export function createVectorEngine(options) { return new VectorEngine(options); }
+
+/**
+ * Compatibility exports for existing editor modules. The editor can migrate
+ * service imports through this public entry point incrementally without
+ * changing its current document ownership or UI lifecycle.
+ */
+export {
+  createDocument, normalizeDocument, addObject, clone, bounds,
+  translateObject, resizeObjectToBounds, cloneOffsetObject,
+  addLayer, updateLayer, removeLayer, reorderLayer, moveObjectsToLayer,
+  getLayer, canEditObject, resolveSelection, selectedObjects as getSelectedObjects,
+  SnapshotHistory, validateCompoundPath, serializeProject, parseProject,
+  normalizeOperation, validateOperation, buildOperationPlan, optimizeToolpaths
+};
