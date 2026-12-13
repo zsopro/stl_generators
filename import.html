@@ -17,9 +17,11 @@
 <script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 </head>
 <body class="studio-app" data-category="mesh">
-  <header class="iw-topbar studio-site-header">
+  <header data-platform-header class="iw-topbar studio-site-header">
     <a class="iw-brand studio-brand" href="./projects.html" aria-label="Vissza a Háló és nyomtatás-előkészítés kategóriához" title="Vissza a Háló kategóriához"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">3D STL Stúdió</span></a><a class="iw-back" href="./category.html?category=mesh">← Háló kategória</a>
   </header>
+<script type="module">import { initializePlatformHeader } from "./js/core/ui/headerBootstrap.js"; initializePlatformHeader("import");</script>
+
   <main class="iw-shell">
     <section class="iw-heading">
       <div><span class="iw-kicker">HÁLÓ / IMPORTÁLÁS</span><h1>Modell importálás és javítás</h1>
