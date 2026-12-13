@@ -15,7 +15,7 @@
 <script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 </head>
 <body class="app-body parametric-app studio-app">
-  <header class="topbar studio-site-header">
+  <header data-platform-header class="topbar studio-site-header">
     <div class="topbar-left">
       <a class="brand-lockup studio-brand" href="./projects.html" aria-label="Vissza a Generátorok kategóriához" title="Vissza a Generátorok kategóriához">
         <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
@@ -25,6 +25,8 @@
     </div>
     <a class="parametric-header-back" href="./category.html?category=generators">← Generátorok</a>
   </header>
+<script type="module">import { initializePlatformHeader } from "./js/core/ui/headerBootstrap.js"; initializePlatformHeader("parametric3d");</script>
+
 
   <main class="parametric-shell">
     <section class="parametric-toolbar" aria-label="Szerkesztő eszközök"><div class="tool-group" aria-label="Projektműveletek"><button class="tool-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶ Visszavonás</button><button class="tool-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷ Újra</button><button class="tool-btn" id="openProjectBtn" type="button">Megnyitás</button><button class="tool-btn" id="saveBtn" type="button">Mentés</button><button class="tool-btn" id="openExportManagerBtn" type="button">Exportálás</button></div><div class="tool-separator"></div>
