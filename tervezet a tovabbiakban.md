@@ -948,3 +948,6 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 
 ### M07.2 ellenőrzés megjegyzés
 A dedikált `.github/workflows/m07-vector-engine.yml` workflow elkészült, Node 22 alatt szintaxisellenőrzést és a `tests/vector-engine-facade.test.js` tesztcsomagot futtatja. A GitHub App által létrehozott dokumentációs/kód commitokhoz a futás nem jelent meg automatikusan; ezért az M07.2 CI kapu addig nyitott, amíg a workflow-t a GitHub Actions felületén ténylegesen nem futtattuk és zöld eredményt nem kaptunk.
+
+
+**CI-megjegyzés (2026-12-13):** A `17e220cc` commiton a `npm test` eljutott az új Vector Engine tesztcsomagig; 10 tesztből 9 sikerült. Az egyetlen bukás a compoundPath teszt túl szűk hibaüzenet-elvárása volt, nem motorhiba. Az elvárást javítottuk (`fb10c377`), a javított commit utáni GitHub Actions-futás azonban nem jelent meg, ezért a zöld utóellenőrzés még nyitott. A 3D regression ugyanazon korábbi futása emiatt piros; a M06, Laser Vector Editor és Platform UI futások azon a commiton zöldek voltak. Ezt nem tekintjük végleges CI-elfogadásnak.
