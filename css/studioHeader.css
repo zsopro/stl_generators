@@ -86,3 +86,9 @@
 .studio-site-header .topbar-left{display:flex;align-items:center;min-width:0;flex:0 1 auto;}
 .studio-site-header .parametric-header-back{margin-left:auto;}
 @media(max-width:700px){.studio-site-header .studio-parent-back,.studio-site-header .parametric-header-back{font-size:.82rem;}}
+
+/* Shared two-tone platform mark, matching the Project Manager identity. */
+.studio-site-header .studio-brand-mark{
+  color:#53d9ff!important;
+  text-shadow:3px 0 #a64cff!important;
+}
