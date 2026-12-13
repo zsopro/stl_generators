@@ -55,9 +55,9 @@
   </script>
   <style>
     html[data-studio-boot="lithophane"] #dashboardHome,
-    html[data-studio-boot="emboss"] #dashboardHome { display:none !important; }
+    html[data-studio-boot="emboss"] #dashboardHome,\n    html[data-studio-boot="ai"] #dashboardHome { display:none !important; }
     html[data-studio-boot="lithophane"] #workspaceRoot,
-    html[data-studio-boot="emboss"] #workspaceRoot { display:block !important; }
+    html[data-studio-boot="emboss"] #workspaceRoot,\n    html[data-studio-boot="ai"] #workspaceRoot { display:block !important; }
   </style>
 <script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 </head>
@@ -68,8 +68,9 @@
       <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása" aria-controls="appMenuDrawer" aria-expanded="false"><span class="hamburger-icon">☰</span></button>
       <a class="brand-lockup studio-brand" href="./projects.html" aria-label="3D STL Stúdió főoldal">
         <span class="brand-mark studio-brand-mark" aria-hidden="true">⬡</span>
-        <span class="brand-title studio-brand-title" data-i18n="app.title">3D STL Stúdió</span>
+        <span class="studio-brand-copy"><strong>STL Generators</strong><small>Studio <i>Beta</i></small></span>
       </a>
+      <a class="studio-workspace-back" data-studio-back href="./category.html?category=generators" hidden>← Vissza a kategóriához</a>
     </div>
     <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Műhely navigáció"><div data-workshop-nav="desktop"></div><button id="navAi3DBtn" hidden type="button"></button><button id="navEmbossBtn" hidden type="button"></button><button id="navLithophaneBtnGenerator" hidden type="button"></button></nav>
     <div class="topbar-right">
@@ -145,7 +146,7 @@
         <div class="studio-editor-heading" aria-label="Szerkesztő műveletek">
           <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
           <label class="studio-editor-switch"><span class="sr-only">Generátor kiválasztása</span>
-            <select id="studioEditorSelect" aria-label="Generátor kiválasztása">
+            <select id="studioEditorSelect" aria-label="Generátor kiválasztása" hidden>
               <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
             </select>
           </label>
