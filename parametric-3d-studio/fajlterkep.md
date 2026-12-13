@@ -187,3 +187,12 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - `parametric-3d-studio.html` és `studioBootstrap.js` – objektumszín Inspector vezérlő.
 - `tests/parametric-studio-controller.test.js` – színmegőrzési export-regresszió.
 - `package.json` és `.github/workflows/3d-generator-regression.yml` – az új hálóellenőrző teszt és szintaxisellenőrzés bekerült a CI tesztláncába.
+
+## 4–6. szakasz felzárkóztatás – új és módosított kapcsolódások
+
+- `js/parametric3d/studioBootstrap.js` – geometriai számmező + tartománycsúszka párosok, IndexedDB automatikus helyreállítási mentés/visszaállítás, helyreállítási snapshot törlése explicit mentés/betöltés után.
+- `js/parametric3d/sceneDocument.js` – `migrateParametricScene()` verziókapu: jelenlegi v1 normalizálása, ismeretlen verziók biztonságos elutasítása.
+- `js/parametric3d/sceneController.js` – a jelenetcsere a verziókapun keresztül történik.
+- `css/parametric3d/studio.css` – párosított Inspector számmező/csúszka stílus.
+- `tests/parametric-3d-studio.test.js` – sémaverzió-kapu és default értékek tesztje.
+- `tests/parametric-studio-controller.test.js` – többobjektumos export: színek, transzformációk és rejtett objektumok kizárása.
