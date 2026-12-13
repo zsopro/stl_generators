@@ -8,7 +8,7 @@ test("PlatformHeader renders configured navigation while preserving existing CSS
   const config = getPlatformHeaderConfig("keychain");
   const html = new PlatformHeader(config).render();
   assert.match(html, /class="top studio-site-header"/);
-  assert.match(html, /class="studio-brand platform-brand"/);
+  assert.match(html, /class="platform-brand studio-brand"/);
   assert.match(html, /class="top-back"/);
   assert.match(html, /href="\.\/category\.html\?category=generators"/);
   assert.match(html, /← Generátorok/);
