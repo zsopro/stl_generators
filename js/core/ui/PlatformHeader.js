@@ -20,7 +20,7 @@ export class PlatformHeader {
       brandClass: "studio-brand",
       markClass: "studio-brand-mark",
       titleClass: "studio-brand-title",
-      brandHref: "./projects.html",
+      brandHref: "./projects.html?view=workshop",
       brandLabel: "STL Generators",
       brandTooltip: null,
       brandMark: "⬡",
@@ -45,7 +45,7 @@ export class PlatformHeader {
 
   render() {
     const o = this.options;
-    const brand = `<a class="${escapeHtml(o.brandClass)}" href="${escapeHtml(o.brandHref)}" aria-label="${escapeHtml(o.brandLabel)}"${o.brandTooltip ? ` title="${escapeHtml(o.brandTooltip)}"` : ""}><span class="${escapeHtml(o.markClass)}" aria-hidden="true">${escapeHtml(o.brandMark)}</span><span class="studio-brand-copy"><strong>STL Generators</strong><small>Studio <i>Beta</i></small></span></a>`;
+    const brand = renderPlatformBrand({ href:o.brandHref, label:o.brandLabel, name:o.brandName || "STL Generators", studio:o.studioLabel || "Studio", beta:o.betaLabel || "Beta", showStudio:o.showStudio !== false, showBeta:o.showBeta !== false, markSize:o.markSize || "54px", nameSize:o.nameSize || "1.02rem", studioSize:o.studioSize || ".72rem", betaSize:o.betaSize || ".72rem", betaBackground:o.betaBackground || "#8128df", betaColor:o.betaColor || "#fff" }, { brandClass:o.brandClass, markClass:o.markClass, copyClass:"studio-brand-copy" });
     const brandContent = o.wrapperClass
       ? `<div class="${escapeHtml(o.wrapperClass)}">${brand}</div>`
       : brand;
