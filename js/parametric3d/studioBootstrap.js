@@ -47,9 +47,14 @@ function render(next,reason){
   $("selectionReadout").textContent=selectedItems.length>1?`${selectedItems.length} objektum kijelölve · ${selectedItems.map(item=>item.name).join(" → ")}`:selectedItems[0]?.name||"Nincs kijelölt objektum";
   $("viewportHint").textContent=selectedItems.length>1?"Boolean: a sorrend számít (első − második)":selectedItems[0]?"Kijelölve: "+selectedItems[0].name:"Objektum kijelöléséhez kattints rá";
 }
-function field(label,key,value,onChange,{step="0.1",min="0.001"}={}){
-  const wrap=document.createElement("label");wrap.className="param-field";const title=document.createElement("span");title.textContent=label;const input=document.createElement("input");input.type="number";input.step=step;input.min=min;input.value=String(value);input.dataset.field=key;
-  input.addEventListener("change",()=>{const number=Number(input.value);if(!Number.isFinite(number)){toast("Érvényes számot adj meg.");return;}try{onChange(number);}catch(error){toast(error.message);render(state,"invalid");}});wrap.append(title,input);return wrap;
+function field(label,key,value,onChange,{step="0.1",min="0.001",max="200"}={}){
+  const wrap=document.createElement("label");wrap.className="param-field param-slider-field";
+  const title=document.createElement("span");title.textContent=label;
+  const input=document.createElement("input");input.type="number";input.step=step;input.min=min;input.max=max;input.value=String(value);input.dataset.field=key;
+  const range=document.createElement("input");range.type="range";range.min=min;range.max=max;range.step=step;range.value=String(Math.min(Number(max),Math.max(Number(min),Number(value))));range.setAttribute("aria-label",label+" csúszka");
+  const apply=source=>{const number=Number(source.value);if(!Number.isFinite(number)){toast("Érvényes számot adj meg.");return;}input.value=String(number);range.value=String(Math.min(Number(max),Math.max(Number(min),number)));try{onChange(number);}catch(error){toast(error.message);render(state,"invalid");}};
+  input.addEventListener("change",()=>apply(input));range.addEventListener("change",()=>apply(range));
+  wrap.append(title,input,range);return wrap;
 }
 function vectorFields(containerId,values,axis,minimum){
   const wrap=$(containerId);wrap.replaceChildren(...values.map((value,index)=>{const label=document.createElement("label");const axisName=document.createElement("span");axisName.textContent=["X","Y","Z"][index];const input=document.createElement("input");input.type="number";input.step=axis==="rotationDeg"?"1":"0.1";input.value=String(fmt(value));input.setAttribute("aria-label",`${axis} ${axisName.textContent}`);input.addEventListener("change",()=>{const next=[...selected().transform[axis]];next[index]=Number(input.value);if(axis==="scale"&&$("uniformScaleToggle")?.checked){const old=selected().transform.scale;const factor=next[index]/old[index];next.splice(0,3,...old.map(value=>value*factor));}try{controller.updateSelected({transform:{[axis]:next}});}catch(error){toast(error.message);render(state,"invalid");}});label.append(axisName,input);return label;}));
