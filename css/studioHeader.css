@@ -92,3 +92,16 @@
   color:#53d9ff!important;
   text-shadow:3px 0 #a64cff!important;
 }
+
+/* Match the Project Manager brand lockup (third reference image). */
+.studio-site-header .studio-brand-mark{color:#53d9ff!important;text-shadow:3px 0 #a64cff!important;}
+.studio-site-header .studio-brand-copy{display:flex;flex-direction:column;gap:2px;line-height:1.02;color:#f1f5f9;}
+.studio-site-header .studio-brand-copy strong{font-size:1.02rem;font-weight:800;letter-spacing:.01em;}
+.studio-site-header .studio-brand-copy small{font-size:.72rem;font-weight:400;color:#a9b6c8;}
+.studio-site-header .studio-brand-copy i{display:inline-block;margin-left:5px;padding:3px 9px;border-radius:999px;background:#8128df;color:#fff;font-style:normal;font-weight:750;}
+.studio-workspace-back{display:inline-flex;align-items:center;margin-left:14px;color:#d5b08f;text-decoration:none;font:500 .9rem/1.2 system-ui,sans-serif;white-space:nowrap;}
+.studio-workspace-back[hidden]{display:none!important;}
+html[data-studio-boot] .studio-nav{display:none!important;}
+html[data-studio-boot] #menuToggleBtn{display:none!important;}
+html[data-studio-boot] .studio-editor-switch{display:none!important;}
+@media(max-width:700px){.studio-site-header .studio-brand-copy strong{font-size:.84rem}.studio-site-header .studio-brand-copy small{font-size:.62rem}.studio-workspace-back{font-size:.72rem;margin-left:8px;}}
