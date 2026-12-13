@@ -703,3 +703,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - js/vector/engine.js – DOM-független, verziózott Vector Engine façade; meglévő dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, előzmény-, projekt IO- és műveleti szolgáltatásokat fog össze.
 - tests/vector-engine-facade.test.js – M07.1/M07.2 szerződés-, tranzakció-, objektum-, réteg-, transzformáció-, kijelölés-, compoundPath- és projekt round-trip regressziós tesztek.
 - package.json – `test:vector-engine` önálló futtatási parancs, a fő `npm test` láncba bekötve.
+
+
+## M07 CI
+- .github/workflows/m07-vector-engine.yml – Önálló M07.1/M07.2 Node 22 regressziós workflow, amely szintaxisellenőrzést és `npm run test:vector-engine` futtatást végez.
