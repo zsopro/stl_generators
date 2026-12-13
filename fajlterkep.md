@@ -5,7 +5,7 @@
 ## Gyökér
 - docs/project-manager-responsive-design.md – A Projektkezelő elfogadott desktop/tablet/mobil elrendezése, színpalettája, kártya- és állapot-szabályai.\n- docs/user-account-project-storage-plan.md – Felhasználói fiók, helyi projektmentés, opcionális felhőszinkron, csomagonkénti tárhelykvóta és tárhelykezelő műszaki/üzleti terve.
 
-- M07 Vector Engine.md – A meglévő Vector Editor/Interaction modulokból kialakítandó közös, újrafelhasználható Vector Engine auditja, szerződése és megvalósítási terve.
+- M07 Vector Engine.md – A Vector Engine auditja, M07.1 szerződése és M07.2 façade API-ja, megvalósítási/lezárási ellenőrzőlistája.
 - index.html – Nyilvános termékbemutató oldal; a közös eszközkatalógusból épülő kategória-accordionokkal.\n- studio.html – A korábbi Studio alkalmazás belépőpontja; a js/appShell.js modult tölti be.
 - import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
 - tool.html – A még tervezett eszközök egységes, státuszjelzett előnézeti oldala.
@@ -697,3 +697,9 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - A kategória, import, kulcstartó, lézeres képelőkészítő, lézeres vektorszerkesztő, parametrikus Studio, tesztlabor és dinamikus eszköz-előnézeti oldal a közös PlatformHeader komponenst használja.
 - `tests/platform-header.test.js` – A komponens konfigurációját, CSS hookjait és oldal-integrációit ellenőrzi. A `test:platform-ui` csomag futtatja.
 - A meglévő fejléc-CSS nem lett átformázva; a refaktor célja a markup/renderelés közösítése, nem a megjelenés megváltoztatása.
+
+
+## M07.1–M07.2 – Vector Engine alap
+- js/vector/engine.js – DOM-független, verziózott Vector Engine façade; meglévő dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, előzmény-, projekt IO- és műveleti szolgáltatásokat fog össze.
+- tests/vector-engine-facade.test.js – M07.1/M07.2 szerződés-, tranzakció-, objektum-, réteg-, transzformáció-, kijelölés-, compoundPath- és projekt round-trip regressziós tesztek.
+- package.json – `test:vector-engine` önálló futtatási parancs, a fő `npm test` láncba bekötve.
