@@ -1,6 +1,6 @@
 # M07 – Vector Engine
 
-**Állapot: bevezető audit elkészült; implementáció még nem indult.** Az M06 lezárása után az M07 feladata nem egy második vektorszerkesztő megírása, hanem a már működő Vector Editor mögötti képességek stabil, újrafelhasználható motorrá szervezése. A lézeres felület és a későbbi 3D/parametrikus eszközök ugyanazt a dokumentum- és geometriai alapot használják.
+**Állapot: M07.1 és M07.2 kódoldali megvalósítása elkészült; automatizált regresszió futtatása szükséges.** Az M06 lezárása után az M07 feladata nem egy második vektorszerkesztő megírása, hanem a már működő Vector Editor mögötti képességek stabil, újrafelhasználható motorrá szervezése. A lézeres felület és a későbbi 3D/parametrikus eszközök ugyanazt a dokumentum- és geometriai alapot használják.
 
 ## 1. Cél és architektúra
 
@@ -116,3 +116,53 @@ Elvárt rétegek:
 ## 7. Első konkrét munkacsomag
 
 **M07.1 + M07.2 első része:** a dokumentumszerződés és a nyilvános Engine façade megalkotása, a meglévő modulok áthelyezése nélkül. Elsőként csak a document/object/layer/transform/validation/history műveleteket fogja össze, majd a lézeres editor fokozatosan ezen a belépési ponton keresztül hívja őket.
+
+
+## 8. M07.1 – Szerződés és invariánsok (megvalósítva)
+
+A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` API-tesztekben jelenik meg.
+
+- A dokumentum koordinátái milliméterben értendők; a jelenlegi Vector Document séma továbbra is **v9**.
+- A dokumentum, objektumok és rétegek azonosítói stabil, nem üres azonosítók; az objektumok réteg-hivatkozásai létező rétegre mutatnak.
+- A geometriai koordináták és méretek csak véges számok lehetnek.
+- A compoundPath gyűrűk érvényességét a már meglévő `validateCompoundPath()` ellenőrzi; a façade nem vezet be új topológiai algoritmust.
+- A DOM/SVG renderelés, képernyő-koordináta átalakítás, pointer-interakció, raszterizálás és gépkommunikáció nem része a dokumentummagnak.
+- Az adatmodell változatlan: M07.1/M07.2 nem igényelt sémaemelést vagy migrációt.
+
+## 9. M07.2 – Vector Engine façade (megvalósítva)
+
+Új belépési pont: `js/vector/engine.js`.
+
+### Nyilvános API
+
+- `createVectorEngine({document, historyLimit})` és `VectorEngine`.
+- Dokumentum: `getDocument()`, `snapshot()`, `replaceDocument()`, `serialize()`, `loadProject()`.
+- Tranzakciók és előzmények: `transact()`, `undo()`, `redo()`, `clearHistory()`, `canUndo`, `canRedo`.
+- Objektumok: `createObject()`, `updateObject()`, `removeObject()`, `duplicateObject()`, `getObjectBounds()`, `translateObject()`, `resizeObject()`.
+- Rétegek: `addLayer()`, `updateLayer()`, `removeLayer()`, `reorderLayer()`, `moveObjectsToLayer()`, `getLayer()`, `canEditObject()`, `getVisibleObjects()`.
+- Kijelölés: `setSelection()`, `selectAt()`, `getSelection()`, `getSelectedObjects()`, `clearSelection()`.
+- Validálás és gyártási metaadat: `validate()`, `normalizeOperation()`, `validateOperation()`, `buildOperationPlan()`, `optimizeToolpaths()`.
+
+### Fontos működési szabályok és korlátok
+
+- A façade a meglévő `document.js`, `objectModel.js`, `transforms.js`, `layerManager.js`, `selection.js`, `history.js`, `compoundPathValidator.js`, `projectIO.js`, `operationModel.js` és `routeOptimizer.js` modulokat delegálja.
+- A `transact(callback)` művelet a módosítás előtti állapotot rögzíti; hiba esetén visszaállítja a dokumentumot. A sikeres módosítás egy Undo-lépés.
+- A façade nem fagyasztja le a dokumentumot: a `getDocument()` kompatibilitási okból élő dokumentumreferenciát ad. Közvetlen külső módosítás helyett a `transact()`/módosító metódusok használandók, hogy az Undo/Redo következetes maradjon.
+- A `loadProject()` és `replaceDocument()` normalizálja a bemenetet, alapértelmezésben törli az előzményeket és a kijelölést.
+- A `validate()` dokumentumszintű invariánsokat és minden compoundPath topológiáját ellenőrzi.
+- A toolpath-generálás szöveg/raster ága továbbra is böngészős Canvas-függő; ezért nem került a DOM-független façade központi API-jába. A façade az előkészített útvonalak optimalizálását és a műveleti tervet teszi elérhetővé.
+- A lézeres `editor.js` jelenlegi belső hívásait ebben a szakaszban nem cseréltük le tömegesen. A façade önálló, tesztelt belépési pontként készült; az editor átállítása külön, viselkedésmegőrző integrációs munkacsomag.
+- Az API-teszt: `tests/vector-engine-facade.test.js`; futtatás: `npm run test:vector-engine`. A teljes `npm test` folyamatba is bekerült.
+
+## 10. M07.2 lezárási ellenőrzőlista
+
+- [x] M07.1 dokumentum- és adapterhatárok rögzítése.
+- [x] Nyilvános, verziózott Engine-szerződés.
+- [x] Egységes façade a dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, IO- és előzménykezeléshez.
+- [x] Tranzakciós módosítás és hiba esetén rollback.
+- [x] Meglévő modulok újrafelhasználása, algoritmusduplikáció nélkül.
+- [x] Önálló Node.js regressziós tesztcsomag és npm script.
+- [ ] GitHub Actions teljes zöld futása az új commitokon.
+- [ ] Lézeres editor fokozatos átállítása az új façade-ra – következő integrációs szakasz, nem része a M07.2 façade-alapjának.
+- [ ] Valós böngészős és felhasználói elfogadási teszt – későbbi ellenőrzés.
+
