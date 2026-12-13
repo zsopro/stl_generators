@@ -243,3 +243,13 @@ A 4–6. szakasz első integrációs változata már a kódban van; a státusz n
 - **7. szakasz:** Manifold WASM Boolean union/subtract/intersect, téglatest összes élére fillet/chamfer első változat, valamint független zárt-háló ellenőrzés. Hátra van a valós WASM böngészős validáció, a geometriai minőség ellenőrzése és a kernel-alternatívák dokumentált összevetése.
 
 **Fontos:** a csoportok jelenleg hierarchikus címkék, nem valódi közös transzformációs parentek. A fillet/chamfer csak téglatest minden élére vonatkozik. A mock teszt nem egyenértékű a valódi Manifold WASM futással. A szakaszok „elkészült” jelölését csak a kód-, automatikus és felhasználói ellenőrzési szintek külön feltüntetésével használjuk.
+
+## Felzárkóztatás – 4–6. szakasz második iteráció (2026-12-13)
+
+- **4. Inspector:** numerikus geometriai mezők mellé szinkronizált tartománycsúszkák; a pontos számmező a csúszka tartományán kívüli értékeket is engedi. Objektumszín exporton át megőrződik.
+- **5. Dokumentumkezelés:** 900 ms-os debounce-olt IndexedDB helyreállítási snapshot minden jelenetmódosítás után; indításkor visszaállítási kérdés; normál projektmentés/betöltés után a recovery snapshot törlődik. A jelenetdokumentum v1 sémaverzióját központi kapu ellenőrzi, ismeretlen verziót nem próbál csendben átértelmezni.
+- **6. Core/export:** a többobjektumos export útvonal automatikus tesztje lefedi az objektumonkénti színt, világtranszformációt és a rejtett objektumok kizárását.
+
+**Automatikus ellenőrzés:** a 2026-12-13-i 3D generator regression workflow sikeres: [GitHub Actions](https://github.com/zsopro/stl_generators/actions/runs/49052164041). A Parametric Studio-hoz kapcsolódó tesztcsoportok: 25/25, 9/9, 10/10; teljes generátor regresszió 93/93; export/import regresszió 44/44; további csomagok 25/25, 3/3, 9/9, 5/5, 5/5, 5/5. Minden felsorolt tesztcsoport hibamentes.
+
+**Még nyitott a 4–6. szakasz elfogadásához:** valódi böngészős csúszka- és Inspector használat; IndexedDB helyreállítás tényleges böngészőben/újratöltés után; Export Manager fájlletöltés és Bambu Studio többobjektumos/színes 3MF ellenőrzés. Ezeket a 7. szakasz böngészős kerneltesztjével együtt később külön felhasználói tesztlistán ellenőrizzük.
