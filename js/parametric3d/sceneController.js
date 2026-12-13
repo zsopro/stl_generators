@@ -1,4 +1,4 @@
-import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, cloneParametricScene } from "./sceneDocument.js";
+import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, cloneParametricScene, migrateParametricScene } from "./sceneDocument.js";
 import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
 
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -25,7 +25,7 @@ export class ParametricSceneController{
     this.selectedId=null;this.selectedIds=[];this.onChange=onChange;this.historyLimit=Math.max(1,Number(historyLimit)||20);this.undoStack=[];this.redoStack=[];this.onChange(this.getState(),"init");
   }
   getState(){return {scene:clone(this.scene),selectedId:this.selectedId,selectedIds:[...this.selectedIds],canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0};}
-  replaceScene(scene){const next=cloneParametricScene(scene);this.scene=next;this.selectedId=null;this.selectedIds=[];this.undoStack=[];this.redoStack=[];this.emit("load");return this.getState();}
+  replaceScene(scene){const next=migrateParametricScene(scene);this.scene=next;this.selectedId=null;this.selectedIds=[];this.undoStack=[];this.redoStack=[];this.emit("load");return this.getState();}
   emit(reason){this.onChange(this.getState(),reason);}
   snapshot(){return clone(this.scene);}
   checkpoint(){this.undoStack.push(this.snapshot());if(this.undoStack.length>this.historyLimit)this.undoStack.shift();this.redoStack=[];}
