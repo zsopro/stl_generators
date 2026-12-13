@@ -45,7 +45,7 @@ export class PlatformHeader {
 
   render() {
     const o = this.options;
-    const brand = `<a class="${escapeHtml(o.brandClass)}" href="${escapeHtml(o.brandHref)}" aria-label="${escapeHtml(o.brandLabel)}"${o.brandTooltip ? ` title="${escapeHtml(o.brandTooltip)}"` : ""}><span class="${escapeHtml(o.markClass)}" aria-hidden="true">${escapeHtml(o.brandMark)}</span><span class="${escapeHtml(o.titleClass)}">${escapeHtml(o.brandTitle)}</span></a>`;
+    const brand = `<a class="${escapeHtml(o.brandClass)}" href="${escapeHtml(o.brandHref)}" aria-label="${escapeHtml(o.brandLabel)}"${o.brandTooltip ? ` title="${escapeHtml(o.brandTooltip)}"` : ""}><span class="${escapeHtml(o.markClass)}" aria-hidden="true">${escapeHtml(o.brandMark)}</span><span class="studio-brand-copy"><strong>STL Generators</strong><small>Studio <i>Beta</i></small></span></a>`;
     const brandContent = o.wrapperClass
       ? `<div class="${escapeHtml(o.wrapperClass)}">${brand}</div>`
       : brand;
