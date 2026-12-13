@@ -871,3 +871,76 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - Minden közös modulnak dokumentált publikus API-val és regressziós teszttel kell rendelkeznie. A modulok egymás belső DOM-szerkezetét vagy privát állapotát nem használhatják.
 - A refaktor kizárólag belső szerkezeti változtatás lehet: a meglévő kinézet, színek, méretek, térközök, elrendezések, feliratok és felhasználói munkafolyamatok változatlanok maradnak.
 - A részletes szakaszokat a `docs/modular-architecture-audit.md` tartalmazza. A teljes audit és migráció még folyamatban van; a következő lépések eredményeit tesztekkel és friss fájltérképpel kell igazolni.
+
+
+---
+
+## M07 – Vector Engine: aktuális végrehajtási állapot és további szakaszok
+
+### Elkészült alap
+- **M07.1 – Nyilvános szerződés:** mm koordinátarendszer, Vector Document v9, stabil azonosítók, rétegkapcsolatok, véges koordináták, compoundPath-topológia és adapterhatárok rögzítve.
+- **M07.2 – Vector Engine façade:** elkészült a `js/vector/engine.js`, a meglévő modulokra delegáló egységes API, a tranzakciós módosítás, Undo/Redo, rollback, dokumentumvalidálás és projekt round-trip.
+- Az új API nem írja át a lézeres szerkesztő teljes belső működését. Az editor átállítása külön, tesztelt integrációs lépés lesz.
+- A jelenlegi dokumentumséma v9 marad; M07.1/M07.2 nem indokol adatbázis- vagy projektmigrációt.
+
+### Következő fejlesztési szakaszok – egyértelmű bontás
+
+#### M07.3 – Geometry Core
+1. Közös geometriai primitívek és numerikus toleranciák (pont, vektor, szakasz, bounds, metszés).
+2. Bézier-görbék adaptív lapítása megadott mm-tűréssel.
+3. CompoundPath- és lyuktopológia egységes, DOM-független geometriai API-n keresztül.
+4. Boolean műveletek: union, subtract, intersect; előbb robusztus tesztfixture-ekkel.
+5. Offset/inset, kontúrelőkészítés és minimális fal-/résellenőrzés.
+6. Degenerált és nagy koordinátájú bemenetek, determinisztikus regresszió és teljesítményteszt.
+
+#### M07.4 – Render adapterek
+1. Renderer-szerződés (render, clear, hit-target mapping, viewport update).
+2. A jelenlegi SVG renderer adapterként való bekötése, vizuális eltérés nélkül.
+3. Egységes world/screen koordináta- és zoomtranszformáció.
+4. Canvas adapter lehetőségének előkészítése.
+5. Three.js/3D adapter a közös dokumentum megjelenítéséhez; csak a szükséges 3D nézet- és kijelölési műveletekkel.
+6. DOM nélküli geometriai core tesztelhetőségének megőrzése.
+
+#### M07.5 – Interaction és Command rendszer
+1. Hit-test és kijelölés egységesítése.
+2. Move/rotate/scale és node-edit parancsok.
+3. Bézier fogantyúk, pont beszúrás/törlés, görbe zárás/nyitás.
+4. Egér, touch és billentyűzet input adapterek.
+5. Többujjas navigáció és egyujjas szerkesztés elkülönítése.
+6. Egy felhasználói művelet = egy tranzakció = egy Undo/Redo lépés; megszakításkor rollback.
+7. Lézeres editor fokozatos átállítása a façade és command API használatára, folyamatos regresszióval.
+
+#### M07.6 – Manufacturing / Toolpath pipeline
+1. Geometriai toolpath-generálás szétválasztása a megjelenítéstől.
+2. Szöveg- és raster-raszterizáló adapter kivitele a Canvas-függő útvonalból.
+3. Line/fill/cut útvonalak, compoundPath lyukak és műveleti paraméterek konzisztens kezelése.
+4. Útvonal-sorrend, nesting, irányoptimalizálás, duplikációszűrés.
+5. Munkaterület-, minimális távolság- és gépi korlátellenőrzés.
+6. Idő- és anyagbecslés, majd később gépprofil-alapú postprocesszorok.
+
+#### M07.7 – IO és alkalmazásintegráció
+1. Natív Vector Document import/export és verziómigrációs tesztek.
+2. SVG import/export kiterjesztése, stílus- és compoundPath-megőrzés.
+3. M06 Image Analysis adapter stabil bekötése és provenance-megőrzése.
+4. 3D litofán/dombor generátorok közös geometriai/vektoros adatátvételi szerződése.
+5. Parametrikus Studio és lézeres munkaterület közös objektum-/geometria-alapja.
+6. Hibás vagy részleges importok biztonságos diagnosztikája és helyreállítása.
+
+#### M07.8 – Regresszió, teljesítmény és kiadásra kész állapot
+1. Unit, contract, integration és end-to-end tesztmátrix.
+2. Régi projektfájlok visszatöltése, Undo/Redo, import/export round-trip.
+3. Nagy objektumszámú és sokpontos kontúrok teljesítménytesztje.
+4. Memóriahasználat, megszakíthatóság és hosszú munkamenetek ellenőrzése.
+5. Böngésző-, mobil- és desktop viewport tesztek.
+6. Felhasználói elfogadási lista, valós lézeres és 3D nyomtatási próba.
+7. Csak az összes elfogadási feltétel teljesülése után tekinthető M07 lezártnak.
+
+### M07 elfogadási kapuk
+- Nincs második, párhuzamos vektor-adatmodell vagy duplikált geometriai algoritmus.
+- A lézeres szerkesztő és a későbbi 3D modulok ugyanazon dokumentum-/geometriai szerződésre épülnek.
+- A Geometry Core DOM nélkül fut és tesztelhető.
+- Az adapterek cserélhetők; a render/interakció/raszter/gépkommunikáció nem szivárog a core-ba.
+- A compoundPath lyukai, M06 provenance és projektverziók round-trip során megmaradnak.
+- Minden módosító felhasználói művelet determinisztikus Undo/Redo tranzakció.
+- A teljes CI, böngészős ellenőrzés és valós felhasználói teszt sikeres.
+
