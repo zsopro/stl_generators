@@ -700,7 +700,8 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 
 ## M07.1–M07.2 – Vector Engine alap
-- js/vector/engine.js – DOM-független, verziózott Vector Engine façade; meglévő dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, előzmény-, projekt IO- és műveleti szolgáltatásokat fog össze.
+- js/vector/engine.js – DOM-független, verziózott Vector Engine façade; meglévő dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, előzmény-, projekt IO- és műveleti szolgáltatásokat fog össze, kompatibilitási exportokkal a fokozatos editor-átálláshoz.
+- js/vector/editor.js – Core szolgáltatás-importjai a `engine.js` belépési ponton keresztül érkeznek; a UI és dokumentum-életciklus teljes Engine példányra migrálása későbbi szakasz.
 - tests/vector-engine-facade.test.js – M07.1/M07.2 szerződés-, tranzakció-, objektum-, réteg-, transzformáció-, kijelölés-, compoundPath- és projekt round-trip regressziós tesztek.
 - package.json – `test:vector-engine` önálló futtatási parancs, a fő `npm test` láncba bekötve.
 
