@@ -48,7 +48,7 @@
     (function () {
       try {
         var tool = new URLSearchParams(location.search).get("open");
-        if (tool === "lithophane" || tool === "emboss") {
+        if (tool === "lithophane" || tool === "emboss" || tool === "ai") {
           document.documentElement.dataset.studioBoot = tool;
           var back = document.querySelector("[data-studio-back]");
           if (back) { back.hidden = false; back.href = tool === "ai" ? "./category.html?category=ai" : "./category.html?category=generators"; back.textContent = tool === "ai" ? "← AI kategória" : "← Generátorok"; }
