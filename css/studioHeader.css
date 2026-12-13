@@ -79,3 +79,10 @@
 .studio-site-header .tool-back,.studio-site-header .iw-back,.studio-site-header .top-back,.studio-site-header .wizard-back,.studio-site-header .lv-back,.studio-site-header .tl-back,.studio-site-header .parametric-header-back{margin-left:auto;flex:0 0 auto;color:#d5b08f;text-decoration:none;font:500 clamp(.9rem,1.8vw,1.12rem)/1.2 system-ui,sans-serif;white-space:nowrap;}
 .studio-site-header .tool-back:hover,.studio-site-header .iw-back:hover,.studio-site-header .top-back:hover,.studio-site-header .wizard-back:hover,.studio-site-header .lv-back:hover,.studio-site-header .tl-back:hover,.studio-site-header .parametric-header-back:hover{color:#f3c9a7;}
 @media(max-width:700px){.studio-site-header .tool-back,.studio-site-header .iw-back,.studio-site-header .top-back,.studio-site-header .wizard-back,.studio-site-header .lv-back,.studio-site-header .tl-back,.studio-site-header .parametric-header-back{font-size:.82rem;}}
+
+/* Parent-category navigation used by every tool/subpage header. */
+.studio-site-header .studio-parent-back,.studio-site-header .parametric-header-back{margin-left:auto;flex:0 0 auto;color:#d5b08f;text-decoration:none;font:500 clamp(.9rem,1.8vw,1.12rem)/1.2 system-ui,sans-serif;white-space:nowrap;}
+.studio-site-header .studio-parent-back:hover,.studio-site-header .parametric-header-back:hover{color:#f3c9a7;}
+.studio-site-header .topbar-left{display:flex;align-items:center;min-width:0;flex:0 1 auto;}
+.studio-site-header .parametric-header-back{margin-left:auto;}
+@media(max-width:700px){.studio-site-header .studio-parent-back,.studio-site-header .parametric-header-back{font-size:.82rem;}}
