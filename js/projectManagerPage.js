@@ -39,4 +39,6 @@ document.querySelector(".pm-logout")?.addEventListener("click",()=>{
   location.replace("./index.html");
 });
 document.querySelectorAll("[data-account-page]").forEach(b=>b.addEventListener("click",()=>accountPage(b.dataset.accountPage)));$("pmMobileProfile").addEventListener("click",()=>accountPage("profile"));$("pmAccountBack").addEventListener("click",()=>{$("pmAccountView").hidden=true;showMainView("projects");});$("pmAccountContent").addEventListener("click",e=>{if(e.target.id==="pmMobileOpen"){const p=projects.find(x=>x.id===selectedId);if(p)location.href="./studio.html?open="+(p.mode==="emboss"?"emboss":"lithophane")}});
+const initialView=new URLSearchParams(location.search).get("view");
+if(initialView==="workshop")showMainView("workshop");
 refresh();
