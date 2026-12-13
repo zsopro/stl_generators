@@ -47,7 +47,7 @@ export class PlatformHeader {
 
   render() {
     const o = this.options;
-    const brand = renderPlatformBrand({ href:o.brandHref, label:o.brandLabel, name:o.brandName || "STL Generators", studio:o.studioLabel || "Studio", beta:o.betaLabel || "Beta", showStudio:o.showStudio !== false, showBeta:o.showBeta !== false, markSize:o.markSize || "54px", nameSize:o.nameSize || "1.02rem", studioSize:o.studioSize || ".72rem", betaSize:o.betaSize || ".72rem", betaBackground:o.betaBackground || "#8128df", betaColor:o.betaColor || "#fff" }, { brandClass:o.brandClass, markClass:o.markClass, copyClass:"studio-brand-copy" });
+    const brand = renderPlatformBrand({ href:o.brandHref, label:o.brandLabel, name:o.brandName || "STL Generators", studio:o.studioLabel || "Studio", beta:o.betaLabel || "Beta", showStudio:o.showStudio !== false, showBeta:o.showBeta !== false, markSize:o.markSize || "44px", nameSize:o.nameSize || "19px", studioSize:o.studioSize || "14px", betaSize:o.betaSize || "10px", betaBackground:o.betaBackground || "#8128df", betaColor:o.betaColor || "#fff" }, { brandClass:o.brandClass, markClass:o.markClass, copyClass:"studio-brand-copy" });
     const brandContent = o.wrapperClass
       ? `<div class="${escapeHtml(o.wrapperClass)}">${brand}</div>`
       : brand;
