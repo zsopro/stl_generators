@@ -687,3 +687,13 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `projects.html` – Műhely modul cache-verziója `workshop-16`; a desktop fiókgomb explicit Profil feliratot kapott.
 - `css/project-manager.css` – A desktop profil/fiók gomb láthatósága és aktív állapota megerősítve.
 - `css/workshop-navigation.css` – Desktop és mobil Műhely host breakpoint szerinti megjelenítése explicit szabályozva.
+
+
+## 2026-12-13 – Moduláris architektúra audit és PlatformHeader
+- `docs/modular-architecture-audit.md` – A teljes repó fájlleltárából induló, szakaszos architekturális audit és viselkedés-/megjelenésmegőrző refaktorálási terv. Az audit folyamatban van; a dokumentum nem állítja a teljes átállás befejezését.
+- `js/core/ui/PlatformHeader.js` – Konfigurálható, közös fejléc-renderelő. A szövegeket, útvonalakat és meglévő CSS hookokat paraméterként kapja; nem definiál új vizuális stílust.
+- `js/core/ui/headerConfigs.js` – Oldalankénti fejléckonfigurációk, a korábbi CSS class nevek és navigációs célok megőrzésével.
+- `js/core/ui/headerBootstrap.js` – A közös fejléc inicializálási belépési pontja.
+- A kategória, import, kulcstartó, lézeres képelőkészítő, lézeres vektorszerkesztő, parametrikus Studio, tesztlabor és dinamikus eszköz-előnézeti oldal a közös PlatformHeader komponenst használja.
+- `tests/platform-header.test.js` – A komponens konfigurációját, CSS hookjait és oldal-integrációit ellenőrzi. A `test:platform-ui` csomag futtatja.
+- A meglévő fejléc-CSS nem lett átformázva; a refaktor célja a markup/renderelés közösítése, nem a megjelenés megváltoztatása.
