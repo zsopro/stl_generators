@@ -1,20 +1,17 @@
-import {createDocument,normalizeDocument} from "./document.js?v=m06-vector-v9"
-import {addObject,clone,bounds} from "./objectModel.js?v=m06-vector-v9"
+import {
+  createDocument,normalizeDocument,addObject,clone,bounds,SnapshotHistory,
+  addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject,
+  resolveSelection,getSelectedObjects,translateObject,resizeObjectToBounds,cloneOffsetObject,
+  serializeProject,parseProject,normalizeOperation,validateOperation,buildOperationPlan,
+  optimizeToolpaths,validateCompoundPath
+} from "./engine.js?v=m07-engine-v1";
 import {render,exportSvg} from "./renderer.js?v=laser-transform-handles-1";
-import {SnapshotHistory} from "./history.js";
-import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject} from "./layerManager.js";
-import {resolveSelection,selectedObjects as getSelectedObjects} from "./selection.js";
-import {translateObject,resizeObjectToBounds,cloneOffsetObject} from "./transforms.js";
-import {serializeProject,parseProject} from "./projectIO.js?v=m06-vector-v9"
-import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
 import {fileToDataUrl,processRasterImage} from "../image/imagePipeline.js?v=image-pipeline-2";
 import {generateToolpaths} from "./toolpathGenerator.js?v=laser-paths-2";
 import {ContextMenu} from "../interaction/contextMenu.js";
 import {InteractionCore} from "../interaction/interactionCore.js";
 import {createLaserInteractionAdapter} from "../interaction/adapters/laser.js";
-import {optimizeToolpaths} from "./routeOptimizer.js?v=laser-routes-3";
 import {consumeM06VectorHandoff} from "./m06ImportBridge.js";
-import {validateCompoundPath} from "./compoundPathValidator.js?v=m06-validator-20261211-1";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 let doc=createDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
 const history=new SnapshotHistory(100);
