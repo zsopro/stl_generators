@@ -93,3 +93,12 @@
  .pm-primary-nav [data-workshop-nav="desktop"]{display:none!important}
  .pm-bottom-nav [data-workshop-nav="mobile"]{display:flex!important}
 }
+
+/* Single-level Workshop menu: only the eight main categories are shown. */
+.workshop-panel{width:max(100%,250px);max-width:min(340px,calc(100vw - 20px))}
+.workshop-categories{display:grid;grid-template-columns:1fr;gap:5px}
+.workshop-category{min-height:48px;padding:8px 11px;font-size:.88rem}
+.workshop-category-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(145deg,#39265d,#233c59);color:#c6a5ff}
+.workshop-category-icon svg{display:block;width:21px;height:21px}
+.workshop-category>span:nth-child(2){font-weight:600}
+.workshop-arrow{font-size:1rem;opacity:.7}
