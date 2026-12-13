@@ -45,6 +45,17 @@ function normalizeGroups(groups,objects) {
     return {id,name:String(group.name||"Csoport"),parentId:group.parentId||null};
   });
 }
+/**
+ * Central document-version gate. Version 1 is the current canonical schema;
+ * normalization supplies defaults for optional fields while preserving source parameters.
+ * Unknown versions are rejected rather than silently reinterpreted.
+ */
+export function migrateParametricScene(input) {
+  if(!input||typeof input!=="object")throw new TypeError("Parametric Scene: a scene document is required.");
+  if(input.schemaVersion!==PARAMETRIC_SCENE_SCHEMA_VERSION)throw new Error(`Parametric Scene: no migration path from schema version ${input.schemaVersion??"missing"}.`);
+  return createParametricScene(input);
+}
+
 export function createParametricScene({id,name="Untitled parametric scene",objects=[],groups=[]}={}) {
   const normalizedObjects=objects.map(normalizeObject);
   const scene={schemaVersion:PARAMETRIC_SCENE_SCHEMA_VERSION,id:String(id||`scene-${Date.now().toString(36)}`),name:String(name),unit:"mm",objects:normalizedObjects,groups:normalizeGroups(groups,normalizedObjects)};
