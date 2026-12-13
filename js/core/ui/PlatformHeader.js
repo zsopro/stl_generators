@@ -1,3 +1,5 @@
+import { renderPlatformBrand } from "./PlatformBrand.js";
+
 /**
  * Shared platform header renderer.
  * Visual styling is intentionally delegated to the existing page CSS classes.
