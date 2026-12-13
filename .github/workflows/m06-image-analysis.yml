@@ -15,7 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run M06 image analysis and Vector Engine regression tests
+      - name: Run M06 image analysis regression tests
         run: npm run test:image-analysis
       - name: Check M06 JavaScript syntax
         run: |
