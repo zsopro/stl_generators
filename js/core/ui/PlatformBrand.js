@@ -1,6 +1,6 @@
 /** Shared, configurable STL Generators brand lockup. */
 const escapeHtml = value => String(value ?? "").replace(/[&<>"\']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));
-export const DEFAULT_PLATFORM_BRAND = Object.freeze({ href:"./projects.html?view=workshop", label:"STL Generators Studio Beta – Műhely megnyitása", name:"STL Generators", studio:"Studio", beta:"Beta", showStudio:true, showBeta:true, markSize:"54px", nameSize:"1.35rem", studioSize:".94rem", betaSize:".92rem", betaBackground:"#8128df", betaColor:"#ffffff" });
+export const DEFAULT_PLATFORM_BRAND = Object.freeze({ href:"./projects.html?view=workshop", label:"STL Generators Studio Beta – Műhely megnyitása", name:"STL Generators", studio:"Studio", beta:"Beta", showStudio:true, showBeta:true, markSize:"44px", nameSize:"19px", studioSize:"14px", betaSize:"10px", betaBackground:"#8128df", betaColor:"#ffffff" });
 export function renderPlatformBrand(options = {}, classes = {}) {
  const o={...DEFAULT_PLATFORM_BRAND,...options}; const markClass=classes.markClass||"platform-brand-mark"; const copyClass=classes.copyClass||"platform-brand-copy"; const brandClass=[...new Set(["platform-brand",...(classes.brandClass||"").split(/\s+/).filter(Boolean)])].join(" ");
  const studio=o.showStudio||o.showBeta ? "<small>"+(o.showStudio?escapeHtml(o.studio):"")+(o.showBeta?" <i>"+escapeHtml(o.beta)+"</i>":"")+"</small>" : "";
