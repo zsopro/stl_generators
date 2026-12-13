@@ -59,3 +59,14 @@ test("preserves per-object color through the Generic Asset export adapter",()=>{
  const asset=createGenericAssetFromParametricScene(c.getState().scene);
  assert.equal(asset.meshes[0].materials[0].color,"#123456");
 });
+
+test("exports multiple visible scene objects with independent colors and world transforms",()=>{
+ const c=new ParametricSceneController();const first=c.add("box");c.update(first,{color:"#112233",transform:{position:[5,0,0]}});
+ const second=c.add("cylinder");c.update(second,{color:"#AABBCC",visible:true,transform:{position:[0,8,0]}});
+ const hidden=c.add("sphere");c.update(hidden,{visible:false});
+ const asset=createGenericAssetFromParametricScene(c.getState().scene);
+ assert.equal(asset.meshes.length,2);
+ assert.deepEqual(asset.meshes.map(mesh=>mesh.materials[0].color),["#112233","#AABBCC"]);
+ assert.ok(asset.meshes[0].positions.some(value=>value>5));
+ assert.ok(asset.meshes[1].positions.some(value=>value>8));
+});
