@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, validateParametricScene } from "../js/parametric3d/sceneDocument.js";
+import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, validateParametricScene, migrateParametricScene } from "../js/parametric3d/sceneDocument.js";
 import { buildPrimitiveGeometry } from "../js/parametric3d/primitiveGeometry.js";
 
 test("scene document creates, adds, updates and removes parameterized objects", () => {
@@ -41,4 +41,12 @@ test("primitive builders reject invalid dimensions and unsupported types", () =>
   assert.throws(() => buildPrimitiveGeometry("box", { widthMm: 0 }), /positive/);
   assert.throws(() => buildPrimitiveGeometry("sphere", { radiusMm: -1 }), /positive/);
   assert.throws(() => buildPrimitiveGeometry("torus"), /unsupported/);
+});
+
+test("schema migration gate normalizes current documents and rejects unknown versions",()=>{
+ const scene=createParametricScene({id:"migration-test",objects:[{id:"legacy-color-default",type:"box",parameters:{widthMm:12}}]});
+ const migrated=migrateParametricScene(scene);
+ assert.equal(migrated.schemaVersion,1);
+ assert.equal(migrated.objects[0].color,"#B7C94A");
+ assert.throws(()=>migrateParametricScene({...scene,schemaVersion:99}),/no migration path/);
 });
