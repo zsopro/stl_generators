@@ -221,3 +221,29 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - Export/import és egyéb regressziós csomag: 44/44 PASS.
 - Független exportfájl-validálás és módosított JavaScript modulok szintaxisellenőrzése: sikeres.
 - Ezek automatizált Node/CI ellenőrzések; a böngészős WASM/WebGL, mobilos interakció és külső szeletelőteszt továbbra is felhasználói elfogadási tesztet igényel.
+
+## 4–6. szakasz felzárkóztatás – második iteráció (2026-12-13)
+
+### 4. szakasz – Inspector kiegészítése
+- A geometriai paraméterek numerikus mezői mellé szinkronizált tartománycsúszkák kerültek.
+- A számmező továbbra is lehetővé tesz a csúszka tartományán túli pontos értéket; a csúszka a megjeleníthető tartományra korlátozódik.
+- A szegmensszám mezők a dokumentumvalidátor határaihoz igazodnak (3–256; gömb függőleges szegmense 2–256).
+- Az objektumszín továbbra is visszavonható jelenetmódosításként működik.
+- Nyitott: részletes anyagparaméterek/átlátszóság és böngészős használhatósági finomhangolás.
+
+### 5. szakasz – Automatikus helyreállítás és verziókezelés
+- A meglévő `saveRecovery/loadRecovery/clearRecovery` adattároló-funkciók most bekötésre kerültek a Studio életciklusába.
+- Jelenetmódosítás után 900 ms-os késleltetett automatikus helyreállítási mentés készül az IndexedDB-be; a kijelölés önmagában nem indít mentést.
+- Új megnyitáskor a felhasználó dönthet a talált helyreállítási állapot visszatöltéséről vagy elvetéséről.
+- A helyreállítási rekord nem jelenik meg a normál projektek listájában.
+- Sikeres név szerinti mentés vagy projektbetöltés törli a régi helyreállítási pillanatképet; késleltetett mentés nem írhatja vissza azt a művelet után.
+- Bevezetésre került a parametrikus jelenet explicit sémaverzió-kapuja: a jelenlegi v1 dokumentum normalizálható, ismeretlen verziót nem értelmezünk át automatikusan.
+- Nyitott: tényleges jövőbeli v1→v2 migrációs függvény csak akkor készül, amikor a v2 séma mezői és kompatibilitási szabályai véglegesek; IndexedDB kvóta/privát böngészési korlátozások valós böngészős tesztje.
+
+### 6. szakasz – Exportintegráció ellenőrzése
+- A Generic Asset adapter több látható objektumot külön meshként ad át, világkoordinátás transzformációval és objektumonkénti színnel; rejtett objektumot nem exportál.
+- Bővült az automatizált teszt: több objektum, eltérő színek, transzformációk és láthatósági szűrés.
+- A közös Export Manager továbbra is a parametrikus Studio exportfelülete.
+- Nyitott: valós böngészős letöltés és a többobjektumos/színes 3MF megnyitása Bambu Studio-ban. A Node/CI teszt ezt nem helyettesíti.
+
+**Ellenőrzési korlát:** ezek kód- és automatizált tesztben ellenőrzött fejlesztések. A tényleges IndexedDB helyreállítás, csúszka UX, WASM/WebGL és külső szeletelő interoperabilitás felhasználói tesztje továbbra is szükséges.
