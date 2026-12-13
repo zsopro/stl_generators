@@ -166,7 +166,7 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 - [ ] GitHub Actions teljes zöld futása az új commitokon (a külön M07 workflow elkészült; a GitHub App által végzett fájlmódosítások után a futás nem indult el automatikusan, ezért manuális Actions-futtatás/ellenőrzés szükséges).
 - [x] A lézeres editor core szolgáltatás-importjai az új façade-ra kerültek át.
 - [ ] A lézeres editor teljes dokumentum-életciklusának és módosításainak átállítása a `VectorEngine` példányra – külön integrációs szakasz.
-- [x] Külön CI workflow: `.github/workflows/m07-vector-engine.yml` (push/PR eseményekre, Node 22, syntax check és `npm run test:vector-engine`).
+- [x] Külön CI workflow: `.github/workflows/m07-vector-engine.yml` (push/PR és manuális indításra, Node 22, syntax check és `npm run test:vector-engine`).
 - [ ] Valós böngészős és felhasználói elfogadási teszt – későbbi ellenőrzés.
 
 
