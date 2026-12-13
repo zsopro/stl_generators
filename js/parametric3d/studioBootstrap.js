@@ -82,7 +82,7 @@ function renderInspector(){
   const isDerivedMesh=item.type==="mesh";
   $("meshGeometryNote").hidden=!isDerivedMesh;
   $("geometryFields").hidden=isDerivedMesh;
-  $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key.toLowerCase().includes("segments")?"3":"0.001"})));
+  $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key==="heightSegments"?"2":key.toLowerCase().includes("segments")?"3":"0.001",max:key.toLowerCase().includes("segments")?"256":"200"})));
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
   $("objectName").value=item.name;$("objectColor").value=/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:"#B7C94A";$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
   if(viewport?.transform){for(const axis of ["X","Y","Z"])viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;}
