@@ -162,7 +162,8 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 - [x] Tranzakciós módosítás és hiba esetén rollback.
 - [x] Meglévő modulok újrafelhasználása, algoritmusduplikáció nélkül.
 - [x] Önálló Node.js regressziós tesztcsomag és npm script.
-- [ ] GitHub Actions teljes zöld futása az új commitokon.
+- [ ] GitHub Actions teljes zöld futása az új commitokon (a külön M07 workflow elkészült; a GitHub App által végzett fájlmódosítások után a futás nem indult el automatikusan, ezért manuális Actions-futtatás/ellenőrzés szükséges).
 - [ ] Lézeres editor fokozatos átállítása az új façade-ra – következő integrációs szakasz, nem része a M07.2 façade-alapjának.
+- [x] Külön CI workflow: `.github/workflows/m07-vector-engine.yml` (push/PR eseményekre, Node 22, syntax check és `npm run test:vector-engine`).
 - [ ] Valós böngészős és felhasználói elfogadási teszt – későbbi ellenőrzés.
 
