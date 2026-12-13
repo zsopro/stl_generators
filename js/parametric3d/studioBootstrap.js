@@ -169,6 +169,7 @@ $("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.clas
 $("openShapesBtn").addEventListener("click",()=>$("shapePanel").classList.toggle("mobile-open"));
 $("openInspectorBtn").addEventListener("click",()=>$("inspectorPanel").classList.toggle("mobile-open"));
 async function persistCurrentProject(){
+  clearTimeout(recoveryTimer);
   try{
     const name=window.prompt("A projekt neve:",state.scene.name||"Új parametrikus terv");
     if(name===null)return;
@@ -185,7 +186,7 @@ async function refreshProjectPicker(){
 }
 $("saveBtn").addEventListener("click",persistCurrentProject);
 $("openProjectBtn").addEventListener("click",async()=>{try{await refreshProjectPicker();$("projectDialog").showModal();}catch(error){toast(error.message||"A projektek nem tölthetők be.");}});
-$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");currentProjectId=record.id;controller.replaceScene(record.state.scene);await clearRecovery();viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
+$("loadProjectBtn").addEventListener("click",async()=>{try{const record=await loadProject($("projectSelect").value);if(!record)throw new Error("A kiválasztott projekt nem található.");if(record.mode!=="parametric"||!record.state?.scene)throw new Error("A fájl nem Parametrikus 3D Studio projekt.");clearTimeout(recoveryTimer);currentProjectId=record.id;controller.replaceScene(record.state.scene);await clearRecovery();viewport?.home();$("projectDialog").close();toast("Projekt betöltve.");}catch(error){toast(error.message||"A projekt betöltése nem sikerült.");}});
 $("deleteProjectBtn").addEventListener("click",async()=>{try{const id=$("projectSelect").value;if(!id)return;if(!window.confirm("Biztosan törlöd ezt a helyi projektet?"))return;await deleteProject(id);if(currentProjectId===id)currentProjectId=null;await refreshProjectPicker();toast("Projekt törölve.");}catch(error){toast(error.message||"A projekt törlése nem sikerült.");}});
 $("projectDialog").addEventListener("click",event=>{if(event.target===$("projectDialog"))$("projectDialog").close();});
 mountExportManagerDialog();
