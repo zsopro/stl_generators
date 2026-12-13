@@ -12,7 +12,7 @@ test("PlatformHeader renders configured navigation while preserving existing CSS
   assert.match(html, /class="top-back"/);
   assert.match(html, /href="\.\/category\.html\?category=generators"/);
   assert.match(html, /← Generátorok/);
-  assert.match(html, /href="\\.\\/projects\\.html\\?view=workshop"/);
+  assert.match(html, /href="\.\/projects\.html\?view=workshop"/);
   assert.match(html, /platform-brand-hex-purple/);
   assert.match(html, /platform-brand-hex-cyan/);
   assert.doesNotMatch(html, /workshop-trigger|studio-mode-pill/);
