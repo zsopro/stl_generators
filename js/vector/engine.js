@@ -1,0 +1,207 @@
+/**
+ * Public, DOM-independent façade over the existing vector document services.
+ * This module intentionally delegates geometry and document algorithms to the
+ * established modules; it does not introduce a parallel data model.
+ */
+import {createDocument,normalizeDocument,VERSION} from "./document.js";
+import {addObject,clone,bounds} from "./objectModel.js";
+import {translateObject,resizeObjectToBounds,cloneOffsetObject} from "./transforms.js";
+import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLayer,canEditObject,visibleObjects} from "./layerManager.js";
+import {resolveSelection,selectedObjects} from "./selection.js";
+import {SnapshotHistory} from "./history.js";
+import {validateCompoundPath} from "./compoundPathValidator.js";
+import {serializeProject,parseProject} from "./projectIO.js";
+import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
+import {optimizeToolpaths} from "./routeOptimizer.js";
+
+export const ENGINE_API_VERSION = 1;
+export const ENGINE_CONTRACT = Object.freeze({
+  apiVersion: ENGINE_API_VERSION,
+  documentVersion: VERSION,
+  units: "mm",
+  mutation: "transactional",
+  rendering: "adapter-owned",
+  interaction: "adapter-owned",
+  hardwareCommunication: "out-of-scope"
+});
+
+export class VectorEngine {
+  constructor({document = null, historyLimit = 80} = {}) {
+    this.document = document ? normalizeDocument(document) : createDocument();
+    this.history = new SnapshotHistory(historyLimit);
+    this.selectedIds = [];
+  }
+
+  getDocument() { return this.document; }
+  snapshot() { return clone(this.document); }
+  getSelection() { return this.selectedIds.slice(); }
+  getSelectedObjects() { return selectedObjects(this.document, this.selectedIds); }
+  get canUndo() { return this.history.canUndo; }
+  get canRedo() { return this.history.canRedo; }
+
+  transact(mutator) {
+    if (typeof mutator !== "function") throw new TypeError("A tranzakcióhoz függvény szükséges.");
+    const before = clone(this.document);
+    try {
+      const result = mutator(this.document);
+      if (JSON.stringify(before) !== JSON.stringify(this.document)) this.history.record(before);
+      this.#pruneSelection();
+      return result;
+    } catch (error) {
+      this.document = before;
+      this.#pruneSelection();
+      throw error;
+    }
+  }
+
+  replaceDocument(source, {clearHistory = true} = {}) {
+    const next = normalizeDocument(source);
+    this.document = next;
+    this.selectedIds = [];
+    if (clearHistory) this.history.clear();
+    return this.document;
+  }
+
+  createObject(data) {
+    let created;
+    this.transact(doc => { created = addObject(doc, data); });
+    return created;
+  }
+
+  updateObject(id, patch) {
+    return this.transact(doc => {
+      const object = doc.objects.find(item => item.id === id);
+      if (!object) return false;
+      const changes = typeof patch === "function" ? patch(object) : patch;
+      if (changes && changes !== object && typeof changes === "object") Object.assign(object, changes);
+      return object;
+    });
+  }
+
+  removeObject(id) {
+    return this.transact(doc => {
+      const index = doc.objects.findIndex(item => item.id === id);
+      if (index < 0) return false;
+      doc.objects.splice(index, 1);
+      return true;
+    });
+  }
+
+  duplicateObject(id, {dx = 5, dy = 5} = {}) {
+    const source = this.document.objects.find(item => item.id === id);
+    if (!source) return null;
+    const duplicate = cloneOffsetObject(source, dx, dy);
+    return this.createObject(duplicate);
+  }
+
+  translateObject(id, dx, dy) {
+    return this.transact(doc => {
+      const object = doc.objects.find(item => item.id === id);
+      return object ? translateObject(object, dx, dy) : false;
+    });
+  }
+
+  resizeObject(id, targetBounds) {
+    return this.transact(doc => {
+      const object = doc.objects.find(item => item.id === id);
+      return object ? resizeObjectToBounds(object, targetBounds) : false;
+    });
+  }
+
+  getObjectBounds(id) {
+    const object = this.document.objects.find(item => item.id === id);
+    return object ? bounds(object) : null;
+  }
+
+  addLayer(options) { return this.transact(doc => addLayer(doc, options)); }
+  updateLayer(id, patch) { return this.transact(doc => updateLayer(doc, id, patch)); }
+  removeLayer(id) { return this.transact(doc => removeLayer(doc, id)); }
+  reorderLayer(id, direction) { return this.transact(doc => reorderLayer(doc, id, direction)); }
+  moveObjectsToLayer(ids, layerId) { return this.transact(doc => moveObjectsToLayer(doc, ids, layerId)); }
+  getLayer(id) { return getLayer(this.document, id); }
+  canEditObject(id) {
+    const object = this.document.objects.find(item => item.id === id);
+    return !!object && canEditObject(this.document, object);
+  }
+  getVisibleObjects() { return visibleObjects(this.document); }
+
+  setSelection(ids = []) {
+    const requested = new Set(Array.isArray(ids) ? ids : [ids]);
+    this.selectedIds = this.document.objects
+      .filter(object => requested.has(object.id) && canEditObject(this.document, object))
+      .map(object => object.id);
+    return this.getSelection();
+  }
+
+  selectAt(id, {shiftKey = false} = {}) {
+    const result = resolveSelection(this.document, id, this.selectedIds, shiftKey);
+    this.selectedIds = result.ids;
+    return result;
+  }
+
+  clearSelection() { this.selectedIds = []; }
+  #pruneSelection() {
+    const valid = new Set(this.document.objects.filter(object => canEditObject(this.document, object)).map(object => object.id));
+    this.selectedIds = this.selectedIds.filter(id => valid.has(id));
+  }
+
+  undo() {
+    const previous = this.history.undo(this.document);
+    if (!previous) return false;
+    this.document = normalizeDocument(previous);
+    this.#pruneSelection();
+    return true;
+  }
+
+  redo() {
+    const next = this.history.redo(this.document);
+    if (!next) return false;
+    this.document = normalizeDocument(next);
+    this.#pruneSelection();
+    return true;
+  }
+
+  clearHistory() { this.history.clear(); }
+
+  validate() {
+    const errors = [], warnings = [], compoundPaths = [];
+    const doc = this.document;
+    if (doc.units !== "mm") errors.push("A Vector Document mértékegysége mm kell legyen.");
+    if (!Number.isFinite(doc.width) || doc.width <= 0 || !Number.isFinite(doc.height) || doc.height <= 0) {
+      errors.push("A dokumentum méreteinek pozitív, véges számoknak kell lenniük.");
+    }
+    const layerIds = new Set((doc.layers || []).map(layer => layer.id));
+    if (layerIds.size !== (doc.layers || []).length) errors.push("A dokumentum duplikált rétegazonosítót tartalmaz.");
+    if (!layerIds.has(doc.activeLayerId)) errors.push("Az aktív réteg nem található a dokumentumban.");
+    const objectIds = new Set();
+    for (const object of doc.objects || []) {
+      if (!object.id || objectIds.has(object.id)) errors.push("Hiányzó vagy duplikált objektumazonosító: " + (object.id || "(üres)") + ".");
+      objectIds.add(object.id);
+      if (!layerIds.has(object.layerId)) errors.push("A(z) " + object.id + " objektum nem létező rétegre hivatkozik.");
+      const coordinates = [object.x, object.y, object.w, object.h, object.rotation];
+      if (!coordinates.every(Number.isFinite)) errors.push("A(z) " + object.id + " objektum nem véges geometriai értéket tartalmaz.");
+      for (const point of [...(object.points || []), ...(object.rings || []).flatMap(ring => ring.points || [])]) {
+        if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+          errors.push("A(z) " + object.id + " objektum érvénytelen pontkoordinátát tartalmaz.");
+          break;
+        }
+      }
+      if (object.type === "compoundPath") {
+        const report = validateCompoundPath(object);
+        compoundPaths.push({objectId: object.id, ...report});
+        errors.push(...report.errors.map(message => object.id + ": " + message));
+        warnings.push(...report.warnings.map(message => object.id + ": " + message));
+      }
+    }
+    return {valid: errors.length === 0, errors, warnings, compoundPaths};
+  }
+
+  serialize() { return serializeProject(this.document); }
+  loadProject(source, options) { return this.replaceDocument(parseProject(source), options); }
+  normalizeOperation(value) { return normalizeOperation(value); }
+  validateOperation(value) { return validateOperation(value); }
+  buildOperationPlan(objects = this.document.objects) { return buildOperationPlan(objects); }
+  optimizeToolpaths(generated, options = {}) { return optimizeToolpaths(this.document.objects, generated, options); }
+}
+
+export function createVectorEngine(options) { return new VectorEngine(options); }
