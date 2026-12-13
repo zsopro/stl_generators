@@ -6,7 +6,9 @@
 <link rel="stylesheet" href="./css/laserVector.css?v=laser-vector-10"><link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2">
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2"><script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 </head>
-<body class="studio-app" data-category="laser"><header class="lv-top studio-site-header"><a class="lv-brand studio-brand" href="./projects.html" aria-label="Vissza a Lézer kategóriához" title="Vissza a Lézer kategóriához"><span class="lv-brand-mark studio-brand-mark" aria-hidden="true">⬡</span><span class="lv-brand-title studio-brand-title">3D STL Stúdió</span></a><a class="lv-back" href="./category.html?category=laser">← Lézer</a></header>
+<body class="studio-app" data-category="laser"><header data-platform-header class="lv-top studio-site-header"><a class="lv-brand studio-brand" href="./projects.html" aria-label="Vissza a Lézer kategóriához" title="Vissza a Lézer kategóriához"><span class="lv-brand-mark studio-brand-mark" aria-hidden="true">⬡</span><span class="lv-brand-title studio-brand-title">3D STL Stúdió</span></a><a class="lv-back" href="./category.html?category=laser">← Lézer</a></header>
+<script type="module">import { initializePlatformHeader } from "./js/core/ui/headerBootstrap.js"; initializePlatformHeader("laserVector");</script>
+
 <div class="laser-editor-actionbar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px;background:#0b1220;border-bottom:1px solid #34445b;"><button id="undoBtn" type="button" title="Visszavonás" aria-label="Visszavonás">↶</button><button id="redoBtn" type="button" title="Újra" aria-label="Újra">↷</button><span id="saveState" class="studio-header-status">Új projekt</span></div>
 <div class="lv-app">
 
