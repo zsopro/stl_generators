@@ -14,10 +14,12 @@
 <script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 </head>
 <body class="studio-app category-app">
-<header class="category-topbar studio-site-header">
+<header data-platform-header class="category-topbar studio-site-header">
   <a href="./projects.html" class="category-brand studio-brand" aria-label="STL Generators"><span class="studio-brand-mark" aria-hidden="true">⬡</span><span class="studio-brand-title">STL Generators</span></a>
   <a href="./projects.html?view=workshop" class="studio-parent-back">← Műhely</a>
 </header>
+<script type="module">import { initializePlatformHeader } from "./js/core/ui/headerBootstrap.js"; initializePlatformHeader("category");</script>
+
 <main class="category-main" id="categoryMain"><p class="category-loading" role="status">Kategória betöltése…</p></main>
 <script type="module" src="./js/categoryPage.js?v=category-system-20261212-1"></script>
 
