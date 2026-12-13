@@ -151,7 +151,7 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 - A `loadProject()` és `replaceDocument()` normalizálja a bemenetet, alapértelmezésben törli az előzményeket és a kijelölést.
 - A `validate()` dokumentumszintű invariánsokat és minden compoundPath topológiáját ellenőrzi.
 - A toolpath-generálás szöveg/raster ága továbbra is böngészős Canvas-függő; ezért nem került a DOM-független façade központi API-jába. A façade az előkészített útvonalak optimalizálását és a műveleti tervet teszi elérhetővé.
-- A lézeres `editor.js` jelenlegi belső hívásait ebben a szakaszban nem cseréltük le tömegesen. A façade önálló, tesztelt belépési pontként készült; az editor átállítása külön, viselkedésmegőrző integrációs munkacsomag.
+- A lézeres `editor.js` dokumentum-/objektum-/réteg-/transzformáció-/history-/validálási szolgáltatásainak importjai már a `engine.js` nyilvános belépési pontján keresztül érkeznek. A UI és a lokális dokumentum-életciklus egyelőre megmaradt; a teljes `VectorEngine` példányra történő átállás külön, viselkedésmegőrző integrációs lépés.
 - Az API-teszt: `tests/vector-engine-facade.test.js`; futtatás: `npm run test:vector-engine`. A teljes `npm test` folyamatba is bekerült.
 
 ## 10. M07.2 lezárási ellenőrzőlista
@@ -159,11 +159,13 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 - [x] M07.1 dokumentum- és adapterhatárok rögzítése.
 - [x] Nyilvános, verziózott Engine-szerződés.
 - [x] Egységes façade a dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, validálás-, IO- és előzménykezeléshez.
+- [x] A lézeres editor core szolgáltatás-importjainak átvezetése a façade belépési pontjára, viselkedésváltoztatás nélkül.
 - [x] Tranzakciós módosítás és hiba esetén rollback.
 - [x] Meglévő modulok újrafelhasználása, algoritmusduplikáció nélkül.
 - [x] Önálló Node.js regressziós tesztcsomag és npm script.
 - [ ] GitHub Actions teljes zöld futása az új commitokon (a külön M07 workflow elkészült; a GitHub App által végzett fájlmódosítások után a futás nem indult el automatikusan, ezért manuális Actions-futtatás/ellenőrzés szükséges).
-- [ ] Lézeres editor fokozatos átállítása az új façade-ra – következő integrációs szakasz, nem része a M07.2 façade-alapjának.
+- [x] A lézeres editor core szolgáltatás-importjai az új façade-ra kerültek át.
+- [ ] A lézeres editor teljes dokumentum-életciklusának és módosításainak átállítása a `VectorEngine` példányra – külön integrációs szakasz.
 - [x] Külön CI workflow: `.github/workflows/m07-vector-engine.yml` (push/PR eseményekre, Node 22, syntax check és `npm run test:vector-engine`).
 - [ ] Valós böngészős és felhasználói elfogadási teszt – későbbi ellenőrzés.
 
