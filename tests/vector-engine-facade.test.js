@@ -80,7 +80,7 @@ test("compoundPath topology validation is surfaced through the engine",()=>{
   assert.equal(engine.validate().valid,true);
   engine.getDocument().objects[0].rings[0].points[2].x=0;
   assert.equal(engine.validate().valid,false);
-  assert.ok(engine.validate().errors.some(message=>message.includes("területe nulla")||message.includes("önmetsző")));
+  assert.ok(engine.validate().errors.some(message=>message.includes("gyűrű hibás")||message.includes("önmetsző")));
 });
 
 test("project serialization and reload preserve compoundPath provenance and rings",()=>{
