@@ -951,3 +951,6 @@ A dedikált `.github/workflows/m07-vector-engine.yml` workflow elkészült, Node
 
 
 **CI-megjegyzés (2026-12-13):** A `17e220cc` commiton a `npm test` eljutott az új Vector Engine tesztcsomagig; 10 tesztből 9 sikerült. Az egyetlen bukás a compoundPath teszt túl szűk hibaüzenet-elvárása volt, nem motorhiba. Az elvárást javítottuk (`fb10c377`), a javított commit utáni GitHub Actions-futás azonban nem jelent meg, ezért a zöld utóellenőrzés még nyitott. A 3D regression ugyanazon korábbi futása emiatt piros; a M06, Laser Vector Editor és Platform UI futások azon a commiton zöldek voltak. Ezt nem tekintjük végleges CI-elfogadásnak.
+
+### M07.2 integrációs előrelépés
+A lézeres `js/vector/editor.js` dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, history-, IO-, műveleti és compoundPath-validálási szolgáltatásainak importjai már a `js/vector/engine.js` belépési ponton keresztül érkeznek. Ez viselkedésmegőrző első integrációs lépés; a szerkesztő lokális dokumentum-életciklusának teljes átállítása a `VectorEngine` példányra külön, későbbi munkacsomag marad.
