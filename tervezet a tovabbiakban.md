@@ -863,3 +863,11 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - A felhasználói teszt régi `workshop-14` JS-t töltött be; ezért a régi DOM-root hiba a logban ismét megjelent. A legújabb kód cache-verziója `workshop-16`.
 - A desktop és mobil Műhely hostok egymástól függetlenül inicializálódnak, így egyik hibája nem rejtheti el a másikat.
 - A desktop fejléc fiókmenüje látható „Profil” feliratot kapott, miközben mobilon megmarad a hárompontos alsó navigáció: Műhely – Projektek – Profil.
+
+
+## 2026-12-13 – Kötelező moduláris architektúra és megjelenésmegőrző refaktor
+- A következő fejlesztési szakasz elsődleges feladata a teljes repó moduláris auditja és a már meglévő közös képességek újrahasználatának kikényszerítése.
+- Új program nem készíthet saját, párhuzamos fejlécet, projektmentést, fájlkezelést, képfeldolgozást, 3D viewportot, geometriai alapműveletet, hálóvalidátort vagy exportmotort, ha a repóban már létezik erre közös szolgáltatás.
+- Minden közös modulnak dokumentált publikus API-val és regressziós teszttel kell rendelkeznie. A modulok egymás belső DOM-szerkezetét vagy privát állapotát nem használhatják.
+- A refaktor kizárólag belső szerkezeti változtatás lehet: a meglévő kinézet, színek, méretek, térközök, elrendezések, feliratok és felhasználói munkafolyamatok változatlanok maradnak.
+- A részletes szakaszokat a `docs/modular-architecture-audit.md` tartalmazza. A teljes audit és migráció még folyamatban van; a következő lépések eredményeit tesztekkel és friss fájltérképpel kell igazolni.
