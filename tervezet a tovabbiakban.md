@@ -944,3 +944,7 @@ Az 5–10. szakasz közös UI- és navigációs alapmunkája megvalósítva a `f
 - Minden módosító felhasználói művelet determinisztikus Undo/Redo tranzakció.
 - A teljes CI, böngészős ellenőrzés és valós felhasználói teszt sikeres.
 
+
+
+### M07.2 ellenőrzés megjegyzés
+A dedikált `.github/workflows/m07-vector-engine.yml` workflow elkészült, Node 22 alatt szintaxisellenőrzést és a `tests/vector-engine-facade.test.js` tesztcsomagot futtatja. A GitHub App által létrehozott dokumentációs/kód commitokhoz a futás nem jelent meg automatikusan; ezért az M07.2 CI kapu addig nyitott, amíg a workflow-t a GitHub Actions felületén ténylegesen nem futtattuk és zöld eredményt nem kaptunk.
