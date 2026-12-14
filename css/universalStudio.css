@@ -673,3 +673,51 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     grid-row:1 / span 2;
   }
 }
+
+
+/* A szerkesztő címe és a fő eszköztár egyetlen asztali sorban. */
+@media (min-width:761px) {
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading {
+    display:flex;
+    flex:0 0 auto;
+    min-height:42px;
+    align-items:center;
+    padding:0 2px 0 0;
+  }
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading .studio-heading-actions {
+    margin-left:0;
+  }
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading .studio-save-status,
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading #projectsToolbarBtn {
+    display:none;
+  }
+}
+
+/* A tengelyjelölő a nézetcím alatt, a kamerával együtt fordul. */
+#workspaceRoot .viewport-toolbar { align-items:flex-start; }
+#workspaceRoot .viewport-coordinate-stack {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+}
+#workspaceRoot .viewport-coordinate-key {
+  display:block;
+  width:72px;
+  height:42px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  transform:none;
+}
+#workspaceRoot .viewport-coordinate-key svg { width:72px; height:42px; }
+@media (max-width:760px) {
+  #workspaceRoot .studio-toolbar-main { flex-wrap:wrap; }
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading {
+    order:-1;
+    flex:1 0 100%;
+    min-width:0;
+  }
+}
