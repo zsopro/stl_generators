@@ -291,12 +291,13 @@ export class ThreeViewport {
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
   }
 
-  updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color") {
+  updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color", backlightBrightness = 30) {
     this.lastModelData = modelData;
     this.lastGenericAsset = null;
     this.lastMaterialPreset = materialPreset;
     this.lastBacklit = backlit;
     this.lastColorMode = colorMode;
+    this.lastBacklightBrightness = Math.max(0, Math.min(100, Number(backlightBrightness) || 0));
 
     if (!this.webglAvailable || !this.scene || !this.meshGroup) {
       if (!this._initialized) return;
@@ -314,7 +315,7 @@ export class ThreeViewport {
     if (this.backLight) {
       // The point light is behind the upright image plane (negative X).
       // It stays subtle for normal viewing and only supports lithophane backlighting.
-      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 2.4 : 0.18;
+      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 0.12 + (this.lastBacklightBrightness / 100) * 0.95 : 0.08;
       this.backLight.position.set(-90, Number(modelData.artHeightMm || 80) / 2, 0);
     }
 
@@ -381,7 +382,7 @@ export class ThreeViewport {
       this.refGrid.position.y = 0;
     }
 
-    const material = this.createMaterial(modelData.mode, materialPreset, backlit);
+    const material = this.createMaterial(modelData.mode, materialPreset, backlit, this.lastBacklightBrightness);
     // Keep the front face readable after changing to a Y-up workspace.
     material.side = THREE.DoubleSide;
     material.vertexColors = Boolean(modelData.rgbGrid && colorMode !== "off" && colorMode !== "material");
@@ -404,14 +405,14 @@ export class ThreeViewport {
     if (this.refGrid) this.refGrid.position.y = 0;
   }
 
-  createMaterial(mode, preset, backlit) {
+  createMaterial(mode, preset, backlit, backlightBrightness = 30) {
     if (mode === "lithophane") {
       return new THREE.MeshStandardMaterial({
         color: 0xf8fafc,
         roughness: 0.35,
         metalness: 0.02,
         emissive: backlit ? new THREE.Color(0xfff1cc) : new THREE.Color(0x000000),
-        emissiveIntensity: backlit ? 0.58 : 0.0
+        emissiveIntensity: backlit ? (0.03 + (Math.max(0, Math.min(100, Number(backlightBrightness) || 0)) / 100) * 0.22) : 0.0
       });
     }
 
