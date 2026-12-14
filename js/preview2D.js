@@ -108,10 +108,10 @@ export class Preview2DPanel {
     const panY = (Number(this.settings.offsetYPct) || 0) / 100 * inner;
     const dx = (size - drawWidth) / 2 + panX, dy = (size - drawHeight) / 2 + panY;
     ctx.save();
-    if (this.settings.flipHorizontal) {
-      ctx.translate(size, 0); ctx.scale(-1, 1);
-      ctx.drawImage(this.sourceImg, size - dx - drawWidth, dy, drawWidth, drawHeight);
-    } else ctx.drawImage(this.sourceImg, dx, dy, drawWidth, drawHeight);
+    ctx.translate(size / 2, size / 2);
+    ctx.rotate((Number(this.settings.rotationDeg) || 0) * Math.PI / 180);
+    ctx.scale(this.settings.flipHorizontal ? -1 : 1, this.settings.flipVertical ? -1 : 1);
+    ctx.drawImage(this.sourceImg, dx - size / 2, dy - size / 2, drawWidth, drawHeight);
     ctx.restore();
     const pixels = ctx.getImageData(0, 0, size, size), data = pixels.data;
     const cx = size / 2, cy = size / 2, radius = inner / 2;
@@ -180,13 +180,10 @@ export class Preview2DPanel {
     const dy = innerY + (innerH - dh) / 2 + panY;
 
     octx.save();
-    if (this.settings.flipHorizontal) {
-      octx.translate(w, 0);
-      octx.scale(-1, 1);
-      octx.drawImage(this.sourceImg, w - dx - dw, dy, dw, dh);
-    } else {
-      octx.drawImage(this.sourceImg, dx, dy, dw, dh);
-    }
+    octx.translate(w / 2, h / 2);
+    octx.rotate((Number(this.settings.rotationDeg) || 0) * Math.PI / 180);
+    octx.scale(this.settings.flipHorizontal ? -1 : 1, this.settings.flipVertical ? -1 : 1);
+    octx.drawImage(this.sourceImg, dx - w / 2, dy - h / 2, dw, dh);
     octx.restore();
 
     const imgData = octx.getImageData(0, 0, w, h);
