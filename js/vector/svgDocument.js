@@ -1,0 +1,37 @@
+/**
+ * M07.7 – pure Vector Document to SVG serialization.
+ * No DOM/XMLSerializer dependency; supported document geometry remains editable SVG.
+ */
+import {svgPathData,compoundPathData} from "./svgPath.js";
+const finite=value=>Number.isFinite(value);
+const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
+const n=value=>{if(!finite(Number(value)))throw new TypeError("Az SVG dokumentum nem véges geometriai értéket tartalmaz.");const v=Number(Number(value).toFixed(6));return Object.is(v,-0)?"0":String(v);};
+const attrs=values=>Object.entries(values).filter(([,v])=>v!==undefined&&v!==null).map(([key,value])=>` ${key}="${esc(value)}"`).join("");
+function style(object){
+  if(object.type==="image"||object.type==="text")return {};
+  const fill=["polygon","star","compoundPath"].includes(object.type)?object.fill:
+    (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill);
+  return {fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"};
+}
+function geometryMarkup(object){
+  const common=style(object),transform=object.rotation?{transform:`rotate(${n(object.rotation)} ${n(object.x+object.w/2)} ${n(object.y+object.h/2)})`}:{};
+  const a={...common,...transform};
+  if(object.type==="image"&&object.imageData)return `<image${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),href:object.imageData,preserveAspectRatio:"none",...a})}/>`;
+  if(object.type==="text")return `<text${attrs({x:n(object.x),y:n(object.y+(object.fontSize||12)), "font-size":n(object.fontSize||12),"font-family":object.fontFamily||"Arial",fill:object.fill==="none"?object.stroke:object.fill,...transform})}>${esc(object.text||"")}</text>`;
+  if(object.type==="rect")return `<rect${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),...a})}/>`;
+  if(object.type==="roundedRect"){const radius=Math.min(object.cornerRadius||4,Math.abs(object.w)/2,Math.abs(object.h)/2);return `<rect${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),rx:n(radius),ry:n(radius),...a})}/>`;}
+  if(object.type==="ellipse")return `<ellipse${attrs({cx:n(object.x+object.w/2),cy:n(object.y+object.h/2),rx:n(Math.abs(object.w/2)),ry:n(Math.abs(object.h/2)),...a})}/>`;
+  if(object.type==="line")return `<line${attrs({x1:n(object.x),y1:n(object.y),x2:n(object.x+object.w),y2:n(object.y+object.h),...a})}/>`;
+  if(object.type==="compoundPath")return `<path${attrs({d:compoundPathData(object.rings||[]),"fill-rule":"evenodd",...a})}/>`;
+  if(["bezier","polygon","star"].includes(object.type)||(object.type==="polyline"&&object.closed))return `<path${attrs({d:svgPathData(object.points||[],{closed:object.closed||["polygon","star"].includes(object.type)}),...a})}/>`;
+  if(object.type==="polyline"||object.type==="freehand")return `<polyline${attrs({points:(object.points||[]).map(point=>n(point.x)+","+n(point.y)).join(" "),...a})}/>`;
+  return "";
+}
+export function serializeVectorDocumentToSvg(document){
+  if(!document||!Array.isArray(document.objects)||!Array.isArray(document.layers)||!finite(document.width)||!finite(document.height)||document.width<=0||document.height<=0)
+    throw new TypeError("Érvényes Vector Document szükséges az SVG exporthoz.");
+  const layerMap=new Map(document.layers.map(layer=>[layer.id,layer]));
+  const objects=[...document.objects].sort((a,b)=>document.layers.findIndex(layer=>layer.id===a.layerId)-document.layers.findIndex(layer=>layer.id===b.layerId));
+  const body=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false).map(geometryMarkup).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${body}</svg>`;
+}
