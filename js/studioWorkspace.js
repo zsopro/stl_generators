@@ -163,8 +163,11 @@ export function bindUniversalStudioWorkspace(app) {
     button.addEventListener("click", () => setCategory(button.dataset.mobileCategory));
   });
   document.querySelectorAll("[data-studio-tool]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (button.dataset.studioTool === "fit") app.viewport?.fitView?.();
+    button.addEventListener("click", event => {
+      if (button.dataset.studioTool === "fit") {
+        event.preventDefault();
+        app.viewport?.fitView?.();
+      }
     });
   });
   editorSelect?.addEventListener("change", event => {
