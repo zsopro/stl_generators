@@ -55,13 +55,10 @@ export function buildStudioModelData(imgEl, state) {
   const dy = (rows - drawH) / 2 + panY;
 
   ctx.save();
-  if (state.flipHorizontal) {
-    ctx.translate(cols, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(imgEl, cols - dx - drawW, dy, drawW, drawH);
-  } else {
-    ctx.drawImage(imgEl, dx, dy, drawW, drawH);
-  }
+  ctx.translate(cols / 2, rows / 2);
+  ctx.rotate((Number(state.rotationDeg) || 0) * Math.PI / 180);
+  ctx.scale(state.flipHorizontal ? -1 : 1, state.flipVertical ? -1 : 1);
+  ctx.drawImage(imgEl, dx - cols / 2, dy - rows / 2, drawW, drawH);
   ctx.restore();
 
   const rgba = ctx.getImageData(0, 0, cols, rows).data;
@@ -69,6 +66,7 @@ export function buildStudioModelData(imgEl, state) {
 
   const lumGrid = new Float32Array(n);
   const rgbGrid = new Uint8Array(n * 3);
+  const brightness = Math.max(-100, Math.min(100, Number(state.brightness) || 0)) / 100;
   const contrast = Number(state.contrast ?? 1.05);
   const gamma = Math.max(0.2, Number(state.gamma ?? 1.0));
   const shapeId = state.shapeId || "circle";
@@ -91,8 +89,15 @@ export function buildStudioModelData(imgEl, state) {
     }
   }
 
+  let processedLum = lumGrid;
+  const denoise = Math.max(0, Math.min(1, Number(state.denoiseStrength) || 0));
+  const blur = Math.max(0, Math.min(1, Number(state.blurStrength) || 0));
+  if (denoise > 0) processedLum = medianGrid(processedLum, cols, rows, denoise);
+  if (blur > 0) processedLum = smoothGridFull(processedLum, cols, rows, blur);
+  const sharpen = Math.max(0, Math.min(2, Number(state.sharpenStrength) || 0));
+  if (sharpen > 0) processedLum = sharpenGrid(processedLum, cols, rows, sharpen);
   const smoothStrength = Math.max(0, Math.min(1, Number(state.edgeSmoothStrength ?? 0.45)));
-  const smoothedLum = smoothGridFull(lumGrid, cols, rows, smoothStrength);
+  const smoothedLum = smoothGridFull(processedLum, cols, rows, smoothStrength);
 
   const generator = getGeneratorDefinition(state.mode);
   if (!generator?.buildHeightData) throw new Error(`Studio: nincs magasságadat-építő a(z) ${state.mode} generátorhoz.`);
@@ -185,4 +190,16 @@ function medianGrid(src, cols, rows, strength) {
 function sharpenGrid(src, cols, rows, amount) {
   const blur=smoothGridFull(src,cols,rows,0.65), out=new Float32Array(src.length);
   for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blur[i])*amount)); return out;
+}
+
+function medianGrid(src, cols, rows, strength) {
+  const out = new Float32Array(src.length);
+  for (let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
+    const values=[]; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) { const xx=Math.max(0,Math.min(cols-1,x+dx)), yy=Math.max(0,Math.min(rows-1,y+dy)); values.push(src[yy*cols+xx]); }
+    values.sort((a,b)=>a-b); const i=y*cols+x; out[i]=src[i]*(1-strength)+values[4]*strength;
+  } return out;
+}
+function sharpenGrid(src, cols, rows, amount) {
+  const blurred=smoothGridFull(src,cols,rows,0.65), out=new Float32Array(src.length);
+  for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blurred[i])*amount)); return out;
 }
