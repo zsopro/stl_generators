@@ -404,7 +404,7 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
   }
   #workspaceRoot .viewport-pane {
     position:sticky !important;
-    top:calc(var(--topbar-h) + 98px) !important;
+    top:calc(var(--topbar-h) + 112px) !important;
     z-index:25 !important;
     order:0 !important;
     flex:0 0 clamp(255px,39dvh,340px) !important;
@@ -579,9 +579,12 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     flex:0 0 42px;
     width:42px;
     min-width:42px;
-    height:40px;
+    height:44px;
+    flex-basis:46px;
+    width:46px;
+    min-width:46px;
   }
-  #workspaceRoot .studio-category-tools .studio-tool-btn small { display:none; }
+  #workspaceRoot .studio-category-tools .studio-tool-btn small { display:block; font-size:.48rem; line-height:1; white-space:nowrap; }
   #workspaceRoot .studio-category-tools .studio-tool-btn>span { font-size:1.15rem; }
 }
 @media (max-width:380px) {
