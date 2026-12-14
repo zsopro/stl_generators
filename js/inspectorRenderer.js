@@ -25,7 +25,9 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
     ${app.renderPairedParam({ idBase: "offsetY", label: t("param.offsetY"), unit: "%", min: -100, max: 100, step: 1, value: app.state.offsetYPct })}
     <label class="checkbox-row"><input id="ctrlFlipH" type="checkbox" ${app.state.flipHorizontal ? "checked" : ""} /><span>${t("param.flipH")}</span></label>
     ${app.renderPairedParam({ idBase: "smoothPct", label: t("param.smoothPct"), unit: "%", min: 0, max: 100, step: 5, value: Math.round(app.state.edgeSmoothStrength * 100) })}
-    <p class="studio-roadmap-note">További tervezett eszközök: függőleges tükrözés, szabad forgatás, pozitív/negatív kép-előnézet, lokális retusálás és perspektíva-/lencsetorzítás korrekció.</p>
+    <label class="checkbox-row"><input id="ctrlFlipV" type="checkbox" ${app.state.flipVertical ? "checked" : ""}/><span>Függőleges tükrözés</span></label>
+    ${app.renderPairedParam({ idBase: "rotationDeg", label: "Forgatás", unit: "°", min: -180, max: 180, step: 1, value: app.state.rotationDeg })}
+    <p class="studio-section-hint">A transzformációk a 2D előnézetre és a generált magasságtérképre is érvényesek. A pozitív/negatív kép az invertálásnál állítható.</p>
   `);
   if (existing2D) { existing2D.dataset.studioSection = "image"; image.appendChild(existing2D); }
 
@@ -54,7 +56,13 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
 
   const tone = makeSection("tone", `
     <h4>Tónus és részletjavítás</h4>
-    <p class="studio-roadmap-note">A következő fejlesztési körben ide kerül: tónusgörbe, fényerő, kontraszt, gamma, zajszűrés, Gaussian Blur, Median, felületsimítás, élesítés és Unsharp Mask. Ezekhez külön képfeldolgozó pipeline és előnézeti összehasonlítás készül; egyelőre nem jelenítünk meg működés nélküli vezérlőket.</p>
+    ${app.renderPairedParam({ idBase: "brightness", label: "Fényerő", unit: "%", min: -100, max: 100, step: 1, value: app.state.brightness })}
+    ${app.renderPairedParam({ idBase: "contrast", label: "Kontraszt", unit: "%", min: 0, max: 250, step: 5, value: Math.round(app.state.contrast * 100) })}
+    ${app.renderPairedParam({ idBase: "gamma", label: "Gamma", unit: "", min: 20, max: 300, step: 5, value: Math.round(app.state.gamma * 100) })}
+    ${app.renderPairedParam({ idBase: "denoise", label: "Zajszűrés (Median)", unit: "%", min: 0, max: 100, step: 5, value: Math.round((app.state.denoiseStrength || 0) * 100) })}
+    ${app.renderPairedParam({ idBase: "blur", label: "Elmosás / simítás", unit: "%", min: 0, max: 100, step: 5, value: Math.round((app.state.blurStrength || 0) * 100) })}
+    ${app.renderPairedParam({ idBase: "sharpen", label: "Élesítés / Unsharp Mask", unit: "%", min: 0, max: 200, step: 5, value: Math.round((app.state.sharpenStrength || 0) * 100) })}
+    <p class="studio-section-hint">A tónus- és részletmódosítások nem írják felül az eredeti képet; a 3D magasságtérkép feldolgozásakor érvényesülnek.</p>
   `);
 
   const frame = makeSection("frame", `
