@@ -33,6 +33,7 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
 
   const material = makeSection("material", `
     <h4>Anyag és nyomtatási szín</h4>
+    <label class="param-field"><span>Anyag / alapszín</span><select id="ctrlMaterial"><option value="pla_white" ${app.state.materialPreset === "pla_white" ? "selected" : ""}>PLA fehér</option><option value="silk_white" ${app.state.materialPreset === "silk_white" ? "selected" : ""}>Selyem fehér</option><option value="gold" ${app.state.materialPreset === "gold" ? "selected" : ""}>Arany</option><option value="bronze" ${app.state.materialPreset === "bronze" ? "selected" : ""}>Bronz</option><option value="marble" ${app.state.materialPreset === "marble" ? "selected" : ""}>Márvány</option></select></label>
     <div class="control-group palette-control-group">
       <label class="param-field"><span>Képszínek száma</span><select id="ctrlPaletteCount">
         <option value="2" ${app.state.paletteCount === 2 ? "selected" : ""}>2</option>
