@@ -895,3 +895,19 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
   color:#8edcff;
   font-size:1rem;
 }
+
+/* A tengelyábra csak az első kamera-szinkron után jelenjen meg.
+   A keret és az SVG flex-középre igazítása mindkét tengelyen központosít. */
+#workspaceRoot .viewport-coordinate-key {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#workspaceRoot .viewport-coordinate-key svg {
+  display:block;
+  flex:0 0 auto;
+  margin:auto;
+}
+#workspaceRoot .viewport-coordinate-key:not([data-axis-ready="true"]) svg {
+  visibility:hidden;
+}
