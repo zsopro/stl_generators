@@ -2,8 +2,8 @@
  * M07.5 – binds the generic interaction controller to the shared VectorEngine.
  * Pointer hit-testing and screen/world conversion remain editor adapter inputs.
  */
-import {bounds} from "../vector/objectModel.js";
-import {translateObject,resizeObjectToBounds} from "../vector/transforms.js";
+import {bounds} from "../../vector/objectModel.js";
+import {translateObject,resizeObjectToBounds} from "../../vector/transforms.js";
 
 export function createVectorEngineInteractionAdapter(engine,{hitTest=()=>null,screenToWorld=point=>point}={}) {
   if(!engine||typeof engine.getDocument!=="function"||typeof engine.snapshot!=="function")
