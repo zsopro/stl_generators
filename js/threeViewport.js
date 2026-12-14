@@ -533,15 +533,17 @@ export class ThreeViewport {
     const key = this.containerEl?.closest(".viewport-pane")?.querySelector(".viewport-coordinate-key");
     if (!key || !this.camera) return;
 
-    // A tengelyek a modell világkoordinátáit követik, ugyanazzal a kamera
-    // orientációval, amely az OrbitControls-on keresztül a rácsot is mozgatja.
-    // A kamera jobb és felső irányára vetítünk, nem külön képernyő-pozíciókra.
+    // A meshGroup Y tengely körüli +90 fokos elforgatása miatt a modell
+    // saját (nyomtatási) koordinátái így felelnek meg a világkoordinátáknak:
+    // X -> -Z, Y -> +X, Z -> +Y. A Z tehát továbbra is függőleges,
+    // az X/Y jelölő viszont a tényleges, elforgatott modellirányt követi.
+    // A kamerairányra vetítés miatt a jelölő az OrbitControls forgását is követi.
     this.camera.updateMatrixWorld(true);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion).normalize();
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
     const axes = [
-      { id: "X", vector: new THREE.Vector3(1, 0, 0) },
-      { id: "Y", vector: new THREE.Vector3(0, 0, 1) },
+      { id: "X", vector: new THREE.Vector3(0, 0, -1) },
+      { id: "Y", vector: new THREE.Vector3(1, 0, 0) },
       { id: "Z", vector: new THREE.Vector3(0, 1, 0) }
     ];
     const ox = 42, oy = 27, length = 17;
