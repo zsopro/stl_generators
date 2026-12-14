@@ -48,6 +48,7 @@ export function createInitialStudioState() {
       // Litofán paraméterek
       minThicknessMm: 0.8,
       maxThicknessMm: 3.2,
-      backlit: true
+      backlit: true,
+      backlightBrightness: 30
     };
 }
