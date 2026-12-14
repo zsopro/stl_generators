@@ -80,3 +80,5 @@ test("profile trigger retains chevron without the Fiók label",async()=>{
  assert.doesNotMatch(trigger,/Fiók/);
  assert.match(css,/\.pm-profile-chevron\{display:inline-flex!important/);
 });
+
+test("opening mobile settings resets a previously zoomed viewport",async()=>{const js=await read("../js/projectManagerPage.js");assert.match(js,/function resetMobileViewportZoom\(\)/);assert.match(js,/maximum-scale=1/);assert.match(js,/requestAnimationFrame\(\(\)=>\{viewport\.content=original;\}\)/);assert.match(js,/function openSettingsCenter\(\)\{resetMobileViewportZoom\(\)/);});
