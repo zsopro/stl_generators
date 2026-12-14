@@ -10,9 +10,9 @@ test("project manager matches the desktop reference structure", async () => {
  assert.match(css,/grid-template-columns:minmax\(0,1fr\) 340px/);
  assert.match(css,/\.pm-benefits/);
 });
-test("mobile project manager uses drawer, stacked cards and fixed five-item navigation", async()=>{
+test("mobile project manager uses drawer, stacked cards and three exclusive main tabs", async()=>{
  const html=await read("../projects.html"),css=await read("../css/project-manager.css");
- assert.match(html,/pmMenuOpen/);assert.match(html,/pmQuickAccessMobile/);assert.match(html,/data-account-page="profile"/);
+ assert.match(html,/pmMenuOpen/);assert.match(html,/pmQuickAccessMobile/);assert.match(html,/data-account-page="profile"/);assert.match(html,/data-account-page="settings"/);
  assert.match(css,/\.pm-bottom-nav\{position:fixed/);
  assert.match(css,/@media\(max-width:950px\)/);
  assert.match(css,/@media\(max-width:520px\)/);
@@ -48,4 +48,35 @@ test("profile remains in the account menu while the third mobile tab is user-con
  assert.match(html,/data-account-page="profile"/);
  assert.match(html,/data-quick-access-trigger/);
  assert.match(js,/accountPage\("profile"\)/);
+});
+
+test("personalized tab is placed beside Projects in both navigation layouts",async()=>{
+ const html=await read("../projects.html"),js=await read("../js/projectManagerPage.js"),css=await read("../css/project-manager.css");
+ const desktop=html.slice(html.indexOf('<nav class="pm-primary-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="pm-primary-nav"')));
+ const mobile=html.slice(html.indexOf('<nav class="pm-bottom-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="pm-bottom-nav"')));
+ assert.match(desktop,/data-main-view="projects"[\s\S]*id="pmQuickAccessDesktop"/);
+ assert.match(mobile,/data-main-view="projects"[\s\S]*id="pmQuickAccessMobile"/);
+ assert.doesNotMatch(html,/pmQuickAccessDesktop[^<]*<\/nav>[\s\S]*pm-header-actions/);
+ assert.match(js,/item\.classList\.toggle\("active",key==="quickAccess"\)/);
+ assert.match(css,/\.pm-primary-nav \.pm-quick-access-trigger\.active/);
+ assert.match(css,/\.pm-bottom-nav \.pm-quick-access-trigger\.active/);
+});
+test("settings opens a categorized modal and contains quick access customization",async()=>{
+ const html=await read("../projects.html"),js=await read("../js/projectManagerPage.js"),css=await read("../css/project-manager.css");
+ for(const category of ["appearance","navigation","quickAccess","language","workspace","storage"]){
+  assert.match(html,new RegExp('data-settings-category="'+category+'"'));
+  assert.match(html,new RegExp('data-settings-panel="'+category+'"'));
+ }
+ assert.match(js,/function openSettingsCenter\(\)/);
+ assert.match(js,/function selectSettingsCategory\(key\)/);
+ assert.match(js,/data-settings-category/);
+ assert.match(css,/\.pm-settings-dialog/);
+ assert.match(css,/\.pm-settings-sidebar>\.pm-settings-panel\.mobile-expanded/);
+});
+test("profile trigger retains chevron without the Fiók label",async()=>{
+ const html=await read("../projects.html"),css=await read("../css/project-manager.css");
+ const trigger=html.slice(html.indexOf('id="pmProfileToggle"'),html.indexOf("</button>",html.indexOf('id="pmProfileToggle"')));
+ assert.match(trigger,/pm-profile-chevron/);
+ assert.doesNotMatch(trigger,/Fiók/);
+ assert.match(css,/\.pm-profile-chevron\{display:inline-flex!important/);
 });
