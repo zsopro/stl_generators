@@ -6,7 +6,7 @@
 import { Preview2DPanel } from "./preview2D.js";
 import { t } from "./i18n.js";
 import { getGeneratorDefinition } from "./generatorRegistry.js";
-import { bindStudioInspectorEvents } from "./inspectorController.js?v=studio-inspector-controller-20261212-2";
+import { bindStudioInspectorEvents } from "./inspectorController.js?v=studio-inspector-controller-20261214-1";
 
 function makeSection(id, html, className = "control-group") {
   const section = document.createElement("section");
@@ -81,7 +81,8 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
   const lighting = makeSection("lighting", `
     <h4>Világítás</h4>
     <label class="checkbox-row"><input id="ctrlBacklit" type="checkbox" ${app.state.backlit ? "checked" : ""} /><span>Megvilágítás hátulról (átvilágítás)</span></label>
-    <p class="studio-section-hint">Kikapcsolt állapotban a Viewer normál, elölről megvilágított anyagként mutatja a modellt.</p>
+    ${app.renderPairedParam({ idBase: "backlightBrightness", label: "Háttérvilágítás fényereje", unit: "%", min: 0, max: 100, step: 1, value: app.state.backlightBrightness ?? 30 })}
+    <p class="studio-section-hint">A csúszka az átvilágított modell fényerejét állítja. Alacsonyabb értéknél kevésbé világos, jobban látható tónusú lesz a kép.</p>
   `);
 
   const polarity = makeSection("polarity", `
