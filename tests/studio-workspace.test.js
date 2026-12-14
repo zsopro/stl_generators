@@ -7,7 +7,7 @@ import {
 } from "../js/studioWorkspace.js";
 
 test("Studio workspace exposes the current focused editor categories", () => {
-  assert.deepEqual(STUDIO_CATEGORIES, ["image", "mode", "geometry", "frame", "material", "check"]);
+  assert.deepEqual(STUDIO_CATEGORIES, ["image", "material", "tone", "frame", "lighting", "polarity", "geometry", "mode", "check"]);
   assert.equal(STUDIO_CATEGORIES.includes("settings"), false);
 });
 
