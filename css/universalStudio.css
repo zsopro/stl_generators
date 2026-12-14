@@ -726,3 +726,68 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     min-width:0;
   }
 }
+
+
+/* Kategóriagombok: csak asztali nézetben kapnak nagyobb helyet a feliratok. */
+@media (min-width:761px) {
+  #workspaceRoot .studio-category-btn {
+    flex:0 0 62px;
+    width:62px;
+    min-width:62px;
+    min-height:54px;
+    padding:5px 4px;
+    gap:4px;
+  }
+  #workspaceRoot .studio-category-btn>span {
+    width:27px;
+    height:27px;
+    font-size:1.28rem;
+  }
+  #workspaceRoot .studio-category-btn small {
+    max-width:100%;
+    font-size:.62rem;
+    line-height:1.15;
+    white-space:normal;
+    text-align:center;
+    overflow-wrap:anywhere;
+  }
+}
+
+/* Mobilon a fájlműveletek külön, feliratos és jól látható gombsorként jelennek meg. */
+@media (max-width:760px) {
+  #workspaceRoot .studio-toolbar-main {
+    flex-wrap:wrap !important;
+    overflow:visible;
+  }
+  #workspaceRoot .studio-toolbar-main > .studio-editor-heading {
+    order:-1;
+    flex:1 0 100%;
+    min-width:0;
+  }
+  #workspaceRoot .studio-file-actions {
+    display:flex !important;
+    order:0;
+    flex:1 0 100%;
+    width:100%;
+    justify-content:center;
+    gap:9px;
+    padding:2px 3px 5px;
+  }
+  #workspaceRoot .studio-file-actions button {
+    display:inline-flex !important;
+    flex:1 1 0;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-width:0;
+    min-height:40px;
+    padding:0 12px;
+    font-size:.78rem;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  #workspaceRoot .studio-file-actions button span {
+    display:inline !important;
+    font-size:inherit;
+  }
+}
