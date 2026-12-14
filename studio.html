@@ -147,6 +147,7 @@
     <main class="editor-main">
       <!-- Kép feltöltés + aktív alakzat kijelző sáv -->
       <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
+        <div class="studio-toolbar-main">
         <div class="studio-editor-heading" aria-label="Szerkesztő műveletek">
           <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
           <label class="studio-editor-switch"><span class="sr-only">Generátor kiválasztása</span>
@@ -161,7 +162,7 @@
           </div>
 
         </div>
-        <div class="studio-toolbar-main">
+
           <div class="studio-tool-group studio-file-actions" role="toolbar" aria-label="Fájlműveletek">
             <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
             <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
@@ -215,21 +216,30 @@
       <div class="viewport-and-inspector" id="classicStudioWorkspace">
         <section class="viewport-pane" aria-label="3D előnézet">
           <div id="threeViewportContainer" class="three-container"></div>
-          <div class="viewport-toolbar"><span class="viewport-mode-label">3D ELŐNÉZET</span><span class="viewport-view-chip">360° · MM</span></div>
+          <div class="viewport-toolbar">
+            <div class="viewport-coordinate-stack">
+              <span class="viewport-mode-label">3D ELŐNÉZET</span>
+              <div class="viewport-coordinate-key" role="img" aria-label="Koordinátairányok a nézethez igazítva">
+                <svg viewBox="0 0 96 54" aria-hidden="true">
+                  <defs>
+                    <marker id="axisArrowX" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5" fill="#ff6262"/></marker>
+                    <marker id="axisArrowY" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5" fill="#69a9ff"/></marker>
+                    <marker id="axisArrowZ" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5" fill="#62d99b"/></marker>
+                  </defs>
+                  <line id="viewportAxisX" x1="17" y1="39" x2="55" y2="39" stroke="#ff6262" stroke-width="3" stroke-linecap="round" marker-end="url(#axisArrowX)"/>
+                  <line id="viewportAxisY" x1="17" y1="39" x2="43" y2="25" stroke="#69a9ff" stroke-width="3" stroke-linecap="round" marker-end="url(#axisArrowY)"/>
+                  <line id="viewportAxisZ" x1="17" y1="39" x2="17" y2="7" stroke="#62d99b" stroke-width="3" stroke-linecap="round" marker-end="url(#axisArrowZ)"/>
+                  <g font-size="10" font-weight="700" font-family="Arial,sans-serif"><text id="viewportAxisXLabel" x="62" y="42" fill="#ff6262">X</text><text id="viewportAxisYLabel" x="47" y="23" fill="#69a9ff">Y</text><text id="viewportAxisZLabel" x="13" y="6" fill="#62d99b">Z</text></g>
+                </svg>
+              </div>
+            </div>
+            <span class="viewport-view-chip">360° · MM</span>
+          </div>
           <div class="viewport-hint" data-i18n="ui.touchHint">
             1 ujj: forgatás · 2 ujj: nagyítás (pinch zoom)
           </div>
         </section>
 
-        <div class="viewport-coordinate-key" role="img" aria-label="Koordinátairányok: X jobbra, Y mélység, Z felfelé">
-          <svg viewBox="0 0 96 54" aria-hidden="true">
-            <path d="M17 39 L55 39" stroke="#ff6262" stroke-width="3" stroke-linecap="round"/><path d="M49 33 L57 39 L49 45" fill="none" stroke="#ff6262" stroke-width="3"/>
-            <path d="M17 39 L17 7" stroke="#62d99b" stroke-width="3" stroke-linecap="round"/><path d="M11 14 L17 6 L23 14" fill="none" stroke="#62d99b" stroke-width="3"/>
-            <path d="M17 39 L43 25" stroke="#69a9ff" stroke-width="3" stroke-linecap="round"/><path d="M34 24 L44 24 L41 33" fill="none" stroke="#69a9ff" stroke-width="3"/>
-            <g font-size="10" font-weight="700" font-family="Arial,sans-serif"><text x="62" y="42" fill="#ff6262">X</text><text x="13" y="6" fill="#62d99b">Z</text><text x="47" y="23" fill="#69a9ff">Y</text></g>
-          </svg>
-          <span>XYZ</span>
-        </div>
         <aside class="inspector-pane" id="inspectorPane" aria-label="Paraméterek">
           <div id="modePanelContainer"></div>
         </aside>
