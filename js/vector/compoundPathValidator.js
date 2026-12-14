@@ -1,4 +1,5 @@
-const EPSILON=1e-8;
+import { DEFAULT_GEOMETRY_TOLERANCE } from "./geometry.js";
+const EPSILON=DEFAULT_GEOMETRY_TOLERANCE.linear;
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const same=(a,b)=>Math.abs(a.x-b.x)<=EPSILON&&Math.abs(a.y-b.y)<=EPSILON;
 function onSegment(a,b,p){return Math.abs(cross(a,b,p))<=EPSILON&&p.x>=Math.min(a.x,b.x)-EPSILON&&p.x<=Math.max(a.x,b.x)+EPSILON&&p.y>=Math.min(a.y,b.y)-EPSILON&&p.y<=Math.max(a.y,b.y)+EPSILON;}
