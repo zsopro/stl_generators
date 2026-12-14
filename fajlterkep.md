@@ -729,3 +729,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - js/vector/toolpathMetrics.js – Gyártási útvonalak DOM-független validálása, megmunkálási hossz, utazási távolság, bounds és műveleti metrikák.
 - tests/vector-toolpath-metrics.test.js – Toolpath validációs és metrikaszámítási regressziós tesztek.
+
+- js/vector/svgDocument.js – Vector Document SVG string exportja DOM/XMLSerializer nélkül, rétegsorrenddel, XML escape-pel és compoundPath even-odd kitöltéssel.
+- tests/vector-svg-document.test.js – DOM-független SVG dokumentumexport regressziós teszt.
+- tests/vector-offset-preflight.test.js – Boolean operand elővizsgálat és egyszerű gyűrű miter/bevel offset tesztjei.
