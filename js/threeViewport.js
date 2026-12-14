@@ -532,7 +532,13 @@ export class ThreeViewport {
   updateViewportCoordinateKey() {
     const key = this.containerEl?.closest(".viewport-pane")?.querySelector(".viewport-coordinate-key");
     if (!key || !this.camera) return;
-    const origin = new THREE.Vector3(0, 0, 0).project(this.camera);
+
+    // A tengelyek a modell világkoordinátáit követik, ugyanazzal a kamera
+    // orientációval, amely az OrbitControls-on keresztül a rácsot is mozgatja.
+    // A kamera jobb és felső irányára vetítünk, nem külön képernyő-pozíciókra.
+    this.camera.updateMatrixWorld(true);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion).normalize();
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
     const axes = [
       { id: "X", vector: new THREE.Vector3(1, 0, 0) },
       { id: "Y", vector: new THREE.Vector3(0, 0, 1) },
@@ -540,22 +546,18 @@ export class ThreeViewport {
     ];
     const ox = 42, oy = 27, length = 17;
     for (const axis of axes) {
-      const point = axis.vector.project(this.camera);
-      let dx = point.x - origin.x;
-      let dy = -(point.y - origin.y);
-      if (axis.id === "Z") {
-        // A Z tengely a jelmagyarázatban mindig függőleges marad.
-        dx = 0;
-        dy = -length;
-      } else {
-        const magnitude = Math.hypot(dx, dy);
-        if (magnitude < 0.0001) { dx = 0; dy = 0; }
-        else { dx = dx / magnitude * length; dy = dy / magnitude * length; }
-      }
+      const dxRaw = axis.vector.dot(right);
+      const dyRaw = -axis.vector.dot(up);
+      const magnitude = Math.hypot(dxRaw, dyRaw);
+      const dx = magnitude < 0.0001 ? 0 : dxRaw / magnitude * length;
+      const dy = magnitude < 0.0001 ? 0 : dyRaw / magnitude * length;
       const x2 = ox + dx, y2 = oy + dy;
       const line = key.querySelector("#viewportAxis" + axis.id);
       const label = key.querySelector("#viewportAxis" + axis.id + "Label");
-      if (line) { line.setAttribute("x2", x2.toFixed(2)); line.setAttribute("y2", y2.toFixed(2)); }
+      if (line) {
+        line.setAttribute("x2", x2.toFixed(2));
+        line.setAttribute("y2", y2.toFixed(2));
+      }
       if (label) {
         label.setAttribute("x", (ox + dx * 1.22 - 3).toFixed(2));
         label.setAttribute("y", (oy + dy * 1.22 + 3).toFixed(2));
