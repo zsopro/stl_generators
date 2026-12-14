@@ -57,6 +57,7 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
 
   const tone = makeSection("tone", `
     <h4>Tónus és részletjavítás</h4>
+    <label class="param-field"><span>Tónusgörbe</span><select id="ctrlToneCurve"><option value="linear" ${app.state.toneCurvePreset === "linear" ? "selected" : ""}>Lineáris</option><option value="soft" ${app.state.toneCurvePreset === "soft" ? "selected" : ""}>Lágy</option><option value="high-contrast" ${app.state.toneCurvePreset === "high-contrast" ? "selected" : ""}>Erős kontraszt</option><option value="matte" ${app.state.toneCurvePreset === "matte" ? "selected" : ""}>Matt</option></select></label>
     ${app.renderPairedParam({ idBase: "brightness", label: "Fényerő", unit: "%", min: -100, max: 100, step: 1, value: app.state.brightness })}
     ${app.renderPairedParam({ idBase: "contrast", label: "Kontraszt", unit: "%", min: 0, max: 250, step: 5, value: Math.round(app.state.contrast * 100) })}
     ${app.renderPairedParam({ idBase: "gamma", label: "Gamma", unit: "", min: 20, max: 300, step: 5, value: Math.round(app.state.gamma * 100) })}
@@ -107,7 +108,7 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
     <button type="button" id="ctrlExport3mfBtn" class="btn-export-stl">Színes 3MF export</button>
   `);
   container.append(image, material, tone, frame, lighting, polarity, geometry, check);
-  if (existingM06) { existingM06.dataset.studioSection = "check"; container.appendChild(existingM06); }
+  if (existingM06) { existingM06.dataset.studioSection = "image"; container.appendChild(existingM06); }
 }
 
 export function renderStudioInspector(app) {
