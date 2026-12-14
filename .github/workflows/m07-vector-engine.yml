@@ -19,10 +19,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Vector Engine modules
+      - name: Check Vector Engine and adapter modules
         run: |
           node --check js/vector/engine.js
+          node --check js/vector/geometry.js
+          node --check js/vector/compoundPathGeometry.js
+          node --check js/vector/viewport.js
+          node --check js/vector/svgPath.js
+          node --check js/vector/toolpathGenerator.js
+          node --check js/interaction/interactionCore.js
+          node --check js/interaction/adapters/vectorEngine.js
           node --check js/vector/editor.js
-          node --check tests/vector-engine-facade.test.js
-      - name: Run M07.1 and M07.2 façade regression tests
+      - name: Run M07 Vector Engine regression suite
         run: npm run test:vector-engine
