@@ -23,6 +23,7 @@ export function createInitialStudioState() {
       denoiseStrength: 0,
       blurStrength: 0,
       sharpenStrength: 0,
+      toneCurvePreset: "linear",
       edgeSmoothStrength: 0.45,
       resolution: 320,
       // 3D keret paraméterek (külső és belső átmérő mm-ben)
