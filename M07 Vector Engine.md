@@ -204,3 +204,51 @@ A nyilvános `js/vector/engine.js` belépési pont újraexportálja a Geometry C
 - [ ] M07.3.8 – Nagy elemszámú geometria teljesítménytesztje és teljes regresszió.
 
 **Tesztparancs:** `npm run test:vector-engine`. A kód GitHubra került; a tesztek futtatását a következő CI-ellenőrzésnek kell visszaigazolnia. A böngészős/felhasználói teszt továbbra is külön, későbbi kapu.
+
+
+## 12. M07.3–M07.6 – Geometry, render, interaction és gyártási alapok (folyamatban)
+
+### M07.3 – Geometry Core előrehaladás
+- [x] M07.3.1–3.4 – Numerikus primitívek, bounds, szakaszmetszés és köbös Bezier.
+- [x] M07.3.5 – normalizePath, pathSegments, polylineLength, pointAtPathLength, closestPointOnSegment, pointInRing és ringSelfIntersections; nyílt/zárt útvonalak egységes segédfüggvényei.
+- [x] M07.3.6 – compoundPathGeometry.js normalizáló/elemző adapter. Az M06 validateCompoundPath() továbbra is az autoritatív topológiai validátor; a tolerancia konstansát a Geometry Core közösen exportálja.
+- [ ] M07.3.7 – Boolean/Offset algoritmusok és degenerált bemeneti mátrix. Az alapok megvannak, a Boolean műveletek még nincsenek implementálva.
+- [ ] M07.3.8 – Nagy elemszámú geometria teljesítmény- és regressziós csomag.
+
+Numerikus javítás: a pont-szakasz és szakasz-szakasz vizsgálat toleranciája már a geometria méretéhez igazított, nem keveri össze a milliméteres lineáris toleranciát a dimenzió nélküli paraméterekkel vagy a területegységű keresztszorzattal.
+
+### M07.4 – Render adapterek (első rész)
+- [x] viewport.js: DOM-független world/screen koordináta-átalakítás, pásztázás, kurzor körüli zoom és bounds-fit.
+- [x] svgPath.js: tiszta SVG path-adat szerializálás, Bezier fogantyúk és compound path gyűrűk kezelése.
+- [x] renderer.js a path-adat előállítását az új tiszta szerializálóra delegálja.
+- [ ] Canvas és Three.js render adapterek, egységes render contract és zoomfüggetlen kezelőpontok.
+
+### M07.5 – Interaction és szerkesztési parancsok (első rész)
+- [x] Az InteractionCore opcionális beginGesture hookot hív, így az adapter a legelső módosítás előtt teljes dokumentum-pillanatképet rögzíthet.
+- [x] js/interaction/adapters/vectorEngine.js: VectorEngine-hez kötött move/rotate/resize interakciós adapter.
+- [x] Egy befejezett gesztus egyetlen Engine Undo-lépést hoz létre; a megszakított gesztus pontos dokumentum-pillanatképet állít vissza.
+- [ ] Csomópont-hozzáadás/törlés, Bezier-fogantyúk, billentyűzetes parancsok, touch/pinch és többobjektumos tranzakciók teljes integrációja.
+- [ ] A lézeres editor teljes dokumentum-életciklusának átállítása a VectorEngine példányra.
+
+### M07.6 – Manufacturing / Toolpath pipeline (első rész)
+- [x] A böngészős Canvas-szövegraszterizálás külön js/vector/adapters/browserTextRasterizer.js adapterbe került.
+- [x] A generateToolpaths(objects, {rasterizeText}) függőséginjektálással DOM nélkül tesztelhető.
+- [x] A köbös Bezier útvonalak rögzített 16 lépéses mintavételezés helyett adaptív Geometry Core lapítást használnak.
+- [ ] SVG/image/text előállítási adapterek, nesting, munkaterület-ellenőrzés és gyártási becslések teljes egységesítése.
+- [ ] Gépfüggetlen gyártási pipeline szerződés és adaptertesztek.
+
+### Új tesztcsomagok
+- tests/vector-path-geometry.test.js
+- tests/vector-viewport.test.js
+- tests/vector-compound-path-geometry.test.js
+- tests/vector-svg-path.test.js
+- tests/vector-engine-interaction-adapter.test.js
+- tests/vector-toolpath-pipeline.test.js
+
+A fenti tesztek a npm run test:vector-engine parancsba kerültek. A legutóbbi CI-futásban a Vector Engine workflow egy adapter-pillanatkép visszaállítási teszten elbukott; a normalizálás által módosított alapértékek miatti eltérést javítottuk az exact snapshot restore használatával. A javítás utáni aktuális futás még ellenőrzés alatt áll. A 3D generator workflow korábbi hibája ugyanebből a közös tesztcsomagból eredt; az újrafuttatás eredményét külön ellenőrizni kell.
+
+## 13. M07.7–M07.8 és M08 belépési feltétel
+
+- M07.7 – A meglévő M06 Vector Document bridge megtartása; további SVG round-trip, 3D generátor és Parametric Studio integráció még hátravan.
+- M07.8 – Teljes regresszió, nagy kontúr- és objektumszámú tesztek, régi projektek round-trip, CI és böngészős elfogadási tesztek. M07 csak ezek után zárható le.
+- M08 – A repository jelenlegi dokumentációjában korábban nem volt rögzített M08 specifikáció. Javasolt következő tématerület: a közös Geometry/Vector Engine bekötése a Parametric 3D Studio és a 3D generátorok geometriai műveleteibe. Ez egyelőre előkészítési javaslat, nem elfogadott implementációs szerződés; az M07.8 lezárásakor a pontos M08 scope-ot rögzíteni kell.
