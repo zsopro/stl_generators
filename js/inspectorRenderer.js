@@ -81,7 +81,7 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
   const lighting = makeSection("lighting", `
     <h4>Világítás</h4>
     <label class="checkbox-row"><input id="ctrlBacklit" type="checkbox" ${app.state.backlit ? "checked" : ""} /><span>Megvilágítás hátulról (átvilágítás)</span></label>
-    ${app.renderPairedParam({ idBase: "backlightBrightness", label: "Háttérvilágítás fényereje", unit: "%", min: 0, max: 100, step: 1, value: app.state.backlightBrightness ?? 30 })}
+    ${app.renderPairedParam({ idBase: "backlightBrightness", label: "Átvilágítás fényereje", unit: "%", min: 0, max: 100, step: 1, value: app.state.backlightBrightness ?? 15 })}
     <p class="studio-section-hint">A csúszka az átvilágított modell fényerejét állítja. Alacsonyabb értéknél kevésbé világos, jobban látható tónusú lesz a kép.</p>
   `);
 
