@@ -288,3 +288,12 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - js/vector/renderer.js exportSvg() – az új pure serializerre delegál, a régi függvényhívás kompatibilitása megmaradt.
 - tests/vector-svg-document.test.js – Node környezetben, DOM nélkül teszteli az exportot.
 - [ ] SVG import adapter és teljes import/export round-trip, külső SVG path parser nélkül vagy külön parserfüggőség dokumentálásával.
+
+
+### M07.5 – Transactionális parancsbusz (első implementáció)
+- js/vector/commands.js – VectorCommandBus és bővíthető parancsregiszter.
+- Beépített move/delete/duplicate/update parancsok több objektumon, egyetlen Engine tranzakcióval és egyetlen Undo-lépéssel.
+- Billentyűparancs feloldás: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y, Delete/Backspace és 1 mm-es vagy Shift mellett 10 mm-es nyílbillentyűs mozgatás.
+- A parancs futás után dokumentumvalidálást végez; hibás állapot esetén az Engine tranzakció rollbackel.
+- tests/vector-command-bus.test.js – többobjektumos parancs, Undo, törlés, shortcut és rollback tesztek.
+- [ ] A parancsbusz bekötése a lézeres editor UI eseményeibe; node-edit és Bezier fogantyú parancsok.
