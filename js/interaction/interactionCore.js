@@ -25,6 +25,7 @@ export class InteractionCore{
   const world=this.adapter.screenToWorld(screenPoint);
   const snapshots=ids.map(id=>({id,transform:clone(this.adapter.getTransform(id))}));
   if(snapshots.some(item=>item.transform==null))return false;
+  this.adapter.beginGesture?.({kind,ids:ids.slice(),snapshots:clone(snapshots)});
   this.gesture={kind,ids,snapshots,start:world,last:world,options:clone(options)};
   this.onInteractionChange({active:true,kind,ids});return true;
  }
