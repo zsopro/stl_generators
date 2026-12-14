@@ -315,7 +315,7 @@ export class ThreeViewport {
     if (this.backLight) {
       // The point light is behind the upright image plane (negative X).
       // It stays subtle for normal viewing and only supports lithophane backlighting.
-      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 0.12 + (this.lastBacklightBrightness / 100) * 0.95 : 0.08;
+      this.backLight.intensity = (modelData.mode === "lithophane" && backlit) ? 0.015 + (this.lastBacklightBrightness / 100) * 0.42 : 0.015;
       this.backLight.position.set(-90, Number(modelData.artHeightMm || 80) / 2, 0);
     }
 
@@ -399,7 +399,9 @@ export class ThreeViewport {
     this.meshGroup.add(mesh);
     // The source image plane is centered around the origin; after the visual
     // quarter-turn its lower edge is placed exactly on the build grid.
-    const standingHeight = Number(modelData.artHeightMm || modelData.heightMm || 100);
+    const standingHeight = Number(modelData.heightMm || modelData.artHeightMm || 100);
+    // A teljes modellmagasságot használjuk, beleértve a keret peremét is,
+    // így a keret legalsó pontja pontosan az építőlap síkjára kerül.
     this.meshGroup.position.set(0, standingHeight / 2, 0);
     this.meshGroup.updateMatrixWorld(true);
     if (this.refGrid) this.refGrid.position.y = 0;
@@ -412,7 +414,7 @@ export class ThreeViewport {
         roughness: 0.35,
         metalness: 0.02,
         emissive: backlit ? new THREE.Color(0xfff1cc) : new THREE.Color(0x000000),
-        emissiveIntensity: backlit ? (0.03 + (Math.max(0, Math.min(100, Number(backlightBrightness) || 0)) / 100) * 0.22) : 0.0
+        emissiveIntensity: backlit ? (0.008 + (Math.max(0, Math.min(100, Number(backlightBrightness) || 0)) / 100) * 0.10) : 0.0
       });
     }
 
