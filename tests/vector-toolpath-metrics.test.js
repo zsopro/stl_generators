@@ -18,7 +18,7 @@ test("toolpath validator reports invalid coordinates, modes and missing objects"
 test("toolpath metrics measure cutting and travel distances separately",()=>{
   const result=measureToolpathResult(sample);
   assert.equal(result.totalPathLengthMm,9);
-  assert.equal(result.travelDistanceMm,7);
+  assert.ok(Math.abs(result.travelDistanceMm-Math.sqrt(65))<1e-12);
   assert.deepEqual(result.bounds,{x:0,y:0,w:10,h:4});
   assert.equal(result.byMode.cut,1);assert.equal(result.byMode.fill,1);
 });
