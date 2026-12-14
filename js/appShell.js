@@ -16,7 +16,7 @@ import { bindStudioNavigation } from "./studioNavigation.js?v=studio-nav-2026121
 import { bindUniversalStudioWorkspace } from "./studioWorkspace.js?v=studio-workspace-20261212-2";
 import { bindPlatformShell } from "./platformShell.js";
 import { createInitialStudioState } from "./studioState.js";
-import { renderStudioInspector } from "./inspectorRenderer.js?v=studio-inspector-20261212-2";
+import { renderStudioInspector } from "./inspectorRenderer.js?v=studio-inspector-20261214-1";
 import { suggestPalette, quantizeImage, nearestPaletteIndex } from "./colorPaletteOptimizer.js";
 import { bindThemeSettings } from "./themeSettings.js";
 import { bindPullToRefresh } from "./pullToRefresh.js";
@@ -610,7 +610,7 @@ class StudioAppShell {
     this.latestModelData.framePaletteIndex = nearestPaletteIndex(frameHex, optimized.palette);
     this.renderPaletteControls();
     this.latestModelData.materialPreset = this.state.materialPreset;
-    this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode);
+    this.viewport?.updateSolidMesh(this.latestModelData, this.state.materialPreset, this.state.backlit, this.state.printColorMode, this.state.backlightBrightness);
   }
 
   scheduleRecoverySave() {
