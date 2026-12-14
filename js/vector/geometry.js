@@ -261,5 +261,20 @@ export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=
   const errors=[];
   if(normalized.length<3||Math.abs(area)<=tolerance*tolerance)errors.push("Az offset eredménye degenerált vagy összeomlott.");
   if(intersections.length)errors.push("Az offset eredménye önmetsző; tisztítás/Boolean union szükséges.");
+  if(distanceMm<0&&normalized.length>=3){
+    for(const candidate of normalized){
+      if(pointInRing(candidate,source.points,{linear:tolerance})==="outside"){
+        errors.push("A befelé irányuló offset kilépett az eredeti kontúrból; az offset összeomlott.");break;
+      }
+      let clearance=Infinity;
+      for(let i=0;i<source.points.length;i++){
+        const a=source.points[i],b=source.points[(i+1)%source.points.length];
+        clearance=Math.min(clearance,closestPointOnSegment(candidate,a,b,{linear:tolerance}).distance);
+      }
+      if(clearance+ tolerance<Math.abs(distanceMm)){
+        errors.push("A befelé irányuló offset nem tartja a kért távolságot; az offset összeomlott.");break;
+      }
+    }
+  }
   return {valid:errors.length===0,errors,points:normalized,area,orientation:area>0?"counterclockwise":"clockwise",bounds:boundsOfPoints(normalized),intersections,offsetMm:distanceMm,join};
 }
