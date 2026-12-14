@@ -74,7 +74,7 @@ export function validateStudioProgramProfiles() {
 }
 
 export function getStudioSectionsForCategory(category, sections) {
-  return sections.filter(section => String(section.categories || "").split(/\\s+/).includes(category)).map(section => section.id);
+  return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
 }
 
 export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATEGORY_DEFINITIONS) {
