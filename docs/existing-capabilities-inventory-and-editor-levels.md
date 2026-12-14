@@ -208,3 +208,87 @@ Elsődleges vizsgálati források a `feature/multicolor-3mf` ágon:
 - `tests/*`, `package.json`, `.github/workflows/*`
 
 A dokumentumot minden következő auditkörben konkrét teszteredményekkel és ellenőrzött import-/használati kapcsolatokkal kell bővíteni. A hiányzó böngészős tesztet nem szabad kész állapotként feltüntetni.
+
+
+## 2026-12-15 – Második auditkör: mélyebb integrációs ellenőrzés
+
+**Ellenőrzött ág/commit:** `feature/multicolor-3mf` / `9b508707fe789ae2bffb50eec13a64787bc8b970`  
+**Ellenőrzött fájlállomány:** 332 fájl, rekurzív Git tree, nem csonkolt.  
+**Ellenőrzés módja:** aktuális fájlok újraolvasása, modul- és HTML-kapcsolatok vizsgálata, tesztparancsok és workflow-k áttekintése.  
+**Párhuzamos fejlesztési szabály:** ez az állapotfelvétel a fenti commitra érvényes; minden új auditkör előtt az aktuális branch HEAD-et és az érintett fájlokat ismét ellenőrizni kell.
+
+### 2.1. Parametric 3D Studio – státuszkorrekció
+
+Az első audit összefoglalója alulbecsülte a felhasználói integráció szintjét. Az aktuális források alapján:
+- `parametric-3d-studio.html` tartalmazza a Boolean egyesítés, kivonás, metszés, lekerekítés és letörés vezérlőit.
+- `js/parametric3d/studioBootstrap.js` a kijelölt két objektumot átadja a Manifold kernelnek, majd az eredmény meshét új objektumként illeszti a jelenetbe.
+- A Boolean művelet eredménye származtatott mesh; az operandusok parametrikus definíciója az eredmény mesh létrejöttekor nem marad az eredményben. Undo-val az előző állapot visszaállítható.
+- A lekerekítés/letörés jelenleg csak parametrikus téglatest minden élére vonatkozik; nem tetszőleges élkijelölés.
+- A `studioBootstrap.js` a közös `projectRepository.js` mentés/betöltés és recovery API-ját használja.
+- A közös Export Manager UI be van kötve; a parametrikus jelenet Generic Assetté alakul export előtt.
+
+**Pontos státusz:** kódban integrált és automatizált tesztekkel védett funkciók; valódi CDN/WASM betöltés, böngészős Boolean futás, mobil/WebGL viselkedés, IndexedDB helyreállítási UX és Bambu Studio/szeletelő elfogadás még nyitott. A mock WASM teszt nem bizonyít valós böngészős kernelfutást.
+
+### 2.2. Projektmentés – jelenlegi valóság
+
+- `js/projectRepository.js`: IndexedDB adatbázis `stl-studio-projects`, repository séma v2, projekt- és recovery rekordok. A repository támogatja a forráskép Blobot és opcionális elemzési adatot.
+- A fájl fejlécének dokumentációja szerint a generált hálókat nem menti, azokat a forráskép és beállítások alapján újraépíti.
+- Parametric Studio: a repositoryban `state: { mode: "parametric", scene }` formában tárolja a jelenetet; recovery snapshot is bekötött.
+- Vector Engine: saját `Vector Document v9` modellje és `js/vector/projectIO.js` JSON szerializálása van; a lézeres felület projektfájlba (.lvp/JSON) ment és onnan nyit.
+- M06: külön `ANALYSIS_RESULT_SCHEMA_VERSION = 1` szerializálja a typed array-ket és elemzési eredményt.
+- Kulcstartó és a Litofán/Dombormű mentési útvonalát külön integrációs térképen kell ellenőrizni; a repository létezése nem bizonyítja, hogy mindegyik alkalmazás ezt használja.
+
+**Következtetés:** a helyi mentési képesség több területen létezik, de nincs még egyetlen, minden szerkesztő által használt univerzális projektboríték. A szerkesztők közötti veszteségmentes S1/S2/S3 átadás külön közös projektmodell, migráció és round-trip teszt feladata.
+
+### 2.3. M06 – állapot
+
+Az `M06 Image Analysis.md` a kódoldali M06.2–M06.14 lezárását rögzíti. A leírás szerint a több-régiós vektorimport, régiónkénti rétegképzés, compound path szélső esetek, Worker fallback és elemzési helyreállítási versenyhelyzet kezelése elkészült. A felhasználói böngészős tesztet a dokumentum kifejezetten nem tekinti lefutottnak. A 3D litofán/dombor generátorok közvetlen compound-path fogyasztása külön integrációs feladat.
+
+### 2.4. M07 – állapot és dokumentációs eltérés
+
+A M07 dokumentum több részállapotot tartalmaz, ezért nem szabad a fájl elején lévő régi összefoglaló sort önmagában aktuális státusznak venni.
+
+Az ellenőrzött tartalom szerint:
+- M07.1 és M07.2 Vector Engine szerződés/façade implementáció létezik.
+- M07.3.1–M07.3.6 geometriai alapelemek és compound path adapter szerepelnek késznek.
+- M07.3.7 Boolean/Offset algoritmusok nincsenek implementálva a Vector Engine-ben. Ez nem ellentmondás a 3D Manifold Boolean funkcióval: két külön geometriai alrendszerről van szó.
+- M07.4 render adapterek, M07.5 interakciós parancsok, M07.6 toolpath pipeline részleges.
+- A lézeres editor teljes dokumentuméletciklusának VectorEngine példányra átállítása és a valós böngészős elfogadás nyitott.
+- A M07 dokumentum korábbi CI-megjegyzései korábbi sikertelen futásokat említenek; a repo aktuális Actions állapotát mindig a vizsgált HEAD-hez kell kapcsolni, nem a régi megjegyzésekhez.
+
+### 2.5. M08 – státusz
+
+Az `M08 Geometry Integration.md` továbbra is előkészítési javaslatként jelöli az M08-at; implementáció nem indult. A specifikáció M07 lezárásától teszi függővé. Az M08-at nem szabad elkezdett vagy kész integrációként feltüntetni.
+
+### 2.6. Teszt- és CI-lefedettség
+
+A `package.json` fő `npm test` parancsa a következő csoportokat futtatja: generátorok/fontok, Vector Engine, export és mesh repair, image analysis/M06, parametrikus Studio, Studio workspace, platform UI, projektkezelő, public home és Test Center.
+
+A vizsgált HEAD-hez közvetlenül nem találtam GitHub Actions futást, mert az utolsó commitok dokumentációs módosítások voltak. A korábbi kód-commiton lévő sikeres workflow-k nem helyettesítik az új HEAD-en történő CI-ellenőrzést. A dokumentációs commit után ezért nincs új kódteszt-eredmény állítva.
+
+### 2.7. Újonnan azonosított hiányok és következő ellenőrzési feladatok
+
+1. **Termékenkénti projekt- és exportútvonal-térkép:** Kulcstartó, Litofán, Dombormű, Lézeres képelőkészítő, Lézeres Vector Editor, Parametric Studio, AI 3D Studio.
+2. **Közös projektboríték:** a meglévő séma v2, Vector Document v9, Parametric Scene v1 és M06 elemzési séma közötti adapter/migrációs terv.
+3. **Ismeretlen mezők megőrzése:** alacsonyabb szerkesztőszint ne törölje a magasabb szintű adatokat.
+4. **Parametric Studio valódi böngészős elfogadás:** CDN/WASM, Boolean, fillet/chamfer minőség, mobil/WebGL, exportfájl.
+5. **Vector Engine integráció:** a façade tényleges használata és a laser editor teljes életciklusának átállása.
+6. **Katalógusok és útvonalak:** `catalog.json`, `data/catalog.json`, `data/toolDirectory.json` és az oldalak tényleges navigációs kapcsolatai közötti eltérések.
+7. **Párhuzamos munka:** új auditállítás csak a forrás commit SHA-jával, dátummal és ellenőrzött fájlokkal rögzíthető. Ha a vizsgálat közben a HEAD megváltozik, az érintett fájlokat újra kell olvasni, és az auditot az új állapotra kell átvezetni.
+
+### 2.8. Forrásfájlok ehhez az auditkörhöz
+
+- `M06 Image Analysis.md`
+- `M07 Vector Engine.md`
+- `M08 Geometry Integration.md`
+- `docs/parametric-3d-studio.md`
+- `parametric-3d-studio/projekt_leirat.md`
+- `parametric-3d-studio/jovo_tervezet.md`
+- `js/projectRepository.js`
+- `js/parametric3d/studioBootstrap.js`
+- `js/parametric3d/manifoldKernel.js`
+- `js/vector/document.js`
+- `js/vector/projectIO.js`
+- `js/vector/engine.js`
+- `js/imageAnalysisPersistence.js`
+- `package.json`
