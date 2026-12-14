@@ -156,8 +156,6 @@
           </label>
           <div class="studio-heading-actions" aria-label="Munkamenet műveletek">
             <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
-            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
-            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
             <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
             <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
             <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
@@ -165,6 +163,10 @@
           <button type="button" class="btn-primary compact-btn studio-export-action" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
         </div>
         <div class="studio-toolbar-main">
+          <div class="studio-tool-group studio-file-actions" role="toolbar" aria-label="Fájlműveletek">
+            <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
+            <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
+          </div>
           <div class="studio-tool-group" role="toolbar" aria-label="Nézet eszközök">
             <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
           </div>
@@ -216,6 +218,15 @@
           </div>
         </section>
 
+        <div class="viewport-coordinate-key" role="img" aria-label="Koordinátairányok: X jobbra, Y mélység, Z felfelé">
+          <svg viewBox="0 0 96 54" aria-hidden="true">
+            <path d="M17 39 L55 39" stroke="#ff6262" stroke-width="3" stroke-linecap="round"/><path d="M49 33 L57 39 L49 45" fill="none" stroke="#ff6262" stroke-width="3"/>
+            <path d="M17 39 L17 7" stroke="#62d99b" stroke-width="3" stroke-linecap="round"/><path d="M11 14 L17 6 L23 14" fill="none" stroke="#62d99b" stroke-width="3"/>
+            <path d="M17 39 L43 25" stroke="#69a9ff" stroke-width="3" stroke-linecap="round"/><path d="M34 24 L44 24 L41 33" fill="none" stroke="#69a9ff" stroke-width="3"/>
+            <g font-size="10" font-weight="700" font-family="Arial,sans-serif"><text x="62" y="42" fill="#ff6262">X</text><text x="13" y="6" fill="#62d99b">Y</text><text x="47" y="23" fill="#69a9ff">Z</text></g>
+          </svg>
+          <span>XYZ</span>
+        </div>
         <aside class="inspector-pane" id="inspectorPane" aria-label="Paraméterek">
           <div id="modePanelContainer"></div>
         </aside>
