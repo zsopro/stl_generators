@@ -1,7 +1,7 @@
 /**
- * Shared workspace behavior for image-driven 3D generators.
- * Category metadata is the single source for toolbar labels, icons and identifiers.
- * Generator-specific settings and behavior remain in their own modules.
+ * Shared workspace behavior and configuration-driven settings architecture.
+ * Categories are shared navigation concepts; program profiles decide which
+ * categories and setting modules are available to the active editor.
  */
 import { t } from "./i18n.js";
 
@@ -14,16 +14,73 @@ export const STUDIO_CATEGORY_DEFINITIONS = Object.freeze([
   { id: "check", icon: "✓", labelKey: "studio.category.check", titleKey: "studio.category.checkTitle", className: "category-check" }
 ]);
 
+/**
+ * Setting modules are independently owned by their feature modules.
+ * A module may be referenced by multiple program profiles only when its
+ * behavior and state contract are genuinely shared.
+ */
+export const STUDIO_SETTING_MODULES = Object.freeze({
+  "generator.lithophane": Object.freeze({ id: "generator.lithophane", program: "lithophane", category: "mode", owner: "generators/lithophane/inspector.js" }),
+  "generator.emboss": Object.freeze({ id: "generator.emboss", program: "emboss", category: "mode", owner: "generators/emboss/inspector.js" })
+});
+
+const categoryIds = new Set(STUDIO_CATEGORY_DEFINITIONS.map(item => item.id));
+const moduleIds = new Set(Object.keys(STUDIO_SETTING_MODULES));
+
+export const STUDIO_PROGRAM_PROFILES = Object.freeze({
+  lithophane: Object.freeze({
+    id: "lithophane",
+    categories: Object.freeze(["image", "mode", "geometry", "frame", "material", "check"]),
+    settingModules: Object.freeze({ mode: Object.freeze(["generator.lithophane"]) })
+  }),
+  emboss: Object.freeze({
+    id: "emboss",
+    categories: Object.freeze(["image", "mode", "geometry", "frame", "material", "check"]),
+    settingModules: Object.freeze({ mode: Object.freeze(["generator.emboss"]) })
+  })
+});
+
 export const STUDIO_CATEGORIES = Object.freeze(STUDIO_CATEGORY_DEFINITIONS.map(category => category.id));
 
+export function getStudioProgramProfile(programId) {
+  return STUDIO_PROGRAM_PROFILES[String(programId)] || null;
+}
+
+export function getStudioCategoriesForProgram(programId) {
+  const profile = getStudioProgramProfile(programId);
+  return profile ? profile.categories.map(id => STUDIO_CATEGORY_DEFINITIONS.find(item => item.id === id)).filter(Boolean) : [];
+}
+
+export function getStudioSettingModulesForCategory(programId, categoryId) {
+  const profile = getStudioProgramProfile(programId);
+  if (!profile || !profile.categories.includes(categoryId)) return [];
+  return (profile.settingModules[categoryId] || []).map(id => STUDIO_SETTING_MODULES[id]).filter(Boolean);
+}
+
+export function validateStudioProgramProfiles() {
+  for (const profile of Object.values(STUDIO_PROGRAM_PROFILES)) {
+    for (const category of profile.categories) {
+      if (!categoryIds.has(category)) throw new Error(`Studio profile ${profile.id} references unknown category: ${category}`);
+    }
+    for (const ids of Object.values(profile.settingModules)) {
+      for (const id of ids) {
+        if (!moduleIds.has(id)) throw new Error(`Studio profile ${profile.id} references unknown setting module: ${id}`);
+        const module = STUDIO_SETTING_MODULES[id];
+        if (module.program !== profile.id) throw new Error(`Setting module ${id} is not owned by program ${profile.id}`);
+      }
+    }
+  }
+  return true;
+}
+
 export function getStudioSectionsForCategory(category, sections) {
-  return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
+  return sections.filter(section => String(section.categories || "").split(/\\s+/).includes(category)).map(section => section.id);
 }
 
 export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATEGORY_DEFINITIONS) {
   if (!container) return [];
   container.replaceChildren();
-  const buttons = definitions.map(category => {
+  return definitions.map(category => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `studio-tool-btn studio-category-btn ${category.className || ""}`.trim();
@@ -41,7 +98,6 @@ export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATE
     container.append(button);
     return button;
   });
-  return buttons;
 }
 
 export function bindUniversalStudioWorkspace(app) {
@@ -51,16 +107,21 @@ export function bindUniversalStudioWorkspace(app) {
   legacySidebar?.setAttribute("aria-hidden", "true");
   const inspector = document.getElementById("inspectorPane");
   const toolbar = document.querySelector(".studio-category-tools");
-  renderStudioCategoryToolbar(toolbar);
+  const editorSelect = document.getElementById("studioEditorSelect");
+  let activeProgram = getStudioProgramProfile(editorSelect?.value)?.id || root?.dataset.activeStudioProgram || "lithophane";
+
+  const renderProgramToolbar = () => renderStudioCategoryToolbar(toolbar, getStudioCategoriesForProgram(activeProgram));
+  renderProgramToolbar();
   const sections = () => [...document.querySelectorAll("#modePanelContainer [data-studio-section]")];
   const setCategory = (category) => {
-    if (!STUDIO_CATEGORIES.includes(category)) return false;
+    const profile = getStudioProgramProfile(activeProgram);
+    if (!profile || !profile.categories.includes(category)) return false;
     const groups = sections();
     const visible = new Set(getStudioSectionsForCategory(category, groups.map((el, index) => ({
       id: String(index), categories: el.dataset.studioSection
     }))));
     groups.forEach((element, index) => { element.hidden = !visible.has(String(index)); });
-    document.querySelectorAll("[data-studio-category]").forEach(button => {
+    toolbar?.querySelectorAll("[data-studio-category]").forEach(button => {
       const active = button.dataset.studioCategory === category;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
@@ -72,10 +133,25 @@ export function bindUniversalStudioWorkspace(app) {
     });
     inspector?.classList.remove("is-hidden-panel");
     inspector?.setAttribute("data-active-category", category);
+    inspector?.setAttribute("data-active-program", activeProgram);
     root?.setAttribute("data-active-studio-category", category);
+    root?.setAttribute("data-active-studio-program", activeProgram);
     return true;
   };
+
+  const setProgram = (programId) => {
+    const profile = getStudioProgramProfile(programId);
+    if (!profile) return false;
+    activeProgram = profile.id;
+    root?.setAttribute("data-active-studio-program", activeProgram);
+    renderProgramToolbar();
+    const current = root?.dataset.activeStudioCategory;
+    setCategory(profile.categories.includes(current) ? current : profile.categories[0]);
+    return true;
+  };
+
   window.activateStudioCategory = setCategory;
+  window.activateStudioProgram = setProgram;
   toolbar?.addEventListener("click", event => {
     const button = event.target.closest("[data-studio-category]");
     if (button && toolbar.contains(button)) setCategory(button.dataset.studioCategory);
@@ -88,11 +164,13 @@ export function bindUniversalStudioWorkspace(app) {
       if (button.dataset.studioTool === "fit") app.viewport?.fitView?.();
     });
   });
-  document.getElementById("studioEditorSelect")?.addEventListener("change", event => {
-    const target = event.target.value === "lithophane" ? "navLithophaneBtnGenerator" : "navEmbossBtnPrint";
+  editorSelect?.addEventListener("change", event => {
+    const programId = event.target.value;
+    setProgram(programId);
+    const target = programId === "lithophane" ? "navLithophaneBtnGenerator" : "navEmbossBtnPrint";
     document.getElementById(target)?.click();
   });
   const initialCategory = root?.dataset.activeStudioCategory || "mode";
   setCategory(initialCategory);
-  return { setCategory };
+  return { setCategory, setProgram, get activeProgram() { return activeProgram; } };
 }
