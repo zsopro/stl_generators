@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./css/workshop-navigation.css?v=workshop-2" />
   <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-4" />
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
-  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261214-9">
+  <link rel="stylesheet" href="./css/universalStudio.css?v=universal-studio-20261214-10">
   <script type="importmap">
     {
       "imports": {
@@ -73,7 +73,7 @@
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Navigáció és fiók megnyitása" aria-controls="appMenuDrawer" aria-expanded="false"><span class="hamburger-icon">☰</span></button>
       <a data-platform-brand class="brand-lockup studio-brand platform-brand" href="./projects.html?view=workshop"></a>
-      <a class="studio-workspace-back" data-studio-back href="./category.html?category=generators" hidden>← Vissza a kategóriához</a>
+      <a class="studio-workspace-back studio-parent-back" data-studio-back href="./category.html?category=generators" hidden>← Vissza a kategóriához</a>
     </div>
     <nav class="studio-nav" id="dynamicDesktopNav" aria-label="Műhely navigáció"><div data-workshop-nav="desktop"></div><button id="navAi3DBtn" hidden type="button"></button><button id="navEmbossBtn" hidden type="button"></button><button id="navLithophaneBtnGenerator" hidden type="button"></button></nav>
     <div class="topbar-right">
@@ -149,7 +149,6 @@
       <section class="toolbar-strip universal-toolbar" aria-label="Studio eszköztár">
         <div class="studio-toolbar-main">
         <div class="studio-editor-heading" aria-label="Szerkesztő műveletek">
-          <button type="button" class="icon-btn page-back-btn" data-page-back title="Vissza" aria-label="Vissza">←</button>
           <label class="studio-editor-switch"><span class="sr-only">Generátor kiválasztása</span>
             <select id="studioEditorSelect" aria-label="Generátor kiválasztása" hidden>
               <option value="lithophane">Litofán</option><option value="emboss">Dombormű</option>
@@ -166,9 +165,6 @@
           <div class="studio-tool-group studio-file-actions" role="toolbar" aria-label="Fájlműveletek">
             <button type="button" class="ghost-btn compact-btn" id="studioOpenImageBtn" title="Kép megnyitása" aria-label="Kép megnyitása">＋ <span>Kép megnyitása</span></button>
             <button type="button" class="ghost-btn compact-btn" id="studioSaveBtn" title="Mentés" aria-label="Mentés">✓ <span>Mentés</span></button>
-          </div>
-          <div class="studio-tool-group" role="toolbar" aria-label="Nézet eszközök">
-            <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
           </div>
           <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák" data-studio-category-toolbar></div>
           <div class="studio-toolbar-actions">
@@ -218,7 +214,7 @@
           <div id="threeViewportContainer" class="three-container"></div>
           <div class="viewport-toolbar">
             <div class="viewport-coordinate-stack">
-              <span class="viewport-mode-label">3D ELŐNÉZET</span>
+              <span class="viewport-mode-label"><button type="button" class="viewport-fit-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése">⛶</button><span>3D ELŐNÉZET</span></span>
               <div class="viewport-coordinate-key" role="img" aria-label="Koordinátairányok a nézethez igazítva">
                 <svg viewBox="0 0 96 54" aria-hidden="true">
                   <defs>
