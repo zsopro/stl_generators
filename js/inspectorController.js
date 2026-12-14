@@ -157,6 +157,8 @@ export function bindStudioInspectorEvents(app) {
       app.rebuildAndRender();
     });
 
+    bindPairedControl(app, { idBase: "backlightBrightness", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.backlightBrightness = v; } });
+
     document.getElementById("ctrlBacklit")?.addEventListener("change", (e) => {
       app.state.backlit = Boolean(e.target.checked);
       app.rebuildAndRender();
