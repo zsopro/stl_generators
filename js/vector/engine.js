@@ -219,3 +219,6 @@ export {
   SnapshotHistory, validateCompoundPath, serializeProject, parseProject,
   normalizeOperation, validateOperation, buildOperationPlan, optimizeToolpaths
 };
+
+// M07.3 pure geometry primitives; re-exported without coupling the engine to a renderer.
+export * from "./geometry.js";
