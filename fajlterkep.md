@@ -736,3 +736,5 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - js/vector/commands.js – Többobjektumos, tranzakciós VectorCommandBus beépített move/delete/duplicate/update műveletekkel és billentyűparancs-feloldással.
 - tests/vector-command-bus.test.js – Command bus, többobjektumos Undo/Redo, shortcut és rollback regresszió.
+
+- M08 Geometry Integration.md – M07 utáni, még jóváhagyásra váró 2D/3D Geometry Integration előkészítési javaslat; Vector Document v9, Parametric Scene v1 és Manifold 3D integráció.
