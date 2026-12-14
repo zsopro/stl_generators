@@ -163,6 +163,26 @@ export class VectorEngine {
 
   clearHistory() { this.history.clear(); }
 
+  /** Record one undo step for an adapter-managed preview mutation. */
+  recordExternalMutation(beforeDocument) {
+    const before=normalizeDocument(beforeDocument);
+    if(JSON.stringify(before)===JSON.stringify(this.document))return false;
+    const report=this.validate();
+    if(!report.valid)throw new Error("A módosítás nem rögzíthető, mert a dokumentum érvénytelen: "+report.errors.join(" "));
+    this.history.record(before);
+    this.#pruneSelection();
+    return true;
+  }
+
+  /** Restore an adapter preview snapshot without clearing the existing history. */
+  restoreSnapshot(source) {
+    const selection=this.selectedIds.slice();
+    this.document=normalizeDocument(source);
+    this.selectedIds=selection;
+    this.#pruneSelection();
+    return this.document;
+  }
+
   validate() {
     const errors = [], warnings = [], compoundPaths = [];
     const doc = this.document;
