@@ -546,7 +546,10 @@ export class ThreeViewport {
       { id: "Y", vector: new THREE.Vector3(1, 0, 0) },
       { id: "Z", vector: new THREE.Vector3(0, 1, 0) }
     ];
-    const ox = 42, oy = 27, length = 17;
+    // A tengelyek a teljes SVG dobozt jobban használják ki; a rövid
+    // vetületek is legalább ekkora képernyőhosszt kapnak, így a nyilak
+    // modellbetöltés után sem válnak alig láthatóvá.
+    const ox = 48, oy = 30, length = 24;
     for (const axis of axes) {
       // A modell Z tengelye fizikailag függőleges, ezért a jelölőn
       // képernyőn is mindig függőlegesen jelenjen meg. Az X/Y továbbra is
