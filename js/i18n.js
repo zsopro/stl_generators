@@ -229,6 +229,12 @@ const TRANSLATIONS = {
   en: {
     "studio.category.image": "Image",
     "studio.category.imageTitle": "Image and cropping",
+    "studio.category.tone": "Tone",
+    "studio.category.toneTitle": "Tone correction and detail enhancement",
+    "studio.category.lighting": "Lighting",
+    "studio.category.lightingTitle": "Backlighting and display",
+    "studio.category.polarity": "Polarity",
+    "studio.category.polarityTitle": "Polarity and height mapping",
     "studio.category.mode": "Mode",
     "studio.category.modeTitle": "Generation mode and base shape",
     "studio.category.geometry": "Geometry",
