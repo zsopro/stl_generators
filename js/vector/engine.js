@@ -228,3 +228,6 @@ export * from "./viewport.js";
 
 // M07.3 compound-path metrics and normalization adapter (M06 validator remains authoritative).
 export * from "./compoundPathGeometry.js";
+
+// M07.4 DOM-free SVG path serialization primitives.
+export * from "./svgPath.js";
