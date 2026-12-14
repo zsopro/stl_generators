@@ -102,3 +102,37 @@
 .workshop-category-icon svg{display:block;width:21px;height:21px}
 .workshop-category>span:nth-child(2){font-weight:600}
 .workshop-arrow{font-size:1rem;opacity:.7}
+
+
+/* A fő kategóriák panelje szélesebb, hogy a teljes magyar feliratok is kényelmesen elférjenek. */
+.workshop-panel {
+  width:max(100%,340px);
+  max-width:min(420px,calc(100vw - 24px));
+}
+.workshop-category {
+  min-height:52px;
+  padding:9px 13px;
+  gap:12px;
+}
+.workshop-category-icon {
+  width:38px;
+  height:38px;
+  flex-basis:38px;
+}
+.workshop-category-icon svg {
+  width:23px;
+  height:23px;
+}
+.workshop-category>span:nth-child(2) {
+  flex:1 1 auto;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:break-word;
+  line-height:1.35;
+}
+@media(max-width:900px) {
+  .workshop-panel {
+    width:min(360px,calc(100vw - 24px));
+    max-width:calc(100vw - 24px);
+  }
+}
