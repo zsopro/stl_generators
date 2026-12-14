@@ -13,6 +13,7 @@ import {validateCompoundPath} from "./compoundPathValidator.js";
 import {serializeProject,parseProject} from "./projectIO.js";
 import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
 import {optimizeToolpaths} from "./routeOptimizer.js";
+import {validateToolpathResult,measureToolpathResult} from "./toolpathMetrics.js";
 
 export const ENGINE_API_VERSION = 1;
 export const ENGINE_CONTRACT = Object.freeze({
@@ -226,6 +227,8 @@ export class VectorEngine {
   validateOperation(value) { return validateOperation(value); }
   buildOperationPlan(objects = this.document.objects) { return buildOperationPlan(objects); }
   optimizeToolpaths(generated, options = {}) { return optimizeToolpaths(this.document.objects, generated, options); }
+  validateToolpaths(result) { return validateToolpathResult(result,{objects:this.document.objects}); }
+  measureToolpaths(result) { return measureToolpathResult(result); }
 }
 
 export function createVectorEngine(options) { return new VectorEngine(options); }
@@ -255,3 +258,6 @@ export * from "./compoundPathGeometry.js";
 
 // M07.4 DOM-free SVG path serialization primitives.
 export * from "./svgPath.js";
+
+// M07.6 manufacturing-path validation and measurement.
+export * from "./toolpathMetrics.js";
