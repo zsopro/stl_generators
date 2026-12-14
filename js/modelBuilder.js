@@ -84,7 +84,7 @@ export function buildStudioModelData(imgEl, state) {
       rgbGrid[idx * 3 + 2] = rgba[pIdx + 2];
 
       let l = (0.299 * rgba[pIdx] + 0.587 * rgba[pIdx + 1] + 0.114 * rgba[pIdx + 2]) / 255;
-      l = (l - 0.5) * contrast + 0.5;
+      l = (l - 0.5) * contrast + 0.5 + brightness;
       l = Math.max(0, Math.min(1, l));
       l = Math.pow(l, 1 / gamma);
       lumGrid[idx] = l;
@@ -172,4 +172,17 @@ function smoothGridFull(src, cols, rows, strength) {
     }
   }
   return out;
+}
+
+function medianGrid(src, cols, rows, strength) {
+  if (strength <= 0) return src;
+  const out = new Float32Array(src.length), amount = Math.min(1, strength);
+  for (let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
+    const values=[]; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) { const xx=Math.max(0,Math.min(cols-1,x+dx)), yy=Math.max(0,Math.min(rows-1,y+dy)); values.push(src[yy*cols+xx]); }
+    values.sort((a,b)=>a-b); const i=y*cols+x; out[i]=src[i]*(1-amount)+values[4]*amount;
+  } return out;
+}
+function sharpenGrid(src, cols, rows, amount) {
+  const blur=smoothGridFull(src,cols,rows,0.65), out=new Float32Array(src.length);
+  for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blur[i])*amount)); return out;
 }
