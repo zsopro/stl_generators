@@ -261,3 +261,6 @@ export * from "./svgPath.js";
 
 // M07.6 manufacturing-path validation and measurement.
 export * from "./toolpathMetrics.js";
+
+// M07.7 DOM-free Vector Document SVG export.
+export * from "./svgDocument.js";
