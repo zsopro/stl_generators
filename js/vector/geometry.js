@@ -212,3 +212,54 @@ export function ringSelfIntersections(ring,options={}) {
   }
   return hits;
 }
+
+
+/** Inspect a closed polygon before Boolean/offset operations. */
+export function prepareBooleanOperand(ring,options={}) {
+  const points=normalizePath(ring,{closed:true,tolerance:toleranceOf(options).linear});
+  const intersections=ringSelfIntersections(points,options),area=signedArea(points),bounds=boundsOfPoints(points);
+  const errors=[];
+  if(points.length<3)errors.push("A művelethez legalább három különböző kontúrpont szükséges.");
+  if(Math.abs(area)<=toleranceOf(options).linear*toleranceOf(options).linear)errors.push("A kontúr területe nulla vagy numerikusan degenerált.");
+  if(intersections.length)errors.push("A kontúr önmetsző vagy átfedő éleket tartalmaz.");
+  return {valid:errors.length===0,errors,points,area,orientation:area>0?"counterclockwise":area<0?"clockwise":"degenerate",bounds,intersections};
+}
+
+/**
+ * Offset a simple ring. Positive distance expands outward, negative distance contracts.
+ * Miter joins are limited; bevel joins avoid unbounded spikes. Self-intersecting
+ * results are returned as invalid and must not be sent to manufacturing.
+ */
+export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {
+  if(!finite(distanceMm)||distanceMm===0)throw new RangeError("Az offset távolságának véges, nem nulla milliméternek kell lennie.");
+  if(!["miter","bevel"].includes(join))throw new TypeError("Az offset illesztés csak miter vagy bevel lehet.");
+  if(!finite(miterLimit)||miterLimit<1)throw new RangeError("A miter limit legalább 1 legyen.");
+  const source=prepareBooleanOperand(ring,{linear:tolerance});
+  if(!source.valid) return {...source,points:[],offsetMm:distanceMm,join};
+  const points=source.points,ccw=source.area>0,output=[];
+  for(let i=0;i<points.length;i++){
+    const previous=points[(i+points.length-1)%points.length],current=points[i],next=points[(i+1)%points.length];
+    const e1=subtract(current,previous),e2=subtract(next,current),l1=Math.hypot(e1.x,e1.y),l2=Math.hypot(e2.x,e2.y);
+    if(l1<=tolerance||l2<=tolerance)continue;
+    const u1=scale(e1,1/l1),u2=scale(e2,1/l2);
+    const n1=ccw?point(u1.y,-u1.x):point(-u1.y,u1.x),n2=ccw?point(u2.y,-u2.x):point(-u2.y,u2.x);
+    const p1=add(current,scale(n1,distanceMm)),p2=add(current,scale(n2,distanceMm));
+    const denominator=cross(u1,u2);
+    let intersection=null;
+    if(Math.abs(denominator)>tolerance){
+      const t=cross(subtract(p2,p1),u2)/denominator;
+      intersection=add(p1,scale(u1,t));
+    }else{
+      const normal=add(n1,n2),length=Math.hypot(normal.x,normal.y);
+      if(length>tolerance)intersection=add(current,scale(normal,distanceMm/length));
+    }
+    const acceptable=intersection&&distance(intersection,current)<=Math.abs(distanceMm)*miterLimit+tolerance;
+    if(join==="miter"&&acceptable)output.push(intersection);
+    else output.push(p1,p2);
+  }
+  const normalized=normalizePath(output,{closed:true,tolerance}),area=signedArea(normalized),intersections=ringSelfIntersections(normalized,{linear:tolerance});
+  const errors=[];
+  if(normalized.length<3||Math.abs(area)<=tolerance*tolerance)errors.push("Az offset eredménye degenerált vagy összeomlott.");
+  if(intersections.length)errors.push("Az offset eredménye önmetsző; tisztítás/Boolean union szükséges.");
+  return {valid:errors.length===0,errors,points:normalized,area,orientation:area>0?"counterclockwise":"clockwise",bounds:boundsOfPoints(normalized),intersections,offsetMm:distanceMm,join};
+}
