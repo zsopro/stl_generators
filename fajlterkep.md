@@ -722,3 +722,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - js/interaction/interactionCore.js – Opcionális beginGesture adapter hook a preview módosítás előtti pillanatkép rögzítéséhez.
 - tests/vector-path-geometry.test.js, tests/vector-viewport.test.js, tests/vector-compound-path-geometry.test.js, tests/vector-svg-path.test.js, tests/vector-engine-interaction-adapter.test.js, tests/vector-toolpath-pipeline.test.js – M07.3–M07.6 új regressziós tesztek.
 - package.json – A test:vector-engine script az új geometriai, viewport, SVG, interakciós és toolpath teszteket is futtatja.
+
+- js/vector/adapters/m06Engine.js – M06 képelemzési eredményből validált VectorEngine példányt hoz létre, a meglévő M06 adapter és Vector Document v9 újrafelhasználásával.
+- tests/vector-geometry-performance.test.js – 20 000 pontos útvonal- és 4096 pontos compound ring stressz/regressziós tesztek.
+- tests/vector-m06-engine-adapter.test.js – M06 → VectorEngine integrációs és validációs tesztek.
