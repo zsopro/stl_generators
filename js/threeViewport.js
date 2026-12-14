@@ -543,9 +543,15 @@ export class ThreeViewport {
       const point = axis.vector.project(this.camera);
       let dx = point.x - origin.x;
       let dy = -(point.y - origin.y);
-      const magnitude = Math.hypot(dx, dy);
-      if (magnitude < 0.0001) { dx = 0; dy = 0; }
-      else { dx = dx / magnitude * length; dy = dy / magnitude * length; }
+      if (axis.id === "Z") {
+        // A Z tengely a jelmagyarázatban mindig függőleges marad.
+        dx = 0;
+        dy = -length;
+      } else {
+        const magnitude = Math.hypot(dx, dy);
+        if (magnitude < 0.0001) { dx = 0; dy = 0; }
+        else { dx = dx / magnitude * length; dy = dy / magnitude * length; }
+      }
       const x2 = ox + dx, y2 = oy + dy;
       const line = key.querySelector("#viewportAxis" + axis.id);
       const label = key.querySelector("#viewportAxis" + axis.id + "Label");
