@@ -225,3 +225,6 @@ export * from "./geometry.js";
 
 // M07.4 renderer-independent viewport coordinate transforms.
 export * from "./viewport.js";
+
+// M07.3 compound-path metrics and normalization adapter (M06 validator remains authoritative).
+export * from "./compoundPathGeometry.js";
