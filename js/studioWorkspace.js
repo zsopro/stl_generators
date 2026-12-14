@@ -17,7 +17,7 @@ export const STUDIO_CATEGORY_DEFINITIONS = Object.freeze([
 export const STUDIO_CATEGORIES = Object.freeze(STUDIO_CATEGORY_DEFINITIONS.map(category => category.id));
 
 export function getStudioSectionsForCategory(category, sections) {
-  return sections.filter(section => String(section.categories || "").split(/\\s+/).includes(category)).map(section => section.id);
+  return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
 }
 
 export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATEGORY_DEFINITIONS) {
