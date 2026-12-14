@@ -40,3 +40,12 @@ test("all migrated subpages mount the shared header and retain page-specific con
     assert.ok(getPlatformHeaderConfig(configId), configId);
   }
 });
+
+test("public homepage mounts the shared two-color platform brand", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const css = await readFile(new URL("../css/public-home.css", import.meta.url), "utf8");
+  assert.match(html, /data-platform-brand/);
+  assert.match(html, /mountPlatformBrand/);
+  assert.match(css, /\.public-brand \.platform-brand-hex-purple\{stroke:#a64cff\}/);
+  assert.match(css, /\.public-brand \.platform-brand-hex-cyan\{stroke:#53d9ff\}/);
+});
