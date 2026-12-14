@@ -252,3 +252,16 @@ A fenti tesztek a npm run test:vector-engine parancsba kerültek. A legutóbbi C
 - M07.7 – A meglévő M06 Vector Document bridge megtartása; további SVG round-trip, 3D generátor és Parametric Studio integráció még hátravan.
 - M07.8 – Teljes regresszió, nagy kontúr- és objektumszámú tesztek, régi projektek round-trip, CI és böngészős elfogadási tesztek. M07 csak ezek után zárható le.
 - M08 – A repository jelenlegi dokumentációjában korábban nem volt rögzített M08 specifikáció. Javasolt következő tématerület: a közös Geometry/Vector Engine bekötése a Parametric 3D Studio és a 3D generátorok geometriai műveleteibe. Ez egyelőre előkészítési javaslat, nem elfogadott implementációs szerződés; az M07.8 lezárásakor a pontos M08 scope-ot rögzíteni kell.
+
+
+## 14. M07.3.7–M07.8 – teljesítmény- és integrációs bővítés (frissítés)
+
+- [x] M07.3.5 – Útvonal-normalizálás és nyílt/zárt útvonal-segédek.
+- [x] M07.3.6 – CompoundPath geometriai adapter, közös 1e-8 mm alap-tolerancia.
+- [ ] M07.3.7 – Boolean/Offset algoritmusok. A Parametric 3D Studio külön Manifold 3D kernelje már végez 3D Boolean műveleteket, de ez nem helyettesíti a 2D vektoros Boolean/Offset algoritmusokat.
+- [x] M07.3.8 első része – 20 000 pontos útvonal és 4096 pontos compound ring stressz/regressziós fixture; a teszt a M07 workflow-ban lefutott.
+- [x] M07.7 első része – js/vector/adapters/m06Engine.js közvetlen M06 → VectorEngine integráció. A már meglévő M06 adapter hozza létre a v9 Vector Documentet; az Engine ezt validálja. Nincs új adatmodell.
+- [ ] M07.7 további része – SVG import/export round-trip és Parametric 3D Studio/3D generátor bekötés.
+- [ ] M07.8 – teljes, minden platform workflow-t és valós böngészős elfogadást lefedő lezárás.
+
+M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector Engine workflow sikeres. Ez a Vector Engine regressziós csomag eredményét igazolja, nem a teljes M07 vagy a böngészős elfogadás lezárását.
