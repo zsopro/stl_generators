@@ -188,6 +188,15 @@ class StudioAppShell {
       if (!img) return;
       this.sourceImg = img;
       this.isUserImage = true;
+      // A méretarány-kapcsoló az importált kép valódi képarányát kövesse.
+      this.state.aspectRatio = (img.naturalWidth || img.width || 1) / Math.max(1, img.naturalHeight || img.height || 1);
+      if (this.state.maintainAspectRatio) {
+        this.state.heightMm = Math.max(20, Math.min(240, Math.round(this.state.widthMm / this.state.aspectRatio)));
+        const heightRange = document.getElementById("rng_heightMm");
+        const heightNumber = document.getElementById("num_heightMm");
+        if (heightRange) heightRange.value = String(this.state.heightMm);
+        if (heightNumber) heightNumber.value = String(this.state.heightMm);
+      }
       // Új kép esetén mindig az aktuális képhez számolt automatikus paletta legyen az alap.
       this.state.paletteColors = [];
 
