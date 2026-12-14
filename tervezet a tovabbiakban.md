@@ -977,3 +977,10 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 - [MEGVALÓSÍTOTT] A toolpath eredmények DOM-független validálása; objektumhivatkozások, műveleti módok, menetszámok, pontkoordináták és raszter-metaadatok ellenőrzése.
 - [MEGVALÓSÍTOTT] Külön megmunkálási úthossz és gyorsjárati távolság, befoglalókeret, objektum- és műveleti bontás.
 - [CI-BEN ZÖLD] A M07 Vector Engine regressziós workflow a 2026-12-14-i 05f10f7 commiton sikeres.
+
+
+### M07.3.7 / M07.7 frissítés
+- [MEGVALÓSÍTOTT, RÉSZLEGES] Egyszerű, önmetszésmentes gyűrűk kifelé/befelé miter és bevel offsetje, Boolean művelet előtti topológiai elővizsgálattal. Összeomlott inward offset eredmény nem jelölhető érvényesnek.
+- [MEGVALÓSÍTOTT] Vector Document → SVG export DOM nélkül; a meglévő renderer exportSvg() hívása az új szerializálót használja.
+- [CI-BEN ZÖLD] A M07 Vector Engine workflow az offset, toolpath, SVG, interakciós és geometriai regressziókat is futtatja; a legutóbbi 0d11fea commit futása sikeres tesztlépést jelzett.
+- [HÁTRAVAN] 2D Boolean műveletek, SVG import, teljes 3D/Parametric integráció és M07.8 teljes lezárás.
