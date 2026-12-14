@@ -990,3 +990,7 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 - [MEGVALÓSÍTOTT] Többobjektumos mozgatás, törlés, duplikálás és módosítás egyetlen VectorEngine tranzakcióként.
 - [MEGVALÓSÍTOTT] Ctrl/Cmd Undo/Redo, Delete és nyílbillentyűs mozgatás 1 mm / Shift esetén 10 mm lépéssel.
 - [FOLYAMATBAN] A parancsbusz lézeres editor UI-ba kötése, node-edit/Bezier handle és touch/pinch parancsok.
+
+
+## M08 – 2D/3D Geometry Integration előkészítése
+Létrejött az M08 Geometry Integration.md dokumentum. Ez nem korábban elfogadott specifikáció, hanem a jelenlegi Vector Engine, M06 és Parametric 3D Studio architektúrából levezetett javaslat. A cél a 2D compoundPath profilokból validált, lyukakat megőrző 3D testek előállítása, a meglévő Parametric Scene v1 és Manifold 3D kernel újrafelhasználásával. Az M08 implementáció csak az M07.8 lezárása és a pontos scope jóváhagyása után indulhat.
