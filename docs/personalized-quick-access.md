@@ -1,29 +1,46 @@
-# Személyre szabható gyorselérés
+# Személyre szabható fő navigáció és Beállítások központ
 
-## Cél
-A felhasználó egyetlen kiemelt navigációs helyet saját munkafolyamatához igazíthat. Ugyanaz a kiválasztás jelenik meg a Projektkezelő asztali fejlécében és a mobil alsó navigációjának harmadik helyén.
+## Navigációs elv
+A Projektkezelő fő navigációja három, egymás mellett elhelyezett gombból áll:
+1. Műhely
+2. Projektek
+3. Saját gyorselérés – a felhasználó által beállított cél megnevezésével és ikonjával.
 
-## Első megvalósítás
-- A Profil/Fiók menüben a Profilom és a fiókoldalak továbbra is elérhetők.
-- A gyorselérés külön gomb, nem helyettesíti a fiók menüt.
-- A felhasználó a Profil menü „Gyorselérés beállítása” oldalán választhat.
-- Az első verzió helyi localStorage mentést használ (stl-studio-quick-access-v1).
-- Alapértelmezett cél: Kedvencek.
-- További választható célok a Műhely, Projektek, Profilom és az eszközkatalógusban aktív, közvetlen hivatkozással rendelkező eszközök.
-- Az eszközlista a data/toolDirectory.json fájlból épül, ezért az új, aktív eszközök külön kézi navigációs lista karbantartása nélkül felvehetők.
+A harmadik gomb nem külön fejléc-akció és nem a Profil menü része. Asztali nézetben a Műhely és a Projektek mellett, a közös felső navigációban jelenik meg. Mobilon ugyanennek a navigációnak a harmadik helyét foglalja el az alsó navigációs sávban.
 
-## Navigációs szabályok
-- Kedvencek: a projektkezelő meglévő kedvenc-projekt szűrőjét nyitja meg.
-- Műhely és Projektek: a projektkezelő megfelelő főnézetét nyitja meg.
-- Profilom: a meglévő fiókoldalt nyitja meg.
-- Szerkesztők: a katalógusban szereplő aktív útvonalra navigálnak.
-- Az AI 3D Studio a studio.html?open=ai útvonalat használja. Az AI nézet inicializálását a Studio UI modulban a query-paraméter alapján is el kell végezni, mert a shell korábban a modul eseménykezelőinek csatlakoztatása előtt próbálta aktiválni a gombot.
+Egyszerre csak egy fő navigációs gomb lehet aktív. A gyorselérés Kedvencek célja a meglévő kedvenc-projekt szűrőt nyitja meg; a katalógusból választott aktív eszköz a hozzá tartozó szerkesztőoldalra navigál.
 
-## Későbbi bővítés
-- Felhasználói fiókhoz kötött szerveroldali beállítás és eszközök közötti szinkron.
-- Több gyorselérési hely és sorrendezhető kedvencek.
-- Egyéni ikon és rövid megjelenítési név, kizárólag engedélyezett platformcélokra.
-- A beállítások migrációja és verziózása, ha a gyorselérés konfigurációs sémája bővül.
+A gyorselérés célja alapértelmezésben Kedvencek. További választható célok az eszközkatalógusban aktív, közvetlen hivatkozással rendelkező eszközök. A lista a data/toolDirectory.json fájlból épül, így új aktív eszközök a katalógus bővítésével jelenhetnek meg.
 
-## Korlát
-A jelenlegi első verzió csak az adott böngészőben/eszközön ment. Fiókhoz kötött szinkronhoz hitelesített backend szükséges.
+A beállítás kulcsa: stl-studio-quick-access-v1. Az első változat helyi böngészőtárat használ; több eszköz közötti szinkronhoz hitelesített backend és fiókhoz kötött beállításmentés szükséges.
+
+## Profilmenü
+A profilmenü meglévő megjelenése megmarad. A látható „Fiók” felirat eltávolítva, az avatar és a lefelé mutató nyíl mind asztali, mind mobil nézetben megmarad.
+
+## Beállítások központ
+A Profil menü Beállítások pontja GitHub-szerű, központi beállítási modált nyit.
+
+### Asztali nézet
+- Bal oldalon kategorizált beállítási navigáció.
+- Jobb oldalon a kiválasztott kategória nagyobb tartalmi területe.
+- A párbeszédablak bezárható a bezáró gombbal, a háttérre kattintva vagy Escape billentyűvel.
+
+### Mobil nézet
+- A kategóriák függőleges listában jelennek meg.
+- Egy kategória kiválasztásakor a hozzá tartozó tartalom közvetlenül a kategória alatt nyílik ki.
+- A beállítási ablak a teljes mobil képernyőterületet használja.
+
+### Első kategóriák
+- Megjelenés
+- Navigáció
+- Gyorselérés
+- Nyelv
+- Munkakörnyezet
+- Adatok és mentés
+
+Első körben a Gyorselérés kategória működik: a felhasználó kiválaszthatja, mit nyisson meg a harmadik navigációs gomb. A többi kategória szerkezete elkészült, a hozzájuk tartozó konkrét beállítások későbbi fejlesztési lépésekben kerülnek be.
+
+## Bővítési irány
+- Fiókhoz kötött, eszközök között szinkronizált preferenciák.
+- Több gyorselérési hely és sorrendezhető célok.
+- Kategóriánként további beállítások, közös mentési és migrációs sémával.
