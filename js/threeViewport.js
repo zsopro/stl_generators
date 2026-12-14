@@ -533,11 +533,10 @@ export class ThreeViewport {
     const key = this.containerEl?.closest(".viewport-pane")?.querySelector(".viewport-coordinate-key");
     if (!key || !this.camera) return;
 
-    // A meshGroup Y tengely körüli +90 fokos elforgatása miatt a modell
-    // saját (nyomtatási) koordinátái így felelnek meg a világkoordinátáknak:
-    // X -> -Z, Y -> +X, Z -> +Y. A Z tehát továbbra is függőleges,
-    // az X/Y jelölő viszont a tényleges, elforgatott modellirányt követi.
-    // A kamerairányra vetítés miatt a jelölő az OrbitControls forgását is követi.
+    // A jelölő origója az SVG és a keret geometriai középpontja.
+    // Ugyanezt az origót és tengelyhosszt használjuk minden képkockán,
+    // így nincs kezdeti (HTML) és animált pozíció közötti ugrás.
+    const ox = 48, oy = 27, length = 24;
     this.camera.updateMatrixWorld(true);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion).normalize();
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
@@ -546,14 +545,9 @@ export class ThreeViewport {
       { id: "Y", vector: new THREE.Vector3(1, 0, 0) },
       { id: "Z", vector: new THREE.Vector3(0, 1, 0) }
     ];
-    // A tengelyek a teljes SVG dobozt jobban használják ki; a rövid
-    // vetületek is legalább ekkora képernyőhosszt kapnak, így a nyilak
-    // modellbetöltés után sem válnak alig láthatóvá.
-    const ox = 48, oy = 30, length = 24;
+
     for (const axis of axes) {
-      // A modell Z tengelye fizikailag függőleges, ezért a jelölőn
-      // képernyőn is mindig függőlegesen jelenjen meg. Az X/Y továbbra is
-      // a kamera aktuális nézőpontjára vetül, így a vízszintes sík irányait követi.
+      // A Z a nyomtatási függőleges tengely; az X/Y a kamera síkjára vetül.
       const isVertical = axis.id === "Z";
       const dxRaw = isVertical ? 0 : axis.vector.dot(right);
       const dyRaw = isVertical ? -1 : -axis.vector.dot(up);
@@ -564,10 +558,6 @@ export class ThreeViewport {
       const line = key.querySelector("#viewportAxis" + axis.id);
       const label = key.querySelector("#viewportAxis" + axis.id + "Label");
       if (line) {
-        // Minden tengelynek ugyanabból a középpontból kell indulnia.
-        // Korábban az SVG eredeti x1/y1 koordinátái (17,39) megmaradtak,
-        // miközben az új végpontokat a (42,27) origó köré számoltuk:
-        // ettől a Z tengely átlósnak látszott akkor is, ha függőlegesre állítottuk.
         line.setAttribute("x1", ox.toFixed(2));
         line.setAttribute("y1", oy.toFixed(2));
         line.setAttribute("x2", x2.toFixed(2));
@@ -578,6 +568,7 @@ export class ThreeViewport {
         label.setAttribute("y", (oy + dy * 1.22 + 3).toFixed(2));
       }
     }
+    key.dataset.axisReady = "true";
   }
 
   animate() {
