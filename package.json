@@ -14,6 +14,6 @@
     "test:project-manager": "node --test tests/project-manager-ui.test.js",
     "test:public-home": "node --test tests/public-home.test.js",
     "test:test-center": "node --test tests/test-center.test.js",
-    "test:vector-engine": "node --test tests/vector-engine-facade.test.js tests/vector-geometry-core.test.js tests/vector-path-geometry.test.js tests/vector-viewport.test.js tests/vector-compound-path-geometry.test.js tests/vector-svg-path.test.js tests/vector-engine-interaction-adapter.test.js tests/vector-toolpath-pipeline.test.js tests/vector-geometry-performance.test.js tests/vector-m06-engine-adapter.test.js tests/vector-toolpath-metrics.test.js"
+    "test:vector-engine": "node --test tests/vector-engine-facade.test.js tests/vector-geometry-core.test.js tests/vector-path-geometry.test.js tests/vector-viewport.test.js tests/vector-compound-path-geometry.test.js tests/vector-svg-path.test.js tests/vector-engine-interaction-adapter.test.js tests/vector-toolpath-pipeline.test.js tests/vector-geometry-performance.test.js tests/vector-m06-engine-adapter.test.js tests/vector-toolpath-metrics.test.js tests/vector-svg-document.test.js"
   }
 }
