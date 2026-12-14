@@ -35,13 +35,14 @@ test("each program profile declares its own categories and setting modules", () 
   assert.deepEqual(Object.keys(STUDIO_PROGRAM_PROFILES).sort(), ["emboss", "lithophane"]);
   assert.deepEqual(getStudioCategoriesForProgram("lithophane").map(x => x.id), STUDIO_PROGRAM_PROFILES.lithophane.categories);
   assert.deepEqual(getStudioCategoriesForProgram("emboss").map(x => x.id), STUDIO_PROGRAM_PROFILES.emboss.categories);
-  assert.deepEqual(getStudioSettingModulesForCategory("lithophane", "mode").map(x => x.id), ["generator.lithophane"]);
+  assert.deepEqual(getStudioSettingModulesForCategory("lithophane", "polarity").map(x => x.id), ["generator.lithophane"]);
+  assert.deepEqual(getStudioCategoriesForProgram("lithophane").map(x => x.id), ["image", "material", "tone", "frame", "lighting", "polarity", "geometry", "check"]);
   assert.deepEqual(getStudioSettingModulesForCategory("emboss", "mode").map(x => x.id), ["generator.emboss"]);
   assert.deepEqual(getStudioSettingModulesForCategory("lithophane", "frame"), []);
 });
 
 test("program-specific setting modules cannot leak into another program", () => {
-  assert.equal(getStudioSettingModulesForCategory("lithophane", "mode").some(x => x.id === "generator.emboss"), false);
+  assert.equal(getStudioSettingModulesForCategory("lithophane", "polarity").some(x => x.id === "generator.emboss"), false);
   assert.equal(getStudioSettingModulesForCategory("emboss", "mode").some(x => x.id === "generator.lithophane"), false);
   assert.deepEqual(getStudioCategoriesForProgram("unknown"), []);
   assert.equal(getStudioProgramProfile("unknown"), null);
@@ -51,4 +52,5 @@ test("all built-in program profiles and module ownership references are valid", 
   assert.equal(validateStudioProgramProfiles(), true);
   assert.equal(STUDIO_SETTING_MODULES["generator.emboss"].program, "emboss");
   assert.equal(STUDIO_SETTING_MODULES["generator.lithophane"].program, "lithophane");
+  assert.equal(STUDIO_SETTING_MODULES["generator.lithophane"].category, "polarity");
 });
