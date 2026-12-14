@@ -954,3 +954,14 @@ A dedikált `.github/workflows/m07-vector-engine.yml` workflow elkészült, Node
 
 ### M07.2 integrációs előrelépés
 A lézeres `js/vector/editor.js` dokumentum-, objektum-, réteg-, kijelölés-, transzformáció-, history-, IO-, műveleti és compoundPath-validálási szolgáltatásainak importjai már a `js/vector/engine.js` belépési ponton keresztül érkeznek. Ez viselkedésmegőrző első integrációs lépés; a szerkesztő lokális dokumentum-életciklusának teljes átállítása a `VectorEngine` példányra külön, későbbi munkacsomag marad.
+
+
+## M07 Vector Engine – 2026-12-14 fejlesztési állapot
+Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, fájlszintű státusz és elfogadási feltételek az M07 Vector Engine.md dokumentumban találhatók.
+
+- Geometry Core: pont/vektor, metszés, Bezier, nyílt/zárt útvonal-segédek, compoundPath adapter és közös tolerancia.
+- Render alap: viewport koordináta-transzformációk és DOM-független SVG path szerializáló.
+- Interaction alap: VectorEngine-hez kötött gesztus adapter, egyetlen Undo-lépéses commit és pontos cancel/restore.
+- Manufacturing alap: a böngészős szövegraszterizálás adapterbe került; a toolpath core injektált rasterizerrel DOM nélkül tesztelhető.
+- A Boolean/Offset algoritmusok, a teljes editor Engine-példányra migrálása, Canvas/Three.js render adapterek, a 3D generátorintegráció és a teljes M07.8 regresszió még hátravan.
+- M08-ra jelenleg nincs korábbi, rögzített specifikáció a repository-ban. Javasolt belépési téma a közös geometriai motor integrációja a Parametric 3D Studio és a 3D generátorok felé; a scope az M07.8 lezárásakor véglegesítendő.
