@@ -802,3 +802,96 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
 #workspaceRoot .viewport-coordinate-key svg{display:block;width:82px;height:46px;overflow:visible}
 @media(min-width:761px){#workspaceRoot .viewport-coordinate-stack{margin-left:0}}
 @media(max-width:760px){#workspaceRoot .viewport-coordinate-stack{align-items:flex-start}}
+
+
+/* Desktop: kategóriagombok és fájlműveletek szélesebb, egysoros feliratokkal. */
+@media (min-width: 1200px) {
+  #workspaceRoot .studio-category-tools {
+    flex:1 1 auto !important;
+    gap:7px !important;
+    overflow:visible !important;
+  }
+  #workspaceRoot .studio-category-tools .studio-category-btn {
+    flex:0 0 76px !important;
+    width:76px !important;
+    min-width:76px !important;
+    height:48px !important;
+    padding:4px 5px !important;
+    gap:3px !important;
+  }
+  #workspaceRoot .studio-category-tools .studio-category-btn small {
+    display:block !important;
+    width:100%;
+    font-size:.62rem !important;
+    line-height:1.05 !important;
+    white-space:nowrap !important;
+    overflow:visible;
+    text-overflow:clip;
+    text-align:center;
+  }
+  #workspaceRoot .studio-file-actions {
+    flex:0 0 auto !important;
+    gap:8px !important;
+    white-space:nowrap !important;
+  }
+  #workspaceRoot .studio-file-actions button {
+    flex:0 0 148px !important;
+    width:148px !important;
+    min-width:148px !important;
+    min-height:42px !important;
+    padding:0 12px !important;
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    white-space:nowrap !important;
+    font-size:.82rem !important;
+  }
+  #workspaceRoot .studio-file-actions button span {
+    display:inline !important;
+    white-space:nowrap !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  #workspaceRoot .studio-category-tools .studio-category-btn {
+    flex:0 0 64px !important;
+    width:64px !important;
+    min-width:64px !important;
+  }
+  #workspaceRoot .studio-category-tools .studio-category-btn small {
+    white-space:nowrap !important;
+    font-size:.54rem !important;
+  }
+}
+
+/* A teljes 3D ELŐNÉZET címke egyetlen, kattintható fit-gomb. */
+#workspaceRoot button.viewport-mode-label {
+  appearance:none;
+  -webkit-appearance:none;
+  border:1px solid #536984;
+  border-radius:8px;
+  background:linear-gradient(180deg,#263a55,#17263b);
+  color:#dcecff;
+  font:700 .72rem/1 system-ui,sans-serif;
+  letter-spacing:.035em;
+  cursor:pointer;
+  pointer-events:auto;
+}
+#workspaceRoot button.viewport-mode-label:hover {
+  border-color:#70cfff;
+  background:#294665;
+}
+#workspaceRoot button.viewport-mode-label:focus-visible {
+  outline:2px solid #70cfff;
+  outline-offset:2px;
+}
+#workspaceRoot button.viewport-mode-label>span:first-child {
+  display:inline-grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  border:1px solid #536984;
+  border-radius:6px;
+  color:#8edcff;
+  font-size:1rem;
+}
