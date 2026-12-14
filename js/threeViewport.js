@@ -365,7 +365,12 @@ export class ThreeViewport {
         const p = (row * modelData.cols + col) * 3;
         const previewRgb = modelData.displayRgbGrid || modelData.rgbGrid;
         let rr = previewRgb[p] / 255, gg = previewRgb[p + 1] / 255, bb = previewRgb[p + 2] / 255;
-        if (colorMode === "grayscale") { const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb; rr = gg = bb = lum; }
+        if (modelData.mode === "lithophane" && backlit && modelData.lumGrid) {
+          // Átvilágított litofán: a vékonyabb, világos képrészek több fényt engednek át.
+          // A preview a nyomtatott litofán várható fényáteresztését mutatja, nem fehéríti ki az eredeti fotót.
+          const transmission = Math.max(0, Math.min(1, Number(modelData.lumGrid[row * modelData.cols + col]) || 0));
+          rr = gg = bb = Math.pow(transmission, 0.82);
+        } else if (colorMode === "grayscale") { const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb; rr = gg = bb = lum; }
         colors[i * 3] = rr; colors[i * 3 + 1] = gg; colors[i * 3 + 2] = bb;
       }
       geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -406,7 +411,7 @@ export class ThreeViewport {
         roughness: 0.35,
         metalness: 0.02,
         emissive: backlit ? new THREE.Color(0xfff1cc) : new THREE.Color(0x000000),
-        emissiveIntensity: backlit ? 0.32 : 0.0
+        emissiveIntensity: backlit ? 0.58 : 0.0
       });
     }
 
