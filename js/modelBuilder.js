@@ -82,6 +82,7 @@ export function buildStudioModelData(imgEl, state) {
       rgbGrid[idx * 3 + 2] = rgba[pIdx + 2];
 
       let l = (0.299 * rgba[pIdx] + 0.587 * rgba[pIdx + 1] + 0.114 * rgba[pIdx + 2]) / 255;
+      l = applyToneCurve(l, state.toneCurvePreset);
       l = (l - 0.5) * contrast + 0.5 + brightness;
       l = Math.max(0, Math.min(1, l));
       l = Math.pow(l, 1 / gamma);
@@ -202,4 +203,12 @@ function medianGrid(src, cols, rows, strength) {
 function sharpenGrid(src, cols, rows, amount) {
   const blurred=smoothGridFull(src,cols,rows,0.65), out=new Float32Array(src.length);
   for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blurred[i])*amount)); return out;
+}
+
+function applyToneCurve(value, preset) {
+  const x = Math.max(0, Math.min(1, value));
+  if (preset === "soft") return x * x * (3 - 2 * x);
+  if (preset === "high-contrast") return Math.max(0, Math.min(1, (x - 0.5) * 1.35 + 0.5));
+  if (preset === "matte") return 0.08 + x * 0.84;
+  return x;
 }
