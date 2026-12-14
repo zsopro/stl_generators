@@ -147,3 +147,26 @@ A 0–7. szakasz elfogadási kapui: (0) meglévő generátorlogika és vezérlő
 - A generátor eszköztár kategóriái saját, következetes ikon-akcentust kaptak: Kép (türkiz), Mód (lila), Geometria (cián), Keret (narancs), Anyag (rózsaszín), Ellenőrzés (zöld).
 - Az általános „Beállítások” / mindent megjelenítő kategória kikerült. A Studio induláskor a Mód kategóriát nyitja meg; a többi kategória kizárólag a saját hozzárendelt Inspector-szekcióit mutatja.
 - A kategóriagombok feliratai és hozzáférhető nevei a feladatukat nevezik meg, nem csak díszítő rövidítések.
+
+
+## Konfigurációvezérelt beállítási kategóriasáv
+
+A közös stúdió eszköztárának kategóriasávja (`.studio-category-tools`) a
+`js/studioWorkspace.js` fájlban definiált `STUDIO_CATEGORY_DEFINITIONS`
+listából épül fel. Ez a lista a kategória azonosítóját, ikonját, fordítási
+kulcsait és opcionális CSS-osztályát tartalmazza. A HTML csak a kategóriasáv
+üres konténerét biztosítja; a gombokat a közös vezérlő hozza létre.
+
+- Új kategória felvételekor a definícióhoz stabil azonosítót, ikont és
+  fordítási kulcsokat kell megadni.
+- A magyar és angol feliratokat a `js/i18n.js` fordítási szótárában kell
+  felvenni; a gombok nyelvváltáskor az aktuális nyelv szerint frissülnek.
+- A beállításcsoportok továbbra is a `data-studio-section` attribútummal
+  kapcsolódnak a kategóriákhoz.
+- A generátor saját beállítási logikája továbbra is a saját moduljában marad;
+  a közös munkatér csak a navigációt és a megjelenítést hangolja össze.
+
+Ez a megoldás a kategóriasáv felépítését és feliratozását központosítja.
+Nem teszi automatikusan konfigurációvezéreltté a generátorok összes
+beállításmezőjét vagy azok működését; ezek külön, későbbi modulárisítási
+feladatok.
