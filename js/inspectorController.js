@@ -137,6 +137,15 @@ export function bindStudioInspectorEvents(app) {
       app.applyAutomaticPalette();
     });
 
+    bindPairedControl(app, { idBase: "minThick", min: 0.4, max: 2.5, decimals: 1, onValue: (v) => {
+      app.state.minThicknessMm = Math.min(v, app.state.maxThicknessMm - 0.2);
+      syncPairedValue("maxThick", app.state.maxThicknessMm);
+    } });
+    bindPairedControl(app, { idBase: "maxThick", min: 1.2, max: 6.0, decimals: 1, onValue: (v) => {
+      app.state.maxThicknessMm = Math.max(v, app.state.minThicknessMm + 0.2);
+      syncPairedValue("minThick", app.state.minThicknessMm);
+    } });
+
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
     bindPairedControl(app, { idBase: "reliefDepth", min: 0.2, max: 6.0, decimals: 1, onValue: (v) => { app.state.reliefDepthMm = v; } });
 
