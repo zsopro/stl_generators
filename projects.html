@@ -17,11 +17,11 @@
  <button class="pm-icon-btn pm-hamburger" id="pmMenuOpen" aria-label="Projektmenü megnyitása">☰</button>
  <a data-platform-brand data-brand-class="pm-brand platform-brand" class="pm-brand platform-brand" href="./projects.html?view=workshop"></a>
  <nav class="pm-primary-nav" aria-label="Fő navigáció">
-  <button class="pm-nav-button" type="button" data-main-view="workshop"><span>⚒</span>Műhely</button><button class="pm-nav-button active" type="button" data-main-view="projects"><span>▱</span>Projektek</button>
+  <button class="pm-nav-button" type="button" data-main-view="workshop"><span>⚒</span>Műhely</button><button class="pm-nav-button active" type="button" data-main-view="projects"><span>▱</span>Projektek</button><button class="pm-nav-button pm-quick-access-trigger" id="pmQuickAccessDesktop" type="button" data-quick-access-trigger aria-label="Saját gyorselérés"></button>
  </nav>
- <div class="pm-header-actions"><button class="pm-icon-btn pm-notice" aria-label="Értesítések">♧<em></em></button><button class="pm-quick-access-trigger" id="pmQuickAccessDesktop" type="button" data-quick-access-trigger aria-label="Gyorselérés"></button><button class="pm-profile-trigger" id="pmProfileToggle" aria-expanded="false" aria-label="Fiók és profil menü"><span class="pm-avatar">ZS</span><span class="pm-profile-name"><b>Nagy Zsolt</b><small>Pro fiók</small></span><span class="pm-profile-label">Fiók</span><span class="pm-profile-chevron" aria-hidden="true">⌄</span></button></div>
+ <div class="pm-header-actions"><button class="pm-icon-btn pm-notice" aria-label="Értesítések">♧<em></em></button><button class="pm-profile-trigger" id="pmProfileToggle" aria-expanded="false" aria-label="Fiók és profil menü"><span class="pm-avatar">ZS</span><span class="pm-profile-name"><b>Nagy Zsolt</b><small>Pro fiók</small></span><span class="pm-profile-chevron" aria-hidden="true">⌄</span></button></div>
  <div class="pm-profile-menu" id="pmProfileMenu" hidden>
-  <button data-account-page="profile">♙ <span>Profilom</span></button><button data-account-page="settings">⚙ <span>Beállítások</span></button><button data-account-page="quickAccess">✦ <span>Gyorselérés beállítása</span></button><button data-account-page="storage">☁ <span>Tárhely és szinkron</span></button><button data-account-page="subscription">♛ <span>Előfizetés</span><b>Pro</b></button><button data-account-page="security">♢ <span>Fiók és biztonság</span></button><a class="pm-account-link" href="./tests/regression.html">🧪 <span>Tesztközpont</span></a><a class="pm-account-link" href="./tests/session-diagnostics.html">◉ <span>Munkamenet-diagnosztika</span></a><hr><button class="pm-logout" type="button">↪ <span>Kijelentkezés</span></button>
+  <button data-account-page="profile">♙ <span>Profilom</span></button><button data-account-page="settings">⚙ <span>Beállítások</span></button><button data-account-page="storage">☁ <span>Tárhely és szinkron</span></button><button data-account-page="subscription">♛ <span>Előfizetés</span><b>Pro</b></button><button data-account-page="security">♢ <span>Fiók és biztonság</span></button><a class="pm-account-link" href="./tests/regression.html">🧪 <span>Tesztközpont</span></a><a class="pm-account-link" href="./tests/session-diagnostics.html">◉ <span>Munkamenet-diagnosztika</span></a><hr><button class="pm-logout" type="button">↪ <span>Kijelentkezés</span></button>
  </div>
 </header>
 <div class="pm-mobile-backdrop" id="pmBackdrop"></div>
@@ -44,8 +44,31 @@
  <footer class="pm-benefits"><div><span class="benefit-icon blue">▣</span><b>Automatikus mentés</b><small>Helyi módosítások biztonságban</small></div><div><span class="benefit-icon green">☁</span><b>Felhőszinkron</b><small>Opcionális – későbbi szolgáltatás</small></div><div><span class="benefit-icon purple">◴</span><b>Verziókezelés</b><small>Helyi projektmentések</small></div><div><span class="benefit-icon violet">◇</span><b>Közös projektformátum</b><small>Modulok közötti átjárhatóság</small></div><div><span class="benefit-icon green">♢</span><b>Biztonságos tárhely</b><small>Helyi böngészőtár</small></div></footer>
 
 </main>
-<nav class="pm-bottom-nav" aria-label="Mobil fő navigáció"><button type="button" data-main-view="workshop"><span>⚒</span>Műhely</button><button type="button" class="active" data-main-view="projects"><span>▱</span>Projektek</button><button id="pmQuickAccessMobile" type="button" data-quick-access-trigger aria-label="Saját gyorselérés"></button></nav>
+<nav class="pm-bottom-nav" aria-label="Mobil fő navigáció"><button type="button" data-main-view="workshop"><span>⚒</span>Műhely</button><button type="button" class="active" data-main-view="projects"><span>▱</span>Projektek</button><button id="pmQuickAccessMobile" type="button" class="pm-nav-button pm-quick-access-trigger" data-quick-access-trigger aria-label="Saját gyorselérés"></button></nav>
 <section class="pm-account-view" id="pmAccountView" hidden><div class="pm-account-card"><button id="pmAccountBack" class="pm-back">← Vissza</button><h2 id="pmAccountTitle">Profilom</h2><div id="pmAccountContent"></div></div></section>
-<script type="module" src="./js/projectManagerPage.js?v=personal-quick-access-1"></script>
+<div class="pm-settings-overlay" id="pmSettingsOverlay" hidden>
+ <section class="pm-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="pmSettingsTitle">
+  <header class="pm-settings-header"><div><h2 id="pmSettingsTitle">Beállítások</h2><p>Személyes munkakörnyezet és felületbeállítások</p></div><button type="button" id="pmSettingsClose" class="pm-settings-close" aria-label="Beállítások bezárása">×</button></header>
+  <div class="pm-settings-layout">
+   <nav class="pm-settings-sidebar" aria-label="Beállítási kategóriák">
+    <button type="button" class="active" data-settings-category="appearance">Megjelenés</button>
+    <button type="button" data-settings-category="navigation">Navigáció</button>
+    <button type="button" data-settings-category="quickAccess">Gyorselérés</button>
+    <button type="button" data-settings-category="language">Nyelv</button>
+    <button type="button" data-settings-category="workspace">Munkakörnyezet</button>
+    <button type="button" data-settings-category="storage">Adatok és mentés</button>
+   </nav>
+   <div class="pm-settings-panels" id="pmSettingsPanels">
+    <section class="pm-settings-panel active" data-settings-panel="appearance"><h3>Megjelenés</h3><p>A platform vizuális megjelenésének beállításai.</p><div class="pm-settings-placeholder">A téma- és színbeállítások külön fejlesztési lépésben kerülnek ide.</div></section>
+    <section class="pm-settings-panel" data-settings-panel="navigation"><h3>Navigáció</h3><p>A fő navigáció elrendezése és megjelenése.</p><div class="pm-settings-placeholder">A navigáció további testreszabási lehetőségei ide kerülnek.</div></section>
+    <section class="pm-settings-panel" data-settings-panel="quickAccess"><h3>Gyorselérés gomb</h3><p>Válaszd ki, melyik funkciót nyissa meg a Műhely és a Projektek mellett megjelenő saját gomb.</p><label for="pmQuickAccessSelect">A gomb célja</label><select class="pm-account-select" id="pmQuickAccessSelect"></select><div class="pm-quick-preview" id="pmQuickAccessPreview"></div><p class="pm-account-help">A választás ezen a böngészőn mentődik. A gomb ugyanazon a helyen jelenik meg asztali és mobilnézetben.</p></section>
+    <section class="pm-settings-panel" data-settings-panel="language"><h3>Nyelv</h3><p>Az alkalmazás nyelvi beállításai.</p><div class="pm-settings-placeholder">A nyelvválasztó ide kerül.</div></section>
+    <section class="pm-settings-panel" data-settings-panel="workspace"><h3>Munkakörnyezet</h3><p>A szerkesztők és munkaterületek viselkedése.</p><div class="pm-settings-placeholder">A munkakörnyezet beállításai ide kerülnek.</div></section>
+    <section class="pm-settings-panel" data-settings-panel="storage"><h3>Adatok és mentés</h3><p>Helyi mentések, tárhely és szinkronizálás.</p><div class="pm-settings-placeholder">A mentési és szinkronizálási beállítások ide kerülnek.</div></section>
+   </div>
+  </div>
+ </section>
+</div>
+<script type="module" src="./js/projectManagerPage.js?v=nav-settings-center-1"></script>
 
 <script type="module">import { mountPlatformBrand } from "./js/core/ui/PlatformBrand.js";document.querySelectorAll("[data-platform-brand]").forEach(node=>mountPlatformBrand(node,{}, {brandClass:node.dataset.brandClass||"platform-brand",markClass:"platform-brand-mark",copyClass:"platform-brand-copy"}));</script></body></html>
