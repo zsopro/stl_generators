@@ -23,7 +23,7 @@ export function createInitialStudioState() {
       denoiseStrength: 0,
       blurStrength: 0,
       sharpenStrength: 0,
-      toneCurvePreset: "linear",
+      toneCurvePreset: "matte",
       edgeSmoothStrength: 0.45,
       resolution: 320,
       // 3D keret paraméterek (külső és belső átmérő mm-ben)
@@ -42,9 +42,9 @@ export function createInitialStudioState() {
       invertRelief: false,
       materialPreset: "pla_white",
       printColorMode: "color",
-      paletteCount: 4,
+      paletteCount: 16,
       paletteColors: [],
-      paletteDither: true,
+      paletteDither: false,
       // Litofán paraméterek
       minThicknessMm: 0.8,
       maxThicknessMm: 3.2,
