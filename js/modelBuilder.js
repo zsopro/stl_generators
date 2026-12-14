@@ -140,6 +140,8 @@ export function buildStudioModelData(imgEl, state) {
     frameEnabled,
     frameOuterDiameterMm,
     frameInnerDiameterMm,
+    frameInnerZOffsetMm: Number(state.frameInnerZOffsetMm ?? 0),
+    frameOuterZOffsetMm: Number(state.frameOuterZOffsetMm ?? 0),
     frameInnerCornerRadiusPct: Number(state.frameInnerCornerRadiusPct ?? 20),
     frameEdgeBowPct: Number(state.frameEdgeBowPct ?? 0),
     twoSided,
