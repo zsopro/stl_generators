@@ -292,3 +292,15 @@ A vizsgált HEAD-hez közvetlenül nem találtam GitHub Actions futást, mert az
 - `js/vector/engine.js`
 - `js/imageAnalysisPersistence.js`
 - `package.json`
+
+
+### 2.9. Katalógusok és eszköztárak szétválasztása – 2026-12-15
+
+A három katalógusfájl nem ugyanazt a szerepet tölti be, ezért nem szabad őket egyetlen forrásként kezelni:
+- `catalog.json`: generátorok (litofán/dombormű) és alapvető 2D/3D alakzatok katalógusa.
+- `data/catalog.json`: ugyanezen alakzat- és generátorkészlet másik példánya. A két fájl kategória- és elemazonosítói megegyeznek, de a generátorok sorrendje eltér. A következő lépésben meg kell találni, melyik oldal/modul melyik fájlt olvassa.
+- `data/toolDirectory.json`: a platform nyolc fő eszközkategóriájának (AI 3D, Generátorok, Textúrák, Háló, Nyomtatás, Konvertálás, Nézegetők, Lézer) külön eszközjegyzéke. Az elemek `live` és `planned` státuszt kapnak.
+
+A `toolDirectory.json` alapján a jelenlegi jegyzék többek között live-ként jelöli a Parametric 3D Studio, Litofán, Dombormű, Kulcstartó/Névtábla, Mesh Import, Mesh Repair, Lézeres Vector és Lézeres Raster eszközöket. A többi felsorolt elem planned. A státusz a katalógusban rögzített termékstátusz, nem független böngészős elfogadási bizonyíték.
+
+**Auditkövetelmény:** a következő körben fel kell tárni a tényleges fetch/import útvonalakat, a katalógusok használati helyét, az esetleges duplikált adatforrásokat és a státuszjelölések UI-megjelenítését. Egyik katalógust sem töröljük vagy vonjuk össze, amíg az olvasó/író kapcsolatok nincsenek bizonyítva.
