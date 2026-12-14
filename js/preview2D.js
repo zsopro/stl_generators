@@ -19,7 +19,9 @@ export class Preview2DPanel {
       zoomPct: 100,
       offsetXPct: 0,
       offsetYPct: 0,
-      flipHorizontal: false
+      flipHorizontal: false,
+      flipVertical: false,
+      rotationDeg: 0
     };
     this.mount();
   }
@@ -124,12 +126,12 @@ export class Preview2DPanel {
       metadata: { sourceWidth, sourceHeight, rasterScale: size / Math.max(sourceWidth, sourceHeight),
         shapeId: this.settings.shapeId || "circle", innerMarginPx: this.settings.innerMarginPx,
         zoomPct: this.settings.zoomPct, offsetXPct: this.settings.offsetXPct,
-        offsetYPct: this.settings.offsetYPct, flipHorizontal: Boolean(this.settings.flipHorizontal) }
+        offsetYPct: this.settings.offsetYPct, flipHorizontal: Boolean(this.settings.flipHorizontal), flipVertical: Boolean(this.settings.flipVertical), rotationDeg: Number(this.settings.rotationDeg) || 0 }
     };
   }
 
   updateSettings(next) {
-    const imageSettings = ["shapeId", "innerMarginPx", "zoomPct", "offsetXPct", "offsetYPct", "flipHorizontal"];
+    const imageSettings = ["shapeId", "innerMarginPx", "zoomPct", "offsetXPct", "offsetYPct", "flipHorizontal", "flipVertical", "rotationDeg"];
     const preparedImageChanged = imageSettings.some(key => Object.prototype.hasOwnProperty.call(next, key) && this.settings[key] !== next[key]);
     this.settings = { ...this.settings, ...next };
     if (this.hostEl) applyTranslationsToDOM(this.hostEl);
