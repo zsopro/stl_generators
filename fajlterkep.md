@@ -708,3 +708,17 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 ## M07 CI
 - .github/workflows/m07-vector-engine.yml – Önálló M07.1/M07.2 Node 22 regressziós workflow, amely szintaxisellenőrzést és `npm run test:vector-engine` futtatást végez.
+
+
+## M07.3–M07.6 – Geometry Core és Vector Engine bővítés
+- js/vector/geometry.js – DOM-független 2D geometriai primitívek, vektor-algebra, metszésvizsgálat, Bezier-lapítás és pontos görbe-bounds; skálafüggetlen toleranciakezelés.
+- js/vector/compoundPathGeometry.js – M06 compoundPath validátorhoz kapcsolódó, nem módosító normalizáló és geometriai metrika adapter.
+- js/vector/viewport.js – World/screen koordináta-transzformáció, pásztázás, anchor-alapú zoom és bounds-fit.
+- js/vector/svgPath.js – DOM-mentes SVG path szerializálás és compound path path-data előállítás.
+- js/vector/renderer.js – A DOM renderer az SVG path-data előállítását a tiszta svgPath.js modulra delegálja.
+- js/vector/adapters/browserTextRasterizer.js – Böngésző Canvas-alapú szöveg raszterizálás, elkülönített adapterként.
+- js/vector/toolpathGenerator.js – Injektálható szöveg-raszterizáló és adaptív Bezier-lapítás a gyártási útvonalak előállításában.
+- js/interaction/adapters/vectorEngine.js – VectorEngine tranzakció- és Undo/Redo-kompatibilis pointer gesztus adapter.
+- js/interaction/interactionCore.js – Opcionális beginGesture adapter hook a preview módosítás előtti pillanatkép rögzítéséhez.
+- tests/vector-path-geometry.test.js, tests/vector-viewport.test.js, tests/vector-compound-path-geometry.test.js, tests/vector-svg-path.test.js, tests/vector-engine-interaction-adapter.test.js, tests/vector-toolpath-pipeline.test.js – M07.3–M07.6 új regressziós tesztek.
+- package.json – A test:vector-engine script az új geometriai, viewport, SVG, interakciós és toolpath teszteket is futtatja.
