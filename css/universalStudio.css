@@ -624,3 +624,22 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
 #workspaceRoot .inspector-pane[data-active-category="frame"] [data-studio-section~="frame"],
 #workspaceRoot .inspector-pane[data-active-category="material"] [data-studio-section~="material"],
 #workspaceRoot .inspector-pane[data-active-category="check"] [data-studio-section~="check"] { display:block; }
+
+
+/* Kért koordinátajelölő és egysoros asztali eszköztár-elrendezés. */
+#workspaceRoot .viewport-coordinate-key{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:96px;height:40px;margin:4px 0 0 5px;padding:2px 5px;border:1px solid #2d3d54;border-radius:8px;background:#101a2a;color:#9eafc5;font-size:.55rem;font-weight:750;letter-spacing:.08em}
+#workspaceRoot .viewport-coordinate-key svg{display:block;width:70px;height:40px;flex:0 0 70px}
+@media(min-width:761px){
+ #workspaceRoot .studio-toolbar-main{display:flex;flex-wrap:nowrap;align-items:center;gap:9px}
+ #workspaceRoot .studio-file-actions{display:flex;flex:0 0 auto;align-items:center;gap:6px}
+ #workspaceRoot .studio-file-actions button{min-height:36px;white-space:nowrap}
+ #workspaceRoot .studio-category-tools{flex:1 1 auto}
+ #workspaceRoot .studio-toolbar-actions{display:flex;flex:0 0 auto;margin-left:auto}
+ #workspaceRoot .studio-editor-heading .studio-heading-actions{margin-left:auto}
+ #workspaceRoot .viewport-coordinate-key{transform:scale(.75);transform-origin:top left;margin-bottom:-10px}
+}
+@media(max-width:760px){
+ #workspaceRoot .studio-file-actions{display:none!important}
+ #workspaceRoot .studio-editor-heading .studio-heading-actions{display:flex}
+ #workspaceRoot .viewport-coordinate-key{transform:scale(.75);transform-origin:top left;margin-bottom:-10px}
+}
