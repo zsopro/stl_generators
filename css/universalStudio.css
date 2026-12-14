@@ -698,21 +698,26 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
 #workspaceRoot .viewport-coordinate-stack {
   display:flex;
   flex-direction:column;
-  align-items:flex-start;
-  gap:3px;
+  align-items:center;
+  gap:4px;
+  margin-left:28px;
 }
 #workspaceRoot .viewport-coordinate-key {
-  display:block;
-  width:72px;
-  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:104px;
+  height:62px;
   margin:0;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
+  padding:4px;
+  border:1px solid #3b506b;
+  border-radius:9px;
+  background:rgba(12,22,37,.88);
+  box-shadow:0 3px 12px rgba(0,0,0,.24);
+  overflow:visible;
   transform:none;
 }
-#workspaceRoot .viewport-coordinate-key svg { width:72px; height:42px; }
+#workspaceRoot .viewport-coordinate-key svg { width:94px; height:54px; overflow:visible; }
 @media (max-width:760px) {
   #workspaceRoot .studio-toolbar-main { flex-wrap:wrap; }
   #workspaceRoot .studio-toolbar-main > .studio-editor-heading {
