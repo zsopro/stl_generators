@@ -37,7 +37,7 @@ test("account destinations clearly disclose unavailable backend services",async(
 test("personal quick access is configurable and shared by desktop and mobile",async()=>{
  const html=await read("../projects.html"),js=await read("../js/projectManagerPage.js"),css=await read("../css/project-manager.css");
  assert.match(html,/id="pmQuickAccessDesktop"/);assert.match(html,/id="pmQuickAccessMobile"/);
- assert.match(html,/data-account-page="quickAccess"/);
+ assert.match(html,/data-settings-category="quickAccess"/);
  assert.match(js,/stl-studio-quick-access-v1/);assert.match(js,/function activateQuickAccess\(\)/);
  assert.match(js,/function renderQuickAccessSettings\(\)/);assert.match(js,/studio\.html\?open=ai/);
  assert.match(css,/\.pm-quick-access-trigger/);
