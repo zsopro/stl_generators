@@ -274,3 +274,17 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A VectorEngine validateToolpaths() és measureToolpaths() metódusokon keresztül teszi elérhetővé.
 - A teszt: tests/vector-toolpath-metrics.test.js; bekerült a test:vector-engine regressziós csomagba.
 - A külön M07 workflow a 2026-12-14-i 05f10f7 commiton sikeres volt.
+
+
+### M07.3.7 – Boolean/Offset biztonsági előfeltételek (részben megvalósítva)
+- [x] prepareBooleanOperand(): egyszerű, véges, nem nulla területű, önmetszésmentes gyűrű elővizsgálata.
+- [x] offsetRing(): kifelé/befelé irányuló miter és bevel offset egyszerű gyűrűkhöz.
+- [x] Önmetsző, degenerált és összeomlott befelé offset eredményeket invalidként jelöl; ilyen eredmény gyártási útvonalba nem adható tovább.
+- [ ] 2D Boolean union/subtract/intersect, önmetszésfeloldás, többkomponensű eredmény és lyuktopológia.
+- [ ] Round join és robusztus görbe-offset.
+
+### M07.7 – SVG export adapter (első rész)
+- js/vector/svgDocument.js – Vector Document → SVG string tiszta, DOM-független exportja; méret, rétegsorrend, láthatóság, alap geometriai elemek, Bezier path, compoundPath even-odd lyukak és XML escape.
+- js/vector/renderer.js exportSvg() – az új pure serializerre delegál, a régi függvényhívás kompatibilitása megmaradt.
+- tests/vector-svg-document.test.js – Node környezetben, DOM nélkül teszteli az exportot.
+- [ ] SVG import adapter és teljes import/export round-trip, külső SVG path parser nélkül vagy külön parserfüggőség dokumentálásával.
