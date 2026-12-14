@@ -222,3 +222,6 @@ export {
 
 // M07.3 pure geometry primitives; re-exported without coupling the engine to a renderer.
 export * from "./geometry.js";
+
+// M07.4 renderer-independent viewport coordinate transforms.
+export * from "./viewport.js";
