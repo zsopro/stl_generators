@@ -102,6 +102,10 @@ export function initAi3DStudioUI(app = null) {
     app?.undoManager?.record("AI referencia-kép eltávolítása");
   });
 
+  // The app shell may process ?open=ai before this module attaches the click listener.
+  // Re-apply the deep-linked view now so the dedicated AI workspace is actually shown.
+  if (new URLSearchParams(window.location.search).get("open") === "ai") setAiMode(true);
+
   prompt?.addEventListener("input", () => {
     if (promptCount) promptCount.textContent = prompt.value.length + " / 1200";
   });
