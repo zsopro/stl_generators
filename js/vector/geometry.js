@@ -121,3 +121,91 @@ export function cubicBezierBounds(p0,p1,p2,p3) {
   const ts=new Set([0,1,...values(p0.x,p1.x,p2.x,p3.x),...values(p0.y,p1.y,p2.y,p3.y)]);
   return boundsOfPoints([...ts].map(t=>cubicBezierPoint(p0,p1,p2,p3,t)));
 }
+
+
+/** Normalize a polyline without mutating its source. Closed paths do not repeat the first point. */
+export function normalizePath(points, {closed=false, tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {
+  if (!Array.isArray(points)) throw new TypeError("Az útvonal pontjainak tömbnek kell lenniük.");
+  if (!finite(tolerance) || tolerance < 0) throw new RangeError("Az útvonal toleranciája nemnegatív, véges szám legyen.");
+  const output=[];
+  for (const source of points) {
+    if (!source || !finite(source.x) || !finite(source.y)) throw new TypeError("Az útvonal csak véges pontokat tartalmazhat.");
+    const p={...source};
+    for (const handle of ["in","out"]) {
+      if (p[handle] && (!finite(p[handle].x) || !finite(p[handle].y))) throw new TypeError("A Bezier fogantyú koordinátái csak végesek lehetnek.");
+      if (p[handle]) p[handle]={x:p[handle].x,y:p[handle].y};
+    }
+    if (!output.length || distance(output[output.length-1],p)>tolerance) output.push(p);
+  }
+  if (closed && output.length>1 && distance(output[0],output[output.length-1])<=tolerance) output.pop();
+  return output;
+}
+
+/** Return non-degenerate path segments with stable source indices and lengths. */
+export function pathSegments(points, {closed=false, tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {
+  const path=normalizePath(points,{closed,tolerance}), count=path.length-(closed?0:1), segments=[];
+  for(let i=0;i<count;i++){
+    const a=path[i],b=path[(i+1)%path.length],length=distance(a,b);
+    if(length>tolerance) segments.push({index:i,a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},length});
+  }
+  return segments;
+}
+
+export function polylineLength(points, options={}) {
+  return pathSegments(points,options).reduce((sum,segment)=>sum+segment.length,0);
+}
+
+/** Locate a distance along a path. Returns point, unit tangent and source segment. */
+export function pointAtPathLength(points, requestedLength, {closed=false,tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {
+  if(!finite(requestedLength)) throw new TypeError("Az útvonal menti távolságnak véges számnak kell lennie.");
+  const segments=pathSegments(points,{closed,tolerance});
+  if(!segments.length) return null;
+  const total=segments.reduce((sum,segment)=>sum+segment.length,0);
+  let remaining=Math.max(0,Math.min(total,requestedLength));
+  for(let i=0;i<segments.length;i++){
+    const segment=segments[i];
+    if(remaining<=segment.length || i===segments.length-1){
+      const t=Math.max(0,Math.min(1,remaining/segment.length));
+      const dx=(segment.b.x-segment.a.x)/segment.length,dy=(segment.b.y-segment.a.y)/segment.length;
+      return {point:lerp(segment.a,segment.b,t),tangent:{x:dx,y:dy},segmentIndex:segment.index,distance:requestedLength,totalLength:total};
+    }
+    remaining-=segment.length;
+  }
+  return null;
+}
+
+export function closestPointOnSegment(p,a,b,options={}) {
+  const ab=subtract(b,a),length2=dot(ab,ab),eps=toleranceOf(options).linear;
+  if(length2<=eps*eps) return {point:{...a},t:0,distance:distance(p,a)};
+  const t=Math.max(0,Math.min(1,dot(subtract(p,a),ab)/length2));
+  const nearest=lerp(a,b,t);
+  return {point:nearest,t,distance:distance(p,nearest)};
+}
+
+/** Even-odd point-in-ring test: returns inside, outside or boundary. */
+export function pointInRing(p,ring,options={}) {
+  if(!Array.isArray(ring)||ring.length<3) return "outside";
+  const eps=toleranceOf(options).linear;
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[j],b=ring[i];
+    if(pointOnSegment(p,a,b,{linear:eps})) return "boundary";
+    if((a.y>p.y)!==(b.y>p.y)){
+      const x=a.x+(p.y-a.y)*(b.x-a.x)/(b.y-a.y);
+      if(p.x<x) inside=!inside;
+    }
+  }
+  return inside?"inside":"outside";
+}
+
+/** Detect self-crossings in a ring, excluding adjacent edges and the closing pair. */
+export function ringSelfIntersections(ring,options={}) {
+  if(!Array.isArray(ring)||ring.length<3) return [];
+  const hits=[];
+  for(let i=0;i<ring.length;i++) for(let j=i+1;j<ring.length;j++){
+    if(j===i+1 || (i===0&&j===ring.length-1)) continue;
+    const hit=intersectSegments(ring[i],ring[(i+1)%ring.length],ring[j],ring[(j+1)%ring.length],options);
+    if(hit.type!=="none") hits.push({segmentA:i,segmentB:j,...hit});
+  }
+  return hits;
+}
