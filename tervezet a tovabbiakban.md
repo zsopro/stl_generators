@@ -971,3 +971,9 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 - [MEGVALÓSÍTOTT] M06 képelemzésből közvetlen VectorEngine példány hozható létre a js/vector/adapters/m06Engine.js adapterrel; a v9 Vector Document, compoundPath lyukak és provenance megmaradnak.
 - [MEGVALÓSÍTOTT, CI-BEN ZÖLD] A Geometry Core stressz/regressziós teszt 20 000 pontos nyílt útvonalat és 4096 pontos compound ringet vizsgál. A külön M07 workflow a 2026-12-14-i 634f0cdc commiton sikeres.
 - [FOLYAMATBAN] A teljes M07.7 SVG/3D/Parametric integráció és M07.8 teljes platform-regresszió még hátravan; a M07 Vector Engine zöld workflow önmagában nem jelenti az M07 lezárását.
+
+
+### M07.6 – Toolpath validáció és mérés
+- [MEGVALÓSÍTOTT] A toolpath eredmények DOM-független validálása; objektumhivatkozások, műveleti módok, menetszámok, pontkoordináták és raszter-metaadatok ellenőrzése.
+- [MEGVALÓSÍTOTT] Külön megmunkálási úthossz és gyorsjárati távolság, befoglalókeret, objektum- és műveleti bontás.
+- [CI-BEN ZÖLD] A M07 Vector Engine regressziós workflow a 2026-12-14-i 05f10f7 commiton sikeres.
