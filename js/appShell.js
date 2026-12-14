@@ -577,7 +577,9 @@ class StudioAppShell {
       zoomPct: this.state.zoomPct,
       offsetXPct: this.state.offsetXPct,
       offsetYPct: this.state.offsetYPct,
-      flipHorizontal: this.state.flipHorizontal
+      flipHorizontal: this.state.flipHorizontal,
+      flipVertical: this.state.flipVertical,
+      rotationDeg: this.state.rotationDeg
     });
 
     this.latestModelData = createStudioModelData(this.sourceImg, this.state);
