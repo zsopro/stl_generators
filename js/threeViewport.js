@@ -529,10 +529,39 @@ export class ThreeViewport {
     resize();
   }
 
+  updateViewportCoordinateKey() {
+    const key = this.containerEl?.closest(".viewport-pane")?.querySelector(".viewport-coordinate-key");
+    if (!key || !this.camera) return;
+    const origin = new THREE.Vector3(0, 0, 0).project(this.camera);
+    const axes = [
+      { id: "X", vector: new THREE.Vector3(1, 0, 0) },
+      { id: "Y", vector: new THREE.Vector3(0, 0, 1) },
+      { id: "Z", vector: new THREE.Vector3(0, 1, 0) }
+    ];
+    const ox = 17, oy = 39, length = 25;
+    for (const axis of axes) {
+      const point = axis.vector.project(this.camera);
+      let dx = point.x - origin.x;
+      let dy = -(point.y - origin.y);
+      const magnitude = Math.hypot(dx, dy);
+      if (magnitude < 0.0001) { dx = 0; dy = 0; }
+      else { dx = dx / magnitude * length; dy = dy / magnitude * length; }
+      const x2 = ox + dx, y2 = oy + dy;
+      const line = key.querySelector("#viewportAxis" + axis.id);
+      const label = key.querySelector("#viewportAxis" + axis.id + "Label");
+      if (line) { line.setAttribute("x2", x2.toFixed(2)); line.setAttribute("y2", y2.toFixed(2)); }
+      if (label) {
+        label.setAttribute("x", (ox + dx * 1.22 - 3).toFixed(2));
+        label.setAttribute("y", (oy + dy * 1.22 + 3).toFixed(2));
+      }
+    }
+  }
+
   animate() {
     if (!this.webglAvailable || !this.renderer || !this.scene || !this.camera) return;
     requestAnimationFrame(() => this.animate());
     this.controls?.update();
+    this.updateViewportCoordinateKey();
     this.renderer.render(this.scene, this.camera);
   }
 }
