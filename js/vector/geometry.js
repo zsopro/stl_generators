@@ -3,7 +3,7 @@
  * Coordinates are millimetres. Tolerances are explicit and caller-overridable.
  */
 export const DEFAULT_GEOMETRY_TOLERANCE = Object.freeze({
-  linear: 1e-7,
+  linear: 1e-8,
   angular: 1e-10,
   maxBezierDepth: 18
 });
@@ -53,28 +53,31 @@ export function boundsOfPoints(points) {
 }
 export function pointOnSegment(p, a, b, options={}) {
   const eps=toleranceOf(options).linear, ab=subtract(b,a), ap=subtract(p,a);
-  const length2=dot(ab,ab);
-  if (length2<=eps*eps) return distance(p,a)<=eps;
-  const t=dot(ap,ab)/length2;
-  if (t < -eps || t > 1+eps) return false;
-  return Math.abs(cross(ab,ap)) <= eps*Math.max(1,Math.sqrt(length2));
+  const length=Math.hypot(ab.x,ab.y), length2=length*length;
+  if (length<=eps) return distance(p,a)<=eps;
+  const t=dot(ap,ab)/length2, parameterTolerance=eps/length;
+  if (t < -parameterTolerance || t > 1+parameterTolerance) return false;
+  return Math.abs(cross(ab,ap)) <= eps*length;
 }
 /** Returns none, point, or overlap. Collinear overlap includes its endpoints. */
 export function intersectSegments(a,b,c,d,options={}) {
   const eps=toleranceOf(options).linear, r=subtract(b,a), s=subtract(d,c);
-  const denominator=cross(r,s), qmp=subtract(c,a), qxr=cross(qmp,r);
-  if (Math.abs(denominator)<=eps) {
-    if (Math.abs(qxr)>eps) return {type:"none"};
-    const rr=dot(r,r);
-    if (rr<=eps*eps) return distance(a,c)<=eps ? {type:"point",point:{...a},t:0,u:0} : {type:"none"};
-    let t0=dot(qmp,r)/rr, t1=t0+dot(s,r)/rr;
-    const lo=Math.max(0,Math.min(t0,t1)), hi=Math.min(1,Math.max(t0,t1));
-    if (hi < lo-eps) return {type:"none"};
-    if (Math.abs(hi-lo)<=eps) return {type:"point",point:lerp(a,b,(lo+hi)/2),t:(lo+hi)/2};
+  const qmp=subtract(c,a), rLength=Math.hypot(r.x,r.y), sLength=Math.hypot(s.x,s.y);
+  if(rLength<=eps && sLength<=eps) return distance(a,c)<=eps?{type:"point",point:{...a},t:0,u:0}:{type:"none"};
+  if(rLength<=eps) return pointOnSegment(a,c,d,options)?{type:"point",point:{...a},t:0,u:Math.max(0,Math.min(1,dot(subtract(a,c),s)/Math.max(eps*eps,dot(s,s))))}:{type:"none"};
+  const denominator=cross(r,s), qxr=cross(qmp,r);
+  const parallelTolerance=eps*Math.max(1,rLength,sLength);
+  if(Math.abs(denominator)<=parallelTolerance) {
+    if(Math.abs(qxr)>eps*rLength) return {type:"none"};
+    const rr=dot(r,r), t0=dot(qmp,r)/rr, t1=t0+dot(s,r)/rr;
+    const parameterTolerance=eps/rLength, lo=Math.max(0,Math.min(t0,t1)), hi=Math.min(1,Math.max(t0,t1));
+    if(hi<lo-parameterTolerance) return {type:"none"};
+    if(Math.abs(hi-lo)<=parameterTolerance) return {type:"point",point:lerp(a,b,(lo+hi)/2),t:(lo+hi)/2};
     return {type:"overlap",from:lerp(a,b,lo),to:lerp(a,b,hi),tRange:[lo,hi]};
   }
   const t=cross(qmp,s)/denominator, u=cross(qmp,r)/denominator;
-  if (t < -eps || t > 1+eps || u < -eps || u > 1+eps) return {type:"none"};
+  const tTolerance=eps/rLength,uTolerance=eps/sLength;
+  if(t < -tTolerance || t > 1+tTolerance || u < -uTolerance || u > 1+uTolerance) return {type:"none"};
   const clamped=Math.max(0,Math.min(1,t));
   return {type:"point",point:lerp(a,b,clamped),t:clamped,u:Math.max(0,Math.min(1,u))};
 }
