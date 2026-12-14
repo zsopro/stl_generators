@@ -47,7 +47,7 @@ test("profile remains in the account menu while the third mobile tab is user-con
  const html=await read("../projects.html"),js=await read("../js/projectManagerPage.js");
  assert.match(html,/data-account-page="profile"/);
  assert.match(html,/data-quick-access-trigger/);
- assert.match(js,/accountPage\("profile"\)/);
+ assert.match(js,/accountPage\(b\.dataset\.accountPage\)/);
 });
 
 test("personalized tab is placed beside Projects in both navigation layouts",async()=>{
