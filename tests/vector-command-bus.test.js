@@ -39,9 +39,28 @@ test("command bus supports registered extension commands",()=>{
   assert.equal(bus.dispatch("rename",{id:a.id,name:"Custom"}),"Custom");
   assert.equal(engine.getDocument().objects[0].name,"Custom");
 });
-test("built-in commands never mutate objects on locked or hidden layers",()=>{
+test("built-in commands never mutate objects on locked layers",()=>{
   const {engine,bus,a,b}=setup(),lockedLayer=engine.getDocument().layers[0];
+  const editableLayer=engine.addLayer({name:"Editable"});
   engine.updateLayer(lockedLayer.id,{locked:true});
+  engine.updateObject(b.id,{layerId:editableLayer.id});
+  engine.clearHistory();
+  assert.deepEqual(bus.dispatch("move",{ids:[a.id],dx:8,dy:0}).affectedIds,[]);
+  assert.deepEqual(bus.dispatch("delete",{ids:[a.id]}).affectedIds,[]);
+  assert.deepEqual(bus.dispatch("duplicate",{ids:[a.id]}).createdIds,[]);
+  assert.equal(bus.dispatch("update",{id:a.id,patch:{x:99}}).updated,false);
+  assert.equal(engine.getDocument().objects.length,2);
+  assert.equal(engine.getDocument().objects.find(o=>o.id===a.id).x,0);
+  assert.equal(engine.canUndo,false);
+  assert.equal(engine.canEditObject(a.id),false);
+  assert.equal(engine.canEditObject(b.id),true);
+  assert.deepEqual(bus.dispatch("move",{ids:[a.id,b.id],dx:2,dy:0}).affectedIds,[b.id]);
+  assert.equal(engine.getDocument().objects.find(o=>o.id===a.id).x,0);
+  assert.equal(engine.getDocument().objects.find(o=>o.id===b.id).x,22);
+});
+test("built-in commands never mutate objects on hidden layers",()=>{
+  const {engine,bus,a}=setup(),layer=engine.getDocument().layers[0];
+  engine.updateLayer(layer.id,{visible:false});
   engine.clearHistory();
   assert.deepEqual(bus.dispatch("move",{ids:[a.id],dx:8,dy:0}).affectedIds,[]);
   assert.deepEqual(bus.dispatch("delete",{ids:[a.id]}).affectedIds,[]);
@@ -50,15 +69,4 @@ test("built-in commands never mutate objects on locked or hidden layers",()=>{
   assert.equal(engine.getDocument().objects.length,2);
   assert.equal(engine.getDocument().objects[0].x,0);
   assert.equal(engine.canUndo,false);
-  assert.equal(engine.canEditObject(a.id),false);
-  assert.equal(engine.canEditObject(b.id),false);
-});
-test("built-in commands can still mutate objects on an editable layer",()=>{
-  const {engine,bus,a,b}=setup();
-  const second=engine.addLayer({name:"Editable"});
-  engine.updateObject(b.id,{layerId:second.id});
-  engine.clearHistory();
-  assert.deepEqual(bus.dispatch("move",{ids:[a.id,b.id],dx:2,dy:0}).affectedIds,[b.id]);
-  assert.equal(engine.getDocument().objects.find(o=>o.id===a.id).x,0);
-  assert.equal(engine.getDocument().objects.find(o=>o.id===b.id).x,22);
 });
