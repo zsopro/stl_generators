@@ -561,6 +561,12 @@ export class ThreeViewport {
       const line = key.querySelector("#viewportAxis" + axis.id);
       const label = key.querySelector("#viewportAxis" + axis.id + "Label");
       if (line) {
+        // Minden tengelynek ugyanabból a középpontból kell indulnia.
+        // Korábban az SVG eredeti x1/y1 koordinátái (17,39) megmaradtak,
+        // miközben az új végpontokat a (42,27) origó köré számoltuk:
+        // ettől a Z tengely átlósnak látszott akkor is, ha függőlegesre állítottuk.
+        line.setAttribute("x1", ox.toFixed(2));
+        line.setAttribute("y1", oy.toFixed(2));
         line.setAttribute("x2", x2.toFixed(2));
         line.setAttribute("y2", y2.toFixed(2));
       }
