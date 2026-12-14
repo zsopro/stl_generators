@@ -265,3 +265,12 @@ A fenti tesztek a npm run test:vector-engine parancsba kerültek. A legutóbbi C
 - [ ] M07.8 – teljes, minden platform workflow-t és valós böngészős elfogadást lefedő lezárás.
 
 M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector Engine workflow sikeres. Ez a Vector Engine regressziós csomag eredményét igazolja, nem a teljes M07 vagy a böngészős elfogadás lezárását.
+
+
+### M07.6 – Toolpath validálás és geometriai metrikák (új csomag)
+- js/vector/toolpathMetrics.js – DOM-független toolpath-result validátor és geometriai metrikák.
+- validateToolpathResult() ellenőrzi az útvonal-azonosítókat, műveleti módokat, menetszámokat, véges koordinátákat, zárt útvonalak pontszámát és raszter-metaadatokat.
+- measureToolpathResult() külön méri a tényleges megmunkálási úthosszt és a szakaszok közötti utazási távolságot; összesített bounds-ot és objektum/művelet szerinti bontást ad.
+- A VectorEngine validateToolpaths() és measureToolpaths() metódusokon keresztül teszi elérhetővé.
+- A teszt: tests/vector-toolpath-metrics.test.js; bekerült a test:vector-engine regressziós csomagba.
+- A külön M07 workflow a 2026-12-14-i 05f10f7 commiton sikeres volt.
