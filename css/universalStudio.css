@@ -791,3 +791,14 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
     font-size:inherit;
   }
 }
+
+/* Preview heading fit button and compact coordinate indicator. */
+#workspaceRoot .viewport-mode-label{display:inline-flex;align-items:center;gap:7px;padding:5px 9px 5px 6px}
+#workspaceRoot .viewport-fit-btn{display:inline-grid;place-items:center;flex:0 0 25px;width:25px;height:25px;padding:0;border:1px solid #536984;border-radius:6px;background:linear-gradient(180deg,#263a55,#17263b);color:#8edcff;font:700 1rem/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+#workspaceRoot .viewport-fit-btn:hover{border-color:#70cfff;background:#294665}
+#workspaceRoot .viewport-fit-btn:focus-visible{outline:2px solid #70cfff;outline-offset:2px}
+#workspaceRoot .viewport-coordinate-stack{align-items:flex-start;gap:5px;margin-left:0}
+#workspaceRoot .viewport-coordinate-key{width:86px;height:52px;padding:2px;border:1px solid #405875;border-radius:8px;background:rgba(10,19,32,.78);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#workspaceRoot .viewport-coordinate-key svg{display:block;width:82px;height:46px;overflow:visible}
+@media(min-width:761px){#workspaceRoot .viewport-coordinate-stack{margin-left:0}}
+@media(max-width:760px){#workspaceRoot .viewport-coordinate-stack{align-items:flex-start}}
