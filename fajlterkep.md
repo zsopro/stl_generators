@@ -733,3 +733,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - js/vector/svgDocument.js – Vector Document SVG string exportja DOM/XMLSerializer nélkül, rétegsorrenddel, XML escape-pel és compoundPath even-odd kitöltéssel.
 - tests/vector-svg-document.test.js – DOM-független SVG dokumentumexport regressziós teszt.
 - tests/vector-offset-preflight.test.js – Boolean operand elővizsgálat és egyszerű gyűrű miter/bevel offset tesztjei.
+
+- js/vector/commands.js – Többobjektumos, tranzakciós VectorCommandBus beépített move/delete/duplicate/update műveletekkel és billentyűparancs-feloldással.
+- tests/vector-command-bus.test.js – Command bus, többobjektumos Undo/Redo, shortcut és rollback regresszió.
