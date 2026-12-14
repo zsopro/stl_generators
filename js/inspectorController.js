@@ -110,6 +110,14 @@ export function bindStudioInspectorEvents(app) {
     bindPairedControl(app, { idBase: "offsetX", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetXPct = v; } });
     bindPairedControl(app, { idBase: "offsetY", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.offsetYPct = v; } });
     bindPairedControl(app, { idBase: "smoothPct", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.edgeSmoothStrength = v / 100; } });
+    bindPairedControl(app, { idBase: "rotationDeg", min: -180, max: 180, decimals: 0, onValue: (v) => { app.state.rotationDeg = v; } });
+    bindPairedControl(app, { idBase: "brightness", min: -100, max: 100, decimals: 0, onValue: (v) => { app.state.brightness = v; } });
+    bindPairedControl(app, { idBase: "contrast", min: 0, max: 250, decimals: 0, onValue: (v) => { app.state.contrast = v / 100; } });
+    bindPairedControl(app, { idBase: "gamma", min: 20, max: 300, decimals: 0, onValue: (v) => { app.state.gamma = v / 100; } });
+    bindPairedControl(app, { idBase: "denoise", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.denoiseStrength = v / 100; } });
+    bindPairedControl(app, { idBase: "blur", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.blurStrength = v / 100; } });
+    bindPairedControl(app, { idBase: "sharpen", min: 0, max: 200, decimals: 0, onValue: (v) => { app.state.sharpenStrength = v / 100; } });
+    document.getElementById("ctrlFlipV")?.addEventListener("change", (e) => { app.state.flipVertical = Boolean(e.target.checked); app.rebuildAndRender(); });
     document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => { app.state.flipHorizontal = Boolean(e.target.checked); app.rebuildAndRender(); });
     document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => { app.state.materialPreset = e.target.value; app.rebuildAndRender(); });
     document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => { app.state.printColorMode = e.target.value; app.rebuildAndRender(); });
