@@ -165,7 +165,9 @@ export class VectorEngine {
 
   /** Record one undo step for an adapter-managed preview mutation. */
   recordExternalMutation(beforeDocument) {
-    const before=normalizeDocument(beforeDocument);
+    if(!beforeDocument||!Array.isArray(beforeDocument.objects)||!Array.isArray(beforeDocument.layers))
+      throw new TypeError("Érvényes Engine snapshot szükséges.");
+    const before=clone(beforeDocument);
     if(JSON.stringify(before)===JSON.stringify(this.document))return false;
     const report=this.validate();
     if(!report.valid)throw new Error("A módosítás nem rögzíthető, mert a dokumentum érvénytelen: "+report.errors.join(" "));
@@ -177,7 +179,9 @@ export class VectorEngine {
   /** Restore an adapter preview snapshot without clearing the existing history. */
   restoreSnapshot(source) {
     const selection=this.selectedIds.slice();
-    this.document=normalizeDocument(source);
+    if(!source||!Array.isArray(source.objects)||!Array.isArray(source.layers))
+      throw new TypeError("Érvényes Engine snapshot szükséges.");
+    this.document=clone(source);
     this.selectedIds=selection;
     this.#pruneSelection();
     return this.document;
