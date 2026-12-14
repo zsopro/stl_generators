@@ -193,18 +193,6 @@ function sharpenGrid(src, cols, rows, amount) {
   for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blur[i])*amount)); return out;
 }
 
-function medianGrid(src, cols, rows, strength) {
-  const out = new Float32Array(src.length);
-  for (let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
-    const values=[]; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) { const xx=Math.max(0,Math.min(cols-1,x+dx)), yy=Math.max(0,Math.min(rows-1,y+dy)); values.push(src[yy*cols+xx]); }
-    values.sort((a,b)=>a-b); const i=y*cols+x; out[i]=src[i]*(1-strength)+values[4]*strength;
-  } return out;
-}
-function sharpenGrid(src, cols, rows, amount) {
-  const blurred=smoothGridFull(src,cols,rows,0.65), out=new Float32Array(src.length);
-  for(let i=0;i<src.length;i++) out[i]=Math.max(0,Math.min(1,src[i]+(src[i]-blurred[i])*amount)); return out;
-}
-
 function applyToneCurve(value, preset) {
   const x = Math.max(0, Math.min(1, value));
   if (preset === "soft") return x * x * (3 - 2 * x);
