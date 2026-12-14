@@ -17,12 +17,13 @@ export function buildStudioModelData(imgEl, state) {
   const frameInnerDiameterMm = Math.max(10, Number(state.frameInnerDiameterMm ?? Math.min(widthMm, heightMm)));
   const frameOuterDiameterMm = Math.max(frameInnerDiameterMm + 0.5, Number(state.frameOuterDiameterMm ?? (frameInnerDiameterMm + 8)));
 
-  const totalWidthMm = frameEnabled ? Math.max(widthMm, frameOuterDiameterMm) : widthMm;
-  const totalHeightMm = frameEnabled ? Math.max(heightMm, frameOuterDiameterMm) : heightMm;
-
-  // A belső képhez használt aktív befoglaló méret (mm)
-  const artWidthMm = frameEnabled ? frameInnerDiameterMm : widthMm;
-  const artHeightMm = frameEnabled ? frameInnerDiameterMm : heightMm;
+  // A Geometria szélesség/magasság mindig a kép aktív mérete marad.
+  // A keret külön peremként adódik hozzá, nem írhatja felül ezeket a méreteket.
+  const frameWallMm = frameEnabled ? Math.max(0.8, (frameOuterDiameterMm - frameInnerDiameterMm) / 2) : 0;
+  const artWidthMm = widthMm;
+  const artHeightMm = heightMm;
+  const totalWidthMm = widthMm + frameWallMm * 2;
+  const totalHeightMm = heightMm + frameWallMm * 2;
 
   const aspect = artWidthMm / Math.max(1, artHeightMm);
   const cols = aspect >= 1 ? res : Math.max(64, Math.round(res * aspect));
