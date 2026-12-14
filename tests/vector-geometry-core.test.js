@@ -47,3 +47,10 @@ test("cubic Bezier bounds include true interior extrema, not only control points
 test("Bezier flattening rejects invalid tolerance",()=>{
   assert.throws(()=>flattenCubicBezier(point(0,0),point(0,1),point(1,1),point(1,0),{linear:0}),/pozitív/);
 });
+
+test("segment predicates keep millimetre tolerance scale-aware on large geometry",()=>{
+  assert.equal(pointOnSegment({x:500000000,y:0.0001},{x:0,y:0},{x:1000000000,y:0}),false);
+  assert.equal(pointOnSegment({x:500000000,y:0},{x:0,y:0},{x:1000000000,y:0}),true);
+  assert.equal(intersectSegments({x:0,y:0},{x:1000000000,y:0},{x:500000000,y:-10},{x:500000000,y:10}).type,"point");
+  assert.equal(intersectSegments({x:0,y:0},{x:1000000000,y:0},{x:0,y:0.001},{x:1000000000,y:0.001}).type,"none");
+});
