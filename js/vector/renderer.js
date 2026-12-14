@@ -1,6 +1,7 @@
 import {bounds} from "./objectModel.js";
 import {getSelectionHandles,getRotatedBounds} from "../interaction/selectionHandles.js";
 import {svgPathData} from "./svgPath.js";
+import {serializeVectorDocumentToSvg} from "./svgDocument.js";
 const NS="http://www.w3.org/2000/svg";
 const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
 export function pathData(points,closed=false){return svgPathData(points,{closed});}
@@ -40,9 +41,4 @@ export function render(doc,art,selection,selectedIds=[],activeNode=null){
   }
  }
 }
-export function exportSvg(doc){
- const svg=el("svg",{xmlns:NS,viewBox:`0 0 ${doc.width} ${doc.height}`,width:doc.width+"mm",height:doc.height+"mm"}),layerMap=new Map((doc.layers||[]).map(layer=>[layer.id,layer]));
- const objects=[...doc.objects].sort((a,b)=>(doc.layers||[]).findIndex(layer=>layer.id===a.layerId)-(doc.layers||[]).findIndex(layer=>layer.id===b.layerId));
- for(const o of objects){if(!o.visible||layerMap.get(o.layerId)?.visible===false)continue;const node=styleObject(makeObjectNode(o),o);if(o.rotation)node.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);svg.append(node);}
- return new XMLSerializer().serializeToString(svg);
-}
+export function exportSvg(doc){return serializeVectorDocumentToSvg(doc);}
