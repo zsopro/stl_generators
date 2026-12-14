@@ -172,3 +172,35 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 
 
 **CI-megjegyzés (2026-12-13):** A `17e220cc` commiton a `npm test` eljutott az új Vector Engine tesztcsomagig; 10 tesztből 9 sikerült. Az egyetlen bukás a compoundPath teszt túl szűk hibaüzenet-elvárása volt, nem motorhiba. Az elvárást javítottuk (`fb10c377`), a javított commit utáni GitHub Actions-futás azonban nem jelent meg, ezért a zöld utóellenőrzés még nyitott. A 3D regression ugyanazon korábbi futása emiatt piros; a M06, Laser Vector Editor és Platform UI futások azon a commiton zöldek voltak. Ezt nem tekintjük végleges CI-elfogadásnak.
+
+## 11. M07.3 – Geometry Core (első implementációs csomag)
+
+**Cél:** a közös geometriai műveletek DOM- és rendererfüggetlen, determinisztikus JavaScript-modulba szervezése. A koordináták továbbra is milliméterben értendők.
+
+Új modul: `js/vector/geometry.js`.
+
+Elsőként megvalósított primitívek:
+- véges 2D pontok és vektor-algebra: összeadás, kivonás, skálázás, skalár- és vektoriális szorzat, távolság, interpoláció;
+- explicit, felülbírálható lineáris és szög-tolerancia;
+- sokszög előjeles területe és pontok határolókerete;
+- szakasz–szakasz metszésvizsgálat, külön eredménnyel a diszjunkt, pontszerű érintkezés és kollineáris átfedés esetére;
+- köbös Bezier-kiértékelés;
+- adaptív De Casteljau-lapítás;
+- köbös Bezier pontos, belső szélsőértékeket is figyelembe vevő tengelypárhuzamos bounds számítás.
+
+A meglévő `js/vector/compoundPathValidator.js` marad az M06-ból származó gyűrűtopológia hiteles validátora. Az új geometriai mag nem másolja le a compound path topológiai szabályait; a későbbi metszés- és Boolean-műveletek ehhez a közös numerikus alaphoz kapcsolódhatnak.
+
+A nyilvános `js/vector/engine.js` belépési pont újraexportálja a Geometry Core függvényeit. A `tests/vector-geometry-core.test.js` külön teszteli a primitíveket; a `npm run test:vector-engine` már ezt a tesztfájlt is futtatja.
+
+### M07.3 további bontása
+
+- [x] M07.3.1 – Numerikus alapszabályok és pont-/vektorműveletek.
+- [x] M07.3.2 – Bounds és sokszög-terület.
+- [x] M07.3.3 – Szakaszmetszés és kollineáris átfedés.
+- [x] M07.3.4 – Köbös Bezier-kiértékelés, adaptív lapítás és pontos bounds.
+- [ ] M07.3.5 – Nyílt/zárt útvonalak, polivonal- és gyűrűsegédek egységesítése.
+- [ ] M07.3.6 – CompoundPath adapter és a validátor közös tolerancia-kontraktusa.
+- [ ] M07.3.7 – Offset/Boolean műveletek előfeltételei, robusztus degenerált-eset mátrix.
+- [ ] M07.3.8 – Nagy elemszámú geometria teljesítménytesztje és teljes regresszió.
+
+**Tesztparancs:** `npm run test:vector-engine`. A kód GitHubra került; a tesztek futtatását a következő CI-ellenőrzésnek kell visszaigazolnia. A böngészős/felhasználói teszt továbbra is külön, későbbi kapu.
