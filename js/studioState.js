@@ -8,7 +8,7 @@ export function createInitialStudioState() {
       shapeId: "circle",
       widthMm: 80,
       heightMm: 80,
-      maintainAspectRatio: false,
+      maintainAspectRatio: true,
       aspectRatio: 1,
       innerMarginPx: 14,
       zoomPct: 100,
