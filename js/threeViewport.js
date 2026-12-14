@@ -548,8 +548,12 @@ export class ThreeViewport {
     ];
     const ox = 42, oy = 27, length = 17;
     for (const axis of axes) {
-      const dxRaw = axis.vector.dot(right);
-      const dyRaw = -axis.vector.dot(up);
+      // A modell Z tengelye fizikailag függőleges, ezért a jelölőn
+      // képernyőn is mindig függőlegesen jelenjen meg. Az X/Y továbbra is
+      // a kamera aktuális nézőpontjára vetül, így a vízszintes sík irányait követi.
+      const isVertical = axis.id === "Z";
+      const dxRaw = isVertical ? 0 : axis.vector.dot(right);
+      const dyRaw = isVertical ? -1 : -axis.vector.dot(up);
       const magnitude = Math.hypot(dxRaw, dyRaw);
       const dx = magnitude < 0.0001 ? 0 : dxRaw / magnitude * length;
       const dy = magnitude < 0.0001 ? 0 : dyRaw / magnitude * length;
