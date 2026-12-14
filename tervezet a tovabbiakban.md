@@ -994,3 +994,15 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 
 ## M08 – 2D/3D Geometry Integration előkészítése
 Létrejött az M08 Geometry Integration.md dokumentum. Ez nem korábban elfogadott specifikáció, hanem a jelenlegi Vector Engine, M06 és Parametric 3D Studio architektúrából levezetett javaslat. A cél a 2D compoundPath profilokból validált, lyukakat megőrző 3D testek előállítása, a meglévő Parametric Scene v1 és Manifold 3D kernel újrafelhasználásával. Az M08 implementáció csak az M07.8 lezárása és a pontos scope jóváhagyása után indulhat.
+
+
+## 2026-12-15 – M07 → M08 → M09 végrehajtási sorrend
+
+A fejlesztés célja az M09 stabil, ellenőrizhető lezárása. A sorrend kötelező, mert az M08 a Vector Engine-re, az M09 pedig a stabil 2D/3D geometriára épül.
+
+1. **M07 teljes lezárása:** 2D Boolean/Offset megbízható megoldás; render adapter-kontraktus; teljes Engine/CommandBus editor-integráció; node/Bezier/touch műveletek; toolpath nesting, munkaterület és becslés; SVG import/export round-trip; 3D/Parametric adapter; teljes CI és dokumentált elfogadási tesztek.
+2. **M08 teljes implementáció:** 2D profiladapter, lyukmegőrző extrudálás, Manifold Boolean integráció, Parametric Scene adapter, UI és export/regresszió.
+3. **M09 teljes implementáció:** Manufacturing Job v1, gép-/anyagprofilok, közös validáció, becslések, adapteres export, munkafolyamat és kiadási kapu.
+4. **Közös kiadás előtti kapu:** teljes workflow-mátrix, böngészős desktop/mobil ellenőrzés, régi projektek kompatibilitása, valós 3D nyomtatási és lézeres próbák.
+
+A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` branchen történik. Egyik szakasz sem jelölhető lezártnak pusztán dokumentáció vagy zöld unit teszt alapján.

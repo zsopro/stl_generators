@@ -297,3 +297,11 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A parancs futás után dokumentumvalidálást végez; hibás állapot esetén az Engine tranzakció rollbackel.
 - tests/vector-command-bus.test.js – többobjektumos parancs, Undo, törlés, shortcut és rollback tesztek.
 - [ ] A parancsbusz bekötése a lézeres editor UI eseményeibe; node-edit és Bezier fogantyú parancsok.
+
+
+## 2026-12-15 – M07.5 parancsbusz jogosultsági keményítés
+
+- A beépített `move`, `delete`, `duplicate` és `update` parancsok kizárólag a VectorEngine által szerkeszthetőnek minősített objektumokon dolgoznak.
+- Zárolt vagy rejtett réteg objektumai közvetlen parancshívással sem módosíthatók; a parancsok üres eredménnyel térnek vissza, és nem hoznak létre felesleges Undo-lépést.
+- Új regressziók fedik a zárolt és szerkeszthető rétegek vegyes kijelölését.
+- Ez célzott M07.5 keményítés, nem jelenti a CommandBus lézeres UI-integrációjának vagy a teljes M07-nek a lezárását.

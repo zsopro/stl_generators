@@ -9,25 +9,30 @@ export class VectorCommandBus{
   constructor(engine){
     if(!engine||typeof engine.transact!=="function")throw new TypeError("VectorEngine példány szükséges a parancskezelőhöz.");
     this.engine=engine;this.handlers=new Map();
+    const editableObjects=ids=>{
+      const wanted=new Set(Array.isArray(ids)?ids:[ids]);
+      return this.engine.getDocument().objects.filter(object=>wanted.has(object.id)&&
+        (typeof this.engine.canEditObject!=="function"||this.engine.canEditObject(object.id)));
+    };
     this.register("move",({ids,dx,dy})=>{
       if(!Number.isFinite(dx)||!Number.isFinite(dy))throw new TypeError("A mozgatás eltolásának végesnek kell lennie.");
-      const wanted=new Set(ids||[]),objects=this.engine.getDocument().objects.filter(object=>wanted.has(object.id));
+      const objects=editableObjects(ids);
       for(const object of objects)translateObject(object,dx,dy);
       return {affectedIds:objects.map(object=>object.id)};
     });
     this.register("delete",({ids})=>{
-      const wanted=new Set(ids||[]),doc=this.engine.getDocument(),removed=doc.objects.filter(object=>wanted.has(object.id));
-      doc.objects=doc.objects.filter(object=>!wanted.has(object.id));
+      const doc=this.engine.getDocument(),removed=editableObjects(ids),removedIds=new Set(removed.map(object=>object.id));
+      doc.objects=doc.objects.filter(object=>!removedIds.has(object.id));
       return {removed:removed.map(clone),affectedIds:removed.map(object=>object.id)};
     });
     this.register("duplicate",({ids,dx=5,dy=5})=>{
       if(!Number.isFinite(dx)||!Number.isFinite(dy))throw new TypeError("A másolás eltolásának végesnek kell lennie.");
-      const doc=this.engine.getDocument(),wanted=new Set(ids||[]),created=[];
-      for(const object of doc.objects.filter(item=>wanted.has(item.id)))created.push(addObject(doc,cloneOffsetObject(object,dx,dy)));
+      const doc=this.engine.getDocument(),created=[];
+      for(const object of editableObjects(ids))created.push(addObject(doc,cloneOffsetObject(object,dx,dy)));
       return {createdIds:created.map(object=>object.id)};
     });
     this.register("update",({id,patch})=>{
-      const object=this.engine.getDocument().objects.find(item=>item.id===id);
+      const object=editableObjects([id])[0];
       if(!object)return {updated:false};
       if(!patch||typeof patch!=="object"||Array.isArray(patch))throw new TypeError("Objektum-módosításhoz patch objektum szükséges.");
       const safe={...patch};delete safe.id;

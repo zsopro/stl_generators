@@ -742,3 +742,5 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 ## Meglévő képességek leltára és Universal Studio szerkesztőszintek
 - docs/existing-capabilities-inventory-and-editor-levels.md – első forrásleltár, meglévő termékek és közös modulok, exportstátusz, S1/S2/S3 szerkesztőszintek, projektátadási követelmények és egyszerű szerkesztőkkel indítandó termékek. Az audit folytatandó: importgráf, alkalmazásonkénti mentés/export, valós böngészős elfogadási tesztek.
+
+- M09 Unified Manufacturing Pipeline.md – A verziózott gyártási munkacsomag, gép-/anyagprofilok, közös validáció, becslés és adapteres export specifikációja.
