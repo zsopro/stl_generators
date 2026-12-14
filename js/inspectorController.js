@@ -139,11 +139,11 @@ export function bindStudioInspectorEvents(app) {
 
     bindPairedControl(app, { idBase: "minThick", min: 0.4, max: 2.5, decimals: 1, onValue: (v) => {
       app.state.minThicknessMm = Math.min(v, app.state.maxThicknessMm - 0.2);
-      syncPairedValue("maxThick", app.state.maxThicknessMm);
+      syncPairedValue("maxThick", app.state.maxThicknessMm, 1);
     } });
     bindPairedControl(app, { idBase: "maxThick", min: 1.2, max: 6.0, decimals: 1, onValue: (v) => {
       app.state.maxThicknessMm = Math.max(v, app.state.minThicknessMm + 0.2);
-      syncPairedValue("minThick", app.state.minThicknessMm);
+      syncPairedValue("minThick", app.state.minThicknessMm, 1);
     } });
 
     bindPairedControl(app, { idBase: "baseThick", min: 0.6, max: 8.0, decimals: 1, onValue: (v) => { app.state.baseThicknessMm = v; } });
@@ -168,8 +168,8 @@ export function bindStudioInspectorEvents(app) {
     bindExportDiagnostics(app);
   }
 
-function syncPairedValue(idBase, value) {
-  const formatted = String(Math.round(Number(value)));
+function syncPairedValue(idBase, value, decimals = 0) {
+  const formatted = decimals > 0 ? Number(value).toFixed(decimals) : String(Math.round(Number(value)));
   const rng = document.getElementById('rng_' + idBase);
   const num = document.getElementById('num_' + idBase);
   const lbl = document.getElementById('lbl_' + idBase);
