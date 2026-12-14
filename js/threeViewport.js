@@ -186,41 +186,8 @@ export class ThreeViewport {
     this.refGrid = grid;
     this.scene.add(grid);
 
-    // Világkoordináta-gizmo az építőlap origójánál.
-    // A tengelyek a kamerával együtt fordulnak a nézetben, és az XZ rácshoz igazodnak.
-    this.coordinateAxes = new THREE.Group();
-    const axisLength = 30;
-    const axisHeadLength = 5;
-    const axisHeadWidth = 2.4;
-    const axisDefinitions = [
-      { name: "X", direction: new THREE.Vector3(1, 0, 0), color: 0xff5555 },
-      { name: "Y", direction: new THREE.Vector3(0, 1, 0), color: 0x55dd88 },
-      { name: "Z", direction: new THREE.Vector3(0, 0, 1), color: 0x5599ff }
-    ];
-    for (const axis of axisDefinitions) {
-      const arrow = new THREE.ArrowHelper(
-        axis.direction, new THREE.Vector3(0, 0, 0),
-        axisLength, axis.color, axisHeadLength, axisHeadWidth
-      );
-      this.coordinateAxes.add(arrow);
-      const labelCanvas = document.createElement("canvas");
-      labelCanvas.width = 96;
-      labelCanvas.height = 96;
-      const labelContext = labelCanvas.getContext("2d");
-      labelContext.clearRect(0, 0, 96, 96);
-      labelContext.font = "bold 64px Arial";
-      labelContext.textAlign = "center";
-      labelContext.textBaseline = "middle";
-      labelContext.fillStyle = "#" + axis.color.toString(16).padStart(6, "0");
-      labelContext.fillText(axis.name, 48, 48);
-      const labelTexture = new THREE.CanvasTexture(labelCanvas);
-      const labelMaterial = new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false });
-      const label = new THREE.Sprite(labelMaterial);
-      label.position.copy(axis.direction).multiplyScalar(axisLength + 7);
-      label.scale.set(7, 7, 1);
-      this.coordinateAxes.add(label);
-    }
-    this.scene.add(this.coordinateAxes);
+    // A tengelyjelölő DOM-alapú, a 3D előnézet alatt jelenik meg.
+
   }
 
   /**
