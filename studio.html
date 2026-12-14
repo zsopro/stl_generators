@@ -157,10 +157,9 @@
           <div class="studio-heading-actions" aria-label="Munkamenet műveletek">
             <span class="studio-save-status" id="studioSaveStatus" role="status" aria-live="polite">Helyi munkamenet</span>
             <button type="button" class="ghost-btn compact-btn" id="projectsToolbarBtn">Projektek</button>
-            <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
-            <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
+            
           </div>
-          <button type="button" class="btn-primary compact-btn studio-export-action" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
+
         </div>
         <div class="studio-toolbar-main">
           <div class="studio-tool-group studio-file-actions" role="toolbar" aria-label="Fájlműveletek">
@@ -171,7 +170,11 @@
             <button type="button" class="studio-tool-btn" data-studio-tool="fit" title="Nézet illesztése" aria-label="Nézet illesztése"><span>⛶</span><small>Nézet</small></button>
           </div>
           <div class="studio-tool-group studio-category-tools" role="toolbar" aria-label="Beállítási kategóriák" data-studio-category-toolbar></div>
-          <div class="studio-toolbar-actions"></div>
+          <div class="studio-toolbar-actions">
+            <button type="button" class="history-btn" id="undoBtn" disabled aria-label="Visszavonás" title="Visszavonás (Ctrl+Z)">↶</button>
+            <button type="button" class="history-btn" id="redoBtn" disabled aria-label="Újra" title="Újra (Ctrl+Y)">↷</button>
+            <button type="button" class="btn-primary compact-btn studio-export-action" id="openExportManagerBtn" aria-haspopup="dialog">↓ Exportálás</button>
+          </div>
         </div>
         <div class="studio-mobile-status"><span id="imageStatusText">Alapminta</span><span id="activeShapeLabel">Téglalap / Négyzet</span></div>
         <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
