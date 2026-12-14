@@ -185,6 +185,42 @@ export class ThreeViewport {
     grid.position.y = 0;
     this.refGrid = grid;
     this.scene.add(grid);
+
+    // Világkoordináta-gizmo az építőlap origójánál.
+    // A tengelyek a kamerával együtt fordulnak a nézetben, és az XZ rácshoz igazodnak.
+    this.coordinateAxes = new THREE.Group();
+    const axisLength = 30;
+    const axisHeadLength = 5;
+    const axisHeadWidth = 2.4;
+    const axisDefinitions = [
+      { name: "X", direction: new THREE.Vector3(1, 0, 0), color: 0xff5555 },
+      { name: "Y", direction: new THREE.Vector3(0, 1, 0), color: 0x55dd88 },
+      { name: "Z", direction: new THREE.Vector3(0, 0, 1), color: 0x5599ff }
+    ];
+    for (const axis of axisDefinitions) {
+      const arrow = new THREE.ArrowHelper(
+        axis.direction, new THREE.Vector3(0, 0, 0),
+        axisLength, axis.color, axisHeadLength, axisHeadWidth
+      );
+      this.coordinateAxes.add(arrow);
+      const labelCanvas = document.createElement("canvas");
+      labelCanvas.width = 96;
+      labelCanvas.height = 96;
+      const labelContext = labelCanvas.getContext("2d");
+      labelContext.clearRect(0, 0, 96, 96);
+      labelContext.font = "bold 64px Arial";
+      labelContext.textAlign = "center";
+      labelContext.textBaseline = "middle";
+      labelContext.fillStyle = "#" + axis.color.toString(16).padStart(6, "0");
+      labelContext.fillText(axis.name, 48, 48);
+      const labelTexture = new THREE.CanvasTexture(labelCanvas);
+      const labelMaterial = new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false });
+      const label = new THREE.Sprite(labelMaterial);
+      label.position.copy(axis.direction).multiplyScalar(axisLength + 7);
+      label.scale.set(7, 7, 1);
+      this.coordinateAxes.add(label);
+    }
+    this.scene.add(this.coordinateAxes);
   }
 
   /**
@@ -399,10 +435,13 @@ export class ThreeViewport {
     this.meshGroup.add(mesh);
     // The source image plane is centered around the origin; after the visual
     // quarter-turn its lower edge is placed exactly on the build grid.
-    const standingHeight = Number(modelData.heightMm || modelData.artHeightMm || 100);
-    // A teljes modellmagasságot használjuk, beleértve a keret peremét is,
-    // így a keret legalsó pontja pontosan az építőlap síkjára kerül.
-    this.meshGroup.position.set(0, standingHeight / 2, 0);
+    // A tényleges háló befoglaló dobozából számoljuk a talppontot.
+    // Ez a keret és az esetleges aszimmetrikus magasságadatok mellett is
+    // közvetlenül az építőlap fölé helyezi a modellt.
+    geometry.computeBoundingBox();
+    const modelBottomY = Number.isFinite(geometry.boundingBox?.min?.y) ? geometry.boundingBox.min.y : 0;
+    const gridClearanceMm = 0.35;
+    this.meshGroup.position.set(0, -modelBottomY + gridClearanceMm, 0);
     this.meshGroup.updateMatrixWorld(true);
     if (this.refGrid) this.refGrid.position.y = 0;
   }
