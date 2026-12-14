@@ -8,6 +8,18 @@ const STORAGE_KEY = "studio_3d_lang_v1";
 
 const TRANSLATIONS = {
   hu: {
+    "studio.category.image": "Kép",
+    "studio.category.imageTitle": "Kép és képkivágás",
+    "studio.category.mode": "Mód",
+    "studio.category.modeTitle": "Generálási mód és alapforma",
+    "studio.category.geometry": "Geometria",
+    "studio.category.geometryTitle": "Geometria és méretek",
+    "studio.category.frame": "Keret",
+    "studio.category.frameTitle": "Keret és perem",
+    "studio.category.material": "Anyag",
+    "studio.category.materialTitle": "Színek és anyagok",
+    "studio.category.check": "Ellenőrzés",
+    "studio.category.checkTitle": "Ellenőrzés és javítás",
     "home.kicker": "3D STL STÚDIÓ / MUNKATÉR",
     "home.title": "Mivel szeretnél dolgozni?",
     "home.description": "Válassz kategóriát és eszközt. A stúdió a 3D modellezést, az AI-generálást, a nyomtatás-előkészítést és a lézeres tervezést is egy helyen gyűjti.",
@@ -209,6 +221,18 @@ const TRANSLATIONS = {
   },
 
   en: {
+    "studio.category.image": "Image",
+    "studio.category.imageTitle": "Image and cropping",
+    "studio.category.mode": "Mode",
+    "studio.category.modeTitle": "Generation mode and base shape",
+    "studio.category.geometry": "Geometry",
+    "studio.category.geometryTitle": "Geometry and dimensions",
+    "studio.category.frame": "Frame",
+    "studio.category.frameTitle": "Frame and border",
+    "studio.category.material": "Material",
+    "studio.category.materialTitle": "Colors and materials",
+    "studio.category.check": "Checks",
+    "studio.category.checkTitle": "Validation and repair",
     "home.kicker": "3D STL STUDIO / WORKSPACE",
     "home.title": "What would you like to create?",
     "home.description": "Choose a category and tool. The studio brings 3D modeling, AI generation, print preparation, and laser design together.",
