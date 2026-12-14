@@ -643,3 +643,12 @@ body:has(#workspaceRoot:not([hidden])) .topbar-left{width:100%;justify-content:f
  #workspaceRoot .studio-editor-heading .studio-heading-actions{display:flex}
  #workspaceRoot .viewport-coordinate-key{transform:scale(.75);transform-origin:top left;margin-bottom:-10px}
 }
+
+@media(min-width:761px){
+ #workspaceRoot #classicStudioWorkspace .viewport-coordinate-key{grid-column:1;grid-row:2;align-self:start}
+ #workspaceRoot #classicStudioWorkspace #inspectorPane{grid-column:2;grid-row:1 / span 2}
+}
+@media(max-width:760px){
+ #workspaceRoot #classicStudioWorkspace .viewport-coordinate-key{order:1;align-self:flex-start}
+ #workspaceRoot #classicStudioWorkspace #inspectorPane{order:2}
+}
