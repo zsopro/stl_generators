@@ -170,3 +170,31 @@ Ez a megoldás a kategóriasáv felépítését és feliratozását központosí
 Nem teszi automatikusan konfigurációvezéreltté a generátorok összes
 beállításmezőjét vagy azok működését; ezek külön, későbbi modulárisítási
 feladatok.
+
+
+## Programprofil-alapú, újrahasznosítható beállítási architektúra (2026-12-14)
+
+A kategória csak közös navigációs/tematikus csoport. Önmagában nem határozza meg,
+hogy milyen mezők vagy funkciók jelenhetnek meg alatta. A tényleges tartalmat az
+aktív szerkesztő programprofilja és az ahhoz rendelt beállítási modulok határozzák meg.
+
+### Rétegek
+1. **Kategóriatörzs:** stabil kategóriaazonosítók, ikonok és fordítási kulcsok.
+2. **Programprofil:** programonként engedélyezett kategóriák és azok sorrendje.
+3. **Beállításmodul-regiszter:** önálló, tulajdonossal és kategóriával rendelkező modulok.
+4. **Megosztott működési réteg:** csak ténylegesen azonos viselkedésű mezők/logikák oszthatók meg.
+5. **Programadapter:** az aktív program választja ki a saját Inspector- és modellépítő moduljait.
+
+A Litofán és Dombormű jelenlegi Inspector-moduljai külön tulajdonúak. A közös
+„Mód” kategória ezért két eltérő beállításmodult rendel hozzájuk; a Dombormű
+egy-/kétoldalas domborítási beállítása nem kerülhet át a Litofán profiljába.
+
+### Megvalósítási állapot
+- A kategóriatörzs és a programprofilok külön exportált konfigurációvá váltak.
+- Elkészült a programonkénti kategórialekérdezés és kategóriánkénti modul-hozzárendelés.
+- A Studio aktív programváltáskor a profil alapján újrarajzolja a kategóriasávot.
+- A modul-hozzárendelések és programtulajdonlásuk automatizált tesztekkel ellenőrzöttek.
+- **Következő migrációs lépés:** a jelenlegi Inspector HTML-t programonkénti, kategóriával címkézett szekciókra bontani. Ekkor a „Tónus” külön kategóriaként felvehető úgy, hogy Litofán és Dombormű alatt eltérő, saját mezők jelenjenek meg. A jelenlegi Inspector még nem teljesen kategória/modul-alapú, ezért ezt a commit nem állítja késznek.
+
+Az új generátoroknál a profilt és a modulokat kell regisztrálni; a közös Studio
+shellt és a már létező, valóban megosztható modulokat nem kell lemásolni.
