@@ -984,3 +984,9 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 - [MEGVALÓSÍTOTT] Vector Document → SVG export DOM nélkül; a meglévő renderer exportSvg() hívása az új szerializálót használja.
 - [CI-BEN ZÖLD] A M07 Vector Engine workflow az offset, toolpath, SVG, interakciós és geometriai regressziókat is futtatja; a legutóbbi 0d11fea commit futása sikeres tesztlépést jelzett.
 - [HÁTRAVAN] 2D Boolean műveletek, SVG import, teljes 3D/Parametric integráció és M07.8 teljes lezárás.
+
+
+### M07.5 – Command bus és billentyűparancsok
+- [MEGVALÓSÍTOTT] Többobjektumos mozgatás, törlés, duplikálás és módosítás egyetlen VectorEngine tranzakcióként.
+- [MEGVALÓSÍTOTT] Ctrl/Cmd Undo/Redo, Delete és nyílbillentyűs mozgatás 1 mm / Shift esetén 10 mm lépéssel.
+- [FOLYAMATBAN] A parancsbusz lézeres editor UI-ba kötése, node-edit/Bezier handle és touch/pinch parancsok.
