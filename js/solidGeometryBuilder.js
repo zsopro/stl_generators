@@ -177,8 +177,10 @@ export function buildSmoothSolidMeshArrays(modelData) {
   const frameTopZ = mode === "lithophane"
     ? Math.max(Number(maxLithoMm) || 3.2, (Number(minLithoMm) || 0.8) + 1.2)
     : halfCore + relDepth * 1.15;
-  const frameInnerTopZ = frameTopZ + (Number(modelData.frameInnerZOffsetMm) || 0);
-  const frameOuterTopZ = frameTopZ + (Number(modelData.frameOuterZOffsetMm) || 0);
+  const frameMinimumZ = mode === "lithophane" ? (Number(minLithoMm) || 0.8) : halfCore;
+  // A keret letörése/kiemelése nem csökkentheti a test alapvastagsága alá a legalsó pontot.
+  const frameInnerTopZ = Math.max(frameMinimumZ, frameTopZ + (Number(modelData.frameInnerZOffsetMm) || 0));
+  const frameOuterTopZ = Math.max(frameMinimumZ, frameTopZ + (Number(modelData.frameOuterZOffsetMm) || 0));
   const frameBotZ = mode === "lithophane" ? 0 : (twoSided ? -frameTopZ : 0);
 
   const rawOuterX = new Float32Array(segs + 1);
