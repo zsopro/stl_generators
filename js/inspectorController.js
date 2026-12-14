@@ -28,6 +28,7 @@ export function bindStudioInspectorEvents(app) {
     document.getElementById("ctrlMaintainAspect")?.addEventListener("change", (e) => {
       app.state.maintainAspectRatio = Boolean(e.target.checked);
       if (app.state.maintainAspectRatio) app.state.aspectRatio = app.state.widthMm / Math.max(1, app.state.heightMm);
+      app.rebuildAndRender();
     });
     bindPairedControl(app, {
       idBase: "innerMarginPx",
