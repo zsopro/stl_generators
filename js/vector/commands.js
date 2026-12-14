@@ -50,7 +50,7 @@ export class VectorCommandBus{
     });
   }
   dispatchShortcut({key,ctrlKey=false,metaKey=false,shiftKey=false}={}){
-    const shortcut=String(key||"").toLowerCase(),modifier=ctrlKey||metaKey,ids=this.engine.getSelection();
+    const shortcut=String(key||"").toLowerCase().replace(/^arrow/,""),modifier=ctrlKey||metaKey,ids=this.engine.getSelection();
     if(modifier&&shortcut==="z")return shiftKey?this.engine.redo():this.engine.undo();
     if(modifier&&shortcut==="y")return this.engine.redo();
     if((shortcut==="delete"||shortcut==="backspace")&&ids.length)return this.dispatch("delete",{ids});
