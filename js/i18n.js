@@ -10,6 +10,12 @@ const TRANSLATIONS = {
   hu: {
     "studio.category.image": "Kép",
     "studio.category.imageTitle": "Kép és képkivágás",
+    "studio.category.tone": "Tónus",
+    "studio.category.toneTitle": "Tónuskorrekció és részletjavítás",
+    "studio.category.lighting": "Világítás",
+    "studio.category.lightingTitle": "Háttérvilágítás és megjelenítés",
+    "studio.category.polarity": "Polaritás",
+    "studio.category.polarityTitle": "Polaritás és magasságképzés",
     "studio.category.mode": "Mód",
     "studio.category.modeTitle": "Generálási mód és alapforma",
     "studio.category.geometry": "Geometria",
