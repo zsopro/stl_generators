@@ -49,6 +49,6 @@ export function createInitialStudioState() {
       minThicknessMm: 0.8,
       maxThicknessMm: 3.2,
       backlit: true,
-      backlightBrightness: 30
+      backlightBrightness: 15
     };
 }
