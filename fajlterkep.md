@@ -738,3 +738,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - tests/vector-command-bus.test.js – Command bus, többobjektumos Undo/Redo, shortcut és rollback regresszió.
 
 - M08 Geometry Integration.md – M07 utáni, még jóváhagyásra váró 2D/3D Geometry Integration előkészítési javaslat; Vector Document v9, Parametric Scene v1 és Manifold 3D integráció.
+
+
+## Meglévő képességek leltára és Universal Studio szerkesztőszintek
+- docs/existing-capabilities-inventory-and-editor-levels.md – első forrásleltár, meglévő termékek és közös modulok, exportstátusz, S1/S2/S3 szerkesztőszintek, projektátadási követelmények és egyszerű szerkesztőkkel indítandó termékek. Az audit folytatandó: importgráf, alkalmazásonkénti mentés/export, valós böngészős elfogadási tesztek.
