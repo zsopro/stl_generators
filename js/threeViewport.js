@@ -538,7 +538,7 @@ export class ThreeViewport {
       { id: "Y", vector: new THREE.Vector3(0, 0, 1) },
       { id: "Z", vector: new THREE.Vector3(0, 1, 0) }
     ];
-    const ox = 17, oy = 39, length = 25;
+    const ox = 42, oy = 27, length = 17;
     for (const axis of axes) {
       const point = axis.vector.project(this.camera);
       let dx = point.x - origin.x;
