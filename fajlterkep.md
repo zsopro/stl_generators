@@ -726,3 +726,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - js/vector/adapters/m06Engine.js – M06 képelemzési eredményből validált VectorEngine példányt hoz létre, a meglévő M06 adapter és Vector Document v9 újrafelhasználásával.
 - tests/vector-geometry-performance.test.js – 20 000 pontos útvonal- és 4096 pontos compound ring stressz/regressziós tesztek.
 - tests/vector-m06-engine-adapter.test.js – M06 → VectorEngine integrációs és validációs tesztek.
+
+- js/vector/toolpathMetrics.js – Gyártási útvonalak DOM-független validálása, megmunkálási hossz, utazási távolság, bounds és műveleti metrikák.
+- tests/vector-toolpath-metrics.test.js – Toolpath validációs és metrikaszámítási regressziós tesztek.
