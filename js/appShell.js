@@ -86,7 +86,8 @@ class StudioAppShell {
     this.preview2D.setSourceImage(demoImg, false);
     this.imageAnalysisUI?.setSourceImage();
     this.rebuildAndRender();
-    await this.restoreRecoveryIfAvailable();
+    // Automatikus helyreállítási keresés kikapcsolva: induláskor nem kérdezünk rá
+    // a korábbi munkamenetre, és a Mégse választás sem tölthet be mentett modellt.
     const requestedProjectId = new URLSearchParams(window.location.search).get("projectId");
     if (requestedProjectId) {
       try {
