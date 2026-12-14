@@ -198,3 +198,31 @@ egy-/kétoldalas domborítási beállítása nem kerülhet át a Litofán profil
 
 Az új generátoroknál a profilt és a modulokat kell regisztrálni; a közös Studio
 shellt és a már létező, valóban megosztható modulokat nem kell lemásolni.
+
+
+## Litofán Inspector – kategória szerinti első migráció (2026-12-14)
+
+A Litofán programprofil kategóriasorrendje és az Inspector jelenlegi mezőinek
+első szétosztása:
+
+1. **Kép:** nagyítás, X/Y eltolás, vízszintes tükrözés, meglévő szél-/felületsimítás és 2D előnézet.
+2. **Anyag:** meglévő színpaletta, palettaszám, dithering és nyomtatási színmód.
+3. **Tónus:** kijelölt célmodul. Tónusgörbe, fényerő, kontraszt, gamma, zajszűrés,
+   Gaussian Blur, Median, Smoothing, Sharpen és Unsharp Mask még fejlesztendő;
+   működés nélküli kapcsolók helyett egyértelmű fejlesztési jelzés jelenik meg.
+4. **Keret:** keret be/ki, külső és belső átmérő, külső/belső kiemelés,
+   belső lekerekítés és élgörbület.
+5. **Világítás:** meglévő hátulról megvilágítás kapcsoló.
+6. **Polaritás / magasságképzés:** világos/sötét részek vastagságtartománya és invertálás.
+7. **Geometria:** alakzat, szélesség, magasság, képarány és belső margó.
+8. **Ellenőrzés:** M06 képelemzés, STL és 3MF export.
+
+A meglévő működő beállítások a jelenlegi vezérlőazonosítóikat megtartották,
+így az eseménykezelő és a modellépítés változatlanul újrahasznosul. A még
+hiányzó függőleges tükrözés, forgatás, tónus- és zajszűrő eszközök nem kaptak
+hamis, működés nélküli vezérlőt.
+
+**Következő fejlesztési lépések:** képtranszformációk (függőleges tükrözés,
+forgatás), tónusfeldolgozó pipeline, zajszűrő/élesítő modulok és a kategóriák
+valódi önálló beállításmodulokra bontása. Az M06 panel a Kép kategóriából
+jelenleg az Ellenőrzés kategóriába került.
