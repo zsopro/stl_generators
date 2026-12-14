@@ -1,11 +1,47 @@
 /**
  * Shared workspace behavior for image-driven 3D generators.
- * The controller only orchestrates the common shell; generator logic stays in its own modules.
+ * Category metadata is the single source for toolbar labels, icons and identifiers.
+ * Generator-specific settings and behavior remain in their own modules.
  */
-export const STUDIO_CATEGORIES = Object.freeze(["image", "mode", "geometry", "frame", "material", "check"]);
+import { t } from "./i18n.js";
+
+export const STUDIO_CATEGORY_DEFINITIONS = Object.freeze([
+  { id: "image", icon: "▧", labelKey: "studio.category.image", titleKey: "studio.category.imageTitle", className: "category-image" },
+  { id: "mode", icon: "◈", labelKey: "studio.category.mode", titleKey: "studio.category.modeTitle", className: "category-mode" },
+  { id: "geometry", icon: "⬡", labelKey: "studio.category.geometry", titleKey: "studio.category.geometryTitle", className: "category-geometry" },
+  { id: "frame", icon: "▣", labelKey: "studio.category.frame", titleKey: "studio.category.frameTitle", className: "category-frame" },
+  { id: "material", icon: "◉", labelKey: "studio.category.material", titleKey: "studio.category.materialTitle", className: "category-material" },
+  { id: "check", icon: "✓", labelKey: "studio.category.check", titleKey: "studio.category.checkTitle", className: "category-check" }
+]);
+
+export const STUDIO_CATEGORIES = Object.freeze(STUDIO_CATEGORY_DEFINITIONS.map(category => category.id));
 
 export function getStudioSectionsForCategory(category, sections) {
-  return sections.filter(section => String(section.categories || "").split(/\s+/).includes(category)).map(section => section.id);
+  return sections.filter(section => String(section.categories || "").split(/\\s+/).includes(category)).map(section => section.id);
+}
+
+export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATEGORY_DEFINITIONS) {
+  if (!container) return [];
+  container.replaceChildren();
+  const buttons = definitions.map(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `studio-tool-btn studio-category-btn ${category.className || ""}`.trim();
+    button.dataset.studioCategory = category.id;
+    button.title = t(category.titleKey);
+    button.setAttribute("aria-label", t(category.titleKey));
+    button.setAttribute("aria-pressed", "false");
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = category.icon;
+    const label = document.createElement("small");
+    label.dataset.i18n = category.labelKey;
+    label.textContent = t(category.labelKey);
+    button.append(icon, label);
+    container.append(button);
+    return button;
+  });
+  return buttons;
 }
 
 export function bindUniversalStudioWorkspace(app) {
@@ -14,6 +50,8 @@ export function bindUniversalStudioWorkspace(app) {
   legacySidebar?.setAttribute("hidden", "");
   legacySidebar?.setAttribute("aria-hidden", "true");
   const inspector = document.getElementById("inspectorPane");
+  const toolbar = document.querySelector(".studio-category-tools");
+  renderStudioCategoryToolbar(toolbar);
   const sections = () => [...document.querySelectorAll("#modePanelContainer [data-studio-section]")];
   const setCategory = (category) => {
     if (!STUDIO_CATEGORIES.includes(category)) return false;
@@ -38,11 +76,9 @@ export function bindUniversalStudioWorkspace(app) {
     return true;
   };
   window.activateStudioCategory = setCategory;
-  document.querySelectorAll("[data-studio-category]").forEach(button => {
-    button.addEventListener("click", () => {
-      const category = button.dataset.studioCategory;
-      setCategory(category);
-    });
+  toolbar?.addEventListener("click", event => {
+    const button = event.target.closest("[data-studio-category]");
+    if (button && toolbar.contains(button)) setCategory(button.dataset.studioCategory);
   });
   document.querySelectorAll("[data-mobile-category]").forEach(button => {
     button.addEventListener("click", () => setCategory(button.dataset.mobileCategory));
