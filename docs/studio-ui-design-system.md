@@ -226,3 +226,19 @@ hamis, működés nélküli vezérlőt.
 forgatás), tónusfeldolgozó pipeline, zajszűrő/élesítő modulok és a kategóriák
 valódi önálló beállításmodulokra bontása. Az M06 panel a Kép kategóriából
 jelenleg az Ellenőrzés kategóriába került.
+
+
+## Litofán kategóriák – teljes funkcionalitási kör (2026-12-14)
+
+A Litofán Inspector kategóriáihoz a következő vezérlők és feldolgozási műveletek tartoznak:
+
+- **Kép:** nagyítás, X/Y pozicionálás, vízszintes és függőleges tükrözés, -180°…+180° forgatás, meglévő élsimítás és 2D előnézet. A transzformációk a 2D előnézet, az M05 előkészített raszter és a 3D magasságtérkép feldolgozásában azonos irányban érvényesülnek. Az M06 képelemző panel ebben a kategóriában érhető el.
+- **Anyag:** alapszín/anyagpreset, filamentpaletta, palettaszám, dithering és nyomtatási színmód.
+- **Tónus:** lineáris/lágy/erős kontrasztú/matt tónusgörbe, fényerő, kontraszt, gamma, medián alapú zajszűrés, elmosás/simítás és Unsharp Mask jellegű élesítés. Ezek a 3D magasságtérkép luminanciafeldolgozásában futnak.
+- **Keret:** be/ki, külső/belső átmérő, külső/belső Z-kiemelés, belső lekerekítés és élgörbület.
+- **Világítás:** háttérvilágítás szimulációja; kikapcsolva normál, elölről megvilágított nézet.
+- **Polaritás:** világos/sötét vastagságtartomány és invertálás.
+- **Geometria:** alakzat, szélesség, magasság, képarány és belső margó.
+- **Ellenőrzés:** STL és 3MF export; az M06 elemző a Kép kategóriában jelenik meg.
+
+A Dombormű saját Inspector-szekciói külön maradnak. A fenti vezérlők nem kerülnek automatikusan át a Dombormű programprofiljába. A tónusgörbe jelenlegi megvalósítása négy választható görbe-előbeállítás; szabadon szerkeszthető kontrollpont-görbe, lokális retusálás, fehéregyensúly és háttéreltávolítás későbbi, külön képfeldolgozó modul.
