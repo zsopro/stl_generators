@@ -965,3 +965,9 @@ Az M07.3–M07.6 első implementációs csomagjai megkezdődtek. A részletes, f
 - Manufacturing alap: a böngészős szövegraszterizálás adapterbe került; a toolpath core injektált rasterizerrel DOM nélkül tesztelhető.
 - A Boolean/Offset algoritmusok, a teljes editor Engine-példányra migrálása, Canvas/Three.js render adapterek, a 3D generátorintegráció és a teljes M07.8 regresszió még hátravan.
 - M08-ra jelenleg nincs korábbi, rögzített specifikáció a repository-ban. Javasolt belépési téma a közös geometriai motor integrációja a Parametric 3D Studio és a 3D generátorok felé; a scope az M07.8 lezárásakor véglegesítendő.
+
+
+### M07.7 / M07.8 frissítés
+- [MEGVALÓSÍTOTT] M06 képelemzésből közvetlen VectorEngine példány hozható létre a js/vector/adapters/m06Engine.js adapterrel; a v9 Vector Document, compoundPath lyukak és provenance megmaradnak.
+- [MEGVALÓSÍTOTT, CI-BEN ZÖLD] A Geometry Core stressz/regressziós teszt 20 000 pontos nyílt útvonalat és 4096 pontos compound ringet vizsgál. A külön M07 workflow a 2026-12-14-i 634f0cdc commiton sikeres.
+- [FOLYAMATBAN] A teljes M07.7 SVG/3D/Parametric integráció és M07.8 teljes platform-regresszió még hátravan; a M07 Vector Engine zöld workflow önmagában nem jelenti az M07 lezárását.
