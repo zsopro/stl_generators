@@ -264,3 +264,6 @@ export * from "./toolpathMetrics.js";
 
 // M07.7 DOM-free Vector Document SVG export.
 export * from "./svgDocument.js";
+
+// M07.5 transactional command bus.
+export * from "./commands.js";
