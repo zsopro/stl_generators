@@ -165,11 +165,13 @@ export function buildSmoothSolidMeshArrays(modelData) {
   const segs = 360;
   const radialSteps = 96;
   const hasFrame = Boolean(frameEnabled);
-  const outerRx = hasFrame ? (frameOuterDiameterMm / 2) : (widthMm / 2);
-  const outerRy = hasFrame ? (frameOuterDiameterMm / 2) : (heightMm / 2);
   const wallThicknessMm = hasFrame
     ? Math.max(0.8, (frameOuterDiameterMm - frameInnerDiameterMm) / 2)
     : 0;
+  // A keret az aktuális képgeometriához adódik hozzá; a szélesség/magasság
+  // beállítás akkor is érvényes, ha a keret be van kapcsolva.
+  const outerRx = widthMm / 2 + wallThicknessMm;
+  const outerRy = heightMm / 2 + wallThicknessMm;
   const sampleW = artWidthMm || (hasFrame ? frameInnerDiameterMm : widthMm);
   const sampleH = artHeightMm || (hasFrame ? frameInnerDiameterMm : heightMm);
   const halfCore = (Number(baseThicknessMm) || 1.8) / 2;
