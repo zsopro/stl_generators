@@ -532,7 +532,11 @@ class StudioAppShell {
 
   renderInspector() {
     renderStudioInspector(this);
-    window.activateStudioCategory?.(document.getElementById("workspaceRoot")?.dataset.activeStudioCategory || "settings");
+    window.activateStudioProgram?.(this.state.mode);
+    const root = document.getElementById("workspaceRoot");
+    const requested = root?.dataset.activeStudioCategory;
+    const fallback = this.state.mode === "lithophane" ? "image" : "mode";
+    window.activateStudioCategory?.(requested || fallback);
   }
 
 
