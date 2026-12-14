@@ -7,10 +7,13 @@ import { t } from "./i18n.js";
 
 export const STUDIO_CATEGORY_DEFINITIONS = Object.freeze([
   { id: "image", icon: "▧", labelKey: "studio.category.image", titleKey: "studio.category.imageTitle", className: "category-image" },
-  { id: "mode", icon: "◈", labelKey: "studio.category.mode", titleKey: "studio.category.modeTitle", className: "category-mode" },
-  { id: "geometry", icon: "⬡", labelKey: "studio.category.geometry", titleKey: "studio.category.geometryTitle", className: "category-geometry" },
-  { id: "frame", icon: "▣", labelKey: "studio.category.frame", titleKey: "studio.category.frameTitle", className: "category-frame" },
   { id: "material", icon: "◉", labelKey: "studio.category.material", titleKey: "studio.category.materialTitle", className: "category-material" },
+  { id: "tone", icon: "◐", labelKey: "studio.category.tone", titleKey: "studio.category.toneTitle", className: "category-tone" },
+  { id: "frame", icon: "▣", labelKey: "studio.category.frame", titleKey: "studio.category.frameTitle", className: "category-frame" },
+  { id: "lighting", icon: "☼", labelKey: "studio.category.lighting", titleKey: "studio.category.lightingTitle", className: "category-lighting" },
+  { id: "polarity", icon: "◒", labelKey: "studio.category.polarity", titleKey: "studio.category.polarityTitle", className: "category-polarity" },
+  { id: "geometry", icon: "⬡", labelKey: "studio.category.geometry", titleKey: "studio.category.geometryTitle", className: "category-geometry" },
+  { id: "mode", icon: "◈", labelKey: "studio.category.mode", titleKey: "studio.category.modeTitle", className: "category-mode" },
   { id: "check", icon: "✓", labelKey: "studio.category.check", titleKey: "studio.category.checkTitle", className: "category-check" }
 ]);
 
@@ -20,7 +23,7 @@ export const STUDIO_CATEGORY_DEFINITIONS = Object.freeze([
  * behavior and state contract are genuinely shared.
  */
 export const STUDIO_SETTING_MODULES = Object.freeze({
-  "generator.lithophane": Object.freeze({ id: "generator.lithophane", program: "lithophane", category: "mode", owner: "generators/lithophane/inspector.js" }),
+  "generator.lithophane": Object.freeze({ id: "generator.lithophane", program: "lithophane", category: "polarity", owner: "generators/lithophane/inspector.js" }),
   "generator.emboss": Object.freeze({ id: "generator.emboss", program: "emboss", category: "mode", owner: "generators/emboss/inspector.js" })
 });
 
@@ -30,8 +33,8 @@ const moduleIds = new Set(Object.keys(STUDIO_SETTING_MODULES));
 export const STUDIO_PROGRAM_PROFILES = Object.freeze({
   lithophane: Object.freeze({
     id: "lithophane",
-    categories: Object.freeze(["image", "mode", "geometry", "frame", "material", "check"]),
-    settingModules: Object.freeze({ mode: Object.freeze(["generator.lithophane"]) })
+    categories: Object.freeze(["image", "material", "tone", "frame", "lighting", "polarity", "geometry", "check"]),
+    settingModules: Object.freeze({ polarity: Object.freeze(["generator.lithophane"]) })
   }),
   emboss: Object.freeze({
     id: "emboss",
