@@ -118,6 +118,7 @@ export function bindStudioInspectorEvents(app) {
     bindPairedControl(app, { idBase: "blur", min: 0, max: 100, decimals: 0, onValue: (v) => { app.state.blurStrength = v / 100; } });
     bindPairedControl(app, { idBase: "sharpen", min: 0, max: 200, decimals: 0, onValue: (v) => { app.state.sharpenStrength = v / 100; } });
     document.getElementById("ctrlFlipV")?.addEventListener("change", (e) => { app.state.flipVertical = Boolean(e.target.checked); app.rebuildAndRender(); });
+    document.getElementById("ctrlToneCurve")?.addEventListener("change", (e) => { app.state.toneCurvePreset = e.target.value; app.rebuildAndRender(); });
     document.getElementById("ctrlFlipH")?.addEventListener("change", (e) => { app.state.flipHorizontal = Boolean(e.target.checked); app.rebuildAndRender(); });
     document.getElementById("ctrlMaterial")?.addEventListener("change", (e) => { app.state.materialPreset = e.target.value; app.rebuildAndRender(); });
     document.getElementById("ctrlPrintColorMode")?.addEventListener("change", (e) => { app.state.printColorMode = e.target.value; app.rebuildAndRender(); });
