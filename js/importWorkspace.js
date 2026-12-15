@@ -405,7 +405,7 @@ modelFileInput.addEventListener("change",()=>{
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
-$("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Háló importálás és javítás",checks:lastChecks,context:"3D STL Stúdió – Háló importálás és javítás"}));
+$("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Modell importálása és javítása",checks:lastChecks,context:"3D STL Stúdió – Modell importálása és javítása"}));
 resetResults();
 void initializeKnowledgeBase();
 registerThreeGltfExporters();
