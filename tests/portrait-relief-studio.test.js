@@ -9,6 +9,7 @@ import {
 } from "../portrait-relief-studio/core/portraitImageEngine.js";
 import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
+import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -140,4 +141,41 @@ test("M1 medium portrait raster performance smoke test",()=>{
   assert.ok(Number.isFinite(elapsed)&&elapsed>0);
   assert.ok(result.data.every(Number.isFinite));
   console.info("[Portrait M1 perf] 1024x768: "+elapsed.toFixed(1)+" ms");
+});
+
+
+test("M3 depth mapping algorithms are deterministic and bounded",()=>{
+  const source=fixture(8,8);
+  const modes=["linear","gamma","sigmoid","sqrt","log","equalized"];
+  for(const depthMapping of modes){
+    const settings={depthMapping,depthGamma:1.6,mappingStrength:100,depthMm:8};
+    const first=buildAdvancedDepthMap(source,settings);
+    const second=buildAdvancedDepthMap(source,settings);
+    assert.deepEqual(Array.from(first.depth),Array.from(second.depth),depthMapping);
+    assert.ok(first.depth.every(value=>Number.isFinite(value)&&value>=0&&value<=255));
+  }
+  assert.throws(()=>buildAdvancedDepthMap(source,{backgroundMask:new Uint8Array(2)}),/maszk/);
+});
+
+test("M3 edge-aware smoothing and detail enhancement preserve valid depth output",()=>{
+  const source=fixture(12,10);
+  const baseline=buildAdvancedDepthMap(source,{depthMapping:"linear"});
+  const enhanced=buildAdvancedDepthMap(source,{depthMapping:"sigmoid",edgePreserve:55,detailEnhance:35});
+  assert.equal(enhanced.depth.length,baseline.depth.length);
+  assert.ok(enhanced.depth.every(Number.isFinite));
+  assert.ok(enhanced.imageData.data.every(Number.isFinite));
+});
+
+test("M3 depth quality analysis reports measurements without inventing a score",()=>{
+  const map=buildAdvancedDepthMap(fixture(4,4),{depthMm:8});
+  const mask=new Uint8Array(16);mask.fill(255,0,4);
+  const metrics=analyzeDepthMapQuality(map,{backgroundMask:mask});
+  assert.equal(metrics.analyzedPixels,12);
+  assert.equal(metrics.maskedPixels,4);
+  assert.equal(metrics.status,"measured");
+  assert.ok(metrics.histogramCoverage>=0&&metrics.histogramCoverage<=1);
+  assert.equal(Object.hasOwn(metrics,"score"),false);
+  const empty=analyzeDepthMapQuality(map,{backgroundMask:new Uint8Array(16).fill(255)});
+  assert.equal(empty.status,"no-unmasked-pixels");
+  assert.equal(empty.min,null);
 });
