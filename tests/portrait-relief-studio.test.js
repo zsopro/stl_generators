@@ -7,6 +7,7 @@ import {
   paintDepth, paintMask, imageDataFromDepth
 } from "../portrait-relief-studio/core/portraitImageEngine.js";
 import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
+import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -113,4 +114,12 @@ test("M2 editor script references only IDs present in its HTML document",()=>{
   const references=new Set([...script.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match=>match[1]));
   const missing=[...references].filter(id=>!ids.has(id));
   assert.deepEqual(missing,[]);
+});
+
+test("M1 worker client falls back to deterministic main-thread processing",async()=>{
+  const result=await runPortraitImagePipeline(fixture(4,4),{brightness:5},{depthMm:6});
+  assert.equal(result.workerUsed,false);
+  assert.equal(result.result.prepared.width,4);
+  assert.equal(result.result.depthMap.depthMm,6);
+  assert.equal(result.result.depthMap.depth.length,16);
 });
