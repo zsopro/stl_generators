@@ -1006,3 +1006,11 @@ A fejlesztés célja az M09 stabil, ellenőrizhető lezárása. A sorrend kötel
 4. **Közös kiadás előtti kapu:** teljes workflow-mátrix, böngészős desktop/mobil ellenőrzés, régi projektek kompatibilitása, valós 3D nyomtatási és lézeres próbák.
 
 A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` branchen történik. Egyik szakasz sem jelölhető lezártnak pusztán dokumentáció vagy zöld unit teszt alapján.
+
+
+### 2026-12-15 – M07.3.7 első Boolean adaptercsomag
+- Elkészült a compoundPath ↔ GeoJSON MultiPolygon adapter Union/Subtract/Intersect műveletekkel, bemeneti és eredmény-topológiai validálással.
+- A polygon-clipping 0.15.7 MIT licencű backend lazy CDN importtal kapcsolódik; az adapter backend-injektálható.
+- Az új regressziós csomag bekerült a `test:vector-engine` scriptbe.
+- A 079b0a1c commiton az M07, M06, 3D generator, Laser és Platform UI GitHub Actions workflow-k mind sikeresek.
+- Következő: a valódi upstream algoritmust használó böngészős/fixture tesztek és a Boolean eredmények editor-integrációja; a 2D offset robusztus tisztítása továbbra is nyitott.

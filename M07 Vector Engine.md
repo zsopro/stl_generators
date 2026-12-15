@@ -317,3 +317,9 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A tesztcsomag lefedi a bemeneti lyuktopológiát, a három művelet backend-leképezését, többkomponensű eredményt, üres eredményt és hibás bemenet/kimenet elutasítását.
 - Fontos korlát: a mostani teszt backend-injektálási és adapter-szerződés teszt, nem az upstream könyvtár tényleges algoritmusának futtatása. A CDN-es valós böngészős integrációt és a teljes M07 CI futását külön ellenőrizni kell.
 - A meglévő egyszerű miter/bevel `offsetRing()` változatlan maradt; komplex offset tisztítás és round join továbbra is nyitott.
+
+
+### 2026-12-15 – M07.3.7 adapter CI-ellenőrzés
+- A 2026-12-15-i `079b0a1c53950013e8cbac088c85357819325528` commiton a külön M07 Vector Engine workflow sikeres; a `test:vector-engine` részeként az új `vector-boolean-operations.test.js` teszt is lefutott.
+- Ugyanezen a commiton a 3D generator, Laser vector editor, M06 image analysis és Platform UI workflow-k is sikeresek.
+- A zöld CI az adapter-szerződés és a meglévő regressziók eredményét igazolja. A CDN-ről betöltött upstream polygon-clipping algoritmus tényleges böngészős futtatása, geometriai elfogadási fixture-ei és mobil/desktop UI-integrációja még hátravan.
