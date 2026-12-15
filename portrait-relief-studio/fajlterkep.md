@@ -15,6 +15,7 @@ portrait-relief-studio/
 │   ├── portraitImageEngine.js          # Alap kép-, tónus-, crop- és maszkfeldolgozás
 │   ├── portraitDepthEngine.js          # M3 mélységleképezés, simítás és depth metrikák
 │   ├── portraitCustomizationMetrics.js # Portré-specifikus testreszabási mérőadapter
+│   ├── portraitLayerComposer.js        # M4 rétegstack és mélységi kompozíció
 │   ├── portraitImageWorker.js         # Háttérszálas kép- és mélységfeldolgozás
 │   ├── portraitImageWorkerClient.js  # Worker kliens, megszakítás és főszálas fallback
 │   └── portraitProjectStore.js        # IndexedDB mentés és típusos tömbök szerializálása
