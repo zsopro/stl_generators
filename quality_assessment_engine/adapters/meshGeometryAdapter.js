@@ -34,7 +34,7 @@ export function assessMeshGeometry(mesh,options={}) {
   const findings=collectFindings(a),s=a.statistics;
   return createAssessmentResult({assessmentId:options.assessmentId,generatedAt:options.generatedAt,domain:"geometry.mesh",profileId:options.profileId||MESH_GEOMETRY_PROFILE_ID,profileVersion:options.profileVersion||1,
     source:{...source,analyzer:"imr.mesh-pattern-analyzer",analyzerSchema:a.schemaVersion},
-    status:findings.some(x=>x.severity!=="info")?"warning":"pass",
+    status:findings.some(x=>x.severity==="critical")?"blocked":findings.some(x=>x.severity!=="info")?"warning":"pass",
     metrics:{vertexCount:a.source.vertexCount,triangleCount:a.source.triangleCount,edgeCount:s.edgeCount,boundaryEdgeCount:s.boundaryEdgeCount,boundaryLoopCount:s.boundaryLoopCount,openOrBranchingBoundaryCount:s.openOrBranchingBoundaryCount,nonManifoldEdgeCount:s.nonManifoldEdgeCount,windingConflictCount:s.windingConflictCount,degenerateFaceCount:s.degenerateFaceCount,duplicateFaceCount:s.duplicateFaceCount,unusedVertexCount:s.unusedVertexCount,connectedComponentCount:s.connectedComponentCount,surfaceArea:a.source.surfaceArea,bounds:a.source.bounds},
     findings,coverage:{complete:true,performed:METRIC_IDS,skipped:[],unsupported:["geometry.self-intersections","geometry.shell-orientation","geometry.thin-walls","manufacturing.wall-thickness","manufacturing.overhangs","manufacturing.printer-compatibility"]},
     limitations:["Ez az alap Geometry QA profil nem gyártási vagy nyomtathatósági minősítés.","A több összefüggő komponens önmagában nem hiba; a komponensszám tájékoztató adat.","Kalibrált profil hiányában pontszám nem készül."]});
