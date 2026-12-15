@@ -66,5 +66,7 @@ test("3MF importer recursively resolves component objects and composes transform
   assert.match(source,/const appendObject = \(objectId, matrix, ancestry = \[\]\)/);
   assert.match(source,/appendObject\(component\.objectid, composeTransform\(matrix, component\.transform\), nextAncestry\)/);
   assert.match(source,/körkörös hivatkozást tartalmaz/);
+  assert.match(source,/componentObjectCount/);
+  assert.match(source,/az eredeti különálló objektumstruktúra nem marad meg/);
   assert.doesNotMatch(source,/komponens-alapú objektumok jelenleg nem támogatottak/);
 });
