@@ -747,3 +747,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - js/vector/polygonBoolean.js – DOM-független 2D Boolean adapter compoundPath ↔ GeoJSON MultiPolygon átalakítással; lazy polygon-clipping backend és M06 topológiai validálás.
 - tests/vector-boolean-operations.test.js – M07.3.7 Boolean adapter-szerződés, lyukmegőrzés, többkomponensű/üres eredmény és hibás geometria regressziótesztjei.
+
+
+## Architektúra és migráció
+- docs/architecture/project-identity-and-host-migration.md – A két repository elkülönített fejlesztési határai, a saját tárhelyre költözés célarchitektúrája és a GitHub runtime-függőség nélküli telepítési elfogadási feltételek.
