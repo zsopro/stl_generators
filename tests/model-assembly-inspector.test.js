@@ -41,3 +41,18 @@ endsolid s`;
  const blob=new Blob([text(0)+"\n"+text(10)],{type:"model/stl"});Object.defineProperty(blob,"name",{value:"two-parts.stl"});
  const result=await inspectAssembly(blob);assert.equal(result.assembly.components.length,2);assert.equal(result.assembly.components[0].triangleCount,1);assert.equal(result.adapterStatus,"connected-components");
 });
+
+test("selected assembly is derived without mutating original parent/child hierarchy",async()=>{
+ const {createSelectedAssembly}=await import("../model_assembly_inspector_selector/core/reassembly.js");
+ const original=assembly(),derived=createSelectedAssembly(original,["b","c"]);
+ assert.equal(original.components.length,3);assert.equal(derived.components.length,2);
+ assert.equal(derived.components.find(x=>x.id==="b").parentId,null);
+ assert.equal(derived.metadata.derivedFrom,original.id);
+});
+test("editor router validates adapter registration and dispatches selected components",async()=>{
+ const {AssemblyEditorRouter}=await import("../model_assembly_inspector_selector/core/editorRouter.js");
+ const router=new AssemblyEditorRouter();let received=0;router.register("parametric",{label:"Parametric Studio",accepts:["mesh"],open:async payload=>{received=payload.components.length;return "opened";}});
+ assert.equal(await router.open("parametric",{components:[{id:"x",kind:"mesh"}]}),"opened");assert.equal(received,1);
+ await assert.rejects(()=>router.open("missing",{components:[{id:"x"}]}),/Unknown editor/);
+ await assert.rejects(()=>router.open("parametric",{components:[{id:"x",kind:"image"}]}),/cannot accept/);
+});
