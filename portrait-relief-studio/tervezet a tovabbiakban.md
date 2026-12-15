@@ -61,6 +61,17 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 **M3 állapot:** az első implementáció és automatizált tesztkapu elkészült; a vizuális portréteszt és a paraméterek felhasználói finomhangolása még hátravan.
 
+## M3.5 – Portré testreszabási mérőadapter
+
+- [x] Portré-specifikus beállításváltozások és aktív testreszabási kategóriák mérése.
+- [x] Háttérmaszk-, ROI- és kézi mélységkorrekció-lefedettség mérése.
+- [x] A mélységtérkép statisztikáinak újrafelhasználása a portraitDepthEngine.js modulból.
+- [x] A mérési adatok megjelenítése a szerkesztőben.
+- [x] QAE-kompatibilis, pontozásmentes mérési adatcsomag és regressziós tesztek.
+- [ ] Későbbi bekötés a közös QAE Metrics Engine / Assessment API elkészültekor.
+
+**Megjegyzés:** ez kizárólag portré-domain adapter; nem hoz létre saját általános pontozó-, profil- vagy eredménykezelő motort.
+
 ## M4 – Réteges portrékompozíció
 
 - Háttér, fő portré, haj/arc/ruha régiók kézi vagy képalapú rétegei.
