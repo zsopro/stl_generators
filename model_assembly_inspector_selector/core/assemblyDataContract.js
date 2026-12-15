@@ -1,67 +1,222 @@
 /**
- * Model Assembly Inspector & Selector — Assembly Data Contract v1.
- * Canonical, format-neutral representation. Source geometry is never mutated.
+ * MAIS — Assembly Data Contract v2.
+ *
+ * Canonical, format-neutral assembly representation.
+ * Matrix convention: 4x4 column-major arrays, matching glTF/WebGL conventions.
+ * Coordinates are retained in source units; normalizedUnit is descriptive only.
+ * Geometry buffers are treated as immutable by convention and are never mutated here.
  */
-export const ASSEMBLY_CONTRACT_VERSION = "1.0.0";
+export const ASSEMBLY_CONTRACT_VERSION = "2.0.0";
+export const ASSEMBLY_CONTRACT_SUPPORTED_VERSIONS = Object.freeze(["1.0.0", "2.0.0"]);
+export const MATRIX_CONVENTION = "column-major";
+
+const IDENTITY = Object.freeze([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 const finite3 = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
-const matrix4 = value => Array.isArray(value) && value.length === 16 && value.every(Number.isFinite);
+const matrix4 = value => (Array.isArray(value) || value instanceof Float32Array || value instanceof Float64Array)
+  && value.length === 16 && Array.from(value).every(Number.isFinite);
+const nonEmptyString = value => typeof value === "string" && value.trim().length > 0;
+const cloneRecord = value => value && typeof value === "object" && !Array.isArray(value) ? { ...value } : {};
+
+function normalizeGeometry(geometry, id) {
+  if (!geometry) return null;
+  const positions = geometry.positions;
+  const indices = geometry.indices;
+  if (!(positions instanceof Float32Array || Array.isArray(positions) || positions instanceof Float64Array)
+    || !(indices instanceof Uint32Array || Array.isArray(indices))) {
+    throw new Error(`Invalid geometry buffers for component ${id}.`);
+  }
+  if (positions.length % 3 !== 0 || indices.length % 3 !== 0) {
+    throw new Error(`Geometry buffers must contain complete vertices and triangles for component ${id}.`);
+  }
+  for (const value of positions) if (!Number.isFinite(value)) throw new Error(`Non-finite vertex coordinate in component ${id}.`);
+  const vertexCount = positions.length / 3;
+  for (const index of indices) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= vertexCount) {
+      throw new Error(`Invalid vertex index in component ${id}.`);
+    }
+  }
+  return geometry;
+}
+
+function normalizeBounds(bounds, id) {
+  const value = bounds || {};
+  const size = value.size || [0,0,0];
+  const min = value.min || [0,0,0];
+  const max = value.max || size;
+  if (!finite3(size) || !finite3(min) || !finite3(max)) throw new Error(`Invalid bounds for component ${id}.`);
+  if (size.some(v => v < 0) || min.some((v,i) => max[i] < v)) throw new Error(`Inconsistent bounds for component ${id}.`);
+  return Object.freeze({ min: Object.freeze([...min]), max: Object.freeze([...max]), size: Object.freeze([...size]) });
+}
+
+function normalizeMaterial(item, index) {
+  const material = cloneRecord(item);
+  const id = String(material.id ?? `material-${index + 1}`);
+  const color = material.baseColor ?? material.color ?? null;
+  if (color !== null && (!Array.isArray(color) || ![3,4].includes(color.length) || !color.every(Number.isFinite))) {
+    throw new Error(`Invalid base color for material ${id}.`);
+  }
+  const metallic = material.metallicFactor ?? material.metallic;
+  const roughness = material.roughnessFactor ?? material.roughness;
+  for (const [label, value] of [["metallic", metallic], ["roughness", roughness], ["opacity", material.opacity]]) {
+    if (value !== undefined && value !== null && (!Number.isFinite(value) || value < 0 || value > 1)) {
+      throw new Error(`Invalid ${label} value for material ${id}.`);
+    }
+  }
+  return Object.freeze({
+    ...material, id, name: String(material.name || id),
+    baseColor: color ? Object.freeze([...color]) : null,
+    metallicFactor: metallic ?? null, roughnessFactor: roughness ?? null,
+    textureIds: Object.freeze([...(material.textureIds || [])].map(String)),
+    metadata: Object.freeze(cloneRecord(material.metadata))
+  });
+}
+
+function validateHierarchy(components) {
+  const byId = new Map(components.map(item => [item.id, item]));
+  const parents = new Map(components.map(item => [item.id, item.parentId]));
+  for (const component of components) {
+    if (component.parentId && !byId.has(component.parentId)) {
+      throw new Error(`Unknown parent ${component.parentId} for ${component.id}.`);
+    }
+    for (const childId of component.childIds) {
+      if (!byId.has(childId)) throw new Error(`Unknown child ${childId} for ${component.id}.`);
+      if (parents.get(childId) !== component.id) {
+        throw new Error(`Parent/child relationship mismatch between ${component.id} and ${childId}.`);
+      }
+    }
+  }
+  const state = new Map();
+  const visit = id => {
+    if (state.get(id) === 1) throw new Error(`Assembly hierarchy cycle detected at ${id}.`);
+    if (state.get(id) === 2) return;
+    state.set(id, 1);
+    const item = byId.get(id);
+    for (const childId of item.childIds) visit(childId);
+    state.set(id, 2);
+  };
+  for (const item of components) visit(item.id);
+}
 
 export function createAssemblyDocument(input = {}) {
-  if (!input || typeof input !== "object") throw new TypeError("Assembly input must be an object.");
-  const source = input.source || {};
-  const components = Array.isArray(input.components) ? input.components : [];
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new TypeError("Assembly input must be an object.");
+  const source = cloneRecord(input.source);
+  const rawComponents = Array.isArray(input.components) ? input.components : [];
   const ids = new Set();
-  const normalized = components.map((item, index) => {
-    const id = String(item.id ?? "");
+  for (const item of rawComponents) {
+    const id = String(item?.id ?? "");
     if (!id || ids.has(id)) throw new Error("Every assembly component needs a unique, non-empty id.");
     ids.add(id);
-    const bounds = item.bounds || {};
-    const size = bounds.size || [0, 0, 0];
-    const min = bounds.min || [0, 0, 0];
-    const max = bounds.max || size;
-    if (!finite3(size) || !finite3(min) || !finite3(max)) throw new Error(`Invalid bounds for component ${id}.`);
-    const transform = item.transform || {};
-    const localMatrix = transform.localMatrix || [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+  }
+
+  const childrenByParent = new Map();
+  for (const item of rawComponents) {
+    if (item.parentId != null) {
+      const parentId = String(item.parentId);
+      if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, []);
+      childrenByParent.get(parentId).push(String(item.id));
+    }
+  }
+
+  const components = rawComponents.map((item, index) => {
+    const id = String(item.id);
+    const transform = cloneRecord(item.transform);
+    const localMatrix = transform.localMatrix || IDENTITY;
     const worldMatrix = transform.worldMatrix || localMatrix;
     if (!matrix4(localMatrix) || !matrix4(worldMatrix)) throw new Error(`Invalid transform for component ${id}.`);
-    const geometry = item.geometry || null;
-    if (geometry && (!(geometry.positions instanceof Float32Array || Array.isArray(geometry.positions)) ||
-      !(geometry.indices instanceof Uint32Array || Array.isArray(geometry.indices)))) {
-      throw new Error(`Invalid geometry buffers for component ${id}.`);
+    const parentId = item.parentId == null ? null : String(item.parentId);
+    const derivedChildren = childrenByParent.get(id) || [];
+    const providedChildren = item.childIds == null ? derivedChildren : [...item.childIds].map(String);
+    if (new Set(providedChildren).size !== providedChildren.length) throw new Error(`Duplicate child reference in component ${id}.`);
+    for (const childId of derivedChildren) {
+      if (!providedChildren.includes(childId)) throw new Error(`Parent/child relationship mismatch between ${id} and ${childId}.`);
+    }
+    const geometry = normalizeGeometry(item.geometry, id);
+    const geometryId = item.geometryId == null ? null : String(item.geometryId);
+    const bounds = normalizeBounds(item.bounds, id);
+    const kind = String(item.kind || (geometry || geometryId ? "mesh" : "node"));
+    const triangleCount = item.triangleCount ?? (geometry ? geometry.indices.length / 3 : 0);
+    const vertexCount = item.vertexCount ?? (geometry ? geometry.positions.length / 3 : 0);
+    if (!Number.isSafeInteger(triangleCount) || triangleCount < 0 || !Number.isSafeInteger(vertexCount) || vertexCount < 0) {
+      throw new Error(`Invalid geometry counts for component ${id}.`);
     }
     return Object.freeze({
-      id, name: String(item.name || `Object ${index + 1}`), kind: item.kind || "mesh",
-      parentId: item.parentId == null ? null : String(item.parentId),
-      childIds: Object.freeze([...(item.childIds || [])].map(String)),
-      transform: Object.freeze({ localMatrix: Object.freeze([...localMatrix]), worldMatrix: Object.freeze([...worldMatrix]) }),
-      bounds: Object.freeze({ min: Object.freeze([...min]), max: Object.freeze([...max]), size: Object.freeze([...size]) }),
-      geometry, materialIds: Object.freeze([...(item.materialIds || [])].map(String)),
-      triangleCount: Number.isSafeInteger(item.triangleCount) ? item.triangleCount : geometry ? Math.floor(geometry.indices.length / 3) : 0,
-      vertexCount: Number.isSafeInteger(item.vertexCount) ? item.vertexCount : geometry ? geometry.positions.length / 3 : 0,
+      id, name: String(item.name || `Object ${index + 1}`), kind,
+      parentId, childIds: Object.freeze(providedChildren),
+      transform: Object.freeze({
+        localMatrix: Object.freeze(Array.from(localMatrix)),
+        worldMatrix: Object.freeze(Array.from(worldMatrix)),
+        matrixConvention: MATRIX_CONVENTION,
+        translation: finite3(transform.translation) ? Object.freeze([...transform.translation]) : null,
+        rotation: Array.isArray(transform.rotation) && transform.rotation.length === 4 && transform.rotation.every(Number.isFinite)
+          ? Object.freeze([...transform.rotation]) : null,
+        scale: finite3(transform.scale) ? Object.freeze([...transform.scale]) : null
+      }),
+      geometry, geometryId, bounds,
+      materialIds: Object.freeze([...(item.materialIds || [])].map(String)),
+      triangleCount, vertexCount,
       visible: item.visible !== false, selectable: item.selectable !== false,
-      metadata: Object.freeze({ ...(item.metadata || {}) })
+      sourceRef: Object.freeze(cloneRecord(item.sourceRef)),
+      metadata: Object.freeze(cloneRecord(item.metadata))
     });
   });
-  for (const component of normalized) {
-    if (component.parentId && !ids.has(component.parentId)) throw new Error(`Unknown parent ${component.parentId} for ${component.id}.`);
-    for (const childId of component.childIds) if (!ids.has(childId)) throw new Error(`Unknown child ${childId} for ${component.id}.`);
+  validateHierarchy(components);
+
+  const materials = (input.materials || []).map(normalizeMaterial);
+  const materialIds = new Set(materials.map(item => item.id));
+  for (const component of components) for (const id of component.materialIds) {
+    if (materials.length && !materialIds.has(id)) throw new Error(`Unknown material ${id} on component ${component.id}.`);
   }
-  const materialIds = new Set((input.materials || []).map(material => String(material.id)));
-  for (const component of normalized) for (const id of component.materialIds) {
-    if (materialIds.size && !materialIds.has(id)) throw new Error(`Unknown material ${id} on component ${component.id}.`);
+
+  const textures = (input.textures || []).map((item, index) => {
+    const texture = cloneRecord(item);
+    const id = String(texture.id ?? `texture-${index + 1}`);
+    return Object.freeze({ ...texture, id, metadata: Object.freeze(cloneRecord(texture.metadata)) });
+  });
+  const textureIds = new Set(textures.map(item => item.id));
+  for (const material of materials) for (const id of material.textureIds) {
+    if (textures.length && !textureIds.has(id)) throw new Error(`Unknown texture ${id} on material ${material.id}.`);
   }
+
+  const geometries = (input.geometries || []).map((item, index) => {
+    const geometry = cloneRecord(item);
+    const id = String(geometry.id ?? `geometry-${index + 1}`);
+    if (geometry.positions || geometry.indices) normalizeGeometry(geometry, id);
+    return Object.freeze({ ...geometry, id });
+  });
+  const geometryIds = new Set(geometries.map(item => item.id));
+  for (const component of components) {
+    if (component.geometryId && geometries.length && !geometryIds.has(component.geometryId)) {
+      throw new Error(`Unknown geometry ${component.geometryId} on component ${component.id}.`);
+    }
+  }
+
+  const capabilities = Object.freeze({
+    nativeHierarchy: source.format === "stl" ? false : Boolean(source.capabilities?.nativeHierarchy),
+    preservesTransforms: Boolean(source.capabilities?.preservesTransforms),
+    preservesMaterials: Boolean(source.capabilities?.preservesMaterials),
+    preservesTextures: Boolean(source.capabilities?.preservesTextures),
+    supportsInstances: Boolean(source.capabilities?.supportsInstances),
+    ...(cloneRecord(source.capabilities))
+  });
   return Object.freeze({
     contractVersion: ASSEMBLY_CONTRACT_VERSION,
     id: String(input.id || globalThis.crypto?.randomUUID?.() || `assembly-${Date.now()}`),
     name: String(input.name || source.name || "Untitled assembly"),
-    source: Object.freeze({ name: String(source.name || ""), format: String(source.format || "unknown").toLowerCase(),
-      sizeBytes: Number.isFinite(source.sizeBytes) ? source.sizeBytes : null, unit: source.unit || "unknown",
-      checksum: source.checksum || null }),
-    components: Object.freeze(normalized),
-    materials: Object.freeze((input.materials || []).map(item => Object.freeze({ ...item, id: String(item.id) }))),
-    roots: Object.freeze(normalized.filter(item => !item.parentId).map(item => item.id)),
+    source: Object.freeze({
+      name: String(source.name || ""), format: String(source.format || "unknown").toLowerCase(),
+      sizeBytes: Number.isFinite(source.sizeBytes) ? source.sizeBytes : null,
+      unit: String(source.unit || "unknown"), normalizedUnit: String(source.normalizedUnit || "mm"),
+      coordinateSystem: String(source.coordinateSystem || "unknown"),
+      upAxis: String(source.upAxis || "unknown"), handedness: String(source.handedness || "unknown"),
+      checksum: source.checksum || null, capabilities
+    }),
+    components: Object.freeze(components),
+    geometries: Object.freeze(geometries),
+    materials: Object.freeze(materials),
+    textures: Object.freeze(textures),
+    roots: Object.freeze(components.filter(item => !item.parentId).map(item => item.id)),
     warnings: Object.freeze([...(input.warnings || [])].map(String)),
-    metadata: Object.freeze({ ...(input.metadata || {}) })
+    metadata: Object.freeze(cloneRecord(input.metadata))
   });
 }
 
