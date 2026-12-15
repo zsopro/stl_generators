@@ -1,7 +1,7 @@
 # Quality Assessment Engine – fájltérkép
 
 **Elhelyezés:** `quality_assessment_engine/`  
-**Státusz:** tervezett szerkezet. A felsorolt fájlok a dokumentációs alapfájlokon kívül még nem tekinthetők létrehozottnak vagy implementáltnak.  
+**Státusz:** a dokumentációs alapfájlok és az első Geometry QA vertical slice kódja létrejött; a további felsorolt modulok tervezettek.  
 **Alapelv:** moduláris, tesztelhető és adapteralapú felépítés; a meglévő M06–M09 és 3D/Lézer motorok újrafelhasználása.
 
 ## 1. Jelenleg létrehozott dokumentáció
@@ -13,7 +13,16 @@ quality_assessment_engine/
 └── tervezet a tovabbiakban.md
 ```
 
-## 2. Tervezett forráskód-struktúra
+## 2. Ténylegesen létrehozott forráskód
+
+- core/assessmentResult.js
+- adapters/meshGeometryAdapter.js
+- tests/quality-assessment-engine.test.js
+- modositasi_naplo.md
+
+A Geometry adapter a meglévő js/intelligentMeshRepair/meshPatternAnalyzer.js modult használja.
+
+## 3. Tervezett forráskód-struktúra
 
 A konkrét technológiai és fájlnevek a kódintegrációs audit során véglegesítendők. Az alábbi struktúra logikai célstruktúra, nem állítás meglévő forrásfájlokról.
 
@@ -102,7 +111,7 @@ quality_assessment_engine/
     └── acceptance/
 ```
 
-## 3. Könyvtárak felelőssége
+## 4. Könyvtárak felelőssége
 
 | Könyvtár | Felelősség |
 |---|---|
@@ -119,7 +128,7 @@ quality_assessment_engine/
 | `monitoring/` | Regresszió, kalibráció és minőségváltozás figyelése |
 | `tests/` | Egység-, integrációs, regressziós és elfogadási tesztek |
 
-## 4. Integrációs szabályok
+## 5. Integrációs szabályok
 
 1. A QAE nem másolja át az M06 képelemző vagy az M07/M08 geometriai motorjának belső kódját.
 2. Az adapterek stabil, dokumentált bemeneti/kimeneti szerződéseket használnak.
@@ -128,7 +137,7 @@ quality_assessment_engine/
 5. A könyvtárban minden új fájl magyar nyelvű fejléc-kommenttel és világos felelősségleírással készüljön.
 6. A tervezett fájl csak akkor kerülhet „megvalósított” státuszba, ha ténylegesen létrejött és a hozzá tartozó tesztkapuk teljesültek.
 
-## 5. Tesztstruktúra
+## 6. Tesztstruktúra
 
 - **unit:** metrikák, pontozás, küszöbök, eredményséma.
 - **integration:** adapterek és modulok közötti adatátadás.
@@ -136,6 +145,6 @@ quality_assessment_engine/
 - **acceptance:** valós munkafolyamatok és felhasználói elfogadási feltételek.
 - **fixtures:** anonimizált vagy szintetikus, ismert elvárt eredményű tesztadatok.
 
-## 6. Fájltérkép karbantartása
+## 7. Fájltérkép karbantartása
 
 Minden új fájl létrehozásakor, áthelyezésekor vagy törlésekor ezt a térképet frissíteni kell. A tervezett és tényleges állapotot egyértelműen külön kell választani.
