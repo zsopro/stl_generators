@@ -1,7 +1,7 @@
 # Portré Relief Studio – fájltérkép
 
 **Repository:** `zsopro/stl_generators`  
-**Ág:** `feature/portrait-relief-studio`  
+**Ág:** `feature/multicolor-3mf`  
 **Dátum:** 2026-12-15
 
 ## Projektmappa
