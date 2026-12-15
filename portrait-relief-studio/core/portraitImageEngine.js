@@ -16,7 +16,7 @@ export function validateRgba(image) {
 
 export function createDefaultEditState() {
   return {
-    crop: { x: 0, y: 0, width: 1, height: 1 },
+    crop: { x: 0, y: 0, width: 1, height: 1 }, cropAspect: "free",
     rotation: 0, flipX: false, flipY: false,
     brightness: 0, contrast: 100, gamma: 1, localContrast: 0, noiseReduction: 0,
     toneShadows: 0, toneMidtones: 0, toneHighlights: 0,
