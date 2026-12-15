@@ -462,13 +462,14 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     const objectId = item.getAttribute("objectid");
     appendObject(objectId, parseTransform(item.getAttribute("transform")));
   }
+  const componentObjectCount = [...objects.values()].filter(object => object.type === "components").length;
   const skippedVertices = [...objects.values()].reduce((sum, object) => sum + object.skippedVertices, 0);
   const skippedTriangles = [...objects.values()].reduce((sum, object) => sum + object.skippedTriangles, 0);
   const partialWarnings = skippedVertices || skippedTriangles ? ["Részleges 3MF-import: " + skippedVertices + " hibás csúcs és " + skippedTriangles + " hibás háromszög kimaradt. A beolvasott érvényes geometria megmaradt."] : [];
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter", partial: partialWarnings.length > 0,
     materials, triangleMaterials: materials.length ? triangleMaterials : null,
-    importWarnings: [...partialWarnings, "A 3MF build és komponenshierarchia transzformációit a geometria összeolvasztásakor alkalmaztuk.", ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a geometria ettől függetlenül beolvasásra került."] : [])]
+    importWarnings: [...partialWarnings, ...(componentObjectCount ? ["A 3MF komponenshierarchia geometriája és transzformációi beolvasásra kerültek, de az objektumok egyetlen javítható hálóvá lettek összeolvasztva; az eredeti különálló objektumstruktúra nem marad meg."] : []), ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
   });
 }
 
