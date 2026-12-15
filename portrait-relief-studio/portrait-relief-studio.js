@@ -1,7 +1,8 @@
 import {
-  createDefaultEditState, transformRgba, cropRgba, prepareImage,
-  buildDepthMap, paintDepth, paintMask, calculateHistogram
+  createDefaultEditState, transformRgba, cropRgba,
+  paintDepth, paintMask, calculateHistogram
 } from "./core/portraitImageEngine.js";
+import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 
 const $ = id => document.getElementById(id);
@@ -90,11 +91,10 @@ function updateLabels() {
   $("depthBrushValue").textContent = $("depthBrush").value + " px";
   $("depthPaintValue").textContent = $("depthBrushValueInput").value + " / 255";
 }
-function getProcessedImage() {
+function getCroppedImage() {
   if (!rawImage) return null;
   const transformed = transformRgba(rawImage, { rotation: state.rotation, flipX: state.flipX, flipY: state.flipY });
-  const cropped = cropRgba(transformed, currentCrop());
-  return prepareImage(cropped, state);
+  return cropRgba(transformed, currentCrop());
 }
 function ensureMasks(width, height) {
   const length = width * height, crop = currentCrop();
@@ -140,22 +140,29 @@ function createEffectiveMask(width,height) {
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x<x0||x>=x1||y<y0||y>=y1)mask[y*width+x]=255;
   return mask;
 }
-function render() {
+async function render({ useWorker = true } = {}) {
   if (!rawImage) return;
   const token = ++renderToken;
   try {
-    preparedImage = getProcessedImage();
+    const cropped = getCroppedImage();
+    ensureMasks(cropped.width,cropped.height);
+    const depthSettings = {
+      depthMm:state.depthMm,
+      invertDepth:state.invertDepth,
+      backgroundMask:createEffectiveMask(cropped.width,cropped.height)
+    };
+    const pipeline = await runPortraitImagePipeline(cropped,state,depthSettings,{useWorker});
     if (token !== renderToken) return;
-    ensureMasks(preparedImage.width,preparedImage.height);
-    sourceCanvas.width=preparedImage.width; sourceCanvas.height=preparedImage.height;
-    sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
-    if ($("maskEnabled").checked) renderMaskOverlay(preparedImage);
-    drawRoiOverlay();
-    depthMap = buildDepthMap(preparedImage,{depthMm:state.depthMm,invertDepth:state.invertDepth,backgroundMask:createEffectiveMask(preparedImage.width,preparedImage.height)});
+    preparedImage = pipeline.result.prepared;
+    depthMap = pipeline.result.depthMap;
     for(let p=0;p<depthMap.depth.length;p++) if(state.depthTouched[p]) {
       depthMap.depth[p]=state.depthCorrections[p]; const i=p*4,v=depthMap.depth[p];
       depthMap.imageData.data[i]=depthMap.imageData.data[i+1]=depthMap.imageData.data[i+2]=v;
     }
+    sourceCanvas.width=preparedImage.width; sourceCanvas.height=preparedImage.height;
+    sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
+    if ($("maskEnabled").checked) renderMaskOverlay(preparedImage);
+    drawRoiOverlay();
     depthCanvas.width=depthMap.width; depthCanvas.height=depthMap.height;
     depthCtx.putImageData(new ImageData(new Uint8ClampedArray(depthMap.imageData.data),depthMap.width,depthMap.height),0,0);
     $("sourceCanvas").style.display=$("depthCanvas").style.display="block";
@@ -163,8 +170,12 @@ function render() {
     $("imageDimensions").textContent=preparedImage.width+" × "+preparedImage.height+" px";
     $("downloadDepth").disabled=false;
     renderHistogram(preparedImage); updateLabels();
-    setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm relief tartomány.");
-  } catch(error) { setStatus("Feldolgozási hiba: "+error.message); console.error(error); }
+    const mode=pipeline.workerUsed?"háttérszál":"főszál";
+    setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm · "+mode+" · "+Math.round(pipeline.durationMs)+" ms.");
+  } catch(error) {
+    if(error.name==="AbortError" || token!==renderToken)return;
+    setStatus("Feldolgozási hiba: "+error.message); console.error(error);
+  }
 }
 async function decodeBlob(blob) {
   let bitmap;
@@ -190,7 +201,7 @@ async function loadSource(blob,name) {
   state.depthTouched=new Uint8Array(image.width*image.height);
   history=[];redo=[];pendingSnapshot=null;
   $("portraitFileName").textContent=name||"Betöltött kép";
-  syncControls(); updateHistoryButtons(); render();
+  syncControls(); updateHistoryButtons(); await render();
 }
 fileInput.addEventListener("change",async()=>{
   const file=fileInput.files?.[0]; if(!file)return;
@@ -237,12 +248,12 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   if(!$("maskEnabled").checked)return;
   maskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
   const p=canvasPoint(event,sourceCanvas);
-  paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
+  paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointermove",event=>{
   if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render();return;}
   if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
-  paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
+  paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointerup",()=>{
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");return;}
