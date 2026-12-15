@@ -16,7 +16,7 @@ let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
 let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "";
 
-const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
+const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
   if (typeof structuredClone === "function") return structuredClone(value);
   if (ArrayBuffer.isView(value)) return new value.constructor(value);
@@ -70,6 +70,8 @@ function syncControls() {
     const node = $(id);
     if (id === "invert") node.checked = Boolean(state.invertDepth);
     else if (id === "depth") node.value = String(state.depthMm);
+    else if (id === "depthMapping") node.value = state.depthMapping || "linear";
+    else if (["depthGamma","edgePreserve","detailEnhance"].includes(id)) node.value = String(state[id] ?? (id === "depthGamma" ? 1 : 0));
     else if (["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights"].includes(id)) node.value = String(state[id] ?? 0);
   }
   $("cropLeft").value = String(state.cropLeft ?? 0); $("cropTop").value = String(state.cropTop ?? 0);
@@ -87,6 +89,9 @@ function updateLabels() {
   $("toneMidtonesValue").textContent = $("toneMidtones").value;
   $("toneHighlightsValue").textContent = $("toneHighlights").value;
   $("depthValue").textContent = $("depth").value + " mm";
+  $("depthGammaValue").textContent = Number($("depthGamma").value).toFixed(2);
+  $("edgePreserveValue").textContent = $("edgePreserve").value + "%";
+  $("detailEnhanceValue").textContent = $("detailEnhance").value + "%";
   for (const id of ["cropLeft","cropTop","cropRight","cropBottom"]) $(id+"Value").textContent = $(id).value + "%";
   $("maskBrushValue").textContent = $("maskBrush").value + " px";
   $("depthBrushValue").textContent = $("depthBrush").value + " px";
@@ -181,6 +186,10 @@ async function render({ useWorker = true } = {}) {
     const depthSettings = {
       depthMm:state.depthMm,
       invertDepth:state.invertDepth,
+      depthMapping:state.depthMapping,
+      depthGamma:state.depthGamma,
+      edgePreserve:state.edgePreserve,
+      detailEnhance:state.detailEnhance,
       backgroundMask:effectiveMask
     };
     const pipeline = await runPortraitImagePipeline(cropped,state,depthSettings,{useWorker});
@@ -244,12 +253,14 @@ fileInput.addEventListener("change",async()=>{
   try { await loadSource(file,file.name); }
   catch(error){setStatus(error.message);$("downloadDepth").disabled=true;}
 });
-for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
+for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
   const node=$(id);
   node.addEventListener("pointerdown",beginEdit); node.addEventListener("keydown",beginEdit);
   node.addEventListener("input",()=>{
     if(id==="invert") state.invertDepth=node.checked;
     else if(id==="depth") state.depthMm=Number(node.value);
+    else if(id==="depthMapping") state.depthMapping=node.value;
+    else if(["depthGamma","edgePreserve","detailEnhance"].includes(id)) state[id]=Number(node.value);
     else if(id.startsWith("crop")) {state[id]=Number(node.value);state.cropAspect="free";$("cropAspect").value="free";}
     else state[id]=Number(node.value);
     updateLabels(); render();
