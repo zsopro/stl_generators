@@ -249,3 +249,41 @@ test("M4 rejects duplicate layer identifiers and invalid layer dimensions",()=>{
   invalid.layers[1].width=3;
   assert.throws(()=>composePortraitLayers(invalid),/mérete vagy maszkja/);
 });
+
+
+test("M4 layer composition preserves the source depth map and adds local relief",()=>{
+  const stack=createPortraitLayerStack(3,1);
+  const feature=createPortraitLayer({
+    id:"nose",name:"Orr",kind:"detail",width:3,height:1,
+    zOffsetMm:0.5,reliefMm:2,mask:new Uint8Array([255,0,128])
+  });
+  stack.layers.push(feature);
+  const base={width:3,height:1,depth:new Uint8Array([64,128,255])};
+  const result=composePortraitLayers(stack,{baseDepthMap:base,baseDepthRangeMm:10});
+  assert.deepEqual(Array.from(result.baseDepthMm),[64/255*10,128/255*10,10]);
+  assert.ok(Math.abs(result.depthMm[0]-(64/255*10+2.5))<1e-5);
+  assert.ok(Math.abs(result.depthMm[1]-(128/255*10))<1e-5);
+  assert.ok(Math.abs(result.depthMm[2]-(10+0.5+2*(128/255)))<1e-5);
+  assert.equal(result.diagnostics.baseDepthPreserved,true);
+  assert.deepEqual(Array.from(base.depth),[64,128,255],"the input depth map must remain unchanged");
+});
+
+test("M4 composition rejects base depth maps with mismatched dimensions",()=>{
+  const stack=createPortraitLayerStack(2,2);
+  assert.throws(()=>composePortraitLayers(stack,{
+    baseDepthMap:{width:1,height:4,depth:new Uint8Array(4)}
+  }),/mérete nem egyezik/);
+});
+
+test("M4 hidden layers do not alter the preserved base depth",()=>{
+  const stack=createPortraitLayerStack(2,1);
+  stack.layers[1].mask.fill(255);
+  stack.layers[1].visible=false;
+  const result=composePortraitLayers(stack,{
+    baseDepthMap:{width:2,height:1,depth:new Uint8Array([32,224])},
+    baseDepthRangeMm:8
+  });
+  assert.ok(Math.abs(result.depthMm[0]-(32/255*8))<1e-5);
+  assert.ok(Math.abs(result.depthMm[1]-(224/255*8))<1e-5);
+  assert.equal(result.layerIndex[0],0);
+});
