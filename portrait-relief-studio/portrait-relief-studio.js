@@ -16,7 +16,13 @@ let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot =
 let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "";
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
-const clone = value => typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+function clone(value) {
+  if (typeof structuredClone === "function") return structuredClone(value);
+  if (ArrayBuffer.isView(value)) return new value.constructor(value);
+  if (Array.isArray(value)) return value.map(clone);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,clone(item)]));
+  return value;
+}
 function snapshot() {
   return { state: clone(state), depth: depthMap ? new Uint8ClampedArray(depthMap.depth) : null,
     touched: state.depthTouched ? new Uint8Array(state.depthTouched) : null };
@@ -55,6 +61,7 @@ function currentCrop() {
   if (left + right > 90) right = 90 - left;
   if (top + bottom > 90) bottom = 90 - top;
   $("cropRight").value = String(Math.max(0,right)); $("cropBottom").value = String(Math.max(0,bottom));
+  state.cropRight=right;state.cropBottom=bottom;
   return { x:left/100, y:top/100, width:(100-left-right)/100, height:(100-top-bottom)/100 };
 }
 function syncControls() {
