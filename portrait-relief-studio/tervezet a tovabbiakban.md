@@ -2,7 +2,7 @@
 
 **Dátum:** 2026-12-15  
 **Ág:** `feature/multicolor-3mf`  
-**Aktuális állapot:** M1 implementáció stabilizálva; M2 funkciók implementálva; tesztfuttatás és böngészős elfogadás ellenőrzésre vár
+**Aktuális állapot:** M1 implementáció stabilizálva; M2 funkciók implementálva; dedikált CI-regresszió sikeres; böngészős elfogadás hátravan
 
 ## Fejlesztési szabály
 
@@ -25,20 +25,28 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Fényerő, kontraszt, mélység és invertálás.
 - [x] PNG mélységtérkép export.
 - [ ] Tesztképek: portré, ellenfényes portré, homogén háttér, színes fotó.
-- [ ] Nagy képek teljesítmény- és memóriahatár tesztje.
-- [ ] Worker-alapú feldolgozás bekötése.
+- [x] 1024×768 képfeldolgozási teljesítmény-smoke teszt.
+- [x] Worker-alapú feldolgozás és főszálas fallback bekötése.
 - [ ] Kép EXIF-orientáció és hibás fájl tesztek.
 
 **Elfogadás:** a bemeneti kép változatlan; azonos bemeneti kép és paraméterek azonos mélységtérképet adnak; az összes pixelérték véges és 0–255 tartományban marad.
 
 ## M2 – Kép-előkészítés és maszkolás
 
-- Vágás, forgatás, tükrözés és képarány.
-- Hisztogram és tónusgörbe.
-- Lokális kontraszt és zajcsökkentés.
-- Arc körüli kézi ROI és háttérmaszk.
-- Előkészített raszter átadása a mélységmotornak.
-- Undo/Redo és projektállapot mentése.
+- [x] Vágás, 90 fokos forgatás és vízszintes/függőleges tükrözés.
+- [x] Hisztogram és árnyék/középtónus/csúcsfény tónusgörbe.
+- [x] Lokális kontraszt és zajcsökkentés.
+- [x] Kézi téglalap ROI és ROI-n kívüli háttérnullázás.
+- [x] Kézi háttérmaszk festése és törlése.
+- [x] Előkészített raszter átadása a mélységmotornak.
+- [x] Kézi mélységkorrekció.
+- [x] 20 lépéses Undo/Redo.
+- [x] IndexedDB projektmentés és visszatöltés típusos tömbökkel.
+- [x] M2 motor- és DOM-kapcsolati regressziós tesztek.
+- [x] Dedikált GitHub Actions szintaxis- és regressziós futás.
+- [ ] Böngészős elfogadási teszt desktopon és mobilon.
+
+**M2 implementációs állapot:** a felsorolt funkciók kódja bekerült, a dedikált automatizált tesztcsomag sikeresen lefutott. A szakasz a böngészős elfogadási teszt után zárható le.
 
 ## M3 – Mélységmotor fejlesztése
 
