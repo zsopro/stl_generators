@@ -11,6 +11,7 @@ import { serializeProjectState, deserializeProjectState } from "../portrait-reli
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
+import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -206,4 +207,45 @@ test("Customization adapter rejects mismatched image and depth dimensions",()=>{
     editState:createDefaultEditState(),image:fixture(2,2),
     depthMap:buildAdvancedDepthMap(fixture(3,3))
   }),/mérete nem egyezik/);
+});
+
+
+test("M4 creates and validates an isolated portrait layer stack",()=>{
+  const stack=createPortraitLayerStack(4,3);
+  assert.equal(stack.layers.length,2);
+  assert.equal(validatePortraitLayerStack(stack),stack);
+  assert.equal(stack.layers[0].mask.length,12);
+  assert.equal(stack.layers[0].mask[0],255);
+  assert.equal(stack.layers[1].mask[0],0);
+});
+
+test("M4 composes overlapping layers by Z offset and mask opacity",()=>{
+  const stack=createPortraitLayerStack(3,2);
+  const face=createPortraitLayer({id:"face",name:"Arc",kind:"face",width:3,height:2,zOffsetMm:1,reliefMm:4,mask:new Uint8Array([255,255,0,0,0,0])});
+  stack.layers.push(face);
+  const result=composePortraitLayers(stack);
+  assert.equal(result.depthMm[0],5);
+  assert.equal(result.layerIndex[0],2);
+  assert.equal(result.diagnostics.overlapPixels,2);
+  assert.equal(result.diagnostics.coveredPixels,6);
+  face.visible=false;
+  const hidden=composePortraitLayers(stack);
+  assert.equal(hidden.layerIndex[0],0);
+});
+
+test("M4 layer mask painting reuses the shared mask brush and validates dimensions",()=>{
+  const layer=createPortraitLayer({id:"hair",width:5,height:5});
+  paintPortraitLayerMask(layer,{x:2,y:2,radius:1,value:255});
+  assert.equal(layer.mask[12],255);
+  assert.equal(layer.mask[0],0);
+  assert.throws(()=>createPortraitLayer({id:"bad",width:2,height:2,mask:new Uint8Array(3)}),/maszk/);
+});
+
+test("M4 rejects duplicate layer identifiers and invalid layer dimensions",()=>{
+  const stack=createPortraitLayerStack(2,2);
+  stack.layers.push({...stack.layers[0]});
+  assert.throws(()=>validatePortraitLayerStack(stack),/nem egyediek/);
+  const invalid=createPortraitLayerStack(2,2);
+  invalid.layers[1].width=3;
+  assert.throws(()=>composePortraitLayers(invalid),/mérete vagy maszkja/);
 });
