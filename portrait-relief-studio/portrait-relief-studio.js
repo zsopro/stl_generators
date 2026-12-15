@@ -270,7 +270,6 @@ sourceCanvas.addEventListener("pointercancel",()=>{
 function applyDepthBrush(point) {
   const radius=Number($("depthBrush").value), value=Number($("depthBrushValueInput").value);
   const effectiveMask=createEffectiveMask(depthMap.width,depthMap.height);
-  const before=new Uint8ClampedArray(depthMap.depth);
   paintDepth(depthMap,{...point,radius,value,strength:.9});
   const cx=Math.round(point.x),cy=Math.round(point.y),r=Math.max(1,Math.round(radius));
   for(let y=Math.max(0,cy-r);y<=Math.min(depthMap.height-1,cy+r);y++)
