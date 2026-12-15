@@ -38,6 +38,7 @@ function restoreSnapshot(item) {
     }
   }
   if (item.touched) state.depthTouched = new Uint8Array(item.touched);
+  primeMaskGeometryKey();
   syncControls(); render();
 }
 function beginEdit() { if (!pendingSnapshot) pendingSnapshot = snapshot(); }
@@ -96,9 +97,19 @@ function getCroppedImage() {
   const transformed = transformRgba(rawImage, { rotation: state.rotation, flipX: state.flipX, flipY: state.flipY });
   return cropRgba(transformed, currentCrop());
 }
+function makeMaskGeometryKey(width,height) {
+  const crop=currentCrop();
+  return [width,height,state.rotation,state.flipX,state.flipY,crop.x,crop.y,crop.width,crop.height].join(":");
+}
+function primeMaskGeometryKey() {
+  if(!rawImage)return;
+  const transformed=transformRgba(rawImage,{rotation:state.rotation,flipX:state.flipX,flipY:state.flipY});
+  const cropped=cropRgba(transformed,currentCrop());
+  maskGeometryKey=makeMaskGeometryKey(cropped.width,cropped.height);
+}
 function ensureMasks(width, height) {
-  const length = width * height, crop = currentCrop();
-  const geometryKey = [width,height,state.rotation,state.flipX,state.flipY,crop.x,crop.y,crop.width,crop.height].join(":");
+  const length = width * height;
+  const geometryKey = makeMaskGeometryKey(width,height);
   const geometryChanged = geometryKey !== maskGeometryKey;
   if (geometryChanged || !(state.backgroundMask instanceof Uint8Array) || state.backgroundMask.length !== length) state.backgroundMask = new Uint8Array(length);
   if (geometryChanged || !(state.depthCorrections instanceof Uint8Array) || state.depthCorrections.length !== length) state.depthCorrections = new Uint8Array(length);
@@ -247,7 +258,7 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   if(!preparedImage)return;
   if($("roiEnabled").checked) {
     roiPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
-    roiStart=canvasPoint(event,sourceCanvas);updateRoi(roiStart);render();return;
+    roiStart=canvasPoint(event,sourceCanvas);updateRoi(roiStart);render({useWorker:false});return;
   }
   if(!$("maskEnabled").checked)return;
   maskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
@@ -337,7 +348,7 @@ $("loadProject").addEventListener("click",async()=>{
     if(!project.sourceBlob)throw new Error("A mentett projektből hiányzik a forráskép.");
     await loadSource(project.sourceBlob,project.name);
     state={...createDefaultEditState(),...project.state};
-    maskGeometryKey="";syncControls();render();setStatus("A mentett portréprojekt betöltve.");
+    primeMaskGeometryKey();syncControls();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
 $("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
