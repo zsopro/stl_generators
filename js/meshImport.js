@@ -195,8 +195,8 @@ async function readZipStrict(blob, limits) {
     const crc = view.getUint32(offset + 16, true), compressed = view.getUint32(offset + 20, true), expanded = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true), extraLength = view.getUint16(offset + 30, true), commentLen = view.getUint16(offset + 32, true);
     const localOffset = view.getUint32(offset + 42, true), end = offset + 46 + nameLength + extraLength + commentLen;
-    if (end > eocd || flags & 0x0001 || flags & 0x0008 || ![0, 8].includes(method) || localOffset + 30 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) {
-      throw new Error("A 3MF ZIP bejegyzése titkosított, adatleíró jelzést használ, vagy hibás.");
+    if (end > eocd || (flags & 0x0001) || (flags & 0x0040) || (flags & 0x2000) || ![0, 8].includes(method) || localOffset + 30 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) {
+      throw new Error("A 3MF ZIP bejegyzése titkosított, nem támogatott ZIP-funkciót használ, vagy hibás.");
     }
     const name = textDecoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
     if (name.startsWith("/") || name.split("/").includes("..") || entries.has(name)) throw new Error("A 3MF ZIP veszélyes vagy duplikált fájlútvonalat tartalmaz.");
@@ -204,11 +204,29 @@ async function readZipStrict(blob, limits) {
     const dataStart = localOffset + 30 + localNameLength + localExtraLength, dataEnd = dataStart + compressed;
     if (dataEnd > centralOffset) throw new Error("A 3MF ZIP bejegyzés adata átfed a központi könyvtárral.");
     const localName = textDecoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength));
-    if (localName !== name || view.getUint16(localOffset + 8, true) !== method) throw new Error("A 3MF ZIP helyi és központi fejléce eltér.");
+    const localFlags = view.getUint16(localOffset + 6, true);
+    if (localName !== name || view.getUint16(localOffset + 8, true) !== method || localFlags !== flags) throw new Error("A 3MF ZIP helyi és központi fejléce eltér.");
     expandedTotal += expanded; assertLimit(expandedTotal, limits.maxExpandedBytes, "A 3MF kibontott mérete");
     const compressedBytes = bytes.subarray(dataStart, dataEnd);
     const data = method === 0 ? compressedBytes.slice() : await inflateRaw(compressedBytes, expanded);
     if (data.length !== expanded || crc32(data) !== crc) throw new Error("Hibás méret vagy CRC32 a 3MF ZIP bejegyzésben: " + name);
+    if (flags & 0x0008) {
+      let descriptorOffset = dataEnd;
+      if (descriptorOffset + 4 <= centralOffset && view.getUint32(descriptorOffset, true) === 0x08074b50) descriptorOffset += 4;
+      if (descriptorOffset + 12 > centralOffset ||
+          view.getUint32(descriptorOffset, true) !== crc ||
+          view.getUint32(descriptorOffset + 4, true) !== compressed ||
+          view.getUint32(descriptorOffset + 8, true) !== expanded) {
+        throw new Error("A 3MF ZIP adatleíró rekordja hiányos vagy nem egyezik a központi könyvtárral: " + name);
+      }
+    } else {
+      const localCrc = view.getUint32(localOffset + 14, true);
+      const localCompressed = view.getUint32(localOffset + 18, true);
+      const localExpanded = view.getUint32(localOffset + 22, true);
+      if (localCrc !== crc || localCompressed !== compressed || localExpanded !== expanded) {
+        throw new Error("A 3MF ZIP helyi méret- vagy CRC-adata eltér a központi könyvtártól: " + name);
+      }
+    }
     entries.set(name, data);
     offset = end;
   }
