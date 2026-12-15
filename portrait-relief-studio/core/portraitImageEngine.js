@@ -7,7 +7,7 @@ const byte = value => Math.round(clamp(value, 0, 255));
 
 export function validateRgba(image) {
   if (!image || !Number.isInteger(image.width) || !Number.isInteger(image.height) ||
-      image.width < 1 || image.height < 1 || !image.data ||
+      image.width < 1 || image.height < 1 || !ArrayBuffer.isView(image.data) ||
       image.data.length !== image.width * image.height * 4) {
     throw new TypeError("Érvénytelen RGBA képadat.");
   }
@@ -49,8 +49,11 @@ export function cropRgba(image, crop = {}) {
 
 export function transformRgba(image, { rotation = 0, flipX = false, flipY = false } = {}) {
   validateRgba(image);
-  const angle = ((Math.round(rotation / 90) * 90) % 360 + 360) % 360;
-  if (![0, 90, 180, 270].includes(angle)) throw new RangeError("A forgatás csak 90 fokos lépésekben támogatott.");
+  const degrees = Number(rotation);
+  if (!Number.isFinite(degrees) || Math.abs(degrees / 90 - Math.round(degrees / 90)) > 1e-9) {
+    throw new RangeError("A forgatás csak 90 fokos lépésekben támogatott.");
+  }
+  const angle = ((Math.round(degrees / 90) * 90) % 360 + 360) % 360;
   const width = angle === 90 || angle === 270 ? image.height : image.width;
   const height = angle === 90 || angle === 270 ? image.width : image.height;
   const data = new Uint8ClampedArray(width * height * 4);
