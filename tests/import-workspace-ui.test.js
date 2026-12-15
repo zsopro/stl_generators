@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("import workspace connects file-picker changes to loadFile", async () => {
+  const source = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
+  assert.match(source, /modelFileInput\.addEventListener\(["']change["']/);
+  assert.match(source, /if\s*\(file\)\s*void\s+loadFile\(file\)/);
+});
+
+test("mesh import navigation and page use the agreed Hungarian labels", async () => {
+  const [directoryText, html] = await Promise.all([
+    readFile(new URL("../data/toolDirectory.json", import.meta.url), "utf8"),
+    readFile(new URL("../import.html", import.meta.url), "utf8")
+  ]);
+  const directory = JSON.parse(directoryText);
+  const mesh = directory.categories.find(category => category.id === "mesh");
+  assert.equal(mesh.items.find(item => item.id === "mesh-import").label, "Modell betöltése");
+  assert.match(html, /<title>Modell importálása és javítása/);
+  assert.match(html, /<h1>Modell importálása és javítása<\/h1>/);
+});
