@@ -74,11 +74,18 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M4 – Réteges portrékompozíció
 
-- Háttér, fő portré, haj/arc/ruha régiók kézi vagy képalapú rétegei.
-- Rétegenkénti Z-offset és reliefmagasság.
-- Rétegek közötti átmenetek, átfedések és varratok kezelése.
-- Maszkok topológiai ellenőrzése.
-- Rétegkompozíció mentés/visszaállítás.
+- [x] DOM-független réteg-adatmodell és verziózott stack-séma.
+- [x] Háttér- és főportré-réteg alapértelmezett létrehozása; automatikus szegmentálás nélkül.
+- [x] Rétegenkénti Z-offset, reliefmagasság, láthatóság és opacity.
+- [x] Maszkfestés a meglévő közös paintMask() újrafelhasználásával.
+- [x] Determinisztikus mélységi kompozíció, réteg-hozzárendelés és átfedési diagnosztika.
+- [x] Rétegazonosító-, méret- és paramétervalidációs tesztek.
+- [ ] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
+- [ ] Rétegenkénti maszkfestés és előnézet integrációja.
+- [ ] Átmenetek, varratkezelés és topológiai ellenőrzés.
+- [ ] Rétegstack projektmentése és visszaállítása.
+
+**M4 állapot:** az első core adatmodell és kompozíciós motor elkészült; a szerkesztőfelület és a geometriai integráció még hátravan.
 
 ## M5 – Dombormű-geometria
 
