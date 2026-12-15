@@ -10,10 +10,11 @@
 portrait-relief-studio/
 ├── index.html                         # Önálló szerkesztőoldal, közös platformfejléccel
 ├── portrait-relief-studio.css         # Reszponzív, saját szerkesztői stílusok
-├── portrait-relief-studio.js          # M1/M2 UI- és állapotvezérlő
+├── portrait-relief-studio.js          # M1–M3 UI- és állapotvezérlő
 ├── core/
-│   ├── portraitImageEngine.js
-│   ├── portraitDepthEngine.js\n│   ├── portraitCustomizationMetrics.js         # DOM-független kép-, tónus-, maszk- és mélységmotor
+│   ├── portraitImageEngine.js          # Alap kép-, tónus-, crop- és maszkfeldolgozás
+│   ├── portraitDepthEngine.js          # M3 mélységleképezés, simítás és depth metrikák
+│   ├── portraitCustomizationMetrics.js # Portré-specifikus testreszabási mérőadapter
 │   ├── portraitImageWorker.js         # Háttérszálas kép- és mélységfeldolgozás
 │   ├── portraitImageWorkerClient.js  # Worker kliens, megszakítás és főszálas fallback
 │   └── portraitProjectStore.js        # IndexedDB mentés és típusos tömbök szerializálása
@@ -45,7 +46,7 @@ portrait-relief-studio/
 | `js/exportDiagnostics.js` | Mesh/export diagnosztika |
 | `js/threeMFValidator.js` | 3MF validáció |
 | `js/undoManager.js` | Közös 20 lépéses Undo/Redo megoldás mintája |
-| `tests/portrait-relief-studio.test.js` | M1/M2 motor-, worker-fallback-, mentési és DOM-kapcsolati regressziós tesztek |
+| `tests/portrait-relief-studio.test.js` | M1–M3 motor-, customization-, worker-fallback-, mentési és DOM-kapcsolati regressziós tesztek |
 | `.github/workflows/portrait-relief-studio-regression.yml` | Ág-specifikus szintaxis- és regressziós CI |
 
 ## Következő saját modulok – tervezett
