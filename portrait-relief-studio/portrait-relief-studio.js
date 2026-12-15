@@ -13,7 +13,7 @@ const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.get
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
 let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, renderToken = 0, maskGeometryKey = "";
+let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "";
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
 const clone = value => typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
@@ -117,6 +117,22 @@ function renderMaskOverlay(image) {
   }
   sourceCtx.putImageData(new ImageData(overlay,image.width,image.height),0,0);
 }
+function drawRoiOverlay() {
+  if(!state.roi || state.roi.width<=0 || state.roi.height<=0)return;
+  sourceCtx.save();sourceCtx.strokeStyle="#fbbf24";sourceCtx.lineWidth=Math.max(1,preparedImage.width/500);
+  sourceCtx.setLineDash([8,5]);
+  sourceCtx.strokeRect(state.roi.x*preparedImage.width,state.roi.y*preparedImage.height,state.roi.width*preparedImage.width,state.roi.height*preparedImage.height);
+  sourceCtx.restore();
+}
+function createEffectiveMask(width,height) {
+  if(!$("roiLimitDepth").checked || !state.roi)return state.backgroundMask;
+  const mask=new Uint8Array(state.backgroundMask);
+  const x0=Math.max(0,Math.floor(state.roi.x*width)),y0=Math.max(0,Math.floor(state.roi.y*height));
+  const x1=Math.min(width,Math.ceil((state.roi.x+state.roi.width)*width));
+  const y1=Math.min(height,Math.ceil((state.roi.y+state.roi.height)*height));
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x<x0||x>=x1||y<y0||y>=y1)mask[y*width+x]=255;
+  return mask;
+}
 function render() {
   if (!rawImage) return;
   const token = ++renderToken;
@@ -127,7 +143,8 @@ function render() {
     sourceCanvas.width=preparedImage.width; sourceCanvas.height=preparedImage.height;
     sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
     if ($("maskEnabled").checked) renderMaskOverlay(preparedImage);
-    depthMap = buildDepthMap(preparedImage,{depthMm:state.depthMm,invertDepth:state.invertDepth,backgroundMask:state.backgroundMask});
+    drawRoiOverlay();
+    depthMap = buildDepthMap(preparedImage,{depthMm:state.depthMm,invertDepth:state.invertDepth,backgroundMask:createEffectiveMask(preparedImage.width,preparedImage.height)});
     for(let p=0;p<depthMap.depth.length;p++) if(state.depthTouched[p]) {
       depthMap.depth[p]=state.depthCorrections[p]; const i=p*4,v=depthMap.depth[p];
       depthMap.imageData.data[i]=depthMap.imageData.data[i+1]=depthMap.imageData.data[i+2]=v;
@@ -199,18 +216,35 @@ function canvasPoint(event,canvas) {
   const rect=canvas.getBoundingClientRect();
   return {x:(event.clientX-rect.left)/rect.width*canvas.width,y:(event.clientY-rect.top)/rect.height*canvas.height};
 }
+function updateRoi(point) {
+  const x=Math.max(0,Math.min(preparedImage.width,point.x)),y=Math.max(0,Math.min(preparedImage.height,point.y));
+  const x0=Math.min(roiStart.x,x),y0=Math.min(roiStart.y,y);
+  state.roi={x:x0/preparedImage.width,y:y0/preparedImage.height,width:Math.abs(x-roiStart.x)/preparedImage.width,height:Math.abs(y-roiStart.y)/preparedImage.height};
+}
 sourceCanvas.addEventListener("pointerdown",event=>{
-  if(!$("maskEnabled").checked||!preparedImage)return;
+  if(!preparedImage)return;
+  if($("roiEnabled").checked) {
+    roiPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
+    roiStart=canvasPoint(event,sourceCanvas);updateRoi(roiStart);render();return;
+  }
+  if(!$("maskEnabled").checked)return;
   maskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
   const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
 });
 sourceCanvas.addEventListener("pointermove",event=>{
+  if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render();return;}
   if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
 });
-sourceCanvas.addEventListener("pointerup",()=>{if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}});
-sourceCanvas.addEventListener("pointercancel",()=>{if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}});
+sourceCanvas.addEventListener("pointerup",()=>{
+  if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");return;}
+  if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
+});
+sourceCanvas.addEventListener("pointercancel",()=>{
+  if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");}
+  if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
+});
 function applyDepthBrush(point) {
   const radius=Number($("depthBrush").value), value=Number($("depthBrushValueInput").value);
   paintDepth(depthMap,{...point,radius,value,strength:.9});
@@ -276,6 +310,8 @@ $("loadProject").addEventListener("click",async()=>{
     maskGeometryKey="";syncControls();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
+$("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
+$("roiLimitDepth").addEventListener("change",render);
 $("maskBrush").addEventListener("input",updateLabels);
 $("depthBrush").addEventListener("input",updateLabels);
 $("depthBrushValueInput").addEventListener("input",updateLabels);
