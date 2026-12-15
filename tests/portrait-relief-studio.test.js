@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   validateRgba, createDefaultEditState, normalizeCrop, cropRgba,
   transformRgba, calculateHistogram, prepareImage, buildDepthMap,
@@ -103,4 +104,13 @@ test("M2 project serialization preserves typed-array masks and ROI state",()=>{
   assert.deepEqual(Array.from(restored.backgroundMask),[0,127,255]);
   assert.deepEqual(Array.from(restored.depthCorrections),[3,4,5]);
   assert.deepEqual(restored.roi,state.roi);
+});
+
+test("M2 editor script references only IDs present in its HTML document",()=>{
+  const html=readFileSync(new URL("../portrait-relief-studio/index.html",import.meta.url),"utf8");
+  const script=readFileSync(new URL("../portrait-relief-studio/portrait-relief-studio.js",import.meta.url),"utf8");
+  const ids=new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]));
+  const references=new Set([...script.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match=>match[1]));
+  const missing=[...references].filter(id=>!ids.has(id));
+  assert.deepEqual(missing,[]);
 });
