@@ -33,11 +33,10 @@ function inspectText(bytes) {
     &&firstLines.some(line=>/^f\s+\S+\s+\S+\s+\S+/.test(line)))
     return {format:"obj",kind:"obj-text",confidence:"probable"};
   if(sample.startsWith("{")){
-    try{
-      const json=JSON.parse(sample);
-      if(json?.asset?.version&&Array.isArray(json.nodes)&&Array.isArray(json.scenes))
-        return {format:"gltf",kind:"gltf-json",confidence:"strong"};
-    }catch{}
+    const header=sample.slice(0,Math.min(sample.length,65536));
+    if(/"asset"\s*:\s*\{[^}]*"version"\s*:/s.test(header)
+      &&(/"meshes"\s*:\s*\[/.test(header)||/"nodes"\s*:\s*\[/.test(header)))
+      return {format:"gltf",kind:"gltf-json",confidence:"probable"};
   }
   return null;
 }
