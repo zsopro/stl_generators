@@ -78,7 +78,7 @@ test("M2 manual depth brush only changes pixels within its radius",()=>{
   const map=buildDepthMap(fixture(9,9));
   const before=new Uint8ClampedArray(map.depth);
   paintDepth(map,{x:4,y:4,radius:2,value:255,strength:1});
-  assert.notEqual(map.depth[4*9+4],before[4*9+4]);
+  assert.equal(map.depth[4*9+4],255);
   assert.equal(map.depth[0],before[0]);
 });
 
