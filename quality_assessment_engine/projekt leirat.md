@@ -143,6 +143,7 @@ Ezekhez a megfelelő platformmodulokat használja, és azok eredményeit érték
 
 - A core/assessmentResult.js adja a verziózott QAE eredményborítékot.
 - Az adapters/meshGeometryAdapter.js a meglévő IMR analyzeMeshPatterns() elemzőt használja; nem duplikál topológiai algoritmust.
+- Az adapters/meshRepairAssessmentAdapter.js a forrás- és candidate háló külön Geometry QA-ját futtatja, a results/assessmentComparison.js pedig azonos profilverzió mellett összeveti a findingokat és numerikus metrikákat.
 - A baseline Geometry QA méri a csúcs-/háromszögszámot, határéleket, boundary loopokat, nem-manifold éleket, winding-konfliktusokat, degenerált és duplikált lapokat, nem használt csúcsokat és összefüggő komponenseket.
 - A pontszám szándékosan null, mert nincs elfogadott és kalibrált súlyozási profil.
 - Az adapters/meshRepairAssessmentAdapter.js külön értékeli a javítás előtti forrás- és az utáni jelölthálót; a results/assessmentComparison.js csak azonos profilverziójú, teljes értékeléseket hasonlít össze.
