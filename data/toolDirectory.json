@@ -72,6 +72,13 @@
           "href": "studio.html?open=lithophane"
         },
         {
+          "id": "portrait-relief-studio",
+          "label": "Portré dombormű készítő",
+          "desc": "Portréfotóból JavaScript-alapú mélységtérkép és réteges dombormű előkészítése, parametrikus kerettel és nyomtatható 3D kimenettel. AI nélkül működik; későbbi AI-bővítésre előkészítve.",
+          "status": "live",
+          "href": "portrait-relief-studio/index.html"
+        },
+        {
           "id": "3d-text",
           "label": "3D szöveg és felirat",
           "desc": "Domború, vésett és ívelt 3D feliratok.",
