@@ -481,7 +481,7 @@ $("layerVisible").addEventListener("change",()=>{const layer=getSelectedLayer();
 for(const [id,key] of [["layerOpacity","opacity"],["layerZOffset","zOffsetMm"],["layerRelief","reliefMm"]]) {
   $(id).addEventListener("input",()=>{const layer=getSelectedLayer();if(!layer)return;layer[key]=Number($(id).value);syncLayerControls();renderLayerPreview();});
 }
-\n$("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
+$("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
 $("roiLimitDepth").addEventListener("change",render);
 $("maskBrush").addEventListener("input",updateLabels);
 $("depthBrush").addEventListener("input",updateLabels);
