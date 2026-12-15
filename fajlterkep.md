@@ -752,3 +752,24 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 ## Architektúra és migráció
 - docs/architecture/project-identity-and-host-migration.md – A két repository elkülönített fejlesztési határai, a saját tárhelyre költözés célarchitektúrája és a GitHub runtime-függőség nélküli telepítési elfogadási feltételek.
+
+
+## 2026-12-15 – Generátormodulok és kulcstartó határainak pontosítása
+
+### Litofán és Dombormű generátormodulok
+- `js/generatorRegistry.js` – A beépített Litofán és Dombormű generátorok központi regisztere.
+- `js/generators/lithophane/model.js`, `js/generators/lithophane/inspector.js` – Litofán-specifikus modellalgoritmus és Inspector.
+- `js/generators/emboss/model.js`, `js/generators/emboss/inspector.js` – Dombormű-specifikus modellalgoritmus és Inspector.
+- `tests/generator-modules.test.js`, `tests/lithophane-controls.test.js`, `tests/editor-inline-syntax.test.js` – A generátorregiszter, a modell- és Inspector-szétválasztás, valamint a Litofán vezérlők regressziói.
+- A régi közös geometriai és UI-segédmodulok a fő fájltérkép korábbi szakaszaiban maradnak; az új generátormodulok nem másolják át ezeket.
+
+### Kulcstartó modul
+- `keychain.html`, `css/keychain.css`, `js/keychain.js` – Önálló kulcstartó szerkesztő és felülete.
+- `js/fonts/fontCatalog.js`, `js/fonts/fontPicker.js`, `js/fonts/fontGeometry.js` – Közös betűkatalógus, választó és OpenType-alapú geometria.
+- `tests/font-system.test.js` – A betűkatalógus és választó regressziós tesztjei.
+- `js/keychain.js` a közös `EditorHistory`, `StudioAssetAdapters`, glTF adapter és Export Manager szolgáltatásokat használja; ezek nem kulcstartó-specifikus másolatok.
+
+### Modulhatárok
+- A Litofán és Dombormű generátorok külön modell- és Inspector-modulokat használnak a `generatorRegistry.js` regiszteren keresztül.
+- A Kulcstartó önálló szerkesztőmodul, de a betű-, asset- és export-szolgáltatásokat közösen használja.
+- A fájltérkép a fájlok szerepét rögzíti; a tényleges betöltési útvonalakat a statikus import- és HTML entrypoint audit külön igazolja.
