@@ -44,6 +44,9 @@ initializePlatformHeader("parametric3d");
         <h2>2. Kép igazítása</h2>
         <div class="prs-button-row"><button id="rotateLeft" type="button">↶ 90°</button><button id="rotateRight" type="button">↷ 90°</button><button id="flipX" type="button">Tükrözés ↔</button><button id="flipY" type="button">Tükrözés ↕</button></div>
         <p class="prs-hint">Kivágás a szélek behúzásával, százalékos értékekkel.</p>
+        <label class="prs-control" for="cropAspect">Képarány – vágási előbeállítás
+          <select id="cropAspect"><option value="free">Szabad</option><option value="1">1:1 · négyzet</option><option value="1.333333">4:3</option><option value="1.5">3:2</option><option value="1.777778">16:9</option><option value="0.666667">2:3 · álló</option><option value="0.75">3:4 · álló</option></select>
+        </label>
         <div class="prs-control"><label for="cropLeft">Bal szél <output id="cropLeftValue">0%</output></label><input id="cropLeft" type="range" min="0" max="40" value="0"></div>
         <div class="prs-control"><label for="cropTop">Felső szél <output id="cropTopValue">0%</output></label><input id="cropTop" type="range" min="0" max="40" value="0"></div>
         <div class="prs-control"><label for="cropRight">Jobb szél <output id="cropRightValue">0%</output></label><input id="cropRight" type="range" min="0" max="40" value="0"></div>
