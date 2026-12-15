@@ -22,7 +22,11 @@ Branch: `feature/multicolor-3mf`
 
 ## M1 – Formátumfelismerés
 - [x] Meglévő formátum-regiszter újrafelhasználása.
-- [ ] Magic-byte/tartalom-alapú felismerés és kiterjesztés-ellenőrzés.
+- [x] GLB magic-byte és fejlécméret-ellenőrzés.
+- [x] STL ASCII/bináris, PLY, OBJ és glTF tartalomalapú előzetes felismerése.
+- [x] Kiterjesztés és felismerhető tartalom eltérésének elutasítása.
+- [x] 3MF ZIP-konténer felismerése; a belső OPC/3MF validációt a meglévő importáló végzi.
+- [ ] Valós, sérült és határeset formátum-fixture tesztek; teljes M1 lezáró audit.
 
 ## M2 – Belső szerkezet feltérképezése
 - [x] Közös inspector belépési pont.
@@ -49,7 +53,8 @@ Branch: `feature/multicolor-3mf`
 
 ## M6 – Kiválasztó
 - [x] Egyedi/többszörös kijelölés, összes kijelölése/törlése, snapshot.
-- [ ] Keresés, szűrés, csoportos és inverz kijelölés, akadálymentességi audit.
+- [x] Alkatrésznév szerinti kliensoldali keresés.
+- [ ] Típus-/anyag-/szín szerinti szűrés, csoportos és inverz kijelölés, akadálymentességi audit.
 
 ## M7 – Editor routing
 - [x] Editorfüggetlen callback és adapter-regiszter alap.
