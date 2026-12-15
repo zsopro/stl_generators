@@ -2,7 +2,7 @@
 
 **Projekt:** Quality Assessment Engine (QAE)  
 **Munk branch:** `feature/multicolor-3mf`  
-**Státusz:** elfogadott fejlesztési koncepció; a szakaszok nem tekintendők megvalósítottnak.  
+**Státusz:** elfogadott fejlesztési koncepció; a teljes QAE szakaszai továbbra sem tekintendők késznek. 2026-12-15-én elkészült az első, korlátozott Mesh Geometry QA vertical slice.  
 **Fejlesztési elv:** előbb stabil, determinisztikus mérési alap, utána AI-értelmezés és kalibráció, végül platformintegráció és bővítés.
 
 ---
@@ -23,7 +23,13 @@ Kötelező sorrend:
 
 A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálható, de a függő modulok hiányzó képességeit nem szabad késznek feltüntetni vagy QAE-ben megkettőzni.
 
-## 2. Fejlesztési státuszjelölések
+## 2. Párhuzamos Mesh Quality Assessment Integration munkasáv
+
+A teljes QAE M06–M09 függőségi sorrendje változatlan. Ezzel párhuzamosan megengedett egy szűk, determinisztikus Mesh Geometry QA vertical slice fejlesztése a már meglévő 3D hálóelemző újrafelhasználásával. Ez nem jelenti az M07 lezárását, nem helyettesíti az M08/M09-et, és nem ad gyártási minősítést.
+
+**2026-12-15 állapot:** az első eredményséma és mesh adapter implementálva; az eredmény pontszámot nem ad, a nem vizsgált területeket kifejezetten felsorolja.
+
+## 3. Fejlesztési státuszjelölések
 
 - **[TERVEZETT]** elfogadott cél, implementáció nélkül.
 - **[FOLYAMATBAN]** a fejlesztés megkezdődött, de az elfogadási kapu nem teljesült.
@@ -32,7 +38,7 @@ A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálha
 - **[ELFOGADOTT]** az adott szakasz minden kötelező elfogadási feltétele teljesült.
 - **[BLOKKOLT]** külső függőség vagy feltárt hiba miatt nem folytatható.
 
-## 3. A QAE 12 fejlesztési szakasza
+## 4. A QAE 12 fejlesztési szakasza
 
 ### S0 – Audit és stabilizálás
 - M06–M09 meglévő képességeinek, API-inak és adatmodelljeinek felmérése.
@@ -150,7 +156,7 @@ A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálha
 
 ---
 
-## 4. Kiemelt architekturális szabályok
+## 5. Kiemelt architekturális szabályok
 
 1. **Mérés előbb, AI utána.** Az AI értelmez, magyaráz és javasol; a mérést determinisztikus motorok végzik.
 2. **Nincs párhuzamos M06/M07/M08/M09.** A QAE adaptereken keresztül újrahasználja a meglévő modulokat.
@@ -160,7 +166,7 @@ A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálha
 6. **Kritikus hibák elsőbbsége.** Magas átlagpontszám nem írhat felül blokkoló hibát.
 7. **Regresszióvédelem.** A QAE integrációja nem ronthatja a már működő generátorokat, szerkesztőket és exportfolyamatokat.
 
-## 5. Első tényleges fejlesztési feladatok
+## 6. Első tényleges fejlesztési feladatok
 
 A függőségi sorrend miatt a QAE teljes implementációja előtt:
 
@@ -170,4 +176,4 @@ A függőségi sorrend miatt a QAE teljes implementációja előtt:
 - M09 megvalósítása és validálása;
 - a QAE S0 auditjának elvégzése a tényleges modul-API-k alapján.
 
-Ezek után kezdhető a QAE S1–S5 determinisztikus alapmotorának implementációja.
+Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implementációja. A korlátozott Mesh Geometry QA vertical slice már párhuzamosan használható és továbbfejleszthető, de csak a dokumentált képességei határain belül.
