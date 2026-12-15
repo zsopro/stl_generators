@@ -1,0 +1,173 @@
+# Quality Assessment Engine – további fejlesztési terv
+
+**Projekt:** Quality Assessment Engine (QAE)  
+**Munk branch:** `feature/multicolor-3mf`  
+**Státusz:** elfogadott fejlesztési koncepció; a szakaszok nem tekintendők megvalósítottnak.  
+**Fejlesztési elv:** előbb stabil, determinisztikus mérési alap, utána AI-értelmezés és kalibráció, végül platformintegráció és bővítés.
+
+---
+
+## 1. Függőségek és fejlesztési sorrend
+
+A QAE nem kezdheti meg a teljes körű implementációt a rá épülő geometriai és gyártási alapok stabilizálása előtt.
+
+Kötelező sorrend:
+
+1. M06 képelemzés auditja és stabilizálása.
+2. M07 2D geometriai/topológiai feldolgozás teljes lezárása.
+3. M08 2D–3D geometriai integráció.
+4. M09 Unified Manufacturing Pipeline.
+5. QAE S0–S5: audit és determinisztikus alapmotor.
+6. QAE S6–S8: AI-értelmezés, visszacsatolás, kalibráció.
+7. QAE S9–S12: platformintegráció, felület, monitoring és bővíthetőség.
+
+A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálható, de a függő modulok hiányzó képességeit nem szabad késznek feltüntetni vagy QAE-ben megkettőzni.
+
+## 2. Fejlesztési státuszjelölések
+
+- **[TERVEZETT]** elfogadott cél, implementáció nélkül.
+- **[FOLYAMATBAN]** a fejlesztés megkezdődött, de az elfogadási kapu nem teljesült.
+- **[MEGVALÓSÍTOTT]** a kód elkészült, de nem feltétlenül teljes körűen validált.
+- **[TESZTELT]** az előírt automatizált tesztek sikeresek.
+- **[ELFOGADOTT]** az adott szakasz minden kötelező elfogadási feltétele teljesült.
+- **[BLOKKOLT]** külső függőség vagy feltárt hiba miatt nem folytatható.
+
+## 3. A QAE 12 fejlesztési szakasza
+
+### S0 – Audit és stabilizálás
+- M06–M09 meglévő képességeinek, API-inak és adatmodelljeinek felmérése.
+- A duplikált funkciók és hiányzó mérési pontok azonosítása.
+- A QAE integrációs határainak és adatforrásainak rögzítése.
+- Tesztadatok, ismert hibás és jó minták előkészítése.
+
+**Elfogadási kapu:** dokumentált modul- és függőségtérkép; minden szükséges mérésnek van kijelölt forrása; nincs indokolatlan párhuzamos motor.
+
+### S1 – Core és egységes adatmodell
+- Quality Assessment API és verziózott eredményséma.
+- Assessment Core és futtatási kontextus.
+- Egységes hiba-, figyelmeztetés-, kockázat- és bizonyítékmodell.
+- Futtatási azonosító, időbélyeg, profilverzió és motorverzió.
+- Hibás/hiányos bemenet és részleges eredmény kezelése.
+
+**Elfogadási kapu:** séma- és szerződéstesztek; determinisztikus eredmény-összeállítás; hiányzó adat nem válik automatikusan sikeres státusszá.
+
+### S2 – Image QA
+- Felbontás, képméret, részletesség és zaj elemzése.
+- Fényerő, kontraszt, tónustartomány és dinamikatartomány.
+- Élesség, elmosódás és lokális részletvesztés becslése.
+- Kontúr- és régióstatisztikák felhasználása az M06 eredményeiből.
+- Célprofil szerinti értékelés: litofán, domborítás, lézeres raszter és más képvezérelt feladatok.
+
+**Elfogadási kapu:** ismert tesztképeken reprodukálható metrikák; profilfüggő értékelés; a mérési korlátok és bizonytalanságok dokumentálva.
+
+### S3 – Geometry QA
+- 2D kontúrok és vektoros objektumok ellenőrzése.
+- Nyitott kontúrok, önmetszések, duplikációk és degenerált elemek vizsgálata.
+- Topológiai konzisztencia, lyukak és összefüggő régiók kezelése.
+- 3D hálók: zártság, manifold jelleg, normálok, metszések és érvénytelen elemek.
+- M07/M08 és 3D Core eredményeinek adapteres felhasználása.
+
+**Elfogadási kapu:** ismert jó/hibás geometriai mintakészlet; helyes hibabesorolás; nincs csendes geometriai adatvesztés.
+
+### S4 – Manufacturing QA
+- Modell és gép munkaterületének kompatibilitása.
+- Anyag- és gépprofilokhoz kötött követelmények.
+- Falvastagság, túlnyúlás, támaszigény és orientációs kockázatok, ahol a motor támogatja.
+- Export- és gyártási paraméterek konzisztenciája.
+- M09 gyártási pipeline eredményeinek felhasználása.
+
+**Elfogadási kapu:** a támogatott gép-/anyagprofilokhoz tesztelt szabályok; nem támogatott feltételek egyértelmű jelzése.
+
+### S5 – Pontozási és súlyozási rendszer
+- Profilvezérelt pontozás.
+- Részpontszámok és összesített értékelés.
+- Súlyok, küszöbök és kritikus hibák külön kezelése.
+- „Sikeres / figyelmeztetés / hibás / nem értékelhető” státuszok.
+- Pontszám és indoklás visszakövethetősége.
+
+**Elfogadási kapu:** azonos bemenet + motorverzió + profilverzió reprodukálható eredményt ad; kritikus hiba nem rejthető el átlagolással.
+
+### S6 – AI Interpreter
+- Determinisztikus mérési eredmények és vizuális bizonyítékok értelmezése.
+- Emberileg érthető hibamagyarázatok.
+- Valószínű okok és következmények elkülönítése.
+- Javítási javaslatok és prioritásuk megfogalmazása.
+- Bizonytalanság és hiányzó bizonyítékok kifejezett jelzése.
+
+**Elfogadási kapu:** az AI nem találhat ki mért adatot; minden állítás visszavezethető bizonyítékra vagy jelölt következtetésre; bizonytalan esetben nem adhat hamis bizonyosságot.
+
+### S7 – Visszacsatolás és újraértékelés
+- Javítás előtti és utáni eredmények összehasonlítása.
+- Felhasználó által elfogadott/elutasított javaslatok rögzítése.
+- Újraértékelési folyamat és változáskimutatás.
+- Javítások mellékhatásainak és regresszióinak jelzése.
+
+**Elfogadási kapu:** minden javítás külön művelet; eredeti bemenet megőrzött; előtte/utána összehasonlítás reprodukálható.
+
+### S8 – Kalibráció és validáció
+- Metrikák és pontozási küszöbök kalibrálása reprezentatív mintákon.
+- Referencia-adathalmaz és elvárt eredmények kialakítása.
+- Téves pozitív és téves negatív eredmények mérése.
+- Profilverziók közötti változások regressziós ellenőrzése.
+- AI-magyarázatok minőségének külön értékelése.
+
+**Elfogadási kapu:** dokumentált validációs eredmények; ismert korlátok; küszöb- vagy súlyváltozás csak verziózottan kerülhet ki.
+
+### S9 – Platformmodul-integráció
+- M06, M07, M08, M09 adapterek.
+- 3D Core, hálójavítás, generátorok, lézeres és exportmodulok bekötése.
+- Egységes értékelési hívás és eredménykezelés.
+- Modulonkénti kompatibilitási és regressziós tesztek.
+
+**Elfogadási kapu:** az integrált modulok szerződéstesztjei sikeresek; a QAE nem töri meg a meglévő munkafolyamatokat.
+
+### S10 – Dashboard és felhasználói felület
+- Összesített minőségi állapot és részpontszámok.
+- Hibák, figyelmeztetések, bizonyítékok és kockázatok megjelenítése.
+- Javítási javaslatok és várható hatásuk.
+- Bizonytalanság, hiányzó vizsgálatok és korlátozások látható jelzése.
+- Mobil- és asztali használhatóság.
+
+**Elfogadási kapu:** a felhasználó meg tudja különböztetni a mért tényt, az algoritmikus következtetést és az AI magyarázatát; a kritikus hibák jól láthatók.
+
+### S11 – Automatizált monitoring
+- Minőségi regressziók figyelése.
+- Profil- és metrikaváltozások hatásának követése.
+- Hibaarányok, futási idők és sikertelen értékelések mérése.
+- Regressziós minták automatikus futtatása.
+- Riasztási és diagnosztikai jelentések.
+
+**Elfogadási kapu:** ismert regressziók detektálhatók; a monitoring nem módosít automatikusan forrásmodellt vagy gyártási beállítást.
+
+### S12 – Bővíthetőség és hosszú távú intelligencia
+- Új értékelési profilok és metrikák bővíthető regisztrációja.
+- Új generátorok, anyagok, gépek és exportformátumok csatlakoztatása.
+- Kalibrált visszajelzési adatok felhasználása ellenőrzött módon.
+- Profil- és adapterkompatibilitás kezelése.
+- Későbbi tanuló/ajánló képességek előkészítése validált adatokkal.
+
+**Elfogadási kapu:** új profil vagy adapter a meglévő QAE Core módosítása nélkül, dokumentált szerződéssel és tesztekkel csatlakoztatható.
+
+---
+
+## 4. Kiemelt architekturális szabályok
+
+1. **Mérés előbb, AI utána.** Az AI értelmez, magyaráz és javasol; a mérést determinisztikus motorok végzik.
+2. **Nincs párhuzamos M06/M07/M08/M09.** A QAE adaptereken keresztül újrahasználja a meglévő modulokat.
+3. **Nincs észrevétlen automatikus javítás.** Minden beavatkozás külön, visszavonható és naplózott.
+4. **Bizonytalanság kötelező jelzése.** Hiányos bizonyítékból nem születhet kategorikus minősítés.
+5. **Verziózott profilok és eredmények.** A korábbi értékelések később is értelmezhetők és összehasonlíthatók legyenek.
+6. **Kritikus hibák elsőbbsége.** Magas átlagpontszám nem írhat felül blokkoló hibát.
+7. **Regresszióvédelem.** A QAE integrációja nem ronthatja a már működő generátorokat, szerkesztőket és exportfolyamatokat.
+
+## 5. Első tényleges fejlesztési feladatok
+
+A függőségi sorrend miatt a QAE teljes implementációja előtt:
+
+- M06 állapotának és adatmodelljének ellenőrzése;
+- M07 lezárása a fennmaradó geometriai és elfogadási tesztekkel;
+- M08 megvalósítása és validálása;
+- M09 megvalósítása és validálása;
+- a QAE S0 auditjának elvégzése a tényleges modul-API-k alapján.
+
+Ezek után kezdhető a QAE S1–S5 determinisztikus alapmotorának implementációja.
