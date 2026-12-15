@@ -3,7 +3,7 @@
 **Projekt:** Portré dombormű készítő (Portrait Relief Studio)  
 **Repository:** `zsopro/stl_generators`  
 **Fejlesztési ág:** `feature/multicolor-3mf`  
-**Állapot:** M0 – önálló projektváz és első képfeldolgozási prototípus  
+**Állapot:** M1 implementáció stabilizálva; M2 képelőkészítő és kézi maszkoló munkafolyamat implementálva; automatizált/böngészős validáció folyamatban  
 **Dátum:** 2026-12-15
 
 ## 1. Cél és hatókör
@@ -58,16 +58,16 @@ A projekt különálló marad a meglévő Dombormű és Litofán generátoroktó
 - **Export Adapter:** validált mesh átadása STL/3MF exportnak.
 - **AI Adapter Interface:** későbbi opcionális bővítési pont, jelenleg üres szerződés; nincs AI-kód vagy hálózati hívás.
 
-## 6. Első prototípus állapota
+## 6. M1 stabilizálás és M2 képfeldolgozás állapota
 
-Az első munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi prototípus:
+A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi implementáció:
 - képfájl betöltése;
 - eredeti kép és szürkeárnyalatos mélységtérkép előnézete;
 - JS luminancia-alapú mélységképzés;
 - fényerő, kontraszt, mélység és invertálás állítása;
-- mélységtérkép PNG-ként exportálása.
+- mélységtérkép PNG-ként exportálása;\n- 90 fokos forgatás és vízszintes/függőleges tükrözés;\n- százalékos kivágás és aránykorlát;\n- fényerő, kontraszt, gamma, helyi kontraszt, árnyék/középtónus/csúcsfény tónusgörbe és zajcsökkentés;\n- hisztogram;\n- kézi háttérmaszk festése és törlése;\n- kézi téglalap ROI kijelölés, opcionális ROI-n kívüli háttérnullázás;\n- kézi mélységfestés;\n- 20 lépéses Undo/Redo;\n- IndexedDB projektmentés, Blob forrásképpel és típushelyes maszkadatokkal;\n- 30 MB fájlméret- és 2048 px feldolgozási oldal-limit.
 
-**Nem kész még:** szemantikus arcfelismerés, valódi 3D relief mesh, réteggeometria, keretmesh, 3D előnézet-integráció, quality engine bekötés, STL/3MF export. Ezeket a prototípus nem állítja késznek.
+**Nem kész még:** automatikus szemantikus arcfelismerés, valódi 3D relief mesh, réteggeometria, keretmesh, 3D előnézet-integráció, quality engine bekötés, STL/3MF export. A kézi ROI nem arcfelismerés. Az automatizált tesztcsomag bekerült, de a GitHub Actions futási eredménye és a böngészős elfogadási teszt még nincs igazolva.
 
 ## 7. Minőségi alapelvek
 
