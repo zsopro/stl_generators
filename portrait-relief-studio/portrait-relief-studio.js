@@ -11,9 +11,9 @@ const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
 const depthCtx = depthCanvas.getContext("2d", { willReadFrequently: true });
 const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.getContext("2d");
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
-let sourceBlob = null, sourceBitmap = null, rawImage = null, preparedImage = null, depthMap = null;
+let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, pointerActive = false, renderToken = 0;
+let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, renderToken = 0, maskGeometryKey = "";
 
 const controls = ["brightness","contrast","gamma","localContrast","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
 const clone = value => typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
@@ -50,9 +50,12 @@ function fitSize(width, height) {
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 function currentCrop() {
-  const left = Number($("cropLeft").value) / 100, top = Number($("cropTop").value) / 100;
-  const right = Number($("cropRight").value) / 100, bottom = Number($("cropBottom").value) / 100;
-  return { x:left, y:top, width:Math.max(.05,1-left-right), height:Math.max(.05,1-top-bottom) };
+  let left = Number($("cropLeft").value), right = Number($("cropRight").value);
+  let top = Number($("cropTop").value), bottom = Number($("cropBottom").value);
+  if (left + right > 90) right = 90 - left;
+  if (top + bottom > 90) bottom = 90 - top;
+  $("cropRight").value = String(Math.max(0,right)); $("cropBottom").value = String(Math.max(0,bottom));
+  return { x:left/100, y:top/100, width:(100-left-right)/100, height:(100-top-bottom)/100 };
 }
 function syncControls() {
   for (const id of controls) {
@@ -83,10 +86,13 @@ function getProcessedImage() {
   return prepareImage(cropped, state);
 }
 function ensureMasks(width, height) {
-  const length = width * height;
-  if (!(state.backgroundMask instanceof Uint8Array) || state.backgroundMask.length !== length) state.backgroundMask = new Uint8Array(length);
-  if (!(state.depthCorrections instanceof Uint8Array) || state.depthCorrections.length !== length) state.depthCorrections = new Uint8Array(length);
-  if (!(state.depthTouched instanceof Uint8Array) || state.depthTouched.length !== length) state.depthTouched = new Uint8Array(length);
+  const length = width * height, crop = currentCrop();
+  const geometryKey = [width,height,state.rotation,state.flipX,state.flipY,crop.x,crop.y,crop.width,crop.height].join(":");
+  const geometryChanged = geometryKey !== maskGeometryKey;
+  if (geometryChanged || !(state.backgroundMask instanceof Uint8Array) || state.backgroundMask.length !== length) state.backgroundMask = new Uint8Array(length);
+  if (geometryChanged || !(state.depthCorrections instanceof Uint8Array) || state.depthCorrections.length !== length) state.depthCorrections = new Uint8Array(length);
+  if (geometryChanged || !(state.depthTouched instanceof Uint8Array) || state.depthTouched.length !== length) state.depthTouched = new Uint8Array(length);
+  maskGeometryKey = geometryKey;
 }
 function renderHistogram(image) {
   const { bins, analyzed } = calculateHistogram(image);
@@ -98,11 +104,14 @@ function renderHistogram(image) {
   $("analysisSummary").textContent = analyzed.toLocaleString("hu-HU") + " nem átlátszó képpont · " + bins.filter(Boolean).length + " használt tónusbin.";
 }
 function renderMaskOverlay(image) {
-  const overlay = sourceCtx.createImageData(image.width,image.height);
+  const overlay = new Uint8ClampedArray(image.data);
   for(let p=0;p<state.backgroundMask.length;p++) if(state.backgroundMask[p]>=128) {
-    const i=p*4; overlay.data[i]=255; overlay.data[i+1]=75; overlay.data[i+2]=90; overlay.data[i+3]=92;
+    const i=p*4, alpha=.42;
+    overlay[i]=Math.round(overlay[i]*(1-alpha)+255*alpha);
+    overlay[i+1]=Math.round(overlay[i+1]*(1-alpha)+65*alpha);
+    overlay[i+2]=Math.round(overlay[i+2]*(1-alpha)+85*alpha);
   }
-  sourceCtx.putImageData(overlay,0,0);
+  sourceCtx.putImageData(new ImageData(overlay,image.width,image.height),0,0);
 }
 function render() {
   if (!rawImage) return;
@@ -188,38 +197,40 @@ function canvasPoint(event,canvas) {
 }
 sourceCanvas.addEventListener("pointerdown",event=>{
   if(!$("maskEnabled").checked||!preparedImage)return;
-  pointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
+  maskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
   const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
 });
 sourceCanvas.addEventListener("pointermove",event=>{
-  if(!pointerActive)return;const p=canvasPoint(event,sourceCanvas);
+  if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render();
 });
-sourceCanvas.addEventListener("pointerup",()=>{if(pointerActive){pointerActive=false;commitEdit("Háttérmaszk festése");}});
-sourceCanvas.addEventListener("pointercancel",()=>{pointerActive=false;commitEdit("Háttérmaszk festése");});
+sourceCanvas.addEventListener("pointerup",()=>{if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}});
+sourceCanvas.addEventListener("pointercancel",()=>{if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}});
+function applyDepthBrush(point) {
+  const radius=Number($("depthBrush").value), value=Number($("depthBrushValueInput").value);
+  paintDepth(depthMap,{...point,radius,value,strength:.9});
+  const cx=Math.round(point.x),cy=Math.round(point.y),r=Math.max(1,Math.round(radius));
+  for(let y=Math.max(0,cy-r);y<=Math.min(depthMap.height-1,cy+r);y++)
+    for(let x=Math.max(0,cx-r);x<=Math.min(depthMap.width-1,cx+r);x++)
+      if(Math.hypot(x-cx,y-cy)<=r) state.depthTouched[y*depthMap.width+x]=1;
+  state.depthCorrections.set(depthMap.depth);
+}
 depthCanvas.addEventListener("pointerdown",event=>{
   if(!$("depthBrushEnabled").checked||!depthMap)return;
-  pointerActive=true;depthCanvas.setPointerCapture(event.pointerId);beginEdit();
-  const p=canvasPoint(event,depthCanvas);
-  paintDepth(depthMap,{...p,radius:Number($("depthBrush").value),value:Number($("depthBrushValueInput").value),strength:.9});
-  state.depthCorrections.set(depthMap.depth);state.depthTouched.fill(1);renderDepthOnly();
+  depthPointerActive=true;depthCanvas.setPointerCapture(event.pointerId);beginEdit();
+  applyDepthBrush(canvasPoint(event,depthCanvas));renderDepthOnly();
 });
 depthCanvas.addEventListener("pointermove",event=>{
-  if(!pointerActive||!$("depthBrushEnabled").checked||!depthMap)return;
-  const p=canvasPoint(event,depthCanvas);
-  paintDepth(depthMap,{...p,radius:Number($("depthBrush").value),value:Number($("depthBrushValueInput").value),strength:.9});
-  state.depthCorrections.set(depthMap.depth);
-  // Only pixels changed by the brush are marked; unchanged pixels remain generated from the image.
-  for(let i=0;i<depthMap.depth.length;i++) if(depthMap.depth[i]!==state.depthCorrections[i]) state.depthTouched[i]=1;
-  renderDepthOnly();
+  if(!depthPointerActive||!$("depthBrushEnabled").checked||!depthMap)return;
+  applyDepthBrush(canvasPoint(event,depthCanvas));renderDepthOnly();
 });
 function renderDepthOnly(){
   if(!depthMap)return;
   depthCtx.putImageData(new ImageData(new Uint8ClampedArray(depthMap.imageData.data),depthMap.width,depthMap.height),0,0);
 }
-depthCanvas.addEventListener("pointerup",()=>{if(pointerActive){pointerActive=false;commitEdit("Mélységfestés");}});
-depthCanvas.addEventListener("pointercancel",()=>{pointerActive=false;commitEdit("Mélységfestés");});
+depthCanvas.addEventListener("pointerup",()=>{if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
+depthCanvas.addEventListener("pointercancel",()=>{if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
 $("undoBtn").addEventListener("click",()=>{
   if(!history.length)return;redo.push(snapshot());restoreSnapshot(history.pop());
   $("historyStatus").textContent="Visszavonva";updateHistoryButtons();
@@ -229,9 +240,10 @@ $("redoBtn").addEventListener("click",()=>{
   $("historyStatus").textContent="Újra végrehajtva";updateHistoryButtons();
 });
 $("resetAll").addEventListener("click",()=>{if(!rawImage)return;mutate("Minden beállítás visszaállítása",()=>{
-  state=createDefaultEditState();state.backgroundMask=new Uint8Array(rawImage.width*rawImage.height);
-  state.depthCorrections=new Uint8Array(rawImage.width*rawImage.height);state.depthTouched=new Uint8Array(rawImage.width*rawImage.height);
-  syncControls();
+  state=createDefaultEditState();state.cropLeft=state.cropTop=state.cropRight=state.cropBottom=0;
+  state.backgroundMask=new Uint8Array(preparedImage.width*preparedImage.height);
+  state.depthCorrections=new Uint8Array(preparedImage.width*preparedImage.height);state.depthTouched=new Uint8Array(preparedImage.width*preparedImage.height);
+  maskGeometryKey="";syncControls();
 });});
 $("downloadDepth").addEventListener("click",()=>{
   if(!depthMap)return;
@@ -254,9 +266,10 @@ $("loadProject").addEventListener("click",async()=>{
   try {
     const project=await loadPortraitProject();
     if(!project){setStatus("Nem található korábban mentett portréprojekt.");return;}
+    if(!project.sourceBlob)throw new Error("A mentett projektből hiányzik a forráskép.");
     await loadSource(project.sourceBlob,project.name);
     state={...createDefaultEditState(),...project.state};
-    syncControls();render();setStatus("A mentett portréprojekt betöltve.");
+    maskGeometryKey="";syncControls();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
 $("maskBrush").addEventListener("input",updateLabels);
