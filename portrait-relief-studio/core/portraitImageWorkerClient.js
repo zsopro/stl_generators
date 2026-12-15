@@ -30,10 +30,10 @@ function runMainThread(image, imageSettings, depthSettings, requestId) {
   });
 }
 
-export function runPortraitImagePipeline(image, imageSettings = {}, depthSettings = {}) {
+export function runPortraitImagePipeline(image, imageSettings = {}, depthSettings = {}, { useWorker = true } = {}) {
   cancelPortraitProcessing();
   const requestId = ++requestSequence;
-  if (typeof Worker === "undefined") return runMainThread(image, imageSettings, depthSettings, requestId);
+  if (!useWorker || typeof Worker === "undefined") return runMainThread(image, imageSettings, depthSettings, requestId);
 
   let worker;
   try {
