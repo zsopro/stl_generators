@@ -17,6 +17,15 @@ test("detects PLY from its content header",async()=>{
  const result=await detectAssemblyFileFormat(namedBlob("ply\nformat ascii 1.0\nelement vertex 0\nend_header\n","mesh.ply"));
  assert.equal(result.format,"ply");assert.equal(result.confidence,"strong");
 });
+test("detects glTF JSON content without requiring optional scene arrays",async()=>{
+ const json=JSON.stringify({asset:{version:"2.0"},meshes:[{primitives:[]}]});
+ const result=await detectAssemblyFileFormat(namedBlob(json,"scene.gltf"));
+ assert.equal(result.format,"gltf");
+});
+test("detects OBJ geometry declarations",async()=>{
+ const obj="# simple mesh\\nv 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3";
+ assert.equal((await detectAssemblyFileFormat(namedBlob(obj,"mesh.obj"))).format,"obj");
+});
 test("detects ASCII STL content",async()=>{
  const stl="solid sample\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid sample";
  assert.equal((await detectAssemblyFileFormat(namedBlob(stl,"mesh.stl"))).kind,"ascii-stl");
