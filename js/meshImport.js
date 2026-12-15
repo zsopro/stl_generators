@@ -425,6 +425,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     const object = objects.get(objectId);
     if (!object) throw new Error("A 3MF build vagy komponens ismeretlen objektumra hivatkozik: " + objectId);
     if (ancestry.includes(objectId)) throw new Error("A 3MF komponenshierarchia körkörös hivatkozást tartalmaz: " + [...ancestry, objectId].join(" → "));
+    if (ancestry.length >= 128) throw new Error("A 3MF komponenshierarchia túllépi a biztonságos 128 szintű mélységet.");
     if (object.type === "components") {
       const nextAncestry = [...ancestry, objectId];
       for (const component of object.components) appendObject(component.objectid, composeTransform(matrix, component.transform), nextAncestry);
