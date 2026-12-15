@@ -12,3 +12,14 @@
 Manifold is used by the Parametric 3D Studio for Boolean union, subtraction and intersection. It is designed to operate on solid manifold triangle meshes and produce manifold output. Input meshes that cannot be converted to valid Manifold solids are rejected; the application must not silently repair or accept them as valid Boolean operands.
 
 The Manifold package is loaded on demand, so the geometry kernel is not downloaded until the first Boolean operation. The application does not bundle or modify the upstream WASM binary.
+
+## 2D polygon Boolean geometry
+
+- Package: `polygon-clipping@0.15.7`
+- Upstream: https://github.com/mfogel/polygon-clipping
+- Package registry: https://www.npmjs.com/package/polygon-clipping
+- Browser delivery: jsDelivr ESM endpoint; lazily imported by `js/vector/polygonBoolean.js` on first 2D Boolean operation.
+- Algorithm: Martínez–Rueda–Feito polygon clipping; union, intersection, difference and multipolygon/hole support.
+- License: MIT.
+
+The adapter validates Vector Document compoundPath inputs and validates reconstructed compoundPath outputs. The dependency is not bundled into the repository. Browser use therefore requires access to the configured CDN endpoint.

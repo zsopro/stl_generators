@@ -744,3 +744,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - docs/existing-capabilities-inventory-and-editor-levels.md – első forrásleltár, meglévő termékek és közös modulok, exportstátusz, S1/S2/S3 szerkesztőszintek, projektátadási követelmények és egyszerű szerkesztőkkel indítandó termékek. Az audit folytatandó: importgráf, alkalmazásonkénti mentés/export, valós böngészős elfogadási tesztek.
 
 - M09 Unified Manufacturing Pipeline.md – A verziózott gyártási munkacsomag, gép-/anyagprofilok, közös validáció, becslés és adapteres export specifikációja.
+
+- js/vector/polygonBoolean.js – DOM-független 2D Boolean adapter compoundPath ↔ GeoJSON MultiPolygon átalakítással; lazy polygon-clipping backend és M06 topológiai validálás.
+- tests/vector-boolean-operations.test.js – M07.3.7 Boolean adapter-szerződés, lyukmegőrzés, többkomponensű/üres eredmény és hibás geometria regressziótesztjei.

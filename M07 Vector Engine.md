@@ -305,3 +305,15 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Zárolt vagy rejtett réteg objektumai közvetlen parancshívással sem módosíthatók; a parancsok üres eredménnyel térnek vissza, és nem hoznak létre felesleges Undo-lépést.
 - Új regressziók fedik a zárolt és szerkeszthető rétegek vegyes kijelölését.
 - Ez célzott M07.5 keményítés, nem jelenti a CommandBus lézeres UI-integrációjának vagy a teljes M07-nek a lezárását.
+
+
+## 2026-12-15 – M07.3.7 2D Boolean adapter – első implementáció
+
+- Új `js/vector/polygonBoolean.js`: Vector Document `compoundPath` és GeoJSON MultiPolygon közötti DOM-független adapter.
+- Támogatott műveletek: union, subtract/difference és intersect/intersection.
+- A bemeneteket az M06 `validateCompoundPath()` ellenőrzi; a külső kontúrok és lyukak parent-kapcsolata megmarad a GeoJSON operandusban.
+- Az eredmény több különálló compoundPath objektumként tér vissza; a külső/lyuk gyűrűk és szülőazonosítók validáltan épülnek fel. Az üres geometriai eredmény explicit `empty: true`, nem hibás kontúr.
+- Választott backend: `polygon-clipping@0.15.7`, MIT licenc, Martinez–Rueda–Feito algoritmus. A könyvtár csak az első Boolean műveletnél töltődik be CDN-ről; a backend injektálható, így a core és a tesztek DOM-függetlenek.
+- A tesztcsomag lefedi a bemeneti lyuktopológiát, a három művelet backend-leképezését, többkomponensű eredményt, üres eredményt és hibás bemenet/kimenet elutasítását.
+- Fontos korlát: a mostani teszt backend-injektálási és adapter-szerződés teszt, nem az upstream könyvtár tényleges algoritmusának futtatása. A CDN-es valós böngészős integrációt és a teljes M07 CI futását külön ellenőrizni kell.
+- A meglévő egyszerű miter/bevel `offsetRing()` változatlan maradt; komplex offset tisztítás és round join továbbra is nyitott.
