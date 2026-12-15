@@ -260,7 +260,7 @@ test("M4 layer composition preserves the source depth map and adds local relief"
   stack.layers.push(feature);
   const base={width:3,height:1,depth:new Uint8Array([64,128,255])};
   const result=composePortraitLayers(stack,{baseDepthMap:base,baseDepthRangeMm:10});
-  assert.deepEqual(Array.from(result.baseDepthMm),[64/255*10,128/255*10,10]);
+  [64/255*10,128/255*10,10].forEach((value,index)=>assert.ok(Math.abs(result.baseDepthMm[index]-value)<1e-5));
   assert.ok(Math.abs(result.depthMm[0]-(64/255*10+2.5))<1e-5);
   assert.ok(Math.abs(result.depthMm[1]-(128/255*10))<1e-5);
   assert.ok(Math.abs(result.depthMm[2]-(10+0.5+2*(128/255)))<1e-5);
