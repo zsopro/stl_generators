@@ -2,7 +2,7 @@
 
 **Dátum:** 2026-12-15  
 **Ág:** `feature/multicolor-3mf`  
-**Aktuális állapot:** M1 implementáció stabilizálva; M2 funkciók implementálva; dedikált CI-regresszió sikeres; böngészős elfogadás hátravan
+**Aktuális állapot:** M1–M3 implementálva; M4 első rétegkezelő UI-integráció elkészült; friss CI-ellenőrzés szükséges; böngészős elfogadás hátravan
 
 ## Fejlesztési szabály
 
@@ -80,12 +80,12 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Maszkfestés a meglévő közös paintMask() újrafelhasználásával.
 - [x] Determinisztikus mélységi kompozíció, réteg-hozzárendelés és átfedési diagnosztika.
 - [x] Rétegazonosító-, méret- és paramétervalidációs tesztek.
-- [ ] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
-- [ ] Rétegenkénti maszkfestés és előnézet integrációja.
+- [x] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
+- [x] Rétegenkénti kézi maszkfestés és külön kompozíciós előnézet integrációja.
 - [ ] Átmenetek, varratkezelés és topológiai ellenőrzés.
-- [ ] Rétegstack projektmentése és visszaállítása.
+- [x] Rétegstack projektmentése és visszaállítása a meglévő IndexedDB projektállapotban (regressziós mentési teszt még bővítendő).
 
-**M4 állapot:** az első core adatmodell és kompozíciós motor elkészült; a szerkesztőfelület és a geometriai integráció még hátravan.
+**M4 állapot:** a core, alapmélység-megőrző kompozíció és első rétegpanel UI elkészült. A rétegstack a projektállapot része. Hátravan a böngészős elfogadás, a varrat-/átmenetkezelés, a topológiai ellenőrzés és az M5 geometriai integráció.
 
 ## M5 – Dombormű-geometria
 
