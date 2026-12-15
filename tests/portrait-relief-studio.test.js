@@ -1,0 +1,104 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  validateRgba, createDefaultEditState, normalizeCrop, cropRgba,
+  transformRgba, calculateHistogram, prepareImage, buildDepthMap,
+  paintDepth, paintMask, imageDataFromDepth
+} from "../portrait-relief-studio/core/portraitImageEngine.js";
+import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
+
+function fixture(width=2,height=2) {
+  const data=new Uint8ClampedArray(width*height*4);
+  for(let p=0;p<width*height;p++){
+    const v=p*50;
+    data[p*4]=data[p*4+1]=data[p*4+2]=v;
+    data[p*4+3]=255;
+  }
+  return {width,height,data};
+}
+
+test("M1 validates RGBA input and rejects malformed buffers",()=>{
+  assert.equal(validateRgba(fixture()).width,2);
+  assert.throws(()=>validateRgba({width:2,height:2,data:new Uint8Array(4)}),/RGBA/);
+  assert.throws(()=>validateRgba({width:0,height:2,data:new Uint8Array(0)}),/RGBA/);
+});
+
+test("M1 crop clamps coordinates and returns a detached pixel buffer",()=>{
+  const source=fixture(3,2),before=new Uint8ClampedArray(source.data);
+  const cropped=cropRgba(source,{x:1/3,y:0,width:2/3,height:1});
+  assert.equal(cropped.width,2);
+  assert.equal(cropped.height,2);
+  assert.deepEqual(Array.from(source.data),Array.from(before));
+  assert.notEqual(cropped.data.buffer,source.data.buffer);
+  assert.deepEqual(normalizeCrop({x:0.9,y:0.9,width:1,height:1}),{x:0.9,y:0.9,width:0.09999999999999998,height:0.09999999999999998});
+});
+
+test("M2 rotates and flips pixels in exact right-angle transforms",()=>{
+  const source={width:2,height:1,data:new Uint8ClampedArray([10,0,0,255,200,0,0,255])};
+  const rotated=transformRgba(source,{rotation:90});
+  assert.equal(rotated.width,1);
+  assert.equal(rotated.height,2);
+  assert.equal(rotated.data[0],10);
+  assert.equal(rotated.data[4],200);
+  const flipped=transformRgba(source,{flipX:true});
+  assert.equal(flipped.data[0],200);
+  assert.throws(()=>transformRgba(source,{rotation:45}),/90 fokos/);
+});
+
+test("M1 histogram ignores fully transparent pixels",()=>{
+  const source=fixture(2,1);source.data[7]=0;
+  const result=calculateHistogram(source);
+  assert.equal(result.analyzed,1);
+  assert.equal(result.bins.reduce((sum,n)=>sum+n,0),1);
+});
+
+test("M2 tonal controls and denoise produce finite detached RGBA pixels",()=>{
+  const source=fixture(8,8),before=new Uint8ClampedArray(source.data);
+  const prepared=prepareImage(source,{brightness:12,contrast:130,gamma:1.1,localContrast:35,noiseReduction:25,toneShadows:15,toneMidtones:-10,toneHighlights:20});
+  assert.equal(prepared.data.length,source.data.length);
+  assert.ok(prepared.data.every(Number.isFinite));
+  assert.notEqual(prepared.data.buffer,source.data.buffer);
+  assert.deepEqual(Array.from(source.data),Array.from(before));
+});
+
+test("M1 depth map is bounded, deterministic and honors background mask",()=>{
+  const source=fixture(2,2),mask=new Uint8Array([0,255,0,0]);
+  const first=buildDepthMap(source,{depthMm:8,backgroundMask:mask});
+  const second=buildDepthMap(source,{depthMm:8,backgroundMask:mask});
+  assert.deepEqual(Array.from(first.depth),Array.from(second.depth));
+  assert.equal(first.depth[1],0);
+  assert.ok(first.depth.every(value=>value>=0&&value<=255));
+  assert.equal(first.depthMm,8);
+  assert.equal(imageDataFromDepth(first).data.length,16);
+});
+
+test("M2 manual depth brush only changes pixels within its radius",()=>{
+  const map=buildDepthMap(fixture(9,9));
+  const before=new Uint8ClampedArray(map.depth);
+  paintDepth(map,{x:4,y:4,radius:2,value:255,strength:1});
+  assert.notEqual(map.depth[4*9+4],before[4*9+4]);
+  assert.equal(map.depth[0],before[0]);
+});
+
+test("M2 background brush validates and paints a mask",()=>{
+  const mask=new Uint8Array(25);
+  paintMask(mask,5,5,{x:2,y:2,radius:1,value:255});
+  assert.equal(mask[12],255);
+  assert.equal(mask[0],0);
+  assert.throws(()=>paintMask(new Uint8Array(2),5,5,{x:0,y:0}),/maszk/);
+});
+
+test("M2 project serialization preserves typed-array masks and ROI state",()=>{
+  const state=createDefaultEditState();
+  state.backgroundMask=new Uint8Array([0,127,255]);
+  state.depthCorrections=new Uint8ClampedArray([3,4,5]);
+  state.depthTouched=new Uint8Array([0,1,1]);
+  state.roi={x:.1,y:.2,width:.6,height:.5};
+  const restored=deserializeProjectState(serializeProjectState(state));
+  assert.ok(restored.backgroundMask instanceof Uint8Array);
+  assert.ok(restored.depthCorrections instanceof Uint8ClampedArray);
+  assert.ok(restored.depthTouched instanceof Uint8Array);
+  assert.deepEqual(Array.from(restored.backgroundMask),[0,127,255]);
+  assert.deepEqual(Array.from(restored.depthCorrections),[3,4,5]);
+  assert.deepEqual(restored.roi,state.roi);
+});
