@@ -83,7 +83,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
 - [x] Rétegenkénti kézi maszkfestés és külön kompozíciós előnézet integrációja.
 - [ ] Átmenetek, varratkezelés és topológiai ellenőrzés.
-- [x] Rétegstack projektmentése és visszaállítása a meglévő IndexedDB projektállapotban (regressziós mentési teszt még bővítendő).
+- [x] Rétegstack projektmentése és visszaállítása a meglévő IndexedDB projektállapotban; a típusos rétegmaszkok szerializációja regressziós teszttel ellenőrizve.
 
 **M4 állapot:** a core, alapmélység-megőrző kompozíció és első rétegpanel UI elkészült. A rétegstack a projektállapot része. Hátravan a böngészős elfogadás, a varrat-/átmenetkezelés, a topológiai ellenőrzés és az M5 geometriai integráció.
 
