@@ -17,7 +17,10 @@ quality_assessment_engine/
 
 - core/assessmentResult.js
 - adapters/meshGeometryAdapter.js
+- adapters/meshRepairAssessmentAdapter.js
+- results/assessmentComparison.js
 - tests/quality-assessment-engine.test.js
+- tests/quality-assessment-comparison.test.js
 - modositasi_naplo.md
 - .github/workflows/qae-mesh-quality.yml – célzott QAE CI ellenőrzés
 
