@@ -10,6 +10,7 @@ import {
 import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
+import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -178,4 +179,31 @@ test("M3 depth quality analysis reports measurements without inventing a score",
   const empty=analyzeDepthMapQuality(map,{backgroundMask:new Uint8Array(16).fill(255)});
   assert.equal(empty.status,"no-unmasked-pixels");
   assert.equal(empty.min,null);
+});
+
+
+test("Customization adapter measures portrait-specific edits and reuses depth metrics",()=>{
+  const image=fixture(4,4);
+  const state=createDefaultEditState();
+  state.backgroundMask=new Uint8Array(16);state.backgroundMask[0]=255;
+  state.depthTouched=new Uint8Array(16);state.depthTouched[5]=1;state.depthTouched[6]=1;
+  state.depthMapping="sigmoid";state.brightness=12;
+  state.roi={x:.1,y:.1,width:.5,height:.6};
+  const depthMap=buildAdvancedDepthMap(image,{depthMm:8,backgroundMask:state.backgroundMask});
+  const result=measurePortraitCustomization({editState:state,image,depthMap});
+  assert.equal(result.domain,"portrait-customization");
+  assert.equal(result.changedSettings.length,2);
+  assert.equal(result.coverage.backgroundMaskPixels,1);
+  assert.equal(result.coverage.manualDepthPixels,2);
+  assert.equal(result.categories.roiSelection,true);
+  assert.ok(result.customizationBreadth>0);
+  assert.equal(result.depthMetrics.maskedPixels,1);
+  assert.equal(Object.hasOwn(result,"score"),false);
+});
+
+test("Customization adapter rejects mismatched image and depth dimensions",()=>{
+  assert.throws(()=>measurePortraitCustomization({
+    editState:createDefaultEditState(),image:fixture(2,2),
+    depthMap:buildAdvancedDepthMap(fixture(3,3))
+  }),/mérete nem egyezik/);
 });
