@@ -3,7 +3,7 @@
 **Projekt:** Portré dombormű készítő (Portrait Relief Studio)  
 **Repository:** `zsopro/stl_generators`  
 **Fejlesztési ág:** `feature/multicolor-3mf`  
-**Állapot:** M1 implementáció stabilizálva; M2 képelőkészítő és kézi maszkoló munkafolyamat implementálva; automatizált/böngészős validáció folyamatban  
+**Állapot:** M1 implementáció stabilizálva; M2 képelőkészítő és kézi maszkoló munkafolyamat implementálva; automatizált regressziós tesztek sikeresek; böngészős elfogadási teszt még hátravan  
 **Dátum:** 2026-12-15
 
 ## 1. Cél és hatókör
@@ -65,15 +65,25 @@ A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi
 - eredeti kép és szürkeárnyalatos mélységtérkép előnézete;
 - JS luminancia-alapú mélységképzés;
 - fényerő, kontraszt, mélység és invertálás állítása;
-- mélységtérkép PNG-ként exportálása;\n- 90 fokos forgatás és vízszintes/függőleges tükrözés;\n- százalékos kivágás és aránykorlát;\n- fényerő, kontraszt, gamma, helyi kontraszt, árnyék/középtónus/csúcsfény tónusgörbe és zajcsökkentés;\n- hisztogram;\n- kézi háttérmaszk festése és törlése;\n- kézi téglalap ROI kijelölés, opcionális ROI-n kívüli háttérnullázás;\n- kézi mélységfestés;\n- 20 lépéses Undo/Redo;\n- IndexedDB projektmentés, Blob forrásképpel és típushelyes maszkadatokkal;\n- 30 MB fájlméret- és 2048 px feldolgozási oldal-limit.
+- mélységtérkép PNG-ként exportálása;
+- 90 fokos forgatás és vízszintes/függőleges tükrözés;
+- százalékos kivágás és aránykorlát;
+- fényerő, kontraszt, gamma, helyi kontraszt, árnyék/középtónus/csúcsfény tónusgörbe és zajcsökkentés;
+- hisztogram;
+- kézi háttérmaszk festése és törlése;
+- kézi téglalap ROI kijelölés, opcionális ROI-n kívüli háttérnullázás;
+- kézi mélységfestés;
+- 20 lépéses Undo/Redo;
+- IndexedDB projektmentés, Blob forrásképpel és típushelyes maszkadatokkal;
+- 30 MB fájlméret- és 2048 px feldolgozási oldal-limit.
 
-**Nem kész még:** automatikus szemantikus arcfelismerés, valódi 3D relief mesh, réteggeometria, keretmesh, 3D előnézet-integráció, quality engine bekötés, STL/3MF export. A kézi ROI nem arcfelismerés. Az automatizált tesztcsomag bekerült, de a GitHub Actions futási eredménye és a böngészős elfogadási teszt még nincs igazolva.
+**Nem kész még:** automatikus szemantikus arcfelismerés, valódi 3D relief mesh, réteggeometria, keretmesh, 3D előnézet-integráció, quality engine bekötés, STL/3MF export. A kézi ROI nem arcfelismerés. A dedikált GitHub Actions regressziós futás sikeres (szintaxisellenőrzés és M1/M2 tesztek); a böngészős elfogadási teszt még hátravan.
 
 ## 7. Minőségi alapelvek
 
 - A forrásfotó változatlan marad; minden feldolgozás új kimeneti puffert készít.
 - A feldolgozás determinisztikus és AI-mentes.
-- A nagy felbontású képek kezelése korlátozott munkamérettel és később Workerrel történik.
+- A képfeldolgozás Web Workerben fut, Worker-hiány vagy indítási hiba esetén determinisztikus főszálas fallbackkel.
 - A mélységtérkép becslés, nem valódi 3D arcrekonstrukció; a felhasználó számára ennek egyértelműnek kell lennie.
 - A generált háló csak zárt, véges koordinátájú, konzisztens geometriával exportálható.
 - A meglévő generátorok kódját csak indokolt, külön tesztelt közös adapteren keresztül módosítjuk.
