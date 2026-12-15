@@ -43,7 +43,7 @@ export function compareAssessments(before,after) {
     else if(Number.isFinite(oldCount)&&Number.isFinite(newCount)&&newCount>oldCount)
       changes.increased.push({id,before:oldCount,after:newCount,delta:newCount-oldCount});
     const oldSeverity=SEVERITY[prior.severity]??-1,newSeverity=SEVERITY[current.severity]??-1;
-    if(oldSeverity!==newSeverity) changes.severityChanged.push({id,before:prior.severity,after:current.severity,direction:newSeverity>oldSeverity?"worsened":"improved"});
+    if(oldSeverity!==newSeverity) changes.severityChanged.push({id,before:prior.severity,after:current.severity,direction:oldSeverity<0||newSeverity<0?"unresolved":newSeverity>oldSeverity?"worsened":"improved"});
   }
   for(const [id,prior] of oldMap) if(!newMap.has(id)) changes.resolved.push({id,before:prior});
   const regressed=changes.introduced.length>0||changes.increased.length>0||changes.severityChanged.some(x=>x.direction==="worsened");
