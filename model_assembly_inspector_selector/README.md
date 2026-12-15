@@ -2,8 +2,18 @@
 
 A központi import utáni assembly-felismerő és alkatrészválasztó modul az STL Generators projekthez.
 
-## Állapot
-Első integrálható alapverzió. Az Assembly Data Contract, a formátumadapteres vizsgálati belépési pont, az STL kapcsolódó komponensek szerinti szétválasztása, a kártyás kiválasztó és az automatizált tesztek elkészültek. A formátumonkénti natív assembly-felbontás még adapterenként bővítendő; a modul ezt figyelmeztetéssel jelzi, nem állít elő hamis alkatrészlistát.
+## Aktuális állapot
+Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validáló implementációja elkészült. A formátumspecifikus natív scene/assembly parser-ek, a valós Studio routing és az export round-trip továbbra is fejlesztendő.
+
+## Assembly Data Contract 2.0
+- Specifikáció: `ASSEMBLY_DATA_CONTRACT_V2.md`
+- Implementáció: `core/assemblyDataContract.js`
+- Mátrix-konvenció: 4×4 column-major (glTF/WebGL).
+- Külön komponens és újrafelhasználható geometria-erőforrás (instancing).
+- Szülő/gyermek kapcsolat és ciklus validáció.
+- Forrás-egység, koordinátarendszer, tengelyirány és képességjelzők.
+- PBR anyag- és textúra-referenciák.
+- v1 bemeneti mezők kompatibilitása.
 
 ## Használat
 ```js
@@ -19,15 +29,8 @@ mountAssemblySelector(document.querySelector("#assemblyHost"), {
 });
 ```
 
-## Szerződés
-A `core/assemblyDataContract.js` a formátumfüggetlen adatmodell. Minden adapternek ezt kell előállítania. A geometriai pufferek Float32Array/Uint32Array formában maradnak; a lokális és világtranszformáció külön mező. Az eredeti File referenciát a vizsgálati eredmény külön visszaadja, nem másolja és nem módosítja.
+## Fontos korlátok
+A contract nem parser. Azt garantálja, hogy az adapterek egységes és validálható adatmodellt adjanak. Az STL nem tartalmaz szabványos assembly-hierarchiát. A 3MF, OBJ, PLY és glTF/GLB natív objektumhatárainak megőrzéséhez formátumspecifikus adapterek szükségesek. Külső textúra-URL automatikus letöltése nem része a contractnak.
 
-## Biztonság és korlátok
-- A tényleges fájlbeolvasás a meglévő `meshImportAdapters.js` motoron keresztül történik, annak méretkorlátaival.
-- STL esetén a topológiai csúcs-kapcsolatok alapján különálló héjak választhatók szét; az STL nem tartalmaz név- vagy assembly-hierarchia adatot.
-- A 3MF, OBJ, PLY, glTF és GLB jelenlegi közös importadaptereinek kimenete egyes esetekben összevont mesh. Ezeknél a MAIS nem állítja, hogy az eredeti objektumhatárok megmaradtak.
-- Az assembly contract a transzformációk és szülő-gyermek kapcsolatok tárolását támogatja, de a jelenlegi adapterek nem mind szolgáltatják ezeket.
-- Az előnézeti kártyák helyben, canvas segítségével készülnek; nincs képfeltöltés vagy külső szolgáltatás.
-
-## M0–M9
-Részletes állapot: `fejlesztesi_utemterv.md`.
+## Fejlesztési terv
+Lásd: `fejlesztesi_utemterv.md`.
