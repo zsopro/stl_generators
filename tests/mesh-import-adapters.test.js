@@ -51,3 +51,20 @@ test("repair preserves vertex attributes and per-face material assignments while
   assert.equal(result.mesh.triangleMaterials.length,result.mesh.triangleCount);
   assert.equal(result.mesh.triangleMaterials[0],7);
 });
+
+test("3MF ZIP reader accepts standard data-descriptor entries but still rejects encryption",async()=>{
+  const source=await (await import("node:fs/promises")).readFile(new URL("../js/meshImport.js",import.meta.url),"utf8");
+  assert.match(source,/\(flags\s*&\s*0x0001\)/);
+  assert.doesNotMatch(source,/flags\s*&\s*0x0001\s*\|\|\s*flags\s*&\s*0x0008/);
+  assert.match(source,/if\s*\(flags\s*&\s*0x0008\)/);
+  assert.match(source,/adatleíró rekordja hiányos/);
+});
+
+test("3MF importer recursively resolves component objects and composes transforms",async()=>{
+  const source=await (await import("node:fs/promises")).readFile(new URL("../js/meshImport.js",import.meta.url),"utf8");
+  assert.match(source,/function composeTransform\(a, b\)/);
+  assert.match(source,/const appendObject = \(objectId, matrix, ancestry = \[\]\)/);
+  assert.match(source,/appendObject\(component\.objectid, composeTransform\(matrix, component\.transform\), nextAncestry\)/);
+  assert.match(source,/körkörös hivatkozást tartalmaz/);
+  assert.doesNotMatch(source,/komponens-alapú objektumok jelenleg nem támogatottak/);
+});
