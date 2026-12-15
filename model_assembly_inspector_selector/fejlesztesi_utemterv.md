@@ -4,77 +4,68 @@ Utolsó frissítés: 2026-12-15
 Repository: `zsopro/stl_generators`
 Branch: `feature/multicolor-3mf`
 
+## Közös alap – Assembly Data Contract 2.0
+- [x] Formátumfüggetlen v2 specifikáció létrehozása.
+- [x] v1 bemeneti mezők kompatibilitásának megtartása.
+- [x] Column-major 4×4 transzformációs konvenció rögzítése.
+- [x] Component és újrafelhasználható geometry/instance szétválasztása.
+- [x] Source coordinate/unit/capability mezők.
+- [x] PBR material és texture referencia mezők.
+- [x] Hierarchia, geometria, anyag és textúra referencia-validáció.
+- [ ] Adapterek teljes átállítása v2-re.
+- [ ] Valós többformátumos fixture- és round-trip teszt.
+
 ## M0 – Felmérés és integrációs tervezés
-- [x] Meglévő importadapterek felmérése: STL, 3MF, OBJ, PLY, glTF, GLB.
-- [x] Meglévő mesh-diagnosztika és javítási motor azonosítása.
-- [x] Meglévő korlátok rögzítése: a 3MF komponensek bizonyos esetekben összeolvadnak; OBJ/PLY/glTF importadapterek közös hálóvá alakítanak.
-- [x] Külön modulmappa és adapteres integrációs pont kijelölése.
+- [x] Meglévő importadapterek és mesh-diagnosztika felmérése.
+- [x] Integrációs pont és meglévő korlátok dokumentálása.
 - [ ] Böngészős, valós fájlokkal végzett teljes integrációs audit.
 
 ## M1 – Formátumfelismerés
 - [x] Meglévő formátum-regiszter újrafelhasználása.
-- [x] Ismeretlen kiterjesztés elutasítása.
-- [ ] Tartalom-alapú magic-byte felismerés minden formátumhoz.
-- [ ] Kiterjesztés és tényleges tartalom eltérésének validálása.
+- [ ] Magic-byte/tartalom-alapú felismerés és kiterjesztés-ellenőrzés.
 
-## M2 – Belső struktúra feltérképezése
+## M2 – Belső szerkezet feltérképezése
 - [x] Közös inspector belépési pont.
-- [x] Import adapter eredményének normalizálása.
-- [ ] 3MF package/resource/build gráf natív, különálló objektumokkal.
-- [ ] glTF/GLB scene/node/mesh/primitive natív leképezése.
-- [ ] OBJ object/group és MTL fájlkapcsolatok megőrzése.
+- [ ] 3MF package/resource/build gráf natív feldolgozása.
+- [ ] glTF/GLB scene/node/mesh/primitive leképezése.
+- [ ] OBJ object/group/MTL határok megőrzése.
 - [ ] PLY elemek és attribútumok külön kezelése.
 
 ## M3 – Assembly és hierarchia
-- [x] Contract mezők: id, parentId, childIds, localMatrix, worldMatrix.
-- [x] STL különálló, vertex-kapcsolt komponenseinek felbontása.
-- [ ] 3MF build item és komponensfa különálló objektumként.
-- [ ] glTF node-instancing és transzformációs gráf.
-- [ ] Ciklus-, mélység- és duplikált hivatkozás-ellenőrzés az adapterekben.
+- [x] Contract szintű parent/child és transzformációs mezők.
+- [x] STL vertex-kapcsolt komponensfelbontás alapja.
+- [ ] 3MF és glTF/GLB hierarchia/instancing adapter.
+- [ ] Transzformációszámítás és ciklus/mélység/duplikáció ellenőrzés adapterenként.
 
 ## M4 – Metaadatok
-- [x] Vertex-, háromszögszám és befoglaló méret a komponensekhez.
-- [x] Anyagazonosítók és általános metaadatmező.
-- [ ] Anyag-/szín-hozzárendelések teljes komponensszintű megőrzése.
-- [ ] Textúra- és koordinátarendszer-metaadatok.
-- [ ] Egységkonverzió és forrásfigyelmeztetések formátumonként.
+- [x] Alap geometriai metaadatok.
+- [x] Contract szintű PBR material, texture és source coordinate mezők.
+- [ ] Adapterek teljes szín-, textúra-, UV-, normál- és egységadat-megőrzése.
 
 ## M5 – Előnézet
 - [x] Helyi canvas-alapú kártya-előnézet.
-- [x] Alkatrészkártyákon név, háromszögszám és méret.
-- [ ] Anyag- és színhelyes miniatűr.
-- [ ] Nagy modellekhez worker/offscreen thumbnail pipeline.
-- [ ] Kijelölt alkatrész 3D nézetben történő kiemelése.
+- [ ] Anyag-/színhelyes miniatűr, textúra és nagy modell worker pipeline.
+- [ ] Kijelölt alkatrész 3D nézetben kiemelése.
 
 ## M6 – Kiválasztó
-- [x] Egyedi kijelölés.
-- [x] Összes kijelölése / törlése.
-- [x] Kiválasztott darabszám.
-- [x] Kiválasztás snapshot.
-- [ ] Keresés, szűrés, csoportos kijelölés, inverz kijelölés UI.
-- [ ] Billentyűzetes és képernyőolvasós teljes akadálymentességi audit.
+- [x] Egyedi/többszörös kijelölés, összes kijelölése/törlése, snapshot.
+- [ ] Keresés, szűrés, csoportos és inverz kijelölés, akadálymentességi audit.
 
 ## M7 – Editor routing
-- [x] Callback-alapú, editorfüggetlen átadási pont.
-- [ ] Valós Studio-regiszterhez kötött editor routing.
-- [ ] Geometry/material/transform transfer round-trip teszt.
-- [ ] Több editor és több komponens közötti állapotkezelés.
+- [x] Editorfüggetlen callback és adapter-regiszter alap.
+- [ ] Valós Studio-regiszter integráció.
+- [ ] Geometria/anyag/transzformáció round-trip.
 
 ## M8 – Reassembly és export
-- [x] A kiválasztás azonosítóit és az eredeti assembly referenciáját hordozó snapshot.
-- [ ] Kiválasztott részekből új assembly felépítése.
-- [ ] 3MF build/resource export külön objektumokkal.
-- [ ] STL/OBJ export és formátumvesztési figyelmeztetés.
+- [x] Kiválasztási snapshot és forrást nem módosító származtatott assembly alap.
+- [ ] 3MF külön objektumos export, STL/OBJ export és veszteségjelzés.
 - [ ] Reimport és round-trip összehasonlítás.
 
 ## M9 – Tesztelés és stabilizálás
-- [x] Contract validációs tesztek.
-- [x] STL komponensszétválasztás tesztje.
-- [x] Kiválasztási műveletek tesztje.
-- [x] Kártyás UI és figyelmeztetések statikus tesztje.
-- [ ] Valós 3MF/OBJ/GLB fixture tesztek külön objektumokkal.
-- [ ] Browser/WebGL és mobil tesztek.
-- [ ] Bambu Studio kompatibilitási és export round-trip tesztek.
+- [x] Contract v2 egységtesztek hozzáadva.
+- [ ] Minden tesztcsomag tényleges futtatása és CI-eredmény ellenőrzése.
+- [ ] Valós 3MF/OBJ/GLB fixture tesztek.
+- [ ] Browser/WebGL/mobil és Bambu Studio kompatibilitási tesztek.
 
-## Megvalósítási státusz
-Az M0–M9 teljes fejlesztési kerete és az első működő, tesztelhető MAIS alap elkészült, de a teljes M0–M9 funkcionális készültség NINCS elérve. A kipipált elemek csak a felsorolt konkrét implementációt jelentik. A fennmaradó formátumspecifikus adapterek és a valós Studio/export integráció külön fejlesztési feladatok.
+## Készültségi szabály
+Egy szakasz csak akkor jelölhető késznek, ha az implementáció, integráció, automatizált teszt és valós fájlos ellenőrzés is sikeres. A specifikáció vagy tesztfájl megléte önmagában nem jelent kész funkciót.
