@@ -99,6 +99,7 @@ test("M2 project serialization preserves typed-array masks and ROI state",()=>{
   state.depthCorrections=new Uint8ClampedArray([3,4,5]);
   state.depthTouched=new Uint8Array([0,1,1]);
   state.roi={x:.1,y:.2,width:.6,height:.5};
+  state.cropAspect="1.5";
   const restored=deserializeProjectState(serializeProjectState(state));
   assert.ok(restored.backgroundMask instanceof Uint8Array);
   assert.ok(restored.depthCorrections instanceof Uint8ClampedArray);
@@ -106,6 +107,7 @@ test("M2 project serialization preserves typed-array masks and ROI state",()=>{
   assert.deepEqual(Array.from(restored.backgroundMask),[0,127,255]);
   assert.deepEqual(Array.from(restored.depthCorrections),[3,4,5]);
   assert.deepEqual(restored.roi,state.roi);
+  assert.equal(restored.cropAspect,"1.5");
 });
 
 test("M2 editor script references only IDs present in its HTML document",()=>{
