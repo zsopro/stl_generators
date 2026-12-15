@@ -104,3 +104,8 @@ A Worker és a főszálas fallback ugyanazt a fejlett motort hívja. A megvalós
 ## M3.5 – Portré testreszabási mérőadapter
 
 A core/portraitCustomizationMetrics.js modul kizárólag a portré-specifikus testreszabási adatokat méri: megváltoztatott beállítások, aktív szerkesztési kategóriák, háttérmaszk- és kézi mélységkorrekció-lefedettség, ROI és transzformáció használata. A mélységtérkép statisztikáit a portraitDepthEngine.js analyzeDepthMapQuality() függvényéből veszi át. Nem számít általános minőségi pontszámot, nem duplikál QAE-profilkezelést vagy eredmény-összeállítást. A felületen mérési összefoglalót mutat, a későbbi közös QAE adapterezéshez verziózott adatcsomagot ad.
+
+
+## M4 – Réteges kompozíció alapmotor
+
+A core/portraitLayerComposer.js első M4 változata DOM-független rétegstack-sémát, háttér- és főportré-réteg alapot, rétegenkénti láthatóságot, opacity-t, Z-offsetet és reliefmagasságot biztosít. A rétegmaszk festése a meglévő portraitImageEngine.paintMask() függvényt használja. A kompozitor a legnagyobb Z-értékű látható réteget rendeli a pixelhez, és lefedettségi/átfedési diagnosztikát ad. Automatikus személy-, arc-, haj- vagy ruhafelismerés nincs benne. A rétegpanel UI, a rétegstack mentése és a 3D geometriai integráció későbbi M4 alfeladat.
