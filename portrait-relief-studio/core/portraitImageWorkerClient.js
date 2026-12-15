@@ -1,4 +1,5 @@
-import { prepareImage, buildDepthMap } from "./portraitImageEngine.js";
+import { prepareImage } from "./portraitImageEngine.js";
+import { buildAdvancedDepthMap } from "./portraitDepthEngine.js";
 
 let activeWorker = null;
 let activeReject = null;
@@ -21,7 +22,7 @@ export function cancelPortraitProcessing() {
 function runMainThread(image, imageSettings, depthSettings, requestId) {
   const started = globalThis.performance?.now?.() ?? Date.now();
   const prepared = prepareImage(image, imageSettings);
-  const depthMap = buildDepthMap(prepared, depthSettings);
+  const depthMap = buildAdvancedDepthMap(prepared, depthSettings);
   return Promise.resolve({
     result: { prepared, depthMap },
     durationMs: (globalThis.performance?.now?.() ?? Date.now()) - started,
