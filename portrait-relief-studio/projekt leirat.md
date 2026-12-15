@@ -2,7 +2,7 @@
 
 **Projekt:** Portré dombormű készítő (Portrait Relief Studio)  
 **Repository:** `zsopro/stl_generators`  
-**Fejlesztési ág:** `feature/portrait-relief-studio`  
+**Fejlesztési ág:** `feature/multicolor-3mf`  
 **Állapot:** M0 – önálló projektváz és első képfeldolgozási prototípus  
 **Dátum:** 2026-12-15
 
