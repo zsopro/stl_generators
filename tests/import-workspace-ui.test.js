@@ -21,3 +21,9 @@ test("mesh import navigation and page use the agreed Hungarian labels", async ()
   assert.match(html, /<title>Modell importálása és javítása/);
   assert.match(html, /<h1>Modell importálása és javítása<\/h1>/);
 });
+
+test("viewer positions the model base on the XY work grid", async () => {
+  const source = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
+  assert.match(source, /modelObject\.position\.set\(-center\.x,-center\.y,-box\.min\.z\)/);
+  assert.match(source, /controls\.target\.set\(0,0,targetZ\)/);
+});
