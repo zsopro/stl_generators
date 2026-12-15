@@ -145,6 +145,8 @@ Ezekhez a megfelelő platformmodulokat használja, és azok eredményeit érték
 - Az adapters/meshGeometryAdapter.js a meglévő IMR analyzeMeshPatterns() elemzőt használja; nem duplikál topológiai algoritmust.
 - A baseline Geometry QA méri a csúcs-/háromszögszámot, határéleket, boundary loopokat, nem-manifold éleket, winding-konfliktusokat, degenerált és duplikált lapokat, nem használt csúcsokat és összefüggő komponenseket.
 - A pontszám szándékosan null, mert nincs elfogadott és kalibrált súlyozási profil.
+- Az adapters/meshRepairAssessmentAdapter.js külön értékeli a javítás előtti forrás- és az utáni jelölthálót; a results/assessmentComparison.js csak azonos profilverziójú, teljes értékeléseket hasonlít össze.
+- A comparison státuszai: improved, regressed, mixed, unchanged, incomplete és incomparable. Ez nem helyettesíti az IMR független verifierét és nem engedélyezi a candidate alkalmazását.
 - Kritikus nem-manifold megállapítás esetén az alapértékelés státusza blocked; ez a QAE baseline állapotjelzése, nem automatikus javítás.
 - Ez nem nyomtathatósági vagy gyártási minősítés. Önmetszés, héjorientáció, falvastagság, túlnyúlás és gépprofil-kompatibilitás jelenleg nem vizsgált.
 - A teljes QAE orchestráció, profilkezelés, UI és M06–M09 adapterek hátralévő feladatok.
