@@ -19,6 +19,7 @@ export function mountAssemblySelector(host,{assembly,onOpen,onSelectionChange}={
   const heading=el("h2","","Importálás – talált modellek");
   const subtitle=el("p","mais-subtitle",`Talált alkatrészek · ${assembly.components.length} modell`);
   const list=el("div","mais-card-list");list.setAttribute("role","list");
+  const search=el("input","mais-search");search.type="search";search.placeholder="Alkatrész keresése…";search.setAttribute("aria-label","Alkatrész keresése");
   const footer=el("div","mais-selection-footer"),count=el("span","mais-selection-count","0 kiválasztva");
   const all=el("button","mais-secondary","Összes kijelölése");all.type="button";
   const open=el("button","mais-primary","Kiválasztott modellek megnyitása");open.type="button";
@@ -37,10 +38,11 @@ export function mountAssemblySelector(host,{assembly,onOpen,onSelectionChange}={
       el("span","",component.bounds.size.map(v=>Number(v).toFixed(2)).join(" × ")+" mm"));
     card.append(check,image,details);check.addEventListener("change",()=>selection.toggle(component.id));list.append(card);
   }
+  search.addEventListener("input",()=>{const query=search.value.trim().toLocaleLowerCase("hu-HU");for(const card of list.children){const component=assembly.components.find(x=>x.id===card.dataset.componentId);card.hidden=Boolean(query)&&!String(component?.name||"").toLocaleLowerCase("hu-HU").includes(query);}});
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   open.addEventListener("click",()=>{const chosen=selection.selected;if(chosen.length)onOpen?.({assembly,components:chosen,selection:selection.snapshot()});});
   footer.append(count,all);root.append(heading,subtitle,list,footer,open);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
-  host.replaceChildren(root);selection.subscribe(render);render({ids:[],count:0});
+  root.insertBefore(search,list);host.replaceChildren(root);selection.subscribe(render);render({ids:[],count:0});
   return {selection,destroy(){host.replaceChildren();}};
 }
