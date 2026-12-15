@@ -2,7 +2,7 @@
 
 **Dátum:** 2026-12-15  
 **Ág:** `feature/multicolor-3mf`  
-**Kiinduló állapot:** M0 projektváz + M1 képfeldolgozási prototípus
+**Aktuális állapot:** M1 implementáció stabilizálva; M2 funkciók implementálva; tesztfuttatás és böngészős elfogadás ellenőrzésre vár
 
 ## Fejlesztési szabály
 
