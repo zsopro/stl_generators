@@ -4,6 +4,7 @@ import {
 } from "./core/portraitImageEngine.js";
 import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
+import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -150,6 +151,18 @@ function renderHistogram(image) {
   bins.forEach((n,i) => { const h = n / max * (histogramCanvas.height - 8); histogramCtx.fillRect(i*width,histogramCanvas.height-h,width+0.5,h); });
   $("analysisSummary").textContent = analyzed.toLocaleString("hu-HU") + " nem átlátszó képpont · " + bins.filter(Boolean).length + " használt tónusbin.";
 }
+function renderCustomizationMetrics(image, map) {
+  const metrics = measurePortraitCustomization({ editState: state, image, depthMap: map });
+  $("customizationSummary").textContent =
+    metrics.changedSettings.length + " módosított beállítás · " +
+    Math.round(metrics.customizationBreadth * 100) + "% testreszabási kategória-lefedettség";
+  $("customizationDetails").textContent =
+    "Háttérmaszk: " + (metrics.coverage.backgroundMaskRatio * 100).toFixed(1) + "% · " +
+    "kézi mélységkorrekció: " + (metrics.coverage.manualDepthRatio * 100).toFixed(1) + "% · " +
+    "mélységtartomány: " + metrics.depthMetrics.range + "/255 · " +
+    "szórás: " + metrics.depthMetrics.standardDeviation.toFixed(1) + " · " +
+    "hisztogram-lefedettség: " + (metrics.depthMetrics.histogramCoverage * 100).toFixed(1) + "%";
+}
 function renderMaskOverlay(image) {
   const overlay = new Uint8ClampedArray(image.data);
   for(let p=0;p<state.backgroundMask.length;p++) if(state.backgroundMask[p]>=128) {
@@ -213,7 +226,7 @@ async function render({ useWorker = true } = {}) {
     $("sourcePlaceholder").hidden=$("depthPlaceholder").hidden=true;
     $("imageDimensions").textContent=preparedImage.width+" × "+preparedImage.height+" px";
     $("downloadDepth").disabled=false;
-    renderHistogram(preparedImage); updateLabels();
+    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); updateLabels();
     const mode=pipeline.workerUsed?"háttérszál":"főszál";
     setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm · "+mode+" · "+Math.round(pipeline.durationMs)+" ms.");
   } catch(error) {
