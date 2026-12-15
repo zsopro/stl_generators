@@ -456,30 +456,34 @@ $("loadProject").addEventListener("click",async()=>{
 // M4 – rétegpanel
 $("addLayer").addEventListener("click",()=>{
   if(!depthMap)return;
+  beginEdit();
   if(!state.layerStack)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
   const id="layer-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
   const layer=createPortraitLayer({id,name:"Új réteg "+(state.layerStack.layers.length+1),width:depthMap.width,height:depthMap.height,reliefMm:1});
-  state.layerStack.layers.push(layer);selectedLayerId=id;renderLayerPreview();setStatus("Új üres réteg létrehozva. A maszkfestéshez kapcsold be a rétegmaszk szerkesztését.");
+  state.layerStack.layers.push(layer);selectedLayerId=id;commitEdit("Réteg létrehozása");renderLayerPreview();setStatus("Új üres réteg létrehozva. A maszkfestéshez kapcsold be a rétegmaszk szerkesztését.");
 });
 $("deleteLayer").addEventListener("click",()=>{
   const stack=state.layerStack;if(!stack||stack.layers.length<=1)return;
+  beginEdit();
   const index=stack.layers.findIndex(layer=>layer.id===selectedLayerId);if(index<0)return;
-  stack.layers.splice(index,1);selectedLayerId=stack.layers[Math.max(0,index-1)].id;renderLayerPreview();
+  stack.layers.splice(index,1);selectedLayerId=stack.layers[Math.max(0,index-1)].id;commitEdit("Réteg törlése");renderLayerPreview();
 });
 $("moveLayerUp").addEventListener("click",()=>{
   const layers=state.layerStack?.layers,index=layers?.findIndex(layer=>layer.id===selectedLayerId);
   if(!layers||index<0||index>=layers.length-1)return;
-  [layers[index],layers[index+1]]=[layers[index+1],layers[index]];renderLayerPreview();
+  beginEdit();[layers[index],layers[index+1]]=[layers[index+1],layers[index]];commitEdit("Réteg előrébb helyezése");renderLayerPreview();
 });
 $("moveLayerDown").addEventListener("click",()=>{
   const layers=state.layerStack?.layers,index=layers?.findIndex(layer=>layer.id===selectedLayerId);
   if(!layers||index<=0)return;
-  [layers[index],layers[index-1]]=[layers[index-1],layers[index]];renderLayerPreview();
+  beginEdit();[layers[index],layers[index-1]]=[layers[index-1],layers[index]];commitEdit("Réteg hátrébb helyezése");renderLayerPreview();
 });
 $("layerSelect").addEventListener("change",()=>{selectedLayerId=$("layerSelect").value;syncLayerControls();});
-$("layerVisible").addEventListener("change",()=>{const layer=getSelectedLayer();if(layer){layer.visible=$("layerVisible").checked;renderLayerPreview();}});
+$("layerVisible").addEventListener("change",()=>{const layer=getSelectedLayer();if(layer){beginEdit();layer.visible=$("layerVisible").checked;commitEdit("Réteg láthatósága");renderLayerPreview();}});
 for(const [id,key] of [["layerOpacity","opacity"],["layerZOffset","zOffsetMm"],["layerRelief","reliefMm"]]) {
+  $(id).addEventListener("pointerdown",beginEdit);$(id).addEventListener("keydown",beginEdit);
   $(id).addEventListener("input",()=>{const layer=getSelectedLayer();if(!layer)return;layer[key]=Number($(id).value);syncLayerControls();renderLayerPreview();});
+  $(id).addEventListener("change",()=>commitEdit("Rétegparaméter módosítása"));
 }
 $("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
 $("roiLimitDepth").addEventListener("change",render);
