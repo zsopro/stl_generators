@@ -251,7 +251,7 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointermove",event=>{
-  if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render();return;}
+  if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render({useWorker:false});return;}
   if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
