@@ -5,6 +5,7 @@
  */
 import { importAny3DModel, detectMeshImportFormat } from "../../js/meshImportAdapters.js";
 import { createAssemblyDocument } from "./assemblyDataContract.js";
+import { detectAssemblyFileFormat } from "./formatDetection.js";
 
 function boundsFor(positions) {
   const min=[Infinity,Infinity,Infinity], max=[-Infinity,-Infinity,-Infinity];
@@ -34,10 +35,12 @@ function meshComponent(mesh,id,name) {
 }
 export async function inspectAssembly(file, options={}) {
   if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
+  const signature=await detectAssemblyFileFormat(file);
   const format=detectMeshImportFormat(file);
   if(!format) throw new Error("Unsupported or unrecognized 3D file extension.");
   const imported=await importAny3DModel(file,{tolerant:options.tolerant===true,limits:options.limits});
   const mesh=imported.mesh, warnings=[...(imported.warnings||[])];
+  if(signature.note)warnings.push(signature.note);
   let components=[];
   if(format==="stl") {
     components=splitConnectedComponents(mesh);
