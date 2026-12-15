@@ -1,0 +1,21 @@
+name: QAE Mesh Quality
+on:
+  push:
+    branches:
+      - feature/multicolor-3mf
+    paths:
+      - "quality_assessment_engine/**"
+      - "tests/quality-assessment-engine.test.js"
+      - "package.json"
+      - ".github/workflows/qae-mesh-quality.yml"
+  workflow_dispatch:
+jobs:
+  qae-mesh-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run QAE mesh quality tests
+        run: npm run test:qae
