@@ -3,7 +3,7 @@
 **Projektazonosító:** `quality_assessment_engine`  
 **Elhelyezés:** `zsopro/stl_generators/quality_assessment_engine/`  
 **Cél:** egységes, újrafelhasználható minőségértékelő rendszer a teljes STL Generators platform számára.  
-**Státusz:** specifikációs és előkészítési állapot; a dokumentumban szereplő képességek nem tekintendők automatikusan megvalósítottnak.  
+**Státusz:** specifikáció + első determinisztikus Mesh Geometry QA vertical slice implementálva; a teljes QAE továbbra sem tekinthető platformszinten késznek.  
 **Munk branch:** `feature/multicolor-3mf`
 
 ---
@@ -139,7 +139,16 @@ Ezekhez a megfelelő platformmodulokat használja, és azok eredményeit érték
 - A bizonytalanságot a felhasználói felület is mutassa.
 - A QAE ne adjon kategorikus „nyomtatható” vagy „hibátlan” állítást olyan vizsgálat alapján, amely nem fedi le az adott követelményt.
 
-## 10. Kapcsolódó dokumentumok
+## 10. Jelenlegi implementációs határ (2026-12-15)
+
+- A core/assessmentResult.js adja a verziózott QAE eredményborítékot.
+- Az adapters/meshGeometryAdapter.js a meglévő IMR analyzeMeshPatterns() elemzőt használja; nem duplikál topológiai algoritmust.
+- A baseline Geometry QA méri a csúcs-/háromszögszámot, határéleket, boundary loopokat, nem-manifold éleket, winding-konfliktusokat, degenerált és duplikált lapokat, nem használt csúcsokat és összefüggő komponenseket.
+- A pontszám szándékosan null, mert nincs elfogadott és kalibrált súlyozási profil.
+- Ez nem nyomtathatósági vagy gyártási minősítés. Önmetszés, héjorientáció, falvastagság, túlnyúlás és gépprofil-kompatibilitás jelenleg nem vizsgált.
+- A teljes QAE orchestráció, profilkezelés, UI és M06–M09 adapterek hátralévő feladatok.
+
+## 11. Kapcsolódó dokumentumok
 
 - `fajlterkep.md` – tervezett könyvtár- és fájlszerkezet.
 - `tervezet a tovabbiakban.md` – fejlesztési szakaszok, sorrend és elfogadási kapuk.
