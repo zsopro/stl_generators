@@ -15,7 +15,9 @@ test("mesh import navigation and page use the agreed Hungarian labels", async ()
   ]);
   const directory = JSON.parse(directoryText);
   const mesh = directory.categories.find(category => category.id === "mesh");
-  assert.equal(mesh.items.find(item => item.id === "mesh-import").label, "Modell betöltése");
+  assert.equal(mesh.items.find(item => item.id === "mesh-import").label, "Modell importálása és javítása");
+  assert.equal(mesh.items.find(item => item.id === "mesh-repair").status, "live");
+  assert.equal(mesh.items.find(item => item.id === "mesh-repair").href, "import.html");
   assert.match(html, /<title>Modell importálása és javítása/);
   assert.match(html, /<h1>Modell importálása és javítása<\/h1>/);
 });
