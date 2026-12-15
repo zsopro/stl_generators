@@ -33,9 +33,10 @@ export function mountAssemblySelector(host,{assembly,onOpen,onSelectionChange}={
     const card=el("label","mais-card");card.dataset.componentId=component.id;card.setAttribute("role","listitem");
     const check=el("input","mais-checkbox");check.type="checkbox";check.checked=false;check.disabled=!component.selectable;
     const image=el("div","mais-thumbnail");image.append(thumbnail(component));
-    const details=el("div","mais-details");details.append(el("strong","",component.name),
+    const details=el("div","mais-details");const unit=assembly.source.unit==="unknown"?"forrásegység":assembly.source.unit;
+    details.append(el("strong","",component.name),
       el("span","",`${assembly.source.format.toUpperCase()} mesh · ${component.triangleCount.toLocaleString("hu-HU")} háromszög`),
-      el("span","",component.bounds.size.map(v=>Number(v).toFixed(2)).join(" × ")+" mm"));
+      el("span","",component.bounds.size.map(v=>Number(v).toFixed(2)).join(" × ")+" "+unit));
     card.append(check,image,details);check.addEventListener("change",()=>selection.toggle(component.id));list.append(card);
   }
   search.addEventListener("input",()=>{const query=search.value.trim().toLocaleLowerCase("hu-HU");for(const card of list.children){const component=assembly.components.find(x=>x.id===card.dataset.componentId);card.hidden=Boolean(query)&&!String(component?.name||"").toLocaleLowerCase("hu-HU").includes(query);}});
