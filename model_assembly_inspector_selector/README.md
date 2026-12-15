@@ -3,9 +3,9 @@
 A központi import utáni assembly-felismerő és alkatrészválasztó modul az STL Generators projekthez.
 
 ## Aktuális állapot
-Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validáló implementációja elkészült. A formátumspecifikus natív scene/assembly parser-ek, a valós Studio routing és az export round-trip továbbra is fejlesztendő.
+Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validáló implementációja elkészült. A MAIS tartalom-alapú előzetes formátumellenőrzést végez STL, PLY, OBJ, glTF, GLB és 3MF ZIP-konténer esetén; a 3MF belső csomagvalidációját a meglévő importáló végzi. A formátumspecifikus natív scene/assembly parser-ek, a valós Studio routing és az export round-trip továbbra is fejlesztendő.
 
-## Assembly Data Contract 2.0
+## Formátumfelismerés\n- A kiterjesztés mellett a fájl tényleges tartalmát is ellenőrzi.\n- A GLB magic-byte, verzió és deklarált fájlméret validálása megtörténik.\n- A ZIP-alapú 3MF felismerés csak konténerszintű; a tényleges 3MF package validációt a meglévő importer végzi.\n- Eltérő kiterjesztés és felismerhető tartalom esetén az import megszakad.\n\n## Assembly Data Contract 2.0
 - Specifikáció: `ASSEMBLY_DATA_CONTRACT_V2.md`
 - Implementáció: `core/assemblyDataContract.js`
 - Mátrix-konvenció: 4×4 column-major (glTF/WebGL).
