@@ -51,7 +51,13 @@ export function runPortraitImagePipeline(image, imageSettings = {}, depthSetting
     const payload = {
       requestId,
       image: { width: image.width, height: image.height, data: imageData },
-      imageSettings: { ...imageSettings },
+      imageSettings: {
+        brightness:imageSettings.brightness, contrast:imageSettings.contrast,
+        gamma:imageSettings.gamma, localContrast:imageSettings.localContrast,
+        noiseReduction:imageSettings.noiseReduction,
+        toneShadows:imageSettings.toneShadows, toneMidtones:imageSettings.toneMidtones,
+        toneHighlights:imageSettings.toneHighlights
+      },
       depthSettings: { ...depthSettings, backgroundMask: mask }
     };
     const transfer = [imageData.buffer];
