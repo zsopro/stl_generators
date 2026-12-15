@@ -396,6 +396,12 @@ $("exportStl").addEventListener("click",async()=>{
     setStatus("A javított "+extension.toUpperCase()+" letöltése elindult.");
   }catch(error){setStatus("Export hiba: "+error.message,true);$("exportStl").disabled=false;}
 });
+const modelFileInput=$("modelFile");
+modelFileInput.addEventListener("change",()=>{
+  const file=modelFileInput.files?.[0]||null;
+  modelFileInput.value="";
+  if(file)void loadFile(file);
+});
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
