@@ -103,8 +103,21 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="detailEnhance">Részletkiemelés <output id="detailEnhanceValue">0%</output></label><input id="detailEnhance" type="range" min="0" max="100" value="0"></div>
         <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel; nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
+      <section class="prs-group prs-layer-group">
+        <h2>7. M4 · Rétegkompozíció</h2>
+        <p class="prs-hint">A rétegek a meglévő mélységtérképre épülnek. A rétegmaszk festése a forrásképen történik.</p>
+        <label class="prs-control" for="layerSelect">Aktív réteg<select id="layerSelect"><option value="portrait">Fő portré</option></select></label>
+        <div class="prs-button-row"><button id="addLayer" type="button">＋ Új réteg</button><button id="deleteLayer" type="button" disabled>Törlés</button></div>
+        <div class="prs-button-row"><button id="moveLayerDown" type="button" disabled>↓ Hátrébb</button><button id="moveLayerUp" type="button" disabled>↑ Előrébb</button></div>
+        <label class="prs-check"><input id="layerVisible" type="checkbox" checked disabled> Réteg látható</label>
+        <div class="prs-control"><label for="layerOpacity">Átlátszatlanság <output id="layerOpacityValue">100%</output></label><input id="layerOpacity" type="range" min="0" max="1" step="0.05" value="1" disabled></div>
+        <div class="prs-control"><label for="layerZOffset">Z-eltolás <output id="layerZOffsetValue">0.00 mm</output></label><input id="layerZOffset" type="range" min="-10" max="10" step="0.1" value="0" disabled></div>
+        <div class="prs-control"><label for="layerRelief">Réteg reliefmagassága <output id="layerReliefValue">1.00 mm</output></label><input id="layerRelief" type="range" min="0" max="10" step="0.1" value="1" disabled></div>
+        <label class="prs-check"><input id="layerMaskEnabled" type="checkbox" disabled> Aktív réteg maszkjának festése</label>
+        <p class="prs-hint">A maszkfestéshez használd a fenti ecsetméretet és a „Háttér kijelölése / Maszk törlése” eszközöket. A réteg csak a maszkolt pixeleken módosítja a mélységet.</p>
+      </section>
       <section class="prs-group">
-        <h2>7. Export és állapot</h2>
+        <h2>8. Export és állapot</h2>
         <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
         <p id="processingStatus" class="prs-statusline" role="status">Tölts be egy portréfotót a kezdéshez.</p>
       </section>
@@ -114,6 +127,7 @@ initializePlatformHeader("parametric3d");
         <article class="prs-preview-card"><header><h2>Előkészített portré</h2><span id="imageDimensions">Forráskép</span></header><div class="prs-canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><p id="sourcePlaceholder">A kiválasztott portré itt jelenik meg.</p></div></article>
         <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia + kézi korrekció</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
       </section>
+      <article class="prs-preview-card prs-layer-preview"><header><h2>Rétegkompozíció előnézete</h2><span>M4 · alapmélység + rétegek</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="layerCanvas" width="640" height="480"></canvas><p id="layerPlaceholder">A rétegkompozíció a kép betöltése után jelenik meg.</p></div><p id="layerSummary" class="prs-muted">Nincs aktív rétegstack.</p></article>
       <section class="prs-analysis">
         <h2>Tónuseloszlás</h2><canvas id="histogramCanvas" width="512" height="100" aria-label="A feldolgozott kép tónushisztogramja"></canvas>
         <p id="analysisSummary">A hisztogram a látható képpontok fényességeloszlását mutatja.</p>
