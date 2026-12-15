@@ -1,0 +1,37 @@
+name: Portrait Relief Studio regression
+
+on:
+  push:
+    branches:
+      - feature/multicolor-3mf
+    paths:
+      - "portrait-relief-studio/**"
+      - "tests/portrait-relief-studio.test.js"
+      - "package.json"
+      - ".github/workflows/portrait-relief-studio-regression.yml"
+  pull_request:
+    branches:
+      - feature/multicolor-3mf
+    paths:
+      - "portrait-relief-studio/**"
+      - "tests/portrait-relief-studio.test.js"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  portrait-relief-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check portrait-relief-studio/portrait-relief-studio.js
+          node --check portrait-relief-studio/core/portraitImageEngine.js
+          node --check portrait-relief-studio/core/portraitProjectStore.js
+      - name: Run portrait engine tests
+        run: node --test tests/portrait-relief-studio.test.js
