@@ -18,7 +18,8 @@ export function createDefaultEditState() {
   return {
     crop: { x: 0, y: 0, width: 1, height: 1 },
     rotation: 0, flipX: false, flipY: false,
-    brightness: 0, contrast: 100, gamma: 1, localContrast: 0,
+    brightness: 0, contrast: 100, gamma: 1, localContrast: 0, noiseReduction: 0,
+    toneShadows: 0, toneMidtones: 0, toneHighlights: 0,
     depthMm: 8, invertDepth: false,
     backgroundMask: null, depthCorrections: []
   };
@@ -113,16 +114,28 @@ export function prepareImage(image, settings = {}) {
   const contrast = clamp(settings.contrast ?? 100, 0, 300) / 100;
   const gamma = clamp(settings.gamma ?? 1, 0.1, 3);
   const localAmount = clamp(settings.localContrast ?? 0, 0, 200) / 100;
+  const noiseAmount = clamp(settings.noiseReduction ?? 0, 0, 100) / 100;
+  const shadowCurve = clamp(settings.toneShadows ?? 0, -100, 100) / 100;
+  const midCurve = clamp(settings.toneMidtones ?? 0, -100, 100) / 100;
+  const highlightCurve = clamp(settings.toneHighlights ?? 0, -100, 100) / 100;
   const gray = new Float32Array(image.width * image.height);
   for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
     gray[p] = 0.2126 * image.data[i] + 0.7152 * image.data[i + 1] + 0.0722 * image.data[i + 2];
   }
-  const blurred = localAmount ? boxBlurGray(gray, image.width, image.height, Math.max(1, Math.round(Math.min(image.width, image.height) / 80))) : gray;
+  const blurRadius = Math.max(1, Math.round(Math.min(image.width, image.height) / 80));
+  const localBlur = localAmount ? boxBlurGray(gray, image.width, image.height, blurRadius) : gray;
+  const denoiseBlur = noiseAmount ? boxBlurGray(gray, image.width, image.height, Math.max(1, Math.min(4, Math.round(1 + noiseAmount * 3)))) : gray;
   const data = new Uint8ClampedArray(image.data.length);
   for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
-    let value = (gray[p] - 127.5) * contrast + 127.5 + brightness;
-    if (localAmount) value += (gray[p] - blurred[p]) * localAmount;
-    value = 255 * Math.pow(clamp(value, 0, 255) / 255, 1 / gamma);
+    const denoised = gray[p] * (1 - noiseAmount) + denoiseBlur[p] * noiseAmount;
+    let value = (denoised - 127.5) * contrast + 127.5 + brightness;
+    if (localAmount) value += (denoised - localBlur[p]) * localAmount;
+    const normalized = clamp(value, 0, 255) / 255;
+    value = 255 * Math.pow(normalized, 1 / gamma);
+    value += shadowCurve * 52 * (1-normalized) * (1-normalized);
+    value += midCurve * 42 * 4 * normalized * (1-normalized);
+    value += highlightCurve * 52 * normalized * normalized;
+    value = clamp(value,0,255);
     const delta = value - gray[p];
     data[i] = byte(image.data[i] + delta);
     data[i + 1] = byte(image.data[i + 1] + delta);
