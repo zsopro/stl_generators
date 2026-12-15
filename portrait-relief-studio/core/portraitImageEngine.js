@@ -21,7 +21,7 @@ export function createDefaultEditState() {
     brightness: 0, contrast: 100, gamma: 1, localContrast: 0, noiseReduction: 0,
     toneShadows: 0, toneMidtones: 0, toneHighlights: 0,
     depthMm: 8, invertDepth: false,
-    backgroundMask: null, depthCorrections: []
+    backgroundMask: null, depthCorrections: [], roi: null
   };
 }
 
