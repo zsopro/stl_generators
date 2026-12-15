@@ -67,6 +67,7 @@ A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi
 - fényerő, kontraszt, mélység és invertálás állítása;
 - mélységtérkép PNG-ként exportálása;
 - 90 fokos forgatás és vízszintes/függőleges tükrözés;
+- szabad kivágás és gyakori képarány-előbeállítások (1:1, 4:3, 3:2, 16:9, 2:3, 3:4);
 - százalékos kivágás és aránykorlát;
 - fényerő, kontraszt, gamma, helyi kontraszt, árnyék/középtónus/csúcsfény tónusgörbe és zajcsökkentés;
 - hisztogram;
