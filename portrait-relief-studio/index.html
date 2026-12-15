@@ -70,7 +70,14 @@ initializePlatformHeader("parametric3d");
         <p class="prs-hint">A kijelölt háttér a mélységtérképen 0 mm-re kerül. A maszk kézi, nem automatikus személyfelismerés.</p>
       </section>
       <section class="prs-group">
-        <h2>5. Mélységkorrekció</h2>
+        <h2>5. Kézi kijelölési terület (ROI)</h2>
+        <label class="prs-check"><input id="roiEnabled" type="checkbox"> Téglalap alakú ROI kijelölése</label>
+        <label class="prs-check"><input id="roiLimitDepth" type="checkbox"> ROI-n kívüli rész háttérként kezelése</label>
+        <button id="clearRoi" type="button" class="prs-secondary">ROI törlése</button>
+        <p class="prs-hint">A forrásképen húzással jelölhető ki a feldolgozási terület. A kijelölés nem arcfelismerés; a felhasználó határozza meg.</p>
+      </section>
+      <section class="prs-group">
+        <h2>6. Mélységkorrekció</h2>
         <div class="prs-control"><label for="depth">Relief mélységtartománya <output id="depthValue">8 mm</output></label><input id="depth" type="range" min="1" max="20" step="0.5" value="8"></div>
         <label class="prs-check"><input id="invert" type="checkbox"> Mélységtérkép invertálása</label>
         <label class="prs-check"><input id="depthBrushEnabled" type="checkbox"> Kézi mélységfestés bekapcsolása</label>
@@ -79,7 +86,7 @@ initializePlatformHeader("parametric3d");
         <p class="prs-hint">A mélységcsúszka a PNG értékeit a megadott milliméteres tartományhoz rendeli.</p>
       </section>
       <section class="prs-group">
-        <h2>6. Export és állapot</h2>
+        <h2>7. Export és állapot</h2>
         <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
         <p id="processingStatus" class="prs-statusline" role="status">Tölts be egy portréfotót a kezdéshez.</p>
       </section>
