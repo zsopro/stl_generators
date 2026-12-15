@@ -12,7 +12,8 @@ portrait-relief-studio/
 ├── portrait-relief-studio.css         # Reszponzív, saját szerkesztői stílusok
 ├── portrait-relief-studio.js          # M1/M2 UI- és állapotvezérlő
 ├── core/
-│   ├── portraitImageEngine.js         # DOM-független kép-, tónus-, maszk- és mélységmotor
+│   ├── portraitImageEngine.js
+│   ├── portraitDepthEngine.js         # DOM-független kép-, tónus-, maszk- és mélységmotor
 │   ├── portraitImageWorker.js         # Háttérszálas kép- és mélységfeldolgozás
 │   ├── portraitImageWorkerClient.js  # Worker kliens, megszakítás és főszálas fallback
 │   └── portraitProjectStore.js        # IndexedDB mentés és típusos tömbök szerializálása
