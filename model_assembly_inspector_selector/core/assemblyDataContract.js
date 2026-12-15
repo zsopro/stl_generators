@@ -185,7 +185,7 @@ export function createAssemblyDocument(input = {}) {
   });
   const geometryIds = new Set(geometries.map(item => item.id));
   for (const component of components) {
-    if (component.geometryId && geometries.length && !geometryIds.has(component.geometryId)) {
+    if (component.geometryId && !geometryIds.has(component.geometryId)) {
       throw new Error(`Unknown geometry ${component.geometryId} on component ${component.id}.`);
     }
   }
