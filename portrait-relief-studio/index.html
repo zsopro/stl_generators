@@ -87,6 +87,21 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="depthBrush">Ecsetméret <output id="depthBrushValue">24 px</output></label><input id="depthBrush" type="range" min="2" max="120" value="24"></div>
         <div class="prs-control"><label for="depthBrushValueInput">Festett mélység <output id="depthPaintValue">128 / 255</output></label><input id="depthBrushValueInput" type="range" min="0" max="255" value="128"></div>
         <p class="prs-hint">A mélységcsúszka a PNG értékeit a megadott milliméteres tartományhoz rendeli.</p>
+        <h3 class="prs-subheading">M3 · Fejlett mélységleképezés</h3>
+        <label class="prs-control" for="depthMapping">Leképezési algoritmus
+          <select id="depthMapping">
+            <option value="linear">Lineáris tónus</option>
+            <option value="gamma">Gamma-görbe</option>
+            <option value="sigmoid">S-görbe / sigmoid</option>
+            <option value="sqrt">Világosító gyökfüggvény</option>
+            <option value="log">Logaritmikus</option>
+            <option value="equalized">Hisztogram-kiegyenlítés</option>
+          </select>
+        </label>
+        <div class="prs-control"><label for="depthGamma">Mélységgamma <output id="depthGammaValue">1.00</output></label><input id="depthGamma" type="range" min="0.25" max="4" step="0.05" value="1"></div>
+        <div class="prs-control"><label for="edgePreserve">Élmegőrző simítás <output id="edgePreserveValue">0%</output></label><input id="edgePreserve" type="range" min="0" max="100" value="0"></div>
+        <div class="prs-control"><label for="detailEnhance">Részletkiemelés <output id="detailEnhanceValue">0%</output></label><input id="detailEnhance" type="range" min="0" max="100" value="0"></div>
+        <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel; nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
       <section class="prs-group">
         <h2>7. Export és állapot</h2>
