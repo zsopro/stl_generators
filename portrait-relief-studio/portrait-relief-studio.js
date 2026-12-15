@@ -5,6 +5,7 @@ import {
 import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
+import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "./core/portraitLayerComposer.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -15,7 +16,7 @@ const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.get
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
 let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "";
+let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "", selectedLayerId = "portrait";
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
@@ -163,6 +164,52 @@ function renderCustomizationMetrics(image, map) {
     "szórás: " + metrics.depthMetrics.standardDeviation.toFixed(1) + " · " +
     "hisztogram-lefedettség: " + (metrics.depthMetrics.histogramCoverage * 100).toFixed(1) + "%";
 }
+function getSelectedLayer() {
+  return state.layerStack?.layers?.find(layer=>layer.id===selectedLayerId) || null;
+}
+function syncLayerControls() {
+  const stack=state.layerStack;
+  const select=$("layerSelect");
+  if(!stack||!select)return;
+  select.replaceChildren();
+  for(const layer of stack.layers) {
+    const option=document.createElement("option");
+    option.value=layer.id;option.textContent=layer.name+(layer.visible?"":" · rejtett");
+    select.append(option);
+  }
+  if(!stack.layers.some(layer=>layer.id===selectedLayerId))selectedLayerId=stack.layers.at(-1)?.id||"";
+  select.value=selectedLayerId;
+  const layer=getSelectedLayer(),disabled=!layer;
+  for(const id of ["layerVisible","layerOpacity","layerZOffset","layerRelief","deleteLayer","moveLayerUp","moveLayerDown","layerMaskEnabled"])$(id).disabled=disabled;
+  if(!layer)return;
+  $("layerVisible").checked=layer.visible;
+  $("layerOpacity").value=String(layer.opacity);
+  $("layerZOffset").value=String(layer.zOffsetMm);
+  $("layerRelief").value=String(layer.reliefMm);
+  $("layerOpacityValue").textContent=Math.round(layer.opacity*100)+"%";
+  $("layerZOffsetValue").textContent=layer.zOffsetMm.toFixed(2)+" mm";
+  $("layerReliefValue").textContent=layer.reliefMm.toFixed(2)+" mm";
+}
+function renderLayerPreview() {
+  if(!depthMap||!preparedImage)return;
+  if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height) {
+    state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
+    selectedLayerId="portrait";
+  }
+  const composed=composePortraitLayers(state.layerStack,{baseDepthMap:depthMap,baseDepthRangeMm:state.depthMm});
+  const maxMm=Math.max(0.001,state.depthMm+100);
+  const pixels=new Uint8ClampedArray(composed.depthMm.length*4);
+  for(let p=0;p<composed.depthMm.length;p++) {
+    const value=Math.max(0,Math.min(255,Math.round(composed.depthMm[p]/maxMm*255)));
+    const i=p*4;pixels[i]=pixels[i+1]=pixels[i+2]=value;pixels[i+3]=255;
+  }
+  const canvas=$("layerCanvas");
+  canvas.width=depthMap.width;canvas.height=depthMap.height;
+  canvas.getContext("2d").putImageData(new ImageData(pixels,canvas.width,canvas.height),0,0);
+  $("layerCanvas").style.display="block";$("layerPlaceholder").hidden=true;
+  $("layerSummary").textContent=state.layerStack.layers.length+" réteg · "+composed.diagnostics.coveredPixels.toLocaleString("hu-HU")+" lefedett pixel · alapmélység megőrizve";
+  syncLayerControls();
+}
 function renderMaskOverlay(image) {
   const overlay = new Uint8ClampedArray(image.data);
   for(let p=0;p<state.backgroundMask.length;p++) if(state.backgroundMask[p]>=128) {
@@ -226,7 +273,7 @@ async function render({ useWorker = true } = {}) {
     $("sourcePlaceholder").hidden=$("depthPlaceholder").hidden=true;
     $("imageDimensions").textContent=preparedImage.width+" × "+preparedImage.height+" px";
     $("downloadDepth").disabled=false;
-    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); updateLabels();
+    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); renderLayerPreview(); updateLabels();
     const mode=pipeline.workerUsed?"háttérszál":"főszál";
     setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm · "+mode+" · "+Math.round(pipeline.durationMs)+" ms.");
   } catch(error) {
@@ -250,7 +297,7 @@ async function loadSource(blob,name) {
   if (!blob || !/^image\/(png|jpeg|webp)$/.test(blob.type)) throw new TypeError("Csak PNG, JPG vagy WebP kép tölthető be.");
   if (blob.size>MAX_FILE_BYTES) throw new RangeError("A kép legfeljebb 30 MB lehet.");
   const image=await decodeBlob(blob);
-  sourceBlob=blob; rawImage=image; state=createDefaultEditState();
+  sourceBlob=blob; rawImage=image; state=createDefaultEditState(); state.layerStack=null; selectedLayerId="portrait";
   state.depthMm=Number($("depth").value)||8;
   state.cropLeft=state.cropTop=state.cropRight=state.cropBottom=0;
   state.backgroundMask=new Uint8Array(image.width*image.height);
@@ -301,6 +348,12 @@ function updateRoi(point) {
 }
 sourceCanvas.addEventListener("pointerdown",event=>{
   if(!preparedImage)return;
+  if($("layerMaskEnabled").checked) {
+    const layer=getSelectedLayer();if(!layer)return;
+    layerMaskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
+    const p=canvasPoint(event,sourceCanvas);
+    paintPortraitLayerMask(layer,{...p,radius:Number($("maskBrush").value),value:maskToolValue});renderLayerPreview();return;
+  }
   if($("roiEnabled").checked) {
     roiPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
     roiStart=canvasPoint(event,sourceCanvas);updateRoi(roiStart);render({useWorker:false});return;
@@ -311,11 +364,13 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointermove",event=>{
+  if(layerMaskPointerActive){const layer=getSelectedLayer();if(layer){const p=canvasPoint(event,sourceCanvas);paintPortraitLayerMask(layer,{...p,radius:Number($("maskBrush").value),value:maskToolValue});renderLayerPreview();}return;}
   if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render({useWorker:false});return;}
   if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointerup",()=>{
+  if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");return;}
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
@@ -393,10 +448,40 @@ $("loadProject").addEventListener("click",async()=>{
     if(!project.sourceBlob)throw new Error("A mentett projektből hiányzik a forráskép.");
     await loadSource(project.sourceBlob,project.name);
     state={...createDefaultEditState(),...project.state};
+    selectedLayerId=state.layerStack?.layers?.at(-1)?.id||"portrait";
     syncControls();primeMaskGeometryKey();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
-$("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
+
+// M4 – rétegpanel
+$("addLayer").addEventListener("click",()=>{
+  if(!depthMap)return;
+  if(!state.layerStack)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
+  const id="layer-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
+  const layer=createPortraitLayer({id,name:"Új réteg "+(state.layerStack.layers.length+1),width:depthMap.width,height:depthMap.height,reliefMm:1});
+  state.layerStack.layers.push(layer);selectedLayerId=id;renderLayerPreview();setStatus("Új üres réteg létrehozva. A maszkfestéshez kapcsold be a rétegmaszk szerkesztését.");
+});
+$("deleteLayer").addEventListener("click",()=>{
+  const stack=state.layerStack;if(!stack||stack.layers.length<=1)return;
+  const index=stack.layers.findIndex(layer=>layer.id===selectedLayerId);if(index<0)return;
+  stack.layers.splice(index,1);selectedLayerId=stack.layers[Math.max(0,index-1)].id;renderLayerPreview();
+});
+$("moveLayerUp").addEventListener("click",()=>{
+  const layers=state.layerStack?.layers,index=layers?.findIndex(layer=>layer.id===selectedLayerId);
+  if(!layers||index<0||index>=layers.length-1)return;
+  [layers[index],layers[index+1]]=[layers[index+1],layers[index]];renderLayerPreview();
+});
+$("moveLayerDown").addEventListener("click",()=>{
+  const layers=state.layerStack?.layers,index=layers?.findIndex(layer=>layer.id===selectedLayerId);
+  if(!layers||index<=0)return;
+  [layers[index],layers[index-1]]=[layers[index-1],layers[index]];renderLayerPreview();
+});
+$("layerSelect").addEventListener("change",()=>{selectedLayerId=$("layerSelect").value;syncLayerControls();});
+$("layerVisible").addEventListener("change",()=>{const layer=getSelectedLayer();if(layer){layer.visible=$("layerVisible").checked;renderLayerPreview();}});
+for(const [id,key] of [["layerOpacity","opacity"],["layerZOffset","zOffsetMm"],["layerRelief","reliefMm"]]) {
+  $(id).addEventListener("input",()=>{const layer=getSelectedLayer();if(!layer)return;layer[key]=Number($(id).value);syncLayerControls();renderLayerPreview();});
+}
+\n$("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
 $("roiLimitDepth").addEventListener("change",render);
 $("maskBrush").addEventListener("input",updateLabels);
 $("depthBrush").addEventListener("input",updateLabels);
