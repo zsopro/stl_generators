@@ -33,7 +33,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M2 – Kép-előkészítés és maszkolás
 
-- [x] Vágás, 90 fokos forgatás és vízszintes/függőleges tükrözés.
+- [x] Szabad kivágás, 90 fokos forgatás, vízszintes/függőleges tükrözés és képarány-előbeállítások.
 - [x] Hisztogram és árnyék/középtónus/csúcsfény tónusgörbe.
 - [x] Lokális kontraszt és zajcsökkentés.
 - [x] Kézi téglalap ROI és ROI-n kívüli háttérnullázás.
