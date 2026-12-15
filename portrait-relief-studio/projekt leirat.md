@@ -99,3 +99,8 @@ Az AI csak egy opcionális szolgáltatóadapter lehet, amely strukturált mélys
 Az M3 a meglévő portraitImageEngine.js alapműveleteit újrafelhasználva külön core/portraitDepthEngine.js modult kapott. Támogatott leképezések: lineáris, gamma, sigmoid, négyzetgyök, logaritmikus és hisztogram-kiegyenlítés. A motor állítható élmegőrző bilateral simítást és lokális részletkiemelést végez. Az analyzeDepthMapQuality() mérési adatokat ad (tartomány, átlag, szórás, hisztogram-lefedettség, maszklefedettség, levágott értékek aránya), de nem számít saját minőségi pontszámot; a későbbi közös QAE felelőssége marad a pontozás.
 
 A Worker és a főszálas fallback ugyanazt a fejlett motort hívja. A megvalósítás determinisztikus JavaScript, nem tartalmaz AI-t vagy automatikus arcfelismerést. Egyetlen 2D fotóból továbbra sem állítható helyre bizonyosan a rejtett térbeli geometria.
+
+
+## M3.5 – Portré testreszabási mérőadapter
+
+A core/portraitCustomizationMetrics.js modul kizárólag a portré-specifikus testreszabási adatokat méri: megváltoztatott beállítások, aktív szerkesztési kategóriák, háttérmaszk- és kézi mélységkorrekció-lefedettség, ROI és transzformáció használata. A mélységtérkép statisztikáit a portraitDepthEngine.js analyzeDepthMapQuality() függvényéből veszi át. Nem számít általános minőségi pontszámot, nem duplikál QAE-profilkezelést vagy eredmény-összeállítást. A felületen mérési összefoglalót mutat, a későbbi közös QAE adapterezéshez verziózott adatcsomagot ad.
