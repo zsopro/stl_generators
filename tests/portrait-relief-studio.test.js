@@ -287,3 +287,14 @@ test("M4 hidden layers do not alter the preserved base depth",()=>{
   assert.ok(Math.abs(result.depthMm[1]-(224/255*8))<1e-5);
   assert.equal(result.layerIndex[0],0);
 });
+
+
+test("M4 layer stack survives existing IndexedDB state serialization",()=>{
+  const state=createDefaultEditState();
+  state.layerStack=createPortraitLayerStack(2,2);
+  state.layerStack.layers[1].mask.set([0,64,128,255]);
+  const restored=deserializeProjectState(serializeProjectState(state));
+  assert.equal(restored.layerStack.schemaVersion,2);
+  assert.ok(restored.layerStack.layers[1].mask instanceof Uint8Array);
+  assert.deepEqual(Array.from(restored.layerStack.layers[1].mask),[0,64,128,255]);
+});
