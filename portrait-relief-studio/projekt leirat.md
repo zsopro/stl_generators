@@ -3,7 +3,7 @@
 **Projekt:** Portré dombormű készítő (Portrait Relief Studio)  
 **Repository:** `zsopro/stl_generators`  
 **Fejlesztési ág:** `feature/multicolor-3mf`  
-**Állapot:** M1 implementáció stabilizálva; M2 képelőkészítő és kézi maszkoló munkafolyamat implementálva; automatizált regressziós tesztek sikeresek; böngészős elfogadási teszt még hátravan  
+**Állapot:** M1–M3 implementálva; M4 rétegkompozíció és első kezelőfelületi integráció elkészült; automatizált regresszió futtatása folyamatban; böngészős elfogadási teszt még hátravan  
 **Dátum:** 2026-12-15
 
 ## 1. Cél és hatókör
@@ -89,7 +89,7 @@ A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi
 - A generált háló csak zárt, véges koordinátájú, konzisztens geometriával exportálható.
 - A meglévő generátorok kódját csak indokolt, külön tesztelt közös adapteren keresztül módosítjuk.
 
-## 8. Későbbi AI-bővítés
+## 8. M4 rétegkompozíció – jelenlegi integráció\n\nA rétegkompozitor a forrás mélységtérképet alaprétegként kezeli: a 0–255 raszterértékeket a megadott mm-tartományra képezi, majd a látható, maszkolt rétegek lokális Z-eltolását és reliefmagasságát adja hozzá. Az alapmélység puffere változatlan marad. A rétegpanel lehetővé teszi az üres rétegek létrehozását/törlését, sorrendcseréjét, láthatóságát, opacity-, Z-offset- és reliefmagasság-állítását, valamint a kiválasztott réteg maszkjának kézi festését a forrásképen. A kompozit mélység külön előnézetben látható. A `state.layerStack` a meglévő IndexedDB projektállapot része, ezért a típusos maszkok a meglévő szerializálóval menthetők. Automatikus szegmentálás és 3D mesh-integráció továbbra sincs.\n\n## 9. Későbbi AI-bővítés
 
 Az AI csak egy opcionális szolgáltatóadapter lehet, amely strukturált mélység-, maszk- vagy rétegjavaslatot ad vissza. A core nem függhet tőle. AI-hiba, hiányzó kapcsolat vagy kikapcsolt AI esetén a JS pipeline teljesen használható marad.
 
@@ -108,4 +108,4 @@ A core/portraitCustomizationMetrics.js modul kizárólag a portré-specifikus te
 
 ## M4 – Réteges kompozíció alapmotor
 
-A core/portraitLayerComposer.js első M4 változata DOM-független rétegstack-sémát, háttér- és főportré-réteg alapot, rétegenkénti láthatóságot, opacity-t, Z-offsetet és reliefmagasságot biztosít. A rétegmaszk festése a meglévő portraitImageEngine.paintMask() függvényt használja. A kompozitor a legnagyobb Z-értékű látható réteget rendeli a pixelhez, és lefedettségi/átfedési diagnosztikát ad. Automatikus személy-, arc-, haj- vagy ruhafelismerés nincs benne. A rétegpanel UI, a rétegstack mentése és a 3D geometriai integráció későbbi M4 alfeladat.
+A core/portraitLayerComposer.js első M4 változata DOM-független rétegstack-sémát, háttér- és főportré-réteg alapot, rétegenkénti láthatóságot, opacity-t, Z-offsetet és reliefmagasságot biztosít. A rétegmaszk festése a meglévő portraitImageEngine.paintMask() függvényt használja. A kompozitor a legnagyobb Z-értékű látható réteget rendeli a pixelhez, és lefedettségi/átfedési diagnosztikát ad. Automatikus személy-, arc-, haj- vagy ruhafelismerés nincs benne. A rétegpanel első UI-integrációja elkészült: létrehozás/törlés, sorrendcsere, láthatóság, opacity, Z-offset, reliefmagasság, kézi maszkfestés és külön kompozíciós előnézet. A rétegstack a meglévő projektállapot részeként IndexedDB-be mentődik. A böngészős vizuális elfogadás és a 3D geometriai integráció még hátravan.
