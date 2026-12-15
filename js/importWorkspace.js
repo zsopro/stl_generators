@@ -102,9 +102,13 @@ function showMesh(mesh){
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(mesh.positions,3));geometry.setIndex(new THREE.BufferAttribute(mesh.indices,1));geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
     const material=new THREE.MeshStandardMaterial({color:0xcbd5e1,roughness:.48,metalness:.12,side:THREE.DoubleSide});
     modelObject=new THREE.Mesh(geometry,material);scene.add(modelObject);
-    const box=geometry.boundingBox,size=new THREE.Vector3();box.getSize(size);const center=new THREE.Vector3();box.getCenter(center);modelObject.position.sub(center);
-    const span=Math.max(size.x,size.y,size.z,1),distance=span*2.35;
-    camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.position.set(distance,-distance,distance*.78);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();
+    const box=geometry.boundingBox,size=new THREE.Vector3();box.getSize(size);const center=new THREE.Vector3();box.getCenter(center);
+    // A munkarács az XY síkban, Z=0 magasságon van: a modell alja erre a síkra kerüljön.
+    modelObject.position.set(-center.x,-center.y,-box.min.z);
+    const span=Math.max(size.x,size.y,size.z,1),distance=span*2.35,targetZ=size.z/2;
+    camera.near=Math.max(.001,span/10000);camera.far=span*100;
+    controls.target.set(0,0,targetZ);camera.position.set(distance,-distance,targetZ+distance*.78);
+    camera.updateProjectionMatrix();controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();
   }catch(error){if(modelObject){scene.remove(modelObject);modelObject=null;}drawFallbackMesh(mesh);setStatus("A WebGL előnézet nem indult el; egyszerűsített nézet látható. "+error.message,true);}
 }
 function showEmptyPreview(){clearRepairDeltaOverlay();if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
