@@ -155,8 +155,8 @@
       "items": [
         {
           "id": "mesh-import",
-          "label": "Modell betöltése",
-          "desc": "STL és 3MF modellek betöltése, megtekintése és javításra előkészítése.",
+          "label": "Modell importálása és javítása",
+          "desc": "STL és 3MF modellek importálása, diagnosztikája, konzervatív javítása és visszaellenőrzése.",
           "status": "live",
           "href": "import.html"
         },
