@@ -1,0 +1,141 @@
+# Quality Assessment Engine – fájltérkép
+
+**Elhelyezés:** `quality_assessment_engine/`  
+**Státusz:** tervezett szerkezet. A felsorolt fájlok a dokumentációs alapfájlokon kívül még nem tekinthetők létrehozottnak vagy implementáltnak.  
+**Alapelv:** moduláris, tesztelhető és adapteralapú felépítés; a meglévő M06–M09 és 3D/Lézer motorok újrafelhasználása.
+
+## 1. Jelenleg létrehozott dokumentáció
+
+```text
+quality_assessment_engine/
+├── projekt leirat.md
+├── fajlterkep.md
+└── tervezet a tovabbiakban.md
+```
+
+## 2. Tervezett forráskód-struktúra
+
+A konkrét technológiai és fájlnevek a kódintegrációs audit során véglegesítendők. Az alábbi struktúra logikai célstruktúra, nem állítás meglévő forrásfájlokról.
+
+```text
+quality_assessment_engine/
+├── projekt leirat.md
+├── fajlterkep.md
+├── tervezet a tovabbiakban.md
+├── modositasi_naplo.md
+│
+├── core/
+│   ├── assessmentCore.js
+│   ├── assessmentContext.js
+│   ├── assessmentOrchestrator.js
+│   └── assessmentErrors.js
+│
+├── api/
+│   ├── qualityAssessmentApi.js
+│   ├── assessmentContracts.js
+│   └── resultSchema.js
+│
+├── profiles/
+│   ├── profileManager.js
+│   ├── profileSchema.js
+│   ├── imageProfiles/
+│   ├── geometryProfiles/
+│   └── manufacturingProfiles/
+│
+├── metrics/
+│   ├── metricsRegistry.js
+│   ├── image/
+│   ├── geometry/
+│   ├── topology/
+│   └── manufacturing/
+│
+├── scoring/
+│   ├── scoringEngine.js
+│   ├── weightingRules.js
+│   ├── thresholds.js
+│   └── criticalFindings.js
+│
+├── ai/
+│   ├── aiInterpreter.js
+│   ├── evidenceFormatter.js
+│   ├── uncertaintyHandler.js
+│   └── promptContracts.js
+│
+├── recommendations/
+│   ├── recommendationEngine.js
+│   ├── recommendationRanker.js
+│   └── repairImpactEstimator.js
+│
+├── adapters/
+│   ├── m06ImageAnalysisAdapter.js
+│   ├── m07GeometryAdapter.js
+│   ├── m08Geometry3DAdapter.js
+│   ├── m09ManufacturingAdapter.js
+│   ├── meshAdapter.js
+│   ├── laserAdapter.js
+│   ├── generatorAdapter.js
+│   └── exportAdapter.js
+│
+├── results/
+│   ├── resultBuilder.js
+│   ├── resultRepository.js
+│   ├── assessmentHistory.js
+│   └── comparisonService.js
+│
+├── ui/
+│   ├── assessmentDashboard.js
+│   ├── scoreSummary.js
+│   ├── findingsPanel.js
+│   ├── evidenceViewer.js
+│   └── recommendationsPanel.js
+│
+├── monitoring/
+│   ├── qualityMonitor.js
+│   ├── regressionMonitor.js
+│   └── calibrationMonitor.js
+│
+└── tests/
+    ├── fixtures/
+    ├── unit/
+    ├── integration/
+    ├── regression/
+    └── acceptance/
+```
+
+## 3. Könyvtárak felelőssége
+
+| Könyvtár | Felelősség |
+|---|---|
+| `core/` | Értékelési folyamat és kontextus vezérlése |
+| `api/` | Stabil, verziózott külső szerződés |
+| `profiles/` | Célfeladat- és gépfüggő értékelési profilok |
+| `metrics/` | Determinisztikus mérések és validátorok |
+| `scoring/` | Súlyozás, küszöbök, kritikus hibák kezelése |
+| `ai/` | Mért bizonyítékok értelmezése, bizonytalanság jelzése |
+| `recommendations/` | Javítási javaslatok és hatásuk rangsorolása |
+| `adapters/` | Kapcsolat a platform meglévő moduljaival |
+| `results/` | Eredmények, előzmények és összehasonlítás |
+| `ui/` | Értékelési eredmények megjelenítése |
+| `monitoring/` | Regresszió, kalibráció és minőségváltozás figyelése |
+| `tests/` | Egység-, integrációs, regressziós és elfogadási tesztek |
+
+## 4. Integrációs szabályok
+
+1. A QAE nem másolja át az M06 képelemző vagy az M07/M08 geometriai motorjának belső kódját.
+2. Az adapterek stabil, dokumentált bemeneti/kimeneti szerződéseket használnak.
+3. A QAE saját pontozási és eredmény-összeállítási logikát tart fenn, de az alapméréseket a megfelelő moduloktól veszi át.
+4. A QAE könyvtárán kívüli meglévő fájlok módosítása csak külön, célzott integrációs feladatként történhet.
+5. A könyvtárban minden új fájl magyar nyelvű fejléc-kommenttel és világos felelősségleírással készüljön.
+6. A tervezett fájl csak akkor kerülhet „megvalósított” státuszba, ha ténylegesen létrejött és a hozzá tartozó tesztkapuk teljesültek.
+
+## 5. Tesztstruktúra
+
+- **unit:** metrikák, pontozás, küszöbök, eredményséma.
+- **integration:** adapterek és modulok közötti adatátadás.
+- **regression:** rögzített bemenetek korábbi eredményeinek összehasonlítása.
+- **acceptance:** valós munkafolyamatok és felhasználói elfogadási feltételek.
+- **fixtures:** anonimizált vagy szintetikus, ismert elvárt eredményű tesztadatok.
+
+## 6. Fájltérkép karbantartása
+
+Minden új fájl létrehozásakor, áthelyezésekor vagy törlésekor ezt a térképet frissíteni kell. A tervezett és tényleges állapotot egyértelműen külön kell választani.
