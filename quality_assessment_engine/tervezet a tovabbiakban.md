@@ -27,7 +27,7 @@ A QAE specifikációja és előkészítő tervezése párhuzamosan dokumentálha
 
 A teljes QAE M06–M09 függőségi sorrendje változatlan. Ezzel párhuzamosan megengedett egy szűk, determinisztikus Mesh Geometry QA vertical slice fejlesztése a már meglévő 3D hálóelemző újrafelhasználásával. Ez nem jelenti az M07 lezárását, nem helyettesíti az M08/M09-et, és nem ad gyártási minősítést.
 
-**2026-12-15 állapot:** az első eredményséma és mesh adapter implementálva; az eredmény pontszámot nem ad, a nem vizsgált területeket kifejezetten felsorolja.
+**2026-12-15 állapot:** az első eredményséma, mesh adapter, Mesh Repair előtte/utána adapter és összehasonlító szolgáltatás implementálva. Az eredmény pontszámot nem ad, a nem vizsgált területeket kifejezetten felsorolja.
 
 ## 3. Fejlesztési státuszjelölések
 
