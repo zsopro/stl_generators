@@ -125,11 +125,9 @@ export function createAssemblyDocument(input = {}) {
     if (!matrix4(localMatrix) || !matrix4(worldMatrix)) throw new Error(`Invalid transform for component ${id}.`);
     const parentId = item.parentId == null ? null : String(item.parentId);
     const derivedChildren = childrenByParent.get(id) || [];
-    const providedChildren = item.childIds == null ? derivedChildren : [...item.childIds].map(String);
-    if (new Set(providedChildren).size !== providedChildren.length) throw new Error(`Duplicate child reference in component ${id}.`);
-    for (const childId of derivedChildren) {
-      if (!providedChildren.includes(childId)) throw new Error(`Parent/child relationship mismatch between ${id} and ${childId}.`);
-    }
+    const declaredChildren = item.childIds == null ? [] : [...item.childIds].map(String);
+    if (new Set(declaredChildren).size !== declaredChildren.length) throw new Error(`Duplicate child reference in component ${id}.`);
+    const providedChildren = [...new Set([...declaredChildren, ...derivedChildren])];
     const geometry = normalizeGeometry(item.geometry, id);
     const geometryId = item.geometryId == null ? null : String(item.geometryId);
     const bounds = normalizeBounds(item.bounds, id);
