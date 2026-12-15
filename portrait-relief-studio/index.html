@@ -21,30 +21,77 @@ initializePlatformHeader("parametric3d");
 </script>
 <main class="prs-shell">
   <section class="prs-intro">
-    <div><span class="prs-kicker">GENERÁTOROK / PORTRÉ</span><h1>Portré dombormű készítő</h1><p>JavaScript-alapú képelőkészítés és mélységtérkép. A jelenlegi változat AI nélkül működik.</p></div>
-    <span class="prs-status">M1 · KÉPFELDOLGOZÁSI PROTOTÍPUS</span>
+    <div><span class="prs-kicker">GENERÁTOROK / PORTRÉ</span><h1>Portré dombormű készítő</h1><p>Helyi, JavaScript-alapú képelőkészítés, kézi maszkolás és mélységkorrekció.</p></div>
+    <span class="prs-status">M1 STABILIZÁLVA · M2 KÉPSZERKESZTÉS</span>
+  </section>
+  <section class="prs-toolbar" aria-label="Projektműveletek">
+    <button id="undoBtn" type="button" disabled>↶ Visszavonás</button>
+    <button id="redoBtn" type="button" disabled>↷ Újra</button>
+    <button id="saveProject" type="button">Projekt mentése</button>
+    <button id="loadProject" type="button">Mentett projekt betöltése</button>
+    <button id="resetAll" type="button">Minden visszaállítása</button>
+    <span id="historyStatus" role="status">Nincs módosítás</span>
   </section>
   <section class="prs-workspace">
     <aside class="prs-panel">
-      <h2>1. Portré betöltése</h2>
-      <label class="prs-upload" for="portraitFile"><span>＋</span><strong>Kép kiválasztása</strong><small>JPG, PNG vagy WebP · helyi feldolgozás</small></label>
-      <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp">
-      <p id="portraitFileName" class="prs-muted">Még nincs betöltött kép.</p>
-      <div class="prs-control"><label for="brightness">Fényerő <output id="brightnessValue">0</output></label><input id="brightness" type="range" min="-80" max="80" value="0"></div>
-      <div class="prs-control"><label for="contrast">Kontraszt <output id="contrastValue">100%</output></label><input id="contrast" type="range" min="50" max="180" value="100"></div>
-      <div class="prs-control"><label for="depth">Relief mélységtartománya <output id="depthValue">8 mm</output></label><input id="depth" type="range" min="1" max="20" value="8"></div>
-      <label class="prs-check"><input id="invert" type="checkbox"> Mélységtérkép invertálása</label>
-      <button id="resetSettings" class="prs-secondary" type="button">Beállítások visszaállítása</button>
-      <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
-      <p id="processingStatus" class="prs-statusline" role="status">Tölts be egy portréfotót a kezdéshez.</p>
+      <section class="prs-group">
+        <h2>1. Portré betöltése</h2>
+        <label class="prs-upload" for="portraitFile"><span>＋</span><strong>Kép kiválasztása</strong><small>JPG, PNG vagy WebP · max. 30 MB · helyi feldolgozás</small></label>
+        <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <p id="portraitFileName" class="prs-muted">Még nincs betöltött kép.</p>
+      </section>
+      <section class="prs-group">
+        <h2>2. Kép igazítása</h2>
+        <div class="prs-button-row"><button id="rotateLeft" type="button">↶ 90°</button><button id="rotateRight" type="button">↷ 90°</button><button id="flipX" type="button">Tükrözés ↔</button><button id="flipY" type="button">Tükrözés ↕</button></div>
+        <p class="prs-hint">Kivágás a szélek behúzásával, százalékos értékekkel.</p>
+        <div class="prs-control"><label for="cropLeft">Bal szél <output id="cropLeftValue">0%</output></label><input id="cropLeft" type="range" min="0" max="40" value="0"></div>
+        <div class="prs-control"><label for="cropTop">Felső szél <output id="cropTopValue">0%</output></label><input id="cropTop" type="range" min="0" max="40" value="0"></div>
+        <div class="prs-control"><label for="cropRight">Jobb szél <output id="cropRightValue">0%</output></label><input id="cropRight" type="range" min="0" max="40" value="0"></div>
+        <div class="prs-control"><label for="cropBottom">Alsó szél <output id="cropBottomValue">0%</output></label><input id="cropBottom" type="range" min="0" max="40" value="0"></div>
+        <button id="resetCrop" type="button" class="prs-secondary">Kivágás visszaállítása</button>
+      </section>
+      <section class="prs-group">
+        <h2>3. Kép tónusai</h2>
+        <div class="prs-control"><label for="brightness">Fényerő <output id="brightnessValue">0</output></label><input id="brightness" type="range" min="-100" max="100" value="0"></div>
+        <div class="prs-control"><label for="contrast">Kontraszt <output id="contrastValue">100%</output></label><input id="contrast" type="range" min="0" max="300" value="100"></div>
+        <div class="prs-control"><label for="gamma">Gamma <output id="gammaValue">1.00</output></label><input id="gamma" type="range" min="0.4" max="2.2" step="0.05" value="1"></div>
+        <div class="prs-control"><label for="localContrast">Helyi kontraszt <output id="localContrastValue">0%</output></label><input id="localContrast" type="range" min="0" max="150" value="0"></div>
+      </section>
+      <section class="prs-group">
+        <h2>4. Háttérmaszk</h2>
+        <label class="prs-check"><input id="maskEnabled" type="checkbox"> Háttérmaszk szerkesztése</label>
+        <div class="prs-control"><label for="maskBrush">Ecsetméret <output id="maskBrushValue">24 px</output></label><input id="maskBrush" type="range" min="2" max="120" value="24"></div>
+        <div class="prs-button-row"><button id="maskPaint" type="button" class="tool-active">Háttér kijelölése</button><button id="maskErase" type="button">Maszk törlése</button></div>
+        <p class="prs-hint">A kijelölt háttér a mélységtérképen 0 mm-re kerül. A maszk kézi, nem automatikus személyfelismerés.</p>
+      </section>
+      <section class="prs-group">
+        <h2>5. Mélységkorrekció</h2>
+        <div class="prs-control"><label for="depth">Relief mélységtartománya <output id="depthValue">8 mm</output></label><input id="depth" type="range" min="1" max="20" step="0.5" value="8"></div>
+        <label class="prs-check"><input id="invert" type="checkbox"> Mélységtérkép invertálása</label>
+        <label class="prs-check"><input id="depthBrushEnabled" type="checkbox"> Kézi mélységfestés bekapcsolása</label>
+        <div class="prs-control"><label for="depthBrush">Ecsetméret <output id="depthBrushValue">24 px</output></label><input id="depthBrush" type="range" min="2" max="120" value="24"></div>
+        <div class="prs-control"><label for="depthBrushValueInput">Festett mélység <output id="depthPaintValue">128 / 255</output></label><input id="depthBrushValueInput" type="range" min="0" max="255" value="128"></div>
+        <p class="prs-hint">A mélységcsúszka a PNG értékeit a megadott milliméteres tartományhoz rendeli.</p>
+      </section>
+      <section class="prs-group">
+        <h2>6. Export és állapot</h2>
+        <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
+        <p id="processingStatus" class="prs-statusline" role="status">Tölts be egy portréfotót a kezdéshez.</p>
+      </section>
     </aside>
-    <section class="prs-previews">
-      <article class="prs-preview-card"><header><h2>Eredeti kép</h2><span>Forrás</span></header><div class="prs-canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><p id="sourcePlaceholder">A kiválasztott portré itt jelenik meg.</p></div></article>
-      <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia-alapú becslés</span></header><div class="prs-canvas-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
-      <div class="prs-note"><strong>Fontos korlát:</strong> egyetlen 2D fotó luminanciájából számított mélységtérkép csak becslés. Nem tartalmazza a fotón nem látható térbeli információt; a későbbi szakaszokban kézi korrekcióval és rétegkezeléssel javítjuk.</div>
+    <section class="prs-preview-column">
+      <section class="prs-previews">
+        <article class="prs-preview-card"><header><h2>Előkészített portré</h2><span id="imageDimensions">Forráskép</span></header><div class="prs-canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><p id="sourcePlaceholder">A kiválasztott portré itt jelenik meg.</p></div></article>
+        <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia + kézi korrekció</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
+      </section>
+      <section class="prs-analysis">
+        <h2>Tónuseloszlás</h2><canvas id="histogramCanvas" width="512" height="100" aria-label="A feldolgozott kép tónushisztogramja"></canvas>
+        <p id="analysisSummary">A hisztogram a látható képpontok fényességeloszlását mutatja.</p>
+      </section>
+      <div class="prs-note"><strong>Geometriai korlát:</strong> egyetlen 2D fotó luminanciájából számított mélységtérkép csak becslés. Nem állít elő rejtett térbeli információt vagy valódi arcrekonstrukciót. A jelenlegi M2 kézi maszkolást és mélységkorrekciót ad; 3D háló és STL/3MF export későbbi mérföldkő.</div>
     </section>
   </section>
-  <footer class="prs-footer">Következő fejlesztési lépés: kép-előkészítés, maszkolás és kézi mélységkorrekció.</footer>
+  <footer class="prs-footer">M1 stabilizálás és M2 képelőkészítés · AI nélkül, helyben a böngészőben.</footer>
 </main>
 <script type="module" src="./portrait-relief-studio.js"></script>
 </body></html>
