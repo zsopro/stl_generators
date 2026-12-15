@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { performance } from "node:perf_hooks";
 import {
   validateRgba, createDefaultEditState, normalizeCrop, cropRgba,
   transformRgba, calculateHistogram, prepareImage, buildDepthMap,
@@ -122,4 +123,19 @@ test("M1 worker client falls back to deterministic main-thread processing",async
   assert.equal(result.result.prepared.width,4);
   assert.equal(result.result.depthMap.depthMm,6);
   assert.equal(result.result.depthMap.depth.length,16);
+});
+
+test("M1 medium portrait raster performance smoke test",()=>{
+  const width=1024,height=768,data=new Uint8ClampedArray(width*height*4);
+  for(let p=0;p<width*height;p++){
+    const value=(p%width)/width*220+15,index=p*4;
+    data[index]=data[index+1]=data[index+2]=value;data[index+3]=255;
+  }
+  const started=performance.now();
+  const result=prepareImage({width,height,data},{localContrast:15,noiseReduction:10});
+  const elapsed=performance.now()-started;
+  assert.equal(result.data.length,data.length);
+  assert.ok(Number.isFinite(elapsed)&&elapsed>0);
+  assert.ok(result.data.every(Number.isFinite));
+  console.info("[Portrait M1 perf] 1024x768: "+elapsed.toFixed(1)+" ms");
 });
