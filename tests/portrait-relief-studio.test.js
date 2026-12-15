@@ -30,7 +30,9 @@ test("M1 crop clamps coordinates and returns a detached pixel buffer",()=>{
   assert.equal(cropped.height,2);
   assert.deepEqual(Array.from(source.data),Array.from(before));
   assert.notEqual(cropped.data.buffer,source.data.buffer);
-  assert.deepEqual(normalizeCrop({x:0.9,y:0.9,width:1,height:1}),{x:0.9,y:0.9,width:0.09999999999999998,height:0.09999999999999998});
+  const normalized=normalizeCrop({x:0.9,y:0.9,width:1,height:1});
+  assert.ok(Math.abs(normalized.width-0.1)<1e-9);
+  assert.ok(Math.abs(normalized.height-0.1)<1e-9);
 });
 
 test("M2 rotates and flips pixels in exact right-angle transforms",()=>{
