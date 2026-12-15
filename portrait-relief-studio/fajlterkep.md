@@ -10,7 +10,7 @@
 portrait-relief-studio/
 ├── index.html                         # Önálló szerkesztőoldal, közös platformfejléccel
 ├── portrait-relief-studio.css         # Reszponzív, saját szerkesztői stílusok
-├── portrait-relief-studio.js          # M1–M3 UI- és állapotvezérlő
+├── portrait-relief-studio.js          # M1–M4 UI- és állapotvezérlő
 ├── core/
 │   ├── portraitImageEngine.js          # Alap kép-, tónus-, crop- és maszkfeldolgozás
 │   ├── portraitDepthEngine.js          # M3 mélységleképezés, simítás és depth metrikák
