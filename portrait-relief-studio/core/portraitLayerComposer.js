@@ -1,7 +1,6 @@
 /**
- * Portré Relief Studio – M4 réteges kompozíciós alapmotor.
- * A rétegek maszkját és mélységi paramétereit kezeli; nem végez automatikus szegmentálást.
- * A maszkfestéshez a meglévő portraitImageEngine.paintMask() függvényt használja.
+ * Portré Relief Studio – M4 réteges kompozíciós motor.
+ * A rétegek a meglévő alap-mélységtérképre épülnek, azt nem írják felül.
  */
 import { paintMask } from "./portraitImageEngine.js";
 
@@ -28,10 +27,10 @@ export function createPortraitLayer({
 export function createPortraitLayerStack(width,height) {
   const backgroundMask=new Uint8Array(width*height).fill(255);
   return {
-    schemaVersion:1,width,height,
+    schemaVersion:2,width,height,depthRangeMm:8,
     layers:[
-      createPortraitLayer({id:"background",name:"Háttér",kind:"background",width,height,reliefMm:0.6,mask:backgroundMask}),
-      createPortraitLayer({id:"portrait",name:"Fő portré",kind:"portrait",width,height,zOffsetMm:0.6,reliefMm:5})
+      createPortraitLayer({id:"background",name:"Háttér",kind:"background",width,height,reliefMm:0,mask:backgroundMask}),
+      createPortraitLayer({id:"portrait",name:"Fő portré",kind:"portrait",width,height,zOffsetMm:0,reliefMm:1})
     ]
   };
 }
@@ -52,39 +51,60 @@ export function validatePortraitLayerStack(stack) {
       throw new RangeError("Érvénytelen rétegparaméter: "+layer.id);
     }
   }
+  if(stack.depthRangeMm!==undefined&&(!Number.isFinite(stack.depthRangeMm)||stack.depthRangeMm<0)) {
+    throw new RangeError("Érvénytelen alapmélység-tartomány.");
+  }
   return stack;
 }
 
-/** A legnagyobb Z-értékű látható réteg kerül előre; azonos Z-nél a későbbi réteg nyer. */
-export function composePortraitLayers(stack) {
+/**
+ * baseDepthMap.depth: 0..255 raszter; a baseDepthRangeMm alakítja mm-re.
+ * A réteg Z-értéke lokális hozzáadás az alapmélységhez, nem helyettesíti azt.
+ * A visszatérő depthMm mindig a megőrzött alap + kiválasztott rétegeltolás.
+ */
+export function composePortraitLayers(stack,{baseDepthMap=null,baseDepthRangeMm=stack?.depthRangeMm??8}={}) {
   validatePortraitLayerStack(stack);
   const {width,height,layers}=stack,pixels=width*height;
-  const depthMm=new Float32Array(pixels);
+  const source=baseDepthMap?.depth??baseDepthMap;
+  if(baseDepthMap) {
+    if(baseDepthMap.width!==undefined&&(baseDepthMap.width!==width||baseDepthMap.height!==height)) {
+      throw new TypeError("Az alapmélységtérkép mérete nem egyezik a rétegstack méretével.");
+    }
+    if(!ArrayBuffer.isView(source)||source.length!==pixels) {
+      throw new TypeError("Az alapmélységtérkép adatai hiányoznak vagy hibás méretűek.");
+    }
+  }
+  if(!Number.isFinite(baseDepthRangeMm)||baseDepthRangeMm<0)throw new RangeError("Érvénytelen alapmélység-tartomány.");
+  const depthMm=new Float32Array(pixels),baseDepthMm=new Float32Array(pixels);
+  const layerDeltaMm=new Float32Array(pixels);
   const layerIndex=new Int16Array(pixels).fill(-1);
   const coverage=new Uint8ClampedArray(pixels);
   let overlapPixels=0,coveredPixels=0;
   for(let p=0;p<pixels;p++) {
-    let bestZ=-Infinity,bestIndex=-1,bestCoverage=0,covering=0;
+    const base=source?clamp(source[p],0,255)/255*baseDepthRangeMm:0;
+    baseDepthMm[p]=base;
+    let bestDelta=-Infinity,bestIndex=-1,bestCoverage=0,covering=0;
     for(let i=0;i<layers.length;i++) {
       const layer=layers[i];
       if(!layer.visible||layer.opacity<=0)continue;
       const amount=(layer.mask[p]/255)*layer.opacity;
       if(amount<=0)continue;
       covering++;
-      const z=layer.zOffsetMm+layer.reliefMm*amount;
-      if(z>=bestZ){bestZ=z;bestIndex=i;bestCoverage=amount;}
+      const delta=layer.zOffsetMm+layer.reliefMm*amount;
+      if(delta>=bestDelta){bestDelta=delta;bestIndex=i;bestCoverage=amount;}
     }
     if(covering>1)overlapPixels++;
-    if(bestIndex>=0) {
-      coveredPixels++;
-      depthMm[p]=bestZ;layerIndex[p]=bestIndex;coverage[p]=Math.round(bestCoverage*255);
-    }
+    const delta=bestIndex>=0?bestDelta:0;
+    if(bestIndex>=0){coveredPixels++;layerIndex[p]=bestIndex;coverage[p]=Math.round(bestCoverage*255);}
+    layerDeltaMm[p]=delta;
+    depthMm[p]=base+delta;
   }
   return {
-    width,height,depthMm,layerIndex,coverage,
+    width,height,depthMm,baseDepthMm,layerDeltaMm,layerIndex,coverage,
     diagnostics:{
       totalPixels:pixels,coveredPixels,uncoveredPixels:pixels-coveredPixels,
-      overlapPixels,visibleLayerCount:layers.filter(layer=>layer.visible&&layer.opacity>0).length
+      overlapPixels,visibleLayerCount:layers.filter(layer=>layer.visible&&layer.opacity>0).length,
+      baseDepthPreserved:Boolean(source),baseDepthRangeMm
     }
   };
 }
