@@ -19,8 +19,9 @@ quality_assessment_engine/
 - adapters/meshGeometryAdapter.js
 - tests/quality-assessment-engine.test.js
 - modositasi_naplo.md
+- .github/workflows/qae-mesh-quality.yml – célzott QAE CI ellenőrzés
 
-A Geometry adapter a meglévő js/intelligentMeshRepair/meshPatternAnalyzer.js modult használja.
+A Geometry adapter a meglévő js/intelligentMeshRepair/meshPatternAnalyzer.js modult használja. A QAE tesztfuttatás parancsa: npm run test:qae.
 
 ## 3. Tervezett forráskód-struktúra
 
