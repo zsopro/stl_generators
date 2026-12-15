@@ -74,6 +74,7 @@ function syncControls() {
   }
   $("cropLeft").value = String(state.cropLeft ?? 0); $("cropTop").value = String(state.cropTop ?? 0);
   $("cropRight").value = String(state.cropRight ?? 0); $("cropBottom").value = String(state.cropBottom ?? 0);
+  $("cropAspect").value = state.cropAspect || "free";
   updateLabels();
 }
 function updateLabels() {
@@ -105,6 +106,26 @@ function primeMaskGeometryKey() {
   const transformed=transformRgba(rawImage,{rotation:state.rotation,flipX:state.flipX,flipY:state.flipY});
   const cropped=cropRgba(transformed,currentCrop());
   maskGeometryKey=makeMaskGeometryKey(cropped.width,cropped.height);
+}
+function applyAspectRatio(value) {
+  const ratio=Number(value);
+  if(!rawImage || !Number.isFinite(ratio) || ratio<=0){state.cropAspect="free";return;}
+  const transformed=transformRgba(rawImage,{rotation:state.rotation,flipX:state.flipX,flipY:state.flipY});
+  const crop=currentCrop();
+  const currentRatio=(transformed.width*crop.width)/(transformed.height*crop.height);
+  if(currentRatio>ratio) {
+    const nextWidth=ratio*transformed.height*crop.height/transformed.width;
+    crop.x+=(crop.width-nextWidth)/2;crop.width=nextWidth;
+  } else {
+    const nextHeight=transformed.width*crop.width/(ratio*transformed.height);
+    crop.y+=(crop.height-nextHeight)/2;crop.height=nextHeight;
+  }
+  state.cropLeft=Math.max(0,Math.round(crop.x*100));
+  state.cropRight=Math.max(0,Math.round((1-crop.x-crop.width)*100));
+  state.cropTop=Math.max(0,Math.round(crop.y*100));
+  state.cropBottom=Math.max(0,Math.round((1-crop.y-crop.height)*100));
+  state.cropAspect=String(value);
+  syncControls();
 }
 function ensureMasks(width, height) {
   const length = width * height;
@@ -229,7 +250,7 @@ for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction
   node.addEventListener("input",()=>{
     if(id==="invert") state.invertDepth=node.checked;
     else if(id==="depth") state.depthMm=Number(node.value);
-    else if(id.startsWith("crop")) state[id]=Number(node.value);
+    else if(id.startsWith("crop")) {state[id]=Number(node.value);state.cropAspect="free";$("cropAspect").value="free";}
     else state[id]=Number(node.value);
     updateLabels(); render();
   });
@@ -240,8 +261,9 @@ for(const id of ["rotateLeft","rotateRight","flipX","flipY","resetCrop"]) $(id).
   if(id==="rotateRight")state.rotation=(state.rotation+90)%360;
   if(id==="flipX")state.flipX=!state.flipX;
   if(id==="flipY")state.flipY=!state.flipY;
-  if(id==="resetCrop"){state.cropLeft=state.cropTop=state.cropRight=state.cropBottom=0;syncControls();}
+  if(id==="resetCrop"){state.cropLeft=state.cropTop=state.cropRight=state.cropBottom=0;state.cropAspect="free";syncControls();}
 }));
+$("cropAspect").addEventListener("change",()=>mutate("Képarány beállítása",()=>applyAspectRatio($("cropAspect").value)));
 $("maskPaint").addEventListener("click",()=>{maskToolValue=255;$("maskPaint").classList.add("tool-active");$("maskErase").classList.remove("tool-active");});
 $("maskErase").addEventListener("click",()=>{maskToolValue=0;$("maskErase").classList.add("tool-active");$("maskPaint").classList.remove("tool-active");});
 function canvasPoint(event,canvas) {
