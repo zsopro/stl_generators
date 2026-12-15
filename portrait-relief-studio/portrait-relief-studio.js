@@ -15,7 +15,7 @@ let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
 let maskToolValue = 255, maskPointerActive = false, depthPointerActive = false, renderToken = 0, maskGeometryKey = "";
 
-const controls = ["brightness","contrast","gamma","localContrast","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
+const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","invert","cropLeft","cropTop","cropRight","cropBottom"];
 const clone = value => typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 function snapshot() {
   return { state: clone(state), depth: depthMap ? new Uint8ClampedArray(depthMap.depth) : null,
@@ -62,7 +62,7 @@ function syncControls() {
     const node = $(id);
     if (id === "invert") node.checked = Boolean(state.invertDepth);
     else if (id === "depth") node.value = String(state.depthMm);
-    else if (id === "brightness" || id === "contrast" || id === "gamma" || id === "localContrast") node.value = String(state[id]);
+    else if (["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights"].includes(id)) node.value = String(state[id] ?? 0);
   }
   $("cropLeft").value = String(state.cropLeft ?? 0); $("cropTop").value = String(state.cropTop ?? 0);
   $("cropRight").value = String(state.cropRight ?? 0); $("cropBottom").value = String(state.cropBottom ?? 0);
@@ -73,6 +73,10 @@ function updateLabels() {
   $("contrastValue").textContent = $("contrast").value + "%";
   $("gammaValue").textContent = Number($("gamma").value).toFixed(2);
   $("localContrastValue").textContent = $("localContrast").value + "%";
+  $("noiseReductionValue").textContent = $("noiseReduction").value + "%";
+  $("toneShadowsValue").textContent = $("toneShadows").value;
+  $("toneMidtonesValue").textContent = $("toneMidtones").value;
+  $("toneHighlightsValue").textContent = $("toneHighlights").value;
   $("depthValue").textContent = $("depth").value + " mm";
   for (const id of ["cropLeft","cropTop","cropRight","cropBottom"]) $(id+"Value").textContent = $(id).value + "%";
   $("maskBrushValue").textContent = $("maskBrush").value + " px";
@@ -170,7 +174,7 @@ fileInput.addEventListener("change",async()=>{
   try { await loadSource(file,file.name); }
   catch(error){setStatus(error.message);$("downloadDepth").disabled=true;}
 });
-for(const id of ["brightness","contrast","gamma","localContrast","depth","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
+for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
   const node=$(id);
   node.addEventListener("pointerdown",beginEdit); node.addEventListener("keydown",beginEdit);
   node.addEventListener("input",()=>{
