@@ -184,6 +184,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - STL (bináris/ASCII) és a `meshImport.js` által támogatott 3MF fájlok feltöltése, forgatható Three.js előnézete és hálódiagnosztikája.
 - Opcionális, konzervatív javítás után STL-letöltés. A 3MF-be exportálás, komponens-alapú 3MF objektumok és automatikus hézagzárás nem része ennek az első UI-változatnak.
 - A felület böngészős runtime- és mobiltesztje még szükséges; a GitHub-commit önmagában nem igazolja a futtatást.
+- `tests/import-workspace-ui.test.js` – Import munkafelület fájlfeltöltési eseményének és a Háló kategória magyar navigációs címkéinek Node.js regressziós ellenőrzése.
 
 
 ## Eszközkatalógus és előkészített aloldalak
