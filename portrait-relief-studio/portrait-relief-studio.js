@@ -38,8 +38,7 @@ function restoreSnapshot(item) {
     }
   }
   if (item.touched) state.depthTouched = new Uint8Array(item.touched);
-  primeMaskGeometryKey();
-  syncControls(); render();
+  syncControls(); primeMaskGeometryKey(); render();
 }
 function beginEdit() { if (!pendingSnapshot) pendingSnapshot = snapshot(); }
 function commitEdit(label = "Módosítás") {
@@ -348,7 +347,7 @@ $("loadProject").addEventListener("click",async()=>{
     if(!project.sourceBlob)throw new Error("A mentett projektből hiányzik a forráskép.");
     await loadSource(project.sourceBlob,project.name);
     state={...createDefaultEditState(),...project.state};
-    primeMaskGeometryKey();syncControls();render();setStatus("A mentett portréprojekt betöltve.");
+    syncControls();primeMaskGeometryKey();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
 $("clearRoi").addEventListener("click",()=>mutate("ROI törlése",()=>{state.roi=null;}));
