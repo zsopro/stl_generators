@@ -146,17 +146,21 @@ async function render({ useWorker = true } = {}) {
   try {
     const cropped = getCroppedImage();
     ensureMasks(cropped.width,cropped.height);
+    const effectiveMask=createEffectiveMask(cropped.width,cropped.height);
     const depthSettings = {
       depthMm:state.depthMm,
       invertDepth:state.invertDepth,
-      backgroundMask:createEffectiveMask(cropped.width,cropped.height)
+      backgroundMask:effectiveMask
     };
     const pipeline = await runPortraitImagePipeline(cropped,state,depthSettings,{useWorker});
     if (token !== renderToken) return;
     preparedImage = pipeline.result.prepared;
     depthMap = pipeline.result.depthMap;
-    for(let p=0;p<depthMap.depth.length;p++) if(state.depthTouched[p]) {
-      depthMap.depth[p]=state.depthCorrections[p]; const i=p*4,v=depthMap.depth[p];
+    for(let p=0;p<depthMap.depth.length;p++) {
+      if(effectiveMask?.[p]>=128) {
+        depthMap.depth[p]=0;state.depthTouched[p]=0;state.depthCorrections[p]=0;
+      } else if(state.depthTouched[p]) depthMap.depth[p]=state.depthCorrections[p];
+      const i=p*4,v=depthMap.depth[p];
       depthMap.imageData.data[i]=depthMap.imageData.data[i+1]=depthMap.imageData.data[i+2]=v;
     }
     sourceCanvas.width=preparedImage.width; sourceCanvas.height=preparedImage.height;
@@ -265,11 +269,20 @@ sourceCanvas.addEventListener("pointercancel",()=>{
 });
 function applyDepthBrush(point) {
   const radius=Number($("depthBrush").value), value=Number($("depthBrushValueInput").value);
+  const effectiveMask=createEffectiveMask(depthMap.width,depthMap.height);
+  const before=new Uint8ClampedArray(depthMap.depth);
   paintDepth(depthMap,{...point,radius,value,strength:.9});
   const cx=Math.round(point.x),cy=Math.round(point.y),r=Math.max(1,Math.round(radius));
   for(let y=Math.max(0,cy-r);y<=Math.min(depthMap.height-1,cy+r);y++)
-    for(let x=Math.max(0,cx-r);x<=Math.min(depthMap.width-1,cx+r);x++)
-      if(Math.hypot(x-cx,y-cy)<=r) state.depthTouched[y*depthMap.width+x]=1;
+    for(let x=Math.max(0,cx-r);x<=Math.min(depthMap.width-1,cx+r);x++) {
+      if(Math.hypot(x-cx,y-cy)>r)continue;
+      const index=y*depthMap.width+x;
+      if(effectiveMask?.[index]>=128) {
+        depthMap.depth[index]=0;state.depthTouched[index]=0;
+      } else state.depthTouched[index]=1;
+      const i=index*4,v=depthMap.depth[index];
+      depthMap.imageData.data[i]=depthMap.imageData.data[i+1]=depthMap.imageData.data[i+2]=v;
+    }
   state.depthCorrections.set(depthMap.depth);
 }
 depthCanvas.addEventListener("pointerdown",event=>{
