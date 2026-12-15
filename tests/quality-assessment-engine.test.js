@@ -10,3 +10,11 @@ test("disconnected components are informational, not automatically defects",()=>
 test("invalid input yields incomplete coverage, never pass",()=>{const r=assessMeshGeometry({positions:[0,0,0],indices:[0],vertexCount:1,triangleCount:1});assert.equal(r.status,"incomplete");assert.equal(r.coverage.complete,false);assert.equal(r.score,null);});
 test("result builder validates status and findings",()=>{assert.throws(()=>createAssessmentResult({domain:"geometry.mesh",profileId:"test",status:"great"}),/státusza érvénytelen/);assert.throws(()=>createAssessmentResult({domain:"geometry.mesh",profileId:"test",status:"pass",findings:{}}),/tömbnek kell/);});
 test("assessment does not mutate source mesh",()=>{const m=open(),p=Array.from(m.positions),i=Array.from(m.indices);assessMeshGeometry(m);assert.deepEqual(Array.from(m.positions),p);assert.deepEqual(Array.from(m.indices),i);});
+
+test("critical non-manifold topology findings block the baseline assessment",()=>{
+  const mesh={positions:new Float32Array([0,0,0,1,0,0,0,1,0,0,-1,0,0,0,1]),
+    indices:new Uint32Array([0,1,2,1,0,3,0,1,4]),vertexCount:5,triangleCount:3};
+  const r=assessMeshGeometry(mesh);
+  assert.equal(r.status,"blocked");
+  assert.ok(r.findings.some(x=>x.id==="mesh.non-manifold-edges"&&x.severity==="critical"));
+});
