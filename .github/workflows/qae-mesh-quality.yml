@@ -6,6 +6,7 @@ on:
     paths:
       - "quality_assessment_engine/**"
       - "tests/quality-assessment-engine.test.js"
+      - "tests/quality-assessment-comparison.test.js"
       - "package.json"
       - ".github/workflows/qae-mesh-quality.yml"
   workflow_dispatch:
