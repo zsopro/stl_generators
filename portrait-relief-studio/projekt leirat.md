@@ -92,3 +92,10 @@ A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi
 ## 8. Későbbi AI-bővítés
 
 Az AI csak egy opcionális szolgáltatóadapter lehet, amely strukturált mélység-, maszk- vagy rétegjavaslatot ad vissza. A core nem függhet tőle. AI-hiba, hiányzó kapcsolat vagy kikapcsolt AI esetén a JS pipeline teljesen használható marad.
+
+
+## M3 – Fejlett mélységmotor (első implementáció)
+
+Az M3 a meglévő portraitImageEngine.js alapműveleteit újrafelhasználva külön core/portraitDepthEngine.js modult kapott. Támogatott leképezések: lineáris, gamma, sigmoid, négyzetgyök, logaritmikus és hisztogram-kiegyenlítés. A motor állítható élmegőrző bilateral simítást és lokális részletkiemelést végez. Az analyzeDepthMapQuality() mérési adatokat ad (tartomány, átlag, szórás, hisztogram-lefedettség, maszklefedettség, levágott értékek aránya), de nem számít saját minőségi pontszámot; a későbbi közös QAE felelőssége marad a pontozás.
+
+A Worker és a főszálas fallback ugyanazt a fejlett motort hívja. A megvalósítás determinisztikus JavaScript, nem tartalmaz AI-t vagy automatikus arcfelismerést. Egyetlen 2D fotóból továbbra sem állítható helyre bizonyosan a rejtett térbeli geometria.
