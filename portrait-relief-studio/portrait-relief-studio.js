@@ -257,8 +257,8 @@ for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction
   node.addEventListener("change",()=>commitEdit("Beállítás módosítása"));
 }
 for(const id of ["rotateLeft","rotateRight","flipX","flipY","resetCrop"]) $(id).addEventListener("click",()=>mutate("Kép transzformáció",()=>{
-  if(id==="rotateLeft")state.rotation=(state.rotation+270)%360;
-  if(id==="rotateRight")state.rotation=(state.rotation+90)%360;
+  if(id==="rotateLeft"){state.rotation=(state.rotation+270)%360;state.cropAspect="free";syncControls();}
+  if(id==="rotateRight"){state.rotation=(state.rotation+90)%360;state.cropAspect="free";syncControls();}
   if(id==="flipX")state.flipX=!state.flipX;
   if(id==="flipY")state.flipY=!state.flipY;
   if(id==="resetCrop"){state.cropLeft=state.cropTop=state.cropRight=state.cropBottom=0;state.cropAspect="free";syncControls();}
