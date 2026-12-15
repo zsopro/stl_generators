@@ -10,7 +10,7 @@
 portrait-relief-studio/
 ├── index.html                 # Önálló szerkesztőoldal, közös platformfejléccel
 ├── portrait-relief-studio.css # Csak a portré szerkesztő saját stílusai
-├── portrait-relief-studio.js  # Első UI- és képfeldolgozási vezérlő
+├── portrait-relief-studio.js  # M1/M2 szerkesztő- és állapotvezérlő\n├── core/\n│   ├── portraitImageEngine.js # DOM-független képelőkészítés, tónus, ROI-maszk, mélység és ecsetek\n│   └── portraitProjectStore.js # IndexedDB mentés és típusos tömbök szerializálása
 ├── projekt leirat.md          # Termékcél, döntések, architektúra és állapot
 ├── fajlterkep.md              # Ez a fájltérkép
 └── tervezet a tovabbiakban.md # Mérföldkövek, fejlesztési sorrend, tesztek
@@ -39,9 +39,9 @@ portrait-relief-studio/
 | `js/threeMFExporter.js` | 3MF export |
 | `js/exportDiagnostics.js` | Mesh/export diagnosztika |
 | `js/threeMFValidator.js` | 3MF validáció |
-| `js/undoManager.js` | 20 lépéses Undo/Redo minta |
+| `js/undoManager.js` | 20 lépéses Undo/Redo minta |\n| `tests/portrait-relief-studio.test.js` | M1/M2 motor- és projektmentési regressziós tesztek |\n| `.github/workflows/portrait-relief-studio-regression.yml` | Ág-specifikus szintaxis- és regressziós CI |
 
-## Következő saját modulok – tervezett
+## További saját modulok – tervezett
 
 ```text
 portrait-relief-studio/
