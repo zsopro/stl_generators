@@ -50,12 +50,16 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M3 – Mélységmotor fejlesztése
 
-- Alap luminancia-leképezések összehasonlítása.
-- Nemlineáris görbék és lokális tónuskorrekció.
-- Kézi mélységfestés és maszkalapú korrekció.
-- Edge-aware simítás, részletmegőrzés.
-- Mélységtérkép minőségi metrikák és determinisztikus fixture tesztek.
-- Kifejezett UI-jelzés: egyetlen fotóból a JS mélységbecslés nem állít elő valódi, rejtett térbeli információt.
+- [x] Több determinisztikus mélységleképezés: lineáris, gamma, sigmoid, négyzetgyök, logaritmikus és hisztogram-kiegyenlítés.
+- [x] Nemlineáris mélységgörbe és állítható gamma.
+- [x] Lokális, élmegőrző bilateral simítás.
+- [x] Lokális részletkiemelés, AI és arcfelismerés nélkül.
+- [x] Mélységtérkép mérési metrikái: tartomány, átlag, szórás, hisztogram-lefedettség, maszklefedettség és levágott értékek aránya.
+- [x] Worker és főszálas fallback ugyanazt az M3 motort használja.
+- [x] Determinisztikus tesztek minden leképezési módra és minőségi metrikára.
+- [ ] Valós portréfotókon vizuális összehasonlítás és felhasználói elfogadás.
+
+**M3 állapot:** az első implementáció és automatizált tesztkapu elkészült; a vizuális portréteszt és a paraméterek felhasználói finomhangolása még hátravan.
 
 ## M4 – Réteges portrékompozíció
 
