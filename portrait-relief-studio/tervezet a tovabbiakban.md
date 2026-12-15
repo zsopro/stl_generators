@@ -1,7 +1,7 @@
 # Portré Relief Studio – fejlesztési terv
 
 **Dátum:** 2026-12-15  
-**Ág:** `feature/portrait-relief-studio`  
+**Ág:** `feature/multicolor-3mf`  
 **Kiinduló állapot:** M0 projektváz + M1 képfeldolgozási prototípus
 
 ## Fejlesztési szabály
@@ -10,7 +10,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M0 – Projektleválasztás és navigáció (elkészült)
 
-- [x] Külön `feature/portrait-relief-studio` ág létrehozása a meglévő fejlesztési ágból.
+- [x] Külön `feature/multicolor-3mf` ág létrehozása a meglévő fejlesztési ágból.
 - [x] Saját projektmappa.
 - [x] Három alap projektjegyzet.
 - [x] Új almenü a Generátorok kategóriában, saját leírással és oldallal.
