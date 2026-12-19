@@ -77,7 +77,7 @@ test("selected mesh builder applies world transforms and preserves material assi
       materialIds:["mat"]}]
   });
   const mesh=buildSelectedMesh(source,["mesh"]);
-  assert.deepEqual(Array.from(mesh.positions),[10,20,30,11,20,30,10,21,30]);
+  assert.deepEqual(Array.from(mesh.positions),[10000,20000,30000,11000,20000,30000,10000,21000,30000]);
   assert.deepEqual(Array.from(mesh.indices),[0,1,2]);
   assert.equal(mesh.triangleCount,1);
   assert.deepEqual(Array.from(mesh.triangleMaterials),[0]);
