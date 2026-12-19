@@ -3,7 +3,7 @@
  * Képpont-rácsból épít top/bottom felületet és zárt oldalfalakat.
  */
 const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError(label+" csak véges szám lehet.");return v;};
-export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8,maxGridSize=384}={}) {
+export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8,maxGridSize=384,cutoutMask=null}={}) {
   if(!depthMap||!Number.isInteger(depthMap.width)||!Number.isInteger(depthMap.height)||
      depthMap.width<2||depthMap.height<2||!ArrayBuffer.isView(depthMap.depth)||
      depthMap.depth.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
@@ -15,6 +15,7 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
   if(!Number.isInteger(maxGridSize)||maxGridSize<16||maxGridSize>1024)throw new RangeError("A maxGridSize 16 és 1024 közötti egész szám legyen.");
   const scale=Math.min(1,(maxGridSize-1)/Math.max(sourceWidth-1,sourceHeight-1));
   const w=Math.max(2,Math.round((sourceWidth-1)*scale)+1),h=Math.max(2,Math.round((sourceHeight-1)*scale)+1);
+  if(cutoutMask&&cutoutMask.length!==sourceWidth*sourceHeight)throw new TypeError("A kivágómaszk mérete nem egyezik a mélységtérképpel.");
   const sample=(x,y)=>{
    const sx=x/(w-1)*(sourceWidth-1),sy=y/(h-1)*(sourceHeight-1),x0=Math.floor(sx),y0=Math.floor(sy);
    const x1=Math.min(sourceWidth-1,x0+1),y1=Math.min(sourceHeight-1,y0+1),fx=sx-x0,fy=sy-y0;
@@ -38,24 +39,36 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     uvs[p*2]=x/(w-1);uvs[p*2+1]=y/(h-1);
     uvs[(count+p)*2]=x/(w-1);uvs[(count+p)*2+1]=y/(h-1);
   }
-  const indices=[];
-  const tri=(a,b,c)=>indices.push(a,b,c);
+  const indices=[],sampledMask=new Uint8Array(w*h),validCells=new Uint8Array((w-1)*(h-1));
+  const tri=(a,b,c)=>indices.push(a,b,c),cellIndex=(x,y)=>y*(w-1)+x;
+  if(cutoutMask)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const sx=Math.min(sourceWidth-1,Math.round(x/(w-1)*(sourceWidth-1)));
+    const sy=Math.min(sourceHeight-1,Math.round(y/(h-1)*(sourceHeight-1)));
+    sampledMask[y*w+x]=cutoutMask[sy*sourceWidth+sx];
+  }
+  let solidCellCount=0,cutoutCellCount=0,cutoutPixelCount=0;
+  if(cutoutMask)for(const value of cutoutMask)if(value>=128)cutoutPixelCount++;
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
+    const valid=!cutoutMask||(sampledMask[a]<128&&sampledMask[b]<128&&sampledMask[c]<128&&sampledMask[d]<128);
+    validCells[cellIndex(x,y)]=valid?1:0;
+    if(!valid){cutoutCellCount++;continue;}
+    solidCellCount++;
     tri(a,b,c);tri(b,d,c);
     tri(count+a,count+c,count+b);tri(count+b,count+c,count+d);
   }
-  const boundary=[];
-  for(let x=0;x<w;x++)boundary.push(x);
-  for(let y=1;y<h;y++)boundary.push(y*w+w-1);
-  for(let x=w-2;x>=0;x--)boundary.push((h-1)*w+x);
-  for(let y=h-2;y>0;y--)boundary.push(y*w);
-  for(let i=0;i<boundary.length;i++){
-    const a=boundary[i],b=boundary[(i+1)%boundary.length];
-    tri(a,count+a,b);tri(b,count+a,count+b);
+  const addWall=(u,v)=>{tri(u,count+u,v);tri(v,count+u,count+v);};
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
+    if(!validCells[cellIndex(x,y)])continue;
+    const a=y*w+x,b=a+1,c=a+w,d=c+1;
+    if(y===0||!validCells[cellIndex(x,y-1)])addWall(a,b);
+    if(x===w-2||!validCells[cellIndex(x+1,y)])addWall(b,d);
+    if(y===h-2||!validCells[cellIndex(x,y+1)])addWall(d,c);
+    if(x===0||!validCells[cellIndex(x-1,y)])addWall(c,a);
   }
+  if(solidCellCount===0)throw new RangeError("A kivágómaszk az egész domborművet eltávolítaná.");
   const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
-    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,depthRangeMm:{min:minDepth,max:maxDepth}};
+    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount},depthRangeMm:{min:minDepth,max:maxDepth}};
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
   mesh.bounds=calculateBounds(mesh.positions);
   mesh.validation=validatePortraitMesh(mesh);
