@@ -169,3 +169,14 @@ A panel renderelőjét a Mesh Repair felületének integrációs pontján kell m
 - `../import.html` – a `meshQualityAssessmentPanel` eredménykonténer a javítási felület alatt.
 - `../css/importWorkspace.css` – reszponzív, mobilon egymás alá rendeződő előtte/utána diagnosztikai megjelenítés.
 - `../tests/import-workspace-ui.test.js` – ellenőrzi, hogy a tényleges import/javítási UI az automatikus QAE utóértékelést használja.
+
+
+## 10. QAE M02–M05 ténylegesen létrehozott modulok
+
+- `adapters/meshGeometryDetailAdapter.js` – M02 részletes háromszög- és élgeometriai metrikák, sliver/minimális szög diagnosztika.
+- `adapters/meshSurfaceOrientationAdapter.js` – M03 lapnormálok, szomszédos normálszögek, iránykonfliktus és feltételes előjeles térfogat.
+- `adapters/manufacturingAssessmentAdapter.js` – M04 adapter a meglévő M09 Manufacturing validátorhoz és becslésekhez.
+- `results/repairStrategyComparison.js` – M05 összehasonlítható, függetlenül ellenőrzött javítási jelöltek tanácsadó sorrendje.
+- `../tests/quality-assessment-advanced.test.js` – M02–M05 automatizált tesztek.
+
+Ezek első implementációs változatok. A tesztkapu sikeréig nem jelölhetők elfogadottnak; a nem támogatott vizsgálatok (önmetszés, falvastagság, kifelé orientáltság bizonyítása, szeletelő- és fizikai gyártási validáció) explicit korlátozásként szerepelnek.
