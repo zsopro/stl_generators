@@ -54,7 +54,7 @@ async function readOBJ(file) {
   const materialNames=["Default"],materialMap=new Map([["Default",0]]),triangleMaterials=[],assemblyParts=[];
   let currentPart=null;
   const makePart=()=>{
-    if(!currentPart){currentPart={id:"obj-part-"+(assemblyParts.length+1),name:[activeObject,activeGroup].filter(Boolean).join(" / ")||file.name.replace(/\.obj$/i,"")||"OBJ object",positions:[],indices:[],materialIds:[],triangleMaterialIndices:[],localMap:new Map()};}
+    if(!currentPart){currentPart={id:"obj-part-"+(assemblyParts.length+1),name:[activeObject,activeGroup].filter(Boolean).join(" / ")||file.name.replace(/\.obj$/i,"")||"OBJ object",positions:[],indices:[],uvs:[],normals:[],materialIds:[],triangleMaterialIndices:[],localMap:new Map()};}
     return currentPart;
   };
   const finishPart=()=>{
@@ -62,7 +62,7 @@ async function readOBJ(file) {
     const points=currentPart.positions,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     for(let i=0;i<points.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],points[i+a]);max[a]=Math.max(max[a],points[i+a]);}
     assemblyParts.push({id:currentPart.id,name:currentPart.name,kind:"mesh",
-      geometry:{positions:Float32Array.from(points),indices:Uint32Array.from(currentPart.indices)},
+      geometry:{positions:Float32Array.from(points),indices:Uint32Array.from(currentPart.indices),uvs:Float32Array.from(currentPart.uvs),normals:Float32Array.from(currentPart.normals)},
       bounds:{min,max,size:max.map((v,i)=>v-min[i])},vertexCount:points.length/3,triangleCount:currentPart.indices.length/3,
       materialIds:[...new Set(currentPart.materialIds)],metadata:{triangleMaterialIndices:currentPart.triangleMaterialIndices}});
     currentPart=null;
@@ -92,7 +92,7 @@ async function readOBJ(file) {
       if(values.length<3)throw new Error("Az OBJ hibás lapot tartalmaz.");
       const face=values.map(resolve),part=makePart(),materialIndex=materialMap.get(activeMaterial);
       const localIndex=globalIndex=>{
-        if(!part.localMap.has(globalIndex)){part.localMap.set(globalIndex,part.positions.length/3);part.positions.push(...outP.slice(globalIndex*3,globalIndex*3+3));}
+        if(!part.localMap.has(globalIndex)){part.localMap.set(globalIndex,part.positions.length/3);part.positions.push(...outP.slice(globalIndex*3,globalIndex*3+3));part.uvs.push(...outUv.slice(globalIndex*2,globalIndex*2+2));part.normals.push(...outN.slice(globalIndex*3,globalIndex*3+3));}
         return part.localMap.get(globalIndex);
       };
       for(let i=1;i<face.length-1;i++){
@@ -213,7 +213,10 @@ async function readGLTF(file) {
             localIndices.push(a,b,d);localTriangleMaterials.push(materialId);
           }
         }
-        part.geometry={positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)};
+        part.geometry={positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices),
+          normals:geometry.attributes.normal?Float32Array.from(Array.from({length:geometry.attributes.normal.count},(_,i)=>[geometry.attributes.normal.getX(i),geometry.attributes.normal.getY(i),geometry.attributes.normal.getZ(i)]).flat()):null,
+          uvs:geometry.attributes.uv?Float32Array.from(Array.from({length:geometry.attributes.uv.count},(_,i)=>[geometry.attributes.uv.getX(i),geometry.attributes.uv.getY(i)]).flat()):null,
+          colors:geometry.attributes.color?Float32Array.from(Array.from({length:geometry.attributes.color.count},(_,i)=>[geometry.attributes.color.getX(i),geometry.attributes.color.getY(i),geometry.attributes.color.getZ(i)]).flat()):null};
         part.bounds=makeBounds(localPositions);part.vertexCount=vertexCount;part.triangleCount=localIndices.length/3;part.materialIds=partMaterialIds;part.selectable=localIndices.length>0;
         part.metadata.triangleMaterialIds=localTriangleMaterials;
         const normal=geometry.attributes.normal,color=geometry.attributes.color,uv=geometry.attributes.uv;
