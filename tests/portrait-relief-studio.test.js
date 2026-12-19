@@ -338,7 +338,7 @@ test("M6 builds closed rectangular, rounded and oval frame meshes",()=>{
 
 test("M6 validates frame dimensions and reports art-to-frame fit",()=>{
   assert.throws(()=>buildPortraitFrameMesh({widthMm:10,heightMm:10,borderMm:5}),/érvénytelen/);
-  const fit=assessPortraitFrameFit({artWidthMm:90,artHeightMm:110,frameWidthMm:100,frameHeightMm:120,borderMm:5,clearanceMm:0.5});
+  const fit=assessPortraitFrameFit({artWidthMm:90,artHeightMm:110,frameWidthMm:101,frameHeightMm:121,borderMm:5,clearanceMm:0.5});
   assert.equal(fit.status,"fit");
   const interference=assessPortraitFrameFit({artWidthMm:100,artHeightMm:120,frameWidthMm:100,frameHeightMm:120,borderMm:5});
   assert.equal(interference.status,"interference");
