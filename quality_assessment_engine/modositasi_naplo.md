@@ -35,3 +35,14 @@
 - Új UI regressziós teszt igazolja a workflow és panel tényleges bekötését; a `test:qae` és a QAE GitHub Actions workflow már futtatja ezt az ellenőrzést is.
 - Új diagnosztikai eredménykonténer elrejtése/ürítése fájlcserénél, új diagnosztikai futtatásnál és új javítási jelöltek generálásánál megtörténik, így korábbi értékelés nem marad látható tévesen.
 - A Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva; automatikus jóváhagyási vagy véglegesítési lépés nem került be.
+
+
+## 2026-12-19 – QAE M02–M05 első implementációs kör
+
+- **M02 – részletes Geometry QA:** új `adapters/meshGeometryDetailAdapter.js`. A meglévő IMR mesh-pattern analyzer eredményeire építve háromszög-területeloszlást, aspect ratio-t, minimális szöget, élhossz-eloszlást és sliver-gyanút mér. A küszöbök diagnosztikai alapértékek, nem univerzális gyártási szabályok.
+- **M03 – felületi orientáció:** új `adapters/meshSurfaceOrientationAdapter.js`. Lapnormálokat, szomszédos normálszögeket, irányütközéseket és csak zárt manifold jelöltnél előjeles térfogatot számít. Nem állítja bizonyíték nélkül, hogy a héjak kifelé orientáltak; nem feltételez automatikusan milliméteres koordinátákat.
+- **M04 – Manufacturing QA:** új `adapters/manufacturingAssessmentAdapter.js`. A meglévő M09 Manufacturing Package validátort és becsléseket hívja, nem másolja azokat. Gép-/anyagprofil vagy munkacsomag nélkül incomplete státuszt ad; a sikeres validáció sem fizikai gyártási garancia.
+- **M05 – javítási stratégiák:** új `results/repairStrategyComparison.js`. Azonos QAE domain/profilverzió szerinti összehasonlítást végez; ajánlási sorrendbe csak teljesen összehasonlítható, független IMR verifier által pass státuszú jelölt kerülhet. A sorrend tanácsadó, nem alkalmaz javítást.
+- Új `tests/quality-assessment-advanced.test.js`: M02–M05 szerződés- és regressziós tesztek; a `test:qae` parancs kiterjesztve az új modulokkal.
+- A teljes QAE pontozás, kalibráció, önmetszés, falvastagság, támaszigény és empirikus gyártási validáció továbbra sincs késznek nyilvánítva.
+- A Mesh Repair 5. szakasz felhasználói visszaigazolása változatlanul elhalasztva; a QAE nem kerülheti meg az IMR független verifierét.
