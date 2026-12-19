@@ -90,5 +90,5 @@ test("REAL backend: pre-existing donut topology survives disjoint union",async()
  ]};
  const out=await booleanCompoundPaths([donut,square("other",30,0,40,10)],"union",{backend:polygonClipping});
  assert.equal(out.compoundPaths.length,2);assert.equal(out.compoundPaths[0].rings.length,2);
- assert.equal(netArea(out.compoundPaths),375);
+ assert.equal(netArea(out.compoundPaths),475);
 });
