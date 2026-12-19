@@ -247,3 +247,25 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - Nyitott: valós böngészős letöltés és a többobjektumos/színes 3MF megnyitása Bambu Studio-ban. A Node/CI teszt ezt nem helyettesíti.
 
 **Ellenőrzési korlát:** ezek kód- és automatizált tesztben ellenőrzött fejlesztések. A tényleges IndexedDB helyreállítás, csúszka UX, WASM/WebGL és külső szeletelő interoperabilitás felhasználói tesztje továbbra is szükséges.
+
+## M07–M09 fejlesztési iteráció – 2026-12-19
+
+### M07 – geometriai kernel és műveletek
+- A Boolean union/subtract/intersect és a téglatest összes élére alkalmazható fillet/chamfer korábbi implementációja megmarad.
+- A replaceSelectionWithMesh(meshData,{name,operation}) aláírása ellenőrizve: az operation opció szabályosan kerül a származtatott mesh metaadataiba.
+- A kernel kimenetének független zárt-háló validálása kötelező; a Node mock tesztek nem igazolják a valós WASM futást.
+- A Manifold CDN/WASM és a level-set felületek tényleges böngészős vizsgálata továbbra is nyitott elfogadási pont.
+
+### M08 – újrafelhasználható parametrikus komponensek
+- Új componentLibrary.js: verziózott, deklaratív komponensdefiníció, paramétertartományok, primitív alkatrészek és paraméterhivatkozások.
+- instantiateComponent() paraméterfelülírással validált primitív objektumokat hoz létre; a metaadatok megőrzik a komponens azonosítóját, sémaverzióját és paraméterértékeit.
+- A Scene Controller insertComponent() művelete egyetlen Undo-lépésként illeszti be a több alkatrészből álló komponenst, és csoportba rendezi.
+- A teszt egy paraméterezhető kétalkatrészes tartót modellez. A felhasználó által menthető komponenskönyvtár és komponensverzió-migráció későbbi feladat.
+
+### M09 – haladó modellezési alapműveletek
+- Új patternOperations.js: determinisztikus lineáris mintázás, tengely körüli radiális mintázás és síkra tükrözés.
+- A Scene Controller createPatternSelected() és mirrorSelected() műveletei a meglévő jelenetmodellben hoznak létre másolatokat; a forrásobjektumok változatlanok maradnak.
+- Az új másolatok eredetét a metadata.pattern / metadata.mirror mező jelöli.
+- A sketch editor, constraint solver, teljes sweep/revolve és tetszőleges profil-extrudálás nem tekinthető ezzel elkészültnek; a már létező vektor–3D profilhíd a következő integrációs alap.
+
+Az új komponens- és mintázatlogika külön Node teszteket kap. A valós Manifold WASM/WebGL, viewport UX, mobilos gesztusok és külső slicer elfogadási tesztje külön szükséges.
