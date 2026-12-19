@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {createVectorEngine} from "../js/vector/engine.js";
+
+test("laser editor delegates document lifecycle and history to the shared VectorEngine",async()=>{
+  const source=await readFile(new URL("../js/vector/editor.js",import.meta.url),"utf8");
+  assert.match(source,/const engine=createVectorEngine\(\)/);
+  assert.match(source,/const history=engine\.history/);
+  assert.match(source,/engine\.serialize\(\)/);
+  assert.match(source,/engine\.loadProject\(/);
+  assert.match(source,/engine\.undo\(\)/);
+  assert.match(source,/engine\.redo\(\)/);
+  assert.doesNotMatch(source,/new SnapshotHistory/);
+});
+test("shared engine owns document identity across undo and redo",()=>{
+  const engine=createVectorEngine(),created=engine.createObject({type:"rect",x:1,y:2,w:3,h:4});
+  engine.clearHistory();
+  engine.updateObject(created.id,{x:10});
+  assert.equal(engine.getDocument().objects[0].x,10);
+  assert.equal(engine.undo(),true);
+  assert.equal(engine.getDocument().objects[0].x,1);
+  assert.equal(engine.redo(),true);
+  assert.equal(engine.getDocument().objects[0].x,10);
+});
