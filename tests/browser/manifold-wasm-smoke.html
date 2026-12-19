@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M08 – Valós Manifold WASM böngészős ellenőrzés</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0b1220;color:#e5edf8}
+    body{max-width:760px;margin:40px auto;padding:0 20px}
+    main{background:#121d30;border:1px solid #34445b;border-radius:16px;padding:24px}
+    button{padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:white;font-weight:650}
+    button:disabled{opacity:.55}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;padding:16px;border-radius:8px}
+    .note{color:#a8b7cc}
+  </style>
+  <script type="importmap">
+    {"imports":{"manifold-3d":"https://cdn.jsdelivr.net/npm/manifold-3d@3.5.5/manifold.js"}}
+  </script>
+</head>
+<body>
+<main>
+  <h1>M08 – Valós Manifold WASM ellenőrzés</h1>
+  <p>Ez a teszt a tényleges <code>manifold-3d@3.5.5</code> WebAssembly modult tölti be. Nem mock kernelt használ.</p>
+  <p class="note">Próba: 10 × 10 mm külső profil, 4 × 4 mm belső lyuk, 2 mm extrudálás. Várt térfogat: 168 mm³.</p>
+  <button id="run" type="button">Valós WASM teszt futtatása</button>
+  <pre id="result" role="status" aria-live="polite">Várakozás a teszt indítására…</pre>
+</main>
+<script type="module" src="./manifold-wasm-smoke.js"></script>
+</body>
+</html>
