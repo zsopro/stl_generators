@@ -16,6 +16,7 @@ import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relie
 import { buildPortraitFrameMesh, buildPortraitFrameMeshes, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
 import { createPortraitViewportAsset } from "../portrait-relief-studio/adapters/portraitViewportAdapter.js";
 import { validateGenericAsset } from "../js/genericAssetCore.js";
+import { exportGenericAsset } from "../js/exportManager.js";
 import { assessPortraitRelief, PORTRAIT_RELIEF_PROFILE_ID } from "../portrait-relief-studio/adapters/portraitQualityAssessmentAdapter.js";
 import { PORTRAIT_SCORE_PROFILE, validatePortraitScoreProfile } from "../portrait-relief-studio/core/portraitQualityScoringProfile.js";
 
@@ -495,4 +496,30 @@ test("M8 1–10 portrait score profile is prepared, weighted and safely disabled
   assert.equal(PORTRAIT_SCORE_PROFILE.scale.max,10);
   assert.ok(PORTRAIT_SCORE_PROFILE.activation.requiredCalibration.includes("expert-rated-portrait-samples"));
   assert.throws(()=>validatePortraitScoreProfile({...PORTRAIT_SCORE_PROFILE,dimensions:[{id:"bad",weight:0}]}),/pozitív/);
+});
+
+
+test("M8 exports a validated portrait asset to binary STL with millimeter geometry",async()=>{
+  const relief=buildPortraitReliefMesh({width:3,height:3,depthMm:new Float32Array([0,1,2,1,2,3,2,3,4])},{widthMm:60,heightMm:60,baseThicknessMm:2});
+  const asset=createPortraitViewportAsset({reliefMesh:relief});
+  const result=await exportGenericAsset(asset,"stl",{filename:"portrait-test.stl"});
+  const bytes=new Uint8Array(await result.blob.arrayBuffer());
+  const view=new DataView(bytes.buffer);
+  assert.equal(result.format,"stl");
+  assert.equal(result.metadata.coordinateUnit,"mm");
+  assert.equal(view.getUint32(80,true),relief.indices.length/3);
+  assert.equal(bytes.length,84+view.getUint32(80,true)*50);
+});
+
+test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
+  const relief=buildPortraitReliefMesh({width:3,height:3,depthMm:new Float32Array(9).fill(2)},{widthMm:60,heightMm:60});
+  const frame=buildPortraitFrameMesh({shape:"rect",widthMm:70,heightMm:70,borderMm:5,thicknessMm:3});
+  const asset=createPortraitViewportAsset({reliefMesh:relief,frameMesh:frame});
+  const result=await exportGenericAsset(asset,"3mf",{filename:"portrait-test.3mf"});
+  const bytes=new Uint8Array(await result.blob.arrayBuffer());
+  assert.equal(result.format,"3mf");
+  assert.equal(result.metadata.meshCount,2);
+  assert.equal(result.metadata.coordinateUnit,"mm");
+  assert.deepEqual(Array.from(bytes.slice(0,4)),[0x50,0x4b,0x03,0x04]);
+  assert.ok(result.metadata.triangleCount>0);
 });
