@@ -58,3 +58,11 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 3. Több külső sziget, több lyuk, beágyazott kontúrok és degenerált esetek.
 4. Vector Editorből 3D előnézet átadás és visszajelzési UI.
 5. STL/3MF export és független mesh/slicer validáció.
+
+
+## 6. Valós WASM böngészős smoke teszt – 2026-12-19
+
+- `tests/browser/manifold-wasm-smoke.html` és `.js` közvetlenül a rögzített `manifold-3d@3.5.5` böngészős WASM buildet tölti be import mapen keresztül.
+- A projekt tényleges `createManifoldKernel()` adapterét használja, mock nélkül.
+- Ellenőrzi a lyukas profil extrudálását (10×10 mm külső kontúr, 4×4 mm belső lyuk, 2 mm magas test; várt térfogat 168 mm³), Z-eltolást, csavarást/felső skálázást és a nulla vastagság elutasítását.
+- Futtatás: repository rootból HTTP szerver, majd `/tests/browser/manifold-wasm-smoke.html`. Ez browser acceptance harness; CI-ben még nem automatikusan futtatott teszt, és nem helyettesíti a teljes Studio E2E-t vagy a slicer/nyomtatási elfogadást.

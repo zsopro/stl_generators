@@ -76,3 +76,13 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - Laser Vector Editor checks: sikeres.
 - A teljes 3D generator regression workflow a futás végén a MAIS (Model Assembly Inspector Selector) terület két tesztjén elbukott: OBJ formátumfelismerési fixture és PBR texture-reference elvárás. Ezek nem az M08/M09 tesztcsomagjai; külön MAIS hibaként kezelendők.
 - A M09 célzott workflow zöld eredménye nem jelenti a M09 teljes termék-elfogadását: profil UI, integrált Studio panel, E2E, valós slicer és fizikai géppróba továbbra is szükséges.
+
+
+## 8. M09.6 – Lézer Studio UI integráció (2026-12-19)
+
+- A `laser-vector.html` meglévő Inspector felületébe bekerült a Manufacturing panel; új 15. lézeres almenü nem jött létre.
+- `js/manufacturing/laserManufacturingPanel.js`: helyi gép- és anyagprofil mentése, normalizálás, forrás SHA-256 képzése, Manufacturing Job összeállítása, workflow preflight és SVG/toolpath JSON export.
+- A panel a `window.laserVectorEditor` dokumentum- és toolpath handoff API-ját használja; a vektormotor és a toolpath generátor marad az egyetlen forrás.
+- A gép-/anyagprofilok jelenleg böngészőnkénti `localStorage` tárolásúak. Több gépprofil kezelése, felhőszinkron és 3D Studio panel még nincs kész.
+- Az export továbbra is fájlba készül; a panel nem kommunikál lézergéppel, és nem küld G-code-ot hardverre.
+- `tests/manufacturing-panel.test.js` ellenőrzi a panel HTML/JS integrációs szerződését. A `npm run test:manufacturing` már ezt a tesztet is futtatja.

@@ -387,3 +387,13 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Az editor-integrációs regresszióteszt kötelezően ellenőrzi az új Engine API belépési pontokat.
 - A `241578db8df9f59d57f598f11ba12a128270ef7c` commiton a M07 Vector Engine, Laser Vector Editor, M06 image analysis, M09 Manufacturing Pipeline, 3D generator regression és Platform UI workflow-k sikeresek. A Pages deployment a dokumentáció frissítésekor még futott.
 - Ez részleges migráció, nem M07 lezárás. A node pointer-drag, objektumlétrehozás, SVG/M06/raster import és anyagteszt-mátrix továbbra is nyitott; az SVG round-trip és böngészős/mobilos elfogadás szintén hátravan.
+
+
+### 2026-12-19 – Editor tranzakciós migráció tranche 2
+
+- Az alakzat-, szöveg- és raszterkép-objektumok létrehozása a `engine.createObject()` API-ra került.
+- A raszterfeldolgozás eredménye egy Engine snapshot alapján, egyetlen `recordExternalMutation()` lépésként kerül az Undo/Redo előzményekbe.
+- A 25 mezős anyagteszt-mátrix egyetlen `engine.transact()` művelet.
+- Az SVG import egy tranzakcióba fogja az összes importált alakzatot.
+- A node pointeres szerkesztése élő előnézetet használ, majd a gesztus végén egyetlen `recordExternalMutation()` lépést rögzít.
+- A M06 handoff import teljes tranzakciós átállítása és az összes közvetlen dokumentum-hozzáférés megszüntetése még nyitott.

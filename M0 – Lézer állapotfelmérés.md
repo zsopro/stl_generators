@@ -160,3 +160,11 @@ Ezek az adott workflow-k automatizált ellenőrzéseit igazolják. Nem helyettes
 - A 14 menüpont nem törölhető és nem vonható össze az M01–M07 modulokkal.
 - A M06/M07 adatmodell verzióváltása csak migrációs és visszafelé kompatibilitási tesztekkel végezhető.
 - A main ág érintetlen marad.
+
+
+## 2026-12-19 – M07/M08/M09 fejlesztési folytatás
+
+- M07: editor Engine API migráció tranche 2 kódban elkészült; a célzott M07 és Laser Editor CI ellenőrzés szükséges. A M06 handoff tranzakciós átállítása még hátra van.
+- M08: valós Manifold WASM böngészős smoke tesztoldal és futtatási útmutató elkészült. A harness még nem futott le tényleges böngészőben ebben a fejlesztési munkamenetben.
+- M09: lézeres Studio Inspector panel bekerült, gép- és anyagprofil mentés, preflight és export integráció elkészült. A többprofilos tár, 3D Studio panel és böngészős E2E még hátra van.
+- Az M08/M09 core és az új UI kód CI státuszát a friss commit workflow-jai igazolják; a fizikai lézergépes, slicer és mobil/desktop elfogadás nem történt meg.
