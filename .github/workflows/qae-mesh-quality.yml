@@ -8,6 +8,10 @@ on:
       - "tests/quality-assessment-engine.test.js"
       - "tests/quality-assessment-comparison.test.js"
       - "tests/quality-assessment-diagnostic-panel.test.js"
+      - "tests/import-workspace-ui.test.js"
+      - "js/importWorkspace.js"
+      - "import.html"
+      - "css/importWorkspace.css"
       - "package.json"
       - ".github/workflows/qae-mesh-quality.yml"
   workflow_dispatch:
