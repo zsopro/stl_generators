@@ -51,7 +51,11 @@ function normalizeBounds(bounds, id) {
 function normalizeMaterial(item, index) {
   const material = cloneRecord(item);
   const id = String(material.id ?? `material-${index + 1}`);
-  const color = material.baseColor ?? material.color ?? null;
+  let color = material.baseColor ?? material.color ?? null;
+  if(typeof color==="string"&&/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(color)){
+    const hex=color.slice(1),channels=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+    color=[...channels,hex.length===8?parseInt(hex.slice(6,8),16)/255:1];
+  }
   if (color !== null && (!Array.isArray(color) || ![3,4].includes(color.length) || !color.every(Number.isFinite))) {
     throw new Error(`Invalid base color for material ${id}.`);
   }
