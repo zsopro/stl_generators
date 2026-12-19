@@ -27,3 +27,18 @@ test("viewer positions the model base on the XY work grid", async () => {
   assert.match(source, /modelObject\.position\.set\(-center\.x,-center\.y,-box\.min\.z\)/);
   assert.match(source, /controls\.target\.set\(0,0,targetZ\)/);
 });
+
+
+test("import workspace runs QAE automatically after a verified candidate is applied", async () => {
+  const [source, html, css] = await Promise.all([
+    readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8"),
+    readFile(new URL("../import.html", import.meta.url), "utf8"),
+    readFile(new URL("../css/importWorkspace.css", import.meta.url), "utf8")
+  ]);
+  assert.match(source, /applyCandidateWithAssessment\(\{session:repairSession,candidateId:candidate\.id\}\)/);
+  assert.match(source, /renderMeshQualityDiagnosticPanel\(\$\("meshQualityAssessmentPanel"\),applied\.assessment\)/);
+  assert.match(source, /assessmentError/);
+  assert.match(html, /id="meshQualityAssessmentPanel"/);
+  assert.match(css, /\.iw-qae-panel/);
+  assert.doesNotMatch(source, /repaired=await repairSession\.applyCandidate\(candidate\.id\)/);
+});
