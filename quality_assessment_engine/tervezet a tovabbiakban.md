@@ -177,3 +177,12 @@ A függőségi sorrend miatt a QAE teljes implementációja előtt:
 - a QAE S0 auditjának elvégzése a tényleges modul-API-k alapján.
 
 Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implementációja. A korlátozott Mesh Geometry QA vertical slice már párhuzamosan használható és továbbfejleszthető, de csak a dokumentált képességei határain belül.
+
+
+## 7. 2026-12-19 – Mesh Repair integrációs vertical slice bővítése
+
+**[MEGVALÓSÍTOTT – integrációs modulok]** Elkészült a `core/meshRepairAssessmentWorkflow.js` és a `ui/meshQualityDiagnosticPanel.js`. Az első a sikeres IMR független verifier után, a szabályos jelöltalkalmazást követően automatikus QAE előtte/utána értékelést ad; a második ezt hozzáférhető diagnosztikai panelként jeleníti meg.
+
+**[FOLYAMATBAN – alkalmazásfelületi bekötés]** A Mesh Repair tényleges felületén a wrapper meghívására és a panel renderelésére rá kell kötni az alkalmazási útvonalat. Ezt követően teljes QAE és IMR regresszió szükséges. A jelenlegi kód önmagában még nem bizonyítja, hogy az alkalmazás felülete használja az új panelt.
+
+**Változatlan döntés:** a Mesh Repair ötödik szakaszának felhasználói visszaigazolása elhalasztva. A QAE nem kér ilyen visszaigazolást, és nem kerüli meg az IMR verifierét.
