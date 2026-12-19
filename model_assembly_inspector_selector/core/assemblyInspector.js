@@ -55,7 +55,7 @@ export async function inspectAssembly(file, options={}) {
     warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
   }
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
-  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit},
-    components,materials,warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
+  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness},
+    components,geometries:mesh.geometries||[],materials,textures:mesh.textures||[],warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
   return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
 }
