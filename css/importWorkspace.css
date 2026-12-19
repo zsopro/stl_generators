@@ -29,3 +29,11 @@
 @media(max-width:520px){.iw-guidance-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.iw-guidance-actions .iw-button{min-width:0;padding:9px 6px;font-size:.7rem}}
 
 .iw-qae-panel{margin-top:14px;display:grid;gap:14px}.iw-qae-panel[hidden]{display:none}.iw-qae-panel h3,.iw-qae-panel h4,.iw-qae-panel h5{margin:0 0 8px}.iw-qae-panel h3{font-size:1.05rem}.iw-qae-panel h4{font-size:.9rem}.iw-qae-panel p,.iw-qae-panel li{font-size:.78rem;line-height:1.5;color:var(--muted)}.iw-qae-panel .qae-mesh-quality-status{color:var(--text);font-weight:750}.iw-qae-panel .qae-mesh-quality-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.iw-qae-panel .qae-mesh-quality-card{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1726a6;min-width:0}.iw-qae-panel .qae-mesh-metrics{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:8px 0}.iw-qae-panel .qae-mesh-metrics dt{font-size:.76rem;color:var(--muted)}.iw-qae-panel .qae-mesh-metrics dd{margin:0;font-size:.76rem;font-weight:750;font-variant-numeric:tabular-nums}.iw-qae-panel .qae-mesh-findings,.iw-qae-panel .qae-mesh-quality-limitations{padding-left:18px;margin:8px 0}.iw-qae-panel .qae-mesh-finding{display:grid;gap:3px;margin:6px 0}.iw-qae-panel .qae-mesh-finding strong{font-size:.76rem;color:var(--text)}.iw-qae-panel .qae-mesh-quality-note{padding-top:10px;border-top:1px solid var(--line)}@media(max-width:640px){.iw-qae-panel .qae-mesh-quality-columns{grid-template-columns:1fr}}
+
+.iw-strategy-assessment{margin-top:12px;padding:12px;border:1px solid #536780;border-radius:12px;background:#0d1726a6;display:grid;gap:8px;min-width:0}
+.iw-strategy-assessment h4{margin:0;font-size:.86rem}
+.iw-strategy-assessment p,.iw-strategy-assessment small{margin:0;font-size:.72rem;line-height:1.45;color:var(--muted)}
+.iw-strategy-list{margin:0;padding-left:22px;display:grid;gap:8px}
+.iw-strategy-list li{padding-left:3px;display:grid;gap:3px;min-width:0}
+.iw-strategy-list strong{font-size:.77rem;overflow-wrap:anywhere}
+.iw-strategy-list span{font-size:.7rem;color:var(--muted);overflow-wrap:anywhere}
