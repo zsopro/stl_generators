@@ -51,6 +51,7 @@ portrait-relief-studio/
 | `js/exportDiagnostics.js` | Mesh/export diagnosztika |
 | `js/threeMFValidator.js` | 3MF validáció |
 | `js/undoManager.js` | Közös 20 lépéses Undo/Redo megoldás mintája |
+| `quality_assessment_engine/core/assessmentResult.js` | Verziózott, pontszámot nem kényszerítő QAE eredményboríték |
 | `tests/portrait-relief-studio.test.js` | M1–M7 motor-, customization-, worker-fallback-, mesh-, keret-, adapter- és mentési regressziós tesztek |
 | `.github/workflows/portrait-relief-studio-regression.yml` | Ág-specifikus szintaxis- és regressziós CI |
 
@@ -74,3 +75,16 @@ portrait-relief-studio/
 4. Az AI adapter nem kötelező függőség; konkrét AI-szolgáltató nincs a core-ba építve.
 5. A menüregisztráció adatvezérelt, a csempe URL-je a projekt saját `index.html` oldala.
 6. Minden új modul és teszt után ugyanebben a fejlesztési ágban frissítjük ezt a fájltérképet.
+
+
+## 2026-12-19 – M8 első rész: QAE geometriai adapter
+
+- Új: `adapters/portraitQualityAssessmentAdapter.js`.
+- A portré relief, keret és opcionális díszítőprofil külön-külön a meglévő `validatePortraitMesh()` ellenőrzővel kerül vizsgálatra.
+- A kimenet a közös `createAssessmentResult()` QAE-sémáját használja.
+- Hibás/nyitott vagy nem-manifold komponens esetén `blocked` státusz keletkezik.
+- A különálló, egyenként zárt komponensek tájékoztató figyelmeztetést adnak, nem automatikus hibát.
+- Kalibrálatlan 1–10 pontszámot nem állít elő; a QAE `score=null`, `scoreStatus=not-calculated` értékeit megtartja.
+- A szemantikus részletmegőrzés, falvastagság, túlnyúlás, Boolean-unió és nyomtatóprofil-kompatibilitás továbbra sem támogatott.
+- A dedikált regressziós teszt 3 új esetet tartalmaz; a CI szintaxisellenőrzése az új adaptert is vizsgálja.
+- A UI-panel és az exportfolyamat bekötése még nincs kész.
