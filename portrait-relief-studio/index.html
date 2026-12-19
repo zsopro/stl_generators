@@ -140,6 +140,13 @@ initializePlatformHeader("parametric3d");
         <button id="generate3DPreview" type="button" class="prs-primary">3D előnézet frissítése</button>
         <p id="geometryStatus" class="prs-statusline" role="status">A 3D geometria a kép betöltése után készíthető el.</p>
       </section>
+      <section class="prs-group prs-quality-group">
+        <h2>9. Minőségértékelés</h2>
+        <p id="qualityStatus" class="prs-statusline" role="status">A geometria elkészítése után futtatható a topológiai ellenőrzés.</p>
+        <p id="qualityScore">1–10 pontozás: előkészítve, jelenleg kikapcsolva – kalibráció szükséges.</p>
+        <ul id="qualityFindings"><li>Vizuális portréminőség és nyomtathatóság még nincs pontozva.</li></ul>
+        <p id="qualityCoverage" class="prs-muted">A mérés lefedettsége és korlátai itt jelennek meg.</p>
+      </section>
       <section class="prs-group">
         <h2>8. Export és állapot</h2>
         <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
