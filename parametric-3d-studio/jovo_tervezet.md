@@ -258,3 +258,5 @@ A 4–6. szakasz első integrációs változata már a kódban van; a státusz n
 **Automatikus ellenőrzés:** a 2026-12-13-i 3D generator regression workflow sikeres: [GitHub Actions](https://github.com/zsopro/stl_generators/actions/runs/49052164041). A Parametric Studio-hoz kapcsolódó tesztcsoportok: 25/25, 9/9, 10/10; teljes generátor regresszió 93/93; export/import regresszió 44/44; további csomagok 25/25, 3/3, 9/9, 5/5, 5/5, 5/5. Minden felsorolt tesztcsoport hibamentes.
 
 **Még nyitott a 4–6. szakasz elfogadásához:** valódi böngészős csúszka- és Inspector használat; IndexedDB helyreállítás tényleges böngészőben/újratöltés után; Export Manager fájlletöltés és Bambu Studio többobjektumos/színes 3MF ellenőrzés. Ezeket a 7. szakasz böngészős kerneltesztjével együtt később külön felhasználói tesztlistán ellenőrizzük.
+
+- M09 bővítés: vektoros profilból forgástest létrehozása és csavart/kúpos extrudálás API-szinten elkészült; a grafikus profil-szerkesztővel való teljes interaktív összekötés, illetve a sweep és kényszerrendszer külön munkacsomag.
