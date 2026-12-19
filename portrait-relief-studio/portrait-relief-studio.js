@@ -505,6 +505,7 @@ $("addLayer").addEventListener("click",()=>{
   beginEdit();
   if(!state.layerStack)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
   const id="layer-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
+  if(state.layerStack.layers.length>=32){setStatus("Legfeljebb 32 réteg használható egy portréprojektben.");return;}
   const layer=createPortraitLayer({id,name:"Új réteg "+(state.layerStack.layers.length+1),width:depthMap.width,height:depthMap.height,reliefMm:1});
   state.layerStack.layers.push(layer);selectedLayerId=id;commitEdit("Réteg létrehozása");renderLayerPreview();setStatus("Új üres réteg létrehozva. A maszkfestéshez kapcsold be a rétegmaszk szerkesztését.");
 });
