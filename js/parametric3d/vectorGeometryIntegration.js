@@ -86,6 +86,17 @@ export async function extrudeVectorProfileToScene(documentOrEngine,{
   return {profile,geometry,scene:resultScene,sceneValidation,asset};
 }
 
+/** Revolves a vector profile around the profile Y axis using the shared Manifold kernel. */
+export async function revolveVectorProfileToScene(documentOrEngine,{objectIds=null,transform={},revolveDegrees=360,quality=96,scene=null,id,name,color,kernel=null}={}) {
+  const profile=createVectorProfile(documentOrEngine,{objectIds,transform,name:name||"Revolved vector profile"});
+  const geometryKernel=kernel||await getManifoldKernel();
+  const geometry=await geometryKernel.revolveProfile(profile,{revolveDegrees,quality,zOffsetMm:profile.transform.positionMm[2]});
+  const resultScene=sceneWithMesh(scene,geometry,{id,name:name||profile.name,color,
+    metadata:{m09:{operation:"revolve",profileSchemaVersion:profile.schemaVersion,sourceDocumentVersion:profile.sourceDocumentVersion,
+      sourceObjectIds:profile.provenance.sources.map(source=>source.objectId),revolveDegrees,quality,profileAreaMm2:geometry.profileAreaMm2}}});
+  const sceneValidation=validateParametricScene(resultScene),asset=createGenericAssetFromParametricScene(resultScene);
+  return {profile,geometry,scene:resultScene,sceneValidation,asset};
+}
 /** Adds a derived Manifold Boolean result without mutating the source scene. */
 export async function addParametricBooleanResult(scene,objectIds,operation,{id,name,color,kernel=null}={}) {
   validateParametricScene(scene);
