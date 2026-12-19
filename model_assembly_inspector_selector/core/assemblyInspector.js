@@ -53,7 +53,7 @@ export async function inspectAssembly(file, options={}) {
     warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
   }
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
-  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness,capabilities:{nativeHierarchy:components.some(item=>item.parentId)||components.length>1,preservesTransforms:format==="3mf"||format==="gltf"||format==="glb",preservesMaterials:materials.length>0,preservesTextures:(mesh.textures||[]).length>0,supportsInstances:format==="3mf"||format==="gltf"||format==="glb"}},
+  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness,capabilities:{nativeHierarchy:["3mf","gltf","glb","obj"].includes(format)&&(components.some(item=>item.parentId)||components.length>1),preservesTransforms:["3mf","gltf","glb"].includes(format),preservesMaterials:materials.length>0,preservesTextures:false,supportsInstances:false}},
     components,geometries:mesh.geometries||[],materials,textures:mesh.textures||[],warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
   return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
 }
