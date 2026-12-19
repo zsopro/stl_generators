@@ -54,7 +54,7 @@ async function readOBJ(file) {
   const materialNames=["Default"],materialMap=new Map([["Default",0]]),triangleMaterials=[],assemblyParts=[];
   let currentPart=null;
   const makePart=()=>{
-    if(!currentPart){currentPart={id:"obj-part-"+(assemblyParts.length+1),name:[activeObject,activeGroup].filter(Boolean).join(" / ")||file.name.replace(/\.obj$/i,"")||"OBJ object",positions:[],indices:[],materialIds:[],triangleMaterialIndices:[]};}
+    if(!currentPart){currentPart={id:"obj-part-"+(assemblyParts.length+1),name:[activeObject,activeGroup].filter(Boolean).join(" / ")||file.name.replace(/\.obj$/i,"")||"OBJ object",positions:[],indices:[],materialIds:[],triangleMaterialIndices:[],localMap:new Map()};}
     return currentPart;
   };
   const finishPart=()=>{
@@ -90,10 +90,10 @@ async function readOBJ(file) {
     else if(tag==="usemtl"){activeMaterial=values.join(" ")||"Default";if(!materialMap.has(activeMaterial)){materialMap.set(activeMaterial,materialNames.length);materialNames.push(activeMaterial);}}
     else if(tag==="f"){
       if(values.length<3)throw new Error("Az OBJ hibás lapot tartalmaz.");
-      const face=values.map(resolve),part=makePart(),localMap=new Map(),materialIndex=materialMap.get(activeMaterial);
+      const face=values.map(resolve),part=makePart(),materialIndex=materialMap.get(activeMaterial);
       const localIndex=globalIndex=>{
-        if(!localMap.has(globalIndex)){localMap.set(globalIndex,part.positions.length/3);part.positions.push(...outP.slice(globalIndex*3,globalIndex*3+3));}
-        return localMap.get(globalIndex);
+        if(!part.localMap.has(globalIndex)){part.localMap.set(globalIndex,part.positions.length/3);part.positions.push(...outP.slice(globalIndex*3,globalIndex*3+3));}
+        return part.localMap.get(globalIndex);
       };
       for(let i=1;i<face.length-1;i++){
         const tri=[face[0],face[i],face[i+1]];
