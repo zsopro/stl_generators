@@ -77,6 +77,14 @@ portrait-relief-studio/
 6. Minden új modul és teszt után ugyanebben a fejlesztési ágban frissítjük ezt a fájltérképet.
 
 
+## 2026-12-19 – 1–10 pontozás előkészítése
+
+- Új: `core/portraitQualityScoringProfile.js`.
+- Hat értékelési dimenzió súlyozása összesen 100%: geometriai integritás 25%, portrérészlet 20%, mélységminőség 15%, rétegkompozíció 10%, keretilleszkedés 10%, nyomtathatóság 20%.
+- A profil 1–10 skálát és szöveges értékelési sávokat definiál, de a pontozás `enabled=false` állapotban marad.
+- Aktiválási feltétel: közös QAE kalibrált pontozási képesség, verziózott referenciaminta, szakértői értékelések, ismételhetőségi és értékelők közötti egyezési jelentés, küszöbvalidáció.
+- A modul jelenleg csak a profil szerkezetét validálja; nem számol és nem jelenít meg pontszámot.
+
 ## 2026-12-19 – M8 első rész: QAE geometriai adapter
 
 - Új: `adapters/portraitQualityAssessmentAdapter.js`.
