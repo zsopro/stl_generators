@@ -237,7 +237,7 @@ async function generatePortrait3DPreview(){
   const composed=composePortraitLayers(state.layerStack,{baseDepthMap:depthMap,baseDepthRangeMm:state.depthMm});
   const widthMm=Number($("reliefWidthMm").value),heightMm=Number($("reliefHeightMm").value);
   const baseThicknessMm=Number($("baseThicknessMm").value);
-  const reliefMesh=buildPortraitReliefMesh({width:composed.width,height:composed.height,depthMm:composed.depthMm},{widthMm,heightMm,baseThicknessMm});
+  const reliefMesh=buildPortraitReliefMesh({width:composed.width,height:composed.height,depthMm:composed.depthMm},{widthMm,heightMm,baseThicknessMm,cutoutMask:createEffectiveMask(depthMap.width,depthMap.height)});
   const frameOptions={shape:$("frameShape").value,widthMm:Number($("frameWidthMm").value),heightMm:Number($("frameHeightMm").value),
    borderMm:Number($("frameBorderMm").value),thicknessMm:Number($("frameThicknessMm").value),cornerRadiusMm:Number($("frameCornerMm").value)};
   const fit=assessPortraitFrameFit({artWidthMm:widthMm,artHeightMm:heightMm,frameWidthMm:frameOptions.widthMm,frameHeightMm:frameOptions.heightMm,
