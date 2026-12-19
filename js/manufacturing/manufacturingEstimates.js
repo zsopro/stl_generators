@@ -34,7 +34,7 @@ export function estimate3DPrintManufacturing({asset,machineProfile,materialProfi
   const flow=Number(machineProfile?.maxVolumetricFlowMm3PerSec);
   const timeLowerBoundSeconds=Number.isFinite(flow)&&flow>0?volumeMm3/flow:null;
   return {process:"3d-print",solidVolumeMm3:+volumeMm3.toFixed(3),
-    estimatedMaterialMassG:massG==null?null:+massG.toFixed(3),
+    estimatedMaterialMassG:massG==null?null:+massG.toFixed(6),
     estimatedFilamentLengthMm:filamentLengthMm==null?null:+filamentLengthMm.toFixed(1),
     estimatedTimeLowerBoundSeconds:timeLowerBoundSeconds==null?null:Math.ceil(timeLowerBoundSeconds),
     method:"sum of independently validated closed-mesh volumes",

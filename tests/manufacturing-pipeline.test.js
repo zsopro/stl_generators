@@ -113,3 +113,16 @@ test("M09 exports SVG and 3MF through the shared adapters",async()=>{
   assert.equal(threeMf.filename,"Tetra-print.3mf");
   assert.match(threeMf.artifact.sha256,/^[a-f0-9]{64}$/);
 });
+
+import {createManufacturingWorkflow} from "../js/manufacturing/manufacturingWorkflow.js";
+test("M09 workflow blocks invalid packages and prepares valid jobs before export",async()=>{
+  const workflow=createManufacturingWorkflow();
+  const input={job:printJob(),machineProfile:printer(),materialProfile:filament(),payload:{asset:printAsset(),sourceHash:hashB}};
+  const prepared=await workflow.prepare(input);
+  assert.equal(prepared.status,"ready");
+  assert.equal(prepared.readyForExport,true);
+  assert.equal(prepared.estimate.process,"3d-print");
+  const invalid=await workflow.prepare({...input,payload:{asset:printAsset(),sourceHash:hashA}});
+  assert.equal(invalid.status,"blocked");
+  await assert.rejects(()=>workflow.exportArtifact({...input,payload:{asset:printAsset(),sourceHash:hashA}},"stl"),/nem exportálható/);
+});
