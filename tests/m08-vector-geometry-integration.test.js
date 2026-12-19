@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createVectorProfile,extrudeVectorProfileToScene,addParametricBooleanResult} from "../js/parametric3d/vectorGeometryIntegration.js";
+import {createVectorProfile,extrudeVectorProfileToScene,revolveVectorProfileToScene,addParametricBooleanResult} from "../js/parametric3d/vectorGeometryIntegration.js";
 import {createManifoldKernel} from "../js/parametric3d/manifoldKernel.js";
 import {createParametricScene,addParametricObject} from "../js/parametric3d/sceneDocument.js";
 
@@ -33,6 +33,7 @@ function fakeKernelModule(seen){
     area(){return 375;}
     add(other){seen.unionCalls=(seen.unionCalls||0)+1;return new FakeCrossSection([...this.contours,...other.contours]);}
     extrude(height,nDivisions,twist,scaleTop,center){seen.extrude={height,nDivisions,twist,scaleTop,center};return new FakeManifold();}
+    revolve(quality,degrees){seen.revolve={quality,degrees};return new FakeManifold();}
     delete(){seen.crossSectionDeleted=(seen.crossSectionDeleted||0)+1;}
     static evenOdd(contours){return new FakeCrossSection(contours);}
   }
@@ -108,4 +109,27 @@ test("M08 Boolean result is added as a derived mesh without mutating source scen
   assert.equal(scene.objects.length,2);
   assert.equal(result.scene.objects.length,3);
   assert.equal(result.scene.objects[2].metadata.m08.derived,true);
+});
+
+test("M09 twist extrusion forwards validated profile controls to Manifold",async()=>{
+ const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
+ const profile=createVectorProfile(documentWithHole());
+ const result=await kernel.extrudeProfile(profile,{heightMm:12,nDivisions:8,twistDegrees:180,scaleTop:[0.8,0.9]});
+ assert.deepEqual(seen.extrude,{height:12,nDivisions:8,twist:180,scaleTop:[0.8,0.9],center:false});
+ assert.equal(result.heightMm,12);
+ await assert.rejects(()=>kernel.extrudeProfile(profile,{heightMm:12,nDivisions:300}),/osztások/);
+});
+test("M09 revolves vector profiles and creates a derived parametric mesh",async()=>{
+ const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
+ const doc={version:9,name:"Revolve",width:20,height:30,objects:[{id:"profile",type:"compoundPath",rings:[ring("outer","outer",null,[[2,0],[8,0],[8,20],[2,20]])]}]};
+ const result=await revolveVectorProfileToScene(doc,{revolveDegrees:270,quality:64,kernel});
+ assert.deepEqual(seen.revolve,{quality:64,degrees:270});
+ assert.equal(result.scene.objects[0].metadata.m09.operation,"revolve");
+ assert.equal(result.sceneValidation.valid,true);
+ assert.equal(result.asset.meshes.length,1);
+});
+test("M09 rejects profiles crossing the negative radial half-plane",async()=>{
+ const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
+ const profile=createVectorProfile({version:9,name:"Bad",width:20,height:20,objects:[{id:"p",type:"compoundPath",rings:[ring("r","outer",null,[[-2,0],[4,0],[4,8],[-2,8]])]}]});
+ await assert.rejects(()=>kernel.revolveProfile(profile),/negatív sugarú/);
 });
