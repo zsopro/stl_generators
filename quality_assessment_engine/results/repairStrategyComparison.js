@@ -1,0 +1,9 @@
+/** M05 – javítási stratégiák összehasonlítása közös, azonos profilú QAE eredményekből. */
+import { compareAssessments } from "./assessmentComparison.js";
+export function compareRepairStrategies({baseline,candidates=[]}={}){
+ if(!baseline||!Array.isArray(candidates)||!candidates.length)throw new TypeError("Alapértékelés és legalább egy javítási jelölt szükséges.");
+ const rows=candidates.map(candidate=>{const comparison=compareAssessments(baseline,candidate.assessment);return Object.freeze({candidateId:candidate.candidateId??null,strategyId:candidate.strategyId??null,label:candidate.label??candidate.strategyId??candidate.candidateId??"Ismeretlen stratégia",comparison,eligible:comparison.status!=="incomparable"&&comparison.status!=="incomplete",verificationStatus:candidate.verificationStatus??"not-provided",metrics:candidate.assessment?.metrics??null});});
+ const rank={improved:0,unchanged:1,mixed:2,regressed:3};
+ const ranked=rows.filter(x=>x.eligible&&x.verificationStatus==="pass").sort((a,b)=>(rank[a.comparison.status]??4)-(rank[b.comparison.status]??4)||(a.comparison.changes.introduced.length-b.comparison.changes.introduced.length)||(b.comparison.changes.resolved.length-a.comparison.changes.resolved.length));
+ return Object.freeze({schemaVersion:"qae-repair-strategy-comparison-v1",baselineAssessmentId:baseline.assessmentId??null,candidates:Object.freeze(rows),rankedCandidateIds:Object.freeze(ranked.map(x=>x.candidateId)),rankingIsAdvisory:true,authoritativeVerificationRequired:true,limitations:Object.freeze(["Csak azonos domainű és profilverziójú, teljes értékelések hasonlíthatók össze.","A sorrend nem helyettesíti az IMR független verifierét; csak verifier pass jelöltek kerülnek az ajánlási sorrendbe.","A QAE nem alkalmaz jelöltet és nem ad felhasználói jóváhagyást."])});
+}
