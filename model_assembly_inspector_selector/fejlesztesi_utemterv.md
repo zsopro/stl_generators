@@ -84,14 +84,16 @@ Branch: `feature/multicolor-3mf`
 - [x] Kiválasztott mesh komponensek külön 3MF build objektumként exportálhatók.
 - [x] 3MF export anyag-hozzárendeléseket és színeket, forrásegység-konverziót és tengelykonverziót kezel.
 - [x] Mesh Repair átadásnál az összevonásból eredő struktúra-vesztés figyelmeztetése.
-- [ ] Külön STL/OBJ export útvonal és teljes attribútum round-trip.
-- [ ] Reimport és round-trip összehasonlítás.
+- [x] Mesh Repair útvonalon minden támogatott bemenetből STL export.
+- [ ] Külön OBJ export és teljes attribútum round-trip.
+- [ ] Reimport és round-trip összehasonlítás, Bambu Studio kompatibilitási próba.
 
 ## M9 – Tesztelés és stabilizálás
 - [x] Contract v2 egységtesztek hozzáadva.
 - [x] Contract, formátumfelismerés, kiválasztás, routing, reassembly és OBJ inspector tesztek hozzáadva.
-- [x] GitHub Actions MAIS validation futás sikeres (a commit 0bc51c9 és aa47f15 körüli futásokon).
-- [ ] A legutóbbi 3MF export és koordinátakonverziós módosítások CI-futásának megvárása és ellenőrzése.
+- [x] GitHub Actions MAIS validation sikeres: 28 teszt, 0 hiba (2026-12-19, commit 75bfb7f).
+- [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése CI-ben.
+- [ ] Valós 3MF/GLB fixture tesztek és böngészős/WebGL/mobil/Bambu Studio ellenőrzés.
 - [x] OBJ object/group integrációs teszt.
 - [ ] Valós 3MF/GLB fixture tesztek.
 - [ ] Browser/WebGL/mobil és Bambu Studio kompatibilitási tesztek.
