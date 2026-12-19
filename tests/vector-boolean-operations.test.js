@@ -34,7 +34,7 @@ test("union, subtract and intersect map to backend methods and preserve multipol
     const seen={},out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],operation,{backend:backendReturning(result,seen)});
     assert.equal(seen.args.length,2);
     assert.equal(out.compoundPaths.length,2);
-    assert.equal(out.compoundPaths[1].rings[0].id,"boolean-1-0");
+    assert.equal(out.compoundPaths[1].rings[0].id,"boolean-1-ring-0");
     assert.equal(out.operation,operation);
   }
 });
@@ -91,4 +91,21 @@ test("REAL backend: pre-existing donut topology survives disjoint union",async()
  const out=await booleanCompoundPaths([donut,square("other",30,0,40,10)],"union",{backend:polygonClipping});
  assert.equal(out.compoundPaths.length,2);assert.equal(out.compoundPaths[0].rings.length,2);
  assert.equal(netArea(out.compoundPaths),475);
+});
+
+
+test("Boolean result IDs use an explicit prefix when supplied",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],"union",{backend:polygonClipping,idPrefix:"fixture-boolean"});
+ assert.equal(out.compoundPaths[0].id,"fixture-boolean-0");
+ assert.equal(out.compoundPaths[0].rings[0].id,"fixture-boolean-0-ring-0");
+});
+test("separate Boolean operations receive collision-resistant result IDs",async()=>{
+ const operands=[square("a",0,0,10,10),square("b",20,0,30,10)];
+ const first=await booleanCompoundPaths(operands,"union",{backend:polygonClipping});
+ const second=await booleanCompoundPaths(operands,"union",{backend:polygonClipping});
+ assert.notEqual(first.compoundPaths[0].id,second.compoundPaths[0].id);
+ assert.notEqual(first.compoundPaths[0].rings[0].id,second.compoundPaths[0].rings[0].id);
+});
+test("Boolean result rejects an explicitly empty ID prefix",async()=>{
+ await assert.rejects(()=>booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],"union",{backend:polygonClipping,idPrefix:"  "}),/nem lehet üres/);
 });

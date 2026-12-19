@@ -8,6 +8,12 @@ import { validateCompoundPath } from "./compoundPathValidator.js";
 
 const DEFAULT_BACKEND_URL = "https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/+esm";
 let defaultBackendPromise;
+let resultSequence = 0;
+
+function createResultPrefix() {
+  resultSequence += 1;
+  return "boolean-" + Date.now().toString(36) + "-" + resultSequence.toString(36);
+}
 
 async function loadDefaultBackend() {
   if (!defaultBackendPromise) {
@@ -47,7 +53,7 @@ function compoundToMultiPolygon(compound) {
   return polygons;
 }
 
-function multiPolygonToCompoundPaths(multiPolygon, operation) {
+function multiPolygonToCompoundPaths(multiPolygon, operation, idPrefix) {
   if (!Array.isArray(multiPolygon)) throw new TypeError("A Boolean motor eredménye nem MultiPolygon tömb.");
   const output = [];
   for (let polygonIndex = 0; polygonIndex < multiPolygon.length; polygonIndex++) {
@@ -64,15 +70,16 @@ function multiPolygonToCompoundPaths(multiPolygon, operation) {
         return { x: pair[0], y: pair[1] };
       }), { closed: true });
       if (points.length < 3) throw new TypeError("A Boolean motor degenerált gyűrűt adott vissza.");
-      const id = "boolean-" + polygonIndex + "-" + ringIndex;
+      const objectId = idPrefix + "-" + polygonIndex;
+      const id = objectId + "-ring-" + ringIndex;
       rings.push({
         id,
         role: ringIndex === 0 ? "outer" : "hole",
-        parentRingId: ringIndex === 0 ? null : "boolean-" + polygonIndex + "-0",
+        parentRingId: ringIndex === 0 ? null : objectId + "-ring-0",
         points
       });
     }
-    const compound = { id: "boolean-" + polygonIndex, type: "compoundPath", rings, operation };
+    const compound = { id: idPrefix + "-" + polygonIndex, type: "compoundPath", rings, operation };
     const validation = validateCompoundPath(compound);
     if (!validation.valid) throw new Error("A Boolean eredmény topológiailag érvénytelen: " + validation.errors.join(" "));
     output.push(compound);
@@ -85,7 +92,7 @@ function multiPolygonToCompoundPaths(multiPolygon, operation) {
  * union: two or more operands; subtract: subject followed by one or more cutters;
  * intersect: two or more operands. Empty geometry is a valid mathematical result.
  */
-export async function booleanCompoundPaths(operands, operation, { backend } = {}) {
+export async function booleanCompoundPaths(operands, operation, { backend, idPrefix } = {}) {
   if (!Array.isArray(operands) || operands.length < 2) throw new TypeError("A 2D Boolean művelethez legalább két compoundPath operandus szükséges.");
   if (!["union", "subtract", "intersect"].includes(operation)) throw new TypeError("Ismeretlen 2D Boolean művelet: " + operation + ".");
   const geometries = operands.map(compoundToMultiPolygon);
@@ -93,7 +100,9 @@ export async function booleanCompoundPaths(operands, operation, { backend } = {}
   const method = operation === "intersect" ? "intersection" : operation === "subtract" ? "difference" : "union";
   if (typeof engine?.[method] !== "function") throw new TypeError("A Boolean backend nem támogatja a(z) " + method + " műveletet.");
   const result = engine[method](...geometries);
-  const compoundPaths = multiPolygonToCompoundPaths(result, operation);
+  const prefix = idPrefix === undefined ? createResultPrefix() : String(idPrefix).trim();
+  if (!prefix) throw new TypeError("A Boolean eredmény azonosító-előtagja nem lehet üres.");
+  const compoundPaths = multiPolygonToCompoundPaths(result, operation, prefix);
   return { valid: true, operation, empty: compoundPaths.length === 0, compoundPaths, warnings: [] };
 }
 

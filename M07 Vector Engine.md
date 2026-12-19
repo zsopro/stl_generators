@@ -343,3 +343,10 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A node edit, layer, group, object property és operation beállítások egy része még a dokumentumot közvetlenül módosítja, a meglévő snapshot history segítségével. Ezek fokozatos átállítása hátravan.
 - A külön M07 Vector Engine, Laser Vector Editor és Platform UI workflow-k a 2026-12-19-i `6be159b` commiton sikeresek.
 - **M07 még nem lezárt:** a teljes tranzakciós átállás, SVG import/export round-trip és böngészős/mobilos elfogadás nyitott.
+
+
+### 2026-12-19 – Boolean eredményazonosítók
+- A Boolean adapter korábbi, műveletek között ismétlődő `boolean-0` / `boolean-0-0` azonosítóit lecseréltük műveletenként egyedi, időbélyeg + növekvő sorszám alapú előtagra.
+- A hívó explicit `idPrefix` értéket is adhat; az üres előtag elutasított.
+- A külső kontúrok és lyukak azonosítói ugyanabból az egyedi objektum-előtagból képződnek, a lyuk `parentRingId` hivatkozása is ehhez igazodik.
+- Új tesztek ellenőrzik az explicit előtagot, a külön műveletek közötti ID-ütközés elkerülését és az üres előtag elutasítását.

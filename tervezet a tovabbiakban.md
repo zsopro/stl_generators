@@ -1021,3 +1021,8 @@ A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` b
 - A M07 Boolean tesztcsomag már az upstream könyvtár tényleges algoritmusát is ellenőrzi determinisztikus téglalap/lyuk fixture-ökkel és nettó területméréssel.
 - Lefedett esetek: átfedő union/intersection, kivágott lyuk, diszjunkt multipolygon, élérintkezés, több kivágó, meglévő lyukas bemenet.
 - Következő: a Boolean műveletek lézeres editor UI/CommandBus integrációjának ellenőrzése és az SVG import/export round-trip folytatása.
+
+
+### 2026-12-19 – Boolean eredményazonosítók
+- A külön Boolean műveletek eredményei most egyedi object/ring ID-ket kapnak, így több művelet eredménye ugyanabba a Vector Documentbe is biztonságosan beilleszthető.
+- Explicit ID-előtag megadható a determinisztikus importhoz és teszteléshez.

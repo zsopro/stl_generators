@@ -776,3 +776,5 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `js/vector/polygonBoolean.js` – 2D Boolean adapter, rögzített `polygon-clipping@0.15.7` backenddel.
 - `tests/vector-boolean-operations.test.js` – adapter-szerződés és valós geometriai regressziók (union/intersection/subtract, lyukak, több komponens, érintkező élek, több kivágó).
+
+- A `js/vector/polygonBoolean.js` egyedi eredmény- és gyűrűazonosítókat képez; az explicit `idPrefix` támogatott.
