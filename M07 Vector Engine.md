@@ -343,7 +343,7 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Pointeres move/resize/rotate: `createVectorEngineInteractionAdapter`; egy befejezett gesztus egy Engine history tranzakció.
 - A node mode/add/delete/close műveletek, a layer létrehozás/átnevezés/törlés/sorrend/láthatóság/zárolás/szín, valamint az objektum rétegbe helyezése már a publikus Engine API-t használja.
 - A csoportosítás/felbontás, igazítás, lézerművelet-hozzárendelés, vászonméret-módosítás és tömeges törlés egy `engine.transact()` history lépés. A szöveg- és objektumtulajdonságok `engine.updateObject()`-on, a másolás `engine.duplicateObject()`-on fut.
-- A még közvetlen snapshot-kezelésű editor útvonalak: node pointer-drag, alakzat létrehozás, SVG/M06/raster import, raster előnézet-frissítés és anyagteszt-mátrix generálás. Ezek átállítása a következő tranzakciós migrációs csomag.
+- A rajzolás és import, node pointer-gesztus, raszter-előnézet és anyagteszt-mátrix most már Engine-tranzakciót vagy Engine snapshot-commitot használ. A projekt-/vászonmetaadatok és az aktív réteg kiválasztása is tranzakcióba került.
 - A külön M07 Vector Engine, Laser Vector Editor és Platform UI workflow-k a 2026-12-19-i `6be159b` commiton sikeresek.
 - **M07 még nem lezárt:** a teljes tranzakciós átállás, SVG import/export round-trip és böngészős/mobilos elfogadás nyitott.
 
@@ -386,7 +386,7 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A lézeres editor gyakori node-szerkesztési, rétegkezelési, objektumtulajdonság- és többobjektumos műveletei a publikus VectorEngine API-n keresztül futnak, nem az alatta lévő dokumentumszolgáltatások közvetlen hívásával.
 - Az editor-integrációs regresszióteszt kötelezően ellenőrzi az új Engine API belépési pontokat.
 - A `241578db8df9f59d57f598f11ba12a128270ef7c` commiton a M07 Vector Engine, Laser Vector Editor, M06 image analysis, M09 Manufacturing Pipeline, 3D generator regression és Platform UI workflow-k sikeresek. A Pages deployment a dokumentáció frissítésekor még futott.
-- Ez részleges migráció, nem M07 lezárás. A node pointer-drag, objektumlétrehozás, SVG/M06/raster import és anyagteszt-mátrix továbbra is nyitott; az SVG round-trip és böngészős/mobilos elfogadás szintén hátravan.
+- Ez a fő editor-műveletek tranzakciós migrációját lefedi. M07 teljes lezárásához még SVG dokumentumimport teljesítése (path parser arc A/a és DOM/stílus/transzformáció), teljes round-trip, további közvetlen hozzáférések auditja, valamint böngészős/mobilos elfogadás szükséges.
 
 
 ### 2026-12-19 – Editor tranzakciós migráció tranche 2
@@ -397,3 +397,11 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Az SVG import egy tranzakcióba fogja az összes importált alakzatot.
 - A node pointeres szerkesztése élő előnézetet használ, majd a gesztus végén egyetlen `recordExternalMutation()` lépést rögzít.
 - A M06 handoff import teljes tranzakciós átállítása és az összes közvetlen dokumentum-hozzáférés megszüntetése még nyitott.
+
+
+### 2026-12-19 – Editor tranzakciós migráció tranche 3
+
+- A M06 Vector Handoff import egyetlen `engine.transact()` műveletbe került; a réteg- és objektumlétrehozás, a vászonméret és az aktív réteg frissítése együtt visszavonható.
+- A projekt nevének szerkesztése/mentése és az aktív réteg kiválasztása is az Engine tranzakciós határán keresztül történik.
+- A M07 célzott CI és a Laser Editor ellenőrzés a `0f72fa1` commiton sikeres; az újabb M06 import- és metaadat-módosítások külön CI-futása még folyamatban van.
+- A DOM-független SVG path parser már M/L/H/V/C/S/Q/T/Z parancsokat kezel; az A/a ív, a teljes SVG DOM import és a round-trip még nyitott.
