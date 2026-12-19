@@ -230,7 +230,7 @@ function renderLayerPreview() {
   syncLayerControls();
 }
 
-async async function generatePortrait3DPreview(){
+async function generatePortrait3DPreview(){
  if(!depthMap||!preparedImage){$("geometryStatus").textContent="Előbb tölts be egy portréfotót.";return;}
  try{
   if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
