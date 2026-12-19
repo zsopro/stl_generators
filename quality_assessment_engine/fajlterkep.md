@@ -162,3 +162,10 @@ Minden új fájl létrehozásakor, áthelyezésekor vagy törlésekor ezt a tér
 - `npm run test:qae` már a fenti modulok szintaxis- és regressziós ellenőrzését is tartalmazza.
 
 A panel renderelőjét a Mesh Repair felületének integrációs pontján kell meghívni; a munkafolyamat a `session.applyCandidate()` helyett használható, így az alkalmazást követő újraértékelés nem marad opcionális a bekötött útvonalon. A régi IMR API változatlanul megmarad.
+
+## 9. Alkalmazásfelületi integráció
+
+- `../js/importWorkspace.js` – a `applyCandidateWithAssessment()` munkafolyamatot hívja a sikeresen ellenőrzött jelölt alkalmazásakor, majd a diagnosztikai panelt rendereli.
+- `../import.html` – a `meshQualityAssessmentPanel` eredménykonténer a javítási felület alatt.
+- `../css/importWorkspace.css` – reszponzív, mobilon egymás alá rendeződő előtte/utána diagnosztikai megjelenítés.
+- `../tests/import-workspace-ui.test.js` – ellenőrzi, hogy a tényleges import/javítási UI az automatikus QAE utóértékelést használja.
