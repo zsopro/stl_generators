@@ -70,3 +70,17 @@ test("exports multiple visible scene objects with independent colors and world t
  assert.ok(asset.meshes[0].positions.some(value=>value>5));
  assert.ok(asset.meshes[1].positions.some(value=>value>8));
 });
+
+import {createComponentDefinition} from "../js/parametric3d/componentLibrary.js";
+test("inserts reusable components as one undoable grouped operation",()=>{
+ const definition=createComponentDefinition({schemaVersion:1,id:"mount",name:"Tartó",parameters:[{key:"widthMm",default:30,min:10,max:100}],objects:[{id:"base",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:8,heightMm:3}},{id:"wall",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:3,heightMm:20},transform:{position:[0,0,3]}}]});
+ const c=new ParametricSceneController();const ids=c.insertComponent(definition,{widthMm:40});
+ assert.equal(ids.length,2);assert.equal(c.getState().scene.groups.length,1);assert.deepEqual(c.getState().scene.objects.map(o=>o.groupId),[c.getState().scene.groups[0].id,c.getState().scene.groups[0].id]);
+ c.undo();assert.equal(c.getState().scene.objects.length,0);assert.equal(c.getState().scene.groups.length,0);
+});
+test("controller mirror and linear pattern create copies and preserve original objects",()=>{
+ const c=new ParametricSceneController();const id=c.add("box");c.update(id,{transform:{position:[10,0,0]}});
+ c.mirrorSelected({axis:"x"});assert.equal(c.getState().scene.objects.length,2);assert.equal(c.getState().scene.objects[1].transform.position[0],-10);
+ c.undo();assert.equal(c.getState().scene.objects.length,1);
+ c.select(id);c.createPatternSelected("linear",{count:3,spacingMm:[5,0,0]});assert.equal(c.getState().scene.objects.length,3);
+});
