@@ -11,7 +11,9 @@ test("repair assessment compares source and candidate with shared Geometry QA",(
  assert.equal(result.schemaVersion,"qae-mesh-repair-assessment-v2");
  assert.equal(result.comparison.status,"improved");
  assert.ok(result.comparison.changes.resolved.some(x=>x.id==="mesh.boundary-edges"));
- assert.equal(result.authoritativeRepairVerification,false);\n assert.equal(result.detailBefore.domain,"geometry.mesh.detail");\n assert.equal(result.orientationAfter.domain,"geometry.mesh.orientation");
+ assert.equal(result.authoritativeRepairVerification,false);
+ assert.equal(result.detailBefore.domain,"geometry.mesh.detail");
+ assert.equal(result.orientationAfter.domain,"geometry.mesh.orientation");
  assert.deepEqual(Array.from(source.positions),p);assert.deepEqual(Array.from(source.indices),i);
 });
 test("new topology findings mark a comparison as regressed",()=>{
