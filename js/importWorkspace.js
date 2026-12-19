@@ -427,3 +427,22 @@ mountExportManagerDialog();
 const importedExportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!repaired)throw new Error("A közös exporthoz előbb sikeresen javítsd és ellenőrizd a hálót.");return createAssetFromImportedMesh(repaired,{name:repaired.sourceName||"Importált modell"});}});
 importedExportUI.bind();
 initViewer();
+
+
+// MAIS editor bridge: selected assembly parts enter the existing repair workspace.
+window.addEventListener("stl-generators:open-mesh-repair",event=>{
+  const mesh=event.detail?.mesh;
+  if(!mesh){setStatus("A kiválasztott assembly nem tartalmaz átadható hálót.",true);return;}
+  if(busy){setStatus("A javító munkaterület jelenleg foglalt; próbáld újra később.",true);return;}
+  void (async()=>{
+    resetResults();
+    imported={mesh,source:null,warnings:[...(mesh.importWarnings||[])]};
+    repaired=null;activeMesh=mesh;
+    repairGuidance=await RepairGuidance.create(mesh);
+    viewerTools?.setVisible(true);showMesh(mesh);showMetadata({mesh,warnings:imported.warnings});
+    setGuidanceButtonsEnabled(!!viewerTools);
+    $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;
+    setStatus("MAIS átadás sikeres: "+(event.detail?.componentIds?.length||1)+" kiválasztott alkatrész · indítsd el az ellenőrzést.");
+    if(knowledgeBase)await refreshKnowledgeSuggestions();
+  })().catch(error=>setStatus("MAIS átadási hiba: "+(error.message||String(error)),true));
+});
