@@ -17,6 +17,9 @@ test("laser editor delegates document lifecycle and history to the shared Vector
   assert.match(source,/engine\.removeLayer\(/);
   assert.match(source,/engine\.moveObjectsToLayer\(/);
   assert.match(source,/engine\.transact\(/);
+  assert.match(source,/engine\.createObject\(/);
+  assert.match(source,/engine\.recordExternalMutation\(/);
+  assert.doesNotMatch(source,/snapshot\(\);const o=addObject\(doc/);
   assert.match(source,/engine\.duplicateObject\(/);
   assert.doesNotMatch(source,/new SnapshotHistory/);
 });
