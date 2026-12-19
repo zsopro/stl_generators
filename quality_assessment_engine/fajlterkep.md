@@ -180,3 +180,10 @@ A panel renderelőjét a Mesh Repair felületének integrációs pontján kell m
 - `../tests/quality-assessment-advanced.test.js` – M02–M05 automatizált tesztek.
 
 Ezek első implementációs változatok. A tesztkapu sikeréig nem jelölhetők elfogadottnak; a nem támogatott vizsgálatok (önmetszés, falvastagság, kifelé orientáltság bizonyítása, szeletelő- és fizikai gyártási validáció) explicit korlátozásként szerepelnek.
+
+## 11. M02/M03 tényleges Mesh Repair integráció
+
+- A `adapters/meshRepairAssessmentAdapter.js` a baseline Geometry QA mellett meghívja a M02 részletes geometriai és M03 felületi orientációs adaptert a javítás előtti és utáni hálóra.
+- Az összehasonlítás domainenként külön történik; különböző profilok eredményei nem kerülnek közös rangsorba vagy összesített pontszámba.
+- A `ui/meshQualityDiagnosticPanel.js` a kiegészítő vizsgálatok metrikáit és findingjait is megjeleníti.
+- M04 és M05 jelenleg önálló, tesztelt QAE szolgáltatás: az M04 a M09 validációs/becslési API-t használja, az M05 összehasonlítható, függetlenül ellenőrzött jelöltek ajánlási sorrendjét készíti. Ezek külön UI- és pipeline-bekötése még hátravan.
