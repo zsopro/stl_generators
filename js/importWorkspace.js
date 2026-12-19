@@ -183,7 +183,7 @@ async function loadFile(file){
 }
 function runDiagnostics(){
   if(!imported||busy)return;
-  repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
+  repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
 }
