@@ -10,7 +10,7 @@
 portrait-relief-studio/
 ├── index.html                         # Önálló szerkesztőoldal, közös platformfejléccel
 ├── portrait-relief-studio.css         # Reszponzív, saját szerkesztői stílusok
-├── portrait-relief-studio.js          # M1–M7 UI- és állapotvezérlő
+├── portrait-relief-studio.js          # M1–M8 UI- és állapotvezérlő
 ├── core/
 │   ├── portraitImageEngine.js          # Alap kép-, tónus-, crop- és maszkfeldolgozás
 │   ├── portraitDepthEngine.js          # M3 mélységleképezés, simítás és depth metrikák
@@ -22,7 +22,8 @@ portrait-relief-studio/
 │   ├── portraitImageWorkerClient.js  # Worker kliens, megszakítás és főszálas fallback
 │   └── portraitProjectStore.js        # IndexedDB mentés és típusos tömbök szerializálása
 ├── adapters/
-│   └── portraitViewportAdapter.js     # M7 közös Three.js viewport / Generic Asset adapter
+│   ├── portraitViewportAdapter.js     # M7 közös Three.js viewport / Generic Asset adapter
+│   └── portraitQualityAssessmentAdapter.js # M8 QAE geometriai értékelő adapter
 ├── projekt leirat.md                  # Termékcél, döntések, architektúra és állapot
 ├── fajlterkep.md                      # Ez a fájltérkép
 └── tervezet a tovabbiakban.md         # Mérföldkövek, fejlesztési sorrend, tesztek
@@ -84,6 +85,14 @@ portrait-relief-studio/
 - A profil 1–10 skálát és szöveges értékelési sávokat definiál, de a pontozás `enabled=false` állapotban marad.
 - Aktiválási feltétel: közös QAE kalibrált pontozási képesség, verziózott referenciaminta, szakértői értékelések, ismételhetőségi és értékelők közötti egyezési jelentés, küszöbvalidáció.
 - A modul jelenleg csak a profil szerkezetét validálja; nem számol és nem jelenít meg pontszámot.
+
+## 2026-12-19 – M8 UI és pontozás-előkészítés
+
+- A geometriai QAE eredmény megjelenik a szerkesztőben: státusz, findingok, lefedettség és nem támogatott vizsgálatok.
+- A felület egyértelműen jelzi, hogy az 1–10 pontozás előkészített, de inaktív; jelenleg nincs kalibrált pontszám.
+- A hiányzó 17 HTML-azonosítóhoz tartozó geometriai/keret beállításokat és a 3D viewport konténert pótoltuk.
+- A DOM-ID teszt regexeit javítottuk; a teszt most már ténylegesen ellenőrzi a JavaScript által használt azonosítókat.
+- A Portrait regresszió sikeres a `ee25adf` HEAD-en (GitHub Actions run `50486534197`).
 
 ## 2026-12-19 – M8 első rész: QAE geometriai adapter
 
