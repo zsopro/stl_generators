@@ -213,3 +213,16 @@ Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implem
 ### 9.1 Automatizált ellenőrzés – 2026-12-19
 
 A `QAE Mesh Quality` workflow a `4b2454345cfe8bb177e1097d474d150e4c96530e` commiton sikeres volt: alap QAE/Mesh Repair/UI 19/19, M02–M05 9/9, export és Mesh Repair regresszió 99/99. A CI automatizált elfogadási kapu zöld; a böngészős kézi ellenőrzés, valós STL/3MF minták és profilkalibráció továbbra is nyitott feladat.
+
+## 10. 2026-12-19 – M04/M05 integrációs állapot frissítése
+
+| Modul | Kód | Integráció | Automatizált lefedés | Fennmaradó elfogadási feltétel |
+|---|---|---|---|---|
+| M02 Geometry QA részletek | Megvalósított | Mesh Repair előtte/utána + panel | Sliver, determinisztika, input immutabilitás | Referencia mesh készlet, küszöbkalibráció, önmetszés és degenerált extrémek bővítése |
+| M03 orientáció | Megvalósított | Mesh Repair előtte/utána + panel | Zárt tetraéder, nyitott felület, normálok | Héjonkénti orientáció, nested shell, kifelé irányultság bizonyítása |
+| M04 Manufacturing QA | Megvalósított | M09 `manufacturingWorkflow.prepare()` mindkét folyamatában | 3D nyomtatás, lézer, hibás preflight | Több profil/határérték, profil-katalógus és fizikai gyártási validáció nem része a jelenlegi motorhatárnak |
+| M05 javítási stratégiák | Megvalósított | Mesh Repair jelöltpanel | Verifier pass, nem ellenőrzött és profil-inkompatibilis jelölt | Nagyobb többjelöltes referencia-fixture és böngészős használhatósági teszt |
+
+**Automatizált elfogadás:** a `test:qae` kiterjesztve a M09 Manufacturing pipeline integrációs tesztekkel; a QAE GitHub workflow teljes `npm test` regressziót és export artifact validációt futtat. Az új futás eredménye még nem tekinthető ismertnek, amíg GitHub Actions le nem zárja.
+
+**Nem szabad „teljes QAE S0–S12 kész” státuszt adni:** az AI Interpreter, validált profilrendszer/pontozás, reprezentatív kalibráció, tartós eredménytörténet, monitoring és általános platform adapterek külön fejlesztési munkák. A jelen feladat a Mesh Quality M02–M05 munkasáv lezárására fókuszál; ezek hiányát nem fedjük el.
