@@ -126,7 +126,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Közös, verziózott QAE eredményboríték használata.
 - [x] Blokkoló topológiai hibák és különálló mesh-komponensek megkülönböztetése.
 - [x] Kalibrálatlan 1–10 pontszám elhagyása; score=null marad.
-- [ ] QAE eredmény megjelenítése a szerkesztő UI-ban.
+- [x] QAE eredmény megjelenítése a szerkesztő UI-ban (státusz, findings, lefedettség és korlátok).
 - [ ] Quality Assessment Engine adapter – a jelenlegi adapter csak a közös eredményborítékot használja, a teljes QAE pontozási/kalibrációs szolgáltatást még nem.
 
 - [ ] Nem véges koordináták, degenerált háromszögek, nyitott élek, nemmanifold élek, normálirány és komponensek teljes ellenőrzése.
@@ -141,6 +141,10 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - A DOM–HTML ID regressziós teszt regexeit javítottuk: a korábbi minták literális backslash-karaktert kerestek, így a teszt üres találati halmazzal is sikeres lehetett.
 - Új `core/portraitQualityScoringProfile.js`: előkészített 1–10 skála, 6 súlyozott dimenzió, aktiválási kapu és kalibrációs követelmények. A pontozás kikapcsolt állapotú; nincs becsült vagy kitalált minőségi pontszám.
 - A Portrait workflow-t a következő kódváltozás után újra kell futtatni; a korábbi sikeres futás a `7038009` commitot ellenőrizte.
+
+## 2026-12-19 – M8 UI és regresszió
+
+A geometriai QAE eredmény megjelenik a szerkesztőben. A pontozási profil 1–10 skálára elő van készítve, hat súlyozott dimenzióval, de aktiválása tiltott a kalibrációs feltételek teljesüléséig. A DOM–HTML ID tesztet szigorítottuk, és a hiányzó 17 geometriai/keret UI-elemet pótoltuk. A Portrait regression sikeres a `ee25adf` commiton (run `50486534197`); a 3D generator regression ugyanazon a tesztkód-commiton szintén sikeres (run `50486529115`).
 
 ## M9 – Optimalizálás és kiadás
 
