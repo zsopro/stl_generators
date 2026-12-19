@@ -15,11 +15,15 @@ portrait-relief-studio/
 │   ├── portraitImageEngine.js          # Alap kép-, tónus-, crop- és maszkfeldolgozás
 │   ├── portraitDepthEngine.js          # M3 mélységleképezés, simítás és depth metrikák
 │   ├── portraitCustomizationMetrics.js # Portré-specifikus testreszabási mérőadapter
-│   ├── portraitLayerComposer.js        # M4 rétegstack, maszkperem és mélységi kompozíció\n│   ├── portraitReliefMeshBuilder.js    # M5 zárt, mm-alapú relief mesh és topológia\n│   ├── portraitFrameGeometry.js        # M6 parametrikus keret és díszítőprofil
+│   ├── portraitLayerComposer.js        # M4 rétegstack, maszkperem és mélységi kompozíció
+│   ├── portraitReliefMeshBuilder.js    # M5 zárt, mm-alapú relief mesh és topológia
+│   ├── portraitFrameGeometry.js        # M6 parametrikus keret és díszítőprofil
 │   ├── portraitImageWorker.js         # Háttérszálas kép- és mélységfeldolgozás
 │   ├── portraitImageWorkerClient.js  # Worker kliens, megszakítás és főszálas fallback
 │   └── portraitProjectStore.js        # IndexedDB mentés és típusos tömbök szerializálása
-├── adapters/\n│   └── portraitViewportAdapter.js     # M7 közös Three.js viewport / Generic Asset adapter\n├── projekt leirat.md                  # Termékcél, döntések, architektúra és állapot
+├── adapters/
+│   └── portraitViewportAdapter.js     # M7 közös Three.js viewport / Generic Asset adapter
+├── projekt leirat.md                  # Termékcél, döntések, architektúra és állapot
 ├── fajlterkep.md                      # Ez a fájltérkép
 └── tervezet a tovabbiakban.md         # Mérföldkövek, fejlesztési sorrend, tesztek
 ```
