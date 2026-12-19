@@ -4,9 +4,10 @@
  */
 const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError(label+" csak véges szám lehet.");return v;};
 export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8,maxGridSize=384,cutoutMask=null}={}) {
+  const depthBuffer=ArrayBuffer.isView(depthMap?.depthMm)?depthMap.depthMm:depthMap?.depth;
   if(!depthMap||!Number.isInteger(depthMap.width)||!Number.isInteger(depthMap.height)||
-     depthMap.width<2||depthMap.height<2||!ArrayBuffer.isView(depthMap.depth)||
-     depthMap.depth.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
+     depthMap.width<2||depthMap.height<2||!ArrayBuffer.isView(depthBuffer)||
+     depthBuffer.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
   finite(widthMm,"widthMm");finite(baseThicknessMm,"baseThicknessMm");finite(depthScaleMm,"depthScaleMm");
   const sourceWidth=depthMap.width,sourceHeight=depthMap.height;
   const usesMm=ArrayBuffer.isView(depthMap.depthMm);
