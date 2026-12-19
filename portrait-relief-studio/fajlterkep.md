@@ -105,3 +105,11 @@ portrait-relief-studio/
 - A szemantikus részletmegőrzés, falvastagság, túlnyúlás, Boolean-unió és nyomtatóprofil-kompatibilitás továbbra sem támogatott.
 - A dedikált regressziós teszt 3 új esetet tartalmaz; a CI szintaxisellenőrzése az új adaptert is vizsgálja.
 - A UI-panel és az exportfolyamat bekötése még nincs kész.
+
+
+## 2026-12-19 – M08 exportintegráció
+
+- A szerkesztő a közös `js/exportManager.js` API-n keresztül exportál STL és 3MF formátumba.
+- A meglévő `js/stlGenericExporter.js` és `js/threeMFGenericExporter.js` végzi a csomagolást; új formátum-specifikus exportmotor nem készült.
+- A szerkesztő az exportot blokkolja QAE kritikus topológiai hiba és `interference` / `invalid` keretillesztés esetén.
+- A QAE továbbra is részleges: vizuális portréminőség, falvastagság, túlnyúlás, önmetszés és nyomtatóprofil szerinti alkalmasság nem igazolt.
