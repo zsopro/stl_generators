@@ -15,7 +15,7 @@ export class PortraitViewportAdapter{
  async update(asset){
   this.pendingAsset=asset;
   if(!this.viewport){
-   if(!this.loading)this.loading=import("../../js/threeViewport.js").then(({ThreeViewport})=>{this.viewport=new ThreeViewport(this.container);if(this.pendingAsset)this.viewport.updateGenericAsset(this.pendingAsset);}).finally(()=>{this.loading=null;});
+   if(!this.loading)this.loading=import("../../js/threeViewport.js").then(({ThreeViewport})=>{this.viewport=new ThreeViewport(this.container);}).finally(()=>{this.loading=null;});
    await this.loading;
   }
   if(this.viewport)this.viewport.updateGenericAsset(asset);
