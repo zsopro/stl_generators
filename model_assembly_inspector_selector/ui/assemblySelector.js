@@ -5,8 +5,10 @@ function thumbnail(component,assembly) {
   const ctx=canvas.getContext("2d");ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,180,140);
   const p=component.geometry?.positions,idx=component.geometry?.indices;
   if(!p?.length||!idx?.length){ctx.fillStyle="#64748b";ctx.font="14px sans-serif";ctx.fillText("Nincs előnézet",12,72);return canvas;}
-  const points=[];let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  for(let i=0;i<p.length;i+=3){const x=p[i]-p[i+1]*.45,y=p[i+2]+p[i+1]*.25;points.push([x,y]);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+  const bounds=component.bounds||{min:[0,0,0],max:[1,1,1]},corners=[];
+  for(const x of [bounds.min[0],bounds.max[0]])for(const y of [bounds.min[1],bounds.max[1]])for(const z of [bounds.min[2],bounds.max[2]])corners.push([x-y*.45,z+y*.25]);
+  const minX=Math.min(...corners.map(v=>v[0])),maxX=Math.max(...corners.map(v=>v[0]));
+  const minY=Math.min(...corners.map(v=>v[1])),maxY=Math.max(...corners.map(v=>v[1]));
   const scale=Math.min(145/Math.max(1,maxX-minX),105/Math.max(1,maxY-minY)),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
   const materials=new Map((assembly.materials||[]).map(item=>[String(item.id),item]));
   const colorFor=material=>{
@@ -15,13 +17,21 @@ function thumbnail(component,assembly) {
     return "#d1d5db";
   };
   const perTriangle=component.metadata?.triangleMaterialIds||component.metadata?.triangleMaterialIndices;
-  for(let i=0;i<idx.length;i+=3){
+  const step=Math.max(1,Math.ceil((idx.length/3)/1500));
+  for(let i=0;i<idx.length;i+=3*step){
     const triangle=i/3,materialRef=perTriangle?.[triangle];
     const materialId=component.metadata?.triangleMaterialIds?String(materialRef):component.metadata?.triangleMaterialIndices?(Number(materialRef)>=0?String(materialRef):null):component.materialIds?.[0];
     ctx.fillStyle=colorFor(materials.get(materialId));ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
-    ctx.beginPath();for(let j=0;j<3;j++){const point=points[idx[i+j]],x=90+(point[0]-cx)*scale,y=70-(point[1]-cy)*scale;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();
+    for(let j=0;j<3;j++){const v=idx[i+j],x=p[v*3]-p[v*3+1]*.45,y=p[v*3+2]+p[v*3+1]*.25,sx=90+(x-cx)*scale,sy=70-(y-cy)*scale;if(j===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}
+    ctx.closePath();ctx.fill();ctx.stroke();
   }
   return canvas;
+}
+function colorKey(material){
+  const value=material?.baseColor;
+  if(Array.isArray(value))return "#"+value.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,"0")).join("");
+  return typeof material?.color==="string"?material.color.slice(0,7).toLowerCase():"";
 }
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionChange}={}) {
@@ -31,6 +41,16 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
   const subtitle=el("p","mais-subtitle",`Talált alkatrészek · ${assembly.components.length} modell`);
   const list=el("div","mais-card-list");list.setAttribute("role","list");
   const search=el("input","mais-search");search.type="search";search.placeholder="Alkatrész keresése…";search.setAttribute("aria-label","Alkatrész keresése");
+  const filters=el("div","mais-filters");
+  const kindFilter=el("select","mais-filter");kindFilter.setAttribute("aria-label","Alkatrész típusa");
+  for(const [value,label] of [["","Minden típus"],["mesh","Háló"],["group","Csoport"],["node","Csomópont"]]){const option=el("option","",label);option.value=value;kindFilter.append(option);}
+  const materialFilter=el("select","mais-filter");materialFilter.setAttribute("aria-label","Anyag");
+  const allMaterials=el("option","","Minden anyag");allMaterials.value="";materialFilter.append(allMaterials);
+  for(const material of assembly.materials||[]){const option=el("option","",material.name||material.id);option.value=String(material.id);materialFilter.append(option);}
+  const colorFilter=el("select","mais-filter");colorFilter.setAttribute("aria-label","Anyag színe");
+  const allColors=el("option","","Minden szín");allColors.value="";colorFilter.append(allColors);
+  const colorOptions=new Map();for(const material of assembly.materials||[]){const key=colorKey(material);if(key&&!colorOptions.has(key)){colorOptions.set(key,true);const option=el("option","",key.toUpperCase());option.value=key;colorFilter.append(option);}}
+  filters.append(kindFilter,materialFilter,colorFilter);
   const footer=el("div","mais-selection-footer"),count=el("span","mais-selection-count","0 kiválasztva");
   const all=el("button","mais-secondary","Összes kijelölése");all.type="button";
   const invert=el("button","mais-secondary","Kijelölés megfordítása");invert.type="button";
@@ -42,7 +62,7 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
     onSelectionChange?.({ids,count:n});
   };
   for(const component of assembly.components){
-    const card=el("label","mais-card");card.dataset.componentId=component.id;card.setAttribute("role","listitem");
+    const card=el("label","mais-card");card.dataset.componentId=component.id;card.dataset.kind=component.kind;card.dataset.materialIds=(component.materialIds||[]).join("|");card.setAttribute("role","listitem");
     const check=el("input","mais-checkbox");check.type="checkbox";check.checked=false;check.disabled=!component.selectable;
     const image=el("div","mais-thumbnail");const preview=thumbnail(component,assembly);preview.setAttribute("role","img");preview.setAttribute("aria-label",component.name+" előnézete");image.append(preview);
     const details=el("div","mais-details");const unit=assembly.source.unit==="unknown"?"forrásegység":assembly.source.unit;
@@ -51,12 +71,23 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
       el("span","",component.bounds.size.map(v=>Number(v).toFixed(2)).join(" × ")+" "+unit));
     card.append(check,image,details);check.addEventListener("change",()=>selection.toggle(component.id));list.append(card);
   }
-  search.addEventListener("input",()=>{const query=search.value.trim().toLocaleLowerCase("hu-HU");for(const card of list.children){const component=assembly.components.find(x=>x.id===card.dataset.componentId);card.hidden=Boolean(query)&&!String(component?.name||"").toLocaleLowerCase("hu-HU").includes(query);}});
+  const applyFilters=()=>{
+    const query=search.value.trim().toLocaleLowerCase("hu-HU"),kind=kindFilter.value,material=materialFilter.value,color=colorFilter.value;
+    for(const card of list.children){
+      const component=assembly.components.find(x=>x.id===card.dataset.componentId),ids=component?.materialIds||[];
+      const matchesName=!query||String(component?.name||"").toLocaleLowerCase("hu-HU").includes(query);
+      const matchesKind=!kind||component?.kind===kind;
+      const matchesMaterial=!material||ids.includes(material);
+      const matchesColor=!color||ids.some(id=>colorKey(assembly.materials.find(item=>String(item.id)===id))===color);
+      card.hidden=!(matchesName&&matchesKind&&matchesMaterial&&matchesColor);
+    }
+  };
+  search.addEventListener("input",applyFilters);kindFilter.addEventListener("change",applyFilters);materialFilter.addEventListener("change",applyFilters);colorFilter.addEventListener("change",applyFilters);
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   invert.addEventListener("click",()=>selection.invert());
   open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0;}});
   footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
-  root.insertBefore(search,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
+  root.insertBefore(search,list);root.insertBefore(filters,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
   return {selection,destroy(){unsubscribe();host.replaceChildren();}};
 }
