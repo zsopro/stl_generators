@@ -215,7 +215,7 @@ function renderLayerPreview() {
     state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
     selectedLayerId="portrait";
   }
-  const composed=composePortraitLayers(state.layerStack,{baseDepthMap:depthMap,baseDepthRangeMm:state.depthMm});
+  const composed=composePortraitLayers(state.layerStack,{baseDepthMap:depthMap,baseDepthRangeMm:state.depthMm,compact:true});
   const maxMm=Math.max(0.001,state.depthMm+100);
   const pixels=new Uint8ClampedArray(composed.depthMm.length*4);
   for(let p=0;p<composed.depthMm.length;p++) {
