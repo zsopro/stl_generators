@@ -46,8 +46,6 @@ export async function inspectAssembly(file, options={}) {
     components=splitConnectedComponents(mesh);
     if(components.length===1) components[0].name=file.name.replace(/\.stl$/i,"")||"STL model";
     if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
-  } else if(format==="3mf" && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
-    components=mesh.assemblyParts;
   } else if((format==="3mf"||format==="gltf"||format==="glb"||format==="obj") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
   } else {
@@ -55,7 +53,7 @@ export async function inspectAssembly(file, options={}) {
     warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
   }
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
-  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness},
+  const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness,capabilities:{nativeHierarchy:components.some(item=>item.parentId)||components.length>1,preservesTransforms:format==="3mf"||format==="gltf"||format==="glb",preservesMaterials:materials.length>0,preservesTextures:(mesh.textures||[]).length>0,supportsInstances:format==="3mf"||format==="gltf"||format==="glb"}},
     components,geometries:mesh.geometries||[],materials,textures:mesh.textures||[],warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
   return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
 }
