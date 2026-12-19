@@ -778,3 +778,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `tests/vector-boolean-operations.test.js` – adapter-szerződés és valós geometriai regressziók (union/intersection/subtract, lyukak, több komponens, érintkező élek, több kivágó).
 
 - A `js/vector/polygonBoolean.js` egyedi eredmény- és gyűrűazonosítókat képez; az explicit `idPrefix` támogatott.
+
+- `js/vector/svgPathParser.js` – DOM-független SVG path parser M/L/H/V/C/S/Q/T/Z parancsokra; quadratic → cubic Bezier konverzióval.
+- `tests/vector-svg-path-parser.test.js` – SVG path parser regressziók.

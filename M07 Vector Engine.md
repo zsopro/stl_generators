@@ -355,3 +355,12 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 ### 2026-12-19 – Egyedi ID regresszió javítása
 - A műveletleképezési teszt explicit `idPrefix` értéket ad, így az ID-ellenőrzés determinisztikus marad a modul globális sorszámozásától függetlenül.
 - A valós backend tesztek külön ellenőrzik, hogy két egymást követő művelet nem kap azonos objektum- vagy gyűrűazonosítót.
+
+
+### 2026-12-19 – M07.7 SVG path import parser (első rész)
+- Új `js/vector/svgPathParser.js`: DOM-független SVG path-data parser.
+- Támogatott abszolút és relatív parancsok: M/m, L/l, H/h, V/v, C/c, S/s, Q/q, T/t, Z/z.
+- A quadratic és smooth quadratic parancsok cubic Bezier fogantyúkká alakulnak; a cubic/smooth cubic fogantyúk szerkeszthető pont-metaadatként megmaradnak.
+- Több alútvonalat külön visszaad, és a záró cubic szakasz első pontba visszatérő Bezier fogantyúját is megőrzi.
+- Az SVG arc A/a parancsot jelenleg kifejezetten elutasítja.
+- Ez még nem teljes SVG dokumentumimport: a DOMParser-alapú elem-/stílus-/transzformáció adapter és az editor round-trip bekötése következő M07.7 feladat.

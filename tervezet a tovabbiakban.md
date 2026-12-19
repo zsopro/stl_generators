@@ -1026,3 +1026,10 @@ A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` b
 ### 2026-12-19 – Boolean eredményazonosítók
 - A külön Boolean műveletek eredményei most egyedi object/ring ID-ket kapnak, így több művelet eredménye ugyanabba a Vector Documentbe is biztonságosan beilleszthető.
 - Explicit ID-előtag megadható a determinisztikus importhoz és teszteléshez.
+
+
+### 2026-12-19 – M07.7 SVG path parser
+- Megkezdődött a teljes SVG import/export round-trip: elkészült a DOM-független path parser a gyakori M/L/H/V/C/S/Q/T/Z parancsokra.
+- A quadratic görbék cubic Bezier fogantyúkká alakulnak; a záró szakasz fogantyúit a parser megőrzi.
+- Az A/a ívparancs még explicit módon nem támogatott.
+- Következő: DOMParser-alapú allowlist adapter, shape/path objektum-konverzió, biztonságos stílus- és transzformációkezelés, editor integráció.
