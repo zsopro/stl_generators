@@ -432,6 +432,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const boundsForPart = points => {
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     for(let i=0;i<points.length;i+=3)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],points[i+axis]);max[axis]=Math.max(max[axis],points[i+axis]);}
+    if(!points.length)return {min:[0,0,0],max:[0,0,0],size:[0,0,0]};
     return {min,max,size:max.map((v,i)=>v-min[i])};
   };
   const appendObject = (objectId, matrix, ancestry = [], parentId = null, localMatrix = [1,0,0,0,1,0,0,0,1,0,0,0]) => {
@@ -500,14 +501,13 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     const transform = parseTransform(item.getAttribute("transform"));
     appendObject(objectId, transform, [], null, transform);
   }
-  const componentObjectCount = [...objects.values()].filter(object => object.type === "components").length;
   const skippedVertices = [...objects.values()].reduce((sum, object) => sum + object.skippedVertices, 0);
   const skippedTriangles = [...objects.values()].reduce((sum, object) => sum + object.skippedTriangles, 0);
   const partialWarnings = skippedVertices || skippedTriangles ? ["Részleges 3MF-import: " + skippedVertices + " hibás csúcs és " + skippedTriangles + " hibás háromszög kimaradt. A beolvasott érvényes geometria megmaradt."] : [];
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter", partial: partialWarnings.length > 0,
     materials, triangleMaterials: materials.length ? triangleMaterials : null, assemblyParts,
-    importWarnings: [...partialWarnings, ...(componentObjectCount ? ["A 3MF komponenshierarchia geometriája és transzformációi beolvasásra kerültek, de az objektumok egyetlen javítható hálóvá lettek összeolvasztva; az eredeti különálló objektumstruktúra nem marad meg."] : []), ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
+    importWarnings: [...partialWarnings, ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
   });
 }
 
