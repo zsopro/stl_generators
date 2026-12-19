@@ -417,3 +417,16 @@ test("M7 geometry settings remain in the versioned project state",()=>{
   const restored=deserializeProjectState(serializeProjectState(state));
   assert.deepEqual(restored.geometrySettings,state.geometrySettings);
 });
+
+
+test("M5 creates watertight cutouts from the portrait background mask",()=>{
+  const width=5,height=5,mask=new Uint8Array(width*height);
+  mask[2*width+2]=255;
+  const mesh=buildPortraitReliefMesh({width,height,depth:new Uint8Array(width*height).fill(100)},{widthMm:50,heightMm:50,cutoutMask:mask});
+  assert.equal(mesh.validation.valid,true);
+  assert.equal(mesh.validation.boundaryEdges,0);
+  assert.equal(mesh.validation.nonManifoldEdges,0);
+  assert.ok(mesh.cutoutDiagnostics.cutoutCellCount>0);
+  assert.ok(mesh.cutoutDiagnostics.solidCellCount<16);
+  assert.throws(()=>buildPortraitReliefMesh({width,height,depth:new Uint8Array(width*height)},{cutoutMask:new Uint8Array(width*height).fill(255)}),/egész domborművet/);
+});
