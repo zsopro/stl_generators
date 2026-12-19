@@ -11,7 +11,7 @@ import { serializeProjectState, deserializeProjectState } from "../portrait-reli
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
-import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
+import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relief-studio/core/portraitReliefMeshBuilder.js";
 import { buildPortraitFrameMesh, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
 
@@ -342,4 +342,25 @@ test("M6 validates frame dimensions and reports art-to-frame fit",()=>{
   assert.equal(fit.status,"fit");
   const interference=assessPortraitFrameFit({artWidthMm:100,artHeightMm:120,frameWidthMm:100,frameHeightMm:120,borderMm:5});
   assert.equal(interference.status,"interference");
+});
+
+
+test("M4 feathering softens a painted layer boundary without mutating other masks",()=>{
+  const layer=createPortraitLayer({id:"soft",width:7,height:7});
+  for(let y=1;y<6;y++)for(let x=1;x<6;x++)layer.mask[y*7+x]=255;
+  const before=layer.mask.slice();
+  featherPortraitLayerMask(layer,{radius:1});
+  assert.equal(layer.mask[3*7+3],255);
+  assert.ok(layer.mask[2*7+3]>0&&layer.mask[2*7+3]<255);
+  assert.deepEqual(Array.from(before.slice(0,7)),[0,0,0,0,0,0,0]);
+});
+
+test("M4 overlapping layer masks blend depth offsets continuously",()=>{
+  const stack=createPortraitLayerStack(2,1);
+  const a=createPortraitLayer({id:"a",width:2,height:1,zOffsetMm:0,reliefMm:2,mask:new Uint8Array([255,128])});
+  const b=createPortraitLayer({id:"b",width:2,height:1,zOffsetMm:2,reliefMm:2,mask:new Uint8Array([255,128])});
+  stack.layers.push(a,b);
+  const result=composePortraitLayers(stack);
+  assert.ok(Math.abs(result.layerDeltaMm[0]-3)<1e-6);
+  assert.ok(result.diagnostics.overlapPixels>=2);
 });
