@@ -83,6 +83,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
 - [x] Rétegenkénti kézi maszkfestés és külön kompozíciós előnézet integrációja.
 - [x] Maszkperem-lágyítás és átfedő rétegek súlyozott átmenetkompozíciója.
+- [x] Kompakt kompozíciós mód az előnézet és mesh-generálás ideiglenes memóriaigényének csökkentésére.
 - [x] Kompozíciós lefedettségi/átfedési diagnosztika; a zárt mesh topológiai ellenőrzése az M5 motorban történik.
 - [x] Rétegstack projektmentése és visszaállítása a meglévő IndexedDB projektállapotban; a típusos rétegmaszkok szerializációja regressziós teszttel ellenőrizve.
 
@@ -93,7 +94,7 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] XY mm koordináták és explicit Z-magasságok.
 - [x] Alaplap, felső relieffelület és oldalfalak zárt hálóvá kapcsolása.
 - [x] Háttér-/ROI-kivágások és a kivágások körüli zárt oldalfalak.
-- [x] Normálok, UV-k, véges koordináták, indexek, degenerált háromszögek, nyitott és nem-manifold élek ellenőrzése.
+- [x] Normálok, UV-k, véges koordináták, indexek, degenerált háromszögek, nyitott és nem-manifold élek, valamint kifelé mutató normálirány/signed volume ellenőrzése.
 - [x] DOM-független mesh builder és nagy képeknél 384 mintás alapértelmezett felbontáskorlát.
 - [x] Unit, geometriai invariáns és regressziós tesztek.
 
