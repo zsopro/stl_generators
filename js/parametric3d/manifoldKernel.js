@@ -83,10 +83,14 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
     return wasmPromise;
   }
   return {
-    async extrudeProfile(profile,{heightMm,center=false,zOffsetMm=0}={}) {
+    async extrudeProfile(profile,{heightMm,center=false,zOffsetMm=0,nDivisions=0,twistDegrees=0,scaleTop=1}={}) {
       const height=Number(heightMm),zOffset=Number(zOffsetMm);
       if(!Number.isFinite(zOffset))throw new TypeError("A Z eltolás véges mm érték legyen.");
       if(!Number.isFinite(height)||height<=0)throw new RangeError("Az extrudálási vastagság pozitív, véges mm érték legyen.");
+      if(!Number.isInteger(nDivisions)||nDivisions<0||nDivisions>256)throw new RangeError("Az extrudálási osztások száma 0 és 256 közötti egész legyen.");
+      if(!Number.isFinite(twistDegrees)||Math.abs(twistDegrees)>3600)throw new RangeError("A csavarási szög véges és legfeljebb 3600 fok lehet.");
+      const scaleValues=Array.isArray(scaleTop)?scaleTop:[scaleTop,scaleTop];
+      if(scaleValues.length!==2||!scaleValues.every(value=>Number.isFinite(value)&&value>0&&value<=100))throw new RangeError("A felső méretarány pozitív, legfeljebb 100 lehet.");
       const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length
         ?profile.contourGroups.map(group=>group?.contours):[profile?.contours];
       if(!groups.length||groups.some(group=>!Array.isArray(group)||!group.length))throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúrcsoport szükséges.");
@@ -111,7 +115,7 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
           }
         }
         if(!crossSection||crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az egyesített extrudálási profil üres vagy nulla területű.");
-        result=crossSection.extrude(height,0,0,1,center===true);
+        result=crossSection.extrude(height,nDivisions,twistDegrees,scaleValues,center===true);
         if(zOffset!==0){const shifted=result.translate([0,0,zOffset]);if(shifted!==result)result.delete?.();result=shifted;}
         assertStatus(wasm,result,"extrudálás");
         return {...extractManifoldMesh(result,"Profil extrudálás"),profileAreaMm2:crossSection.area(),heightMm:height};
@@ -119,6 +123,27 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         result?.delete?.();
         crossSection?.delete?.();
       }
+    },
+    async revolveProfile(profile,{revolveDegrees=360,quality=96,zOffsetMm=0}={}) {
+      if(!Number.isFinite(revolveDegrees)||revolveDegrees===0||Math.abs(revolveDegrees)>360)throw new RangeError("A forgatási szög 0 foknál nagyobb és legfeljebb 360 fok abszolút értékű legyen.");
+      if(!Number.isInteger(quality)||quality<8||quality>1024)throw new RangeError("A forgatás felbontása 8 és 1024 közötti egész legyen.");
+      if(!Number.isFinite(zOffsetMm))throw new TypeError("A Z eltolás véges mm érték legyen.");
+      const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length?profile.contourGroups.map(group=>group?.contours):[profile?.contours];
+      if(!groups.length||groups.some(group=>!Array.isArray(group)||!group.length))throw new TypeError("A forgatáshoz legalább egy zárt profilcsoport szükséges.");
+      for(const group of groups)for(const ring of group){
+        if(!Array.isArray(ring)||ring.length<3||!ring.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)))throw new TypeError("A forgatási profil hibás vagy nem véges koordinátát tartalmaz.");
+        if(ring.some(point=>point[0]<-1e-8))throw new RangeError("A forgatási profil nem nyúlhat a forgástengely negatív sugarú oldalára.");
+      }
+      const wasm=await getWasm();if(typeof wasm.CrossSection?.evenOdd!=="function")throw new Error("A telepített Manifold build nem támogatja a CrossSection.evenOdd API-t.");
+      let section=null,result=null;
+      try{
+        for(const contours of groups){const part=wasm.CrossSection.evenOdd(contours);if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("A forgatási profil üres vagy nulla területű.");}
+          if(!section)section=part;else{const merged=section.add(part);if(merged!==section)section.delete?.();if(merged!==part)part.delete?.();section=merged;}}
+        if(!section||section.isEmpty?.()||!(section.area?.()>0))throw new Error("Az egyesített forgatási profil üres.");
+        result=section.revolve(quality,revolveDegrees);if(zOffsetMm!==0){const shifted=result.translate([0,0,zOffsetMm]);if(shifted!==result)result.delete?.();result=shifted;}
+        assertStatus(wasm,result,"forgatás");
+        return {...extractManifoldMesh(result,"Profil forgatás"),profileAreaMm2:section.area(),revolveDegrees,quality};
+      }finally{result?.delete?.();section?.delete?.();}
     },
     async booleanOperation(objects,operation) {
       if(!Array.isArray(objects)||objects.length!==2)throw new TypeError("A Boolean művelethez pontosan két objektum szükséges.");
