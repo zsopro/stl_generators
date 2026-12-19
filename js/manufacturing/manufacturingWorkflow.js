@@ -2,20 +2,25 @@
 import { validateManufacturingPackage } from "./manufacturingValidation.js";
 import { estimateLaserManufacturing, estimate3DPrintManufacturing } from "./manufacturingEstimates.js";
 import { exportManufacturingArtifact } from "./manufacturingExport.js";
+import { assessManufacturingReadiness } from "../../quality_assessment_engine/adapters/manufacturingAssessmentAdapter.js";
 
 export function createManufacturingWorkflow() {
+  function withAssessment(input,prepared) {
+    const assessment=assessManufacturingReadiness({...input,prepared:{validation:prepared.validation,estimate:prepared.estimate}});
+    return {...prepared,assessment};
+  }
   async function prepare(input={}) {
     const validation=validateManufacturingPackage(input);
-    if(!validation.valid)return {status:"blocked",readyForExport:false,validation,estimate:null,job:validation.job||input.job||null};
+    if(!validation.valid)return withAssessment(input,{status:"blocked",readyForExport:false,validation,estimate:null,job:validation.job||input.job||null});
     try {
       const estimate=input.job.process==="laser"
         ?estimateLaserManufacturing({document:input.payload.document,toolpaths:input.payload.toolpaths,
           machineProfile:input.machineProfile,operations:input.job.operations})
         :estimate3DPrintManufacturing({asset:input.payload.asset,machineProfile:input.machineProfile,materialProfile:input.materialProfile});
-      return {status:"ready",readyForExport:true,validation,estimate,job:validation.job};
+      return withAssessment(input,{status:"ready",readyForExport:true,validation,estimate,job:validation.job});
     } catch(error) {
       const report={...validation,valid:false,errors:[...validation.errors,{code:"estimate.failed",message:error.message,severity:"error",sourceId:null}]};
-      return {status:"blocked",readyForExport:false,validation:report,estimate:null,job:validation.job};
+      return withAssessment(input,{status:"blocked",readyForExport:false,validation:report,estimate:null,job:validation.job});
     }
   }
   async function exportArtifact(input={},format) {
