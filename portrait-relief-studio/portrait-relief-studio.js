@@ -214,7 +214,7 @@ function renderLayerPreview() {
   syncLayerControls();
 }
 
-function generatePortrait3DPreview(){
+async function generatePortrait3DPreview(){
  if(!depthMap||!preparedImage){$("geometryStatus").textContent="Előbb tölts be egy portréfotót.";return;}
  try{
   if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
@@ -231,7 +231,7 @@ function generatePortrait3DPreview(){
    profileWidthMm:Number($("frameProfileWidthMm").value),profileHeightMm:Number($("frameProfileHeightMm").value)});
   const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
-  portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit};
+  await portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit};
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
    reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
