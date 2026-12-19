@@ -83,8 +83,9 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
     return wasmPromise;
   }
   return {
-    async extrudeProfile(profile,{heightMm,center=false}={}) {
-      const height=Number(heightMm);
+    async extrudeProfile(profile,{heightMm,center=false,zOffsetMm=0}={}) {
+      const height=Number(heightMm),zOffset=Number(zOffsetMm);
+      if(!Number.isFinite(zOffset))throw new TypeError("A Z eltolás véges mm érték legyen.");
       if(!Number.isFinite(height)||height<=0)throw new RangeError("Az extrudálási vastagság pozitív, véges mm érték legyen.");
       const contours=profile?.contours;
       if(!Array.isArray(contours)||!contours.length)throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúr szükséges.");
@@ -100,6 +101,7 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         crossSection=wasm.CrossSection.evenOdd(contours);
         if(crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az extrudálási profil üres vagy nulla területű.");
         result=crossSection.extrude(height,0,0,1,center===true);
+        if(zOffset!==0){const shifted=result.translate([0,0,zOffset]);if(shifted!==result)result.delete?.();result=shifted;}
         assertStatus(wasm,result,"extrudálás");
         return {...extractManifoldMesh(result,"Profil extrudálás"),profileAreaMm2:crossSection.area(),heightMm:height};
       }finally{
