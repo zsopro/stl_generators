@@ -18,6 +18,8 @@ export function buildSelectedMesh(source,componentsOrIds){
  const requested=Array.isArray(componentsOrIds)?componentsOrIds:[];
  const components=requested.map(item=>typeof item==="string"?source.components.find(x=>x.id===item):item).filter(Boolean);
  const positions=[],indices=[],triangleMaterials=[];
+ const unit=source.source?.unit||"unknown",unitScale=({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unit]||1;
+ const upAxis=String(source.source?.upAxis||"Z").toUpperCase(),leftHanded=source.source?.handedness==="left";
  const materialIndex=new Map((source.materials||[]).map((item,index)=>[String(item.id),index]));
  const geometryById=new Map((source.geometries||[]).map(item=>[String(item.id),item]));
  for(const component of components){
@@ -28,9 +30,12 @@ export function buildSelectedMesh(source,componentsOrIds){
   const base=positions.length/3;
   for(let i=0;i<local.length;i+=3){
    const x=local[i],y=local[i+1],z=local[i+2];
-   positions.push(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],
-    matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],
-    matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]);
+   let wx=(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12])*unitScale;
+   let wy=(matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13])*unitScale;
+   let wz=(matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14])*unitScale;
+   if(upAxis==="Y"){[wy,wz]=[-wz,wy];}else if(upAxis==="X"){[wx,wy,wz]=[wy,wz,wx];}
+   if(leftHanded)wx=-wx;
+   positions.push(wx,wy,wz);
   }
   const partMaterials=component.metadata?.triangleMaterialIndices;
   const partMaterialIds=component.metadata?.triangleMaterialIds;
@@ -53,7 +58,7 @@ export function buildSelectedMesh(source,componentsOrIds){
  for(let i=0;i<positions.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
  return {positions:Float32Array.from(positions),indices:Uint32Array.from(indices),vertexCount:positions.length/3,
   triangleCount:indices.length/3,bounds:{min,max,size:max.map((v,i)=>v-min[i])},
-  format:source.source?.format||"unknown",unit:source.source?.unit||"unknown",sourceName:source.name||source.source?.name||"Selected assembly",
+  format:source.source?.format||"unknown",unit:"millimeter",coordinateSystem:"right-handed",upAxis:"Z",handedness:"right",sourceName:source.name||source.source?.name||"Selected assembly",
   materials:source.materials||[],triangleMaterials:Uint32Array.from(triangleMaterials),
-  partial:source.metadata?.partial===true,importWarnings:[...(source.warnings||[]),"A kiválasztott alkatrészek a mesh-alapú szerkesztőben egy hálóvá egyesülnek. Az eredeti assembly objektumhatárai a forrás assemblyben megmaradnak, de a javító/exportáló munkafolyamat nem garantálja azok megőrzését."]};
+  partial:source.metadata?.partial===true,importWarnings:[...(source.warnings||[]),...(!({micron:1,millimeter:1,centimeter:1,inch:1,foot:1,meter:1})[unit]?["A forrás mértékegysége ismeretlen; a koordinátákat milliméterként kezeltük."]:[]),...(!["X","Y","Z"].includes(upAxis)?["A forrás fel tengelye ismeretlen; Z-fel irányt feltételeztünk."]:[]),"A kiválasztott alkatrészek a mesh-alapú szerkesztőben egy hálóvá egyesülnek. Az eredeti assembly objektumhatárai a forrás assemblyben megmaradnak, de a javító/exportáló munkafolyamat nem garantálja azok megőrzését."]};
 }
