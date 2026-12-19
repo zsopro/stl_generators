@@ -11,6 +11,12 @@ test("laser editor delegates document lifecycle and history to the shared Vector
   assert.match(source,/engine\.loadProject\(/);
   assert.match(source,/engine\.undo\(\)/);
   assert.match(source,/engine\.redo\(\)/);
+  assert.match(source,/engine\.updateObject\(/);
+  assert.match(source,/engine\.updateLayer\(/);
+  assert.match(source,/engine\.addLayer\(/);
+  assert.match(source,/engine\.removeLayer\(/);
+  assert.match(source,/engine\.moveObjectsToLayer\(/);
+  assert.match(source,/engine\.transact\(/);
   assert.doesNotMatch(source,/new SnapshotHistory/);
 });
 test("shared engine owns document identity across undo and redo",()=>{
