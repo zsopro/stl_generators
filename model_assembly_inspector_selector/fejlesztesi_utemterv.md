@@ -91,9 +91,15 @@ Branch: `feature/multicolor-3mf`
 ## M9 – Tesztelés és stabilizálás
 - [x] Contract v2 egységtesztek hozzáadva.
 - [x] Contract, formátumfelismerés, kiválasztás, routing, reassembly és OBJ inspector tesztek hozzáadva.
-- [x] GitHub Actions MAIS validation sikeres: 28 teszt, 0 hiba (2026-12-19, commit 75bfb7f).
+- [x] GitHub Actions MAIS validation sikeres: 34 teszt, 0 hiba (2026-12-19, commit 8f0a547).
 - [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése CI-ben.
 - [ ] Valós 3MF/GLB fixture tesztek és böngészős/WebGL/mobil/Bambu Studio ellenőrzés.
+- [x] Rövid felhasználói átvételi teszt elkészítve: `MAIS_ATVETELI_TESZT.md`.
+
+## Külső regressziós megfigyelés
+- A MAIS saját CI-csomagja zöld (34/34).
+- A M09 Manufacturing Pipeline és a QAE Mesh Quality futás zöld.
+- A M07/3D generátor regressziós csomagokban két SVG path parser teszt továbbra is hibázik; ezek a MAIS modulon kívüli lézeres/vector útvonalhoz tartoznak.
 - [x] OBJ object/group integrációs teszt.
 - [ ] Valós 3MF/GLB fixture tesztek.
 - [ ] Browser/WebGL/mobil és Bambu Studio kompatibilitási tesztek.
