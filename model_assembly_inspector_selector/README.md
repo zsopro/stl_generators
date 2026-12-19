@@ -3,7 +3,7 @@
 A központi import utáni assembly-felismerő és alkatrészválasztó modul az STL Generators projekthez.
 
 ## Aktuális állapot
-Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validáló implementációja elkészült. A MAIS tartalom-alapú előzetes formátumellenőrzést végez STL, PLY, OBJ, glTF, GLB és 3MF ZIP-konténer esetén; a 3MF belső csomagvalidációját a meglévő importáló végzi. A 3MF és glTF/GLB natív objektumhierarchia és transzformációk a meglévő importadaptereken keresztül kerülnek át a contractba. Az OBJ/PLY finomabb objektumhatárainak, a valós Studio routingnak és az export round-tripnek a lezárása még hátravan.
+Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validáló implementációja elkészült. A MAIS tartalom-alapú előzetes formátumellenőrzést végez STL, PLY, OBJ, glTF, GLB és 3MF ZIP-konténer esetén; a 3MF belső csomagvalidációját a meglévő importáló végzi. A 3MF, glTF/GLB és OBJ objektumhatárok, hierarchia/transzformációk az adaptereken keresztül kerülnek át a contractba. A kiválasztott háló world-transzformációval a meglévő Mesh Repair munkaterületre továbbítható. A PLY jelenleg egy hálóként jelenik meg; külső MTL/textúra-fájlok és teljes 3MF külön-objektumos export/round-trip még korlátozott.
 
 ## Formátumfelismerés
 - A kiterjesztés mellett a fájl tényleges tartalmát is ellenőrzi.
@@ -25,14 +25,16 @@ Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validál�
 ```js
 import { inspectAssembly } from "./core/assemblyInspector.js";
 import { mountAssemblySelector } from "./ui/assemblySelector.js";
+import { createDefaultAssemblyEditorRouter } from "./core/editorRouter.js";
 
 const result = await inspectAssembly(file, { tolerant: true });
+const router = createDefaultAssemblyEditorRouter();
 mountAssemblySelector(document.querySelector("#assemblyHost"), {
   assembly: result.assembly,
-  onOpen: ({ assembly, components, selection }) => {
-    // Továbbítás a kiválasztott Studio-adapterhez.
-  }
+  router
 });
+// A router a kiválasztott hálót a meglévő Mesh Repair munkaterületnek adja át.
+// Az importWorkspace.js a stl-generators:open-mesh-repair eseményt fogadja.
 ```
 
 ## Fontos korlátok
