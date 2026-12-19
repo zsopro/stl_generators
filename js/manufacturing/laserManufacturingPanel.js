@@ -32,17 +32,18 @@ function renderIssues(prepared){
  for(const item of items){const li=document.createElement("li");li.textContent=(item.severity==="warning"?"Figyelmeztetés: ":"Hiba: ")+item.message;list.append(li);}
  if(!items.length){const li=document.createElement("li");li.textContent="Nem találtam előellenőrzési hibát.";list.append(li);}
 }
+async function hashDocument(document){
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(document)));
+ return Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
+}
 async function buildInput(){
  const api=window.laserVectorEditor;
  if(!api)throw new Error("A lézeres szerkesztő még nem áll készen.");
- const document=api.getDocument(),objects=api.getEditableObjects();
+ const payload=await api.getManufacturingPayload(),document=payload.document,objects=payload.objects;
  if(!objects.length)throw new Error("A dokumentum nem tartalmaz szerkeszthető objektumot.");
  const {machine,material}=readProfiles();
- const payload=await api.getManufacturingPayload();
  const sourceId=String(document.id||document.name||"laser-vector-document");
- const sourceText=JSON.stringify(document);
- const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(sourceText));
- const sourceHash=Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
+ const sourceHash=await hashDocument(document);
  const operations=objects.map((object,index)=>({id:"laser-op-"+(index+1),
   type:object.operation?.mode==="cut"?"laser-cut":"laser-engrave",
   objectIds:[object.id],settings:{...(object.operation||{})},order:index}));
@@ -66,7 +67,14 @@ $("mfgPreflightBtn").addEventListener("click",async()=>{
 $("mfgExportBtn").addEventListener("click",async()=>{
  if(!latestInput||!latestPrepared?.readyForExport)return;
  const button=$("mfgExportBtn");button.disabled=true;
- try{const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfgExportFormat").value);
+ try{
+  const currentDocument=window.laserVectorEditor?.getDocument();
+  const {machine,material}=readProfiles();
+  if(!currentDocument||await hashDocument(currentDocument)!==latestInput.payload.sourceHash||
+    JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
+    latestInput=null;latestPrepared=null;status("A terv vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
+  }
+  const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfgExportFormat").value);
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download=result.filename;anchor.click();URL.revokeObjectURL(url);
   status("Export elkészült: "+result.filename+" · SHA-256: "+result.artifact.sha256);
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}

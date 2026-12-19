@@ -358,9 +358,10 @@ window.laserVectorEditor=Object.freeze({
  getDocument:()=>doc,
  getEditableObjects:()=>doc.objects.filter(object=>canEditObject(doc,object)),
  async getManufacturingPayload(){
-  const objects=doc.objects.filter(object=>canEditObject(doc,object));
+  const document=JSON.parse(JSON.stringify(doc));
+  const objects=document.objects.filter(object=>canEditObject(document,object));
   const toolpaths=await generateToolpaths(objects);
-  return {document:doc,toolpaths};
+  return {document,objects,toolpaths};
  }
 });
 importM06VectorHandoff();
