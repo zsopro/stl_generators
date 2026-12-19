@@ -364,3 +364,8 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Több alútvonalat külön visszaad, és a záró cubic szakasz első pontba visszatérő Bezier fogantyúját is megőrzi.
 - Az SVG arc A/a parancsot jelenleg kifejezetten elutasítja.
 - Ez még nem teljes SVG dokumentumimport: a DOMParser-alapú elem-/stílus-/transzformáció adapter és az editor round-trip bekötése következő M07.7 feladat.
+
+
+### 2026-12-19 – SVG parser első CI javítása
+- A normalizálás előtt a parser már nem tesz `undefined` fogantyúkulcsokat az egyszerű pontokra.
+- A nem véges szám regresszió valódi túlcsorduló exponenciális értéket használ; az `Infinity` szöveg az SVG path nyelvben betű/parancs-tokenként értelmeződik.

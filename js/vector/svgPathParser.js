@@ -32,7 +32,7 @@ export function parseSvgPathData(source,{tolerance=1e-8}={}) {
   };
   const finish=()=>{
     if(!active)return;
-    const points=active.points.map(point=>({...point,in:point.in?{...point.in}:undefined,out:point.out?{...point.out}:undefined}));
+    const points=active.points.map(point=>{const copy={x:point.x,y:point.y};if(point.in)copy.in={...point.in};if(point.out)copy.out={...point.out};return copy;});
     if(active.closed&&points.length>1){
       const first=points[0],last=points.at(-1);
       if(Math.hypot(first.x-last.x,first.y-last.y)<=tolerance){
