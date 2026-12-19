@@ -48,7 +48,7 @@ export async function inspectAssembly(file, options={}) {
     if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
   } else if(format==="3mf" && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
-  } else if((format==="3mf"||format==="gltf"||format==="glb") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
+  } else if((format==="3mf"||format==="gltf"||format==="glb"||format==="obj") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
   } else {
     components=[meshComponent(mesh,"model-1",file.name.replace(/\.[^.]+$/,"")||"Imported model")];
