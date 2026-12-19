@@ -1,0 +1,26 @@
+name: M09 Manufacturing Pipeline
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  manufacturing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run M09 manufacturing contract and export tests
+        run: npm run test:manufacturing
+      - name: Check manufacturing modules
+        run: |
+          node --check js/manufacturing/manufacturingJob.js
+          node --check js/manufacturing/manufacturingProfiles.js
+          node --check js/manufacturing/manufacturingValidation.js
+          node --check js/manufacturing/manufacturingEstimates.js
+          node --check js/manufacturing/manufacturingExport.js
+          node --check js/parametric3d/vectorGeometryIntegration.js
+          node --check js/parametric3d/manifoldKernel.js

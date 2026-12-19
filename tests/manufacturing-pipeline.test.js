@@ -101,3 +101,15 @@ test("M09 export adapter refuses invalid jobs and exports validated laser/3D art
   await assert.rejects(()=>exportManufacturingArtifact({job:printJob(),machineProfile:printer(),materialProfile:filament(),
     payload:{asset:printAsset(),sourceHash:hashB},format:"gcode"}),/supports stl and 3mf/);
 });
+
+test("M09 exports SVG and 3MF through the shared adapters",async()=>{
+  const svg=await exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
+    payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"svg"});
+  assert.match(svg.content,/<svg/i);
+  assert.equal(svg.mimeType,"image/svg+xml");
+  const threeMf=await exportManufacturingArtifact({job:printJob(),machineProfile:printer(),materialProfile:filament(),
+    payload:{asset:printAsset(),sourceHash:hashB},format:"3mf"});
+  assert.ok(threeMf.blob.size>100);
+  assert.equal(threeMf.filename,"Tetra-print.3mf");
+  assert.match(threeMf.artifact.sha256,/^[a-f0-9]{64}$/);
+});
