@@ -524,6 +524,7 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
   const asset=createPortraitViewportAsset({reliefMesh:relief,frameMesh:frame});
   const result=await exportGenericAsset(asset,"3mf",{filename:"portrait-test.3mf"});
   const bytes=new Uint8Array(await result.blob.arrayBuffer());
+  const view=new DataView(bytes.buffer);
   assert.equal(result.format,"3mf");
   assert.equal(result.metadata.meshCount,2);
   assert.equal(result.metadata.coordinateUnit,"mm");
