@@ -129,3 +129,8 @@ A `adapters/portraitViewportAdapter.js` a közös `ThreeViewport` és a verzióz
 ## 2026-12-19 – M8 QAE adapter első implementációja
 
 A `adapters/portraitQualityAssessmentAdapter.js` a meglévő `validatePortraitMesh()` és a közös QAE `createAssessmentResult()` felhasználásával értékeli a reliefet, keretet és opcionális díszítőprofilt. A hibás topológia blokkoló státuszt ad. A különálló, zárt alkatrészek nem minősülnek automatikusan hibásnak, de tájékoztató finding készül róluk. A QAE nem ad 1–10 pontszámot, mert a vizuális minőség és a tényleges nyomtathatóság még nincs kalibrálva. Az eredmény UI-integrációja és az STL/3MF export round-trip még hátravan.
+
+
+## 2026-12-19 – M8 QAE UI és pontozás-előkészítés
+
+A geometriai értékelő adapter most már a szerkesztő UI-jába is be van kötve. A felület megjeleníti az értékelés státuszát, a megállapításokat, az elvégzett és nem támogatott vizsgálatokat. A minőségi 1–10 pontozáshoz külön verziózott profil készült hat súlyozott dimenzióval: geometriai integritás (25%), portrérészlet (20%), mélységminőség (15%), rétegkompozíció (10%), keretilleszkedés (10%) és nyomtathatóság (20%). A pontozás jelenleg kikapcsolt; kalibrációs referenciaadatok és a közös QAE kalibrált scoring képessége nélkül nem adunk pontszámot. A regressziós DOM-teszt javítása feltárta és a HTML-ben pótolta a hiányzó 3D geometriai és keretvezérlőket. A Portrait regresszió sikeres a `ee25adf` commiton.
