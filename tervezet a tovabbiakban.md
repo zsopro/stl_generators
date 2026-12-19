@@ -1014,3 +1014,10 @@ A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` b
 - Az új regressziós csomag bekerült a `test:vector-engine` scriptbe.
 - A 079b0a1c commiton az M07, M06, 3D generator, Laser és Platform UI GitHub Actions workflow-k mind sikeresek.
 - Következő: a valódi upstream algoritmust használó böngészős/fixture tesztek és a Boolean eredmények editor-integrációja; a 2D offset robusztus tisztítása továbbra is nyitott.
+
+
+### 2026-12-19 – M07.3.7 valódi geometriai regressziók
+- A `polygon-clipping@0.15.7` közvetlen, pontos verzióra rögzített függőség.
+- A M07 Boolean tesztcsomag már az upstream könyvtár tényleges algoritmusát is ellenőrzi determinisztikus téglalap/lyuk fixture-ökkel és nettó területméréssel.
+- Lefedett esetek: átfedő union/intersection, kivágott lyuk, diszjunkt multipolygon, élérintkezés, több kivágó, meglévő lyukas bemenet.
+- Következő: a Boolean műveletek lézeres editor UI/CommandBus integrációjának ellenőrzése és az SVG import/export round-trip folytatása.

@@ -30,5 +30,7 @@ jobs:
           node --check js/interaction/interactionCore.js
           node --check js/interaction/adapters/vectorEngine.js
           node --check js/vector/editor.js
+      - name: Install pinned geometry dependency
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run M07 Vector Engine regression suite
         run: npm run test:vector-engine

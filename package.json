@@ -19,5 +19,8 @@
     "test:mais": "node --check model_assembly_inspector_selector/core/assemblyDataContract.js && node --check model_assembly_inspector_selector/core/assemblyInspector.js && node --check model_assembly_inspector_selector/core/formatDetection.js && node --check model_assembly_inspector_selector/core/assemblySelection.js && node --check model_assembly_inspector_selector/core/editorRouter.js && node --check model_assembly_inspector_selector/core/reassembly.js && node --check model_assembly_inspector_selector/ui/assemblySelector.js && node --test tests/model-assembly-inspector.test.js tests/mais-format-detection.test.js",
     "test:qae": "node --check js/importWorkspace.js && node --check quality_assessment_engine/core/assessmentResult.js && node --check quality_assessment_engine/core/meshRepairAssessmentWorkflow.js && node --check quality_assessment_engine/adapters/meshGeometryAdapter.js && node --check quality_assessment_engine/adapters/meshRepairAssessmentAdapter.js && node --check quality_assessment_engine/results/assessmentComparison.js && node --check quality_assessment_engine/ui/meshQualityDiagnosticPanel.js && node --test tests/quality-assessment-engine.test.js tests/quality-assessment-comparison.test.js tests/quality-assessment-diagnostic-panel.test.js tests/import-workspace-ui.test.js",
     "test:manufacturing": "node --test tests/manufacturing-pipeline.test.js"
+  },
+  "dependencies": {
+    "polygon-clipping": "0.15.7"
   }
 }

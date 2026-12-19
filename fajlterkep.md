@@ -773,3 +773,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - A Litofán és Dombormű generátorok külön modell- és Inspector-modulokat használnak a `generatorRegistry.js` regiszteren keresztül.
 - A Kulcstartó önálló szerkesztőmodul, de a betű-, asset- és export-szolgáltatásokat közösen használja.
 - A fájltérkép a fájlok szerepét rögzíti; a tényleges betöltési útvonalakat a statikus import- és HTML entrypoint audit külön igazolja.
+
+- `js/vector/polygonBoolean.js` – 2D Boolean adapter, rögzített `polygon-clipping@0.15.7` backenddel.
+- `tests/vector-boolean-operations.test.js` – adapter-szerződés és valós geometriai regressziók (union/intersection/subtract, lyukak, több komponens, érintkező élek, több kivágó).

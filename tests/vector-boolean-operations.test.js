@@ -52,3 +52,43 @@ test("result validation rejects a hole that is not contained by its outer ring",
   const invalid=[[[[0,0],[10,0],[10,10],[0,10],[0,0]],[[20,20],[20,25],[25,25],[25,20],[20,20]]]];
   await assert.rejects(()=>booleanCompoundPaths([square("a",0,0,10,10),square("b",20,20,30,30)],"union",{backend:backendReturning(invalid,{})}),/topológiailag érvénytelen/);
 });
+
+
+import polygonClipping from "polygon-clipping";
+
+const netArea=paths=>paths.reduce((sum,path)=>sum+path.rings.reduce((area,r)=>area+(r.role==="outer"?1:-1)*Math.abs(r.points.reduce((a,p,i)=>{const q=r.points[(i+1)%r.points.length];return a+p.x*q.y-q.x*p.y;},0)/2),0),0);
+
+test("REAL backend: union merges overlapping rectangles and returns expected area",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",5,0,15,10)],"union",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,1);assert.equal(netArea(out.compoundPaths),150);
+});
+test("REAL backend: intersection returns only the shared overlap",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",5,0,15,10)],"intersect",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,1);assert.equal(netArea(out.compoundPaths),50);
+});
+test("REAL backend: subtraction creates and validates an interior hole",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,20,20),square("b",5,5,15,15)],"subtract",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,1);assert.equal(out.compoundPaths[0].rings.length,2);
+ assert.equal(out.compoundPaths[0].rings[1].role,"hole");assert.equal(netArea(out.compoundPaths),300);
+});
+test("REAL backend: disjoint union returns separate components",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],"union",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,2);assert.equal(netArea(out.compoundPaths),200);
+});
+test("REAL backend: edge-touching union produces one valid region",async()=>{
+ const out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",10,0,20,10)],"union",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,1);assert.equal(netArea(out.compoundPaths),200);
+});
+test("REAL backend: subtraction supports multiple cutter operands",async()=>{
+ const out=await booleanCompoundPaths([square("subject",0,0,30,10),square("c1",5,0,10,10),square("c2",20,0,25,10)],"subtract",{backend:polygonClipping});
+ assert.equal(netArea(out.compoundPaths),200);
+});
+test("REAL backend: pre-existing donut topology survives disjoint union",async()=>{
+ const donut={id:"donut",type:"compoundPath",rings:[
+  {id:"outer",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]},
+  {id:"hole",role:"hole",parentRingId:"outer",points:[{x:5,y:5},{x:5,y:10},{x:10,y:10},{x:10,y:5}]}
+ ]};
+ const out=await booleanCompoundPaths([donut,square("other",30,0,40,10)],"union",{backend:polygonClipping});
+ assert.equal(out.compoundPaths.length,2);assert.equal(out.compoundPaths[0].rings.length,2);
+ assert.equal(netArea(out.compoundPaths),375);
+});

@@ -23,3 +23,11 @@ The Manifold package is loaded on demand, so the geometry kernel is not download
 - License: MIT.
 
 The adapter validates Vector Document compoundPath inputs and validates reconstructed compoundPath outputs. The dependency is not bundled into the repository. Browser use therefore requires access to the configured CDN endpoint.
+
+
+## polygon-clipping
+- Package: `polygon-clipping@0.15.7` (exact version declared in package.json).
+- Upstream: https://github.com/mfogel/polygon-clipping
+- License: MIT.
+- Algorithm: Martínez–Rueda–Feito polygon clipping; union, intersection and difference over Polygon/MultiPolygon geometries.
+- CI tests execute the actual package implementation, not only an injected mock backend.

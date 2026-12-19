@@ -323,3 +323,12 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A 2026-12-15-i `079b0a1c53950013e8cbac088c85357819325528` commiton a külön M07 Vector Engine workflow sikeres; a `test:vector-engine` részeként az új `vector-boolean-operations.test.js` teszt is lefutott.
 - Ugyanezen a commiton a 3D generator, Laser vector editor, M06 image analysis és Platform UI workflow-k is sikeresek.
 - A zöld CI az adapter-szerződés és a meglévő regressziók eredményét igazolja. A CDN-ről betöltött upstream polygon-clipping algoritmus tényleges böngészős futtatása, geometriai elfogadási fixture-ei és mobil/desktop UI-integrációja még hátravan.
+
+
+### 2026-12-19 – M07.3.7 valódi Boolean backend regresszió
+- A `polygon-clipping@0.15.7` rögzített, közvetlen projektfüggőség lett.
+- A M07 CI a tesztfuttatás előtt telepíti a rögzített geometriai függőséget.
+- A korábbi backend-mock tesztek mellett a valós upstream algoritmus is lefut: átfedő union/intersection, kivágott lyuk, diszjunkt multipolygon, érintkező él, több kivágó és meglévő donut topológia.
+- A tesztek nettó területet, komponensszámot és lyukszerepet ellenőriznek.
+- A böngészős alapértelmezett backend továbbra is a rögzített jsDelivr ESM URL-ről töltődik be; a Node regresszió a projektfüggőségből injektálja ugyanazt a könyvtárverziót.
+- Ez a fejlesztés az algoritmust ténylegesen teszteli, de a teljes böngészős runtime és a manufacturing/editor elfogadási teszt továbbra is külön kapu.
