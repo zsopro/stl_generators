@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ProfileMeshRegenerator } from "../js/parametric3d/profileMeshRegenerator.js";
+
+const document = (width = 10) => ({
+  version: 9, name: "Profile", width: 100, height: 100, units: "mm",
+  layers: [{ id: "layer-1", name: "Base", color: "#fff", visible: true, locked: false }],
+  activeLayerId: "layer-1", nextId: 2, nextLayerId: 2, nextGroupId: 1,
+  objects: [{ id: "profile-1", type: "rect", x: 0, y: 0, w: width, h: 8, rotation: 0, closed: true, layerId: "layer-1" }]
+});
+const meshBuilder = async (profile, parameters) => {
+  assert.equal(profile.type, "compoundPath");
+  assert.ok(parameters.heightMm > 0);
+  return { positions: [0,0,0, 10,0,0, 0,10,0], indices: [0,1,2] };
+};
+
+test("M11 links the generated mesh to its original Vector Document object", async () => {
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
+  const result = await controller.regenerate();
+  assert.equal(result.applied, true);
+  assert.equal(controller.isOutOfDate, false);
+  const object = controller.toParametricMeshObject();
+  assert.equal(object.metadata.sourceObjectId, "profile-1");
+  assert.equal(object.metadata.derivation, "vector-profile");
+  assert.equal(object.metadata.meshSourceRevision, object.metadata.sourceRevision);
+});
+
+test("M11 2D edits mark the mesh stale and regeneration updates it", async () => {
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
+  await controller.regenerate();
+  controller.updateSourceDocument(document(25));
+  assert.equal(controller.isOutOfDate, true);
+  assert.throws(() => controller.toParametricMeshObject(), /regenerate/);
+  await controller.regenerate();
+  assert.equal(controller.isOutOfDate, false);
+  assert.equal(controller.getState().sourceProfile.rings[0].points[1].x, 25);
+});
+
+test("M11 3D parameter edits are validated, undoable and redoable", async () => {
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
+  await controller.regenerate();
+  controller.updateParameters({ heightMm: 22 });
+  assert.equal(controller.isOutOfDate, true);
+  assert.equal(controller.getState().parameters.heightMm, 22);
+  assert.equal(controller.undo(), true);
+  assert.equal(controller.getState().parameters.heightMm, 10);
+  assert.equal(controller.isOutOfDate, false);
+  assert.equal(controller.redo(), true);
+  assert.equal(controller.getState().parameters.heightMm, 22);
+  assert.equal(controller.isOutOfDate, true);
+  assert.throws(() => controller.updateParameters({ heightMm: -1 }), /positive finite/);
+});
+
+test("M11 failed mesh generation never replaces the previous valid mesh", async () => {
+  let fail = false;
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1",
+    buildMesh: async () => { if (fail) throw new Error("builder failed"); return { positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2] }; }
+  });
+  await controller.regenerate();
+  const previous = controller.getState().mesh;
+  controller.updateParameters({ heightMm: 12 });
+  fail = true;
+  await assert.rejects(controller.regenerate(), /builder failed/);
+  assert.deepEqual(controller.getState().mesh, previous);
+  assert.equal(controller.getState().status, "error");
+  assert.equal(controller.isOutOfDate, true);
+});
+
+test("M11 ignores an older asynchronous generation after a newer source edit", async () => {
+  let release;
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1",
+    buildMesh: () => new Promise(resolve => { release = resolve; })
+  });
+  const pending = controller.regenerate();
+  controller.updateSourceDocument(document(30));
+  release({ positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2] });
+  const result = await pending;
+  assert.equal(result.stale, true);
+  assert.equal(controller.isOutOfDate, true);
+});
