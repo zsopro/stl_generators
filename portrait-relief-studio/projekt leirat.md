@@ -124,3 +124,8 @@ A `core/portraitFrameGeometry.js` téglalap, lekerekített téglalap, ovális é
 A `adapters/portraitViewportAdapter.js` a közös `ThreeViewport` és a verziózott, mm-alapú `Generic Asset` szerződés felé alakítja a reliefet, keretet és opcionális profilt. A Three.js viewport csak a 3D előnézet használatakor töltődik be, így betöltési hiba nem állítja le a 2D szerkesztőt. A meglévő OrbitControls biztosítja az orbit/zoom/pan és mobil gesztusvezérlést. A geometriai paraméterek a projektállapotban mentődnek, és az Undo/Redo visszaállításakor újragenerálódnak.
 
 **Fontos korlát:** a M5/M6 hálók külön-külön zárt mesh-ek, de a keret és a relief között még nincs Boolean unió. Az M8 export és teljes export-round-trip külön mérföldkő.
+
+
+## 2026-12-19 – M8 QAE adapter első implementációja
+
+A `adapters/portraitQualityAssessmentAdapter.js` a meglévő `validatePortraitMesh()` és a közös QAE `createAssessmentResult()` felhasználásával értékeli a reliefet, keretet és opcionális díszítőprofilt. A hibás topológia blokkoló státuszt ad. A különálló, zárt alkatrészek nem minősülnek automatikusan hibásnak, de tájékoztató finding készül róluk. A QAE nem ad 1–10 pontszámot, mert a vizuális minőség és a tényleges nyomtathatóság még nincs kalibrálva. Az eredmény UI-integrációja és az STL/3MF export round-trip még hátravan.
