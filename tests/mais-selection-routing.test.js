@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createAssemblyDocument } from "../model_assembly_inspector_selector/core/assemblyDataContract.js";
 import { AssemblySelection } from "../model_assembly_inspector_selector/core/assemblySelection.js";
 import { AssemblyEditorRouter } from "../model_assembly_inspector_selector/core/editorRouter.js";
-import { createSelectedAssembly } from "../model_assembly_inspector_selector/core/reassembly.js";
+import { createSelectedAssembly, buildSelectedMesh } from "../model_assembly_inspector_selector/core/reassembly.js";
 
 const bounds={min:[0,0,0],max:[1,1,1],size:[1,1,1]};
 function fixture(){
@@ -64,4 +64,21 @@ test("contract rejects duplicate geometry, material and texture identifiers",()=
   assert.throws(()=>createAssemblyDocument({geometries:[{id:"g"},{id:"g"}],components:[]}),/Duplicate geometry/);
   assert.throws(()=>createAssemblyDocument({materials:[{id:"m"},{id:"m"}],components:[]}),/Duplicate material/);
   assert.throws(()=>createAssemblyDocument({textures:[{id:"t"},{id:"t"}],components:[]}),/Duplicate texture/);
+});
+
+test("selected mesh builder applies world transforms and preserves material assignments",()=>{
+  const source=createAssemblyDocument({
+    name:"transformed",
+    source:{format:"gltf",unit:"meter"},
+    materials:[{id:"mat",baseColor:[0,1,0,1]}],
+    components:[{id:"mesh",name:"Moved mesh",kind:"mesh",bounds,
+      transform:{worldMatrix:[1,0,0,0,0,1,0,0,0,0,1,0,10,20,30,1]},
+      geometry:{positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]},
+      materialIds:["mat"]}]
+  });
+  const mesh=buildSelectedMesh(source,["mesh"]);
+  assert.deepEqual(Array.from(mesh.positions),[10,20,30,11,20,30,10,21,30]);
+  assert.deepEqual(Array.from(mesh.indices),[0,1,2]);
+  assert.equal(mesh.triangleCount,1);
+  assert.deepEqual(Array.from(mesh.triangleMaterials),[0]);
 });
