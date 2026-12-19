@@ -63,7 +63,7 @@ export function assessPortraitRelief({ reliefMesh, frameMesh = null, frameProfil
     metrics,
     findings,
     coverage: {
-      complete: !blocked,
+      complete: false,
       performed,
       skipped: [],
       unsupported: [
