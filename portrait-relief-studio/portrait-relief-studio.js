@@ -43,7 +43,7 @@ function restoreSnapshot(item) {
     }
   }
   if (item.touched) state.depthTouched = new Uint8Array(item.touched);
-  syncControls(); primeMaskGeometryKey(); render();
+  applyGeometrySettings(); syncControls(); primeMaskGeometryKey(); render();
 }
 function beginEdit() { if (!pendingSnapshot) pendingSnapshot = snapshot(); }
 function commitEdit(label = "Módosítás") {
@@ -167,6 +167,22 @@ function renderCustomizationMetrics(image, map) {
     "szórás: " + metrics.depthMetrics.standardDeviation.toFixed(1) + " · " +
     "hisztogram-lefedettség: " + (metrics.depthMetrics.histogramCoverage * 100).toFixed(1) + "%";
 }
+function readGeometrySettings(){
+ return {
+  reliefWidthMm:Number($("reliefWidthMm").value),reliefHeightMm:Number($("reliefHeightMm").value),baseThicknessMm:Number($("baseThicknessMm").value),
+  frameShape:$("frameShape").value,frameWidthMm:Number($("frameWidthMm").value),frameHeightMm:Number($("frameHeightMm").value),
+  frameBorderMm:Number($("frameBorderMm").value),frameThicknessMm:Number($("frameThicknessMm").value),frameCornerMm:Number($("frameCornerMm").value),
+  frameClearanceMm:Number($("frameClearanceMm").value),frameOverlapMm:Number($("frameOverlapMm").value),
+  frameCustomContour:$("frameCustomContour").value,frameProfileStyle:$("frameProfileStyle").value,
+  frameProfileWidthMm:Number($("frameProfileWidthMm").value),frameProfileHeightMm:Number($("frameProfileHeightMm").value)
+ };
+}
+function applyGeometrySettings(){
+ const values=state.geometrySettings;if(!values)return;
+ for(const [key,value] of Object.entries(values)){
+  const node=$(key);if(node&&value!==undefined)node.value=String(value);
+ }
+}
 function getSelectedLayer() {
   return state.layerStack?.layers?.find(layer=>layer.id===selectedLayerId) || null;
 }
@@ -226,6 +242,7 @@ async function generatePortrait3DPreview(){
    borderMm:Number($("frameBorderMm").value),thicknessMm:Number($("frameThicknessMm").value),cornerRadiusMm:Number($("frameCornerMm").value)};
   const fit=assessPortraitFrameFit({artWidthMm:widthMm,artHeightMm:heightMm,frameWidthMm:frameOptions.widthMm,frameHeightMm:frameOptions.heightMm,
    borderMm:frameOptions.borderMm,clearanceMm:Number($("frameClearanceMm").value),overlapMm:Number($("frameOverlapMm").value)});
+  state.geometrySettings=readGeometrySettings();
   const customContour=$("frameCustomContour").value.trim()?JSON.parse($("frameCustomContour").value):null;
   const frameMeshes=buildPortraitFrameMeshes({...frameOptions,customContour,profileStyle:$("frameProfileStyle").value,
    profileWidthMm:Number($("frameProfileWidthMm").value),profileHeightMm:Number($("frameProfileHeightMm").value)});
@@ -478,7 +495,7 @@ $("loadProject").addEventListener("click",async()=>{
     await loadSource(project.sourceBlob,project.name);
     state={...createDefaultEditState(),...project.state};
     selectedLayerId=state.layerStack?.layers?.at(-1)?.id||"portrait";
-    syncControls();primeMaskGeometryKey();render();setStatus("A mentett portréprojekt betöltve.");
+    applyGeometrySettings();syncControls();primeMaskGeometryKey();render();setStatus("A mentett portréprojekt betöltve.");
   } catch(error){setStatus("Projektbetöltési hiba: "+error.message);}
 });
 
@@ -525,6 +542,7 @@ $("depthBrushEnabled").addEventListener("change",()=>setStatus($("depthBrushEnab
 updateLabels();updateHistoryButtons();
 
 for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape","frameWidthMm","frameHeightMm","frameBorderMm","frameThicknessMm","frameCornerMm","frameClearanceMm","frameOverlapMm","frameCustomContour","frameProfileStyle","frameProfileWidthMm","frameProfileHeightMm"]){
- $(id).addEventListener("change",()=>{if(depthMap)generatePortrait3DPreview();});
+ $(id).addEventListener("pointerdown",beginEdit);$(id).addEventListener("keydown",beginEdit);
+ $(id).addEventListener("change",()=>{state.geometrySettings=readGeometrySettings();commitEdit("Geometria és keret paraméterezése");if(depthMap)generatePortrait3DPreview();});
 }
 $("generate3DPreview").addEventListener("click",generatePortrait3DPreview);
