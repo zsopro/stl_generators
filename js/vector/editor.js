@@ -326,12 +326,12 @@ function importM06VectorHandoff(){
    if(!report.valid)throw new Error("A(z) "+object.id+" compound path érvénytelen: "+report.errors.join(" "));
   }
  }catch(error){status("M06 importálási validációs hiba: "+error.message);return;}
- snapshot();
  const regionLayers=new Map(),groupMap=new Map(),prefix="m06-"+Date.now()+"-";
  let fallbackLayer=null;
+ const importedIds=[];
+ engine.transact(()=>{
  if(!doc.objects.length){doc.width=Math.max(10,Math.min(2000,imported.width));doc.height=Math.max(10,Math.min(2000,imported.height));}
  else {doc.width=Math.max(doc.width,imported.width);doc.height=Math.max(doc.height,imported.height);}
- const importedIds=[];
  for(const source of imported.objects){
   const item=clone(source),regionId=item.analysisSource?.regionId;
   let layer;
@@ -349,6 +349,7 @@ function importM06VectorHandoff(){
   importedIds.push(addObject(doc,item).id);
  }
  if(importedIds.length)doc.activeLayerId=doc.objects.find(object=>object.id===importedIds.at(-1))?.layerId||doc.activeLayerId;
+ });
  selectedIds=importedIds;selected=importedIds.at(-1)||null;selectedNode=null;
  refresh();fitCanvas();
  $("saveState").textContent="M06 importálva · mentetlen";
