@@ -1,6 +1,6 @@
 # M07 – Vector Engine
 
-**Állapot: M07.1 és M07.2 kódoldali megvalósítása elkészült; automatizált regresszió futtatása szükséges.** Az M06 lezárása után az M07 feladata nem egy második vektorszerkesztő megírása, hanem a már működő Vector Editor mögötti képességek stabil, újrafelhasználható motorrá szervezése. A lézeres felület és a későbbi 3D/parametrikus eszközök ugyanazt a dokumentum- és geometriai alapot használják.
+**Állapot 2026-12-19: M07 core részben integrált; a célzott M07 CI zöld.** A VectorEngine façade és a meglévő szolgáltatások használatban vannak. A lézeres editor dokumentum-életciklusa (mentés/betöltés/Undo/Redo) már a VectorEngine példányon fut, a pointeres mozgatás/méretezés/forgatás a VectorEngine interaction adapterre került. A node-, layer-, csoport- és műveletmódosítások egy része még közvetlen dokumentummódosítást használ, ezért M07 teljes lezárása és a böngészős elfogadás még hátravan. A feladat nem egy második vektorszerkesztő megírása, hanem a már működő Vector Editor mögötti képességek stabil, újrafelhasználható motorrá szervezése.
 
 ## 1. Cél és architektúra
 
@@ -332,3 +332,14 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A tesztek nettó területet, komponensszámot és lyukszerepet ellenőriznek.
 - A böngészős alapértelmezett backend továbbra is a rögzített jsDelivr ESM URL-ről töltődik be; a Node regresszió a projektfüggőségből injektálja ugyanazt a könyvtárverziót.
 - Ez a fejlesztés az algoritmust ténylegesen teszteli, de a teljes böngészős runtime és a manufacturing/editor elfogadási teszt továbbra is külön kapu.
+
+
+## 15. 2026-12-19 – Editor / Engine integráció állapota
+
+- A lézeres editor a dokumentumot a `createVectorEngine()` példányon keresztül birtokolja.
+- Mentés/betöltés: `engine.serialize()` és `engine.loadProject()`.
+- Undo/Redo: `engine.undo()` és `engine.redo()`; az editor a motor által visszaadott dokumentumreferenciát veszi át.
+- Pointeres move/resize/rotate: `createVectorEngineInteractionAdapter`; egy befejezett gesztus egy Engine history tranzakció.
+- A node edit, layer, group, object property és operation beállítások egy része még a dokumentumot közvetlenül módosítja, a meglévő snapshot history segítségével. Ezek fokozatos átállítása hátravan.
+- A külön M07 Vector Engine, Laser Vector Editor és Platform UI workflow-k a 2026-12-19-i `6be159b` commiton sikeresek.
+- **M07 még nem lezárt:** a teljes tranzakciós átállás, SVG import/export round-trip és böngészős/mobilos elfogadás nyitott.

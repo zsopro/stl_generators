@@ -22,6 +22,10 @@ A Vector Document v9, Parametric Scene v1 és Generic Asset v1 forrásokból rep
   - Lézer: műveleti útvonalhossz és gyorsjárat-alapú becslés.
   - 3D: zárt háló térfogata, profilból számított filamenthossz/tömeg és csak elméleti alsó időkorlát.
   - Minden becslés módszerrel és bizonytalansági megjegyzéssel tér vissza.
+- `js/manufacturing/manufacturingWorkflow.js`
+  - M09.6 workflow-orchestrator: preflight validáció, folyamatfüggő becslés, export engedélyezése vagy blokkolása.
+  - A workflow csak validált csomagot enged exportálni; a UI állapotát nem birtokolja, így beilleszthető a meglévő Studio felületekbe.
+
 - `js/manufacturing/manufacturingExport.js`
   - Lézer SVG és gépfüggetlen toolpath JSON.
   - 3D Generic Asset STL és 3MF adapter.
@@ -37,7 +41,7 @@ A Vector Document v9, Parametric Scene v1 és Generic Asset v1 forrásokból rep
   - becslések;
   - export blokkolása hibás jobnál, SVG/toolpath/STL/3MF adapterek.
 
-A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` részeként is bekötve.
+A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` részeként is bekötve. A külön `.github/workflows/m09-manufacturing.yml` workflow a 2026-12-19-i `6be159b` commiton zölden lefutott.
 
 ## 4. Még hátralévő M09
 
@@ -48,7 +52,7 @@ A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` 
 | M09.3 közös validáció | Első lézer/3D validátor implementálva; falvastagság, nesting és teljes topológiai diagnosztika bővítendő |
 | M09.4 becslés | Core implementálva; slicer-adat adapter és pontosság-összehasonlítás hátra |
 | M09.5 export | SVG/toolpath JSON/STL/3MF adapterek; független export-validáció és valós postprocessor adapterek hátra |
-| M09.6 UI/workflow | hátra |
+| M09.6 UI/workflow | workflow API elkészült; a panel és a Studio felületekbe történő bekötés hátra |
 | M09.7 kiadási kapu | unit/contract tesztek hozzáadva; E2E, mobil/desktop, fizikai géppróba hátra |
 
 ## 5. Biztonsági és minőségi határok
@@ -63,3 +67,12 @@ A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` 
 ## 6. Lezárási feltételek
 
 M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, független STL/3MF és lézeres exportellenőrzés, valamint desktop/mobil és valós gépes elfogadás után tekinthető lezártnak.
+
+
+## 7. CI állapot – 2026-12-19
+
+- M09 Manufacturing Pipeline: sikeres (külön workflow; szerződés, profilok, validáció, becslések, SVG/toolpath JSON/STL/3MF export és workflow preflight tesztek).
+- M07 Vector Engine: sikeres.
+- Laser Vector Editor checks: sikeres.
+- A teljes 3D generator regression workflow a futás végén a MAIS (Model Assembly Inspector Selector) terület két tesztjén elbukott: OBJ formátumfelismerési fixture és PBR texture-reference elvárás. Ezek nem az M08/M09 tesztcsomagjai; külön MAIS hibaként kezelendők.
+- A M09 célzott workflow zöld eredménye nem jelenti a M09 teljes termék-elfogadását: profil UI, integrált Studio panel, E2E, valós slicer és fizikai géppróba továbbra is szükséges.

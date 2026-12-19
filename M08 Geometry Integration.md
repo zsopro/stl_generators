@@ -48,7 +48,8 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - A profil első verziója compoundPath objektumokra korlátozott. Nyitott polyline, szöveg és raszter nem adható át zárt testként.
 - Az eredmény mesh snapshot a Parametric Scene-ben; a provenance metadata megőrzi a forrásazonosítókat és a vastagságot. A teljes paraméteres újragenerálás későbbi M08 feladat.
 - A kernel injektálható teszteléshez; a valódi WASM böngészős útvonalat külön ellenőrizni kell.
-- M07 teljes editor API-integrációja és elfogadása továbbra is kiadási előfeltétel; az M08 kód jelenleg integrációs fejlesztési ágon van, nem jelent M07 lezárást.
+- A lézeres editor dokumentum-életciklusa már a VectorEngine façade-on keresztül fut; a pointeres transzformációk a VectorEngine interaction adaptert használják. A node-, layer-, csoport- és műveletmódosítások teljes tranzakciós átállítása, valamint a böngészős elfogadás még hátravan.
+- M07 teljes lezárása továbbra is kiadási előfeltétel; az M08 kód jelenleg integrációs fejlesztési ágon van, nem jelent M07 lezárást.
 
 ## 5. Következő lépések
 
