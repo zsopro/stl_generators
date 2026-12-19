@@ -1,8 +1,7 @@
 /**
  * M7 – adapter a meglévő közös Three.js viewporthoz.
- * Nem módosítja a Litofán/Dombormű renderelési útvonalát.
+ * A Three.js betöltése lusta, így WebGL/modulhiba nem akadályozza a 2D szerkesztőt.
  */
-import { ThreeViewport } from "../../js/threeViewport.js";
 import { createGenericAsset } from "../../js/genericAssetCore.js";
 export function createPortraitViewportAsset({reliefMesh,frameMesh=null,frameProfileMesh=null,id="portrait-relief-preview"}={}){
  if(!reliefMesh)throw new TypeError("A relief mesh hiányzik.");
@@ -12,7 +11,15 @@ export function createPortraitViewportAsset({reliefMesh,frameMesh=null,frameProf
  return createGenericAsset({id,name:"Portré Relief Studio preview",source:{type:"portrait-relief-studio",schemaVersion:1},unit:"mm",meshes,metadata:{generator:"portrait-relief-studio",milestone:"M7"}});
 }
 export class PortraitViewportAdapter{
- constructor(container){if(!container)throw new TypeError("A 3D nézet konténere szükséges.");this.viewport=new ThreeViewport(container);}
- update(asset){this.viewport.updateGenericAsset(asset);return asset;}
- setVisible(visible){if(this.viewport.containerEl)this.viewport.containerEl.hidden=!visible;}
+ constructor(container){if(!container)throw new TypeError("A 3D nézet konténere szükséges.");this.container=container;this.viewport=null;this.pendingAsset=null;this.loading=null;}
+ async update(asset){
+  this.pendingAsset=asset;
+  if(!this.viewport){
+   if(!this.loading)this.loading=import("../../js/threeViewport.js").then(({ThreeViewport})=>{this.viewport=new ThreeViewport(this.container);if(this.pendingAsset)this.viewport.updateGenericAsset(this.pendingAsset);}).finally(()=>{this.loading=null;});
+   await this.loading;
+  }
+  if(this.viewport)this.viewport.updateGenericAsset(asset);
+  return asset;
+ }
+ setVisible(visible){this.container.hidden=!visible;}
 }
