@@ -31,7 +31,7 @@ function splitConnectedComponents(mesh) {
 function meshComponent(mesh,id,name) {
   return {id,name,geometry:{positions:mesh.positions,indices:mesh.indices},bounds:mesh.bounds,
     vertexCount:mesh.vertexCount,triangleCount:mesh.triangleCount,
-    materialIds:(mesh.materials||[]).map((_,i)=>String(i)),metadata:{sourceFormat:mesh.format}};
+    materialIds:(mesh.materials||[]).map((_,i)=>String(i)),metadata:{sourceFormat:mesh.format,vertexColors:mesh.vertexColors||null,uvs:mesh.uvs||null,normals:mesh.normals||null,triangleMaterials:mesh.triangleMaterials||null}};
 }
 export async function inspectAssembly(file, options={}) {
   if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
@@ -48,6 +48,8 @@ export async function inspectAssembly(file, options={}) {
     if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
   } else if(format==="3mf" && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
+  } else if((format==="3mf"||format==="gltf"||format==="glb") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
+    components=mesh.assemblyParts;
   } else {
     components=[meshComponent(mesh,"model-1",file.name.replace(/\.[^.]+$/,"")||"Imported model")];
     warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
@@ -55,5 +57,5 @@ export async function inspectAssembly(file, options={}) {
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
   const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit},
     components,materials,warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
-  return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":format==="3mf"&&mesh.assemblyParts?.length?"native-3mf-assembly":"combined-mesh"};
+  return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
 }
