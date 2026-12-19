@@ -395,18 +395,20 @@ $("candidateReject").addEventListener("click",()=>{
 });
 $("exportStl").addEventListener("click",async()=>{
   const mesh=repaired;if(!mesh||!imported||busy)return;
-  $("exportStl").disabled=true;const sourceName=imported.mesh.sourceName||"modell",base=sourceName.replace(/\.[^.]+$/,""),extension=imported.mesh.format,filename=base+"_javított."+extension;
+  $("exportStl").disabled=true;
+  const sourceName=imported.mesh.sourceName||"modell",base=sourceName.replace(/\.[^.]+$/,"");
+  const use3MF=imported.mesh.format==="3mf",extension=use3MF?"3mf":"stl",filename=base+"_javított."+extension;
   try{
-    if(extension==="stl"){
-      const result=exportSolidModelToBinarySTL({},filename,{mesh,download:false});
-      if(!result?.blob)throw new Error("Az STL exportáló nem adott vissza fájlt.");
-      const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
-    }else if(extension==="3mf"){
+    if(use3MF){
       const modelData={rgbGrid:new Uint8Array(3),paletteColors:[]};
       const result=await exportSolidModelTo3MF(modelData,filename,"generic","material",{download:false,mesh});
       if(!result?.blob)throw new Error("A 3MF exportáló nem adott vissza fájlt.");
       const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
-    }else throw new Error("Nem támogatott exportformátum.");
+    }else{
+      const result=exportSolidModelToBinarySTL({},filename,{mesh,download:false});
+      if(!result?.blob)throw new Error("Az STL exportáló nem adott vissza fájlt.");
+      const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    }
     setStatus("A javított "+extension.toUpperCase()+" letöltése elindult.");
   }catch(error){setStatus("Export hiba: "+error.message,true);$("exportStl").disabled=false;}
 });
