@@ -56,3 +56,8 @@ test("source capabilities and source coordinate metadata are preserved",()=>{
  assert.equal(value.source.capabilities.nativeHierarchy,true);assert.equal(value.source.capabilities.supportsInstances,true);
  assert.equal(value.source.unit,"meter");assert.equal(value.source.upAxis,"Y");
 });
+
+test("contract normalizes 3MF hexadecimal material colors to RGBA",()=>{
+ const value=createAssemblyDocument({materials:[{id:"red",color:"#FF804080"}],components:[]});
+ assert.deepEqual(value.materials[0].baseColor,[1,128/255,64/255,128/255]);
+});
