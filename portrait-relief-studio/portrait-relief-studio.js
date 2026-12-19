@@ -5,7 +5,7 @@ import {
 import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
-import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "./core/portraitLayerComposer.js";
+import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh } from "./core/portraitReliefMeshBuilder.js";
 import { buildPortraitFrameMesh, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
 import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
@@ -488,6 +488,7 @@ $("addLayer").addEventListener("click",()=>{
   const layer=createPortraitLayer({id,name:"Új réteg "+(state.layerStack.layers.length+1),width:depthMap.width,height:depthMap.height,reliefMm:1});
   state.layerStack.layers.push(layer);selectedLayerId=id;commitEdit("Réteg létrehozása");renderLayerPreview();setStatus("Új üres réteg létrehozva. A maszkfestéshez kapcsold be a rétegmaszk szerkesztését.");
 });
+$("featherLayerMask").addEventListener("click",()=>{const layer=getSelectedLayer();if(!layer)return;beginEdit();featherPortraitLayerMask(layer,{radius:Number($("layerFeatherRadius").value)});commitEdit("Rétegmaszk széleinek lágyítása");renderLayerPreview();});
 $("deleteLayer").addEventListener("click",()=>{
   const stack=state.layerStack;if(!stack||stack.layers.length<=1)return;
   beginEdit();
