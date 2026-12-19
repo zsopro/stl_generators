@@ -167,3 +167,9 @@ A korábbi vertical slice továbbépült két célzott modullal:
 - `ui/meshQualityDiagnosticPanel.js`: a javítás előtti és utáni státuszokat, metrikákat, hibamegállapításokat, változásokat és vizsgálati korlátokat jeleníti meg. A panel nem számít pontszámot, nem módosít geometriát és nem ad gyártási engedélyt.
 
 A két modul elkészült, a hozzájuk tartozó tesztek és `npm run test:qae` CI-kapcsolat bekerült. A tényleges Mesh Repair felülethez történő bekötés még külön integrációs lépés; ezért a QAE panel jelenleg nem tekinthető a felhasználói alkalmazásban aktívnak. A Mesh Repair ötödik szakaszának felhasználói visszaigazolása változatlanul elhalasztott.
+
+## 13. Tényleges Mesh Repair UI-integráció – 2026-12-19
+
+A QAE utóértékelés most már az `import.html` modellimportáló/javító felületén is be van kötve. A felhasználó által kiválasztott, független IMR verifierrel sikeresen ellenőrzött javítás alkalmazása után a rendszer automatikusan értékeli a forrás- és javított munkapéldányt, majd megjeleníti az előtte/utána metrikákat, findingokat, változásokat és korlátokat. A panel új fájl betöltésekor, új hálódiagnosztikánál vagy új javítási jelöltek létrehozásakor törlődik. A QAE hibája nem írhatja felül a sikeres IMR alkalmazás állapotát.
+
+A felületi bekötéshez tartozó regressziós teszt bekerült a QAE tesztparancsba és a GitHub Actions workflow-ba. A tényleges böngészős, Three.js-alapú interakciós tesztelés továbbra is külön manuális ellenőrzési feladat.
