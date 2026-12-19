@@ -410,3 +410,10 @@ test("M4 rejects an excessive layer count before pixel composition",()=>{
   for(let i=0;i<31;i++)stack.layers.push(createPortraitLayer({id:"layer-"+i,width:1,height:1}));
   assert.throws(()=>validatePortraitLayerStack(stack),/Legfeljebb 32/);
 });
+
+test("M7 geometry settings remain in the versioned project state",()=>{
+  const state=createDefaultEditState();
+  state.geometrySettings={reliefWidthMm:90,reliefHeightMm:130,frameShape:"oval",frameProfileStyle:"raised",frameCustomContour:"[[0,0],[1,0],[0,1]]"};
+  const restored=deserializeProjectState(serializeProjectState(state));
+  assert.deepEqual(restored.geometrySettings,state.geometrySettings);
+});
