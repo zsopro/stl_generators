@@ -8,6 +8,13 @@ export async function applyCandidateWithAssessment({ session, candidateId } = {}
   if (candidate.status !== "verified" || candidate.getVerification?.()?.status !== "pass") throw new Error("Utóértékelés csak sikeresen, függetlenül ellenőrzött jelölt alkalmazása után indítható.");
   const sourceMesh = session.getSourceMesh();
   const appliedMesh = await session.applyCandidate(candidateId);
-  const assessment = assessMeshRepairRun({ sourceMesh, candidateMesh: appliedMesh, options: { subjectId: session.id, sourceFormat: session.getSourceMetadata?.()?.format ?? null } });
-  return Object.freeze({ schemaVersion:"qae-applied-mesh-repair-workflow-v1", applied:true, candidateId:candidate.id, mesh:appliedMesh, assessment, assessmentIsAuthoritative:false });
+  let assessment = null, assessmentError = null;
+  try {
+    assessment = assessMeshRepairRun({ sourceMesh, candidateMesh: appliedMesh, options: { subjectId: session.id, sourceFormat: session.getSourceMetadata?.()?.format ?? null } });
+  } catch (error) {
+    // The IMR application has already succeeded. A diagnostic failure must not
+    // misreport or roll back that lifecycle transition.
+    assessmentError = error instanceof Error ? error.message : String(error);
+  }
+  return Object.freeze({ schemaVersion:"qae-applied-mesh-repair-workflow-v1", applied:true, candidateId:candidate.id, mesh:appliedMesh, assessment, assessmentError, assessmentIsAuthoritative:false });
 }
