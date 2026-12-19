@@ -69,11 +69,11 @@ function sceneWithMesh(scene,geometry,{id,name,color,metadata}={}) {
 }
 
 export async function extrudeVectorProfileToScene(documentOrEngine,{
-  objectIds=null,transform={},heightMm,center=false,scene=null,id,name,color
+  objectIds=null,transform={},heightMm,center=false,scene=null,id,name,color,kernel=null
 }={}) {
   const profile=createVectorProfile(documentOrEngine,{objectIds,transform,name:name||"Vector profile"});
-  const kernel=await getManifoldKernel();
-  const geometry=await kernel.extrudeProfile(profile,{heightMm,zOffsetMm:profile.transform.positionMm[2],center});
+  const geometryKernel=kernel||await getManifoldKernel();
+  const geometry=await geometryKernel.extrudeProfile(profile,{heightMm,zOffsetMm:profile.transform.positionMm[2],center});
   const resultScene=sceneWithMesh(scene,geometry,{
     id,name:name||profile.name,color,
     metadata:{m08:{profileSchemaVersion:profile.schemaVersion,sourceDocumentVersion:profile.sourceDocumentVersion,
@@ -86,14 +86,14 @@ export async function extrudeVectorProfileToScene(documentOrEngine,{
 }
 
 /** Adds a derived Manifold Boolean result without mutating the source scene. */
-export async function addParametricBooleanResult(scene,objectIds,operation,{id,name,color}={}) {
+export async function addParametricBooleanResult(scene,objectIds,operation,{id,name,color,kernel=null}={}) {
   validateParametricScene(scene);
   const ids=Array.isArray(objectIds)?objectIds:[];
   if(ids.length!==2||ids[0]===ids[1])throw new TypeError("M08: Boolean művelethez két külön objektum szükséges.");
   const objects=ids.map(objectId=>scene.objects.find(object=>object.id===objectId));
   if(objects.some(object=>!object))throw new Error("M08: a Boolean bemeneti objektum nem található a jelenetben.");
-  const kernel=await getManifoldKernel();
-  const geometry=await kernel.booleanOperation(objects,operation);
+  const geometryKernel=kernel||await getManifoldKernel();
+  const geometry=await geometryKernel.booleanOperation(objects,operation);
   const resultScene=sceneWithMesh(scene,geometry,{
     id,name:name||`Boolean ${operation}`,color,
     metadata:{m08:{operation,sourceObjectIds:ids.slice(),derived:true}}
