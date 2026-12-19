@@ -79,23 +79,27 @@ export function composePortraitLayers(stack,{baseDepthMap=null,baseDepthRangeMm=
   const layerDeltaMm=new Float32Array(pixels);
   const layerIndex=new Int16Array(pixels).fill(-1);
   const coverage=new Uint8ClampedArray(pixels);
+  const backgroundIndex=layers.findIndex(layer=>layer.kind==="background");
   let overlapPixels=0,coveredPixels=0;
   for(let p=0;p<pixels;p++) {
     const base=source?clamp(source[p],0,255)/255*baseDepthRangeMm:0;
     baseDepthMm[p]=base;
-    let bestDelta=-Infinity,bestIndex=-1,bestCoverage=0,covering=0;
+    let weightedDelta=0,totalWeight=0,bestWeight=-1,covering=0,bestIndex=-1;
     for(let i=0;i<layers.length;i++) {
       const layer=layers[i];
       if(!layer.visible||layer.opacity<=0)continue;
       const amount=(layer.mask[p]/255)*layer.opacity;
       if(amount<=0)continue;
       covering++;
+      if(layer.kind==="background")continue;
       const delta=layer.zOffsetMm+layer.reliefMm*amount;
-      if(delta>=bestDelta){bestDelta=delta;bestIndex=i;bestCoverage=amount;}
+      weightedDelta+=delta*amount;totalWeight+=amount;
+      if(amount>=bestWeight){bestWeight=amount;bestIndex=i;}
     }
     if(covering>1)overlapPixels++;
-    const delta=bestIndex>=0?bestDelta:0;
-    if(bestIndex>=0){coveredPixels++;layerIndex[p]=bestIndex;coverage[p]=Math.round(bestCoverage*255);}
+    const delta=totalWeight>0?weightedDelta/totalWeight:0;
+    if(totalWeight>0){coveredPixels++;layerIndex[p]=bestIndex;coverage[p]=Math.round(Math.min(1,totalWeight)*255);}
+    else if(backgroundIndex>=0)layerIndex[p]=backgroundIndex;
     layerDeltaMm[p]=delta;
     depthMm[p]=base+delta;
   }
@@ -113,4 +117,20 @@ export function paintPortraitLayerMask(layer,point,options={}) {
   if(!layer||!(layer.mask instanceof Uint8Array))throw new TypeError("Érvényes portréréteg szükséges.");
   paintMask(layer.mask,layer.width,layer.height,point);
   return layer;
+}
+
+/** A kézzel festett rétegmaszk peremét lágyítja, hogy a relief ne lépcsősen váltson. */
+export function featherPortraitLayerMask(layer,{radius=3}={}) {
+  if(!layer||!(layer.mask instanceof Uint8Array)||layer.mask.length!==layer.width*layer.height)throw new TypeError("Érvényes rétegmaszk szükséges.");
+  const r=Math.max(1,Math.min(32,Math.round(radius))),w=layer.width,h=layer.height,src=layer.mask;
+  const horizontal=new Float32Array(src.length),output=new Uint8Array(src.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let sum=0,count=0;for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;sum+=src[y*w+xx];count++;}
+    horizontal[y*w+x]=sum/count;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let sum=0,count=0;for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;sum+=horizontal[yy*w+x];count++;}
+    output[y*w+x]=Math.round(sum/count);
+  }
+  layer.mask.set(output);return layer;
 }
