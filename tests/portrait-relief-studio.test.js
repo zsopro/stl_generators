@@ -393,3 +393,20 @@ test("M7 viewport adapter maps relief and frame meshes to the shared mm asset co
   assert.equal(asset.unit,"mm");
   assert.equal(asset.metadata.milestone,"M7");
 });
+
+
+test("M5 bounds large image mesh resolution while preserving physical aspect ratio",()=>{
+  const width=1024,height=512,depth=new Uint8Array(width*height).fill(128);
+  const mesh=buildPortraitReliefMesh({width,height,depth},{widthMm:120,maxGridSize:128});
+  assert.ok(mesh.gridWidth<=128&&mesh.gridHeight<=128);
+  assert.equal(mesh.sourceGridWidth,width);
+  assert.equal(mesh.sourceGridHeight,height);
+  assert.ok(Math.abs(mesh.heightMm-60)<1e-6);
+  assert.equal(mesh.validation.valid,true);
+});
+
+test("M4 rejects an excessive layer count before pixel composition",()=>{
+  const stack=createPortraitLayerStack(1,1);
+  for(let i=0;i<31;i++)stack.layers.push(createPortraitLayer({id:"layer-"+i,width:1,height:1}));
+  assert.throws(()=>validatePortraitLayerStack(stack),/Legfeljebb 32/);
+});
