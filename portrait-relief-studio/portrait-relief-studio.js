@@ -7,7 +7,7 @@ import { savePortraitProject, loadPortraitProject } from "./core/portraitProject
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh } from "./core/portraitReliefMeshBuilder.js";
-import { buildPortraitFrameMesh, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
+import { buildPortraitFrameMeshes, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
 import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
 
 const $ = id => document.getElementById(id);
@@ -183,7 +183,7 @@ function syncLayerControls() {
   if(!stack.layers.some(layer=>layer.id===selectedLayerId))selectedLayerId=stack.layers.at(-1)?.id||"";
   select.value=selectedLayerId;
   const layer=getSelectedLayer(),disabled=!layer;
-  for(const id of ["layerVisible","layerOpacity","layerZOffset","layerRelief","deleteLayer","moveLayerUp","moveLayerDown","layerMaskEnabled"])$(id).disabled=disabled;
+  for(const id of ["layerVisible","layerOpacity","layerZOffset","layerRelief","deleteLayer","moveLayerUp","moveLayerDown","layerMaskEnabled","featherLayerMask"])$(id).disabled=disabled;
   if(!layer)return;
   $("layerVisible").checked=layer.visible;
   $("layerOpacity").value=String(layer.opacity);
@@ -226,10 +226,12 @@ function generatePortrait3DPreview(){
    borderMm:Number($("frameBorderMm").value),thicknessMm:Number($("frameThicknessMm").value),cornerRadiusMm:Number($("frameCornerMm").value)};
   const fit=assessPortraitFrameFit({artWidthMm:widthMm,artHeightMm:heightMm,frameWidthMm:frameOptions.widthMm,frameHeightMm:frameOptions.heightMm,
    borderMm:frameOptions.borderMm,clearanceMm:Number($("frameClearanceMm").value),overlapMm:Number($("frameOverlapMm").value)});
-  const frameMesh=buildPortraitFrameMesh(frameOptions);
-  const asset=createPortraitViewportAsset({reliefMesh,frameMesh});
+  const customContour=$("frameCustomContour").value.trim()?JSON.parse($("frameCustomContour").value):null;
+  const frameMeshes=buildPortraitFrameMeshes({...frameOptions,customContour,profileStyle:$("frameProfileStyle").value,
+   profileWidthMm:Number($("frameProfileWidthMm").value),profileHeightMm:Number($("frameProfileHeightMm").value)});
+  const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
-  portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,frameMesh,asset,fit};
+  portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit};
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
    reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
@@ -521,7 +523,7 @@ $("maskEnabled").addEventListener("change",render);
 $("depthBrushEnabled").addEventListener("change",()=>setStatus($("depthBrushEnabled").checked?"Mélységfestő aktív: a mélységtérképen húzással korrigálhatsz.":"Mélységfestő kikapcsolva."));
 updateLabels();updateHistoryButtons();
 
-for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape","frameWidthMm","frameHeightMm","frameBorderMm","frameThicknessMm","frameCornerMm","frameClearanceMm","frameOverlapMm"]){
+for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape","frameWidthMm","frameHeightMm","frameBorderMm","frameThicknessMm","frameCornerMm","frameClearanceMm","frameOverlapMm","frameCustomContour","frameProfileStyle","frameProfileWidthMm","frameProfileHeightMm"]){
  $(id).addEventListener("change",()=>{if(depthMap)generatePortrait3DPreview();});
 }
 $("generate3DPreview").addEventListener("click",generatePortrait3DPreview);
