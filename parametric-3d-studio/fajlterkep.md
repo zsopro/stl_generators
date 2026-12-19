@@ -215,3 +215,11 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - `js/parametric3d/vectorGeometryIntegration.js` – meglévő profil→Manifold→Parametric Scene→Generic Asset adapter; párhuzamos geometriai motor nem készült.
 - `parametric-3d-studio.html` – Vector extrudálás és Vector forgatás műveleti gombok.
 - `tests/m08-vector-geometry-integration.test.js` – izolált geometriai adaptertesztek; a DOM/sessionStorage átadási út külön böngészős elfogadási tesztet igényel.
+
+
+## M10 – Vector profilkonverzió fájljai
+
+- `js/vector/vectorToCompoundProfile.js` – zárt vektorobjektumok validált compoundPath profilokká alakítása, Bézier-lapítás és ellipszis mintavételezés.
+- `tests/vector-to-compound-profile.test.js` – konverziós regressziók (téglalap, lekerekített téglalap, ellipszis, compoundPath-lyukak, polygon, Bézier, nyitott profil elutasítása).
+- `js/vector/editor.js` – a konverziós adapter használata a 3D átadás előtt.
+- `package.json` – új teszt a `test:vector-engine` csomagban.
