@@ -98,7 +98,7 @@ export class ProfileMeshRegenerator {
       if (requestId !== this.requestId || sourceRevision !== this.state.sourceRevision) {
         return { applied: false, stale: true, state: this.getState() };
       }
-      this.checkpoint();
+      // Regeneration materializes the already-checkpointed edit; it is not a second user edit.
       this.state = { ...this.state, mesh, meshSourceRevision: sourceRevision, status: "clean", lastError: null };
       this.emit("regenerated");
       return { applied: true, stale: false, state: this.getState() };
