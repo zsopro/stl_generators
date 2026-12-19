@@ -1,6 +1,6 @@
 # MAIS – M0–M9 fejlesztési terv és megvalósítási napló
 
-Utolsó frissítés: 2026-12-15
+Utolsó frissítés: 2026-12-19
 Repository: `zsopro/stl_generators`
 Branch: `feature/multicolor-3mf`
 
@@ -12,7 +12,8 @@ Branch: `feature/multicolor-3mf`
 - [x] Source coordinate/unit/capability mezők.
 - [x] PBR material és texture referencia mezők.
 - [x] Hierarchia, geometria, anyag és textúra referencia-validáció.
-- [ ] Adapterek teljes átállítása v2-re.
+- [x] 3MF/glTF/GLB/OBJ adapterek v2-kompatibilis assembly komponenseket adnak át.
+- [ ] PLY, textúra payload és teljes instancing erőforrás-megosztás átállítása.
 - [ ] Valós többformátumos fixture- és round-trip teszt.
 
 ## M0 – Felmérés és integrációs tervezés
@@ -26,50 +27,69 @@ Branch: `feature/multicolor-3mf`
 - [x] STL ASCII/bináris, PLY, OBJ és glTF tartalomalapú előzetes felismerése.
 - [x] Kiterjesztés és felismerhető tartalom eltérésének elutasítása.
 - [x] 3MF ZIP-konténer felismerése; a belső OPC/3MF validációt a meglévő importáló végzi.
+- [x] Szintetikus tartalom-alapú fixture tesztek STL/PLY/OBJ/glTF/GLB/3MF felismerésre.
 - [ ] Valós, sérült és határeset formátum-fixture tesztek; teljes M1 lezáró audit.
 
 ## M2 – Belső szerkezet feltérképezése
 - [x] Közös inspector belépési pont.
-- [ ] 3MF package/resource/build gráf natív feldolgozása.
-- [ ] glTF/GLB scene/node/mesh/primitive leképezése.
-- [ ] OBJ object/group/MTL határok megőrzése.
-- [ ] PLY elemek és attribútumok külön kezelése.
+- [x] 3MF resources/build objektumgráf, object nevek és különálló mesh-ek feldolgozása.
+- [x] 3MF components hierarchia és komponens/build transzformációk megőrzése.
+- [x] glTF/GLB scene/node/mesh/primitive leképezése, lokális és világmátrixokkal.
+- [x] OBJ object/group határok és per-face material group hivatkozások megőrzése.
+- [ ] Külső MTL fájlok és textúrák automatikus betöltése.
+- [x] PLY vertex/face és vertex color beolvasása az adapterben.
+- [ ] PLY több objektumos kiterjesztések és attribútumok teljes leképezése.
 
 ## M3 – Assembly és hierarchia
 - [x] Contract szintű parent/child és transzformációs mezők.
 - [x] STL vertex-kapcsolt komponensfelbontás alapja.
-- [ ] 3MF és glTF/GLB hierarchia/instancing adapter.
-- [ ] Transzformációszámítás és ciklus/mélység/duplikáció ellenőrzés adapterenként.
+- [x] 3MF és glTF/GLB hierarchia/transzformáció adapter.
+- [ ] Geometry instancing közös erőforrásként való deduplikálása.
+- [x] 3MF transzformációkompozíció, ciklus- és mélységvédelem.
+- [x] glTF scene world matrix és lokális matrix megőrzése.
+- [ ] Cross-format transzformációs regressziós fixture-ek.
 
 ## M4 – Metaadatok
 - [x] Alap geometriai metaadatok.
 - [x] Contract szintű PBR material, texture és source coordinate mezők.
-- [ ] Adapterek teljes szín-, textúra-, UV-, normál- és egységadat-megőrzése.
+- [x] 3MF alapanyag-színek és forrásegység/koordinátarendszer.
+- [x] glTF PBR anyagok, textúra-hivatkozások, UV/normál/vertex color attribútumok.
+- [x] OBJ per-part UV/normál és anyagcsoport hivatkozások.
+- [x] PLY vertex color megőrzése a közös mesh metaadatban.
+- [ ] Külső textúra payloadok és MTL tartalmak teljes beolvasása.
 
 ## M5 – Előnézet
 - [x] Helyi canvas-alapú kártya-előnézet.
-- [ ] Anyag-/színhelyes miniatűr, textúra és nagy modell worker pipeline.
+- [x] Anyag-/színhelyes miniatűrök.
+- [x] Nagy hálóknál mintavételezett canvas előnézet (max. 1500 háromszög/kártya).
+- [ ] Textúra-képek megjelenítése és háttérszálas preview pipeline.
 - [ ] Kijelölt alkatrész 3D nézetben kiemelése.
 
 ## M6 – Kiválasztó
 - [x] Egyedi/többszörös kijelölés, összes kijelölése/törlése, snapshot.
 - [x] Alkatrésznév szerinti kliensoldali keresés.
-- [ ] Típus-/anyag-/szín szerinti szűrés, csoportos és inverz kijelölés, akadálymentességi audit.
+- [x] Típus-, anyag- és színszűrő.
+- [x] Kijelölés megfordítása és csoport-csomópontok kizárása a közvetlen hálóátadásból.
+- [ ] Teljes billentyűzetes és képernyőolvasós audit.
 
 ## M7 – Editor routing
 - [x] Editorfüggetlen callback és adapter-regiszter alap.
-- [ ] Valós Studio-regiszter integráció.
-- [ ] Geometria/anyag/transzformáció round-trip.
+- [x] Mesh Repair Studio eseményhíd és fogadóoldali integráció.
+- [ ] További szerkesztők regisztrációja, ha a célmodulok editor API-ja elérhető.
+- [x] Kiválasztott mesh world transzformációval történő átadása a Mesh Repair munkaterületnek.
+- [ ] Teljes anyag/attribútum round-trip.
 
 ## M8 – Reassembly és export
 - [x] Kiválasztási snapshot és forrást nem módosító származtatott assembly alap.
-- [ ] 3MF külön objektumos export, STL/OBJ export és veszteségjelzés.
+- [ ] 3MF külön objektumos export, STL/OBJ export és explicit veszteségjelzés.
 - [ ] Reimport és round-trip összehasonlítás.
 
 ## M9 – Tesztelés és stabilizálás
 - [x] Contract v2 egységtesztek hozzáadva.
-- [ ] Minden tesztcsomag tényleges futtatása és CI-eredmény ellenőrzése.
-- [ ] Valós 3MF/OBJ/GLB fixture tesztek.
+- [x] Contract, formátumfelismerés, kiválasztás, routing, reassembly és OBJ inspector tesztek hozzáadva.
+- [ ] GitHub Actions teljes futás sikeres befejezése és eredményellenőrzés.
+- [x] OBJ object/group integrációs teszt.
+- [ ] Valós 3MF/GLB fixture tesztek.
 - [ ] Browser/WebGL/mobil és Bambu Studio kompatibilitási tesztek.
 
 ## Készültségi szabály
