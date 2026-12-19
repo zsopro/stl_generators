@@ -69,3 +69,11 @@
 - Új UI regressziós teszt ellenőrzi az M05 tényleges bekötését; a Manufacturing pipeline teszt külön ellenőrzi a 3D nyomtatási és lézeres M04 utat, valamint a blokkolt preflightot.
 - A `test:qae` már a Manufacturing pipeline integrációs tesztet is futtatja. A QAE workflow teljes `npm test` projektregressziót és export artifact validációt indít.
 - A teljes workflow futás még folyamatban van; addig a fejlesztés nem jelölhető véglegesen elfogadottnak.
+
+## 2026-12-19 – Teljes projektregresszió és exportvalidáció sikeres
+
+- A teljes QAE workflow sikeres: [GitHub Actions run 50509990631](https://github.com/zsopro/stl_generators/actions/runs/50509990631).
+- A workflow telepítette a rögzített projektfüggőségeket, majd lefuttatta a teljes `npm test` parancsot és a `npm run validate:exports` export-artifact validációt.
+- Összesített Node teszteredmény: **446/446 sikeres, 0 sikertelen** a 15 tesztcsoportban. A workflow összes lépése sikeres volt, az exportvalidáció is exit code 0-val zárult.
+- A futás a `0926058702b98fb5126ea77ee25ce034ff0c4c4d` commiton történt. A jelenlegi branch ezt a commitot egy üres diffű, csak commit-metaadatot tartalmazó `1c31130fdd3280431f9525eda562f23158c68f83` commitban követi; a kódtartalom változatlan.
+- Ez az automatizált projektregresszió sikerét igazolja. A böngészős, valós fájlokkal végzett felhasználói teszt, a küszöbök reprezentatív adathalmazon történő kalibrációja, valamint a dokumentáltan nem támogatott vizsgálatok továbbra is nyitottak.
