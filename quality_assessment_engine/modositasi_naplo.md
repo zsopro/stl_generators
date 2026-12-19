@@ -25,3 +25,13 @@
 - A Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva; a fejlesztés ezt a döntést nem változtatja meg.
 - Következő integrációs feladat: a Mesh Repair tényleges felületén a QAE workflow és panel bekötése, majd teljes QAE + IMR regressziós futtatás.
 - A GitHub Actions `QAE Mesh Quality` futás a javított ágon sikeres: 15/15 célzott teszt zöld (run: https://github.com/zsopro/stl_generators/actions/runs/50479694538). A két korábbi sikertelen futás tesztelvárás-/fixture-hibáját javítottuk; a végső futás mind a 15 tesztet sikeresen teljesítette.
+
+
+## 2026-12-19 – QAE bekötése a tényleges Mesh Repair felületbe
+
+- Az `import.html` új QAE eredménykonténert kapott; a mobilbarát stílusok az `css/importWorkspace.css` fájlba kerültek.
+- Az `js/importWorkspace.js` a sikeresen, függetlenül ellenőrzött jelölt alkalmazásához már nem közvetlenül a session metódust hívja, hanem az `applyCandidateWithAssessment()` wrapperen keresztül fut. Az alkalmazott munkapéldány megjelenik, majd automatikusan kirajzolódik a javítás előtti/utáni QAE panel.
+- Ha a QAE diagnosztika kivételt ad, az már sikeresen alkalmazott javítás állapotát nem jelenti hibásnak és nem próbálja visszavonni; a felület külön jelzi a diagnosztikai hibát.
+- Új UI regressziós teszt igazolja a workflow és panel tényleges bekötését; a `test:qae` és a QAE GitHub Actions workflow már futtatja ezt az ellenőrzést is.
+- Új diagnosztikai eredménykonténer elrejtése/ürítése fájlcserénél, új diagnosztikai futtatásnál és új javítási jelöltek generálásánál megtörténik, így korábbi értékelés nem marad látható tévesen.
+- A Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva; automatikus jóváhagyási vagy véglegesítési lépés nem került be.
