@@ -38,7 +38,7 @@ export function mirrorObjects(objects,{axis="x",planeOffsetMm=0,idPrefix="mirror
   return objects.map((source,i)=>{
     const item=clone(source),p=vec(item.transform?.position??[0,0,0],"position"),scale=vec(item.transform?.scale??[1,1,1],"scale");
     item.id=`${idPrefix}-${i+1}`;item.name=`${source.name||"Objektum"} · tükör`;
-    p[index]=2*planeOffsetMm-p[index];scale[index]=-scale[index];
+    p[index]=2*planeOffsetMm-p[index];scale[index]=Math.abs(scale[index]);
     item.transform={...(item.transform||{}),position:p,scale};
     item.groupId=null;item.metadata={...(item.metadata||{}),mirror:{axis,planeOffsetMm}};
     return item;
