@@ -196,3 +196,8 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - `css/parametric3d/studio.css` – párosított Inspector számmező/csúszka stílus.
 - `tests/parametric-3d-studio.test.js` – sémaverzió-kapu és default értékek tesztje.
 - `tests/parametric-studio-controller.test.js` – többobjektumos export: színek, transzformációk és rejtett objektumok kizárása.
+
+- js/parametric3d/componentLibrary.js – verziózott parametrikus komponensdefiníció és példányosítás.
+- js/parametric3d/patternOperations.js – lineáris/radiális mintázás és tükrözés.
+- tests/parametric-component-library.test.js – komponensséma és paramétertartomány tesztek.
+- tests/parametric-pattern-operations.test.js – mintázási és tükrözési tesztek.
