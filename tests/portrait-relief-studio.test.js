@@ -16,6 +16,7 @@ import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relie
 import { buildPortraitFrameMesh, buildPortraitFrameMeshes, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
 import { createPortraitViewportAsset } from "../portrait-relief-studio/adapters/portraitViewportAdapter.js";
 import { validateGenericAsset } from "../js/genericAssetCore.js";
+import { assessPortraitRelief, PORTRAIT_RELIEF_PROFILE_ID } from "../portrait-relief-studio/adapters/portraitQualityAssessmentAdapter.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -429,4 +430,38 @@ test("M5 creates watertight cutouts from the portrait background mask",()=>{
   assert.ok(mesh.cutoutDiagnostics.cutoutCellCount>0);
   assert.ok(mesh.cutoutDiagnostics.solidCellCount<16);
   assert.throws(()=>buildPortraitReliefMesh({width,height,depth:new Uint8Array(width*height)},{cutoutMask:new Uint8Array(width*height).fill(255)}),/egész domborművet/);
+});
+
+
+test("M8 portrait QAE adapter reports valid relief topology without inventing a quality score",()=>{
+  const relief=buildPortraitReliefMesh({width:4,height:4,depth:new Uint8Array(16).fill(120)},{widthMm:40});
+  const result=assessPortraitRelief({reliefMesh:relief,source:{generator:"portrait-relief-studio"}});
+  assert.equal(result.domain,"geometry.portrait-relief");
+  assert.equal(result.profile.id,PORTRAIT_RELIEF_PROFILE_ID);
+  assert.equal(result.status,"pass");
+  assert.equal(result.score,null);
+  assert.equal(result.scoreStatus,"not-calculated");
+  assert.equal(result.metrics.relief.valid,true);
+  assert.ok(result.coverage.performed.includes("portrait.mesh.relief.topology"));
+  assert.ok(result.coverage.unsupported.includes("portrait.semantic-detail-preservation"));
+});
+
+test("M8 portrait QAE blocks invalid relief topology and preserves diagnostic details",()=>{
+  const invalid={positions:new Float32Array([0,0,0,1,0,0,0,1,0]),indices:new Uint32Array([0,1,2])};
+  const result=assessPortraitRelief({reliefMesh:invalid});
+  assert.equal(result.status,"blocked");
+  assert.equal(result.score,null);
+  assert.equal(result.metrics.relief.valid,false);
+  assert.equal(result.findings[0].id,"portrait.mesh.relief.invalid");
+  assert.ok(result.findings[0].evidence.errors.some(x=>x.includes("Nyitott élek")));
+});
+
+test("M8 portrait QAE treats separate closed frame components as informational, not failure",()=>{
+  const relief=buildPortraitReliefMesh({width:3,height:3,depth:new Uint8Array(9).fill(90)},{widthMm:30});
+  const frame=buildPortraitFrameMesh({widthMm:40,heightMm:40,borderMm:4});
+  const result=assessPortraitRelief({reliefMesh:relief,frameMesh:frame});
+  assert.equal(result.status,"warning");
+  assert.equal(result.metrics.relief.valid,true);
+  assert.equal(result.metrics.frame.valid,true);
+  assert.ok(result.findings.some(x=>x.id==="portrait.mesh.separate-components"));
 });
