@@ -246,6 +246,15 @@ async function generatePortrait3DPreview(){
   const customContour=$("frameCustomContour").value.trim()?JSON.parse($("frameCustomContour").value):null;
   const frameMeshes=buildPortraitFrameMeshes({...frameOptions,customContour,profileStyle:$("frameProfileStyle").value,
    profileWidthMm:Number($("frameProfileWidthMm").value),profileHeightMm:Number($("frameProfileHeightMm").value)});
+  const assessment=assessPortraitRelief({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh,
+   source:{generator:"portrait-relief-studio",meshResolution:{width:composed.width,height:composed.height}}});
+  $("qualityStatus").textContent="Geometriai értékelés: "+assessment.status.toUpperCase()+" · "+assessment.findings.length+" megállapítás";
+  $("qualityStatus").dataset.state=assessment.status==="blocked"?"error":assessment.status==="warning"?"warning":"success";
+  $("qualityScore").textContent="1–10 pontozás: "+(PORTRAIT_SCORE_PROFILE.activation.enabled?"aktiválva":"előkészítve, kikapcsolva")+
+   " · jelenlegi eredmény: nincs kalibrált pontszám.";
+  const findingList=$("qualityFindings");findingList.replaceChildren();
+  for(const item of assessment.findings){const li=document.createElement("li");li.textContent="["+item.severity+"] "+item.message;findingList.append(li);}
+  $("qualityCoverage").textContent="Elvégzett: "+assessment.coverage.performed.join(", ")+". Nem támogatott: "+assessment.coverage.unsupported.join(", ")+".";
   const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
   await portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit};
