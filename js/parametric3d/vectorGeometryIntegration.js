@@ -1,0 +1,103 @@
+/**
+ * M08 – Versioned bridge between Vector Document v9 and Parametric Scene v1.
+ * 2D topology remains owned by VectorEngine; 3D solids are produced by the
+ * existing Manifold kernel and stored in the existing Parametric Scene model.
+ */
+import { VERSION as VECTOR_DOCUMENT_VERSION } from "../vector/document.js";
+import { validateCompoundPath } from "../vector/compoundPathValidator.js";
+import { getManifoldKernel } from "./manifoldKernel.js";
+import { createParametricScene, addParametricObject, validateParametricScene } from "./sceneDocument.js";
+import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
+
+export const VECTOR_PROFILE_SCHEMA_VERSION = 1;
+const finite = (value,label) => {
+  const number=Number(value);
+  if(!Number.isFinite(number))throw new TypeError(`M08: ${label} must be finite.`);
+  return number;
+};
+function normalizeTransform(value={}) {
+  const scale=value.scale??[1,1],position=value.positionMm??[0,0,0],rotation=finite(value.rotationDeg??0,"rotationDeg");
+  if(!Array.isArray(scale)||scale.length!==2||!scale.every(v=>Number.isFinite(v)&&v>0))throw new TypeError("M08: XY scale must contain two positive finite values.");
+  if(!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite))throw new TypeError("M08: positionMm must be a finite XYZ vector.");
+  return {scale:[...scale],positionMm:[...position],rotationDeg:rotation};
+}
+function transformPoint(point,transform) {
+  const angle=transform.rotationDeg*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  const x=point.x*transform.scale[0],y=point.y*transform.scale[1];
+  return [x*c-y*s+transform.positionMm[0],x*s+y*c+transform.positionMm[1]];
+}
+
+/**
+ * Converts selected compound paths into even-odd contours.
+ * The caller may pass a VectorEngine or a plain Vector Document v9.
+ */
+export function createVectorProfile(documentOrEngine,{objectIds=null,transform={},name="Vector profile"}={}) {
+  const document=typeof documentOrEngine?.getDocument==="function"?documentOrEngine.getDocument():documentOrEngine;
+  if(!document||document.version!==VECTOR_DOCUMENT_VERSION||!Array.isArray(document.objects))
+    throw new TypeError("M08: Vector Document v9 szükséges a profilátadáshoz.");
+  const selected=objectIds==null?document.objects:document.objects.filter(object=>new Set(Array.isArray(objectIds)?objectIds:[objectIds]).has(object.id));
+  const objects=selected.filter(object=>object.type==="compoundPath");
+  if(!objects.length)throw new Error("M08: nincs kiválasztott compoundPath profil.");
+  const placement=normalizeTransform(transform),contours=[],ringMap=[],sources=[];
+  for(const object of objects) {
+    const report=validateCompoundPath(object);
+    if(!report.valid)throw new Error(`M08: érvénytelen ${object.id} profil: ${report.errors.join(" ")}`);
+    sources.push({objectId:object.id,analysisSource:object.analysisSource??null});
+    for(const ring of object.rings) {
+      const points=ring.points.map(point=>transformPoint(point,placement));
+      if(points.length<3||points.some(point=>!point.every(Number.isFinite)))throw new Error("M08: a transzformáció érvénytelen kontúrt eredményezett.");
+      contours.push(points);
+      ringMap.push({objectId:object.id,ringId:ring.id,role:ring.role,parentRingId:ring.parentRingId??null});
+    }
+  }
+  return {
+    schemaVersion:VECTOR_PROFILE_SCHEMA_VERSION,sourceDocumentVersion:document.version,
+    name:String(name||"Vector profile").slice(0,120),unit:"mm",fillRule:"evenOdd",
+    contours,ringMap,transform:placement,
+    provenance:{sources}
+  };
+}
+
+function sceneWithMesh(scene,geometry,{id,name,color,metadata}={}) {
+  const meshObject={
+    id:id||`m08-extrusion-${Date.now().toString(36)}`,name:name||"Extruded vector profile",
+    type:"mesh",meshData:{positions:Array.from(geometry.positions),indices:Array.from(geometry.indices)},
+    transform:{position:[0,0,0],rotationDeg:[0,0,0],scale:[1,1,1]},
+    color:color||"#60A5FA",visible:true,locked:false,metadata
+  };
+  return scene?addParametricObject(scene,meshObject):addParametricObject(createParametricScene({id:"m08-scene",name:"M08 Vector extrusion"}),meshObject);
+}
+
+export async function extrudeVectorProfileToScene(documentOrEngine,{
+  objectIds=null,transform={},heightMm,center=false,scene=null,id,name,color
+}={}) {
+  const profile=createVectorProfile(documentOrEngine,{objectIds,transform,name:name||"Vector profile"});
+  const kernel=await getManifoldKernel();
+  const geometry=await kernel.extrudeProfile(profile,{heightMm,zOffsetMm:profile.transform.positionMm[2],center});
+  const resultScene=sceneWithMesh(scene,geometry,{
+    id,name:name||profile.name,color,
+    metadata:{m08:{profileSchemaVersion:profile.schemaVersion,sourceDocumentVersion:profile.sourceDocumentVersion,
+      sourceObjectIds:profile.provenance.sources.map(source=>source.objectId),heightMm:geometry.heightMm,
+      profileAreaMm2:geometry.profileAreaMm2,fillRule:profile.fillRule}}
+  });
+  const sceneValidation=validateParametricScene(resultScene);
+  const asset=createGenericAssetFromParametricScene(resultScene);
+  return {profile,geometry,scene:resultScene,sceneValidation,asset};
+}
+
+/** Adds a derived Manifold Boolean result without mutating the source scene. */
+export async function addParametricBooleanResult(scene,objectIds,operation,{id,name,color}={}) {
+  validateParametricScene(scene);
+  const ids=Array.isArray(objectIds)?objectIds:[];
+  if(ids.length!==2||ids[0]===ids[1])throw new TypeError("M08: Boolean művelethez két külön objektum szükséges.");
+  const objects=ids.map(objectId=>scene.objects.find(object=>object.id===objectId));
+  if(objects.some(object=>!object))throw new Error("M08: a Boolean bemeneti objektum nem található a jelenetben.");
+  const kernel=await getManifoldKernel();
+  const geometry=await kernel.booleanOperation(objects,operation);
+  const resultScene=sceneWithMesh(scene,geometry,{
+    id,name:name||`Boolean ${operation}`,color,
+    metadata:{m08:{operation,sourceObjectIds:ids.slice(),derived:true}}
+  });
+  return {scene:resultScene,geometry,sceneValidation:validateParametricScene(resultScene),
+    asset:createGenericAssetFromParametricScene(resultScene)};
+}
