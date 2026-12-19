@@ -118,7 +118,7 @@ $("insertComponentBtn").addEventListener("click",()=>{
     {key:"heightMm",label:"Magasság",unit:"mm",min:5,max:100,default:20}
   ],objects:[
     {id:"base",name:"Talp",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:8,heightMm:3}},
-    {id:"wall",name:"Hátfal",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:3,heightMm:{param:"heightMm"}},transform:{position:[0,2.5,3]}}
+    {id:"wall",name:"Hátfal",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:3,heightMm:{param:"heightMm"}},transform:{position:[0,2.5,height/2+1.5]}}
   ]};
   try{controller.insertComponent(definition,{widthMm:width,heightMm:height});toast("Parametrikus tartó beszúrva.");}
   catch(error){toast(error.message);}
@@ -141,7 +141,7 @@ $("radialPatternBtn").addEventListener("click",()=>{
   const axis=window.prompt("Forgástengely (x, y vagy z):","z");
   try{
     const selectedItem=selected();if(!selectedItem)throw new Error("Nincs kijelölt objektum.");
-    const center=[...selectedItem.transform.position];center[0]-=radius;
+    const center=[...selectedItem.transform.position];const radialAxis=axis.trim().toLowerCase();const radialOffset=radialAxis==="x"?1:radialAxis==="y"?2:0;center[radialOffset]-=radius;
     controller.createPatternSelected("radial",{count,centerMm:center,axis:axis.trim().toLowerCase(),totalAngleDeg:360});
     toast("Radiális mintázat létrehozva.");
   }catch(error){toast(error.message);}
