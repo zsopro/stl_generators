@@ -23,7 +23,7 @@ test("detects glTF JSON content without requiring optional scene arrays",async()
  assert.equal(result.format,"gltf");
 });
 test("detects OBJ geometry declarations",async()=>{
- const obj="# simple mesh\\nv 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3";
+ const obj="# simple mesh\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3";
  assert.equal((await detectAssemblyFileFormat(namedBlob(obj,"mesh.obj"))).format,"obj");
 });
 test("detects ASCII STL content",async()=>{
