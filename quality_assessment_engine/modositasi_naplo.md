@@ -61,3 +61,11 @@
 - Eredmények: alap QAE + Mesh Repair/UI tesztek 19/19; M02–M05 kiegészítő tesztek 9/9; teljes export/Mesh Repair regressziós csomag 99/99.
 - A futás a `4b2454345cfe8bb177e1097d474d150e4c96530e` commitot validálta. A későbbi módosítások dokumentációs kiegészítések; a legfrissebb branch headre ezek után új CI futás indult.
 - Ez automatizált tesztelési siker, nem helyettesíti a böngészős STL/3MF kézi ellenőrzést és a reprezentatív valós gyártási mintákkal végzett kalibrációt.
+
+## 2026-12-19 – M04/M05 alkalmazásszintű integráció
+
+- **M04 / M09 preflight:** a `manufacturingWorkflow.prepare()` most a már lefuttatott M09 validáció és becslés eredményét adja át a QAE adapternek. Nem futtatja le másodszor a validátort vagy becslőt. A `prepare()` mind sikeres, mind blokkolt esetben `assessment` mezőt ad vissza; az export továbbra is csak M09 `readyForExport` állapot mellett történhet.
+- **M05 / Mesh Repair UI:** az import/javító felület a jelöltek QAE előtte/utána eredményét összeveti. Az ajánlási sorrendbe kizárólag teljes, azonos profilú és az IMR verifier által `pass` állapotú jelölt kerülhet. A többi jelölt látható, de kifejezetten nem rangsorolható vagy még nem ellenőrzött jelölésű.
+- Új UI regressziós teszt ellenőrzi az M05 tényleges bekötését; a Manufacturing pipeline teszt külön ellenőrzi a 3D nyomtatási és lézeres M04 utat, valamint a blokkolt preflightot.
+- A `test:qae` már a Manufacturing pipeline integrációs tesztet is futtatja. A QAE workflow teljes `npm test` projektregressziót és export artifact validációt indít.
+- A teljes workflow futás még folyamatban van; addig a fejlesztés nem jelölhető véglegesen elfogadottnak.
