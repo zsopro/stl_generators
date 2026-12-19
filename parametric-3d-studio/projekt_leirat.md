@@ -275,3 +275,13 @@ Az új komponens- és mintázatlogika külön Node teszteket kap. A valós Manif
 - Az extrudálás opcionálisan osztásszámot, csavarási szöget és felső méretarányt fogad; ezzel csavart/kúpos extrudált testek hozhatók létre a közös 2D profilhídból.
 - A forgatási profil sugarának a forgástengely pozitív oldalán kell maradnia; a negatív sugarú pontokat az adapter kifejezetten elutasítja, hogy ne történjen csendes geometriai levágás.
 - A tesztek a Manifold adapterhívásait mockolják; a valós WASM forgatás és csavart extrudálás böngészős elfogadási tesztje továbbra is szükséges.
+
+
+## Vector Editor → Parametrikus 3D Studio átadás (2026-12-19)
+
+- A Vector Editor „Profil küldése 3D-be” művelete átadja a kijelölt, szerkeszthető M06 `compoundPath` profilokat a Parametrikus 3D Studiónak.
+- Az átadás azonos originű böngészőfülek között `sessionStorage`-on történik, verziózott `stlGenerators.vectorStudioHandoff.v1` szerződéssel. Csak a kiválasztott profilobjektumok kerülnek át, nem a teljes vektordokumentum és annak raszteradatai.
+- A Parametrikus 3D Studio extrudálást vagy forgatást kínál. A meglévő `vectorGeometryIntegration.js`, Manifold kernel, Parametric Scene, Generic Asset és közös Export Manager útvonal használatos.
+- Sikeres művelet után a létrejött mesh kijelölődik a 3D jelenetben; a forrás vektorobjektum változatlan marad.
+- Korlát: közvetlen átadás jelenleg csak érvényes M06 `compoundPath` objektumokra engedélyezett. Egyszerű polygon/rect/ellipse/polyline automatikus konverziója, a 3D eredmény visszaszinkronizálása és a böngészős Manifold WASM runtime elfogadási tesztje még hátravan.
+- A magasság és forgatási szög első felületi változata promptos bekérés; később dialógus/Inspector vezérlőre cserélendő.
