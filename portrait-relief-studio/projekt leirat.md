@@ -3,7 +3,7 @@
 **Projekt:** Portré dombormű készítő (Portrait Relief Studio)  
 **Repository:** `zsopro/stl_generators`  
 **Fejlesztési ág:** `feature/multicolor-3mf`  
-**Állapot:** M1–M3 implementálva; M4 rétegkompozíció és első kezelőfelületi integráció elkészült; automatizált regresszió futtatása folyamatban; böngészős elfogadási teszt még hátravan  
+**Állapot:** M1–M7 első implementációja elkészült; automatizált regresszió és integrációs ellenőrzés fut; böngészős, mobilos és sliceres elfogadási teszt még hátravan  
 **Dátum:** 2026-12-15
 
 ## 1. Cél és hatókör
@@ -109,3 +109,18 @@ A core/portraitCustomizationMetrics.js modul kizárólag a portré-specifikus te
 ## M4 – Réteges kompozíció alapmotor
 
 A core/portraitLayerComposer.js első M4 változata DOM-független rétegstack-sémát, háttér- és főportré-réteg alapot, rétegenkénti láthatóságot, opacity-t, Z-offsetet és reliefmagasságot biztosít. A rétegmaszk festése a meglévő portraitImageEngine.paintMask() függvényt használja. A kompozitor a legnagyobb Z-értékű látható réteget rendeli a pixelhez, és lefedettségi/átfedési diagnosztikát ad. Automatikus személy-, arc-, haj- vagy ruhafelismerés nincs benne. A rétegpanel első UI-integrációja elkészült: létrehozás/törlés, sorrendcsere, láthatóság, opacity, Z-offset, reliefmagasság, kézi maszkfestés és külön kompozíciós előnézet. A rétegstack a meglévő projektállapot részeként IndexedDB-be mentődik. A böngészős vizuális elfogadás és a 3D geometriai integráció még hátravan.
+
+
+## 10. M5 – Zárt relief mesh
+
+A `core/portraitReliefMeshBuilder.js` DOM-független, mm-alapú felső felületet, alapfelületet és oldalfalakat épít a kompozit mélységtérképből. A háttér- és ROI-maszk kivágásként is átadható; a kivágások peremén az oldalfalak lezárják a hálót. A builder normálokat, UV-koordinátákat, bounds adatokat és topológiai diagnosztikát készít. Ellenőrzi a véges koordinátákat, indexeket, degenerált háromszögeket, nyitott és nem-manifold éleket. Nagy képeknél 384 mintás alapértelmezett hálófelbontás-korlátot használ a memóriaigény kontrollálására.
+
+## 11. M6 – Parametrikus keret
+
+A `core/portraitFrameGeometry.js` téglalap, lekerekített téglalap, ovális és egyedi XY sokszögkontúrból zárt keretmesh-t készít. A keret külső mérete, peremszélessége, vastagsága, saroklekerekítése állítható. Az opcionális kiemelt díszítőprofil külön zárt mesh-ként jön létre. Az illesztésvizsgálat a relief és a keret belső nyílása közötti hézagot/átfedést jelzi. A keret és a relief külön mesh marad; Boolean összeolvasztás nem része az M6-nak.
+
+## 12. M7 – 3D viewport adapter
+
+A `adapters/portraitViewportAdapter.js` a közös `ThreeViewport` és a verziózott, mm-alapú `Generic Asset` szerződés felé alakítja a reliefet, keretet és opcionális profilt. A Three.js viewport csak a 3D előnézet használatakor töltődik be, így betöltési hiba nem állítja le a 2D szerkesztőt. A meglévő OrbitControls biztosítja az orbit/zoom/pan és mobil gesztusvezérlést. A geometriai paraméterek a projektállapotban mentődnek, és az Undo/Redo visszaállításakor újragenerálódnak.
+
+**Fontos korlát:** a M5/M6 hálók külön-külön zárt mesh-ek, de a keret és a relief között még nincs Boolean unió. Az M8 export és teljes export-round-trip külön mérföldkő.
