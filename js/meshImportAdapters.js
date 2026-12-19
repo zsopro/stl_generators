@@ -119,26 +119,90 @@ async function readPLY(file) {
 async function readGLTF(file) {
   const THREE=await import("three");
   const { GLTFLoader }=await import("three/addons/loaders/GLTFLoader.js");
-  const loader=new GLTFLoader();const buffer=await file.arrayBuffer();
+  const loader=new GLTFLoader(),buffer=await file.arrayBuffer();
   const gltf=await new Promise((resolve,reject)=>{
     if(file.name.toLowerCase().endsWith(".glb"))loader.parse(buffer,"",resolve,reject);
     else loader.parse(new TextDecoder().decode(buffer),new URL(".",location.href).href,resolve,reject);
   });
-  const scene=gltf.scene||gltf.scenes?.[0];if(!scene)throw new Error("A glTF fájl nem tartalmaz megjeleníthető jelenetet.");
-  scene.updateMatrixWorld(true);const positions=[],indices=[],materials=[],triangleMaterials=[],vertexColors=[],uvs=[],normals=[];let hasVertexColors=false,hasUvs=false,hasNormals=false;
-  scene.traverse(object=>{
-    if(!object.isMesh||!object.geometry?.attributes?.position)return;
-    const geometry=object.geometry,index=geometry.index,position=geometry.attributes.position,color=geometry.attributes.color,uv=geometry.attributes.uv,normal=geometry.attributes.normal,normalMatrix=new THREE.Matrix3().getNormalMatrix(object.matrixWorld),base=positions.length/3;
-    for(let i=0;i<position.count;i++){const p=new THREE.Vector3();p.fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);positions.push(p.x,p.y,p.z);if(color){const c=new THREE.Color();c.fromBufferAttribute(color,i);vertexColors.push(c.r,c.g,c.b);hasVertexColors=true;}else vertexColors.push(1,1,1);if(uv){uvs.push(uv.getX(i),uv.getY(i));hasUvs=true;}else uvs.push(0,0);if(normal){const n=new THREE.Vector3().fromBufferAttribute(normal,i).applyMatrix3(normalMatrix).normalize();normals.push(n.x,n.y,n.z);hasNormals=true;}else normals.push(0,0,0);}
-    const materialList=Array.isArray(object.material)?object.material:[object.material];
-    for(const mat of materialList){const col=mat?.color;materials.push({name:mat?.name||"Material",color:col?"#"+col.getHexString():"#cccccc"});}
-    const groups=geometry.groups?.length?geometry.groups:[{start:0,count:index?index.count:position.count,materialIndex:0}];
-    for(const group of groups){const matIndex=materials.length-materialList.length+(group.materialIndex||0),start=group.start,end=group.start+group.count;for(let i=start;i+2<end;i+=3){indices.push(base+(index?index.getX(i):i),base+(index?index.getX(i+1):i+1),base+(index?index.getX(i+2):i+2));triangleMaterials.push(matIndex);}}
-  });
+  const scene=gltf.scene||gltf.scenes?.[0];
+  if(!scene)throw new Error("A glTF fájl nem tartalmaz megjeleníthető jelenetet.");
+  scene.updateMatrixWorld(true);
+  const positions=[],indices=[],materials=[],triangleMaterials=[],vertexColors=[],uvs=[],normals=[],assemblyParts=[];
+  const materialIds=new Map();
+  let hasVertexColors=false,hasUvs=false,hasNormals=false;
+  const getMaterialId=material=>{
+    if(!material)return null;
+    if(!materialIds.has(material.uuid)){
+      const id="gltf-material-"+(materials.length+1),color=material.color;
+      materialIds.set(material.uuid,id);
+      materials.push({id,name:material.name||id,baseColor:color?[color.r,color.g,color.b,material.opacity??1]:null,
+        metallicFactor:Number.isFinite(material.metalness)?material.metalness:null,
+        roughnessFactor:Number.isFinite(material.roughness)?material.roughness:null,
+        opacity:Number.isFinite(material.opacity)?material.opacity:1,
+        metadata:{transparent:Boolean(material.transparent),side:material.side}});
+    }
+    return materialIds.get(material.uuid);
+  };
+  const makeBounds=points=>{
+    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<points.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],points[i+a]);max[a]=Math.max(max[a],points[i+a]);}
+    if(!points.length)return {min:[0,0,0],max:[0,0,0],size:[0,0,0]};
+    return {min,max,size:max.map((v,i)=>v-min[i])};
+  };
+  const walk=(object,parentId=null)=>{
+    const geometry=object.isMesh?object.geometry:null;
+    const position=geometry?.attributes?.position;
+    const hasNode=Boolean(object!==scene&&(object.children?.length||position));
+    const id=hasNode?"gltf-node-"+object.uuid:parentId;
+    if(hasNode){
+      const localMatrix=object.matrix.toArray(),worldMatrix=object.matrixWorld.toArray();
+      const part={id,name:object.name||object.type||"Scene node",kind:position?"mesh":"node",parentId,
+        transform:{localMatrix,worldMatrix},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,
+        sourceRef:{nodeUuid:object.uuid},metadata:{nodeType:object.type,visible:object.visible}};
+      if(position){
+        const index=geometry.index,vertexCount=position.count,localPositions=[],localIndices=[],partMaterialIds=[];
+        for(let i=0;i<vertexCount;i++)localPositions.push(position.getX(i),position.getY(i),position.getZ(i));
+        const total=index?index.count:vertexCount,groups=geometry.groups?.length?geometry.groups:[{start:0,count:total,materialIndex:0}];
+        const materialList=Array.isArray(object.material)?object.material:[object.material];
+        const localTriangleMaterials=[];
+        for(const group of groups){
+          const material=materialList[group.materialIndex||0],materialId=getMaterialId(material);
+          if(materialId&&!partMaterialIds.includes(materialId))partMaterialIds.push(materialId);
+          const start=group.start,end=group.start+group.count;
+          for(let i=start;i+2<end;i+=3){
+            const a=index?index.getX(i):i,b=index?index.getX(i+1):i+1,d=index?index.getX(i+2):i+2;
+            if(a>=vertexCount||b>=vertexCount||d>=vertexCount)throw new Error("A glTF primitive érvénytelen vertex indexet tartalmaz.");
+            localIndices.push(a,b,d);localTriangleMaterials.push(materialId);
+          }
+        }
+        part.geometry={positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)};
+        part.bounds=makeBounds(localPositions);part.vertexCount=vertexCount;part.triangleCount=localIndices.length/3;part.materialIds=partMaterialIds;
+        part.metadata.triangleMaterialIds=localTriangleMaterials;
+        const normal=geometry.attributes.normal,color=geometry.attributes.color,uv=geometry.attributes.uv;
+        if(normal||color||uv){
+          part.metadata.attributes={normals:Boolean(normal),colors:Boolean(color),uvs:Boolean(uv)};
+        }
+        const normalMatrix=new THREE.Matrix3().getNormalMatrix(object.matrixWorld),base=positions.length/3;
+        for(let i=0;i<position.count;i++){
+          const p=new THREE.Vector3().fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);positions.push(p.x,p.y,p.z);
+          if(color){const v=new THREE.Color().fromBufferAttribute(color,i);vertexColors.push(v.r,v.g,v.b);hasVertexColors=true;}else vertexColors.push(1,1,1);
+          if(uv){uvs.push(uv.getX(i),uv.getY(i));hasUvs=true;}else uvs.push(0,0);
+          if(normal){const n=new THREE.Vector3().fromBufferAttribute(normal,i).applyMatrix3(normalMatrix).normalize();normals.push(n.x,n.y,n.z);hasNormals=true;}else normals.push(0,0,0);
+        }
+        for(const group of groups){const material=materialList[group.materialIndex||0],materialId=getMaterialId(material),start=group.start,end=group.start+group.count;
+          for(let i=start;i+2<end;i+=3){indices.push(base+(index?index.getX(i):i),base+(index?index.getX(i+1):i+1),base+(index?index.getX(i+2):i+2));triangleMaterials.push(materialId?materials.findIndex(x=>x.id===materialId):-1);}
+        }
+      }
+      assemblyParts.push(part);
+    }
+    for(const child of object.children||[])walk(child,hasNode?id:parentId);
+  };
+  walk(scene,null);
   if(!indices.length)throw new Error("A glTF/GLB fájl nem tartalmaz háromszöghálót.");
-  return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,materials,triangleMaterials,vertexColors:hasVertexColors?vertexColors:null,uvs:hasUvs?uvs:null,normals:hasNormals?normals:null,importWarnings:["A glTF/GLB jelenet geometriája és alapanyagai beolvasva. Textúrafájlok és csontozott animációk megőrzése a jelenlegi háló-javító adatmodellben még nem támogatott."]});
+  return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,
+    materials,triangleMaterials,vertexColors:hasVertexColors?vertexColors:null,uvs:hasUvs?uvs:null,normals:hasNormals?normals:null,
+    assemblyParts,importWarnings:["A glTF/GLB scene-, node-, mesh-, primitive- és lokális/world transzformációs adatok megőrzésre kerültek. Külső erőforrások, textúraképek és csontozott animációk teljes round-trip támogatása külön feladat."]});
 }
-
 export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
   if(file.size>MESH_IMPORT_LIMITS.maxFileBytes)throw new Error("A fájlméret túllépi a biztonsági korlátot ("+MESH_IMPORT_LIMITS.maxFileBytes.toLocaleString("hu-HU")+" bájt).");
