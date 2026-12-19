@@ -446,7 +446,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     const instanceId = "3mf-instance-" + (++instanceSequence);
     if (object.type === "components") {
       assemblyParts.push({id:instanceId,name:object.name,kind:"group",parentId,
-        transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,
+        transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,selectable:false,
         sourceRef:{objectId:String(objectId)}});
       const nextAncestry = [...ancestry, objectId];
       for (const component of object.components) {
@@ -471,7 +471,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},
       geometry:{positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)},
       bounds:boundsForPart(localPositions),triangleCount:localIndices.length/3,vertexCount:localPositions.length/3,
-      materialIds:[...materialIds],sourceRef:{objectId:String(objectId)},metadata:{triangleMaterialIndices:localMaterialIndices}});
+      materialIds:[...materialIds],selectable:localIndices.length>0,sourceRef:{objectId:String(objectId)},metadata:{triangleMaterialIndices:localMaterialIndices}});
     const base = positions.length / 3, vertexMapForWorld = new Array(object.vertices.length).fill(-1);
     for (let vertexIndex = 0; vertexIndex < object.vertices.length; vertexIndex++) {
       const vertex = object.vertices[vertexIndex];
