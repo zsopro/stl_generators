@@ -97,9 +97,10 @@ export function composePortraitLayers(stack,{baseDepthMap=null,baseDepthRangeMm=
       if(amount>=bestWeight){bestWeight=amount;bestIndex=i;}
     }
     if(covering>1)overlapPixels++;
+    if(covering>0)coveredPixels++;
     const delta=totalWeight>0?weightedDelta/totalWeight:0;
-    if(totalWeight>0){coveredPixels++;layerIndex[p]=bestIndex;coverage[p]=Math.round(Math.min(1,totalWeight)*255);}
-    else if(backgroundIndex>=0)layerIndex[p]=backgroundIndex;
+    if(totalWeight>0){layerIndex[p]=bestIndex;coverage[p]=Math.round(Math.min(1,totalWeight)*255);}
+    else if(backgroundIndex>=0){layerIndex[p]=backgroundIndex;coverage[p]=Math.round(layers[backgroundIndex].opacity*255);}
     layerDeltaMm[p]=delta;
     depthMm[p]=base+delta;
   }
