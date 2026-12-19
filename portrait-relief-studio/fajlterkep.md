@@ -51,28 +51,19 @@ portrait-relief-studio/
 | `js/exportDiagnostics.js` | Mesh/export diagnosztika |
 | `js/threeMFValidator.js` | 3MF validáció |
 | `js/undoManager.js` | Közös 20 lépéses Undo/Redo megoldás mintája |
-| `tests/portrait-relief-studio.test.js` | M1–M3 motor-, customization-, worker-fallback-, mentési és DOM-kapcsolati regressziós tesztek |
+| `tests/portrait-relief-studio.test.js` | M1–M7 motor-, customization-, worker-fallback-, mesh-, keret-, adapter- és mentési regressziós tesztek |
 | `.github/workflows/portrait-relief-studio-regression.yml` | Ág-specifikus szintaxis- és regressziós CI |
 
-## Következő saját modulok – tervezett
+## Következő saját modulok – M8+ tervezett
 
 ```text
 portrait-relief-studio/
-├── core/
-│   ├── layerComposer.js
-│   ├── reliefMeshBuilder.js
-│   ├── frameGeometry.js
-│   └── portraitValidation.js
 ├── adapters/
-│   ├── imageAnalysisAdapter.js
-│   ├── threeViewportAdapter.js
-│   ├── qualityAssessmentAdapter.js
-│   ├── exportAdapter.js
-│   └── aiProviderAdapter.js  # csak későbbi, opcionális interfész
+│   ├── qualityAssessmentAdapter.js # M8 – közös QAE adapter
+│   ├── exportAdapter.js            # M8 – STL/3MF export adapter
+│   └── aiProviderAdapter.js        # csak későbbi, opcionális interfész
 └── ui/
-    ├── layerPanel.js
-    ├── framePanel.js
-    └── qualityPanel.js
+    └── qualityPanel.js             # M8 – minőségértékelési felület
 ```
 
 ## Felelősségi szabályok
