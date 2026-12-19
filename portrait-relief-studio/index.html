@@ -119,6 +119,27 @@ initializePlatformHeader("parametric3d");
         <label class="prs-check"><input id="layerMaskEnabled" type="checkbox" disabled> Aktív réteg maszkjának festése</label><div class="prs-control"><label for="layerFeatherRadius">Maszkperem lágyítási sugara (px)</label><input id="layerFeatherRadius" type="number" min="1" max="32" value="3"></div><button id="featherLayerMask" type="button" disabled>Maszkperem lágyítása</button>
         <p class="prs-hint">A maszkfestéshez használd a fenti ecsetméretet és a „Háttér kijelölése / Maszk törlése” eszközöket. A réteg csak a maszkolt pixeleken módosítja a mélységet.</p>
       </section>
+      <section class="prs-group prs-geometry-group">
+        <h2>8. M5–M7 · 3D geometria és keret</h2>
+        <div class="prs-control"><label for="reliefWidthMm">Dombormű szélessége (mm)</label><input id="reliefWidthMm" type="number" min="10" max="300" step="1" value="100"></div>
+        <div class="prs-control"><label for="reliefHeightMm">Dombormű magassága (mm)</label><input id="reliefHeightMm" type="number" min="10" max="300" step="1" value="150"></div>
+        <div class="prs-control"><label for="baseThicknessMm">Alapvastagság (mm)</label><input id="baseThicknessMm" type="number" min="0.8" max="20" step="0.2" value="2"></div>
+        <h3 class="prs-subheading">Keret méretezése</h3>
+        <label class="prs-control" for="frameShape">Keret alakja<select id="frameShape"><option value="rectangle">Téglalap</option><option value="rounded">Lekerekített</option><option value="oval">Ovális</option><option value="custom">Egyedi kontúr</option></select></label>
+        <div class="prs-control"><label for="frameWidthMm">Keret szélessége (mm)</label><input id="frameWidthMm" type="number" min="10" max="350" value="110"></div>
+        <div class="prs-control"><label for="frameHeightMm">Keret magassága (mm)</label><input id="frameHeightMm" type="number" min="10" max="350" value="160"></div>
+        <div class="prs-control"><label for="frameBorderMm">Peremszélesség (mm)</label><input id="frameBorderMm" type="number" min="1" max="30" step="0.5" value="5"></div>
+        <div class="prs-control"><label for="frameThicknessMm">Keretvastagság (mm)</label><input id="frameThicknessMm" type="number" min="0.8" max="20" step="0.2" value="3"></div>
+        <div class="prs-control"><label for="frameCornerMm">Saroklekerekítés (mm)</label><input id="frameCornerMm" type="number" min="0" max="30" step="0.5" value="5"></div>
+        <div class="prs-control"><label for="frameClearanceMm">Illesztési hézag (mm)</label><input id="frameClearanceMm" type="number" min="0" max="3" step="0.1" value="0.2"></div>
+        <div class="prs-control"><label for="frameOverlapMm">Átfedés (mm)</label><input id="frameOverlapMm" type="number" min="0" max="10" step="0.1" value="0.5"></div>
+        <label class="prs-control" for="frameCustomContour">Egyedi kontúr pontjai (JSON, opcionális)<textarea id="frameCustomContour" rows="3" placeholder="[[0,0],[1,0],[1,1],[0,1]]"></textarea></label>
+        <label class="prs-control" for="frameProfileStyle">Díszítőprofil<select id="frameProfileStyle"><option value="none">Nincs</option><option value="raised">Kiemelt</option><option value="bevel">Ferde</option><option value="rounded">Lekerekített</option></select></label>
+        <div class="prs-control"><label for="frameProfileWidthMm">Profil szélessége (mm)</label><input id="frameProfileWidthMm" type="number" min="0" max="20" step="0.2" value="2"></div>
+        <div class="prs-control"><label for="frameProfileHeightMm">Profil magassága (mm)</label><input id="frameProfileHeightMm" type="number" min="0" max="10" step="0.2" value="1"></div>
+        <button id="generate3DPreview" type="button" class="prs-primary">3D előnézet frissítése</button>
+        <p id="geometryStatus" class="prs-statusline" role="status">A 3D geometria a kép betöltése után készíthető el.</p>
+      </section>
       <section class="prs-group">
         <h2>8. Export és állapot</h2>
         <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
@@ -131,6 +152,7 @@ initializePlatformHeader("parametric3d");
         <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia + kézi korrekció</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
       </section>
       <article class="prs-preview-card prs-layer-preview"><header><h2>Rétegkompozíció előnézete</h2><span>M4 · alapmélység + rétegek</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="layerCanvas" width="640" height="480"></canvas><p id="layerPlaceholder">A rétegkompozíció a kép betöltése után jelenik meg.</p></div><p id="layerSummary" class="prs-muted">Nincs aktív rétegstack.</p></article>
+      <article class="prs-preview-card prs-3d-preview"><header><h2>3D dombormű és keret</h2><span>M5–M7 · mm-alapú hálók</span></header><div id="portrait3DViewport" class="prs-3d-viewport" aria-label="Interaktív 3D portré előnézet"></div><p class="prs-muted">Forgatás, nagyítás és pásztázás a 3D nézetben.</p></article>
       <section class="prs-analysis">
         <h2>Tónuseloszlás</h2><canvas id="histogramCanvas" width="512" height="100" aria-label="A feldolgozott kép tónushisztogramja"></canvas>
         <p id="analysisSummary">A hisztogram a látható képpontok fényességeloszlását mutatja.</p>
