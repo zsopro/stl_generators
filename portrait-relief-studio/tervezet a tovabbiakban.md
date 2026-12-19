@@ -127,12 +127,20 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Blokkoló topológiai hibák és különálló mesh-komponensek megkülönböztetése.
 - [x] Kalibrálatlan 1–10 pontszám elhagyása; score=null marad.
 - [ ] QAE eredmény megjelenítése a szerkesztő UI-ban.
-- [ ] Quality Assessment Engine adapter.
+- [ ] Quality Assessment Engine adapter – a jelenlegi adapter csak a közös eredményborítékot használja, a teljes QAE pontozási/kalibrációs szolgáltatást még nem.
 
 - [ ] Nem véges koordináták, degenerált háromszögek, nyitott élek, nemmanifold élek, normálirány és komponensek teljes ellenőrzése.
 - STL/3MF export adapter.
 - Exportált állomány visszaolvasása és validálása.
 - Sikertelen ellenőrzés esetén nincs „nyomtatható/kész” státusz.
+
+## 2026-12-19 – 1–7. mérföldkövek auditja és pontozás-előkészítés
+
+- M1–M7 fő motorjai és tesztjei a jelenlegi ágon már megtalálhatók; ezeket nem implementáljuk újra.
+- Nyitott M1–M7 elfogadási feladatok: valós tesztképek, EXIF-orientáció és hibás képfájlok, desktop/mobil böngészős teszt, valós portréfotókon vizuális összehasonlítás, tényleges WebGL és slicer-elfogadás.
+- A DOM–HTML ID regressziós teszt regexeit javítottuk: a korábbi minták literális backslash-karaktert kerestek, így a teszt üres találati halmazzal is sikeres lehetett.
+- Új `core/portraitQualityScoringProfile.js`: előkészített 1–10 skála, 6 súlyozott dimenzió, aktiválási kapu és kalibrációs követelmények. A pontozás kikapcsolt állapotú; nincs becsült vagy kitalált minőségi pontszám.
+- A Portrait workflow-t a következő kódváltozás után újra kell futtatni; a korábbi sikeres futás a `7038009` commitot ellenőrizte.
 
 ## M9 – Optimalizálás és kiadás
 
