@@ -152,3 +152,13 @@ quality_assessment_engine/
 ## 7. Fájltérkép karbantartása
 
 Minden új fájl létrehozásakor, áthelyezésekor vagy törlésekor ezt a térképet frissíteni kell. A tervezett és tényleges állapotot egyértelműen külön kell választani.
+
+
+## 8. Újonnan létrehozott QAE integrációs fájlok
+
+- `core/meshRepairAssessmentWorkflow.js` – a sikeresen, függetlenül ellenőrzött Mesh Repair jelölt alkalmazása után automatikusan lefuttatja az előtte/utána QAE értékelést; az IMR életciklusát nem módosítja.
+- `ui/meshQualityDiagnosticPanel.js` – DOM-alapú, hozzáférhető diagnosztikai panel és tesztelhető view-model; megjeleníti az előtte/utána metrikákat, findingokat, változásokat és korlátozásokat.
+- `../tests/quality-assessment-diagnostic-panel.test.js` – view-model és utóértékelési munkafolyamat integrációs tesztjei.
+- `npm run test:qae` már a fenti modulok szintaxis- és regressziós ellenőrzését is tartalmazza.
+
+A panel renderelőjét a Mesh Repair felületének integrációs pontján kell meghívni; a munkafolyamat a `session.applyCandidate()` helyett használható, így az alkalmazást követő újraértékelés nem marad opcionális a bekötött útvonalon. A régi IMR API változatlanul megmarad.
