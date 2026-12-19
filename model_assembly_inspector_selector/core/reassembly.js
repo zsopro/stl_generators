@@ -55,5 +55,5 @@ export function buildSelectedMesh(source,componentsOrIds){
   triangleCount:indices.length/3,bounds:{min,max,size:max.map((v,i)=>v-min[i])},
   format:source.source?.format||"unknown",unit:source.source?.unit||"unknown",sourceName:source.name||source.source?.name||"Selected assembly",
   materials:source.materials||[],triangleMaterials:Uint32Array.from(triangleMaterials),
-  partial:source.metadata?.partial===true,importWarnings:[...(source.warnings||[])]};
+  partial:source.metadata?.partial===true,importWarnings:[...(source.warnings||[]),"A kiválasztott alkatrészek a mesh-alapú szerkesztőben egy hálóvá egyesülnek. Az eredeti assembly objektumhatárai a forrás assemblyben megmaradnak, de a javító/exportáló munkafolyamat nem garantálja azok megőrzését."]};
 }
