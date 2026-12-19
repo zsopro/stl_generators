@@ -28,34 +28,35 @@ function transformPoint(point,transform) {
 }
 
 /**
- * Converts selected compound paths into even-odd contours.
- * The caller may pass a VectorEngine or a plain Vector Document v9.
+ * Each source compoundPath is a separate filled region. Its own rings use
+ * even-odd semantics (so holes survive); different source objects are unioned
+ * later by the Manifold CrossSection backend rather than XORed together.
  */
 export function createVectorProfile(documentOrEngine,{objectIds=null,transform={},name="Vector profile"}={}) {
   const document=typeof documentOrEngine?.getDocument==="function"?documentOrEngine.getDocument():documentOrEngine;
   if(!document||document.version!==VECTOR_DOCUMENT_VERSION||!Array.isArray(document.objects))
     throw new TypeError("M08: Vector Document v9 szükséges a profilátadáshoz.");
-  const selected=objectIds==null?document.objects:document.objects.filter(object=>new Set(Array.isArray(objectIds)?objectIds:[objectIds]).has(object.id));
+  const requested=objectIds==null?null:new Set(Array.isArray(objectIds)?objectIds:[objectIds]);
+  const selected=requested?document.objects.filter(object=>requested.has(object.id)):document.objects;
   const objects=selected.filter(object=>object.type==="compoundPath");
   if(!objects.length)throw new Error("M08: nincs kiválasztott compoundPath profil.");
-  const placement=normalizeTransform(transform),contours=[],ringMap=[],sources=[];
+  const placement=normalizeTransform(transform),contours=[],contourGroups=[],ringMap=[],sources=[];
   for(const object of objects) {
     const report=validateCompoundPath(object);
     if(!report.valid)throw new Error(`M08: érvénytelen ${object.id} profil: ${report.errors.join(" ")}`);
     sources.push({objectId:object.id,analysisSource:object.analysisSource??null});
+    const groupContours=[];
     for(const ring of object.rings) {
       const points=ring.points.map(point=>transformPoint(point,placement));
       if(points.length<3||points.some(point=>!point.every(Number.isFinite)))throw new Error("M08: a transzformáció érvénytelen kontúrt eredményezett.");
-      contours.push(points);
+      contours.push(points);groupContours.push(points);
       ringMap.push({objectId:object.id,ringId:ring.id,role:ring.role,parentRingId:ring.parentRingId??null});
     }
+    contourGroups.push({objectId:object.id,contours:groupContours});
   }
-  return {
-    schemaVersion:VECTOR_PROFILE_SCHEMA_VERSION,sourceDocumentVersion:document.version,
+  return {schemaVersion:VECTOR_PROFILE_SCHEMA_VERSION,sourceDocumentVersion:document.version,
     name:String(name||"Vector profile").slice(0,120),unit:"mm",fillRule:"evenOdd",
-    contours,ringMap,transform:placement,
-    provenance:{sources}
-  };
+    contours,contourGroups,ringMap,transform:placement,provenance:{sources}};
 }
 
 function sceneWithMesh(scene,geometry,{id,name,color,metadata}={}) {

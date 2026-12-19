@@ -87,19 +87,30 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
       const height=Number(heightMm),zOffset=Number(zOffsetMm);
       if(!Number.isFinite(zOffset))throw new TypeError("A Z eltolás véges mm érték legyen.");
       if(!Number.isFinite(height)||height<=0)throw new RangeError("Az extrudálási vastagság pozitív, véges mm érték legyen.");
-      const contours=profile?.contours;
-      if(!Array.isArray(contours)||!contours.length)throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúr szükséges.");
-      for(let i=0;i<contours.length;i++){
-        const ring=contours[i];
+      const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length
+        ?profile.contourGroups.map(group=>group?.contours):[profile?.contours];
+      if(!groups.length||groups.some(group=>!Array.isArray(group)||!group.length))throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúrcsoport szükséges.");
+      for(const group of groups)for(let i=0;i<group.length;i++){
+        const ring=group[i];
         if(!Array.isArray(ring)||ring.length<3||!ring.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)))
-          throw new TypeError(`Az extrudálási profil ${i+1}. kontúrja hibás vagy nem véges koordinátát tartalmaz.`);
+          throw new TypeError(`Az extrudálási profil kontúrja (${i+1}) hibás vagy nem véges koordinátát tartalmaz.`);
       }
       const wasm=await getWasm();
       if(typeof wasm.CrossSection?.evenOdd!=="function")throw new Error("A telepített Manifold build nem támogatja a CrossSection.evenOdd API-t.");
       let crossSection=null,result=null;
       try{
-        crossSection=wasm.CrossSection.evenOdd(contours);
-        if(crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az extrudálási profil üres vagy nulla területű.");
+        for(const contours of groups){
+          const part=wasm.CrossSection.evenOdd(contours);
+          if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("Az extrudálási profil üres vagy nulla területű.");}
+          if(!crossSection)crossSection=part;
+          else{
+            const merged=crossSection.add(part);
+            if(merged!==crossSection)crossSection.delete?.();
+            if(merged!==part)part.delete?.();
+            crossSection=merged;
+          }
+        }
+        if(!crossSection||crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az egyesített extrudálási profil üres vagy nulla területű.");
         result=crossSection.extrude(height,0,0,1,center===true);
         if(zOffset!==0){const shifted=result.translate([0,0,zOffset]);if(shifted!==result)result.delete?.();result=shifted;}
         assertStatus(wasm,result,"extrudálás");

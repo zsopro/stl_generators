@@ -11,6 +11,10 @@ const documentWithHole=()=>({version:9,name:"Donut profile",width:30,height:30,o
     ring("hole","hole","outer",[[5,5],[5,10],[10,10],[10,5]])
   ],analysisSource:{kind:"m06-image-analysis",regionId:7}
 }]});
+const documentWithTwoProfiles=()=>({version:9,name:"Two profiles",width:40,height:30,objects:[
+  ...documentWithHole().objects,
+  {id:"island",type:"compoundPath",rings:[ring("island-outer","outer",null,[[15,0],[30,0],[30,15],[15,15]])]}
+]});
 
 class FakeManifold {
   constructor(){this.deleted=false;}
@@ -24,11 +28,12 @@ class FakeManifold {
 }
 function fakeKernelModule(seen){
   class FakeCrossSection {
-    constructor(contours){this.contours=contours;seen.contours=contours;}
+    constructor(contours){this.contours=contours;seen.sections=(seen.sections||[]).concat([contours]);}
     isEmpty(){return false;}
     area(){return 375;}
+    add(other){seen.unionCalls=(seen.unionCalls||0)+1;return new FakeCrossSection([...this.contours,...other.contours]);}
     extrude(height,nDivisions,twist,scaleTop,center){seen.extrude={height,nDivisions,twist,scaleTop,center};return new FakeManifold();}
-    delete(){seen.crossSectionDeleted=true;}
+    delete(){seen.crossSectionDeleted=(seen.crossSectionDeleted||0)+1;}
     static evenOdd(contours){return new FakeCrossSection(contours);}
   }
   return {setup(){seen.setup=(seen.setup||0)+1;},CrossSection:FakeCrossSection,ErrorStatus:{NoError:0}};
@@ -38,6 +43,7 @@ test("M08 profile adapter preserves compound holes, provenance and explicit XY t
   const profile=createVectorProfile(documentWithHole(),{transform:{scale:[2,1],rotationDeg:90,positionMm:[10,20,3]}});
   assert.equal(profile.schemaVersion,1);
   assert.equal(profile.contours.length,2);
+  assert.equal(profile.contourGroups.length,1);
   assert.equal(profile.ringMap[1].role,"hole");
   assert.equal(profile.ringMap[1].parentRingId,"outer");
   assert.deepEqual(profile.contours[0][0],[10,20]);
@@ -52,18 +58,34 @@ test("M08 rejects self-intersecting or missing compound profile input",()=>{
   assert.throws(()=>createVectorProfile({version:9,objects:[]}),/nincs kiválasztott/);
 });
 
+test("M08 keeps separate source profiles as independent fill groups",()=>{
+  const profile=createVectorProfile(documentWithTwoProfiles());
+  assert.equal(profile.contourGroups.length,2);
+  assert.deepEqual(profile.contourGroups.map(group=>group.objectId),["donut","island"]);
+});
+
 test("shared Manifold kernel extrudes even-odd contours and releases WASM objects",async()=>{
   const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
   const profile=createVectorProfile(documentWithHole());
   const result=await kernel.extrudeProfile(profile,{heightMm:4,zOffsetMm:2});
   assert.equal(seen.setup,1);
-  assert.equal(seen.contours.length,2);
+  assert.equal(seen.sections.length,1);
+  assert.equal(seen.sections[0].length,2);
   assert.deepEqual(seen.extrude,{height:4,nDivisions:0,twist:0,scaleTop:1,center:false});
   assert.equal(result.heightMm,4);
   assert.equal(result.profileAreaMm2,375);
   assert.equal(result.triangleCount,4);
-  assert.equal(seen.crossSectionDeleted,true);
+  assert.equal(seen.crossSectionDeleted,1);
   await assert.rejects(()=>kernel.extrudeProfile(profile,{heightMm:0}),/pozitív/);
+});
+
+test("Manifold unions separate Vector Document profiles instead of XOR-filling overlaps",async()=>{
+  const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
+  const profile=createVectorProfile(documentWithTwoProfiles());
+  await kernel.extrudeProfile(profile,{heightMm:3});
+  assert.equal(seen.unionCalls,1);
+  assert.equal(seen.sections.length,3);
+  assert.equal(seen.crossSectionDeleted,3);
 });
 
 test("M08 creates a validated Parametric Scene mesh and generic asset from a vector profile",async()=>{
