@@ -12,6 +12,7 @@ import {ContextMenu} from "../interaction/contextMenu.js";
 import {InteractionCore} from "../interaction/interactionCore.js";
 import {createVectorEngineInteractionAdapter} from "../interaction/adapters/vectorEngine.js";
 import {consumeM06VectorHandoff} from "./m06ImportBridge.js";
+import {convertVectorObjectsToCompoundProfiles} from "./vectorToCompoundProfile.js";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 const engine=createVectorEngine();let doc=engine.getDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
 const history=engine.history;
@@ -280,17 +281,19 @@ $("exportToolpathsBtn").onclick=async()=>{try{const objects=doc.objects.filter(o
 $("materialTestBtn").onclick=()=>{const powers=[10,20,30,40,50],speeds=[500,1000,1500,2000,2500],cell=12,gap=5,total=5*cell+4*gap,x0=Math.max(0,(doc.width-total)/2),y0=Math.max(0,(doc.height-total)/2);snapshot();for(let row=0;row<speeds.length;row++)for(let col=0;col<powers.length;col++){const x=x0+col*(cell+gap),y=y0+row*(cell+gap),power=powers[col],speed=speeds[row];addObject(doc,{type:"rect",x,y,w:cell,h:cell,fill:"none",stroke:"#111827",operation:{mode:"line",speed,power,passes:1,frequency:20000,lineInterval:.1}});addObject(doc,{type:"text",x,y:y+cell+2,w:cell,h:4,text:`${power}% / ${speed}`,fontSize:2.5,fontFamily:"Arial",fill:"#111827",stroke:"none",operation:{mode:"line",speed,power,passes:1,frequency:20000,lineInterval:.1}});}resetSelection();refresh();status("25 mezős anyagteszt-mátrix elkészült. A sebesség soronként, a teljesítmény oszloponként változik.");};
 
 $("sendVectorProfileBtn").onclick=()=>{
+ const supported=new Set(["compoundPath","rect","roundedRect","ellipse","polygon","star","polyline","bezier"]);
  const ids=(selectedIds.length?selectedIds:(selected?[selected]:[])).filter(id=>{
   const object=doc.objects.find(item=>item.id===id);
-  return object&&object.type==="compoundPath"&&canEditObject(doc,object);
+  return object&&supported.has(object.type)&&canEditObject(doc,object);
  });
- if(!ids.length){status("A 3D átadáshoz jelölj ki legalább egy szerkeszthető M06 compoundPath profilt. A sima rajzobjektumok közvetlen konverziója még nem támogatott.");return;}
+ if(!ids.length){status("Jelölj ki szerkeszthető, zárt profilt: M06 kontúr, téglalap, ellipszis, sokszög vagy zárt görbe.");return;}
  try{
-  const handoff={schemaVersion:1,source:"vector-editor",document:{version:doc.version,name:doc.name,width:doc.width,height:doc.height,objects:doc.objects.filter(item=>ids.includes(item.id)).map(clone)},objectIds:ids,name:doc.name+" · 3D profil"};
+  const converted=convertVectorObjectsToCompoundProfiles(doc,{objectIds:ids});
+  const handoff={schemaVersion:1,source:"vector-editor",document:converted.document,objectIds:converted.sourceObjectIds,name:doc.name+" · 3D profil"};
   sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff));
   status(ids.length+" profil átadása a Parametrikus 3D Studiónak…");
   window.location.href="./parametric-3d-studio.html?vectorImport=1";
- }catch(error){status("A profil átadása nem sikerült: "+error.message);}
+ }catch(error){status("A profil konvertálása/átadása nem sikerült: "+error.message);}
 };
 $("exportOperationPlanBtn").onclick=()=>{try{const plan=buildOperationPlan(doc.objects.filter(o=>canEditObject(doc,o)));download(JSON.stringify({document:doc.name,units:"mm",plan},null,2),safeName(doc.name)+"-laser-plan.json","application/json");status("A részletes lézerműveleti terv exportálva.");}catch(error){status(error.message);}};
 $("applyTextBtn").onclick=()=>{const o=doc.objects.find(x=>x.id===selected&&x.type==="text");if(!o)return;const value=$("textValue").value.slice(0,2000),size=Math.max(1,Math.min(500,+$("textFontSize").value||12));if(!value.trim()){status("A szöveg nem lehet üres.");return;}engine.updateObject(o.id,target=>{target.text=value;target.fontSize=size;target.fontFamily=$("textFontFamily").value;target.w=Math.max(size,value.length*size*.6);target.h=size*1.3;});refresh();status("Szövegobjektum frissítve.");};
