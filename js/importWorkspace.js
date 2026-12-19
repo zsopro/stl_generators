@@ -6,6 +6,8 @@ import { buildRepairReport } from "./intelligentMeshRepair/repairReport.js";
 import { RepairSession } from "./intelligentMeshRepair/repairSession.js";
 import { applyCandidateWithAssessment } from "../quality_assessment_engine/core/meshRepairAssessmentWorkflow.js";
 import { renderMeshQualityDiagnosticPanel } from "../quality_assessment_engine/ui/meshQualityDiagnosticPanel.js";
+import { assessMeshRepairRun } from "../quality_assessment_engine/adapters/meshRepairAssessmentAdapter.js";
+import { compareRepairStrategies } from "../quality_assessment_engine/results/repairStrategyComparison.js";
 import { generateRepairCandidates } from "./intelligentMeshRepair/repairCandidateGenerator.js";
 import { verifyRepairCandidate } from "./intelligentMeshRepair/repairVerifier.js";
 import { RepairPreviewController } from "./intelligentMeshRepair/repairPreview.js";
@@ -268,7 +270,43 @@ function candidateStrategyLabel(strategyId){
     "legacy.conservative.planar-cap.v1":"Tisztítás és síkbeli lezárás"
   })[strategyId]||strategyId;
 }
+function renderRepairStrategyAssessment(){
+  const host=$("repairStrategyAssessment");
+  if(!host)return;
+  host.replaceChildren();
+  if(!repairSession||!imported)return;
+  try{
+    const candidates=repairSession.getCandidates().filter(item=>!["rejected","failed"].includes(item.status));
+    if(!candidates.length){host.textContent="Még nincs összehasonlítható javítási jelölt.";return;}
+    const assessed=candidates.map(candidate=>{
+      const assessment=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:candidate.getMesh()});
+      return {candidateId:candidate.id,strategyId:candidate.strategyId,label:candidateStrategyLabel(candidate.strategyId),
+        assessment:assessment.after,verificationStatus:candidate.getVerification()?.status??"not-provided",candidateStatus:candidate.status,
+        comparison:assessment.comparison};
+    });
+    const baseline=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:imported.mesh}).before;
+    const result=compareRepairStrategies({baseline,candidates:assessed});
+    const ranked=new Map(result.rankedCandidateIds.map((id,index)=>[id,index+1]));
+    const heading=document.createElement("h4");heading.textContent="Javítási stratégiák minőségi összehasonlítása";host.append(heading);
+    const note=document.createElement("p");note.className="iw-muted";note.textContent="A sorrend csak azonos profilú, teljes QAE-értékelésekből készül. Ajánlás, nem automatikus kiválasztás; az IMR független verifiere marad a döntő ellenőrzés.";host.append(note);
+    const list=document.createElement("ol");list.className="iw-strategy-list";
+    for(const item of result.candidates){
+      const li=document.createElement("li"),rank=ranked.get(item.candidateId);
+      const title=document.createElement("strong");title.textContent=(rank?"Ajánlott sorrend: "+rank+" · ":"")+item.label;
+      const status=document.createElement("span");status.textContent="QAE: "+item.comparison.status+" · jelölt: "+item.candidateStatus+" · független ellenőrzés: "+item.verificationStatus;
+      li.append(title,status);
+      if(!item.eligible){const reason=document.createElement("small");reason.textContent="Nem rangsorolható: hiányos vagy profil-inkompatibilis értékelés.";li.append(reason);}
+      else if(!rank){const reason=document.createElement("small");reason.textContent="Nem kerül ajánlási sorrendbe, mert a független verifier még nem adott pass eredményt.";li.append(reason);}
+      list.append(li);
+    }
+    host.append(list);
+    const limitation=document.createElement("small");limitation.textContent=result.limitations.join(" ");host.append(limitation);
+  }catch(error){
+    const message=document.createElement("p");message.className="iw-muted";message.textContent="A stratégia-összehasonlítás nem érhető el: "+(error.message||String(error));host.append(message);
+  }
+}
 function renderCandidateState(view){
+  renderRepairStrategyAssessment();
   const panel=$("candidatePanel");
   if(!view?.candidate){panel.hidden=true;viewerTools?.setVisible(true);showMesh(imported.mesh);$("candidateStatus").textContent="Nincs további javítási javaslat.";return;}
   viewerTools?.setVisible(false);viewerTools?.setMode("none");clearGuidanceModeUI();
