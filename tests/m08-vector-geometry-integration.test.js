@@ -72,7 +72,7 @@ test("shared Manifold kernel extrudes even-odd contours and releases WASM object
   assert.equal(seen.setup,1);
   assert.equal(seen.sections.length,1);
   assert.equal(seen.sections[0].length,2);
-  assert.deepEqual(seen.extrude,{height:4,nDivisions:0,twist:0,scaleTop:1,center:false});
+  assert.deepEqual(seen.extrude,{height:4,nDivisions:0,twist:0,scaleTop:[1,1],center:false});
   assert.equal(result.heightMm,4);
   assert.equal(result.profileAreaMm2,375);
   assert.equal(result.triangleCount,4);
