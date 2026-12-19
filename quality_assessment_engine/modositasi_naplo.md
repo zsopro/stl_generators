@@ -24,3 +24,4 @@
 - A QAE panel nem ad nyomtathatósági minősítést, nem helyettesíti a független verifier-t, és nem kér felhasználói jóváhagyást.
 - A Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva; a fejlesztés ezt a döntést nem változtatja meg.
 - Következő integrációs feladat: a Mesh Repair tényleges felületén a QAE workflow és panel bekötése, majd teljes QAE + IMR regressziós futtatás.
+- A GitHub Actions `QAE Mesh Quality` futás a javított ágon sikeres: 15/15 célzott teszt zöld (run: https://github.com/zsopro/stl_generators/actions/runs/50479694538). A két korábbi sikertelen futás tesztelvárás-/fixture-hibáját javítottuk; a végső futás mind a 15 tesztet sikeresen teljesítette.
