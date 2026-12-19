@@ -74,6 +74,9 @@ function makeMesh(positions, indices, metadata = {}) {
     bounds: { min, max, size: max.map((v, i) => v - min[i]) },
     format: metadata.format || "unknown",
     unit: metadata.unit || "unknown",
+    coordinateSystem: metadata.coordinateSystem || "unknown",
+    upAxis: metadata.upAxis || "unknown",
+    handedness: metadata.handedness || "unknown",
     unitWarning: metadata.unitWarning || null,
     sourceName: metadata.sourceName || "",
     triangleMaterials: metadata.triangleMaterials ? Uint32Array.from(metadata.triangleMaterials) : null,
@@ -505,7 +508,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const skippedTriangles = [...objects.values()].reduce((sum, object) => sum + object.skippedTriangles, 0);
   const partialWarnings = skippedVertices || skippedTriangles ? ["Részleges 3MF-import: " + skippedVertices + " hibás csúcs és " + skippedTriangles + " hibás háromszög kimaradt. A beolvasott érvényes geometria megmaradt."] : [];
   return makeMesh(positions, indices, {
-    ...metadata, format: "3mf", unit: "millimeter", partial: partialWarnings.length > 0,
+    ...metadata, format: "3mf", unit: "millimeter", coordinateSystem:"right-handed",upAxis:"Z",handedness:"right",partial: partialWarnings.length > 0,
     materials, triangleMaterials: materials.length ? triangleMaterials : null, assemblyParts,
     importWarnings: [...partialWarnings, ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
   });
