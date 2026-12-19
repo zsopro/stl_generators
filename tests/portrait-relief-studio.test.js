@@ -17,6 +17,7 @@ import { buildPortraitFrameMesh, buildPortraitFrameMeshes, assessPortraitFrameFi
 import { createPortraitViewportAsset } from "../portrait-relief-studio/adapters/portraitViewportAdapter.js";
 import { validateGenericAsset } from "../js/genericAssetCore.js";
 import { assessPortraitRelief, PORTRAIT_RELIEF_PROFILE_ID } from "../portrait-relief-studio/adapters/portraitQualityAssessmentAdapter.js";
+import { PORTRAIT_SCORE_PROFILE, validatePortraitScoreProfile } from "../portrait-relief-studio/core/portraitQualityScoringProfile.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -481,4 +482,17 @@ test("M4 compact composition preserves output depth while avoiding diagnostic bu
   assert.equal(compact.layerIndex,null);
   assert.equal(compact.coverage,null);
   assert.equal(compact.diagnostics.coveredPixels,full.diagnostics.coveredPixels);
+});
+
+
+test("M8 1–10 portrait score profile is prepared, weighted and safely disabled",()=>{
+  const profile=validatePortraitScoreProfile();
+  assert.equal(profile.valid,true);
+  assert.equal(profile.dimensionCount,6);
+  assert.equal(profile.weightTotal,1);
+  assert.equal(profile.enabled,false);
+  assert.equal(PORTRAIT_SCORE_PROFILE.scale.min,1);
+  assert.equal(PORTRAIT_SCORE_PROFILE.scale.max,10);
+  assert.ok(PORTRAIT_SCORE_PROFILE.activation.requiredCalibration.includes("expert-rated-portrait-samples"));
+  assert.throws(()=>validatePortraitScoreProfile({...PORTRAIT_SCORE_PROFILE,dimensions:[{id:"bad",weight:0}]}),/pozitív/);
 });
