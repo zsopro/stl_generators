@@ -149,25 +149,25 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
  * Geometry is baked into world space and converted to millimeters/Z-up;
  * individual object boundaries and material-per-face assignments are retained.
  */
-export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,filename}={}){
+export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
   if(!assembly||!Array.isArray(assembly.components))throw new TypeError("A valid assembly document is required.");
   const selected=new Set([...selectedIds].map(String));
   const components=assembly.components.filter(item=>selected.has(item.id)&&item.selectable!==false);
   const geometries=new Map((assembly.geometries||[]).map(item=>[String(item.id),item]));
   const sourceUnit=assembly.source?.unit||"unknown";
   const unitScale=({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[sourceUnit]||1;
+  const sourceUp=String(assembly.source?.upAxis||"Z").toUpperCase();
   const warnings=[];
   if(!({micron:1,millimeter:1,centimeter:1,inch:1,foot:1,meter:1})[sourceUnit])warnings.push("A forrás mértékegysége ismeretlen; a koordinátákat milliméterként kezeltük.");
   if(!["X","Y","Z"].includes(sourceUp))warnings.push("A forrás fel tengelye ismeretlen; Z-fel irányt feltételeztünk.");
   if(assembly.source?.handedness==="unknown"||!assembly.source?.handedness)warnings.push("A forrás koordinátarendszerének jobb/balkezessége ismeretlen; jobbkezes rendszert feltételeztünk.");
   if(components.some(item=>item.parentId))warnings.push("Az alkatrészek külön 3MF build objektumként maradnak meg; az eredeti csoportosítás build objektumokra lapul, a világpozíciók megőrzésével.");
-  const sourceUp=String(assembly.source?.upAxis||"Z").toUpperCase();
   const materials=assembly.materials||[];
   const materialIds=new Map(materials.map((item,index)=>[String(item.id),index]));
   const toHex=material=>{
     if(Array.isArray(material?.baseColor)){
       const [r,g,b,a=1]=material.baseColor;
-      return [r,g,b,a].map((v,i)=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,"0")).join("").toUpperCase();
+      return [r,g,b,a].map(v=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,"0")).join("").toUpperCase();
     }
     const raw=String(material?.color||"").replace("#","");
     return /^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(raw)?(raw.length===6?raw+"FF":raw).toUpperCase():"BFC7D5FF";
@@ -200,7 +200,7 @@ export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,fi
     for(let i=0;i<indices.length;i+=3){
       let [a,b,d]=[indices[i],indices[i+1],indices[i+2]];
       if([a,b,d].some(v=>!Number.isInteger(v)||v<0||v>=positions.length/3))throw new Error("Érvénytelen háromszögindex: "+component.name);
-      if(assembly.source?.handedness==="left")[b,d]=[d,b];
+      if(assembly.source?.handedness==="left"){[b,d]=[d,b];}
       let materialIndex=0;
       if(partMaterials)materialIndex=Number(partMaterials[i/3]);
       else if(partMaterialIds)materialIndex=materialIds.get(String(partMaterialIds[i/3]))??0;
@@ -221,8 +221,13 @@ export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,fi
   const contentTypes='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
   const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
   const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}]);
-  const validation=await validateThreeMFBlob(blob);
   const outputName=filename||((assembly.name||"assembly").replace(/\.[^.]+$/,"")+"_selected.3mf");
-  if(download){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=outputName;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  return {blob,filename:outputName,validation,warnings,objectCount:buildItems.length,triangleCount:totalTriangles};
+  return {blob,filename:outputName,warnings,objectCount:buildItems.length,triangleCount:totalTriangles};
+}
+
+export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,filename}={}){
+  const result=buildAssembly3MFPackage(assembly,selectedIds,{filename});
+  const validation=await validateThreeMFBlob(result.blob);
+  if(download){const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=result.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  return {...result,validation};
 }
