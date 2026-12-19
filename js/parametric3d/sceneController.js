@@ -1,5 +1,7 @@
 import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, cloneParametricScene, migrateParametricScene } from "./sceneDocument.js";
 import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
+import { instantiateComponent } from "./componentLibrary.js";
+import { createLinearPattern, createRadialPattern, mirrorObjects } from "./patternOperations.js";
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 const DEFAULTS={box:{widthMm:20,depthMm:20,heightMm:20},cylinder:{radiusTopMm:10,radiusBottomMm:10,heightMm:20,radialSegments:48},sphere:{radiusMm:10,widthSegments:32,heightSegments:20},cone:{radiusMm:10,heightMm:20,radialSegments:48}};
@@ -101,6 +103,39 @@ export class ParametricSceneController{
     const base={...this.scene,objects:keep,groups};
     const nextScene=addParametricObject(base,object);
     this.checkpoint();this.scene=nextScene;this.selectedId=id;this.selectedIds=[id];this.emit("boolean");return id;
+  }
+  insertComponent(definition,overrides={}) {
+    const prefix=`component-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+    const groupId=`group-${prefix}`;
+    const parts=instantiateComponent(definition,overrides,{idPrefix:prefix,groupId});
+    this.checkpoint(); let next=this.scene;
+    for(const part of parts) next=addParametricObject(next,part);
+    this.scene={...next,groups:[...(next.groups||[]),{id:groupId,name:definition.name||"Parametrikus komponens"}]};
+    this.selectedIds=parts.map(part=>part.id);this.selectedId=parts.length===1?parts[0].id:null;
+    this.emit("component-insert");return parts.map(part=>part.id);
+  }
+  mirrorSelected({axis="x",planeOffsetMm=0}={}) {
+    const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
+    const sources=this.scene.objects.filter(object=>ids.includes(object.id));
+    if(!sources.length)throw new Error("Tükrözéshez jelölj ki legalább egy objektumot.");
+    if(sources.some(object=>object.locked))throw new Error("A kijelölt objektum zárolt.");
+    const copies=mirrorObjects(sources,{axis,planeOffsetMm,idPrefix:`mirror-${Date.now().toString(36)}`});
+    this.checkpoint();for(const copy of copies)this.scene=addParametricObject(this.scene,copy);
+    this.selectedIds=copies.map(object=>object.id);this.selectedId=copies.length===1?copies[0].id:null;
+    this.emit("mirror");return copies.map(object=>object.id);
+  }
+  createPatternSelected(kind,options={}) {
+    const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
+    const sources=this.scene.objects.filter(object=>ids.includes(object.id));
+    if(!sources.length)throw new Error("Mintázáshoz jelölj ki legalább egy objektumot.");
+    if(sources.some(object=>object.locked))throw new Error("A kijelölt objektum zárolt.");
+    const prefix=`${kind}-${Date.now().toString(36)}`;
+    const generated=kind==="linear"?createLinearPattern(sources,{...options,idPrefix:prefix}):kind==="radial"?createRadialPattern(sources,{...options,idPrefix:prefix}):null;
+    if(!generated)throw new TypeError("Ismeretlen mintázattípus.");
+    const copies=generated.slice(sources.length);
+    this.checkpoint();for(const copy of copies)this.scene=addParametricObject(this.scene,copy);
+    this.selectedIds=copies.map(object=>object.id);this.selectedId=copies.length===1?copies[0].id:null;
+    this.emit(`${kind}-pattern`);return copies.map(object=>object.id);
   }
   undo(){if(!this.undoStack.length)return false;this.redoStack.push(this.snapshot());this.scene=this.undoStack.pop();this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(o=>o.id===id));if(!this.scene.objects.some(o=>o.id===this.selectedId))this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id||null);if(this.selectedId&&!this.selectedIds.length)this.selectedIds=[this.selectedId];this.emit("undo");return true;}
   redo(){if(!this.redoStack.length)return false;this.undoStack.push(this.snapshot());this.scene=this.redoStack.pop();this.selectedIds=this.selectedIds.filter(id=>this.scene.objects.some(o=>o.id===id));if(!this.scene.objects.some(o=>o.id===this.selectedId))this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:(this.scene.objects.at(-1)?.id||null);if(this.selectedId&&!this.selectedIds.length)this.selectedIds=[this.selectedId];this.emit("redo");return true;}
