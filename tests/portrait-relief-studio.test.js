@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
+import { inflateRawSync } from "node:zlib";
 import {
   validateRgba, createDefaultEditState, normalizeCrop, cropRgba,
   transformRgba, calculateHistogram, prepareImage, buildDepthMap,
@@ -508,7 +509,13 @@ test("M8 exports a validated portrait asset to binary STL with millimeter geomet
   assert.equal(result.format,"stl");
   assert.equal(result.metadata.coordinateUnit,"mm");
   assert.equal(view.getUint32(80,true),relief.indices.length/3);
-  assert.equal(bytes.length,84+view.getUint32(80,true)*50);
+  const triangleCount=view.getUint32(80,true);
+  assert.equal(bytes.length,84+triangleCount*50);
+  for(let offset=84;offset<bytes.length;offset+=50){
+    for(let component=0;component<12;component++){
+      assert.ok(Number.isFinite(view.getFloat32(offset+component*4,true)),"STL coordinate/normal must be finite");
+    }
+  }
 });
 
 test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
@@ -522,4 +529,25 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
   assert.equal(result.metadata.coordinateUnit,"mm");
   assert.deepEqual(Array.from(bytes.slice(0,4)),[0x50,0x4b,0x03,0x04]);
   assert.ok(result.metadata.triangleCount>0);
+  const entries=new Map();
+  let offset=0;
+  while(offset+30<=bytes.length && view.getUint32(offset,true)===0x04034b50){
+    const method=view.getUint16(offset+8,true), compressedSize=view.getUint32(offset+18,true);
+    const nameLength=view.getUint16(offset+26,true), extraLength=view.getUint16(offset+28,true);
+    const dataStart=offset+30+nameLength+extraLength;
+    const name=new TextDecoder().decode(bytes.slice(offset+30,offset+30+nameLength));
+    const compressed=bytes.slice(dataStart,dataStart+compressedSize);
+    const payload=method===0?compressed:method===8?new Uint8Array(inflateRawSync(compressed)):null;
+    assert.ok(payload,"Unsupported ZIP compression method");
+    entries.set(name,new TextDecoder().decode(payload));
+    offset=dataStart+compressedSize;
+  }
+  assert.ok(entries.has("[Content_Types].xml"));
+  assert.ok(entries.has("_rels/.rels"));
+  assert.ok(entries.has("3D/3dmodel.model"));
+  const modelXml=entries.get("3D/3dmodel.model");
+  assert.match(modelXml,/<model[^>]+unit="millimeter"/);
+  assert.match(modelXml,/<vertices>[\\s\\S]*<vertex /);
+  assert.match(modelXml,/<triangles>[\\s\\S]*<triangle /);
+  assert.equal((modelXml.match(/<triangle /g)||[]).length,result.metadata.triangleCount);
 });
