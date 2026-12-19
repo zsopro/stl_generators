@@ -57,7 +57,7 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
   const open=el("button","mais-primary","Kiválasztott modellek megnyitása");open.type="button";
   const render=({ids,count:n})=>{
     count.textContent=`${n} kiválasztva`;all.textContent=n===assembly.components.filter(x=>x.selectable).length?"Kijelölés megszüntetése":"Összes kijelölése";
-    open.disabled=n===0;
+    open.disabled=n===0||(!onOpen&&!router);
     for(const card of list.children){const selected=selection.has(card.dataset.componentId);card.classList.toggle("is-selected",selected);card.querySelector("input").checked=selected;}
     onSelectionChange?.({ids,count:n});
   };
@@ -85,7 +85,7 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
   search.addEventListener("input",applyFilters);kindFilter.addEventListener("change",applyFilters);materialFilter.addEventListener("change",applyFilters);colorFilter.addEventListener("change",applyFilters);
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   invert.addEventListener("click",()=>selection.invert());
-  open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0;}});
+  open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0||(!onOpen&&!router);}});
   footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
   root.insertBefore(search,list);root.insertBefore(filters,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
