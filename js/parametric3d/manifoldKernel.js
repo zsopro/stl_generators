@@ -83,6 +83,30 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
     return wasmPromise;
   }
   return {
+    async extrudeProfile(profile,{heightMm,center=false}={}) {
+      const height=Number(heightMm);
+      if(!Number.isFinite(height)||height<=0)throw new RangeError("Az extrudálási vastagság pozitív, véges mm érték legyen.");
+      const contours=profile?.contours;
+      if(!Array.isArray(contours)||!contours.length)throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúr szükséges.");
+      for(let i=0;i<contours.length;i++){
+        const ring=contours[i];
+        if(!Array.isArray(ring)||ring.length<3||!ring.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)))
+          throw new TypeError(`Az extrudálási profil ${i+1}. kontúrja hibás vagy nem véges koordinátát tartalmaz.`);
+      }
+      const wasm=await getWasm();
+      if(typeof wasm.CrossSection?.evenOdd!=="function")throw new Error("A telepített Manifold build nem támogatja a CrossSection.evenOdd API-t.");
+      let crossSection=null,result=null;
+      try{
+        crossSection=wasm.CrossSection.evenOdd(contours);
+        if(crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az extrudálási profil üres vagy nulla területű.");
+        result=crossSection.extrude(height,0,0,1,center===true);
+        assertStatus(wasm,result,"extrudálás");
+        return {...extractManifoldMesh(result,"Profil extrudálás"),profileAreaMm2:crossSection.area(),heightMm:height};
+      }finally{
+        result?.delete?.();
+        crossSection?.delete?.();
+      }
+    },
     async booleanOperation(objects,operation) {
       if(!Array.isArray(objects)||objects.length!==2)throw new TypeError("A Boolean művelethez pontosan két objektum szükséges.");
       if(!["union","subtract","intersect"].includes(operation))throw new TypeError(`Ismeretlen Boolean művelet: ${operation}.`);
