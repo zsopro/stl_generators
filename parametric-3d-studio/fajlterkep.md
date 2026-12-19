@@ -205,3 +205,13 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - js/parametric3d/manifoldKernel.js – validált profilforgatás és paraméterezett csavart/kúpos extrudálás a közös Manifold kernelen.
 - js/parametric3d/vectorGeometryIntegration.js – revolveVectorProfileToScene() vektorprofil → forgástest → Parametric Scene/Generic Asset adapter.
 - tests/m08-vector-geometry-integration.test.js – M09 forgatás és csavart extrudálás adaptertesztek.
+
+
+## Vector Editor integráció – 2026-12-19
+
+- `js/vector/editor.js` – kijelölt, szerkeszthető `compoundPath` profilok átadása verziózott sessionStorage szerződéssel.
+- `laser-vector.html` – „Profil küldése 3D-be” művelet a Vector Editor eszközsávjában.
+- `js/parametric3d/studioBootstrap.js` – handoff fogadása, extrudálás/forgatás indítása, eredmény beillesztése és kijelölése.
+- `js/parametric3d/vectorGeometryIntegration.js` – meglévő profil→Manifold→Parametric Scene→Generic Asset adapter; párhuzamos geometriai motor nem készült.
+- `parametric-3d-studio.html` – Vector extrudálás és Vector forgatás műveleti gombok.
+- `tests/m08-vector-geometry-integration.test.js` – izolált geometriai adaptertesztek; a DOM/sessionStorage átadási út külön böngészős elfogadási tesztet igényel.
