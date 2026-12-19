@@ -42,7 +42,8 @@ export function buildSelectedMesh(source,componentsOrIds){
   const defaultMaterial=component.materialIds?.length?materialIndex.get(String(component.materialIds[0])):-1;
   for(let i=0;i<index.length;i+=3){
    for(let j=0;j<3;j++){
-    const vertex=index[i+j];
+    const sourceCorner=leftHanded&&j===1?2:leftHanded&&j===2?1:j;
+    const vertex=index[i+sourceCorner];
     if(!Number.isInteger(vertex)||vertex<0||vertex>=local.length/3)throw new Error("Invalid triangle index in component "+component.id+".");
     indices.push(base+vertex);
    }
