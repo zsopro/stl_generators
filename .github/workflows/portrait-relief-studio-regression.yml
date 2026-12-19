@@ -38,6 +38,7 @@ jobs:
           node --check portrait-relief-studio/core/portraitReliefMeshBuilder.js
           node --check portrait-relief-studio/core/portraitFrameGeometry.js
           node --check portrait-relief-studio/adapters/portraitViewportAdapter.js
+          node --check portrait-relief-studio/adapters/portraitQualityAssessmentAdapter.js
           node --check portrait-relief-studio/core/portraitProjectStore.js
           node --check portrait-relief-studio/core/portraitImageWorker.js
           node --check portrait-relief-studio/core/portraitImageWorkerClient.js
