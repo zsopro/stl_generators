@@ -28,7 +28,7 @@ test("M10 converts closed polygon and rejects open paths and invalid selections"
 });
 test("M10 flattens closed Bezier profiles within configured tolerance",()=>{
  const result=convertVectorObjectsToCompoundProfiles(doc([{id:"b",type:"bezier",closed:true,points:[
-  {x:0,y:0,out:{x:0,y:10}},{x:10,y:10,in:{x:10,y:0}},{x:10,y:0},{x:0,y:0}
+  {x:0,y:0,out:{x:0,y:10}},{x:10,y:10,in:{x:10,y:0}},{x:10,y:0}
  ]}]),{curveTolerance:.5});
  assert.ok(result.document.objects[0].rings[0].points.length>=4);
 });
