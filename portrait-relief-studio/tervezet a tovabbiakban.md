@@ -186,3 +186,8 @@ A QAE geometriai adapter első determinisztikus változata bekerült. A relief, 
 - A keret UI opcióértékeit a geometriai motor ténylegesen támogatott `rect` / `rounded-rect` értékeihez igazítottuk; a nem implementált díszítőprofil-módokat eltávolítottuk.
 - Új regressziós tesztek ellenőrzik az STL bináris fejlécet és háromszögszámot, valamint a 3MF ZIP csomag fejlécét, komponensszámát és milliméteres egységét.
 - A CI-ellenőrzés az új kódcommiton még futtatandó; a dokumentáció nem állítja, hogy a round-trip validáció már teljes.
+
+
+### 2026-12-19 – export regressziós hibajavítás
+
+Az első M08 exportteszt-futtatás 44/46 tesztnél megállt. A két új exportteszt feltárta, hogy az M5 mesh builder csak a 8 bites `depth` puffer jelenlétét fogadta el, miközben az M4 kompozitor `depthMm` milliméteres pufferét adja át a 3D generáláskor. Ez nem pusztán teszt-fixture hiba volt: a tényleges UI generálási útvonalat is érinthette. A builder validációját úgy javítottuk, hogy a `depthMm` puffer önálló bemenetként is elfogadható legyen, miközben a meglévő 0–255 `depth` bemenet kompatibilis marad. A javított commit CI-ellenőrzése folyamatban van.
