@@ -230,7 +230,7 @@ function renderLayerPreview() {
   syncLayerControls();
 }
 
-async function generatePortrait3DPreview(){
+async async function generatePortrait3DPreview(){
  if(!depthMap||!preparedImage){$("geometryStatus").textContent="Előbb tölts be egy portréfotót.";return;}
  try{
   if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
@@ -421,6 +421,7 @@ sourceCanvas.addEventListener("pointerup",()=>{
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
 sourceCanvas.addEventListener("pointercancel",()=>{
+  if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");}
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
