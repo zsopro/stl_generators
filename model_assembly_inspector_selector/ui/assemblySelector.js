@@ -17,7 +17,7 @@ function thumbnail(component,assembly) {
   const perTriangle=component.metadata?.triangleMaterialIds||component.metadata?.triangleMaterialIndices;
   for(let i=0;i<idx.length;i+=3){
     const triangle=i/3,materialRef=perTriangle?.[triangle];
-    const materialId=component.metadata?.triangleMaterialIds?String(materialRef):component.materialIds?.[Number(materialRef)]||component.materialIds?.[0];
+    const materialId=component.metadata?.triangleMaterialIds?String(materialRef):component.metadata?.triangleMaterialIndices?(Number(materialRef)>=0?String(materialRef):null):component.materialIds?.[0];
     ctx.fillStyle=colorFor(materials.get(materialId));ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
     ctx.beginPath();for(let j=0;j<3;j++){const point=points[idx[i+j]],x=90+(point[0]-cx)*scale,y=70-(point[1]-cy)*scale;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
   }
