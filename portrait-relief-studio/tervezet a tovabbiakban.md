@@ -82,7 +82,8 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Rétegazonosító-, méret- és paramétervalidációs tesztek.
 - [x] Rétegpanel UI, rétegek létrehozása/törlése/átrendezése.
 - [x] Rétegenkénti kézi maszkfestés és külön kompozíciós előnézet integrációja.
-- [x] Maszkperem-lágyítás és átfedő rétegek súlyozott átmenetkompozíciója.\n- [x] Kompozíciós lefedettségi/átfedési diagnosztika; a zárt mesh topológiai ellenőrzése az M5 motorban történik.
+- [x] Maszkperem-lágyítás és átfedő rétegek súlyozott átmenetkompozíciója.
+- [x] Kompozíciós lefedettségi/átfedési diagnosztika; a zárt mesh topológiai ellenőrzése az M5 motorban történik.
 - [x] Rétegstack projektmentése és visszaállítása a meglévő IndexedDB projektállapotban; a típusos rétegmaszkok szerializációja regressziós teszttel ellenőrizve.
 
 **M4 állapot:** a rétegmodell, alapmélység-megőrző és súlyozott kompozíció, maszkperem-lágyítás, UI, mentés és Undo/Redo integráció elkészült. A vizuális böngészős elfogadás hátravan.
