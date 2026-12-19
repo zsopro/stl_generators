@@ -121,8 +121,14 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M8 – Minőségértékelés és export
 
-- Quality Assessment Engine adapter.
-- Nem véges koordináták, degenerált háromszögek, nyitott élek, nemmanifold élek, normálirány és komponensek ellenőrzése.
+- [x] Determinisztikus QAE geometriai adapter a relief, keret és díszítőprofil külön vizsgálatára.
+- [x] Közös, verziózott QAE eredményboríték használata.
+- [x] Blokkoló topológiai hibák és különálló mesh-komponensek megkülönböztetése.
+- [x] Kalibrálatlan 1–10 pontszám elhagyása; score=null marad.
+- [ ] QAE eredmény megjelenítése a szerkesztő UI-ban.
+- [ ] Quality Assessment Engine adapter.
+
+- [ ] Nem véges koordináták, degenerált háromszögek, nyitott élek, nemmanifold élek, normálirány és komponensek teljes ellenőrzése.
 - STL/3MF export adapter.
 - Exportált állomány visszaolvasása és validálása.
 - Sikertelen ellenőrzés esetén nincs „nyomtatható/kész” státusz.
@@ -151,3 +157,8 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - Az export round-trip tesztelt.
 - A mobil/desktop böngészős teszt lezárt.
 - A nyomtathatóságot csak validáció és slicer-próba után állítjuk.
+
+
+## 2026-12-19 – M8 részfeladat frissítése
+
+A QAE geometriai adapter első determinisztikus változata bekerült. A relief, a keret és a díszítőprofil külön validációját a meglévő portré mesh-validátor végzi; az eredmény a közös QAE eredménysémába kerül. Ez még nem vizuális minősítés, nem gyárthatósági tanúsítvány, és nem ad kalibrálatlan 1–10 pontszámot. A QAE UI és az STL/3MF export adapter bekötése továbbra is nyitott.
