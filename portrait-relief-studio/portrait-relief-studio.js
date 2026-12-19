@@ -272,7 +272,7 @@ async function generatePortrait3DPreview(){
 
 async function exportPortrait(format){
  if(!lastGeneratedMesh?.asset){setStatus("Előbb készítsd el a 3D domborművet.");return;}
- if(lastGeneratedMesh.assessment?.status==="blocked"){setStatus("Az export blokkolva: a geometriai ellenőrzés kritikus hibát talált.");return;}
+ if(lastGeneratedMesh.assessment?.status==="blocked"||["invalid","interference"].includes(lastGeneratedMesh.fit?.status)){setStatus("Az export blokkolva: geometriai hiba vagy keretütközés található.");return;}
  const buttons=[$("exportSTL"),$("export3MF")];buttons.forEach(button=>button.disabled=true);
  try{
   const result=await exportGenericAsset(lastGeneratedMesh.asset,format,{filename:"portre-dombormu."+format});
@@ -282,7 +282,7 @@ async function exportPortrait(format){
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   setStatus(format.toUpperCase()+" export elkészült · "+result.metadata.triangleCount+" háromszög.");
  }catch(error){setStatus(format.toUpperCase()+" export hiba: "+error.message);}
- finally{buttons.forEach((button,index)=>button.disabled=!lastGeneratedMesh||lastGeneratedMesh.assessment?.status==="blocked");}
+ finally{buttons.forEach(button=>button.disabled=!lastGeneratedMesh||lastGeneratedMesh.assessment?.status==="blocked"||["invalid","interference"].includes(lastGeneratedMesh.fit?.status));}
 }
 
 function renderMaskOverlay(image) {
