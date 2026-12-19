@@ -10,6 +10,10 @@ on:
       - "tests/quality-assessment-diagnostic-panel.test.js"
       - "tests/quality-assessment-advanced.test.js"
       - "tests/import-workspace-ui.test.js"
+      - "tests/manufacturing-pipeline.test.js"
+      - "js/manufacturing/manufacturingWorkflow.js"
+      - "js/manufacturing/manufacturingValidation.js"
+      - "js/manufacturing/manufacturingEstimates.js"
       - "js/importWorkspace.js"
       - "import.html"
       - "css/importWorkspace.css"
@@ -25,4 +29,4 @@ jobs:
         with:
           node-version: 22
       - name: Run QAE mesh quality tests
-        run: npm run test:qae && npm run test:export
+        run: npm test && npm run validate:exports
