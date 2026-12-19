@@ -6,7 +6,7 @@ import { validateOperation } from "../vector/operationModel.js";
 import { validateManufacturingJob } from "./manufacturingJob.js";
 
 const issue=(code,message,severity="error",sourceId=null)=>({code,message,severity,sourceId});
-function profileMatches(reference,profile,label) {
+function profileMatches(reference,profile) {
   return !!profile&&profile.id===reference.id&&String(profile.version)===String(reference.version);
 }
 function mergeBounds(meshes) {
@@ -19,9 +19,11 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
   const contract=validateManufacturingJob(job);
   if(!contract.valid){errors.push(...contract.errors.map(message=>issue("job.invalid",message)));return {valid:false,errors,warnings,metrics};}
   const normalizedJob=contract.job;
-  if(!profileMatches(normalizedJob.machineProfile,machineProfile,"machine"))errors.push(issue("profile.machine-mismatch","A gépprofil azonosítója/verziója nem egyezik a Manufacturing Job hivatkozásával."));
-  if(!profileMatches(normalizedJob.materialProfile,materialProfile,"material"))errors.push(issue("profile.material-mismatch","Az anyagprofil azonosítója/verziója nem egyezik a Manufacturing Job hivatkozásával."));
-  if(payload.sourceHash&&payload.sourceHash.toLowerCase()!==normalizedJob.source.hash)errors.push(issue("source.hash-mismatch","A feldolgozott forrás hash-e eltér a munkacsomagban rögzítettől."));
+  if(!profileMatches(normalizedJob.machineProfile,machineProfile))errors.push(issue("profile.machine-mismatch","A gépprofil azonosítója/verziója nem egyezik a Manufacturing Job hivatkozásával."));
+  if(!profileMatches(normalizedJob.materialProfile,materialProfile))errors.push(issue("profile.material-mismatch","Az anyagprofil azonosítója/verziója nem egyezik a Manufacturing Job hivatkozásával."));
+  if(!payload.sourceHash)errors.push(issue("source.hash-missing","A validált forrás tényleges SHA-256 hash-e hiányzik."));
+  else if(payload.sourceHash.toLowerCase()!==normalizedJob.source.hash)errors.push(issue("source.hash-mismatch","A feldolgozott forrás hash-e eltér a munkacsomagban rögzítettől."));
+  if(payload.sourceId&&payload.sourceId!==normalizedJob.source.id)errors.push(issue("source.id-mismatch","A feldolgozott forrás azonosítója eltér a munkacsomagban rögzítettől."));
   if(normalizedJob.process==="laser") {
     if(machineProfile?.type!=="laser")errors.push(issue("profile.machine-type","Lézeres feladathoz lézer gépprofil szükséges."));
     if(materialProfile?.type!=="laser-material")errors.push(issue("profile.material-type","Lézeres feladathoz lézeres anyagprofil szükséges."));
@@ -69,6 +71,9 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
         const bounds=mergeBounds(asset.meshes),size=bounds.max.map((value,axis)=>value-bounds.min[axis]);metrics.bounds={...bounds,size};
         if(machineProfile?.buildVolumeMm&&size.some((value,axis)=>value>machineProfile.buildVolumeMm[["x","y","z"][axis]]))
           errors.push(issue("printer.build-volume","A modell mérete meghaladja a nyomtató építési térfogatát."));
+        const meshIds=new Set(asset.meshes.map((mesh,index)=>String(mesh.id||`mesh-${index+1}`)));
+        for(const operation of normalizedJob.operations)for(const id of operation.objectIds)if(!meshIds.has(id))
+          errors.push(issue("source.object-missing",`A(z) ${id} mesh nem található a Generic Assetben.`,"error",id));
         if(machineProfile?.requireClosedSolids!==false)for(const mesh of asset.meshes) {
           try{validateClosedTriangleMesh(mesh);}
           catch(error){errors.push(issue("mesh.not-manifold",error.message,"error",mesh.id||null));}
@@ -79,10 +84,8 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
     if(machineProfile?.layerHeightMm&&payload.layerHeightMm!=null&&
       (payload.layerHeightMm<machineProfile.layerHeightMm.min||payload.layerHeightMm>machineProfile.layerHeightMm.max))
       errors.push(issue("printer.layer-height","A rétegmagasság kívül esik a gépprofil által megadott tartományon."));
-    if(payload.asset&&payload.asset.meshes?.length&&machineProfile?.buildVolumeMm) {
-      // The exact placement/origin remains an upstream slicer responsibility; only extents are checked here.
+    if(payload.asset&&payload.asset.meshes?.length&&machineProfile?.buildVolumeMm)
       warnings.push(issue("printer.placement","A méretellenőrzés a modell befoglaló méretét vizsgálja; a build plate-re helyezést a szeletelőnek kell véglegesítenie.","warning"));
-    }
   }
   return {valid:errors.length===0,errors,warnings,metrics,job:normalizedJob};
 }

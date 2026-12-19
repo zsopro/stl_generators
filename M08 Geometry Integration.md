@@ -1,81 +1,59 @@
 # M08 – 2D/3D Geometry Integration
 
-**Státusz: ELŐKÉSZÍTÉSI JAVASLAT – implementáció nem indult.**
-**Függőség: M07 Vector Engine lezárása.**
-**Döntési megjegyzés:** a repository korábbi dokumentációjában nem volt külön M08 specifikáció. Ez a dokumentum a jelenlegi M07 Geometry Core, a Parametric 3D Studio és a Manifold 3D kernel meglévő képességei alapján készített javaslat; a pontos scope a felhasználó jóváhagyásával válik végleges fejlesztési szerződéssé.
+**Állapot: első implementációs réteg és adaptertesztek elkészültek; teljes M08 még NINCS lezárva.**
+**Függőség: M07 Vector Engine lezárása és elfogadása.**
 
-## 1. Cél
+## 1. Cél és adatmodell
 
-A közös 2D Vector Engine geometria és a meglévő Parametric 3D Studio között legyen stabil, verziózott adatátadási út. A lézeres tervezésben elkészített kontúrokból később 3D nyomtatható testek készülhessenek, miközben a 2D és 3D modulok saját szerkesztési feladataikat megtartják.
+A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1 mesh-objektumává alakítjuk. A 2D és 3D dokumentum külön marad; a két oldal között verziózott adapter dolgozik. A 2D geometriát a Vector Engine, a 3D Boolean és extrudálást a meglévő Manifold WASM kernel kezeli.
 
-Nem készítünk második dokumentummodellt:
-- a 2D oldal forrása a Vector Document v9;
-- a 3D oldal forrása a Parametric Scene v1;
-- a kettő között külön, validált adapterek dolgoznak;
-- a gyártásra kész zárt test ellenőrzését a meglévő mesh-validátor végzi.
+- 2D profil: XY sík, mm.
+- 3D jelenet: XYZ koordináták, Z felfelé.
+- Lyukak: compoundPath ring role/parent kapcsolatból even-odd CrossSection.
+- 3D mesh: a Parametric Scene meglévő mesh objektumtípusa.
+- Validálás: meglévő `validateCompoundPath`, Manifold státusz/térfogat-ellenőrzés, `validateClosedTriangleMesh`, Generic Asset és Parametric Scene validátor.
 
-## 2. Koordináta- és geometriai szerződés
+## 2. Elkészült kód
 
-- 2D profil: XY sík, milliméterben.
-- 3D jelenet: XYZ koordináták, Z a felfelé irány.
-- A 2D kontúr origója és 3D elhelyezése explicit transzformációval történik.
-- A külső kontúrok és lyukak compoundPath szerkezetben maradnak; a lyukak nem válhatnak kitöltött testté.
-- Csak véges koordinátájú, önmetszésmentes, topológiailag validált profil adható át.
-- A geometriai forrásazonosítók és M06 provenance metaadatok megőrzendők.
+- `js/parametric3d/vectorGeometryIntegration.js`
+  - `createVectorProfile`: Vector Document v9 vagy VectorEngine bemenet, compoundPath kiválasztás, topológiai ellenőrzés, mm-es transzformáció, ring/provenance megőrzés.
+  - `extrudeVectorProfileToScene`: profil extrudálása és mesh hozzáadása Parametric Scene v1-hez.
+  - `addParametricBooleanResult`: két jelenetobjektum Boolean eredményének új, származtatott mesh-objektumként történő hozzáadása; a forrásjelenetet nem módosítja.
+- `js/parametric3d/manifoldKernel.js`
+  - `extrudeProfile`: a meglévő WASM kernel CrossSection.evenOdd/extrude API-ját használja.
+  - A WASM CrossSection és Manifold objektumok explicit felszabadítása.
+  - A kimeneti mesh független zárt-háló és térfogat-ellenőrzése.
+- `tests/m08-vector-geometry-integration.test.js`
+  - lyuk és provenance megőrzése;
+  - önmetsző profil elutasítása;
+  - extrudálás és WASM objektum-életciklus;
+  - Parametric Scene / Generic Asset adapter;
+  - Boolean eredmény és forrásjelenet változatlansága.
 
-## 3. Javasolt fejlesztési bontás
+## 3. M08 feladatállapot
 
-### M08.1 – Integrációs audit
-- A Parametric Scene v1, Manifold kernel, mesh validátor és Vector Document v9 közötti adatút dokumentálása.
-- A Manifold 3D könyvtár pontos API- és memória-életciklusának tesztelése.
-- A 2D profilokhoz szükséges lyukas poligon trianguláció/extrudálás technológiai döntése.
+| Szakasz | Állapot |
+|---|---|
+| M08.1 integrációs audit | Részleges – adatmodellek és meglévő kernel feltérképezve |
+| M08.2 Profile Adapter | Első implementáció kész; több-szigetes/összetett fixture bővítendő |
+| M08.3 lyukmegőrző extrudálás | Adapter és kernel implementálva; valós WASM böngészős teszt hátra |
+| M08.4 3D Boolean | meglévő Manifold kernelre kötve; érintkező/koplanáris valós kernelteszt hátra |
+| M08.5 Parametric Scene adapter | implementálva; paraméterből újragenerálás és szerkesztői provenance UI hátra |
+| M08.6 Vector Editor → 3D UI | hátra |
+| M08.7 STL/3MF és slicer elfogadás | adapterútvonal rendelkezésre áll, független export- és slicer-elfogadás hátra |
 
-### M08.2 – 2D Profile Adapter
-- CompoundPath külső kontúrok és lyukak normalizálása.
-- XY mm profilobjektum, orientáció, bounds és provenance.
-- Több, egymástól független külső kontúr külön profilként kezelése.
-- Érvénytelen vagy önmetsző profil elutasítása, diagnosztikai riporttal.
+## 4. Korlátok és döntések
 
-### M08.3 – Extrusion Kernel
-- Z irányú, állítható vastagságú extrudálás.
-- Felső/alsó fedőfelület és oldalfalak zárt, konzisztens hálója.
-- Lyukak megőrzése és topológiai ellenőrzése.
-- A létrejött háló független zárt-háló validálása és térfogat-összevetése.
+- Nem készül új triangulátor vagy második Boolean motor. A Manifold CrossSection.evenOdd és a meglévő Manifold kernel az irányadó.
+- A profil első verziója compoundPath objektumokra korlátozott. Nyitott polyline, szöveg és raszter nem adható át zárt testként.
+- Az eredmény mesh snapshot a Parametric Scene-ben; a provenance metadata megőrzi a forrásazonosítókat és a vastagságot. A teljes paraméteres újragenerálás későbbi M08 feladat.
+- A kernel injektálható teszteléshez; a valódi WASM böngészős útvonalat külön ellenőrizni kell.
+- M07 teljes editor API-integrációja és elfogadása továbbra is kiadási előfeltétel; az M08 kód jelenleg integrációs fejlesztési ágon van, nem jelent M07 lezárást.
 
-### M08.4 – 3D Boolean integráció
-- A meglévő Manifold 3D kernel újrafelhasználása union/subtract/intersect műveletekhez.
-- 2D Vector Engine Boolean és 3D Manifold Boolean felelősségi határának rögzítése.
-- Hibatűrő üres/érintkező/koplanáris bemeneti esetek és WASM memóriafelszabadítás tesztje.
+## 5. Következő lépések
 
-### M08.5 – Parametric Studio adapter
-- Profilból Parametric Scene objektum vagy mesh asset létrehozása.
-- A forrás Vector Document és a létrejött 3D objektum közötti provenance kapcsolat.
-- Paraméterezett vastagság és későbbi módosítás esetén újragenerálható kapcsolat.
-
-### M08.6 – Felület és munkafolyamat
-- Vector Editor → 3D előnézet átadás.
-- 3D szerkesztésből visszajelzés a 2D profil hibáiról.
-- Mobil és desktop használat, progress és hibaállapotok.
-
-### M08.7 – Regresszió és export
-- Téglalap, kör, összetett kontúr, több lyuk, több külső sziget és degenerált profil tesztje.
-- STL/3MF export és független mesh-validáció.
-- Régi Vector Document v9 és Parametric Scene v1 kompatibilitás.
-- Böngészős elfogadási teszt és valós slicer-próba.
-
-## 4. Belépési feltételek
-
-M08 implementáció csak akkor indulhat, ha:
-1. M07 Geometry Core és VectorEngine API elfogadott és stabil.
-2. A 2D Boolean/Offset támogatás vagy annak tudatosan korlátozott első scope-ja rögzített.
-3. SVG export/import és M06 → Engine integráció tesztelt.
-4. A lézeres editor Engine tranzakciói és parancsai regresszióval védettek.
-5. A teljes M07.8 CI és böngészős elfogadás lezárult.
-
-## 5. Nyitott technológiai döntések
-
-- Lyukas 2D profil triangulációja: saját algoritmus helyett ellenőrzött, licencelt és karbantartott megoldás kiválasztása.
-- Extrudálás: közvetlen Manifold cross-section/extrude API vagy ellenőrzött triangulált mesh út.
-- A parametrikus eredmény tárolása: paraméterekből újragenerált test vagy csak mesh snapshot; a preferált irány a reprodukálható paraméterezett forrás.
-- Több külső kontúr és egymásba ágyazott szigetek reprezentációja.
-
+1. M07 Engine API és editor tranzakciók teljes integrációja.
+2. Valódi Manifold WASM CrossSection extrude és Boolean browser tesztek.
+3. Több külső sziget, több lyuk, beágyazott kontúrok és degenerált esetek.
+4. Vector Editorből 3D előnézet átadás és visszajelzési UI.
+5. STL/3MF export és független mesh/slicer validáció.

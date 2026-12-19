@@ -12,14 +12,15 @@ export function normalizeLaserMachineProfile(input) {
   if(!Number.isFinite(minPower)||minPower<0||!Number.isFinite(maxPower)||maxPower>100||maxPower<minPower)throw new RangeError("M09: invalid laser power limits.");
   const modes=Array.isArray(input.supportedModes)?[...new Set(input.supportedModes)]:[];
   if(!modes.length||modes.some(mode=>!["cut","line","fill","image"].includes(mode)))throw new TypeError("M09: supportedModes must explicitly list valid laser modes.");
+  const maxPasses=Number(input.maxPasses);
+  if(!Number.isInteger(maxPasses)||maxPasses<1||maxPasses>100)throw new RangeError("M09: maxPasses must be an integer from 1 to 100.");
   return {schemaVersion:MANUFACTURING_PROFILE_VERSION,id:text(input.id,"machine profile id"),version:text(input.version,"machine profile version"),
     type:"laser",name:text(input.name,"machine profile name"),
     workAreaMm:{width:positive(workArea.width,"laser work area width"),height:positive(workArea.height,"laser work area height")},
     maxSpeedMmPerMin:maxSpeed,rapidSpeedMmPerMin:positive(input.rapidSpeedMmPerMin,"rapidSpeedMmPerMin"),
-    minPowerPercent:minPower,maxPowerPercent:maxPower,maxPasses:Math.round(positive(input.maxPasses,"maxPasses")),
-    supportedModes:modes,metadata:input.metadata&&typeof input.metadata==="object"?{...input.metadata}:{}};
+    minPowerPercent:minPower,maxPowerPercent:maxPower,maxPasses,supportedModes:modes,
+    metadata:input.metadata&&typeof input.metadata==="object"?{...input.metadata}:{}};
 }
-
 export function normalizePrinterMachineProfile(input) {
   if(!input||input.type!=="3d-printer")throw new TypeError("M09: 3D printer profile required.");
   const volume=input.buildVolumeMm||{},layer=input.layerHeightMm||{};
@@ -32,7 +33,6 @@ export function normalizePrinterMachineProfile(input) {
     maxVolumetricFlowMm3PerSec:optionalPositive(input.maxVolumetricFlowMm3PerSec,"maximum volumetric flow"),
     requireClosedSolids:input.requireClosedSolids!==false,metadata:input.metadata&&typeof input.metadata==="object"?{...input.metadata}:{}};
 }
-
 export function normalizeMaterialProfile(input) {
   if(!input||!["laser-material","filament"].includes(input.type))throw new TypeError("M09: supported material profile type required.");
   const base={schemaVersion:MANUFACTURING_PROFILE_VERSION,id:text(input.id,"material profile id"),version:text(input.version,"material profile version"),
