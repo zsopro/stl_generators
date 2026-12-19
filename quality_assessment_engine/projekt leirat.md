@@ -157,3 +157,13 @@ Ezekhez a megfelelő platformmodulokat használja, és azok eredményeit érték
 - `fajlterkep.md` – tervezett könyvtár- és fájlszerkezet.
 - `tervezet a tovabbiakban.md` – fejlesztési szakaszok, sorrend és elfogadási kapuk.
 - `modositasi_naplo.md` – a QAE dokumentáció és későbbi implementáció változásai.
+
+
+## 12. Mesh Repair diagnosztikai integráció – 2026-12-19
+
+A korábbi vertical slice továbbépült két célzott modullal:
+
+- `core/meshRepairAssessmentWorkflow.js`: `applyCandidateWithAssessment()` a sikeresen, független IMR verifier által ellenőrzött jelöltet a session meglévő `applyCandidate()` metódusával alkalmazza, majd automatikusan lefuttatja a QAE előtte/utána értékelést. Sikertelen vagy nem ellenőrzött jelöltet nem alkalmaz.
+- `ui/meshQualityDiagnosticPanel.js`: a javítás előtti és utáni státuszokat, metrikákat, hibamegállapításokat, változásokat és vizsgálati korlátokat jeleníti meg. A panel nem számít pontszámot, nem módosít geometriát és nem ad gyártási engedélyt.
+
+A két modul elkészült, a hozzájuk tartozó tesztek és `npm run test:qae` CI-kapcsolat bekerült. A tényleges Mesh Repair felülethez történő bekötés még külön integrációs lépés; ezért a QAE panel jelenleg nem tekinthető a felhasználói alkalmazásban aktívnak. A Mesh Repair ötödik szakaszának felhasználói visszaigazolása változatlanul elhalasztott.
