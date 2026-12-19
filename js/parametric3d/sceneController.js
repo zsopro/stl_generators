@@ -114,6 +114,14 @@ export class ParametricSceneController{
     this.selectedIds=parts.map(part=>part.id);this.selectedId=parts.length===1?parts[0].id:null;
     this.emit("component-insert");return parts.map(part=>part.id);
   }
+  insertDerivedProfileMesh(regenerator,{id="profile-derived-mesh",name="Profilból generált mesh",color="#B7C94A"}={}) {
+    if(!regenerator||typeof regenerator.toParametricMeshObject!=="function")throw new TypeError("Érvényes ProfileMeshRegenerator szükséges.");
+    const object=regenerator.toParametricMeshObject({id,name,color});
+    if(this.scene.objects.some(item=>item.id===object.id))throw new Error(`Parametric Scene: duplicate object id ${object.id}.`);
+    this.checkpoint();this.scene=addParametricObject(this.scene,object);
+    this.selectedId=object.id;this.selectedIds=[object.id];this.emit("profile-mesh-insert");
+    return object.id;
+  }
   mirrorSelected({axis="x",planeOffsetMm=0}={}) {
     const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
     const sources=this.scene.objects.filter(object=>ids.includes(object.id));
