@@ -78,3 +78,18 @@ test("M11 ignores an older asynchronous generation after a newer source edit", a
   assert.equal(result.stale, true);
   assert.equal(controller.isOutOfDate, true);
 });
+
+import { ParametricSceneController } from "../js/parametric3d/sceneController.js";
+
+test("M11 inserts a regenerated source-linked mesh into the existing parametric scene", async () => {
+  const regenerator = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
+  await regenerator.regenerate();
+  const scene = new ParametricSceneController();
+  const id = scene.insertDerivedProfileMesh(regenerator, { id: "derived-profile-1", name: "Profil mesh" });
+  const object = scene.getState().scene.objects.find(item => item.id === id);
+  assert.equal(object.type, "mesh");
+  assert.equal(object.metadata.sourceObjectId, "profile-1");
+  assert.equal(scene.getState().selectedId, id);
+  assert.equal(scene.undo(), true);
+  assert.equal(scene.getState().scene.objects.length, 0);
+});
