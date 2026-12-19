@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+
+test("laser Studio includes the M09 manufacturing panel and its profile/preflight/export actions",async()=>{
+ const html=await readFile(new URL("../laser-vector.html",import.meta.url),"utf8");
+ const panel=await readFile(new URL("../js/manufacturing/laserManufacturingPanel.js",import.meta.url),"utf8");
+ assert.match(html,/id="manufacturingPanel"/);
+ assert.match(html,/laserManufacturingPanel\.js/);
+ for(const id of ["mfgSaveProfilesBtn","mfgPreflightBtn","mfgExportBtn"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(panel,/normalizeLaserMachineProfile/);
+ assert.match(panel,/normalizeMaterialProfile/);
+ assert.match(panel,/manufacturingWorkflow\.prepare/);
+ assert.match(panel,/manufacturingWorkflow\.exportArtifact/);
+ assert.match(panel,/crypto\.subtle\.digest\("SHA-256"/);
+});

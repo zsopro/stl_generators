@@ -354,5 +354,14 @@ function importM06VectorHandoff(){
  $("saveState").textContent="M06 importálva · mentetlen";
  status(importedIds.length+" M06 objektum importálva "+regionLayers.size+" régiórétegbe. A teljes import egy lépésben visszavonható.");
 }
+window.laserVectorEditor=Object.freeze({
+ getDocument:()=>doc,
+ getEditableObjects:()=>doc.objects.filter(object=>canEditObject(doc,object)),
+ async getManufacturingPayload(){
+  const objects=doc.objects.filter(object=>canEditObject(doc,object));
+  const toolpaths=await generateToolpaths(objects);
+  return {document:doc,toolpaths};
+ }
+});
 importM06VectorHandoff();
 refresh();setTool("select");fitCanvas();
