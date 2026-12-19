@@ -107,6 +107,46 @@ $("deleteBtn").addEventListener("click",()=>{controller.removeSelected();toast("
 $("focusBtn").addEventListener("click",()=>viewport?.focus(state.selectedId));
 $("groupBtn").addEventListener("click",()=>{try{const name=window.prompt("Csoport neve:","Új csoport");if(name===null)return;controller.groupSelected(name.trim()||"Csoport");toast("Objektumok csoportosítva.");}catch(error){toast(error.message);}});
 $("ungroupBtn").addEventListener("click",()=>{if(controller.ungroupSelected())toast("Csoport felbontva.");else toast("A kijelölés nem tartozik csoporthoz.");});
+
+$("insertComponentBtn").addEventListener("click",()=>{
+  const width=Number(window.prompt("Tartó szélessége (mm):","30"));
+  if(!Number.isFinite(width)){toast("Érvényes szélességet adj meg.");return;}
+  const height=Number(window.prompt("Tartó magassága (mm):","20"));
+  if(!Number.isFinite(height)){toast("Érvényes magasságot adj meg.");return;}
+  const definition={schemaVersion:1,id:"basic-bracket",name:"Parametrikus tartó",parameters:[
+    {key:"widthMm",label:"Szélesség",unit:"mm",min:10,max:100,default:30},
+    {key:"heightMm",label:"Magasság",unit:"mm",min:5,max:100,default:20}
+  ],objects:[
+    {id:"base",name:"Talp",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:8,heightMm:3}},
+    {id:"wall",name:"Hátfal",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:3,heightMm:{param:"heightMm"}},transform:{position:[0,2.5,3]}}
+  ]};
+  try{controller.insertComponent(definition,{widthMm:width,heightMm:height});toast("Parametrikus tartó beszúrva.");}
+  catch(error){toast(error.message);}
+});
+$("mirrorBtn").addEventListener("click",()=>{
+  const axis=window.prompt("Tükrözési tengely (x, y vagy z):","x");if(axis===null)return;
+  const offset=Number(window.prompt("A tükrözési sík eltolása (mm):","0"));
+  try{controller.mirrorSelected({axis:axis.trim().toLowerCase(),planeOffsetMm:offset});toast("Tükrözött elhelyezés létrehozva.");}
+  catch(error){toast(error.message);}
+});
+$("linearPatternBtn").addEventListener("click",()=>{
+  const count=Number(window.prompt("Példányok száma (2–1000):","3"));
+  const spacing=Number(window.prompt("Távolság X irányban (mm):","10"));
+  try{controller.createPatternSelected("linear",{count,spacingMm:[spacing,0,0]});toast("Lineáris mintázat létrehozva.");}
+  catch(error){toast(error.message);}
+});
+$("radialPatternBtn").addEventListener("click",()=>{
+  const count=Number(window.prompt("Példányok száma (2–1000):","6"));
+  const radius=Number(window.prompt("Sugár (mm):","20"));
+  const axis=window.prompt("Forgástengely (x, y vagy z):","z");
+  try{
+    const selectedItem=selected();if(!selectedItem)throw new Error("Nincs kijelölt objektum.");
+    const center=[...selectedItem.transform.position];center[0]-=radius;
+    controller.createPatternSelected("radial",{count,centerMm:center,axis:axis.trim().toLowerCase(),totalAngleDeg:360});
+    toast("Radiális mintázat létrehozva.");
+  }catch(error){toast(error.message);}
+});
+
 async function runBooleanOperation(operation){
   const ids=state.selectedIds||[];
   if(ids.length!==2){toast("Jelölj ki pontosan két objektumot Shift+kattintással.");return;}
