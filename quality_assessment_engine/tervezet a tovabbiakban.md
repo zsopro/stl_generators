@@ -195,3 +195,17 @@ Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implem
 **[TESZT / VALIDÁCIÓ]** Az import UI regressziós teszt bekerült a `test:qae` parancsba és a GitHub Actions ellenőrzésbe. A CI eredményre még várunk; a teljes böngészős, valódi STL/3MF fájllal végzett tesztet a CI önmagában nem helyettesíti.
 
 **Változatlan döntés:** Mesh Repair 5. szakasz felhasználói visszaigazolása elhalasztva.
+
+
+## 9. 2026-12-19 – M02–M05 első implementáció és integrációs állapot
+
+| Modul | Implementáció | Bekötés | Nyitott elfogadási feltétel |
+|---|---|---|---|
+| M02 részletes Geometry QA | Elkészült: háromszög-terület, aspect ratio, minimális szög, élhossz-eloszlás, sliver jelzés | Mesh Repair előtte/utána és diagnosztikai panel | Küszöbök kalibrálása reprezentatív mesh készleten; önmetszés továbbra sem támogatott |
+| M03 normál/orientáció | Elkészült: lapnormálok, szomszédos normálszögek, winding, feltételes előjeles térfogat | Mesh Repair előtte/utána és diagnosztikai panel | Héjonkénti orientáció, nested shell és kifelé irányultság bizonyítása még hiányzik |
+| M04 Manufacturing QA | Elkészült: M09 validátor és becslés adaptere | Önálló szolgáltatás | Generátor/export/gyártási UI-bekötés, több profil és folyamat tesztje |
+| M05 javítási stratégiák | Elkészült: azonos profilú QAE eredmények összevetése és tanácsadó sorrend | Önálló eredményszolgáltatás | IMR jelöltlista előnézeti/stratégia-választó felületéhez kötés, több jelölt regressziós fixture |
+
+**Státusz:** az M02–M05 első kódváltozata megvalósított; az M02/M03 Mesh Repair integráció elkészült. A modulok nem tekinthetők teljes körűen elfogadottnak, amíg a CI és a reprezentatív tesztkészlet minden kapuja nem zöld. Az M04 sikeres validációja sem jelent fizikai gyártási garanciát; az M05 rangsora nem helyettesíti az IMR független verifierét.
+
+**Biztonsági döntés:** a Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva. Sem M02–M05, sem az összehasonlító szolgáltatás nem hagy jóvá vagy alkalmaz automatikusan javítást.
