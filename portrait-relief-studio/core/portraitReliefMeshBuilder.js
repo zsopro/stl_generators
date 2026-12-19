@@ -99,12 +99,12 @@ export function validatePortraitMesh(mesh){
   if(!ArrayBuffer.isView(indices)||indices.length<3||indices.length%3)errors.push("Hibás indexpuffer.");
   if(errors.length)return {valid:false,errors,vertexCount,triangleCount:0};
   for(let i=0;i<mesh.positions.length;i++)if(!Number.isFinite(mesh.positions[i])){errors.push("Nem véges koordináta: "+i);break;}
-  const edges=new Map();let degenerateTriangles=0;
+  const edges=new Map();let degenerateTriangles=0,signedVolume6=0;
   for(let i=0;i<indices.length;i+=3){
     const a=indices[i],b=indices[i+1],c=indices[i+2];
     if(![a,b,c].every(v=>Number.isInteger(v)&&v>=0&&v<vertexCount)){errors.push("Érvénytelen vertex index.");break;}
     const ax=mesh.positions[a*3],ay=mesh.positions[a*3+1],az=mesh.positions[a*3+2];
-    const ux=mesh.positions[b*3]-ax,uy=mesh.positions[b*3+1]-ay,uz=mesh.positions[b*3+2]-az;
+    const bx=mesh.positions[b*3],by=mesh.positions[b*3+1],bz=mesh.positions[b*3+2];\n    const cx=mesh.positions[c*3],cy=mesh.positions[c*3+1],cz=mesh.positions[c*3+2];\n    signedVolume6+=ax*(by*cz-bz*cy)+ay*(bz*cx-bx*cz)+az*(bx*cy-by*cx);\n    const ux=bx-ax,uy=by-ay,uz=bz-az;
     const vx=mesh.positions[c*3]-ax,vy=mesh.positions[c*3+1]-ay,vz=mesh.positions[c*3+2]-az;
     if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-10)degenerateTriangles++;
     for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+","+v:v+","+u;edges.set(key,(edges.get(key)||0)+1);}
