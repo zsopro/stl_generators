@@ -13,3 +13,14 @@
 - Külön regressziós tesztek az eltűnő, megjelenő és nem összehasonlítható hibákra.
 - Korlát: ez még nem teljes QAE Core; nincs profilkezelő, orchestrator, pontozás, UI, manufacturing QA vagy M06–M09 platformadapter.
 - A Mesh Repair 5. szakasz felhasználói elfogadása elhalasztva; ez a QAE vertical slice fejlesztését nem blokkolja.
+
+
+## 2026-12-19 – Mesh Quality Assessment Integration / diagnosztikai és utóértékelési réteg
+
+- Új `core/meshRepairAssessmentWorkflow.js`: a QAE wrapper ellenőrzi, hogy a jelölt sikeres, azonosított IMR verifier-eredménnyel rendelkezik-e, majd a session szabályos `applyCandidate()` művelete után automatikusan lefuttatja az előtte/utána Geometry QA-t. Az IMR eredeti életciklusa és verifiere változatlan marad.
+- Új `ui/meshQualityDiagnosticPanel.js`: DOM-alapú diagnosztikai panel és tiszta view-model; a javítás előtti/utáni állapotokat, metrikákat, findingokat, változásokat és korlátozásokat jeleníti meg. A DOM-szövegek `textContent`-tel kerülnek be, nem felhasználói tartalomként értelmezett HTML-ként.
+- Új `tests/quality-assessment-diagnostic-panel.test.js`: view-model, pontszám nélküli megjelenítés, sikeres verifier utáni automatikus értékelés és nem ellenőrzött jelölt tiltásának tesztje.
+- A `test:qae` script bővült az új modulok szintaxisellenőrzésével és a diagnosztikai integrációs teszttel.
+- A QAE panel nem ad nyomtathatósági minősítést, nem helyettesíti a független verifier-t, és nem kér felhasználói jóváhagyást.
+- A Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva; a fejlesztés ezt a döntést nem változtatja meg.
+- Következő integrációs feladat: a Mesh Repair tényleges felületén a QAE workflow és panel bekötése, majd teljes QAE + IMR regressziós futtatás.
