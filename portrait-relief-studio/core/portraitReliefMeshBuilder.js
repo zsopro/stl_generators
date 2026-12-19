@@ -117,5 +117,7 @@ export function validatePortraitMesh(mesh){
   if(degenerateTriangles)errors.push("Degenerált háromszögek: "+degenerateTriangles);
   if(boundaryEdges)errors.push("Nyitott élek: "+boundaryEdges);
   if(nonManifoldEdges)errors.push("Nem-manifold élek: "+nonManifoldEdges);
-  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,degenerateTriangles};
+  const signedVolume=signedVolume6/6;
+  if(signedVolume<=1e-10)errors.push("A mesh normáliránya nem kifelé mutat vagy a térfogata nulla.");
+  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,degenerateTriangles,signedVolume};
 }
