@@ -1,25 +1,21 @@
-/** Mesh Repair futás előtte/utána Geometry QA-ja a közös QAE adapterrel. */
+/** Mesh Repair futás előtte/utána Geometry QA-ja a közös QAE adapterekkel. */
 import { assessMeshGeometry } from "./meshGeometryAdapter.js";
+import { assessMeshGeometryDetail } from "./meshGeometryDetailAdapter.js";
+import { assessMeshSurfaceOrientation } from "./meshSurfaceOrientationAdapter.js";
 import { compareAssessments } from "../results/assessmentComparison.js";
 
-/**
- * A forrás és a jelölt hálót külön értékeli; nem alkalmazza a candidate-et,
- * nem módosítja egyik bemenetet sem, és nem helyettesíti az IMR verifierét.
- */
-export function assessMeshRepairRun({sourceMesh,candidateMesh,options={}}={}) {
-  const before=assessMeshGeometry(sourceMesh,{
-    ...options,assessmentId:options.beforeAssessmentId,subjectId:options.subjectId,
-    sourceFormat:options.sourceFormat
-  });
-  const after=assessMeshGeometry(candidateMesh,{
-    ...options,assessmentId:options.afterAssessmentId,subjectId:options.subjectId,
-    sourceFormat:options.sourceFormat
-  });
-  return {
-    schemaVersion:"qae-mesh-repair-assessment-v1",
-    before,after,
-    comparison:compareAssessments(before,after),
-    authoritativeRepairVerification:false,
-    note:"A QAE összehasonlítása nem engedélyezi a javítás alkalmazását és nem helyettesíti az Intelligent Mesh Repair független verifierét."
-  };
+/** A forrás és jelölt hálót értékeli; nem alkalmaz jelöltet és nem módosít bemenetet. */
+export function assessMeshRepairRun({sourceMesh,candidateMesh,options={}}={}){
+ const common={subjectId:options.subjectId,sourceFormat:options.sourceFormat};
+ const before=assessMeshGeometry(sourceMesh,{...options,assessmentId:options.beforeAssessmentId,...common});
+ const after=assessMeshGeometry(candidateMesh,{...options,assessmentId:options.afterAssessmentId,...common});
+ const detailBefore=assessMeshGeometryDetail(sourceMesh,{assessmentId:options.beforeDetailAssessmentId,...common});
+ const detailAfter=assessMeshGeometryDetail(candidateMesh,{assessmentId:options.afterDetailAssessmentId,...common});
+ const orientationBefore=assessMeshSurfaceOrientation(sourceMesh,{assessmentId:options.beforeOrientationAssessmentId});
+ const orientationAfter=assessMeshSurfaceOrientation(candidateMesh,{assessmentId:options.afterOrientationAssessmentId});
+ return {schemaVersion:"qae-mesh-repair-assessment-v2",before,after,comparison:compareAssessments(before,after),
+  detailBefore,detailAfter,detailComparison:compareAssessments(detailBefore,detailAfter),
+  orientationBefore,orientationAfter,orientationComparison:compareAssessments(orientationBefore,orientationAfter),
+  authoritativeRepairVerification:false,
+  note:"A QAE összehasonlítása nem engedélyezi a javítás alkalmazását és nem helyettesíti az Intelligent Mesh Repair független verifierét."};
 }
