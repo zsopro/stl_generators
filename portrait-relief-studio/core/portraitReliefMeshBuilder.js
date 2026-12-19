@@ -3,21 +3,31 @@
  * Képpont-rácsból épít top/bottom felületet és zárt oldalfalakat.
  */
 const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError(label+" csak véges szám lehet.");return v;};
-export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8}={}) {
+export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8,maxGridSize=384}={}) {
   if(!depthMap||!Number.isInteger(depthMap.width)||!Number.isInteger(depthMap.height)||
      depthMap.width<2||depthMap.height<2||!ArrayBuffer.isView(depthMap.depth)||
      depthMap.depth.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
   finite(widthMm,"widthMm");finite(baseThicknessMm,"baseThicknessMm");finite(depthScaleMm,"depthScaleMm");
-  const w=depthMap.width,h=depthMap.height;
+  const sourceWidth=depthMap.width,sourceHeight=depthMap.height;
   const usesMm=ArrayBuffer.isView(depthMap.depthMm);
   const source=usesMm?depthMap.depthMm:depthMap.depth;
-  if(source.length!==w*h)throw new TypeError("A mélységpuffer mérete hibás.");
-  heightMm=heightMm==null?widthMm*h/w:finite(heightMm,"heightMm");
+  if(source.length!==sourceWidth*sourceHeight)throw new TypeError("A mélységpuffer mérete hibás.");
+  if(!Number.isInteger(maxGridSize)||maxGridSize<16||maxGridSize>1024)throw new RangeError("A maxGridSize 16 és 1024 közötti egész szám legyen.");
+  const scale=Math.min(1,(maxGridSize-1)/Math.max(sourceWidth-1,sourceHeight-1));
+  const w=Math.max(2,Math.round((sourceWidth-1)*scale)+1),h=Math.max(2,Math.round((sourceHeight-1)*scale)+1);
+  const sample=(x,y)=>{
+   const sx=x/(w-1)*(sourceWidth-1),sy=y/(h-1)*(sourceHeight-1),x0=Math.floor(sx),y0=Math.floor(sy);
+   const x1=Math.min(sourceWidth-1,x0+1),y1=Math.min(sourceHeight-1,y0+1),fx=sx-x0,fy=sy-y0;
+   const a=source[y0*sourceWidth+x0]*(1-fx)+source[y0*sourceWidth+x1]*fx;
+   const b=source[y1*sourceWidth+x0]*(1-fx)+source[y1*sourceWidth+x1]*fx;
+   return a*(1-fy)+b*fy;
+  };
+  heightMm=heightMm==null?widthMm*sourceHeight/sourceWidth:finite(heightMm,"heightMm");
   if(widthMm<=0||heightMm<=0||baseThicknessMm<=0||depthScaleMm<0)throw new RangeError("A méreteknek pozitívnak, a mélységskálának nemnegatívnak kell lennie.");
   const count=w*h,positions=new Float32Array(count*2*3),uvs=new Float32Array(count*2*2);
   let minDepth=Infinity,maxDepth=-Infinity;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const p=y*w+x,raw=Number(source[p]);
+    const p=y*w+x,raw=Number(sample(x,y));
     if(!Number.isFinite(raw)||raw<0||(!usesMm&&raw>255))throw new RangeError(usesMm?"A mélység mm értékei csak véges, nemnegatív számok lehetnek.":"A mélységtérkép csak 0..255 véges értékeket tartalmazhat.");
     const relief=usesMm?raw:raw/255*depthScaleMm;
     const z=baseThicknessMm+relief;
@@ -45,7 +55,7 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     tri(a,count+a,b);tri(b,count+a,count+b);
   }
   const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
-    gridWidth:w,gridHeight:h,depthRangeMm:{min:minDepth,max:maxDepth}};
+    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,depthRangeMm:{min:minDepth,max:maxDepth}};
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
   mesh.bounds=calculateBounds(mesh.positions);
   mesh.validation=validatePortraitMesh(mesh);
