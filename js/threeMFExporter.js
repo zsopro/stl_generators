@@ -2,7 +2,6 @@
  * Browser-native 3MF exporter with per-triangle base-material colors.
  * Uses uncompressed ZIP entries so no third-party ZIP dependency is required.
  */
-import { buildStudioMesh } from "./studioCore.js";
 import { validateThreeMFBlob } from "./threeMFValidator.js";
 import { isPointInShape } from "./shapeMask.js";
 
@@ -107,6 +106,7 @@ function faceColor(model, a, b, c, colorMode = "color") {
 export async function exportSolidModelTo3MF(modelData, filename="model.3mf", target="bambu", colorMode="color", { download = true, mesh: suppliedMesh = null } = {}) {
   if (!modelData) return;
   if (!modelData.rgbGrid) throw new Error("A modell nem tartalmaz színadatokat. Töltsd újra a képet.");
+  const {buildStudioMesh}=await import("./studioCore.js");
   const {positions,indices}=suppliedMesh || buildStudioMesh(modelData);
   const vertices=[];
   for(let i=0;i<positions.length;i+=3) vertices.push(`<vertex x="${positions[i].toFixed(5)}" y="${positions[i+1].toFixed(5)}" z="${positions[i+2].toFixed(5)}"/>`);
