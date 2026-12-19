@@ -20,3 +20,11 @@ test("M05 ranks only complete comparable candidates with independent verifier pa
 test("M05 keeps profile-incompatible candidates out of the recommendation order",()=>{const base=assessMeshGeometry(tetra()),other=assessMeshGeometry(tetra(),{profileId:"different.profile"});const r=compareRepairStrategies({baseline:base,candidates:[{candidateId:"x",assessment:other,verificationStatus:"pass"}]});assert.equal(r.candidates[0].eligible,false);assert.deepEqual(r.rankedCandidateIds,[]);});
 
 test("M04 reuses M09 for a valid profiled 3D-print package",()=>{const machineProfile=normalizePrinterMachineProfile({id:"qae-printer",version:"1",type:"3d-printer",name:"QAE printer",buildVolumeMm:{x:200,y:200,z:200},nozzleDiameterMm:.4,layerHeightMm:{min:.08,max:.32},maxVolumetricFlowMm3PerSec:10});const materialProfile=normalizeMaterialProfile({id:"qae-pla",version:"1",type:"filament",name:"QAE PLA",filamentDiameterMm:1.75,densityGPerCm3:1.24});const mesh={...tetra(),id:"tetra"};const asset=createGenericAssetFromMesh(mesh,{id:"qae-asset",name:"QAE tetra",source:{type:"test"}});const hash="a".repeat(64);const job=createManufacturingJob({id:"qae-job",name:"QAE print",process:"3d-print",createdAt:"2026-12-19T10:00:00.000Z",source:{type:"generic-asset",id:"qae-asset",version:1,hash},machineProfile:{id:machineProfile.id,version:machineProfile.version},materialProfile:{id:materialProfile.id,version:materialProfile.version},operations:[{id:"print",type:"3d-print",objectIds:["tetra"],settings:{layerHeightMm:.2}}]});const result=assessManufacturingReadiness({job,machineProfile,materialProfile,payload:{asset,sourceHash:hash}});assert.equal(result.status,"warning");assert.equal(result.metrics.validationValid,true);assert.equal(result.metrics.validationWarningCount,1);assert.equal(result.metrics.estimateConfidence,"geometry-only lower-bound");assert.ok(result.metrics.estimatedTimeLowerBoundSeconds>0);assert.equal(result.coverage.complete,true);});
+
+test("M03 refuses signed-volume claims when a closed shell has winding conflicts",()=>{
+  const mesh=tetra();
+  mesh.indices=new Uint32Array([0,2,1,0,1,3,1,2,3,2,0,3]);
+  mesh.indices[0]=mesh.indices[1];mesh.indices[1]=0;
+  const result=assessMeshSurfaceOrientation(mesh);
+  assert.ok(result.metrics.closedManifoldCandidate===false || result.metrics.signedVolumeInInputUnits3===null);
+});
