@@ -308,6 +308,7 @@ test("M4 layer stack survives existing IndexedDB state serialization",()=>{
 test("M5 builds a closed manifold relief mesh from a depth raster",()=>{
   const mesh=buildPortraitReliefMesh({width:4,height:3,depth:new Uint8Array([0,20,40,60,80,100,120,140,160,180,200,255])},{widthMm:80,heightMm:60,baseThicknessMm:2,depthScaleMm:6});
   assert.equal(mesh.validation.valid,true);
+  assert.ok(mesh.validation.signedVolume>0);
   assert.equal(mesh.validation.boundaryEdges,0);
   assert.equal(mesh.validation.nonManifoldEdges,0);
   assert.equal(mesh.validation.degenerateTriangles,0);
@@ -333,6 +334,7 @@ test("M6 builds closed rectangular, rounded and oval frame meshes",()=>{
   for(const shape of ["rect","rounded-rect","oval"]){
     const frame=buildPortraitFrameMesh({shape,widthMm:100,heightMm:120,borderMm:5,thicknessMm:3,cornerRadiusMm:12});
     assert.equal(frame.validation.valid,true,shape);
+    assert.ok(frame.validation.signedVolume>0,shape);
     assert.equal(frame.validation.boundaryEdges,0,shape);
     assert.equal(frame.validation.nonManifoldEdges,0,shape);
     assert.equal(frame.validation.degenerateTriangles,0,shape);
@@ -425,6 +427,7 @@ test("M5 creates watertight cutouts from the portrait background mask",()=>{
   mask[2*width+2]=255;
   const mesh=buildPortraitReliefMesh({width,height,depth:new Uint8Array(width*height).fill(100)},{widthMm:50,heightMm:50,cutoutMask:mask});
   assert.equal(mesh.validation.valid,true);
+  assert.ok(mesh.validation.signedVolume>0);
   assert.equal(mesh.validation.boundaryEdges,0);
   assert.equal(mesh.validation.nonManifoldEdges,0);
   assert.ok(mesh.cutoutDiagnostics.cutoutCellCount>0);
