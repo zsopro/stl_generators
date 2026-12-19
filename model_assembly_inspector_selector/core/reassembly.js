@@ -11,3 +11,49 @@ export function createSelectedAssembly(source,selectedIds,{name}={}){
   warnings:[...source.warnings,"This is a derived selection. Original source assembly remains unchanged."],
   metadata:{...source.metadata,derivedFrom:source.id,selectedComponentIds:[...ids]}});
 }
+
+
+/** Build a single editor-ready mesh from selected local geometries using world transforms. */
+export function buildSelectedMesh(source,componentsOrIds){
+ const requested=Array.isArray(componentsOrIds)?componentsOrIds:[];
+ const components=requested.map(item=>typeof item==="string"?source.components.find(x=>x.id===item):item).filter(Boolean);
+ const positions=[],indices=[],triangleMaterials=[];
+ const materialIndex=new Map((source.materials||[]).map((item,index)=>[String(item.id),index]));
+ const geometryById=new Map((source.geometries||[]).map(item=>[String(item.id),item]));
+ for(const component of components){
+  const geometry=component.geometry||geometryById.get(String(component.geometryId||""));
+  if(!geometry?.positions?.length||!geometry?.indices?.length)continue;
+  const local=geometry.positions,index=geometry.indices,matrix=component.transform?.worldMatrix||[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  if(matrix.length!==16||!Array.from(matrix).every(Number.isFinite))throw new Error("Invalid world transform for component "+component.id+".");
+  const base=positions.length/3;
+  for(let i=0;i<local.length;i+=3){
+   const x=local[i],y=local[i+1],z=local[i+2];
+   positions.push(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],
+    matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],
+    matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]);
+  }
+  const partMaterials=component.metadata?.triangleMaterialIndices;
+  const partMaterialIds=component.metadata?.triangleMaterialIds;
+  const defaultMaterial=component.materialIds?.length?materialIndex.get(String(component.materialIds[0])):-1;
+  for(let i=0;i<index.length;i+=3){
+   for(let j=0;j<3;j++){
+    const vertex=index[i+j];
+    if(!Number.isInteger(vertex)||vertex<0||vertex>=local.length/3)throw new Error("Invalid triangle index in component "+component.id+".");
+    indices.push(base+vertex);
+   }
+   let mat=-1;
+   if(partMaterials)mat=Number(partMaterials[i/3]);
+   else if(partMaterialIds)mat=materialIndex.get(String(partMaterialIds[i/3]))??-1;
+   else if(defaultMaterial!==undefined)mat=defaultMaterial;
+   triangleMaterials.push(Number.isInteger(mat)&&mat>=0?mat:0xffffffff);
+  }
+ }
+ if(!indices.length)throw new Error("The selected components contain no mesh geometry.");
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<positions.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
+ return {positions:Float32Array.from(positions),indices:Uint32Array.from(indices),vertexCount:positions.length/3,
+  triangleCount:indices.length/3,bounds:{min,max,size:max.map((v,i)=>v-min[i])},
+  format:source.source?.format||"unknown",unit:source.source?.unit||"unknown",sourceName:source.name||source.source?.name||"Selected assembly",
+  materials:source.materials||[],triangleMaterials:Uint32Array.from(triangleMaterials),
+  partial:source.metadata?.partial===true,importWarnings:[...(source.warnings||[])]};
+}
