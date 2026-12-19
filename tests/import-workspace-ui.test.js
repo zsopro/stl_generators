@@ -42,3 +42,16 @@ test("import workspace runs QAE automatically after a verified candidate is appl
   assert.match(css, /\.iw-qae-panel/);
   assert.doesNotMatch(source, /repaired=await repairSession\.applyCandidate\(candidate\.id\)/);
 });
+
+test("M05 strategy comparison is wired into the live repair candidate UI", async () => {
+  const [source, html, css] = await Promise.all([
+    readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8"),
+    readFile(new URL("../import.html", import.meta.url), "utf8"),
+    readFile(new URL("../css/importWorkspace.css", import.meta.url), "utf8")
+  ]);
+  assert.match(source, /compareRepairStrategies/);
+  assert.match(source, /renderRepairStrategyAssessment\(\)/);
+  assert.match(source, /candidate\.getVerification\(\)\?\.status/);
+  assert.match(html, /id="repairStrategyAssessment"/);
+  assert.match(css, /\.iw-strategy-assessment/);
+});
