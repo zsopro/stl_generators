@@ -1,0 +1,91 @@
+/**
+ * M5 – zárt, mm-alapú portré relief mesh builder.
+ * Képpont-rácsból épít top/bottom felületet és zárt oldalfalakat.
+ */
+const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError(label+" csak véges szám lehet.");return v;};
+export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,baseThicknessMm=2,depthScaleMm=8}={}) {
+  if(!depthMap||!Number.isInteger(depthMap.width)||!Number.isInteger(depthMap.height)||
+     depthMap.width<2||depthMap.height<2||!ArrayBuffer.isView(depthMap.depth)||
+     depthMap.depth.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
+  finite(widthMm,"widthMm");finite(baseThicknessMm,"baseThicknessMm");finite(depthScaleMm,"depthScaleMm");
+  const w=depthMap.width,h=depthMap.height;
+  heightMm=heightMm==null?widthMm*h/w:finite(heightMm,"heightMm");
+  if(widthMm<=0||heightMm<=0||baseThicknessMm<=0||depthScaleMm<0)throw new RangeError("A méreteknek pozitívnak, a mélységskálának nemnegatívnak kell lennie.");
+  const count=w*h,positions=new Float32Array(count*2*3),uvs=new Float32Array(count*2*2);
+  let minDepth=Infinity,maxDepth=-Infinity;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const p=y*w+x,raw=Number(depthMap.depth[p]);
+    if(!Number.isFinite(raw)||raw<0||raw>255)throw new RangeError("A mélységtérkép csak 0..255 véges értékeket tartalmazhat.");
+    const z=baseThicknessMm+raw/255*depthScaleMm;
+    minDepth=Math.min(minDepth,z-baseThicknessMm);maxDepth=Math.max(maxDepth,z-baseThicknessMm);
+    const i=p*3,px=(x/(w-1)-.5)*widthMm,py=(y/(h-1)-.5)*heightMm;
+    positions[i]=px;positions[i+1]=py;positions[i+2]=z;
+    positions[(count+p)*3]=px;positions[(count+p)*3+1]=py;positions[(count+p)*3+2]=0;
+    uvs[p*2]=x/(w-1);uvs[p*2+1]=y/(h-1);
+    uvs[(count+p)*2]=x/(w-1);uvs[(count+p)*2+1]=y/(h-1);
+  }
+  const indices=[];
+  const tri=(a,b,c)=>indices.push(a,b,c);
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
+    const a=y*w+x,b=a+1,c=a+w,d=c+1;
+    tri(a,b,c);tri(b,d,c);
+    tri(count+a,count+c,count+b);tri(count+b,count+c,count+d);
+  }
+  const boundary=[];
+  for(let x=0;x<w;x++)boundary.push(x);
+  for(let y=1;y<h;y++)boundary.push(y*w+w-1);
+  for(let x=w-2;x>=0;x--)boundary.push((h-1)*w+x);
+  for(let y=h-2;y>0;y--)boundary.push(y*w);
+  for(let i=0;i<boundary.length;i++){
+    const a=boundary[i],b=boundary[(i+1)%boundary.length];
+    tri(a,count+a,b);tri(b,count+a,count+b);
+  }
+  const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
+    gridWidth:w,gridHeight:h,depthRangeMm:{min:minDepth,max:maxDepth}};
+  mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
+  mesh.bounds=calculateBounds(mesh.positions);
+  mesh.validation=validatePortraitMesh(mesh);
+  if(!mesh.validation.valid)throw new Error("Az M5 relief háló nem zárt vagy hibás: "+mesh.validation.errors.join("; "));
+  return mesh;
+}
+export function computeVertexNormals(positions,indices){
+  const normals=new Float32Array(positions.length);
+  for(let i=0;i<indices.length;i+=3){
+    const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
+    const abx=positions[b]-positions[a],aby=positions[b+1]-positions[a+1],abz=positions[b+2]-positions[a+2];
+    const acx=positions[c]-positions[a],acy=positions[c+1]-positions[a+1],acz=positions[c+2]-positions[a+2];
+    const nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
+    for(const k of [a,b,c]){normals[k]+=nx;normals[k+1]+=ny;normals[k+2]+=nz;}
+  }
+  for(let i=0;i<normals.length;i+=3){const len=Math.hypot(normals[i],normals[i+1],normals[i+2])||1;normals[i]/=len;normals[i+1]/=len;normals[i+2]/=len;}
+  return normals;
+}
+export function calculateBounds(positions){
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<positions.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
+  return {min,max,size:max.map((v,i)=>v-min[i])};
+}
+export function validatePortraitMesh(mesh){
+  const errors=[];
+  if(!mesh||!ArrayBuffer.isView(mesh.positions)||mesh.positions.length<9||mesh.positions.length%3) return {valid:false,errors:["Hibás pozíciópuffer."],vertexCount:0,triangleCount:0};
+  const vertexCount=mesh.positions.length/3,indices=mesh.indices;
+  if(!ArrayBuffer.isView(indices)||indices.length<3||indices.length%3)errors.push("Hibás indexpuffer.");
+  if(errors.length)return {valid:false,errors,vertexCount,triangleCount:0};
+  for(let i=0;i<mesh.positions.length;i++)if(!Number.isFinite(mesh.positions[i])){errors.push("Nem véges koordináta: "+i);break;}
+  const edges=new Map();let degenerateTriangles=0;
+  for(let i=0;i<indices.length;i+=3){
+    const a=indices[i],b=indices[i+1],c=indices[i+2];
+    if(![a,b,c].every(v=>Number.isInteger(v)&&v>=0&&v<vertexCount)){errors.push("Érvénytelen vertex index.");break;}
+    const ax=mesh.positions[a*3],ay=mesh.positions[a*3+1],az=mesh.positions[a*3+2];
+    const ux=mesh.positions[b*3]-ax,uy=mesh.positions[b*3+1]-ay,uz=mesh.positions[b*3+2]-az;
+    const vx=mesh.positions[c*3]-ax,vy=mesh.positions[c*3+1]-ay,vz=mesh.positions[c*3+2]-az;
+    if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-10)degenerateTriangles++;
+    for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+","+v:v+","+u;edges.set(key,(edges.get(key)||0)+1);}
+  }
+  let boundaryEdges=0,nonManifoldEdges=0;
+  for(const n of edges.values()){if(n===1)boundaryEdges++;else if(n!==2)nonManifoldEdges++;}
+  if(degenerateTriangles)errors.push("Degenerált háromszögek: "+degenerateTriangles);
+  if(boundaryEdges)errors.push("Nyitott élek: "+boundaryEdges);
+  if(nonManifoldEdges)errors.push("Nem-manifold élek: "+nonManifoldEdges);
+  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,degenerateTriangles};
+}
