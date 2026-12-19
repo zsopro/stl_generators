@@ -54,3 +54,10 @@
 - A Mesh Quality panel view-modelje és UI-ja megjeleníti az M02/M03 kiegészítő metrikákat és findingokat is.
 - A panel továbbra sem állít kifelé orientáltságot, nem ad fizikai mértékegységet a bemeneti hálóhoz, és nem gyártási engedély.
 - A CI során feltárt hibák (M03 küszöbérték változóhivatkozás, panel szerkezeti hiba, v2 séma-elvárás, M09 figyelmeztetés helyes kezelése) javítva; a legfrissebb teljes QAE + export regressziós futás még ellenőrzés alatt áll.
+
+## 2026-12-19 – M02–M05 automatizált CI elfogadási kapu
+
+- A GitHub Actions `QAE Mesh Quality` futás sikeres: run [50485196216](https://github.com/zsopro/stl_generators/actions/runs/50485196216).
+- Eredmények: alap QAE + Mesh Repair/UI tesztek 19/19; M02–M05 kiegészítő tesztek 9/9; teljes export/Mesh Repair regressziós csomag 99/99.
+- A futás a `4b2454345cfe8bb177e1097d474d150e4c96530e` commitot validálta. A későbbi módosítások dokumentációs kiegészítések; a legfrissebb branch headre ezek után új CI futás indult.
+- Ez automatizált tesztelési siker, nem helyettesíti a böngészős STL/3MF kézi ellenőrzést és a reprezentatív valós gyártási mintákkal végzett kalibrációt.
