@@ -46,9 +46,11 @@ export async function inspectAssembly(file, options={}) {
     components=splitConnectedComponents(mesh);
     if(components.length===1) components[0].name=file.name.replace(/\.stl$/i,"")||"STL model";
     if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
+  } else if(format==="3mf" && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
+    components=mesh.assemblyParts;
   } else {
     components=[meshComponent(mesh,"model-1",file.name.replace(/\.[^.]+$/,"")||"Imported model")];
-    if(format!=="3mf") warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
+    warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
   }
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
   const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit},
