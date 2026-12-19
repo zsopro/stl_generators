@@ -78,7 +78,7 @@ A munkafelület külön oldalon elérhető a Generátorok menüből. A jelenlegi
 - IndexedDB projektmentés, Blob forrásképpel és típushelyes maszkadatokkal;
 - 30 MB fájlméret- és 2048 px feldolgozási oldal-limit.
 
-**Nem kész még:** automatikus szemantikus arcfelismerés, valódi 3D relief mesh, réteggeometria, keretmesh, 3D előnézet-integráció, quality engine bekötés, STL/3MF export. A kézi ROI nem arcfelismerés. A dedikált GitHub Actions regressziós futás sikeres (szintaxisellenőrzés és M1/M2 tesztek); a böngészős elfogadási teszt még hátravan.
+**Nem kész még:** automatikus szemantikus arcfelismerés, QAE-integráció, Boolean mesh-unió, STL/3MF export és teljes export-round-trip. A kézi ROI nem arcfelismerés. Az M5–M7 első geometriai és viewport-integrációja elkészült; a böngészős, mobilos és sliceres elfogadási teszt még hátravan.
 
 ## 7. Minőségi alapelvek
 
