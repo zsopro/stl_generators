@@ -9,6 +9,9 @@ import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, p
 import { buildPortraitReliefMesh } from "./core/portraitReliefMeshBuilder.js";
 import { buildPortraitFrameMeshes, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
 import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
+import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapter.js";
+import { PORTRAIT_SCORE_PROFILE } from "./core/portraitQualityScoringProfile.js";
+import { exportGenericAsset } from "../js/exportManager.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -257,12 +260,29 @@ async function generatePortrait3DPreview(){
   $("qualityCoverage").textContent="Elvégzett: "+assessment.coverage.performed.join(", ")+". Nem támogatott: "+assessment.coverage.unsupported.join(", ")+".";
   const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
-  await portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit};
+  await portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit,assessment};
+  $("exportSTL").disabled=assessment.status==="blocked";$("export3MF").disabled=assessment.status==="blocked";
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
    reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
   $("geometryStatus").dataset.state=fit.status==="fit"?"success":"warning";
  }catch(error){lastGeneratedMesh=null;$("geometryStatus").textContent="3D előállítási hiba: "+error.message;$("geometryStatus").dataset.state="error";}
+}
+
+
+async function exportPortrait(format){
+ if(!lastGeneratedMesh?.asset){setStatus("Előbb készítsd el a 3D domborművet.");return;}
+ if(lastGeneratedMesh.assessment?.status==="blocked"){setStatus("Az export blokkolva: a geometriai ellenőrzés kritikus hibát talált.");return;}
+ const buttons=[$("exportSTL"),$("export3MF")];buttons.forEach(button=>button.disabled=true);
+ try{
+  const result=await exportGenericAsset(lastGeneratedMesh.asset,format,{filename:"portre-dombormu."+format});
+  const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");
+  anchor.href=url;anchor.download=result.filename||("portre-dombormu."+format);anchor.hidden=true;
+  document.body.append(anchor);anchor.click();anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  setStatus(format.toUpperCase()+" export elkészült · "+result.metadata.triangleCount+" háromszög.");
+ }catch(error){setStatus(format.toUpperCase()+" export hiba: "+error.message);}
+ finally{buttons.forEach((button,index)=>button.disabled=!lastGeneratedMesh||lastGeneratedMesh.assessment?.status==="blocked");}
 }
 
 function renderMaskOverlay(image) {
@@ -557,3 +577,6 @@ for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape"
  $(id).addEventListener("change",()=>{state.geometrySettings=readGeometrySettings();commitEdit("Geometria és keret paraméterezése");if(depthMap)generatePortrait3DPreview();});
 }
 $("generate3DPreview").addEventListener("click",generatePortrait3DPreview);
+
+$("exportSTL").addEventListener("click",()=>exportPortrait("stl"));
+$("export3MF").addEventListener("click",()=>exportPortrait("3mf"));
