@@ -548,7 +548,7 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
   assert.ok(entries.has("3D/3dmodel.model"));
   const modelXml=entries.get("3D/3dmodel.model");
   assert.match(modelXml,/<model[^>]+unit="millimeter"/);
-  assert.match(modelXml,/<vertices>[\\s\\S]*<vertex /);
-  assert.match(modelXml,/<triangles>[\\s\\S]*<triangle /);
+  assert.match(modelXml,/<vertices>[\s\\S]*<vertex /);
+  assert.match(modelXml,/<triangles>[\s\\S]*<triangle /);
   assert.equal((modelXml.match(/<triangle /g)||[]).length,result.metadata.triangleCount);
 });
