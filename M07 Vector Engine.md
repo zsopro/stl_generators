@@ -350,3 +350,8 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A hívó explicit `idPrefix` értéket is adhat; az üres előtag elutasított.
 - A külső kontúrok és lyukak azonosítói ugyanabból az egyedi objektum-előtagból képződnek, a lyuk `parentRingId` hivatkozása is ehhez igazodik.
 - Új tesztek ellenőrzik az explicit előtagot, a külön műveletek közötti ID-ütközés elkerülését és az üres előtag elutasítását.
+
+
+### 2026-12-19 – Egyedi ID regresszió javítása
+- A műveletleképezési teszt explicit `idPrefix` értéket ad, így az ID-ellenőrzés determinisztikus marad a modul globális sorszámozásától függetlenül.
+- A valós backend tesztek külön ellenőrzik, hogy két egymást követő művelet nem kap azonos objektum- vagy gyűrűazonosítót.

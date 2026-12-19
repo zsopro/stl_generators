@@ -31,7 +31,7 @@ test("Boolean input bridge preserves outer and hole rings and closes GeoJSON rin
 test("union, subtract and intersect map to backend methods and preserve multipolygon output",async()=>{
   const result=[[[[0,0],[10,0],[10,10],[0,10],[0,0]]],[[[20,0],[30,0],[30,10],[20,10],[20,0]]]];
   for(const [operation,method] of [["union","union"],["subtract","difference"],["intersect","intersection"]]){
-    const seen={},out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],operation,{backend:backendReturning(result,seen)});
+    const seen={},out=await booleanCompoundPaths([square("a",0,0,10,10),square("b",20,0,30,10)],operation,{backend:backendReturning(result,seen),idPrefix:"boolean"});
     assert.equal(seen.args.length,2);
     assert.equal(out.compoundPaths.length,2);
     assert.equal(out.compoundPaths[1].rings[0].id,"boolean-1-ring-0");
