@@ -9,15 +9,19 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
      depthMap.depth.length!==depthMap.width*depthMap.height)throw new TypeError("Érvénytelen M5 mélységtérkép.");
   finite(widthMm,"widthMm");finite(baseThicknessMm,"baseThicknessMm");finite(depthScaleMm,"depthScaleMm");
   const w=depthMap.width,h=depthMap.height;
+  const usesMm=ArrayBuffer.isView(depthMap.depthMm);
+  const source=usesMm?depthMap.depthMm:depthMap.depth;
+  if(source.length!==w*h)throw new TypeError("A mélységpuffer mérete hibás.");
   heightMm=heightMm==null?widthMm*h/w:finite(heightMm,"heightMm");
   if(widthMm<=0||heightMm<=0||baseThicknessMm<=0||depthScaleMm<0)throw new RangeError("A méreteknek pozitívnak, a mélységskálának nemnegatívnak kell lennie.");
   const count=w*h,positions=new Float32Array(count*2*3),uvs=new Float32Array(count*2*2);
   let minDepth=Infinity,maxDepth=-Infinity;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const p=y*w+x,raw=Number(depthMap.depth[p]);
-    if(!Number.isFinite(raw)||raw<0||raw>255)throw new RangeError("A mélységtérkép csak 0..255 véges értékeket tartalmazhat.");
-    const z=baseThicknessMm+raw/255*depthScaleMm;
-    minDepth=Math.min(minDepth,z-baseThicknessMm);maxDepth=Math.max(maxDepth,z-baseThicknessMm);
+    const p=y*w+x,raw=Number(source[p]);
+    if(!Number.isFinite(raw)||raw<0||(!usesMm&&raw>255))throw new RangeError(usesMm?"A mélység mm értékei csak véges, nemnegatív számok lehetnek.":"A mélységtérkép csak 0..255 véges értékeket tartalmazhat.");
+    const relief=usesMm?raw:raw/255*depthScaleMm;
+    const z=baseThicknessMm+relief;
+    minDepth=Math.min(minDepth,relief);maxDepth=Math.max(maxDepth,relief);
     const i=p*3,px=(x/(w-1)-.5)*widthMm,py=(y/(h-1)-.5)*heightMm;
     positions[i]=px;positions[i+1]=py;positions[i+2]=z;
     positions[(count+p)*3]=px;positions[(count+p)*3+1]=py;positions[(count+p)*3+2]=0;
