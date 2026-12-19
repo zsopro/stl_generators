@@ -79,7 +79,8 @@ function makeMesh(positions, indices, metadata = {}) {
     triangleMaterials: metadata.triangleMaterials ? Uint32Array.from(metadata.triangleMaterials) : null,
     materials: metadata.materials || [],
     importWarnings: metadata.importWarnings || [],
-    partial: metadata.partial === true
+    partial: metadata.partial === true,
+    assemblyParts: metadata.assemblyParts || null
   };
 }
 function checkBlob(blob, limits) {
@@ -373,7 +374,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
         if (!objectid) throw new Error("A 3MF komponens objektumazonosítója hiányzik.");
         return { objectid, transform: parseTransform(component.getAttribute("transform")) };
       });
-      objects.set(id, { type: "components", components, skippedVertices: 0, skippedTriangles: 0 });
+      objects.set(id, { type: "components", name: object.getAttribute("name") || `Object ${id}`, components, skippedVertices: 0, skippedTriangles: 0 });
       continue;
     }
     const vertexNodes = children(children(mesh, "vertices")[0] || {}, "vertex");
@@ -414,24 +415,60 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       }
       triangles.push({ ids, pid, p1: p1 === null ? null : Number(p1) });
     }
-    objects.set(id, { type: "mesh", vertices, triangles, skippedVertices, skippedTriangles });
+    objects.set(id, { type: "mesh", name: object.getAttribute("name") || `Object ${id}`, vertices, triangles, skippedVertices, skippedTriangles });
   }
   const positions = [], indices = [], triangleMaterials = [], materials = [];
   const materialLookup = new Map();
   for (const [groupId, group] of materialGroups) for (const item of group) {
     const key = groupId + ":" + item.id; materialLookup.set(key, materials.length); materials.push({ ...item, groupId });
   }
-  const appendObject = (objectId, matrix, ancestry = []) => {
+  const assemblyParts = [];
+  let instanceSequence = 0;
+  const toMatrix4 = matrix => [
+    matrix[0],matrix[3],matrix[6],0, matrix[1],matrix[4],matrix[7],0,
+    matrix[2],matrix[5],matrix[8],0,
+    matrix[9]*unitScale,matrix[10]*unitScale,matrix[11]*unitScale,1
+  ];
+  const boundsForPart = points => {
+    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<points.length;i+=3)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],points[i+axis]);max[axis]=Math.max(max[axis],points[i+axis]);}
+    return {min,max,size:max.map((v,i)=>v-min[i])};
+  };
+  const appendObject = (objectId, matrix, ancestry = [], parentId = null, localMatrix = [1,0,0,0,1,0,0,0,1,0,0,0]) => {
     const object = objects.get(objectId);
     if (!object) throw new Error("A 3MF build vagy komponens ismeretlen objektumra hivatkozik: " + objectId);
     if (ancestry.includes(objectId)) throw new Error("A 3MF komponenshierarchia körkörös hivatkozást tartalmaz: " + [...ancestry, objectId].join(" → "));
     if (ancestry.length >= 128) throw new Error("A 3MF komponenshierarchia túllépi a biztonságos 128 szintű mélységet.");
+    const instanceId = "3mf-instance-" + (++instanceSequence);
     if (object.type === "components") {
+      assemblyParts.push({id:instanceId,name:object.name,kind:"group",parentId,
+        transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,
+        sourceRef:{objectId:String(objectId)}});
       const nextAncestry = [...ancestry, objectId];
-      for (const component of object.components) appendObject(component.objectid, composeTransform(matrix, component.transform), nextAncestry);
+      for (const component of object.components) {
+        const world = composeTransform(matrix, component.transform);
+        appendObject(component.objectid, world, nextAncestry, instanceId, component.transform);
+      }
       return;
     }
-    const base = positions.length / 3, vertexMap = new Array(object.vertices.length).fill(-1);
+    const localPositions=[],localIndices=[],materialIds=new Set(),localMaterialIndices=[];
+    const vertexMap = new Array(object.vertices.length).fill(-1);
+    for(let i=0;i<object.vertices.length;i++){const vertex=object.vertices[i];if(!vertex)continue;vertexMap[i]=localPositions.length/3;localPositions.push(...vertex);}
+    for(const face of object.triangles){
+      const [a,b,d]=face.ids.map(index=>vertexMap[index]);
+      if([a,b,d].some(value=>value<0))continue;
+      localIndices.push(a,b,d);
+      const key=face.pid&&face.p1!==null?face.pid+":"+face.p1:null;
+      const materialIndex=key&&materialLookup.has(key)?materialLookup.get(key):-1;
+      if(materialIndex>=0)materialIds.add(String(materialIndex));
+      localMaterialIndices.push(materialIndex);
+    }
+    assemblyParts.push({id:instanceId,name:object.name,kind:"mesh",parentId,
+      transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},
+      geometry:{positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)},
+      bounds:boundsForPart(localPositions),triangleCount:localIndices.length/3,vertexCount:localPositions.length/3,
+      materialIds:[...materialIds],sourceRef:{objectId:String(objectId)},metadata:{triangleMaterialIndices:localMaterialIndices}});
+    const base = positions.length / 3, vertexMapForWorld = new Array(object.vertices.length).fill(-1);
     for (let vertexIndex = 0; vertexIndex < object.vertices.length; vertexIndex++) {
       const vertex = object.vertices[vertexIndex];
       if (!vertex) continue;
@@ -441,12 +478,12 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
         object.skippedVertices++;
         continue;
       }
-      vertexMap[vertexIndex] = positions.length / 3;
+      vertexMapForWorld[vertexIndex] = positions.length / 3;
       positions.push(...transformed);
     }
     const reverse = transformDeterminant(matrix) < 0;
     for (const face of object.triangles) {
-      const [oldA, oldB, oldC] = face.ids, a = vertexMap[oldA], b = vertexMap[oldB], cc = vertexMap[oldC];
+      const [oldA, oldB, oldC] = face.ids, a = vertexMapForWorld[oldA], b = vertexMapForWorld[oldB], cc = vertexMapForWorld[oldC];
       if ([a,b,cc].some(value => value < 0)) { if (!tolerant) throw new Error("A 3MF háromszög hibás csúcsra hivatkozik."); object.skippedTriangles++; continue; }
       if (reverse) indices.push(a, cc, b);
       else indices.push(a, b, cc);
@@ -460,7 +497,8 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   if (!items.length) throw new Error("A 3MF build elem nem tartalmaz nyomtatható item elemet.");
   for (const item of items) {
     const objectId = item.getAttribute("objectid");
-    appendObject(objectId, parseTransform(item.getAttribute("transform")));
+    const transform = parseTransform(item.getAttribute("transform"));
+    appendObject(objectId, transform, [], null, transform);
   }
   const componentObjectCount = [...objects.values()].filter(object => object.type === "components").length;
   const skippedVertices = [...objects.values()].reduce((sum, object) => sum + object.skippedVertices, 0);
@@ -468,7 +506,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const partialWarnings = skippedVertices || skippedTriangles ? ["Részleges 3MF-import: " + skippedVertices + " hibás csúcs és " + skippedTriangles + " hibás háromszög kimaradt. A beolvasott érvényes geometria megmaradt."] : [];
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter", partial: partialWarnings.length > 0,
-    materials, triangleMaterials: materials.length ? triangleMaterials : null,
+    materials, triangleMaterials: materials.length ? triangleMaterials : null, assemblyParts,
     importWarnings: [...partialWarnings, ...(componentObjectCount ? ["A 3MF komponenshierarchia geometriája és transzformációi beolvasásra kerültek, de az objektumok egyetlen javítható hálóvá lettek összeolvasztva; az eredeti különálló objektumstruktúra nem marad meg."] : []), ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
   });
 }
