@@ -49,37 +49,65 @@ function makeMesh(positions, indices, metadata = {}) {
 }
 
 async function readOBJ(file) {
-  const text=await file.text(), positions=[], texcoords=[], normals=[], outP=[], outUv=[], outN=[], indices=[];
-  const vertexMap=new Map(); let activeMaterial="Default"; const materialNames=["Default"], materialMap=new Map([["Default",0]]), triangleMaterials=[];
-  const resolve=(token)=>{
-    const parts=token.split("/"), vi=Number(parts[0]), ti=parts[1]?Number(parts[1]):0, ni=parts[2]?Number(parts[2]):0;
-    const v=vi<0?positions.length/3+vi:vi-1, t=ti<0?texcoords.length/2+ti:ti-1, n=ni<0?normals.length/3+ni:ni-1;
+  const text=await file.text(),positions=[],texcoords=[],normals=[],outP=[],outUv=[],outN=[],indices=[];
+  const vertexMap=new Map();let activeMaterial="Default",activeObject="",activeGroup="";
+  const materialNames=["Default"],materialMap=new Map([["Default",0]]),triangleMaterials=[],assemblyParts=[];
+  let currentPart=null;
+  const makePart=()=>{
+    if(!currentPart){currentPart={id:"obj-part-"+(assemblyParts.length+1),name:[activeObject,activeGroup].filter(Boolean).join(" / ")||file.name.replace(/\.obj$/i,"")||"OBJ object",positions:[],indices:[],materialIds:[],triangleMaterialIndices:[]};}
+    return currentPart;
+  };
+  const finishPart=()=>{
+    if(!currentPart||!currentPart.indices.length)return;
+    const points=currentPart.positions,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<points.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],points[i+a]);max[a]=Math.max(max[a],points[i+a]);}
+    assemblyParts.push({id:currentPart.id,name:currentPart.name,kind:"mesh",
+      geometry:{positions:Float32Array.from(points),indices:Uint32Array.from(currentPart.indices)},
+      bounds:{min,max,size:max.map((v,i)=>v-min[i])},vertexCount:points.length/3,triangleCount:currentPart.indices.length/3,
+      materialIds:[...new Set(currentPart.materialIds)],metadata:{triangleMaterialIndices:currentPart.triangleMaterialIndices}});
+    currentPart=null;
+  };
+  const resolve=token=>{
+    const parts=token.split("/"),vi=Number(parts[0]),ti=parts[1]?Number(parts[1]):0,ni=parts[2]?Number(parts[2]):0;
+    const v=vi<0?positions.length/3+vi:vi-1,t=ti<0?texcoords.length/2+ti:ti-1,n=ni<0?normals.length/3+ni:ni-1;
     if(!Number.isInteger(v)||v<0||v>=positions.length/3)throw new Error("Az OBJ érvénytelen csúcsindexet tartalmaz.");
     if(ti&&(!Number.isInteger(t)||t<0||t>=texcoords.length/2))throw new Error("Az OBJ érvénytelen UV-indexet tartalmaz.");
     if(ni&&(!Number.isInteger(n)||n<0||n>=normals.length/3))throw new Error("Az OBJ érvénytelen normálindexet tartalmaz.");
     const key=[v,ti?t:"",ni?n:""].join("/");
     if(vertexMap.has(key))return vertexMap.get(key);
     const id=outP.length/3;outP.push(...positions.slice(v*3,v*3+3));
-    outUv.push(...(ti?texcoords.slice(t*2,t*2+2):[0,0]));
-    outN.push(...(ni?normals.slice(n*3,n*3+3):[0,0,0]));vertexMap.set(key,id);return id;
+    outUv.push(...(ti?texcoords.slice(t*2,t*2+2):[0,0]));outN.push(...(ni?normals.slice(n*3,n*3+3):[0,0,0]));
+    vertexMap.set(key,id);return id;
   };
   for(const raw of text.split(/\r?\n/)){
-    const line=raw.trim(); if(!line||line.startsWith("#"))continue;
+    const line=raw.trim();if(!line||line.startsWith("#"))continue;
     const [tag,...values]=line.split(/\s+/);
     if(tag==="v"){const p=values.slice(0,3).map(Number);if(p.length!==3||!p.every(Number.isFinite))throw new Error("Az OBJ hibás csúcsadatot tartalmaz.");positions.push(...p);}
     else if(tag==="vt"){const p=values.slice(0,2).map(Number);if(p.length!==2||!p.every(Number.isFinite))throw new Error("Az OBJ hibás UV-adatot tartalmaz.");texcoords.push(...p);}
     else if(tag==="vn"){const p=values.slice(0,3).map(Number);if(p.length!==3||!p.every(Number.isFinite))throw new Error("Az OBJ hibás normáladatot tartalmaz.");normals.push(...p);}
+    else if(tag==="o"){finishPart();activeObject=values.join(" ")||"Object";activeGroup="";}
+    else if(tag==="g"){finishPart();activeGroup=values.join(" ")||"Group";}
     else if(tag==="usemtl"){activeMaterial=values.join(" ")||"Default";if(!materialMap.has(activeMaterial)){materialMap.set(activeMaterial,materialNames.length);materialNames.push(activeMaterial);}}
     else if(tag==="f"){
       if(values.length<3)throw new Error("Az OBJ hibás lapot tartalmaz.");
-      const face=values.map(resolve);
-      for(let i=1;i<face.length-1;i++){indices.push(face[0],face[i],face[i+1]);triangleMaterials.push(materialMap.get(activeMaterial));}
+      const face=values.map(resolve),part=makePart(),localMap=new Map(),materialIndex=materialMap.get(activeMaterial);
+      const localIndex=globalIndex=>{
+        if(!localMap.has(globalIndex)){localMap.set(globalIndex,part.positions.length/3);part.positions.push(...outP.slice(globalIndex*3,globalIndex*3+3));}
+        return localMap.get(globalIndex);
+      };
+      for(let i=1;i<face.length-1;i++){
+        const tri=[face[0],face[i],face[i+1]];
+        indices.push(...tri);triangleMaterials.push(materialIndex);
+        part.indices.push(...tri.map(localIndex));part.materialIds.push(String(materialIndex));part.triangleMaterialIndices.push(materialIndex);
+      }
     }
   }
+  finishPart();
   if(!positions.length||!indices.length)throw new Error("Az OBJ nem tartalmaz feldolgozható háromszöghálót.");
-  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials:materialNames.map(name=>({name})),triangleMaterials,uvs:texcoords.length?outUv:null,normals:normals.length?outN:null,importWarnings:["Az OBJ külső MTL- és textúrafájljai külön importálása még nem történik meg; az objektum- és anyagcsoport-nevek megmaradnak."]});
+  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials:materialNames.map((name,index)=>({id:String(index),name})),
+    triangleMaterials,uvs:texcoords.length?outUv:null,normals:normals.length?outN:null,assemblyParts,
+    importWarnings:["Az OBJ object/group határok és anyag-hozzárendelések megőrződnek. Külső MTL- és textúrafájlok automatikus beolvasása még nem történik meg."]});
 }
-
 function parsePLYHeader(bytes) {
   const decoder=new TextDecoder("ascii");let end=-1,header="";
   for(let i=0;i<Math.min(bytes.length,65536);i++)if(bytes[i]===10&&decoder.decode(bytes.slice(Math.max(0,i-10),i)).trim()==="end_header"){end=i+1;break;}
