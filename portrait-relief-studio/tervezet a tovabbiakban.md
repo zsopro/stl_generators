@@ -90,27 +90,34 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 
 ## M5 – Dombormű-geometria
 
-- XY mm koordináták és explicit Z-magasságok.
-- Alaplap és relieffelület összezárása.
-- Lyukak, peremek, normálok és manifold topológia.
-- Mesh builder tiszta, DOM-független core modulban.
-- Unit, geometriai invariáns és regressziós tesztek.
+- [x] XY mm koordináták és explicit Z-magasságok.
+- [x] Alaplap, felső relieffelület és oldalfalak zárt hálóvá kapcsolása.
+- [x] Háttér-/ROI-kivágások és a kivágások körüli zárt oldalfalak.
+- [x] Normálok, UV-k, véges koordináták, indexek, degenerált háromszögek, nyitott és nem-manifold élek ellenőrzése.
+- [x] DOM-független mesh builder és nagy képeknél 384 mintás alapértelmezett felbontáskorlát.
+- [x] Unit, geometriai invariáns és regressziós tesztek.
+
+**M5 állapot:** az első zárt reliefmesh motor elkészült; a mesh külön topológiai validáción megy át. A böngészős vizuális ellenőrzés még hátravan.
 
 ## M6 – Parametrikus keretgenerátor
 
-- Téglalap, lekerekített, ovális és egyedi kontúr.
-- Külső méret, belső nyílás, peremszélesség, vastagság.
-- Díszítőprofilok külön, kikapcsolható rétegként.
-- Keret és relief csatlakozás, hézag és átfedés ellenőrzése.
-- Önálló keretgeometria tesztek.
+- [x] Téglalap, lekerekített, ovális és egyedi sokszögkontúr.
+- [x] Külső méret, belső nyílás, peremszélesség, vastagság és saroklekerekítés.
+- [x] Opcionális, különálló és kikapcsolható kiemelt díszítőprofil-mesh.
+- [x] Keret és relief illesztési hézag/átfedés diagnosztika.
+- [x] Zárt manifold keret- és profilgeometria tesztek.
+
+**M6 állapot:** a keret és a díszítőprofil külön zárt mesh-ként generálható. A relief és keret Boolean-uniója nem része ennek a szakasznak; az illesztés jelenleg diagnosztizált, nem összeolvasztott.
 
 ## M7 – 3D nézet és szerkesztőintegráció
 
-- Meglévő Three.js viewport adapteres használata.
-- Kamera, orbit, zoom, pan és mobil gesztusok.
-- Rétegek és keret megjelenítése.
-- Paraméterváltozás utáni biztonságos újragenerálás.
-- Undo/Redo és állapot-helyreállítás.
+- [x] Meglévő Three.js viewport adapteres használata, lusta betöltéssel.
+- [x] Meglévő OrbitControls: kamera orbit, zoom, pan és mobil egy-/kétujjas gesztusok újrafelhasználása.
+- [x] Relief, keret és opcionális díszítőprofil külön mesh-ként megjelenítése a közös mm-alapú Generic Asset szerződésen keresztül.
+- [x] Paraméterváltozás utáni validált és biztonságos újragenerálás.
+- [x] Geometriai beállítások, rétegstack, Undo/Redo és projekt-visszaállítás integrációja.
+
+**M7 állapot:** a szerkesztő 3D adaptere és interaktív viewport bekötése elkészült. A tényleges WebGL-böngészős és mobilos elfogadási teszt még hátravan.
 
 ## M8 – Minőségértékelés és export
 
