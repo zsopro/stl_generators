@@ -465,3 +465,17 @@ test("M8 portrait QAE treats separate closed frame components as informational, 
   assert.equal(result.metrics.frame.valid,true);
   assert.ok(result.findings.some(x=>x.id==="portrait.mesh.separate-components"));
 });
+
+
+test("M4 compact composition preserves output depth while avoiding diagnostic buffers",()=>{
+  const stack=createPortraitLayerStack(3,2);
+  stack.layers[1].mask.fill(255);
+  const base={width:3,height:2,depth:new Uint8Array([0,40,80,120,160,200])};
+  const full=composePortraitLayers(stack,{baseDepthMap:base,baseDepthRangeMm:8});
+  const compact=composePortraitLayers(stack,{baseDepthMap:base,baseDepthRangeMm:8,compact:true});
+  assert.deepEqual(Array.from(compact.depthMm),Array.from(full.depthMm));
+  assert.equal(compact.baseDepthMm,null);
+  assert.equal(compact.layerIndex,null);
+  assert.equal(compact.coverage,null);
+  assert.equal(compact.diagnostics.coveredPixels,full.diagnostics.coveredPixels);
+});
