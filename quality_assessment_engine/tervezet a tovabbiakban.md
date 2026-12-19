@@ -209,3 +209,7 @@ Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implem
 **Státusz:** az M02–M05 első kódváltozata megvalósított; az M02/M03 Mesh Repair integráció elkészült. A modulok nem tekinthetők teljes körűen elfogadottnak, amíg a CI és a reprezentatív tesztkészlet minden kapuja nem zöld. Az M04 sikeres validációja sem jelent fizikai gyártási garanciát; az M05 rangsora nem helyettesíti az IMR független verifierét.
 
 **Biztonsági döntés:** a Mesh Repair 5. szakasz felhasználói visszaigazolása továbbra is elhalasztva. Sem M02–M05, sem az összehasonlító szolgáltatás nem hagy jóvá vagy alkalmaz automatikusan javítást.
+
+### 9.1 Automatizált ellenőrzés – 2026-12-19
+
+A `QAE Mesh Quality` workflow a `4b2454345cfe8bb177e1097d474d150e4c96530e` commiton sikeres volt: alap QAE/Mesh Repair/UI 19/19, M02–M05 9/9, export és Mesh Repair regresszió 99/99. A CI automatizált elfogadási kapu zöld; a böngészős kézi ellenőrzés, valós STL/3MF minták és profilkalibráció továbbra is nyitott feladat.
