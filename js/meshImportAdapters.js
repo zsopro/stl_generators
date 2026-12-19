@@ -44,7 +44,7 @@ function makeMesh(positions, indices, metadata = {}) {
     vertexColors:metadata.vertexColors?Float32Array.from(metadata.vertexColors):null,
     uvs:metadata.uvs?Float32Array.from(metadata.uvs):null,
     normals:metadata.normals?Float32Array.from(metadata.normals):null,
-    importWarnings:metadata.importWarnings||[],partial:false
+    importWarnings:metadata.importWarnings||[],partial:false,assemblyParts:metadata.assemblyParts||null
   };
 }
 
