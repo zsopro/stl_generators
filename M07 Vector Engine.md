@@ -280,7 +280,8 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - [x] prepareBooleanOperand(): egyszerű, véges, nem nulla területű, önmetszésmentes gyűrű elővizsgálata.
 - [x] offsetRing(): kifelé/befelé irányuló miter és bevel offset egyszerű gyűrűkhöz.
 - [x] Önmetsző, degenerált és összeomlott befelé offset eredményeket invalidként jelöl; ilyen eredmény gyártási útvonalba nem adható tovább.
-- [ ] 2D Boolean union/subtract/intersect, önmetszésfeloldás, többkomponensű eredmény és lyuktopológia.
+- [x] 2D Boolean union/subtract/intersect, többkomponensű eredmény és lyuktopológia; a polygon-clipping tényleges algoritmusára épülő geometriai regressziókkal.
+- [ ] Önmetsző bemenetek automatikus feloldása, komplex offset-tisztítás és round join; az önmetsző bemenet jelenleg validációval elutasított.
 - [ ] Round join és robusztus görbe-offset.
 
 ### M07.7 – SVG export adapter (első rész)
@@ -369,3 +370,10 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 ### 2026-12-19 – SVG parser első CI javítása
 - A normalizálás előtt a parser már nem tesz `undefined` fogantyúkulcsokat az egyszerű pontokra.
 - A nem véges szám regresszió valódi túlcsorduló exponenciális értéket használ; az `Infinity` szöveg az SVG path nyelvben betű/parancs-tokenként értelmeződik.
+
+
+### 2026-12-19 – M07.3.7 és M07.7 CI állapot
+- A 2D Boolean adapter valódi polygon-clipping backenddel tesztelt; az egyedi eredményazonosítókra és lyuk-topológiára vonatkozó tesztek is bekerültek.
+- A DOM-független SVG path parser M/L/H/V/C/S/Q/T/Z parancsokra készült el; a quadratic görbéket cubic Bezier handle-ekké alakítja, a záró cubic fogantyút is megőrzi.
+- A M07 Vector Engine, 3D generator, Laser vector editor, M06, M09, Platform UI és MAIS workflow-k a 2026-12-19-i `deb9921` HEAD-en sikeresek.
+- A böngészős SVG dokumentumimport adapter, az A/a ívparancs, az editor round-trip és a mobil/desktop elfogadási tesztek továbbra is nyitottak.

@@ -1033,3 +1033,10 @@ A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` b
 - A quadratic görbék cubic Bezier fogantyúkká alakulnak; a záró szakasz fogantyúit a parser megőrzi.
 - Az A/a ívparancs még explicit módon nem támogatott.
 - Következő: DOMParser-alapú allowlist adapter, shape/path objektum-konverzió, biztonságos stílus- és transzformációkezelés, editor integráció.
+
+
+### 2026-12-19 – M07 Boolean és SVG path parser CI
+- A Boolean műveletek tényleges upstream algoritmusra épülő tesztjei és az ütközésmentes eredményazonosítók elkészültek.
+- A DOM-független SVG path parser M/L/H/V/C/S/Q/T/Z parancsokat dolgoz fel; quadratic → cubic konverzióval.
+- A `deb9921` HEAD-en a M07, M06, M09, 3D generator, Laser, Platform UI és MAIS GitHub Actions workflow-k mind sikeresek.
+- Következő: DOMParser-alapú SVG dokumentumimport és az import/export round-trip bekötése; ezután a CommandBus teljes editor-integrációja.
