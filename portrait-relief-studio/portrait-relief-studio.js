@@ -6,6 +6,9 @@ import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "./core/portraitLayerComposer.js";
+import { buildPortraitReliefMesh } from "./core/portraitReliefMeshBuilder.js";
+import { buildPortraitFrameMesh, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
+import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -14,7 +17,7 @@ const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
 const depthCtx = depthCanvas.getContext("2d", { willReadFrequently: true });
 const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.getContext("2d");
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
-let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null;
+let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
 let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "", selectedLayerId = "portrait";
 
@@ -210,7 +213,30 @@ function renderLayerPreview() {
   $("layerSummary").textContent=state.layerStack.layers.length+" réteg · "+composed.diagnostics.coveredPixels.toLocaleString("hu-HU")+" lefedett pixel · alapmélység megőrizve";
   syncLayerControls();
 }
-function renderMaskOverlay(image) {
+
+function generatePortrait3DPreview(){
+ if(!depthMap||!preparedImage){$("geometryStatus").textContent="Előbb tölts be egy portréfotót.";return;}
+ try{
+  if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
+  const composed=composePortraitLayers(state.layerStack,{baseDepthMap:depthMap,baseDepthRangeMm:state.depthMm});
+  const widthMm=Number($("reliefWidthMm").value),heightMm=Number($("reliefHeightMm").value);
+  const baseThicknessMm=Number($("baseThicknessMm").value);
+  const reliefMesh=buildPortraitReliefMesh({width:composed.width,height:composed.height,depthMm:composed.depthMm},{widthMm,heightMm,baseThicknessMm});
+  const frameOptions={shape:$("frameShape").value,widthMm:Number($("frameWidthMm").value),heightMm:Number($("frameHeightMm").value),
+   borderMm:Number($("frameBorderMm").value),thicknessMm:Number($("frameThicknessMm").value),cornerRadiusMm:Number($("frameCornerMm").value)};
+  const fit=assessPortraitFrameFit({artWidthMm:widthMm,artHeightMm:heightMm,frameWidthMm:frameOptions.widthMm,frameHeightMm:frameOptions.heightMm,
+   borderMm:frameOptions.borderMm,clearanceMm:Number($("frameClearanceMm").value),overlapMm:Number($("frameOverlapMm").value)});
+  const frameMesh=buildPortraitFrameMesh(frameOptions);
+  const asset=createPortraitViewportAsset({reliefMesh,frameMesh});
+  if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
+  portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,frameMesh,asset,fit};
+  $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
+   reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
+   " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
+  $("geometryStatus").dataset.state=fit.status==="fit"?"success":"warning";
+ }catch(error){lastGeneratedMesh=null;$("geometryStatus").textContent="3D előállítási hiba: "+error.message;$("geometryStatus").dataset.state="error";}
+}
+\nfunction renderMaskOverlay(image) {
   const overlay = new Uint8ClampedArray(image.data);
   for(let p=0;p<state.backgroundMask.length;p++) if(state.backgroundMask[p]>=128) {
     const i=p*4, alpha=.42;
@@ -273,7 +299,7 @@ async function render({ useWorker = true } = {}) {
     $("sourcePlaceholder").hidden=$("depthPlaceholder").hidden=true;
     $("imageDimensions").textContent=preparedImage.width+" × "+preparedImage.height+" px";
     $("downloadDepth").disabled=false;
-    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); renderLayerPreview(); updateLabels();
+    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); renderLayerPreview(); updateLabels(); generatePortrait3DPreview();
     const mode=pipeline.workerUsed?"háttérszál":"főszál";
     setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm · "+mode+" · "+Math.round(pipeline.durationMs)+" ms.");
   } catch(error) {
@@ -493,3 +519,8 @@ $("depthBrushValueInput").addEventListener("input",updateLabels);
 $("maskEnabled").addEventListener("change",render);
 $("depthBrushEnabled").addEventListener("change",()=>setStatus($("depthBrushEnabled").checked?"Mélységfestő aktív: a mélységtérképen húzással korrigálhatsz.":"Mélységfestő kikapcsolva."));
 updateLabels();updateHistoryButtons();
+
+for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape","frameWidthMm","frameHeightMm","frameBorderMm","frameThicknessMm","frameCornerMm","frameClearanceMm","frameOverlapMm"]){
+ $(id).addEventListener("change",()=>{if(depthMap)generatePortrait3DPreview();});
+}
+$("generate3DPreview").addEventListener("click",generatePortrait3DPreview);
