@@ -269,3 +269,9 @@ A korábban elkészült alapmodulok nem jelentenek kész, használható tervező
 - A sketch editor, constraint solver, teljes sweep/revolve és tetszőleges profil-extrudálás nem tekinthető ezzel elkészültnek; a már létező vektor–3D profilhíd a következő integrációs alap.
 
 Az új komponens- és mintázatlogika külön Node teszteket kap. A valós Manifold WASM/WebGL, viewport UX, mobilos gesztusok és külső slicer elfogadási tesztje külön szükséges.
+
+### M09 kiegészítés – profilforgatás és csavart extrudálás
+- A közös Manifold kernel most már kezeli a 2D Vector Document profilok forgatását (`CrossSection.revolve`) is, külön `revolveVectorProfileToScene()` adapterrel.
+- Az extrudálás opcionálisan osztásszámot, csavarási szöget és felső méretarányt fogad; ezzel csavart/kúpos extrudált testek hozhatók létre a közös 2D profilhídból.
+- A forgatási profil sugarának a forgástengely pozitív oldalán kell maradnia; a negatív sugarú pontokat az adapter kifejezetten elutasítja, hogy ne történjen csendes geometriai levágás.
+- A tesztek a Manifold adapterhívásait mockolják; a valós WASM forgatás és csavart extrudálás böngészős elfogadási tesztje továbbra is szükséges.
