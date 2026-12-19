@@ -108,9 +108,9 @@ export class ParametricSceneController{
     const prefix=`component-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
     const groupId=`group-${prefix}`;
     const parts=instantiateComponent(definition,overrides,{idPrefix:prefix,groupId});
-    this.checkpoint(); let next=this.scene;
+    this.checkpoint(); let next={...this.scene,groups:[...(this.scene.groups||[]),{id:groupId,name:definition.name||"Parametrikus komponens"}]};
     for(const part of parts) next=addParametricObject(next,part);
-    this.scene={...next,groups:[...(next.groups||[]),{id:groupId,name:definition.name||"Parametrikus komponens"}]};
+    this.scene=next;
     this.selectedIds=parts.map(part=>part.id);this.selectedId=parts.length===1?parts[0].id:null;
     this.emit("component-insert");return parts.map(part=>part.id);
   }
