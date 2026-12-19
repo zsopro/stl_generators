@@ -46,3 +46,11 @@
 - Új `tests/quality-assessment-advanced.test.js`: M02–M05 szerződés- és regressziós tesztek; a `test:qae` parancs kiterjesztve az új modulokkal.
 - A teljes QAE pontozás, kalibráció, önmetszés, falvastagság, támaszigény és empirikus gyártási validáció továbbra sincs késznek nyilvánítva.
 - A Mesh Repair 5. szakasz felhasználói visszaigazolása változatlanul elhalasztva; a QAE nem kerülheti meg az IMR független verifierét.
+
+## 2026-12-19 – M02/M03 bekötése a Mesh Repair utóértékelésbe
+
+- A `meshRepairAssessmentAdapter.js` eredménysémája `qae-mesh-repair-assessment-v2` verzióra emelkedett. A baseline Geometry QA mellett M02 részletes geometriai, illetve M03 normálvektor/orientációs értékelést futtat a forrás- és jelölthálón.
+- Mindhárom terület külön előtte/utána összehasonlítást kap; a három eltérő QAE domain eredményeit nem keverjük közös pontszámmá.
+- A Mesh Quality panel view-modelje és UI-ja megjeleníti az M02/M03 kiegészítő metrikákat és findingokat is.
+- A panel továbbra sem állít kifelé orientáltságot, nem ad fizikai mértékegységet a bemeneti hálóhoz, és nem gyártási engedély.
+- A CI során feltárt hibák (M03 küszöbérték változóhivatkozás, panel szerkezeti hiba, v2 séma-elvárás, M09 figyelmeztetés helyes kezelése) javítva; a legfrissebb teljes QAE + export regressziós futás még ellenőrzés alatt áll.
