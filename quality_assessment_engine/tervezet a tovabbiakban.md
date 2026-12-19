@@ -186,3 +186,12 @@ Ezek után kezdhető a QAE teljes S1–S5 determinisztikus alapmotorának implem
 **[FOLYAMATBAN – alkalmazásfelületi bekötés]** A Mesh Repair tényleges felületén a wrapper meghívására és a panel renderelésére rá kell kötni az alkalmazási útvonalat. Ezt követően teljes QAE és IMR regresszió szükséges. A jelenlegi kód önmagában még nem bizonyítja, hogy az alkalmazás felülete használja az új panelt.
 
 **Változatlan döntés:** a Mesh Repair ötödik szakaszának felhasználói visszaigazolása elhalasztva. A QAE nem kér ilyen visszaigazolást, és nem kerüli meg az IMR verifierét.
+
+
+## 8. 2026-12-19 – Alkalmazásfelületi QAE bekötés
+
+**[KÓDBAN BEKÖTVE]** Az `importWorkspace.js` az IMR sikeres alkalmazási útvonalán az automatikus QAE workflow-t hívja, és az eredményt az `import.html` új paneljén jeleníti meg. A stílusok reszponzívak. A QAE kivétel nem állítja át az IMR alkalmazás eredményét hibára.
+
+**[TESZT / VALIDÁCIÓ]** Az import UI regressziós teszt bekerült a `test:qae` parancsba és a GitHub Actions ellenőrzésbe. A CI eredményre még várunk; a teljes böngészős, valódi STL/3MF fájllal végzett tesztet a CI önmagában nem helyettesíti.
+
+**Változatlan döntés:** Mesh Repair 5. szakasz felhasználói visszaigazolása elhalasztva.
