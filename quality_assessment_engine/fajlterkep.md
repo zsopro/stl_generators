@@ -187,3 +187,15 @@ Ezek első implementációs változatok. A tesztkapu sikeréig nem jelölhetők 
 - Az összehasonlítás domainenként külön történik; különböző profilok eredményei nem kerülnek közös rangsorba vagy összesített pontszámba.
 - A `ui/meshQualityDiagnosticPanel.js` a kiegészítő vizsgálatok metrikáit és findingjait is megjeleníti.
 - M04 és M05 jelenleg önálló, tesztelt QAE szolgáltatás: az M04 a M09 validációs/becslési API-t használja, az M05 összehasonlítható, függetlenül ellenőrzött jelöltek ajánlási sorrendjét készíti. Ezek külön UI- és pipeline-bekötése még hátravan.
+
+## 12. M04/M05 alkalmazásintegráció
+
+- `../js/manufacturing/manufacturingWorkflow.js` – a M09 preflight eredményéhez csatolja a QAE M04 értékelést; ugyanazt a validációt és becslést használja, nem futtatja le újra.
+- `adapters/manufacturingAssessmentAdapter.js` – opcionális `prepared` bemenettel a M09 preflight által már előállított validációt/becslést fogyasztja.
+- `../js/importWorkspace.js` – a Mesh Repair jelöltlistáján megjeleníti a M05 minőségi összehasonlítást.
+- `../import.html` – `repairStrategyAssessment` panel az M05 ajánlási állapotokhoz.
+- `../css/importWorkspace.css` – M05 panel reszponzív stílusai.
+- `../tests/manufacturing-pipeline.test.js` – M04 3D nyomtatási és lézeres preflight integrációs tesztek.
+- `../tests/import-workspace-ui.test.js` – M05 UI-integrációs regressziós teszt.
+
+**Biztonsági korlát:** M05 csak ajánlást mutat, nem választ és nem alkalmaz automatikusan. M04 QAE eredménye nem írhatja felül az M09 exportblokkolását.
