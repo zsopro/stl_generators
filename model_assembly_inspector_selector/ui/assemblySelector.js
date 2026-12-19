@@ -24,7 +24,7 @@ function thumbnail(component,assembly) {
   return canvas;
 }
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-export function mountAssemblySelector(host,{assembly,onOpen,onSelectionChange}={}) {
+export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionChange}={}) {
   if(!host||!assembly)throw new TypeError("Selector host and assembly are required.");
   const selection=new AssemblySelection(assembly),root=el("section","mais-selector");
   const heading=el("h2","","Importálás – talált modellek");
@@ -54,7 +54,7 @@ export function mountAssemblySelector(host,{assembly,onOpen,onSelectionChange}={
   search.addEventListener("input",()=>{const query=search.value.trim().toLocaleLowerCase("hu-HU");for(const card of list.children){const component=assembly.components.find(x=>x.id===card.dataset.componentId);card.hidden=Boolean(query)&&!String(component?.name||"").toLocaleLowerCase("hu-HU").includes(query);}});
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   invert.addEventListener("click",()=>selection.invert());
-  open.addEventListener("click",()=>{const chosen=selection.selected;if(chosen.length)onOpen?.({assembly,components:chosen,selection:selection.snapshot()});});
+  open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0;}});
   footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
   root.insertBefore(search,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
