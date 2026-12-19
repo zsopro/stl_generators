@@ -63,10 +63,12 @@ test("3MF ZIP reader accepts standard data-descriptor entries but still rejects 
 test("3MF importer recursively resolves component objects and composes transforms",async()=>{
   const source=await (await import("node:fs/promises")).readFile(new URL("../js/meshImport.js",import.meta.url),"utf8");
   assert.match(source,/function composeTransform\(a, b\)/);
-  assert.match(source,/const appendObject = \(objectId, matrix, ancestry = \[\]\)/);
-  assert.match(source,/appendObject\(component\.objectid, composeTransform\(matrix, component\.transform\), nextAncestry\)/);
+  assert.match(source,/const appendObject = \(objectId, matrix, ancestry = \[\], parentId = null, localMatrix =/);
+  assert.match(source,/appendObject\(component\.objectid, world, nextAncestry, instanceId, component\.transform\)/);
   assert.match(source,/körkörös hivatkozást tartalmaz/);
-  assert.match(source,/componentObjectCount/);
-  assert.match(source,/az eredeti különálló objektumstruktúra nem marad meg/);
+  assert.match(source,/const assemblyParts = \[\]/);
+  assert.match(source,/kind:"group",parentId/);
+  assert.match(source,/kind:"mesh",parentId/);
+  assert.match(source,/assemblyParts,/);
   assert.doesNotMatch(source,/komponens-alapú objektumok jelenleg nem támogatottak/);
 });
