@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createComponentDefinition,instantiateComponent} from "../js/parametric3d/componentLibrary.js";
+const bracket={schemaVersion:1,id:"test-bracket",name:"Teszt tartó",parameters:[{key:"widthMm",default:30,min:10,max:100},{key:"heightMm",default:20,min:5,max:80}],objects:[{id:"base",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:8,heightMm:3}},{id:"wall",type:"box",parameters:{widthMm:{param:"widthMm"},depthMm:3,heightMm:{param:"heightMm"}},transform:{position:[0,0,3]}}]};
+test("component definitions validate and instantiate declarative primitives",()=>{const def=createComponentDefinition(bracket);const parts=instantiateComponent(def,{widthMm:40},{idPrefix:"bracket-1",groupId:"group-1"});assert.equal(parts.length,2);assert.equal(parts[0].parameters.widthMm,40);assert.equal(parts[1].parameters.heightMm,20);assert.equal(parts[0].groupId,"group-1");assert.equal(parts[0].metadata.componentId,"test-bracket");});
+test("component instantiation rejects unknown and out-of-range parameter values",()=>{assert.throws(()=>instantiateComponent(bracket,{widthMm:200}),/between/);assert.throws(()=>createComponentDefinition({...bracket,objects:[{type:"box",parameters:{widthMm:{param:"missing"}}}]}),/unknown parameter/);});
