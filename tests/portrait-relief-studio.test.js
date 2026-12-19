@@ -13,7 +13,9 @@ import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relie
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relief-studio/core/portraitReliefMeshBuilder.js";
-import { buildPortraitFrameMesh, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
+import { buildPortraitFrameMesh, buildPortraitFrameMeshes, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
+import { createPortraitViewportAsset } from "../portrait-relief-studio/adapters/portraitViewportAdapter.js";
+import { validateGenericAsset } from "../js/genericAssetCore.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -351,7 +353,7 @@ test("M4 feathering softens a painted layer boundary without mutating other mask
   const before=layer.mask.slice();
   featherPortraitLayerMask(layer,{radius:1});
   assert.equal(layer.mask[3*7+3],255);
-  assert.ok(layer.mask[2*7+3]>0&&layer.mask[2*7+3]<255);
+  assert.ok(layer.mask[3*7+1]>0&&layer.mask[3*7+1]<255);
   assert.deepEqual(Array.from(before.slice(0,7)),[0,0,0,0,0,0,0]);
 });
 
@@ -363,4 +365,31 @@ test("M4 overlapping layer masks blend depth offsets continuously",()=>{
   const result=composePortraitLayers(stack);
   assert.ok(Math.abs(result.layerDeltaMm[0]-3)<1e-6);
   assert.ok(result.diagnostics.overlapPixels>=2);
+});
+
+
+test("M6 accepts a validated custom polygon contour and rejects self-intersection",()=>{
+  const custom=[[-1,-1],[1,-1],[.8,.2],[.4,1],[-.4,1],[-.8,.2]];
+  const mesh=buildPortraitFrameMesh({shape:"custom",customContour:custom,widthMm:100,heightMm:120,borderMm:5,thicknessMm:3});
+  assert.equal(mesh.validation.valid,true);
+  assert.throws(()=>buildPortraitFrameMesh({shape:"custom",customContour:[[-1,-1],[1,1],[-1,1],[1,-1]],widthMm:100,heightMm:120,borderMm:5}),/önmetsző/);
+});
+
+test("M6 optional decorative frame profile is a separate closed mesh",()=>{
+  const result=buildPortraitFrameMeshes({shape:"rounded-rect",widthMm:100,heightMm:120,borderMm:6,thicknessMm:3,profileStyle:"raised",profileWidthMm:1.5,profileHeightMm:.8});
+  assert.equal(result.meshes.length,2);
+  assert.equal(result.frameMesh.validation.valid,true);
+  assert.equal(result.profileMesh.validation.valid,true);
+  assert.equal(result.profileMesh.bounds.min[2],3);
+});
+
+test("M7 viewport adapter maps relief and frame meshes to the shared mm asset contract",()=>{
+  const relief=buildPortraitReliefMesh({width:3,height:3,depth:new Uint8Array(9).fill(100)},{widthMm:60,heightMm:60});
+  const frame=buildPortraitFrameMesh({widthMm:70,heightMm:70,borderMm:5});
+  const asset=createPortraitViewportAsset({reliefMesh:relief,frameMesh:frame});
+  const result=validateGenericAsset(asset);
+  assert.equal(result.valid,true);
+  assert.equal(result.meshCount,2);
+  assert.equal(asset.unit,"mm");
+  assert.equal(asset.metadata.milestone,"M7");
 });
