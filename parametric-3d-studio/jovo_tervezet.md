@@ -128,6 +128,11 @@ A felhasználó által megadott referencia elrendezését kombináljuk a projekt
 - Referenciasíkok és tengelyek.
 - Méret- és geometriai kényszerek későbbi, külön tervezett solverrel.
 
+### 8–9. szakasz – 2026-12-19 állapot
+
+- M08 deklaratív komponensdefiníció és paraméterezett példányosítás elkészült; a menthető vizuális könyvtár és kompatibilitás-migráció még nyitott.
+- M09 lineáris/radiális mintázás és síkra tükrözés controller-szinten elkészült. A sketch szerkesztő, kényszerrendszer, sweep és revolve továbbra is külön fejlesztési feladat.
+
 ### 10. szakasz – Gyártásorientált munkafolyamat
 
 - Falvastagság- és méretellenőrzés.
