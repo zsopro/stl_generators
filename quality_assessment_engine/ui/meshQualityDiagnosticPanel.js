@@ -16,6 +16,24 @@ function findings(doc,parent,items=[]){const ul=el(doc,"ul","qae-mesh-findings")
 export function renderMeshQualityDiagnosticPanel(container,assessment){
  if(!container||typeof container.replaceChildren!=="function")throw new TypeError("A diagnosztikai panel célkonténere érvénytelen.");const m=buildMeshQualityDiagnosticViewModel(assessment),doc=container.ownerDocument,root=el(doc,"section","qae-mesh-quality-panel");root.setAttribute("aria-labelledby","qae-mesh-quality-title");const h=el(doc,"h3","","Mesh Quality Assessment");h.id="qae-mesh-quality-title";root.append(h,el(doc,"p","qae-mesh-quality-status","Összehasonlítás: "+m.statusLabel));const cols=el(doc,"div","qae-mesh-quality-columns");
  for(const [key,label] of [["before","Javítás előtt"],["after","Javítás után"]]){const v=m[key],card=el(doc,"section","qae-mesh-quality-card");card.append(el(doc,"h4","",label),el(doc,"p","","Állapot: "+v.statusLabel));metrics(doc,card,v.metrics);card.append(el(doc,"h5","","Megállapítások"));findings(doc,card,v.findings);cols.append(card);}root.append(cols);
- if(m.extraAssessments.length){const extra=el(doc,"section","qae-mesh-quality-extra");extra.append(el(doc,"h4","","Kiegészítő vizsgálatok"));for(const item of m.extraAssessments){const card=el(doc,"section","qae-mesh-quality-card");card.append(el(doc,"h5","",item.label),el(doc,"p","","Összehasonlítás: "+(LABELS[item.comparison]??item.comparison)));const row=el(doc,"div","qae-mesh-quality-columns");for(const [key,label] of [["before","Előtte"],["after","Utána"]]){const side=el(doc,"section","");side.append(el(doc,"h6","",label));metrics(doc,side,item[key].metrics);findings(doc,side,item[key].findings);row.append(side);}card.append(row);extra.append(card);}root.append(extra);}
+ if(m.extraAssessments.length){
+  const extra=el(doc,"section","qae-mesh-quality-extra");
+  extra.append(el(doc,"h4","","Kiegészítő vizsgálatok"));
+  for(const item of m.extraAssessments){
+   const card=el(doc,"section","qae-mesh-quality-card");
+   card.append(el(doc,"h5","",item.label),el(doc,"p","","Összehasonlítás: "+(LABELS[item.comparison]??item.comparison)));
+   const row=el(doc,"div","qae-mesh-quality-columns");
+   for(const [key,label] of [["before","Előtte"],["after","Utána"]]){
+    const side=el(doc,"section","");
+    side.append(el(doc,"h6","",label));
+    metrics(doc,side,item[key].metrics);
+    findings(doc,side,item[key].findings);
+    row.append(side);
+   }
+   card.append(row);
+   extra.append(card);
+  }
+  root.append(extra);
+ }
  const ch=el(doc,"section","qae-mesh-quality-changes");ch.append(el(doc,"h4","","A javítás hatása"));for(const [key,label] of [["resolved","Megszűnt"],["introduced","Új"],["reduced","Csökkent"],["increased","Növekedett"],["severityChanged","Súlyosságváltozás"]])if(m.changes?.[key]?.length)ch.append(el(doc,"p","",label+": "+m.changes[key].length));root.append(ch,el(doc,"p","qae-mesh-quality-score",m.scoreLabel));if(m.limitations.length){const ul=el(doc,"ul","qae-mesh-quality-limitations");for(const item of m.limitations)ul.append(el(doc,"li","",item));root.append(el(doc,"h4","","Az értékelés korlátai"),ul);}root.append(el(doc,"p","qae-mesh-quality-note","A QAE diagnosztika tájékoztató jellegű; nem helyettesíti az Intelligent Mesh Repair független verifierét, és nem ad nyomtathatósági engedélyt."));container.replaceChildren(root);return m;
 }
