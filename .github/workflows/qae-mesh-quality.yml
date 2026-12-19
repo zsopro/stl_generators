@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: 22
       - name: Run QAE mesh quality tests
-        run: npm run test:qae
+        run: npm run test:qae && npm run test:export
