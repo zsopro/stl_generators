@@ -42,7 +42,7 @@ export function buildPortraitFrameMesh({shape="rounded-rect",widthMm=110,heightM
  if(widthMm<=0||heightMm<=0||borderMm<=0||thicknessMm<=0||borderMm*2>=Math.min(widthMm,heightMm))throw new RangeError("A keret méretei vagy peremszélessége érvénytelen.");
  const iw=widthMm-2*borderMm,ih=heightMm-2*borderMm;
  const outer=contour(shape,widthMm,heightMm,cornerRadiusMm,segments,customContour,1);
- const inner=contour(shape,iw,ih,Math.max(0,cornerRadiusMm-borderMm),segments,customContour,shape==="custom"?Math.min(iw/widthMm,ih/heightMm):1);
+ const inner=contour(shape,iw,ih,Math.max(0,cornerRadiusMm-borderMm),segments,customContour,1);
  if(outer.length!==inner.length)throw new Error("A keretkontúrok mintaszáma nem egyezik.");
  if(polygonArea(outer)*polygonArea(inner)<=0)throw new Error("A keretkontúr iránya vagy területe hibás.");
  const n=outer.length,positions=new Float32Array(n*4*3),uvs=new Float32Array(n*4*2);
