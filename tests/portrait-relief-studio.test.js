@@ -12,6 +12,8 @@ import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portrai
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
+import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relief-studio/core/portraitReliefMeshBuilder.js";
+import { buildPortraitFrameMesh, assessPortraitFrameFit } from "../portrait-relief-studio/core/portraitFrameGeometry.js";
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -297,4 +299,47 @@ test("M4 layer stack survives existing IndexedDB state serialization",()=>{
   assert.equal(restored.layerStack.schemaVersion,2);
   assert.ok(restored.layerStack.layers[1].mask instanceof Uint8Array);
   assert.deepEqual(Array.from(restored.layerStack.layers[1].mask),[0,64,128,255]);
+});
+
+
+test("M5 builds a closed manifold relief mesh from a depth raster",()=>{
+  const mesh=buildPortraitReliefMesh({width:4,height:3,depth:new Uint8Array([0,20,40,60,80,100,120,140,160,180,200,255])},{widthMm:80,heightMm:60,baseThicknessMm:2,depthScaleMm:6});
+  assert.equal(mesh.validation.valid,true);
+  assert.equal(mesh.validation.boundaryEdges,0);
+  assert.equal(mesh.validation.nonManifoldEdges,0);
+  assert.equal(mesh.validation.degenerateTriangles,0);
+  assert.ok(mesh.bounds.size[0]===80&&mesh.bounds.size[1]===60);
+  assert.ok(mesh.bounds.min[2]===0&&mesh.bounds.max[2]===8);
+});
+
+test("M5 rejects invalid dimensions, malformed buffers and non-finite depth samples",()=>{
+  assert.throws(()=>buildPortraitReliefMesh({width:1,height:2,depth:new Uint8Array(2)}),/mélységtérkép/);
+  assert.throws(()=>buildPortraitReliefMesh({width:2,height:2,depth:new Uint8Array(3)}),/mélységtérkép/);
+  assert.throws(()=>buildPortraitReliefMesh({width:2,height:2,depth:new Float32Array([0,0,0,NaN])}),/0..255/);
+  assert.throws(()=>buildPortraitReliefMesh({width:2,height:2,depth:new Uint8Array(4)},{widthMm:-1}),/pozitív/);
+});
+
+test("M5 mesh validator detects open and non-manifold topology",()=>{
+  const mesh=buildPortraitReliefMesh({width:2,height:2,depth:new Uint8Array([0,20,40,60])});
+  const open={...mesh,indices:mesh.indices.slice(0,-3)};
+  assert.equal(validatePortraitMesh(open).valid,false);
+  assert.ok(validatePortraitMesh(open).boundaryEdges>0);
+});
+
+test("M6 builds closed rectangular, rounded and oval frame meshes",()=>{
+  for(const shape of ["rect","rounded-rect","oval"]){
+    const frame=buildPortraitFrameMesh({shape,widthMm:100,heightMm:120,borderMm:5,thicknessMm:3,cornerRadiusMm:12});
+    assert.equal(frame.validation.valid,true,shape);
+    assert.equal(frame.validation.boundaryEdges,0,shape);
+    assert.equal(frame.validation.nonManifoldEdges,0,shape);
+    assert.equal(frame.validation.degenerateTriangles,0,shape);
+  }
+});
+
+test("M6 validates frame dimensions and reports art-to-frame fit",()=>{
+  assert.throws(()=>buildPortraitFrameMesh({widthMm:10,heightMm:10,borderMm:5}),/érvénytelen/);
+  const fit=assessPortraitFrameFit({artWidthMm:90,artHeightMm:110,frameWidthMm:100,frameHeightMm:120,borderMm:5,clearanceMm:0.5});
+  assert.equal(fit.status,"fit");
+  const interference=assessPortraitFrameFit({artWidthMm:100,artHeightMm:120,frameWidthMm:100,frameHeightMm:120,borderMm:5});
+  assert.equal(interference.status,"interference");
 });
