@@ -134,3 +134,8 @@ A `adapters/portraitQualityAssessmentAdapter.js` a meglévő `validatePortraitMe
 ## 2026-12-19 – M8 QAE UI és pontozás-előkészítés
 
 A geometriai értékelő adapter most már a szerkesztő UI-jába is be van kötve. A felület megjeleníti az értékelés státuszát, a megállapításokat, az elvégzett és nem támogatott vizsgálatokat. A minőségi 1–10 pontozáshoz külön verziózott profil készült hat súlyozott dimenzióval: geometriai integritás (25%), portrérészlet (20%), mélységminőség (15%), rétegkompozíció (10%), keretilleszkedés (10%) és nyomtathatóság (20%). A pontozás jelenleg kikapcsolt; kalibrációs referenciaadatok és a közös QAE kalibrált scoring képessége nélkül nem adunk pontszámot. A regressziós DOM-teszt javítása feltárta és a HTML-ben pótolta a hiányzó 3D geometriai és keretvezérlőket. A Portrait regresszió sikeres a `ee25adf` commiton.
+
+
+## 2026-12-19 – M08 közös exportintegráció
+
+Az STL és 3MF export a közös Generic Asset Export Manageren keresztül működik. A relief és a keret külön mesh-ként kerül átadásra, így a 3MF több mesh komponensét a meglévő exporter csomagolja. Kritikus QAE topológiai hiba vagy keretütközés esetén az exportgombok tiltottak. Az új regressziós tesztek ellenőrzik az STL bináris méretét és háromszögszámát, valamint a 3MF ZIP-csomag szerkezetének kezdő aláírását és exportmetaadatait. A teljes független visszaolvasás és szeletelőpróba továbbra is nyitott.
