@@ -38,9 +38,9 @@ function makeMesh(positions, indices, metadata = {}) {
     positions: Float32Array.from(positions), indices: Uint32Array.from(indices),
     vertexCount, triangleCount: indices.length/3,
     bounds:{min,max,size:max.map((v,k)=>v-min[k])},
-    format:metadata.format||"unknown",unit:metadata.unit||"unknown",
+    format:metadata.format||"unknown",unit:metadata.unit||"unknown",coordinateSystem:metadata.coordinateSystem||"unknown",upAxis:metadata.upAxis||"unknown",handedness:metadata.handedness||"unknown",
     unitWarning:metadata.unitWarning||null,sourceName:metadata.sourceName||"",
-    materials:metadata.materials||[],triangleMaterials:metadata.triangleMaterials?Uint32Array.from(metadata.triangleMaterials):null,
+    materials:metadata.materials||[],textures:metadata.textures||[],triangleMaterials:metadata.triangleMaterials?Uint32Array.from(metadata.triangleMaterials):null,
     vertexColors:metadata.vertexColors?Float32Array.from(metadata.vertexColors):null,
     uvs:metadata.uvs?Float32Array.from(metadata.uvs):null,
     normals:metadata.normals?Float32Array.from(metadata.normals):null,
@@ -155,17 +155,27 @@ async function readGLTF(file) {
   const scene=gltf.scene||gltf.scenes?.[0];
   if(!scene)throw new Error("A glTF fájl nem tartalmaz megjeleníthető jelenetet.");
   scene.updateMatrixWorld(true);
-  const positions=[],indices=[],materials=[],triangleMaterials=[],vertexColors=[],uvs=[],normals=[],assemblyParts=[];
-  const materialIds=new Map();
+  const positions=[],indices=[],materials=[],textures=[],triangleMaterials=[],vertexColors=[],uvs=[],normals=[],assemblyParts=[];
+  const materialIds=new Map(),textureIds=new Map();
   let hasVertexColors=false,hasUvs=false,hasNormals=false;
   const getMaterialId=material=>{
     if(!material)return null;
     if(!materialIds.has(material.uuid)){
       const id="gltf-material-"+(materials.length+1),color=material.color;
       materialIds.set(material.uuid,id);
+      const textureRefs=[];
+      for(const field of ["map","normalMap","roughnessMap","metalnessMap","emissiveMap","aoMap","alphaMap","bumpMap"]){
+        const texture=material[field];if(!texture)continue;
+        if(!textureIds.has(texture.uuid)){
+          const textureId="gltf-texture-"+(textures.length+1);textureIds.set(texture.uuid,textureId);
+          textures.push({id:textureId,name:texture.name||field,mimeType:texture.userData?.mimeType||null,
+            sourceRef:{uuid:texture.uuid},metadata:{field,channel:texture.channel??0,mapping:texture.mapping}});
+        }
+        const textureId=textureIds.get(texture.uuid);if(!textureRefs.includes(textureId))textureRefs.push(textureId);
+      }
       materials.push({id,name:material.name||id,baseColor:color?[color.r,color.g,color.b,material.opacity??1]:null,
         metallicFactor:Number.isFinite(material.metalness)?material.metalness:null,
-        roughnessFactor:Number.isFinite(material.roughness)?material.roughness:null,
+        roughnessFactor:Number.isFinite(material.roughness)?material.roughness:null,textureIds:textureRefs,
         opacity:Number.isFinite(material.opacity)?material.opacity:1,
         metadata:{transparent:Boolean(material.transparent),side:material.side}});
     }
@@ -227,8 +237,8 @@ async function readGLTF(file) {
   };
   walk(scene,null);
   if(!indices.length)throw new Error("A glTF/GLB fájl nem tartalmaz háromszöghálót.");
-  return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,
-    materials,triangleMaterials,vertexColors:hasVertexColors?vertexColors:null,uvs:hasUvs?uvs:null,normals:hasNormals?normals:null,
+  return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,unit:"meter",coordinateSystem:"right-handed",upAxis:"Y",handedness:"right",
+    materials,textures,triangleMaterials,vertexColors:hasVertexColors?vertexColors:null,uvs:hasUvs?uvs:null,normals:hasNormals?normals:null,
     assemblyParts,importWarnings:["A glTF/GLB scene-, node-, mesh-, primitive- és lokális/world transzformációs adatok megőrzésre kerültek. Külső erőforrások, textúraképek és csontozott animációk teljes round-trip támogatása külön feladat."]});
 }
 export async function importAny3DModel(file, options={}) {
