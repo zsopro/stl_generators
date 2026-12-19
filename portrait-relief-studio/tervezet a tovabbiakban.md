@@ -175,3 +175,14 @@ A geometriai QAE eredmény megjelenik a szerkesztőben. A pontozási profil 1–
 ## 2026-12-19 – M8 részfeladat frissítése
 
 A QAE geometriai adapter első determinisztikus változata bekerült. A relief, a keret és a díszítőprofil külön validációját a meglévő portré mesh-validátor végzi; az eredmény a közös QAE eredménysémába kerül. Ez még nem vizuális minősítés, nem gyárthatósági tanúsítvány, és nem ad kalibrálatlan 1–10 pontszámot. A QAE UI és az STL/3MF export adapter bekötése továbbra is nyitott.
+
+
+## 2026-12-19 – M08 exportintegráció
+
+- A jelenlegi HEAD auditja során észleltük, hogy a fő szerkesztőfájl QAE hivatkozásokat tartalmazott, de az importok hiányoztak; az importokat helyreállítottuk.
+- A portré export a közös `Generic Asset` és `Export Manager` útvonalat használja, külön STL és 3MF exportgombbal. Nem készült párhuzamos saját exporter.
+- Az STL bináris milliméteres hálóként exportál; a 3MF a reliefet és a keretet külön mesh-ként, a meglévő közös 3MF exporterrel csomagolja.
+- Kritikus topológiai hiba vagy keretütközés esetén az export tiltott. A QAE `coverage.complete` értéke false, mert a vizuális és gyárthatósági vizsgálatok továbbra sem támogatottak.
+- A keret UI opcióértékeit a geometriai motor ténylegesen támogatott `rect` / `rounded-rect` értékeihez igazítottuk; a nem implementált díszítőprofil-módokat eltávolítottuk.
+- Új regressziós tesztek ellenőrzik az STL bináris fejlécet és háromszögszámot, valamint a 3MF ZIP csomag fejlécét, komponensszámát és milliméteres egységét.
+- A CI-ellenőrzés az új kódcommiton még futtatandó; a dokumentáció nem állítja, hogy a round-trip validáció már teljes.
