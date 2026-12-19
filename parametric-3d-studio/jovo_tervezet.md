@@ -270,3 +270,12 @@ A 4–6. szakasz első integrációs változata már a kódban van; a státusz n
 4. **További gyártási geometriák:** sweep és loft, útvonal/keresztmetszet validáció és hibajelentés.
 5. **Komponenskönyvtár és paraméteres frissítés:** felhasználói komponensek mentése, verziózás és függőségi paraméterek.
 6. **Böngészős elfogadási teszt:** mobil/desktop, profilátadás, extrude/revolve, undo, projektmentés, export és külső slicer megnyitás.
+
+
+## M10 lezárása és további szakaszok
+
+- **M10 – zárt alakzatok 3D profilkonverziója:** első változat elkészült; elfogadott típusok: rect, roundedRect, ellipse, polygon, star, zárt polyline/Bézier és compoundPath. Nyitott görbék és raszter/szövegobjektumok kizártak.
+- **M11 – vektorprofil-szerkesztés és újragenerálás:** a 3D mesh eredetkapcsolatának megőrzése, paraméterváltoztatás utáni újraépítés, forrásverzió ellenőrzése.
+- **M12 – Sketch/constraint alapok:** geometriai kényszerek, méretezés, vízszintes/függőleges, egybeesés, érintő és egyenlő kényszerek; solver külön tesztelve.
+- **M13 – haladó geometriai műveletek:** sweep/loft, keresztmetszet- és útvonalvalidáció, teljesítménykorlátok.
+- **M14 – böngészős és gyártási elfogadási tesztek:** valódi Manifold WASM runtime, desktop/mobil, exportfájlok független ellenőrzése, Bambu Studio megnyitás.
