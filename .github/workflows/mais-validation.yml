@@ -10,6 +10,8 @@ on:
       - "tests/mais-format-detection.test.js"
       - "tests/mais-selection-routing.test.js"
       - "tests/mais-assembly-inspector.test.js"
+      - "js/importWorkspace.js"
+      - "js/threeMFExporter.js"
       - "js/meshImport.js"
       - "js/meshImportAdapters.js"
       - "package.json"
