@@ -158,6 +158,9 @@ export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,fi
   const unitScale=({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[sourceUnit]||1;
   const warnings=[];
   if(!({micron:1,millimeter:1,centimeter:1,inch:1,foot:1,meter:1})[sourceUnit])warnings.push("A forrás mértékegysége ismeretlen; a koordinátákat milliméterként kezeltük.");
+  if(!["X","Y","Z"].includes(sourceUp))warnings.push("A forrás fel tengelye ismeretlen; Z-fel irányt feltételeztünk.");
+  if(assembly.source?.handedness==="unknown"||!assembly.source?.handedness)warnings.push("A forrás koordinátarendszerének jobb/balkezessége ismeretlen; jobbkezes rendszert feltételeztünk.");
+  if(components.some(item=>item.parentId))warnings.push("Az alkatrészek külön 3MF build objektumként maradnak meg; az eredeti csoportosítás build objektumokra lapul, a világpozíciók megőrzésével.");
   const sourceUp=String(assembly.source?.upAxis||"Z").toUpperCase();
   const materials=assembly.materials||[];
   const materialIds=new Map(materials.map((item,index)=>[String(item.id),index]));
@@ -185,8 +188,8 @@ export async function exportAssemblyTo3MF(assembly,selectedIds,{download=true,fi
       let wx=(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12])*unitScale;
       let wy=(matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13])*unitScale;
       let wz=(matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14])*unitScale;
-      if(sourceUp==="Y")[ [wy,wz]=[-wz,wy] ];
-      else if(sourceUp==="X")[ [wx,wy,wz]=[wy,wz,wx] ];
+      if(sourceUp==="Y"){[wy,wz]=[-wz,wy];}
+      else if(sourceUp==="X"){[wx,wy,wz]=[wy,wz,wx];}
       if(assembly.source?.handedness==="left")wx=-wx;
       if(![wx,wy,wz].every(Number.isFinite))throw new Error("Nem véges koordináta a kiválasztott alkatrészben: "+component.name);
       vertices.push(`<vertex x="${wx.toFixed(5)}" y="${wy.toFixed(5)}" z="${wz.toFixed(5)}"/>`);
