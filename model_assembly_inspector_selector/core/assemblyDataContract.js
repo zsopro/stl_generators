@@ -161,8 +161,9 @@ export function createAssemblyDocument(input = {}) {
 
   const materials = (input.materials || []).map(normalizeMaterial);
   const materialIds = new Set(materials.map(item => item.id));
+  if(materialIds.size!==materials.length) throw new Error("Duplicate material ID in assembly.");
   for (const component of components) for (const id of component.materialIds) {
-    if (materials.length && !materialIds.has(id)) throw new Error(`Unknown material ${id} on component ${component.id}.`);
+    if (!materialIds.has(id)) throw new Error(`Unknown material ${id} on component ${component.id}.`);
   }
 
   const textures = (input.textures || []).map((item, index) => {
@@ -171,8 +172,9 @@ export function createAssemblyDocument(input = {}) {
     return Object.freeze({ ...texture, id, metadata: Object.freeze(cloneRecord(texture.metadata)) });
   });
   const textureIds = new Set(textures.map(item => item.id));
+  if(textureIds.size!==textures.length) throw new Error("Duplicate texture ID in assembly.");
   for (const material of materials) for (const id of material.textureIds) {
-    if (textures.length && !textureIds.has(id)) throw new Error(`Unknown texture ${id} on material ${material.id}.`);
+    if (!textureIds.has(id)) throw new Error(`Unknown texture ${id} on material ${material.id}.`);
   }
 
   const geometries = (input.geometries || []).map((item, index) => {
@@ -182,6 +184,7 @@ export function createAssemblyDocument(input = {}) {
     return Object.freeze({ ...geometry, id });
   });
   const geometryIds = new Set(geometries.map(item => item.id));
+  if(geometryIds.size!==geometries.length) throw new Error("Duplicate geometry ID in assembly.");
   for (const component of components) {
     if (component.geometryId && !geometryIds.has(component.geometryId)) {
       throw new Error(`Unknown geometry ${component.geometryId} on component ${component.id}.`);
