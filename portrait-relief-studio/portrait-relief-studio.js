@@ -238,7 +238,8 @@ async function generatePortrait3DPreview(){
   $("geometryStatus").dataset.state=fit.status==="fit"?"success":"warning";
  }catch(error){lastGeneratedMesh=null;$("geometryStatus").textContent="3D előállítási hiba: "+error.message;$("geometryStatus").dataset.state="error";}
 }
-\nfunction renderMaskOverlay(image) {
+
+function renderMaskOverlay(image) {
   const overlay = new Uint8ClampedArray(image.data);
   for(let p=0;p<state.backgroundMask.length;p++) if(state.backgroundMask[p]>=128) {
     const i=p*4, alpha=.42;
