@@ -226,3 +226,9 @@ A `QAE Mesh Quality` workflow a `4b2454345cfe8bb177e1097d474d150e4c96530e` commi
 **Automatizált elfogadás:** a `test:qae` kiterjesztve a M09 Manufacturing pipeline integrációs tesztekkel; a QAE GitHub workflow teljes `npm test` regressziót és export artifact validációt futtat. Az új futás eredménye még nem tekinthető ismertnek, amíg GitHub Actions le nem zárja.
 
 **Nem szabad „teljes QAE S0–S12 kész” státuszt adni:** az AI Interpreter, validált profilrendszer/pontozás, reprezentatív kalibráció, tartós eredménytörténet, monitoring és általános platform adapterek külön fejlesztési munkák. A jelen feladat a Mesh Quality M02–M05 munkasáv lezárására fókuszál; ezek hiányát nem fedjük el.
+
+### 10.1 Teljes automatizált ellenőrzés – 2026-12-19
+
+A QAE workflow [50509990631](https://github.com/zsopro/stl_generators/actions/runs/50509990631) sikeres. A teljes `npm test` lefutott: **446/446 teszt sikeres, 0 hiba**, majd a `npm run validate:exports` is sikeresen zárult. A futás commitja `0926058702b98fb5126ea77ee25ce034ff0c4c4d`; a jelenlegi kódág ettől csak üres diffű commitban tér el.
+
+Ez a kódregressziós elfogadási kapu zöld. A felhasználói böngészős teszt még szükséges. A mérési küszöbök kalibrációja és a külön jelzett nem támogatott tulajdonságok nem tekinthetők elvégzettnek. A teljes QAE S0–S12 terv (AI interpreter, profilkezelés/pontozás, eredménytörténet, monitoring és platformszintű adapterek) továbbra is külön, későbbi fejlesztési program; a jelen lezárt munkasáv az M02–M05 Mesh Quality integráció.
