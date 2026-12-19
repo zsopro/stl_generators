@@ -260,3 +260,13 @@ A 4–6. szakasz első integrációs változata már a kódban van; a státusz n
 **Még nyitott a 4–6. szakasz elfogadásához:** valódi böngészős csúszka- és Inspector használat; IndexedDB helyreállítás tényleges böngészőben/újratöltés után; Export Manager fájlletöltés és Bambu Studio többobjektumos/színes 3MF ellenőrzés. Ezeket a 7. szakasz böngészős kerneltesztjével együtt később külön felhasználói tesztlistán ellenőrizzük.
 
 - M09 bővítés: vektoros profilból forgástest létrehozása és csavart/kúpos extrudálás API-szinten elkészült; a grafikus profil-szerkesztővel való teljes interaktív összekötés, illetve a sweep és kényszerrendszer külön munkacsomag.
+
+
+## Következő integrációs és CAD szakaszok
+
+1. **Vector–3D átadás stabilizálása:** handoff tesztek, hibás/hiányzó adat kezelése, valódi böngészős Manifold WASM ellenőrzés és UX dialógus.
+2. **Vektorprofil-konverzió:** polygon, rect, ellipse, zárt polyline/Bézier validált `compoundPath` formára alakítása, lyukak és több kontúr megőrzésével.
+3. **Sketch és parametrikus szerkesztés:** 2D vázlatok, méretkényszerek, geometriai constraint solver, profilok módosítása és újragenerálása.
+4. **További gyártási geometriák:** sweep és loft, útvonal/keresztmetszet validáció és hibajelentés.
+5. **Komponenskönyvtár és paraméteres frissítés:** felhasználói komponensek mentése, verziózás és függőségi paraméterek.
+6. **Böngészős elfogadási teszt:** mobil/desktop, profilátadás, extrude/revolve, undo, projektmentés, export és külső slicer megnyitás.
