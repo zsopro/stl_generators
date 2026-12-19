@@ -11,6 +11,7 @@ on:
       - "tests/mais-selection-routing.test.js"
       - "tests/mais-assembly-inspector.test.js"
       - "tests/mais-3mf-export.test.js"
+      - "tests/mesh-import-adapters.test.js"
       - "js/importWorkspace.js"
       - "js/threeMFExporter.js"
       - "js/meshImport.js"
