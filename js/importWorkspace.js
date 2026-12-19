@@ -4,6 +4,8 @@ import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { buildRepairReport } from "./intelligentMeshRepair/repairReport.js";
 import { RepairSession } from "./intelligentMeshRepair/repairSession.js";
+import { applyCandidateWithAssessment } from "../quality_assessment_engine/core/meshRepairAssessmentWorkflow.js";
+import { renderMeshQualityDiagnosticPanel } from "../quality_assessment_engine/ui/meshQualityDiagnosticPanel.js";
 import { generateRepairCandidates } from "./intelligentMeshRepair/repairCandidateGenerator.js";
 import { verifyRepairCandidate } from "./intelligentMeshRepair/repairVerifier.js";
 import { RepairPreviewController } from "./intelligentMeshRepair/repairPreview.js";
@@ -144,6 +146,7 @@ function resetResults(){
   viewerTools?.setMode("none");viewerTools?.setVisible(false);setGuidanceButtonsEnabled(false);renderGuidanceStatus(null);
   $("diagnosticHelp").disabled=true;$("knowledgeSave").disabled=true;$("knowledgeSuggestions").textContent="Tölts be egy modellt a hasonló, korábban ellenőrzött javítási receptek kereséséhez.";$("knowledgeStatus").textContent="A tudásbázis még nem aktív.";
   const candidatePanel=$("candidatePanel");if(candidatePanel)candidatePanel.hidden=true;
+   const qaePanel=$("meshQualityAssessmentPanel");if(qaePanel){qaePanel.hidden=true;qaePanel.replaceChildren();}
   for(const id of ["fileName","fileFormat","vertexCount","triangleCount","bounds","materials"])$(id).textContent="—";
   $("formatChip").textContent="Nincs fájl";$("previewMeta").textContent="—";$("warnings").hidden=true;$("warnings").replaceChildren();
   $("diagnosticSummary").textContent="Még nem futott";
@@ -180,7 +183,7 @@ async function loadFile(file){
 }
 function runDiagnostics(){
   if(!imported||busy)return;
-  repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
+  repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
 }
@@ -293,7 +296,7 @@ function renderCandidateState(view){
 }
 async function generateRepairCandidatesUI(){
   if(!imported||busy)return;
-  busy=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javaslatok készítése…";
+  busy=true;$("repairMesh").disabled=true;$("repairMesh").textContent="Javaslatok készítése…";$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();
   $("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;repaired=null;
   try{
     currentPatternAnalysis=analyzeMeshPatterns(imported.mesh);
@@ -350,7 +353,10 @@ async function applyActiveCandidate(){
   if(!candidate||candidate.status!=="verified")return;
   busy=true;$("candidateApply").disabled=true;
   try{
-    repaired=await repairSession.applyCandidate(candidate.id);
+    const applied=await applyCandidateWithAssessment({session:repairSession,candidateId:candidate.id});
+    repaired=applied.mesh;
+    renderMeshQualityDiagnosticPanel($("meshQualityAssessmentPanel"),applied.assessment);
+    $("meshQualityAssessmentPanel").hidden=false;
     showMesh(repaired);
     const verification=candidate.getVerification();
     renderChecks((verification?.checks||[]).map(item=>({name:item.id,status:item.status,detail:item.detail})).concat([
