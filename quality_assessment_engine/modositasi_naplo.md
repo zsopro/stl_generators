@@ -77,3 +77,9 @@
 - Összesített Node teszteredmény: **446/446 sikeres, 0 sikertelen** a 15 tesztcsoportban. A workflow összes lépése sikeres volt, az exportvalidáció is exit code 0-val zárult.
 - A futás a `0926058702b98fb5126ea77ee25ce034ff0c4c4d` commiton történt. A jelenlegi branch ezt a commitot egy üres diffű, csak commit-metaadatot tartalmazó `1c31130fdd3280431f9525eda562f23158c68f83` commitban követi; a kódtartalom változatlan.
 - Ez az automatizált projektregresszió sikerét igazolja. A böngészős, valós fájlokkal végzett felhasználói teszt, a küszöbök reprezentatív adathalmazon történő kalibrációja, valamint a dokumentáltan nem támogatott vizsgálatok továbbra is nyitottak.
+
+## 2026-12-19 – Felhasználói elfogadási teszt összeállítva
+
+- Létrejött a `quality_assessment_engine/felhasznaloi_teszt.md`.
+- A teszt lefedi a tiszta zárt, nyitott és javítható hálók betöltését; M02/M03 metrikák; M05 verifierfüggő ajánlási sorrend; javítás utáni értékelés; állapot-reset; export; mobil/asztali megjelenítés.
+- Külön jelzi, hogy M04 a M09 preflight belső eredménye, nem önálló dashboard. A felhasználói teszt nem kérheti a Mesh Repair 5. szakasz jóváhagyását, mert az továbbra is elhalasztott.
