@@ -285,3 +285,13 @@ Az új komponens- és mintázatlogika külön Node teszteket kap. A valós Manif
 - Sikeres művelet után a létrejött mesh kijelölődik a 3D jelenetben; a forrás vektorobjektum változatlan marad.
 - Korlát: közvetlen átadás jelenleg csak érvényes M06 `compoundPath` objektumokra engedélyezett. Egyszerű polygon/rect/ellipse/polyline automatikus konverziója, a 3D eredmény visszaszinkronizálása és a böngészős Manifold WASM runtime elfogadási tesztje még hátravan.
 - A magasság és forgatási szög első felületi változata promptos bekérés; később dialógus/Inspector vezérlőre cserélendő.
+
+
+## M10 – Vector profilkonverzió (2026-12-19)
+
+- Új `js/vector/vectorToCompoundProfile.js`: zárt téglalap, lekerekített téglalap, ellipszis, sokszög, csillag, zárt törtvonal és zárt Bézier-görbe konverziója a meglévő M06 `compoundPath` szerződésre.
+- A Bézier-görbék a közös Geometry Core `flattenCubicBezier` függvényével, megadott mm toleranciával lapulnak; az ellipszis felbontása korlátozott, állítható szegmensszámú.
+- A már létező compoundPath objektumok validálás után megőrzik a gyűrűket és lyukakat.
+- A Vector Editor most a támogatott, szerkeszthető kijelölt alakzatokat konvertálja és csak a kiválasztott objektumokat adja át a 3D Studiónak.
+- Korlát: nyitott görbék, szövegek, raszterképek és lézeres útvonalak nem profilok; ezeket a rendszer elutasítja. A különálló külső kontúrok union művelete a meglévő Manifold adapter felelőssége.
+- Tesztek: `tests/vector-to-compound-profile.test.js`, a Vector Engine regressziós csomag részeként.
