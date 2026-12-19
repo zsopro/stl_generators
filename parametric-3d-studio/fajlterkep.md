@@ -201,3 +201,7 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - js/parametric3d/patternOperations.js – lineáris/radiális mintázás és tükrözés.
 - tests/parametric-component-library.test.js – komponensséma és paramétertartomány tesztek.
 - tests/parametric-pattern-operations.test.js – mintázási és tükrözési tesztek.
+
+- js/parametric3d/manifoldKernel.js – validált profilforgatás és paraméterezett csavart/kúpos extrudálás a közös Manifold kernelen.
+- js/parametric3d/vectorGeometryIntegration.js – revolveVectorProfileToScene() vektorprofil → forgástest → Parametric Scene/Generic Asset adapter.
+- tests/m08-vector-geometry-integration.test.js – M09 forgatás és csavart extrudálás adaptertesztek.
