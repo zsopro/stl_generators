@@ -122,7 +122,25 @@ test("M09 workflow blocks invalid packages and prepares valid jobs before export
   assert.equal(prepared.status,"ready");
   assert.equal(prepared.readyForExport,true);
   assert.equal(prepared.estimate.process,"3d-print");
+  assert.equal(prepared.assessment.domain,"manufacturing.readiness");
+  assert.equal(prepared.assessment.metrics.validationValid,true);
+  assert.equal(prepared.assessment.coverage.complete,true);
+  assert.equal(prepared.assessment.metrics.estimateConfidence,"geometry-only lower-bound");
   const invalid=await workflow.prepare({...input,payload:{asset:printAsset(),sourceHash:hashA}});
   assert.equal(invalid.status,"blocked");
+  assert.equal(invalid.assessment.status,"blocked");
+  assert.equal(invalid.assessment.metrics.validationValid,false);
   await assert.rejects(()=>workflow.exportArtifact({...input,payload:{asset:printAsset(),sourceHash:hashA}},"stl"),/nem exportálható/);
+});
+
+test("M04 is integrated into the laser preflight path as well",async()=>{
+  const workflow=createManufacturingWorkflow();
+  const input={job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA}};
+  const prepared=await workflow.prepare(input);
+  assert.equal(prepared.status,"ready");
+  assert.equal(prepared.assessment.domain,"manufacturing.readiness");
+  assert.equal(prepared.assessment.source.process,"laser");
+  assert.equal(prepared.assessment.metrics.validationValid,true);
+  assert.equal(prepared.assessment.metrics.estimateConfidence,"approximate");
+  assert.equal(prepared.assessment.coverage.complete,true);
 });
