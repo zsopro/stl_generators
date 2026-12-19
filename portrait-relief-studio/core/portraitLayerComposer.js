@@ -39,6 +39,7 @@ export function validatePortraitLayerStack(stack) {
   if(!stack||!Number.isInteger(stack.width)||!Number.isInteger(stack.height)||stack.width<1||stack.height<1||!Array.isArray(stack.layers)) {
     throw new TypeError("Érvénytelen portréréteg-kompozíció.");
   }
+  if(stack.layers.length>32)throw new RangeError("Legfeljebb 32 portréréteg használható.");
   const ids=new Set(),pixels=stack.width*stack.height;
   for(const layer of stack.layers) {
     if(!layer||!layer.id||ids.has(layer.id))throw new TypeError("A rétegazonosítók hiányoznak vagy nem egyediek.");
