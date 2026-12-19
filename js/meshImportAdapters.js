@@ -194,7 +194,7 @@ async function readGLTF(file) {
     const id=hasNode?"gltf-node-"+object.uuid:parentId;
     if(hasNode){
       const localMatrix=object.matrix.toArray(),worldMatrix=object.matrixWorld.toArray();
-      const part={id,name:object.name||object.type||"Scene node",kind:position?"mesh":"node",parentId,
+      const part={id,name:object.name||object.type||"Scene node",kind:position?"mesh":"node",parentId,selectable:Boolean(position),
         transform:{localMatrix,worldMatrix},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,
         sourceRef:{nodeUuid:object.uuid},metadata:{nodeType:object.type,visible:object.visible}};
       if(position){
@@ -214,7 +214,7 @@ async function readGLTF(file) {
           }
         }
         part.geometry={positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)};
-        part.bounds=makeBounds(localPositions);part.vertexCount=vertexCount;part.triangleCount=localIndices.length/3;part.materialIds=partMaterialIds;
+        part.bounds=makeBounds(localPositions);part.vertexCount=vertexCount;part.triangleCount=localIndices.length/3;part.materialIds=partMaterialIds;part.selectable=localIndices.length>0;
         part.metadata.triangleMaterialIds=localTriangleMaterials;
         const normal=geometry.attributes.normal,color=geometry.attributes.color,uv=geometry.attributes.uv;
         if(normal||color||uv){
