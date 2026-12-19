@@ -199,3 +199,9 @@ Ezek első implementációs változatok. A tesztkapu sikeréig nem jelölhetők 
 - `../tests/import-workspace-ui.test.js` – M05 UI-integrációs regressziós teszt.
 
 **Biztonsági korlát:** M05 csak ajánlást mutat, nem választ és nem alkalmaz automatikusan. M04 QAE eredménye nem írhatja felül az M09 exportblokkolását.
+
+## 13. Felhasználói elfogadási teszt
+
+- `felhasznaloi_teszt.md` – a M02–M05 Mesh Quality integráció lépésenkénti böngészős elfogadási tesztje; tartalmazza a tesztadatok előkészítését, a tiszta/nyitott/javítható hálók elvárt eredményét, az M05 rangsor ellenőrzését, az M02/M03 előtte/utána panelt, a mobilnézetet és a visszajelzési sablont.
+
+A teszt külön jelzi, hogy M04 jelenleg belső M09 preflight eredmény, nem külön felhasználói dashboard.
