@@ -319,6 +319,7 @@ mountExportManagerDialog();
 void offerRecovery();
 const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 exportManager.bind();
+window.parametric3DStudio=Object.freeze({getScene:()=>state.scene,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 
 document.addEventListener("keydown",event=>{if(event.ctrlKey||event.metaKey){if(event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?controller.redo():controller.undo();}if(event.key.toLowerCase()==="y"){event.preventDefault();controller.redo();}return;}if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const key=event.key.toLowerCase();const tool={q:"select",w:"translate",e:"rotate",r:"scale"}[key];if(tool)document.querySelector(`[data-tool="${tool}"]`)?.click();if(key==="delete"||key==="backspace")controller.removeSelected();if(key==="escape")controller.select(null);});
 window.addEventListener("beforeunload",()=>viewport?.dispose());
