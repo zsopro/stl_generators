@@ -417,3 +417,11 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A publikus `VectorEngine.convertToCompoundProfiles()` API tranzakcióként cseréli le a kiválasztott objektumokat; zárolt/rejtett objektum vagy réteg nem konvertálható. Undo/Redo támogatott.
 - Tesztek: `tests/vector-to-compound-profile.test.js` – alakzattípusok, lyukak, forgatás, görbetolerancia, determinisztikusság, hibás bemenetek, metaadat-megőrzés, Engine-validáció, zárolás, Undo/Redo.
 - A M10 automatizált kapuja a M07 Vector Engine és a 3D generator regressziós workflow része. A böngészős UI-elfogadás és az M11 tényleges mesh-regenerálás külön szakasz.
+
+
+### 2026-12-20 – M10 CI és böngészős elfogadási eredmény
+
+- A M07 Vector Engine regressziós workflow a M10 Engine API-val és Undo/Redo tesztekkel sikeres.
+- A 3D generator regressziós workflow a M10 konverziós és a kapcsolódó parametrikus profil/regenerálási tesztekkel sikeres.
+- A valós Chromium tesztben a M10 primitive → compoundPath konverzió, dokumentumvalidáció és Undo/Redo eset sikeres volt.
+- A teljes M11–M14 böngészős workflow korábbi futása más, Manifold WASM runtime hibák miatt sikertelen lett; a M10 saját böngészős tesztje ettől függetlenül zöld. A Manifold import map verzióját 4.0.0-ra frissítettük, ennek új browser CI ellenőrzése folyamatban van.
