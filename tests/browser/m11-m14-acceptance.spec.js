@@ -113,8 +113,8 @@ test("M13 Sweep and Loft actions are available from the Vector Editor handoff",a
   await page.goto("/parametric-3d-studio.html");
   await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
   expect(await page.locator("#vectorSweepBtn").isEnabled()).toBe(true);
-  const prompts=["0,0,0; 0,0,20; 10,0,30"];
-  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(prompts.shift());else await dialog.dismiss();});
+  let prompts=["0,0,0; 0,0,20; 10,0,30"];
+  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(prompts.shift()||"10");else await dialog.dismiss();});
   await page.locator("#vectorSweepBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
   await expect(page.locator("#vectorSweepBtn")).toBeDisabled();
@@ -122,8 +122,7 @@ test("M13 Sweep and Loft actions are available from the Vector Editor handoff",a
   await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
   await page.reload();
   await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
-  const loftPrompts=["20","1.5"];
-  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(loftPrompts.shift());else await dialog.dismiss();});
+  prompts=["20","1.5"];
   await page.locator("#vectorLoftBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
 });
