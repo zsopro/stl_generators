@@ -89,3 +89,41 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* Live image/depth preview stays with the controls for immediate feedback. */
+.prs-panel > .prs-previews {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  margin: -4px -4px 2px;
+  background: #0b1626;
+  border: 1px solid #314663;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #0005;
+}
+.prs-panel > .prs-previews .prs-preview-card {
+  padding: 8px;
+}
+.prs-panel > .prs-previews .prs-canvas-wrap {
+  aspect-ratio: 16 / 9;
+  max-height: 180px;
+}
+.prs-panel > .prs-previews .prs-preview-card header {
+  margin-bottom: 7px;
+}
+.prs-panel > .prs-previews .prs-preview-card h2 {
+  font-size: .88rem;
+}
+.prs-panel > .prs-previews .prs-preview-card header span {
+  font-size: .65rem;
+}
+@media (min-width: 851px) {
+  .prs-panel > .prs-previews {
+    top: 10px;
+  }
+}
