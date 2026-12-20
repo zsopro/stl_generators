@@ -90,7 +90,7 @@ test("M13 generated sweep/loft meshes can be inserted as one undoable Parametric
 test("M13 loft resamples corresponding contour rings with different vertex counts",()=>{
   const mesh=buildLoftMesh([
     {...square(),position:[0,0,0]},
-    {rings:[{role:"outer",points:[[-2,-2],[0,-2],[2,-2],[2,0],[2,2],[0,2],[-2,2],[-2,0]]}],position:[0,0,8]}
+    {rings:[{role:"outer",points:[[-2,-2],[2,-2],[3,0],[2,2],[-2,2]]}],position:[0,0,8]}
   ]);
   assert.equal(mesh.validation.valid,true);
   assert.ok(mesh.volumeMm3>0);
