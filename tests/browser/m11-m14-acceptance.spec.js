@@ -38,3 +38,57 @@ test("Parametric 3D Studio supports viewport, editing, history and real GLB expo
   expect(download.suggestedFilename()).toMatch(/\.glb$/i);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("M10 browser VectorEngine converts a selected primitive profile transactionally", async ({ page }) => {
+  await page.goto("/tests/browser/m11-m14-acceptance.html");
+  const result=await page.evaluate(async()=>{
+    const {createVectorEngine}=await import("/js/vector/engine.js");
+    const engine=createVectorEngine();
+    const layerId=engine.getDocument().activeLayerId;
+    const source=engine.createObject({name:"Browser profile",type:"roundedRect",x:4,y:6,w:20,h:12,cornerRadius:2,rotation:0,layerId,visible:true});
+    const converted=engine.convertToCompoundProfiles([source.id],{curveTolerance:.1});
+    const object=engine.getDocument().objects.find(item=>item.id===source.id);
+    const valid=engine.validate().valid;
+    const undo=engine.undo(),restored=engine.getDocument().objects.find(item=>item.id===source.id)?.type;
+    const redo=engine.redo(),reconverted=engine.getDocument().objects.find(item=>item.id===source.id)?.type;
+    return {converted:converted.convertedObjectIds[0],sourceId:source.id,type:object.type,valid,undo,restored,redo,reconverted};
+  });
+  expect(result.converted).toBe(result.sourceId);
+  expect(result.type).toBe("compoundPath");
+  expect(result.valid).toBe(true);
+  expect(result.undo).toBe(true);
+  expect(result.restored).toBe("roundedRect");
+  expect(result.redo).toBe(true);
+  expect(result.reconverted).toBe("compoundPath");
+});
+
+test("M08 portrait editor generates a 3D relief and validates 3MF before download", async ({ page }) => {
+  const pageErrors=[];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  await page.goto("/portrait-relief-studio/index.html");
+  const bytes=await page.evaluate(async()=>{
+    const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+    const context=canvas.getContext("2d");
+    const image=context.createImageData(64,64);
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+      const i=(y*64+x)*4,v=Math.round(40+180*(x+y)/126);
+      image.data[i]=v;image.data[i+1]=Math.min(255,v+12);image.data[i+2]=Math.max(0,v-8);image.data[i+3]=255;
+    }
+    context.putImageData(image,0,0);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.locator("#portraitFile").setInputFiles({name:"m08-browser-fixture.png",mimeType:"image/png",buffer:Buffer.from(bytes)});
+  await expect(page.locator("#processingStatus")).toContainText("Kép betöltve", {timeout:30000});
+  await page.locator("#generate3DPreview").click();
+  await expect(page.locator("#geometryStatus")).toContainText("M5 háló", {timeout:60000});
+  await expect(page.locator("#qualityStatus")).not.toContainText("blocked");
+  await expect(page.locator("#export3MF")).toBeEnabled();
+  const downloadPromise=page.waitForEvent("download");
+  await page.locator("#export3MF").click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.3mf$/i);
+  await expect(page.locator("#processingStatus")).toContainText("3MF export elkészült", {timeout:30000});
+  expect(pageErrors).toEqual([]);
+});
