@@ -405,3 +405,15 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A projekt nevének szerkesztése/mentése és az aktív réteg kiválasztása is az Engine tranzakciós határán keresztül történik.
 - A M07 célzott CI és a Laser Editor ellenőrzés a `0f72fa1` commiton sikeres; az újabb M06 import- és metaadat-módosítások külön CI-futása még folyamatban van.
 - A DOM-független SVG path parser már M/L/H/V/C/S/Q/T/Z parancsokat kezel; az A/a ív, a teljes SVG DOM import és a round-trip még nyitott.
+
+
+## M10 – Vektorprofil-konverzió (2026-12-20)
+
+- A `js/vector/vectorToCompoundProfile.js` a Vector Document v9 zárt alakzatait validált `compoundPath` profilokká alakítja.
+- Támogatott bemenetek: rect, roundedRect, ellipse, polygon, star, zárt polyline, zárt Bezier és már létező compoundPath.
+- A köríves alakzatok felbontása paraméterezhető; a Bezier-görbék adaptív flatteninget használnak megadott mm-toleranciával.
+- A konverzió ellenőrzi a zárt kontúrt, véges koordinátákat, önmetszést, nulla területet, gyűrű- és lyuktopológiát; hibás profilt nem ad tovább.
+- Megőrzi a dokumentum metaadatait, a forrásobjektum-azonosítót, nevet, réteget, csoportot, láthatóságot, zároltságot és forrástípust. A kimeneti compoundPath geometriai bounds mezőket is kap.
+- A publikus `VectorEngine.convertToCompoundProfiles()` API tranzakcióként cseréli le a kiválasztott objektumokat; zárolt/rejtett objektum vagy réteg nem konvertálható. Undo/Redo támogatott.
+- Tesztek: `tests/vector-to-compound-profile.test.js` – alakzattípusok, lyukak, forgatás, görbetolerancia, determinisztikusság, hibás bemenetek, metaadat-megőrzés, Engine-validáció, zárolás, Undo/Redo.
+- A M10 automatizált kapuja a M07 Vector Engine és a 3D generator regressziós workflow része. A böngészős UI-elfogadás és az M11 tényleges mesh-regenerálás külön szakasz.
