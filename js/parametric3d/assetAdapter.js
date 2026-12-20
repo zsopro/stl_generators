@@ -2,6 +2,26 @@ import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
 import { validateParametricScene } from "./sceneDocument.js";
 import { validateGenericAsset } from "../genericAssetCore.js";
 
+function weldPrimitiveGeometry(positions,indices){
+  const uniquePositions=[],vertexMap=new Map(),remap=new Uint32Array(positions.length/3);
+  for(let i=0;i<positions.length;i+=3){
+    const x=positions[i],y=positions[i+1],z=positions[i+2];
+    const key=[x,y,z].map(value=>Math.round(value*1e6)).join(":");
+    let index=vertexMap.get(key);
+    if(index===undefined){index=uniquePositions.length/3;vertexMap.set(key,index);uniquePositions.push(x,y,z);}
+    remap[i/3]=index;
+  }
+  const weldedIndices=[];
+  for(let i=0;i<indices.length;i+=3){
+    const a=remap[indices[i]],b=remap[indices[i+1]],c=remap[indices[i+2]];
+    // Remove only triangles collapsed by welding coincident primitive vertices (e.g. a cone apex cap).
+    if(a===b||b===c||a===c)continue;
+    weldedIndices.push(a,b,c);
+  }
+  if(uniquePositions.length<9||weldedIndices.length<3)throw new Error("Parametric Asset: primitive welding produced an empty mesh.");
+  return {positions:Float32Array.from(uniquePositions),indices:Uint32Array.from(weldedIndices)};
+}
+
 function normalizeColor(color) {
   const value=String(color||"#B7C94A");
   return /^#[0-9a-f]{6}$/i.test(value)?value:"#B7C94A";
@@ -28,9 +48,10 @@ export function createGenericAssetFromParametricScene(scene) {
       positions[i+1]=r[3]*x+r[4]*y+r[5]*z+object.transform.position[1];
       positions[i+2]=r[6]*x+r[7]*y+r[8]*z+object.transform.position[2];
     }
+    const indexed=object.type==="mesh"?{positions,indices:geometry.indices}:weldPrimitiveGeometry(positions,geometry.indices);
     const color=normalizeColor(object.color);
     return {
-      id:object.id,name:object.name,positions,indices:geometry.indices,
+      id:object.id,name:object.name,positions:indexed.positions,indices:indexed.indices,
       materials:[{name:"Alapanyag",color}],
       metadata:{sourceType:object.type,groupId:object.groupId||null,derived:object.type==="mesh",operation:object.metadata?.operation||null}
     };
