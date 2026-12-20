@@ -185,7 +185,7 @@ try{
   $("viewportLoading").remove();
   viewport.syncScene(state.scene);
 }catch(error){$("viewportLoading").textContent="A 3D nézet nem indítható el: "+error.message;toast("WebGL inicializálási hiba.");}
-$("shapeCatalog").addEventListener("click",event=>{const button=event.target.closest("[data-add-shape]");if(button){controller.add(button.dataset.addShape);toast(labels[button.dataset.addShape]+" hozzáadva.");}});
+document.querySelectorAll("#shapeCatalog [data-add-shape]").forEach(button=>button.addEventListener("click",()=>{try{controller.add(button.dataset.addShape);toast(labels[button.dataset.addShape]+" hozzáadva.");}catch(error){toast(error.message||"Az alakzat létrehozása nem sikerült.");}}));
 $("shapeSearch").addEventListener("input",event=>{const query=event.target.value.toLocaleLowerCase("hu");for(const tile of $("shapeCatalog").children)tile.hidden=!tile.textContent.toLocaleLowerCase("hu").includes(query);});
 $("objectTree").addEventListener("dblclick",event=>{const row=event.target.closest(".tree-row");if(row)viewport?.focus(row.dataset.id);});
 $("duplicateBtn").addEventListener("click",()=>{if(controller.duplicateSelected())toast("Objektum duplikálva.");});
