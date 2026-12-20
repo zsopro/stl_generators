@@ -5,6 +5,7 @@
  */
 import { VERSION as VECTOR_DOCUMENT_VERSION } from "../vector/document.js";
 import { validateCompoundPath } from "../vector/compoundPathValidator.js";
+import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { getManifoldKernel } from "./manifoldKernel.js";
 import { createParametricScene, addParametricObject, validateParametricScene } from "./sceneDocument.js";
 import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
@@ -37,9 +38,12 @@ export function createVectorProfile(documentOrEngine,{objectIds=null,transform={
   if(!document||document.version!==VECTOR_DOCUMENT_VERSION||!Array.isArray(document.objects))
     throw new TypeError("M08: Vector Document v9 szükséges a profilátadáshoz.");
   const requested=objectIds==null?null:new Set(Array.isArray(objectIds)?objectIds:[objectIds]);
-  const selected=requested?document.objects.filter(object=>requested.has(object.id)):document.objects;
-  const objects=selected.filter(object=>object.type==="compoundPath");
-  if(!objects.length)throw new Error("M08: nincs kiválasztott compoundPath profil.");
+  const supported=new Set(["compoundPath","rect","roundedRect","ellipse","polygon","star","polyline","bezier"]);
+  const selected=requested?document.objects.filter(object=>requested.has(object.id)):document.objects.filter(object=>supported.has(object.type));
+  if(requested&&selected.length!==requested.size)throw new Error("M10: a kijelölt profilobjektumok egy része nem található.");
+  if(!selected.length)throw new Error("M08: nincs kijelölt zárt vektorprofil.");
+  const converted=convertVectorObjectsToCompoundProfiles(document,{objectIds:selected.map(object=>object.id)});
+  const objects=converted.document.objects;
   const placement=normalizeTransform(transform),contours=[],contourGroups=[],ringMap=[],sources=[];
   for(const object of objects) {
     const report=validateCompoundPath(object);
