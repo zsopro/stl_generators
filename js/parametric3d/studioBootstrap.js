@@ -8,6 +8,8 @@ import { extrudeVectorProfileToScene, revolveVectorProfileToScene, createVectorP
 import { createVectorEngine } from "../vector/engine.js";
 import { createSketch, addSketchConstraint, solveSketch, commitSketchToVectorEngine } from "./sketchConstraints.js";
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
+import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
+import { ProfileMeshBinding } from "./profileMeshBinding.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -94,7 +96,7 @@ function renderInspector(){
 function updateTransformFromViewport(id,transform){controller.previewTransform(id,transform);}
 
 controller=new ParametricSceneController({onChange:render,historyLimit:20});
-let pendingVectorHandoff=null;
+let pendingVectorHandoff=null,activeProfileBinding=null,activeProfileEngine=null,activeProfileRegenerator=null;
 const vectorButtons=["vectorExtrudeBtn","vectorRevolveBtn","vectorSweepBtn","vectorLoftBtn"];
 try{
  const raw=sessionStorage.getItem("stlGenerators.vectorStudioHandoff.v1");
@@ -113,6 +115,23 @@ async function runVectorProfileOperation(operation){
   if(operation==="extrude"){
    const raw=window.prompt("Extrudálási magasság (mm):","10");if(raw===null)return;
    const heightMm=Number(raw);if(!Number.isFinite(heightMm)||heightMm<=0)throw new Error("A magasságnak pozitív, véges számnak kell lennie.");
+   if(handoff.objectIds.length===1){
+    activeProfileBinding?.dispose();
+    const engine=createVectorEngine({document:handoff.document}),kernel=await getManifoldKernel();
+    const sourceObjectId=handoff.objectIds[0],meshId="linked-profile-"+Date.now().toString(36);
+    const regenerator=new ProfileMeshRegenerator({
+     document:engine.getDocument(),objectId:sourceObjectId,parameters:{heightMm},
+     buildMesh:(profile,parameters)=>kernel.extrudeProfile({contours:profile.rings.map(ring=>ring.points.map(point=>[point.x,point.y]))},{heightMm:parameters.heightMm})
+    });
+    const binding=new ProfileMeshBinding({engine,regenerator,sceneController:controller,meshId,
+     onStatus:({status})=>{$("regenerateLinkedProfileBtn").disabled=status!=="dirty";}});
+    await binding.regenerate();
+    activeProfileBinding=binding;activeProfileEngine=engine;activeProfileRegenerator=regenerator;
+    $("editLinkedProfileBtn").disabled=false;$("regenerateLinkedProfileBtn").disabled=true;
+    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
+    toast("M11 profilkapcsolat létrehozva · a 2D forrás és a 3D mesh összekapcsolva.");
+    return;
+   }
    result=await extrudeVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,heightMm,scene:state.scene,name:handoff.name,color:"#60A5FA"});
   }else if(operation==="revolve"){
    const raw=window.prompt("Forgatási szög (fok, 0–360):","360");if(raw===null)return;
