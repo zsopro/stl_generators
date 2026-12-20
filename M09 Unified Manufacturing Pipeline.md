@@ -104,7 +104,8 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A profilkönyvtár a profilokat típus szerint szűri; a lézer gép/anyag és a 3D nyomtató/filament aktív kiválasztása egymástól független.
 - A felületeken elérhető a mentett profil kiválasztása, új profil létrehozása, meglévő profil frissítése és törlése. A korábbi külön lézeres és 3D profilkulcsokból első betöltéskor migrálható a régi profil.
 - A lézeres gyártás-előkészítő panelhez felső eszköztári `Gyártás · M09` gyorsgomb vezet; a panel az Inspectorban kiemelt, teljes szélességű egység.
-- A 3D Studio gyártási panel a közös `ParametricScene → Generic Asset` adaptert használja, és STL/3MF exportot biztosít.\n- A generált primitívek azonos csúcspontjait az adapter indexelt hálóvá hegeszti; a felhasználó által importált mesh-ek topológiai hibáit nem javítja el automatikusan, hanem a validátor jelzi.
+- A 3D Studio gyártási panel a közös `ParametricScene → Generic Asset` adaptert használja, és STL/3MF exportot biztosít.
+- A generált primitívek azonos csúcspontjait az adapter indexelt hálóvá hegeszti; a felhasználó által importált mesh-ek topológiai hibáit nem javítja el automatikusan, hanem a validátor jelzi.
 - Az előellenőrzés csak elmentett és aktív gép-/anyagprofilokkal indul; a módosított profilmezőket menteni kell.
 - A közös freshness guard ellenőrzi a forráshash-t és a normalizált profilokat az előellenőrzés után, az export előtt és a fájl letöltése előtt is. A módosult snapshot nem exportálható a korábbi preflight eredménnyel.
 - Automatizált szerződés-, profilkönyvtár- és freshness guard tesztek a `npm run test:manufacturing` csomagban vannak.
