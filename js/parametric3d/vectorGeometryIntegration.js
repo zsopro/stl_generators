@@ -56,7 +56,7 @@ export function createVectorProfile(documentOrEngine,{objectIds=null,transform={
       contours.push(points);groupContours.push(points);
       ringMap.push({objectId:object.id,ringId:ring.id,role:ring.role,parentRingId:ring.parentRingId??null});
     }
-    contourGroups.push({objectId:object.id,contours:groupContours});
+    contourGroups.push({objectId:object.id,contours:groupContours,ringRoles:object.rings.map(ring=>ring.role)});
   }
   return {schemaVersion:VECTOR_PROFILE_SCHEMA_VERSION,sourceDocumentVersion:document.version,
     name:String(name||"Vector profile").slice(0,120),unit:"mm",fillRule:"evenOdd",
