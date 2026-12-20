@@ -127,12 +127,17 @@ Minden mérföldkő külön implementációs és tesztelési egység. A követke
 - [x] Blokkoló topológiai hibák és különálló mesh-komponensek megkülönböztetése.
 - [x] Kalibrálatlan 1–10 pontszám elhagyása; score=null marad.
 - [x] QAE eredmény megjelenítése a szerkesztő UI-ban (státusz, findings, lefedettség és korlátok).
-- [ ] Quality Assessment Engine adapter – a jelenlegi adapter csak a közös eredményborítékot használja, a teljes QAE pontozási/kalibrációs szolgáltatást még nem.
+- [x] QAE geometriai adapter a közös, verziózott Assessment Result sémával; a meglévő portré mesh-validátort használja, nem duplikálja.
+- [x] Nem véges koordináták, indexek, degenerált háromszögek, nyitott és nem-manifold élek, valamint normálirány ellenőrzése a meglévő mesh-validátorral.
+- [x] STL/3MF export a közös Generic Asset és Export Manager útvonalon.
+- [x] STL bináris round-trip szerkezeti ellenőrzés: mértékegység, háromszögszám, fájlméret, véges normál- és csúcskoordináták, első háromszög koordináta-visszaolvasása.
+- [x] 3MF ZIP/XML round-trip ellenőrzés: kötelező csomagelemek, központi könyvtár/CRC/kapcsolatok, XML-struktúra, mértékegység, csúcs- és háromszögindexek, anyagindexek, degenerált háromszögek és zárt élhasználat.
+- [x] A 3MF exportot a szerkesztő a közös validateThreeMFBlob() validátorral ellenőrzi letöltés előtt; sikertelen ellenőrzés esetén nem indul letöltés.
+- [x] Kritikus topológiai hiba és keretütközés esetén nincs export és nincs „nyomtatható/kész” státusz.
+- [ ] Kalibrált 1–10 portréminőségi pontszám – szándékosan inaktív, amíg nincs verziózott referenciaadat és szakértői kalibráció.
+- [ ] Böngészős/WebGL, mobilos és külső szeletelőprogramos elfogadási teszt (M9/kiadási kapu).
 
-- [ ] Nem véges koordináták, degenerált háromszögek, nyitott élek, nemmanifold élek, normálirány és komponensek teljes ellenőrzése.
-- STL/3MF export adapter.
-- Exportált állomány visszaolvasása és validálása.
-- Sikertelen ellenőrzés esetén nincs „nyomtatható/kész” státusz.
+**M8 állapot:** az adapter, UI és exportkód, valamint a determinisztikus STL/3MF round-trip teszt elkészült. A kalibrált pontozás és a valós böngészős/szeletelő elfogadás nem része a lezárt automatizált implementációs kapunak; ezeket külön, valós környezetben kell elvégezni.
 
 ## 2026-12-19 – 1–7. mérföldkövek auditja és pontozás-előkészítés
 
@@ -191,3 +196,19 @@ A QAE geometriai adapter első determinisztikus változata bekerült. A relief, 
 ### 2026-12-19 – export regressziós hibajavítás
 
 Az első M08 exportteszt-futtatás 44/46 tesztnél megállt. A két új exportteszt feltárta, hogy az M5 mesh builder csak a 8 bites `depth` puffer jelenlétét fogadta el, miközben az M4 kompozitor `depthMm` milliméteres pufferét adja át a 3D generáláskor. Ez nem pusztán teszt-fixture hiba volt: a tényleges UI generálási útvonalat is érinthette. A builder validációját úgy javítottuk, hogy a `depthMm` puffer önálló bemenetként is elfogadható legyen, miközben a meglévő 0–255 `depth` bemenet kompatibilis marad. A javított commit CI-ellenőrzése folyamatban van.
+
+## 2026-12-20 – M8 implementációs és round-trip kapu
+
+- A Portré Relief Studio az STL exportnál visszaolvassa és ellenőrzi a bináris fájl méretét, háromszögszámát és véges lebegőpontos normál-/csúcsértékeit; a teszt az első exportált csúcsot a forrásmesh koordinátájával is összeveti.
+- A 3MF regresszió a ZIP csomag elemeit kibontja, majd a közös validateThreeMFBlob() validátorral ellenőrzi a csomag és a modell topológiáját. A validátor a szerkesztőben a tényleges letöltés előtt is lefut.
+- A 3MF csomag jelenlegi Generic Asset exportja a hálókomponensek háromszögeit egy modellobjektumba fűzi; a háromszögek anyag-hozzárendelése megmarad. Külön 3MF build-item/objektumhierarchia még nincs.
+- A 1–10 pontozási profil továbbra is kikapcsolt, nincs kalibrálatlan pontszám.
+- A böngészős, mobilos, WebGL és külső slicer elfogadás külön kiadási kapu marad; automatizált unit teszt nem helyettesíti.
+
+## 2026-12-20 – M10 Vector Profile Conversion bővítés
+
+- A M10 konverter megőrzi a dokumentum-metaadatokat, az objektum nevét, rétegét, csoportját, láthatóságát és zároltságát; a forrásobjektum ID-je és a forrástípus is megmarad.
+- A konvertált compoundPath megkapja a geometriai bounds mezőket (x, y, w, h, rotation, closed), így a VectorEngine dokumentumvalidációjával kompatibilis.
+- A konverzió a publikus VectorEngine.convertToCompoundProfiles() tranzakciós API-ján keresztül is elérhető; az Undo/Redo egyetlen tranzakcióként kezeli.
+- A zárolt vagy rejtett objektum/réteg konverziója tiltott; az eredeti dokumentum változatlan marad hiba esetén.
+- Tesztek fedik a téglalap, lekerekített téglalap, ellipszis, sokszög, Bézier, meglévő compoundPath, lyuktopológia, forgatás, kijelölés, determinisztikusság, hibás geometriák, metadata-megőrzés és Engine Undo/Redo útvonalat.
