@@ -20,6 +20,7 @@ test("Parametric Studio exposes the M09 manufacturing panel and its profile/pref
 });
 
 test("3D manufacturing panel uses the shared Generic Asset adapter and does not create another geometry engine",async()=>{
+ const html=await readFile(new URL("../parametric-3d-studio.html",import.meta.url),"utf8");
  const panel=await readFile(new URL("../js/manufacturing/parametricManufacturingPanel.js",import.meta.url),"utf8");
  const bootstrap=await readFile(new URL("../js/parametric3d/studioBootstrap.js",import.meta.url),"utf8");
  assert.match(bootstrap,/createGenericAssetFromParametricScene/);
