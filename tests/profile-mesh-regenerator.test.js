@@ -130,3 +130,15 @@ test("M11 live binding marks a derived mesh orphaned when its source is deleted"
   assert.throws(() => regenerator.toParametricMeshObject(), /regenerate/);
   binding.dispose();
 });
+
+test("M11 invalid source edits invalidate export and cannot regenerate the previous profile", async () => {
+  const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
+  await controller.regenerate();
+  const invalid = document();
+  invalid.objects[0].closed = false;
+  assert.throws(() => controller.updateSourceDocument(invalid), /closed/);
+  assert.equal(controller.getState().sourceValid, false);
+  assert.equal(controller.isOutOfDate, true);
+  assert.throws(() => controller.toParametricMeshObject(), /regenerate/);
+  await assert.rejects(controller.regenerate(), /source profile is invalid/);
+});
