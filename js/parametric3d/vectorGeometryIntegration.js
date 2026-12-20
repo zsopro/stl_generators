@@ -113,3 +113,29 @@ export async function addParametricBooleanResult(scene,objectIds,operation,{id,n
   return {scene:resultScene,geometry,sceneValidation:validateParametricScene(resultScene),
     asset:createGenericAssetFromParametricScene(resultScene)};
 }
+
+import { buildLoftMesh, buildSweepMesh } from "./sweepLoft.js";
+function vectorProfileRings(profile) {
+  return profile.ringMap.map((ring,index)=>({
+    role:ring.role,
+    points:profile.contours[index].map(point=>[point[0],point[1]])
+  }));
+}
+/** Builds a solid loft from two or more Vector Document profile stations. */
+export function loftVectorProfilesToScene(sectionSources,{scene=null,id,name="Vector profile loft",color,kernel=null}={}) {
+  if(!Array.isArray(sectionSources)||sectionSources.length<2)throw new Error("M13: a lofthoz legalább két vektorprofil-szakasz szükséges.");
+  const sections=sectionSources.map((source,index)=>{
+    const profile=createVectorProfile(source.documentOrEngine,{objectIds:source.objectIds,transform:source.transform,name:source.name||`Loft section ${index+1}`});
+    return {rings:vectorProfileRings(profile),position:source.position||[0,0,index*10],rotationDeg:source.rotationDeg||0};
+  });
+  const geometry=buildLoftMesh(sections);
+  const resultScene=sceneWithMesh(scene,geometry,{id,name,color,metadata:{m13:{operation:"loft",stationCount:sections.length}}});
+  return {geometry,scene:resultScene,sceneValidation:validateParametricScene(resultScene),asset:createGenericAssetFromParametricScene(resultScene)};
+}
+/** Sweeps one selected Vector Document profile along an XYZ polyline. */
+export function sweepVectorProfileToScene(documentOrEngine,{objectIds=null,transform={},pathPoints,scene=null,id,name="Vector profile sweep",color}={}) {
+  const profile=createVectorProfile(documentOrEngine,{objectIds,transform,name});
+  const geometry=buildSweepMesh({rings:vectorProfileRings(profile)},pathPoints);
+  const resultScene=sceneWithMesh(scene,geometry,{id,name,color,metadata:{m13:{operation:"sweep",sourceObjectIds:profile.provenance.sources.map(source=>source.objectId),pathPointCount:pathPoints.length}}});
+  return {profile,geometry,scene:resultScene,sceneValidation:validateParametricScene(resultScene),asset:createGenericAssetFromParametricScene(resultScene)};
+}
