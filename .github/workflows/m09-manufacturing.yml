@@ -18,6 +18,11 @@ jobs:
       - name: Check manufacturing modules
         run: |
           node --check js/manufacturing/manufacturingJob.js
+          node --check js/manufacturing/manufacturingProfileStore.js
+          node --check js/manufacturing/manufacturingPreflightGuard.js
+          node --check js/manufacturing/laserManufacturingPanel.js
+          node --check js/manufacturing/parametricManufacturingPanel.js
+          node --check js/parametric3d/studioBootstrap.js
           node --check js/manufacturing/manufacturingProfiles.js
           node --check js/manufacturing/manufacturingValidation.js
           node --check js/manufacturing/manufacturingEstimates.js
