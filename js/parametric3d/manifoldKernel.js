@@ -7,6 +7,21 @@ import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
 import { validateClosedTriangleMesh } from "./geometryValidation.js";
 
 let defaultKernelPromise;
+function signedArea(contour) {
+  let area=0;for(let i=0;i<contour.length;i++){const a=contour[i],b=contour[(i+1)%contour.length];area+=a[0]*b[1]-b[0]*a[1];}
+  return area/2;
+}
+function makeCrossSection(wasm,contours,roles=null) {
+  if(typeof wasm.CrossSection?.evenOdd==="function")return wasm.CrossSection.evenOdd(contours);
+  if(typeof wasm.CrossSection!=="function")throw new Error("A Manifold WASM build nem exportál használható CrossSection konstruktort.");
+  const oriented=contours.map((contour,index)=>{
+    const role=roles?.[index]||(index===0?"outer":"hole"),area=signedArea(contour);
+    if(Math.abs(area)<1e-12)throw new Error("A Manifold profilkontúr területe nulla.");
+    const shouldPositive=role==="outer";
+    return (area>0)===shouldPositive?contour:contour.slice().reverse();
+  });
+  return new wasm.CrossSection(oriented);
+}
 async function loadDefaultModule() {
   const imported = await import("manifold-3d");
   const factory = imported.default || imported;
@@ -92,19 +107,19 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
       const scaleValues=Array.isArray(scaleTop)?scaleTop:[scaleTop,scaleTop];
       if(scaleValues.length!==2||!scaleValues.every(value=>Number.isFinite(value)&&value>0&&value<=100))throw new RangeError("A felső méretarány pozitív, legfeljebb 100 lehet.");
       const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length
-        ?profile.contourGroups.map(group=>group?.contours):[profile?.contours];
-      if(!groups.length||groups.some(group=>!Array.isArray(group)||!group.length))throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúrcsoport szükséges.");
-      for(const group of groups)for(let i=0;i<group.length;i++){
-        const ring=group[i];
+        ?profile.contourGroups.map(group=>({contours:group?.contours,roles:group?.ringRoles||group?.roles})): [{contours:profile?.contours,roles:profile?.ringRoles}];
+      if(!groups.length||groups.some(group=>!Array.isArray(group.contours)||!group.contours.length))throw new TypeError("Az extrudáláshoz legalább egy zárt 2D kontúrcsoport szükséges.");
+      for(const group of groups)for(let i=0;i<group.contours.length;i++){
+        const ring=group.contours[i];
         if(!Array.isArray(ring)||ring.length<3||!ring.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)))
           throw new TypeError(`Az extrudálási profil kontúrja (${i+1}) hibás vagy nem véges koordinátát tartalmaz.`);
       }
       const wasm=await getWasm();
-      if(typeof wasm.CrossSection?.evenOdd!=="function")throw new Error("A telepített Manifold build nem támogatja a CrossSection.evenOdd API-t.");
+      if(typeof wasm.CrossSection!=="function")throw new Error("A telepített Manifold build nem exportál CrossSection konstruktort.");
       let crossSection=null,result=null;
       try{
-        for(const contours of groups){
-          const part=wasm.CrossSection.evenOdd(contours);
+        for(const group of groups){
+          const part=makeCrossSection(wasm,group.contours,group.roles);
           if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("Az extrudálási profil üres vagy nulla területű.");}
           if(!crossSection)crossSection=part;
           else{
@@ -128,16 +143,16 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
       if(!Number.isFinite(revolveDegrees)||revolveDegrees===0||Math.abs(revolveDegrees)>360)throw new RangeError("A forgatási szög 0 foknál nagyobb és legfeljebb 360 fok abszolút értékű legyen.");
       if(!Number.isInteger(quality)||quality<8||quality>1024)throw new RangeError("A forgatás felbontása 8 és 1024 közötti egész legyen.");
       if(!Number.isFinite(zOffsetMm))throw new TypeError("A Z eltolás véges mm érték legyen.");
-      const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length?profile.contourGroups.map(group=>group?.contours):[profile?.contours];
-      if(!groups.length||groups.some(group=>!Array.isArray(group)||!group.length))throw new TypeError("A forgatáshoz legalább egy zárt profilcsoport szükséges.");
-      for(const group of groups)for(const ring of group){
+      const groups=Array.isArray(profile?.contourGroups)&&profile.contourGroups.length?profile.contourGroups.map(group=>({contours:group?.contours,roles:group?.ringRoles||group?.roles})):[{contours:profile?.contours,roles:profile?.ringRoles}];
+      if(!groups.length||groups.some(group=>!Array.isArray(group.contours)||!group.contours.length))throw new TypeError("A forgatáshoz legalább egy zárt profilcsoport szükséges.");
+      for(const group of groups)for(const ring of group.contours){
         if(!Array.isArray(ring)||ring.length<3||!ring.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)))throw new TypeError("A forgatási profil hibás vagy nem véges koordinátát tartalmaz.");
         if(ring.some(point=>point[0]<-1e-8))throw new RangeError("A forgatási profil nem nyúlhat a forgástengely negatív sugarú oldalára.");
       }
-      const wasm=await getWasm();if(typeof wasm.CrossSection?.evenOdd!=="function")throw new Error("A telepített Manifold build nem támogatja a CrossSection.evenOdd API-t.");
+      const wasm=await getWasm();if(typeof wasm.CrossSection!=="function")throw new Error("A telepített Manifold build nem exportál CrossSection konstruktort.");
       let section=null,result=null;
       try{
-        for(const contours of groups){const part=wasm.CrossSection.evenOdd(contours);if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("A forgatási profil üres vagy nulla területű.");}
+        for(const group of groups){const part=makeCrossSection(wasm,group.contours,group.roles);if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("A forgatási profil üres vagy nulla területű.");}
           if(!section)section=part;else{const merged=section.add(part);if(merged!==section)section.delete?.();if(merged!==part)part.delete?.();section=merged;}}
         if(!section||section.isEmpty?.()||!(section.area?.()>0))throw new Error("Az egyesített forgatási profil üres.");
         result=section.revolve(quality,revolveDegrees);if(zOffsetMm!==0){const shifted=result.translate([0,0,zOffsetMm]);if(shifted!==result)result.delete?.();result=shifted;}
