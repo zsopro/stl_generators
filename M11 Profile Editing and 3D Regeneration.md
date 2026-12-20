@@ -7,6 +7,7 @@ A Vector Document 2D forrásprofilja és a belőle származtatott 3D mesh közö
 - `js/parametric3d/profileMeshRegenerator.js`: forrásdokumentum/profil-azonosító, validált profil-pillanatkép, paraméterek, generált mesh, revision-alapú frissesség és zárt manifold mesh validáció.
 - `js/parametric3d/profileMeshBinding.js`: VectorEngine változásfigyelő; a forrás módosításakor elavulttá teszi a mesh-t, újrageneráláskor pedig frissíti vagy létrehozza a Parametric Scene mesh objektumát.
 - A VectorEngine `subscribe()` API-ja dokumentum-módosítás, undo/redo, külső mutation és dokumentumcsere esetén verziózott eseményt küld.
+- A Parametric 3D Studio egyprofilos extrudálásnál már a kapcsolt M11 regenerálót használja; téglalap forrásnál a beépített gyorsszerkesztővel módosítható a 2D szélesség/magasság, majd külön gombbal újragenerálható ugyanaz a 3D mesh.
 - A geometriaépítő adapter (`buildMesh(profile, parameters, context)`) injektált; a böngészős Manifold WASM integráció külön adapterként csatlakozik.
 - A 2D és 3D módosítások undo/redo állapotot kapnak.
 - Aszinkron generálásnál a régebbi kérés eredménye nem írhatja felül az újabb forrásállapotot.
