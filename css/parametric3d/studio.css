@@ -97,3 +97,6 @@
 .mfg3d-profile-picker select{grid-column:1/-1;width:100%;min-width:0;padding:7px;border:1px solid #34445b;border-radius:6px;background:#0e1724;color:#e8eef8}
 .mfg3d-profile-picker button{min-width:0;padding:6px;font-size:11px}
 @media(max-width:520px){.mfg3d-profile-picker{grid-template-columns:1fr}.mfg3d-profile-picker select{grid-column:auto}}
+
+.mobile-panel-toggle{display:none}
+@media(max-width:760px){.mobile-panel-toggle{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}}
