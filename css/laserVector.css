@@ -189,3 +189,8 @@
 @keyframes mfg-panel-focus{0%,35%{border-color:#7dd3fc;box-shadow:0 0 0 3px #38bdf855,0 8px 24px #0005}100%{border-color:#42658c;box-shadow:0 8px 24px #0003}}
 @media(max-width:850px){.lv-inspector .manufacturing-panel{grid-column:1/-1}.lv-inspector .manufacturing-panel .two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.lv-inspector .manufacturing-panel .two{grid-template-columns:1fr}}
+
+.mfg-profile-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+.mfg-profile-picker select{grid-column:1/-1;width:100%;min-width:0;background:#0e1724;border:1px solid var(--line);border-radius:5px;color:var(--text);padding:7px}
+.mfg-profile-picker button{min-width:0;padding:6px;font-size:11px}
+@media(max-width:520px){.mfg-profile-picker{grid-template-columns:1fr}.mfg-profile-picker select{grid-column:auto}}
