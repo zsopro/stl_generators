@@ -41,7 +41,7 @@ export function createVectorProfile(documentOrEngine,{objectIds=null,transform={
   const supported=new Set(["compoundPath","rect","roundedRect","ellipse","polygon","star","polyline","bezier"]);
   const selected=requested?document.objects.filter(object=>requested.has(object.id)):document.objects.filter(object=>supported.has(object.type));
   if(requested&&selected.length!==requested.size)throw new Error("M10: a kijelölt profilobjektumok egy része nem található.");
-  if(!selected.length)throw new Error("M08: nincs kijelölt zárt vektorprofil.");
+  if(!selected.length)throw new Error("M08: nincs kiválasztott (kijelölt) zárt vektorprofil.");
   const converted=convertVectorObjectsToCompoundProfiles(document,{objectIds:selected.map(object=>object.id)});
   const objects=converted.document.objects;
   const placement=normalizeTransform(transform),contours=[],contourGroups=[],ringMap=[],sources=[];
