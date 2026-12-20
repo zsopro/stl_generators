@@ -79,9 +79,11 @@ async function buildInput(){
 }
 async function preflightStillFresh(input=latestInput){
  if(!input)return false;
- const currentScene=window.parametric3DStudio?.getScene(),{machine,material}=readProfiles();
- return isManufacturingPreflightFresh({source:currentScene,expectedSourceHash:input.payload.sourceHash,hashSource:hashScene,
-  machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
+ try{
+  const currentScene=window.parametric3DStudio?.getScene(),{machine,material}=readProfiles();
+  return await isManufacturingPreflightFresh({source:currentScene,expectedSourceHash:input.payload.sourceHash,hashSource:hashScene,
+   machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
+ }catch{return false;}
 }
 function renderIssues(prepared){
  const list=$("mfg3dIssues");list.replaceChildren();const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
