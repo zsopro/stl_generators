@@ -21,4 +21,5 @@ test("laser Studio includes the M09 manufacturing panel and its profile/prefligh
  const css=await readFile(new URL("../css/laserVector.css",import.meta.url),"utf8");
  assert.ok(css.includes("grid-column:1/-1"));
  assert.ok(css.includes("manufacturing-panel.is-targeted"));
+ assert.match(panel,/isManufacturingPreflightFresh/);
 });
