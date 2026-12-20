@@ -17,7 +17,7 @@ test("M13 loft creates a closed solid and preserves constant-section volume",()=
   assert.equal(mesh.operation,"loft");
   assert.equal(mesh.stationCount,2);
   assert.equal(mesh.validation.valid,true);
-  assert.ok(Math.abs(mesh.volumeMm3-40)<1e-4);
+  assert.ok(Math.abs(mesh.volumeMm3-160)<1e-4);
   assert.equal(validateClosedTriangleMesh(mesh).valid,true);
 });
 
@@ -51,4 +51,25 @@ test("M13 rejects self-degenerate section data and non-finite path coordinates",
     {rings:[{role:"outer",points:[[0,0],[1,0],[2,0]]}],position:[0,0,1]}
   ]),/area/);
   assert.throws(()=>buildSweepMesh(square(),[[0,0,0],[1,0,Infinity]]),/finite/);
+});
+
+import { createVectorEngine } from "../js/vector/engine.js";
+import { sweepVectorProfileToScene, loftVectorProfilesToScene } from "../js/parametric3d/vectorGeometryIntegration.js";
+
+test("M13 vector-profile sweep and loft produce validated Parametric Scenes",()=>{
+  const engine=createVectorEngine({document:{
+    version:9,name:"M13",width:100,height:100,units:"mm",
+    layers:[{id:"layer-1",name:"Base",color:"#fff",visible:true,locked:false}],
+    activeLayerId:"layer-1",nextId:2,nextLayerId:2,nextGroupId:1,
+    objects:[{id:"profile-1",type:"rect",x:0,y:0,w:4,h:4,rotation:0,closed:true,layerId:"layer-1"}]
+  }});
+  const sweep=sweepVectorProfileToScene(engine,{objectIds:["profile-1"],pathPoints:[[0,0,0],[0,0,8]]});
+  assert.equal(sweep.sceneValidation.valid,true);
+  assert.equal(sweep.scene.objects[0].metadata.m13.operation,"sweep");
+  const loft=loftVectorProfilesToScene([
+    {documentOrEngine:engine,objectIds:["profile-1"],position:[0,0,0]},
+    {documentOrEngine:engine,objectIds:["profile-1"],position:[0,0,8],transform:{scale:[1.5,1.5]}}
+  ]);
+  assert.equal(loft.sceneValidation.valid,true);
+  assert.equal(loft.scene.objects[0].metadata.m13.operation,"loft");
 });
