@@ -73,3 +73,16 @@ test("M13 vector-profile sweep and loft produce validated Parametric Scenes",()=
   assert.equal(loft.sceneValidation.valid,true);
   assert.equal(loft.scene.objects[0].metadata.m13.operation,"loft");
 });
+
+import { ParametricSceneController } from "../js/parametric3d/sceneController.js";
+
+test("M13 generated sweep/loft meshes can be inserted as one undoable Parametric Scene operation",()=>{
+  const geometry=buildLoftMesh([{...square(),position:[0,0,0]},{...square(),position:[0,0,6]}]);
+  const scene=new ParametricSceneController();
+  const id=scene.insertGeneratedMesh(geometry,{id:"loft-1",name:"Loft solid",metadata:{m13:{operation:"loft"}}});
+  const object=scene.getState().scene.objects.find(item=>item.id===id);
+  assert.equal(object.type,"mesh");
+  assert.equal(object.metadata.m13.operation,"loft");
+  assert.equal(scene.undo(),true);
+  assert.equal(scene.getState().scene.objects.length,0);
+});
