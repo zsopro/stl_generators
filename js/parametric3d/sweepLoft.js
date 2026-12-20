@@ -12,19 +12,57 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=a=>Math.hypot(...a),unit=(a,label)=>{const n=norm(a);if(n<EPS)throw new Error(`M13: ${label} is degenerate.`);return mul(a,1/n);};
 function area(points){let value=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];value+=a[0]*b[1]-b[0]*a[1];}return value/2;}
+function orient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function onSegment(a,b,p){return Math.abs(orient(a,b,p))<EPS&&p[0]>=Math.min(a[0],b[0])-EPS&&p[0]<=Math.max(a[0],b[0])+EPS&&p[1]>=Math.min(a[1],b[1])-EPS&&p[1]<=Math.max(a[1],b[1])+EPS;}
+function segmentsIntersect(a,b,c,d){
+  const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+  if(((o1>EPS&&o2< -EPS)||(o1< -EPS&&o2>EPS))&&((o3>EPS&&o4< -EPS)||(o3< -EPS&&o4>EPS)))return true;
+  return onSegment(a,b,c)||onSegment(a,b,d)||onSegment(c,d,a)||onSegment(c,d,b);
+}
+function ringSelfIntersects(points){
+  for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+    if(j===i||j===(i+1)%points.length||i===(j+1)%points.length)continue;
+    if(segmentsIntersect(points[i],points[(i+1)%points.length],points[j],points[(j+1)%points.length]))return true;
+  }
+  return false;
+}
+function ringsIntersect(a,b){
+  for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)
+    if(segmentsIntersect(a[i],a[(i+1)%a.length],b[j],b[(j+1)%b.length]))return true;
+  return false;
+}
+function pointInRing(point,ring){
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[i],b=ring[j];
+    if(onSegment(a,b,point))return false;
+    if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+  }
+  return inside;
+}
 function normalizeSection(section,label) {
   const rings=section?.rings;
   if(!Array.isArray(rings)||!rings.length)throw new TypeError(`M13: ${label} must contain rings.`);
   const outer=rings.filter(r=>r.role==="outer"),holes=rings.filter(r=>r.role==="hole");
   if(outer.length!==1||outer.length+holes.length!==rings.length)throw new Error("M13: each section requires exactly one outer ring and zero or more holes.");
-  const normalized=rings.map((ring,index)=>{
+  const ordered=[outer[0],...holes];
+  const normalized=ordered.map((ring,index)=>{
     if(!Array.isArray(ring.points)||ring.points.length<3)throw new Error(`M13: ring ${index+1} requires at least three points.`);
     let points=ring.points.map((p,i)=>Array.isArray(p)?[finite(p[0],`ring ${index+1} x`),finite(p[1],`ring ${index+1} y`)]:[finite(p.x,`ring ${index+1} x`),finite(p.y,`ring ${index+1} y`)]);
+    if(points.length>3&&norm(sub(points[0],points.at(-1)))<EPS)points.pop();
+    points=points.filter((point,i)=>norm(sub(point,points[(i+points.length-1)%points.length]))>=EPS);
     if(new Set(points.map(p=>p.join(","))).size<3)throw new Error("M13: ring has fewer than three unique points.");
+    if(ringSelfIntersects(points))throw new Error("M13: ring self-intersects.");
     const a=area(points);if(Math.abs(a)<EPS)throw new Error("M13: ring area must be non-zero.");
     const shouldPositive=ring.role==="outer";if((a>0)!==shouldPositive)points.reverse();
     return {role:ring.role,points};
   });
+  const outerRing=normalized[0].points;
+  for(let i=1;i<normalized.length;i++){
+    const hole=normalized[i].points;
+    if(ringsIntersect(outerRing,hole)||!pointInRing(hole[0],outerRing))throw new Error("M13: every hole must be strictly inside the outer contour.");
+    for(let j=1;j<i;j++)if(ringsIntersect(normalized[j].points,hole)||pointInRing(hole[0],normalized[j].points)||pointInRing(normalized[j].points[0],hole))throw new Error("M13: holes may not intersect or contain one another.");
+  }
   const position=(section.position||[0,0,0]).map((v,i)=>finite(v,`${label} position ${i}`));
   if(position.length!==3)throw new TypeError("M13: section position must be XYZ.");
   const rotation=finite(section.rotationDeg??0,`${label} rotationDeg`);
