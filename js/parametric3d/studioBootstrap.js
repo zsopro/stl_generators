@@ -166,6 +166,26 @@ $("vectorRevolveBtn").addEventListener("click",()=>runVectorProfileOperation("re
 $("vectorSweepBtn").addEventListener("click",()=>runVectorProfileOperation("sweep"));
 $("vectorLoftBtn").addEventListener("click",()=>runVectorProfileOperation("loft"));
 
+$("editLinkedProfileBtn").addEventListener("click",()=>{
+ if(!activeProfileEngine||!activeProfileRegenerator){toast("Nincs aktív profilkapcsolat.");return;}
+ const sourceId=activeProfileRegenerator.getState().sourceObjectId;
+ const source=activeProfileEngine.getDocument().objects.find(item=>item.id===sourceId);
+ if(!source||source.type!=="rect"){toast("A gyorsszerkesztő jelenleg téglalap forrásprofilhoz használható. Más kontúrt a Vector Editorban módosíts.");return;}
+ const rawWidth=window.prompt("Forrásprofil szélessége (mm):",String(source.w));if(rawWidth===null)return;
+ const rawHeight=window.prompt("Forrásprofil magassága (mm):",String(source.h));if(rawHeight===null)return;
+ const w=Number(rawWidth),h=Number(rawHeight);
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0){toast("A profil méretei pozitív, véges mm értékek legyenek.");return;}
+ try{activeProfileEngine.updateObject(sourceId,{w,h});toast("A 2D forrás módosult. A 3D mesh elavult; indítsd el az újragenerálást.");}
+ catch(error){toast(error.message||"A forrásprofil módosítása nem sikerült.");}
+});
+$("regenerateLinkedProfileBtn").addEventListener("click",async()=>{
+ if(!activeProfileBinding)return;
+ $("regenerateLinkedProfileBtn").disabled=true;
+ try{await activeProfileBinding.regenerate();toast("A kapcsolt 3D mesh sikeresen újragenerálva.");}
+ catch(error){toast(error.message||"A 3D újragenerálás nem sikerült.");$("regenerateLinkedProfileBtn").disabled=!activeProfileRegenerator?.isOutOfDate;}
+});
+
+
 $("sketchRectangleBtn").addEventListener("click",async()=>{
  const rawWidth=window.prompt("Sketch téglalap szélessége (mm):","20");if(rawWidth===null)return;
  const rawHeight=window.prompt("Sketch téglalap magassága (mm):","15");if(rawHeight===null)return;
@@ -341,4 +361,4 @@ exportManager.bind();
 window.parametric3DStudio=Object.freeze({getScene:()=>state.scene,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 
 document.addEventListener("keydown",event=>{if(event.ctrlKey||event.metaKey){if(event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?controller.redo():controller.undo();}if(event.key.toLowerCase()==="y"){event.preventDefault();controller.redo();}return;}if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const key=event.key.toLowerCase();const tool={q:"select",w:"translate",e:"rotate",r:"scale"}[key];if(tool)document.querySelector(`[data-tool="${tool}"]`)?.click();if(key==="delete"||key==="backspace")controller.removeSelected();if(key==="escape")controller.select(null);});
-window.addEventListener("beforeunload",()=>viewport?.dispose());
+window.addEventListener("beforeunload",()=>{activeProfileBinding?.dispose();viewport?.dispose();});
