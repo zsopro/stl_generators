@@ -56,7 +56,9 @@ function capTriangles(rings,offset,reverse=false) {
   const flat=[],holeIndices=[],points=[];
   for(const [i,ring] of rings.entries()){
     if(i>0)holeIndices.push(points.length);
-    for(const point of ring.points){flat.push(point[0],point[1]);points.push(point);}
+    const ringPoints=Array.isArray(ring)?ring:ring.points;
+    if(!Array.isArray(ringPoints))throw new TypeError("M13: cap ring points are required.");
+    for(const point of ringPoints){flat.push(point[0],point[1]);points.push(point);}
   }
   const triangles=earcut(flat,holeIndices,2),result=[];
   for(let i=0;i<triangles.length;i+=3){
