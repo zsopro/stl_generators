@@ -1,36 +1,61 @@
 import {normalizeLaserMachineProfile,normalizeMaterialProfile} from "./manufacturingProfiles.js";
+import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
 
 const $=id=>document.getElementById(id);
 const MACHINE_KEY="stl-generators.m09.laser-machine.v1";
 const MATERIAL_KEY="stl-generators.m09.laser-material.v1";
-let latestInput=null;
-let latestPrepared=null;
-const status=(message)=>{$("mfgStatus").textContent=message;};
-function readProfiles(){
- const machine=normalizeLaserMachineProfile({id:"laser-machine-default",version:"1.0",type:"laser",
-  name:$("mfgMachineName").value,workAreaMm:{width:+$("mfgWorkWidth").value,height:+$("mfgWorkHeight").value},
+const profileStore=createManufacturingProfileStore();
+let activeMachineProfileId=null,activeMaterialProfileId=null,latestInput=null,latestPrepared=null;
+const status=message=>{$("mfgStatus").textContent=message;};
+function profileId(prefix,name){const slug=String(name||"profile").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile";return prefix+"-"+slug+"-"+Date.now().toString(36);}
+function invalidatePreflight(message="A beállítás megváltozott. Futtasd újra a gyártási előellenőrzést."){
+ latestInput=null;latestPrepared=null;$("mfgExportBtn").disabled=true;status(message);
+}
+function readMachineProfile(id=activeMachineProfileId||"laser-machine-default"){
+ return normalizeLaserMachineProfile({id,version:"1.0",type:"laser",name:$("mfgMachineName").value,
+  workAreaMm:{width:+$("mfgWorkWidth").value,height:+$("mfgWorkHeight").value},
   maxSpeedMmPerMin:+$("mfgMaxSpeed").value,rapidSpeedMmPerMin:+$("mfgRapidSpeed").value,
   minPowerPercent:0,maxPowerPercent:+$("mfgMaxPower").value,maxPasses:100,
   supportedModes:["cut","line","fill","image"]});
- const material=normalizeMaterialProfile({id:"laser-material-default",version:"1.0",type:"laser-material",
-  name:$("mfgMaterialName").value,thicknessMm:+$("mfgMaterialThickness").value,maxPowerPercent:+$("mfgMaterialPower").value});
- return {machine,material};
+}
+function readMaterialProfile(id=activeMaterialProfileId||"laser-material-default"){
+ return normalizeMaterialProfile({id,version:"1.0",type:"laser-material",name:$("mfgMaterialName").value,
+  thicknessMm:+$("mfgMaterialThickness").value,maxPowerPercent:+$("mfgMaterialPower").value});
+}
+function readProfiles(){return {machine:readMachineProfile(),material:readMaterialProfile()};}
+function fillMachine(profile){
+ if(!profile)return;
+ activeMachineProfileId=profile.id;$("mfgMachineName").value=profile.name;$("mfgWorkWidth").value=profile.workAreaMm.width;
+ $("mfgWorkHeight").value=profile.workAreaMm.height;$("mfgMaxSpeed").value=profile.maxSpeedMmPerMin;
+ $("mfgRapidSpeed").value=profile.rapidSpeedMmPerMin;$("mfgMaxPower").value=profile.maxPowerPercent;
+}
+function fillMaterial(profile){
+ if(!profile)return;
+ activeMaterialProfileId=profile.id;$("mfgMaterialName").value=profile.name;$("mfgMaterialThickness").value=profile.thicknessMm;
+ $("mfgMaterialPower").value=profile.maxPowerPercent??100;
+}
+function renderProfileSelects(){
+ const machineSelect=$("mfgMachineProfileSelect"),materialSelect=$("mfgMaterialProfileSelect");
+ const machines=profileStore.listMachineProfiles("laser"),materials=profileStore.listMaterialProfiles("laser-material");
+ machineSelect.replaceChildren(...(machines.length?machines.map(p=>new Option(p.name,p.id)):[new Option("Nincs mentett gépprofil","")]));
+ materialSelect.replaceChildren(...(materials.length?materials.map(p=>new Option(p.name,p.id)):[new Option("Nincs mentett anyagprofil","")]));
+ machineSelect.value=activeMachineProfileId||"";materialSelect.value=activeMaterialProfileId||"";
+ $("mfgDeleteMachineProfileBtn").disabled=!activeMachineProfileId;$("mfgDeleteMaterialProfileBtn").disabled=!activeMaterialProfileId;
 }
 function loadProfiles(){
  try{
-  const machine=JSON.parse(localStorage.getItem(MACHINE_KEY)||"null");
-  const material=JSON.parse(localStorage.getItem(MATERIAL_KEY)||"null");
-  if(machine){$("mfgMachineName").value=machine.name;$("mfgWorkWidth").value=machine.workAreaMm.width;$("mfgWorkHeight").value=machine.workAreaMm.height;$("mfgMaxSpeed").value=machine.maxSpeedMmPerMin;$("mfgRapidSpeed").value=machine.rapidSpeedMmPerMin;$("mfgMaxPower").value=machine.maxPowerPercent;}
-  if(material){$("mfgMaterialName").value=material.name;$("mfgMaterialThickness").value=material.thicknessMm;$("mfgMaterialPower").value=material.maxPowerPercent;}
+  if(!profileStore.listMachineProfiles("laser").length){
+   const legacy=JSON.parse(localStorage.getItem(MACHINE_KEY)||"null");if(legacy)profileStore.saveMachineProfile(legacy);
+  }
+  if(!profileStore.listMaterialProfiles("laser-material").length){
+   const legacy=JSON.parse(localStorage.getItem(MATERIAL_KEY)||"null");if(legacy)profileStore.saveMaterialProfile(legacy);
+  }
+  fillMachine(profileStore.getActiveMachineProfile("laser")||profileStore.listMachineProfiles("laser")[0]);
+  fillMaterial(profileStore.getActiveMaterialProfile("laser-material")||profileStore.listMaterialProfiles("laser-material")[0]);
+  renderProfileSelects();
  }catch(error){status("A mentett profil nem olvasható: "+error.message);}
-}
-function renderIssues(prepared){
- const list=$("mfgIssues");list.replaceChildren();
- const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
- for(const item of items){const li=document.createElement("li");li.textContent=(item.severity==="warning"?"Figyelmeztetés: ":"Hiba: ")+item.message;list.append(li);}
- if(!items.length){const li=document.createElement("li");li.textContent="Nem találtam előellenőrzési hibát.";list.append(li);}
 }
 async function hashDocument(document){
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(document)));
@@ -41,8 +66,7 @@ async function buildInput(){
  if(!api)throw new Error("A lézeres szerkesztő még nem áll készen.");
  const payload=await api.getManufacturingPayload(),document=payload.document,objects=payload.objects;
  if(!objects.length)throw new Error("A dokumentum nem tartalmaz szerkeszthető objektumot.");
- const {machine,material}=readProfiles();
- const sourceId=String(document.id||document.name||"laser-vector-document");
+ const {machine,material}=readProfiles(),sourceId=String(document.id||document.name||"laser-vector-document");
  const sourceHash=await hashDocument(document);
  const operations=objects.map((object,index)=>({id:"laser-op-"+(index+1),
   type:object.operation?.mode==="cut"?"laser-cut":"laser-engrave",
@@ -52,9 +76,44 @@ async function buildInput(){
   machineProfile:{id:machine.id,version:machine.version},materialProfile:{id:material.id,version:material.version},operations});
  return {job,machineProfile:machine,materialProfile:material,payload:{...payload,sourceId,sourceHash}};
 }
+function renderIssues(prepared){
+ const list=$("mfgIssues");list.replaceChildren();
+ const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
+ for(const item of items){const li=document.createElement("li");li.textContent=(item.severity==="warning"?"Figyelmeztetés: ":"Hiba: ")+item.message;list.append(li);}
+ if(!items.length){const li=document.createElement("li");li.textContent="Nem találtam előellenőrzési hibát.";list.append(li);}
+}
 $("mfgSaveProfilesBtn").addEventListener("click",()=>{
- try{const {machine,material}=readProfiles();localStorage.setItem(MACHINE_KEY,JSON.stringify(machine));localStorage.setItem(MATERIAL_KEY,JSON.stringify(material));latestInput=null;latestPrepared=null;$("mfgExportBtn").disabled=true;status("A gép- és anyagprofil helyben elmentve.");}
- catch(error){status("Profilhiba: "+error.message);}
+ try{
+  const {machine,material}=readProfiles();
+  profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);
+  activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;renderProfileSelects();invalidatePreflight("A gép- és anyagprofil mentve a profilkönyvtárba.");
+ }catch(error){status("Profilhiba: "+error.message);}
+});
+$("mfgNewMachineProfileBtn").addEventListener("click",()=>{
+ try{const machine=readMachineProfile(profileId("laser-machine",$("mfgMachineName").value));profileStore.saveMachineProfile(machine);
+  fillMachine(machine);renderProfileSelects();invalidatePreflight("Új gépprofil létrehozva és aktiválva.");
+ }catch(error){status("Gépprofil-hiba: "+error.message);}
+});
+$("mfgNewMaterialProfileBtn").addEventListener("click",()=>{
+ try{const material=readMaterialProfile(profileId("laser-material",$("mfgMaterialName").value));profileStore.saveMaterialProfile(material);
+  fillMaterial(material);renderProfileSelects();invalidatePreflight("Új anyagprofil létrehozva és aktiválva.");
+ }catch(error){status("Anyagprofil-hiba: "+error.message);}
+});
+$("mfgMachineProfileSelect").addEventListener("change",event=>{
+ if(!event.target.value)return;try{fillMachine(profileStore.setActiveMachineProfile(event.target.value));invalidatePreflight("Gépprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+});
+$("mfgMaterialProfileSelect").addEventListener("change",event=>{
+ if(!event.target.value)return;try{fillMaterial(profileStore.setActiveMaterialProfile(event.target.value));invalidatePreflight("Anyagprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+});
+$("mfgDeleteMachineProfileBtn").addEventListener("click",()=>{
+ if(!activeMachineProfileId||!window.confirm("Törlöd az aktív gépprofilt?"))return;
+ profileStore.deleteMachineProfile(activeMachineProfileId);const next=profileStore.getActiveMachineProfile("laser");if(next)fillMachine(next);else activeMachineProfileId=null;
+ renderProfileSelects();invalidatePreflight("Gépprofil törölve.");
+});
+$("mfgDeleteMaterialProfileBtn").addEventListener("click",()=>{
+ if(!activeMaterialProfileId||!window.confirm("Törlöd az aktív anyagprofilt?"))return;
+ profileStore.deleteMaterialProfile(activeMaterialProfileId);const next=profileStore.getActiveMaterialProfile("laser-material");if(next)fillMaterial(next);else activeMaterialProfileId=null;
+ renderProfileSelects();invalidatePreflight("Anyagprofil törölve.");
 });
 $("mfgPreflightBtn").addEventListener("click",async()=>{
  const button=$("mfgPreflightBtn");button.disabled=true;status("Gyártási előellenőrzés folyamatban…");
@@ -68,27 +127,23 @@ $("mfgExportBtn").addEventListener("click",async()=>{
  if(!latestInput||!latestPrepared?.readyForExport)return;
  const button=$("mfgExportBtn");button.disabled=true;
  try{
-  const currentDocument=window.laserVectorEditor?.getDocument();
-  const {machine,material}=readProfiles();
+  const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
   if(!currentDocument||await hashDocument(currentDocument)!==latestInput.payload.sourceHash||
-    JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
-    latestInput=null;latestPrepared=null;status("A terv vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
+   JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
+   invalidatePreflight("A terv vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
   }
   const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfgExportFormat").value);
-  const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download=result.filename;anchor.click();URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download=result.filename;anchor.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   status("Export elkészült: "+result.filename+" · SHA-256: "+result.artifact.sha256);
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}
  finally{button.disabled=!latestPrepared?.readyForExport;}
 });
-
+for(const id of ["mfgMachineName","mfgWorkWidth","mfgWorkHeight","mfgMaxSpeed","mfgRapidSpeed","mfgMaxPower","mfgMaterialName","mfgMaterialThickness","mfgMaterialPower"])
+ $(id).addEventListener("input",()=>{if(latestPrepared)invalidatePreflight();});
 const openPanelButton=$("mfgOpenPanelBtn");
 openPanelButton?.addEventListener("click",()=>{
- const panel=$("manufacturingPanel");
- if(!panel)return;
- panel.scrollIntoView({behavior:"smooth",block:"start"});
- panel.classList.remove("is-targeted");
- void panel.offsetWidth;
- panel.classList.add("is-targeted");
+ const panel=$("manufacturingPanel");if(!panel)return;
+ panel.scrollIntoView({behavior:"smooth",block:"start"});panel.classList.remove("is-targeted");void panel.offsetWidth;panel.classList.add("is-targeted");
 });
-
 loadProfiles();
