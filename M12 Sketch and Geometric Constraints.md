@@ -16,8 +16,8 @@ A megoldó numerikus, csillapított Gauss–Newton iterációt használ, maradé
 ## VectorEngine integráció
 A `commitSketchToVectorEngine` a sikeresen megoldott vázlatot szabványos, szerkeszthető Vector Document polygon/polyline objektumként menti. Sikertelen kényszerrendszer nem commitolható.
 
-## Korlát
-Ez a szakasz a vázlatadatmodellt és a kényszermotort készíti elő. A teljes grafikus sketch-eszköztár, méretfeliratok és interaktív kényszerkezelő UI külön termékfelület-fejlesztés; a jelen elfogadási csomag a motor és VectorEngine átadás helyességét teszteli.
+## Felhasználói felület
+A Parametric 3D Studio `Sketch téglalap` eszköze méretekkel létrehoz egy teljesen kényszerezett téglalap-vázlatot, megoldja a kényszereket, Vector Document profillá alakítja, majd a valós Manifold kernellel extrudálja. A pontonkénti szabadkézi sketch-szerkesztő, méretfeliratok és interaktív kényszer-törlés/szerkesztés további UI-bővítés; a kényszermegoldó és a commit API már rendelkezésre áll.
 
 ## Tesztek
 `tests/sketch-constraints.test.js`: megoldhatóság, alulkényszerezett rendszer, ellentmondás, geometriai kapcsolatok és VectorEngine commit.
