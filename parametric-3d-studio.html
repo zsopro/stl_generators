@@ -124,6 +124,7 @@
           <h3 id="mfg3dTitle">Gyártás-előkészítés · M09</h3>
           <p class="manufacturing-help">3D nyomtatási előellenőrzés és STL/3MF export. A becslés nem helyettesíti a szeletelőt.</p>
           <details open><summary>Nyomtatóprofil</summary>
+            <div class="mfg3d-profile-picker"><select id="mfg3dMachineProfileSelect" aria-label="Mentett nyomtatóprofil"></select><button type="button" class="tool-btn" id="mfg3dNewMachineProfileBtn">Új gépprofil</button><button type="button" class="tool-btn" id="mfg3dDeleteMachineProfileBtn">Profil törlése</button></div>
             <label class="name-field">Profil neve<input id="mfg3dMachineName" value="Saját 3D nyomtató" maxlength="80"></label>
             <div class="mfg3d-fields">
               <label>Építési térfogat X (mm)<input id="mfg3dBuildX" type="number" min="1" value="220"></label>
@@ -136,6 +137,7 @@
             </div>
           </details>
           <details><summary>Filamentprofil</summary>
+            <div class="mfg3d-profile-picker"><select id="mfg3dMaterialProfileSelect" aria-label="Mentett filamentprofil"></select><button type="button" class="tool-btn" id="mfg3dNewMaterialProfileBtn">Új anyagprofil</button><button type="button" class="tool-btn" id="mfg3dDeleteMaterialProfileBtn">Profil törlése</button></div>
             <label class="name-field">Anyag neve<input id="mfg3dMaterialName" value="PLA" maxlength="80"></label>
             <div class="mfg3d-fields">
               <label>Filament átmérő (mm)<input id="mfg3dFilamentDiameter" type="number" min="0.1" step="0.01" value="1.75"></label>
