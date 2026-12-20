@@ -221,9 +221,9 @@ try{
     onTransformPreview:updateTransformFromViewport,
     onTransformCommit:(id,before,after)=>{if(transformBefore)controller.commitPreview(transformBefore);transformBefore=null;}
   });
-  $("viewportLoading").remove();
   viewport.syncScene(state.scene);
-}catch(error){$("viewportLoading").textContent="A 3D nézet nem indítható el: "+error.message;toast("WebGL inicializálási hiba.");}
+  $("viewportLoading")?.remove();
+}catch(error){const loading=$("viewportLoading");if(loading){loading.textContent="A 3D nézet nem indítható el: "+error.message;loading.dataset.error=error.message;}window.__parametricViewportError=error.message;console.error("Parametric viewport initialization failed",error);toast("3D nézet inicializálási hiba: "+error.message);}
 document.querySelectorAll("#shapeCatalog [data-add-shape]").forEach(button=>button.addEventListener("click",()=>{try{controller.add(button.dataset.addShape);toast(labels[button.dataset.addShape]+" hozzáadva.");}catch(error){toast(error.message||"Az alakzat létrehozása nem sikerült.");}}));
 $("shapeSearch").addEventListener("input",event=>{const query=event.target.value.toLocaleLowerCase("hu");for(const tile of $("shapeCatalog").children)tile.hidden=!tile.textContent.toLocaleLowerCase("hu").includes(query);});
 $("objectTree").addEventListener("dblclick",event=>{const row=event.target.closest(".tree-row");if(row)viewport?.focus(row.dataset.id);});
