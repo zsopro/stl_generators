@@ -96,7 +96,7 @@ test("M11 inserts a regenerated source-linked mesh into the existing parametric 
 
 import { createVectorEngine } from "../js/vector/engine.js";
 import { ProfileMeshBinding } from "../js/parametric3d/profileMeshBinding.js";
-import { ParametricSceneController } from "../js/parametric3d/sceneController.js";
+
 
 test("M11 live binding follows VectorEngine edits, regeneration, scene sync and undo", async () => {
   const engine = createVectorEngine({ document: document() });
