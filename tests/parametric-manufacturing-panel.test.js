@@ -15,7 +15,7 @@ test("Parametric Studio exposes the M09 manufacturing panel and its profile/pref
  assert.match(panel,/normalizeMaterialProfile/);
  assert.match(panel,/manufacturingWorkflow\.prepare/);
  assert.match(panel,/manufacturingWorkflow\.exportArtifact/);
- assert.match(panel,/hashScene\(currentScene\)/);
+ assert.match(panel,/preflightStillFresh/);
  assert.ok(css.includes("parametric-manufacturing-panel"));
 });
 
