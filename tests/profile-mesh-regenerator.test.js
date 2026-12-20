@@ -93,3 +93,40 @@ test("M11 inserts a regenerated source-linked mesh into the existing parametric 
   assert.equal(scene.undo(), true);
   assert.equal(scene.getState().scene.objects.length, 0);
 });
+
+import { createVectorEngine } from "../js/vector/engine.js";
+import { ProfileMeshBinding } from "../js/parametric3d/profileMeshBinding.js";
+import { ParametricSceneController } from "../js/parametric3d/sceneController.js";
+
+test("M11 live binding follows VectorEngine edits, regeneration, scene sync and undo", async () => {
+  const engine = createVectorEngine({ document: document() });
+  const regenerator = new ProfileMeshRegenerator({ document: engine.getDocument(), objectId: "profile-1", buildMesh: meshBuilder });
+  const scene = new ParametricSceneController();
+  const binding = new ProfileMeshBinding({ engine, regenerator, sceneController: scene, meshId: "live-profile" });
+  await binding.regenerate();
+  const first = scene.getState().scene.objects.find(item => item.id === "live-profile");
+  assert.equal(first.metadata.sourceObjectId, "profile-1");
+  engine.updateObject("profile-1", { w: 24 });
+  assert.equal(regenerator.isOutOfDate, true);
+  await binding.regenerate();
+  const refreshed = scene.getState().scene.objects.find(item => item.id === "live-profile");
+  assert.equal(refreshed.metadata.sourceRevision, regenerator.getState().sourceRevision);
+  assert.equal(regenerator.isOutOfDate, false);
+  assert.equal(engine.undo(), true);
+  assert.equal(regenerator.isOutOfDate, true);
+  await binding.regenerate();
+  assert.equal(regenerator.getState().sourceProfile.rings[0].points[1].x, 10);
+  binding.dispose();
+});
+
+test("M11 live binding marks a derived mesh orphaned when its source is deleted", async () => {
+  const engine = createVectorEngine({ document: document() });
+  const regenerator = new ProfileMeshRegenerator({ document: engine.getDocument(), objectId: "profile-1", buildMesh: meshBuilder });
+  const scene = new ParametricSceneController();
+  const binding = new ProfileMeshBinding({ engine, regenerator, sceneController: scene });
+  await binding.regenerate();
+  engine.removeObject("profile-1");
+  assert.equal(regenerator.getState().status, "orphaned");
+  assert.throws(() => regenerator.toParametricMeshObject(), /regenerate/);
+  binding.dispose();
+});
