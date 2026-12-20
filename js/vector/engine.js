@@ -33,6 +33,7 @@ export class VectorEngine {
     this.history = new SnapshotHistory(historyLimit);
     this.selectedIds = [];
     this.listeners = new Set();
+    this.listenerErrors = [];
     this.revision = 0;
   }
 
@@ -46,7 +47,7 @@ export class VectorEngine {
     this.revision += 1;
     const event = { reason, revision: this.revision, document: this.snapshot() };
     for (const listener of this.listeners) {
-      try { listener(event); } catch (error) { queueMicrotask(() => { throw error; }); }
+      try { listener(event); } catch (error) { this.listenerErrors.push(error); }
     }
   }
 
