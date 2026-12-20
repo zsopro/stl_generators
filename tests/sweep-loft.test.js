@@ -95,3 +95,13 @@ test("M13 loft resamples corresponding contour rings with different vertex count
   assert.equal(mesh.validation.valid,true);
   assert.ok(mesh.volumeMm3>0);
 });
+
+test("M13 rejects self-intersecting outer contours and holes outside the profile",()=>{
+  const bowtie={rings:[{role:"outer",points:[[0,0],[4,4],[0,4],[4,0]]}]};
+  const outsideHole={rings:[
+    {role:"outer",points:[[0,0],[4,0],[4,4],[0,4]]},
+    {role:"hole",points:[[5,5],[5,6],[6,6],[6,5]]}
+  ]};
+  assert.throws(()=>buildSweepMesh(bowtie,[[0,0,0],[0,0,5]]),/self-intersects/);
+  assert.throws(()=>buildLoftMesh([{...outsideHole,position:[0,0,0]},{...outsideHole,position:[0,0,5]}]),/strictly inside/);
+});
