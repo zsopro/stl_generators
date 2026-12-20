@@ -5,7 +5,7 @@
 - `npm run validate:exports`: független exportált fájlvalidáció.
 - `npm run test:browser`: Chromium Playwright teszt.
 - A böngészős core acceptance valós `manifold-3d@3.5.5` WASM modult tölt be, és végigjárja a VectorEngine → profil → Manifold mesh → élő forráskapcsolat → Sketch → Sweep/Loft → Generic Asset folyamatot.
-- A Parametric 3D Studio E2E teszt a tényleges oldalon ellenőrzi a WebGL viewportot, primitív létrehozását, duplikálását, undo/redo működését, törlését, kényszerezett Sketch létrehozását, Sweep/Loft műveleteket és GLB export letöltését.
+- A Parametric 3D Studio E2E teszt a tényleges oldalon ellenőrzi a WebGL viewportot, primitív létrehozását, duplikálását, undo/redo működését, törlését, kényszerezett Sketch létrehozását, Sweep/Loft műveleteket és STL export letöltését.
 
 ## Gyártási kapu
 A Node regresszió külön futtatja a manufacturing pipeline teszteket és az exportált STL/3MF/OBJ/PLY/GLTF/GLB fixture validációt. A mesh zártságát, élmanifold állapotát és pozitív térfogatát a geometriai validátor ellenőrzi.
@@ -17,7 +17,7 @@ A Node regresszió külön futtatja a manufacturing pipeline teszteket és az ex
 4. Módosítsd a 2D forrásprofilt, ellenőrizd az elavult mesh állapotot, majd generáld újra.
 5. Készíts Sketch vázlatot, adj hozzá vízszintes, függőleges, távolság- és rögzített kényszereket; ellenőrizz egy ellentmondó kényszert is.
 6. Készíts két vagy több loft állomást, majd külön sweep műveletet egy 3D útvonal mentén.
-7. Exportálj GLB és 3MF formátumban; nyisd meg a fájlokat a célalkalmazásban (pl. Bambu Studio), ellenőrizd a méreteket, a lyukakat és a rétegezést.
+7. Exportálj STL és 3MF formátumban; nyisd meg a fájlokat a célalkalmazásban (pl. Bambu Studio), ellenőrizd a méreteket, a lyukakat és a rétegezést.
 8. Próbálj hibás/önmetsző/nyitott profilt átadni; a rendszernek érthető hibával kell megállnia, nem szabad hibás fájlt exportálnia.
 9. Ismételd meg a munkafolyamatot mobil nézetben; ellenőrizd a panelkezelést és a viewport használhatóságát.
 
