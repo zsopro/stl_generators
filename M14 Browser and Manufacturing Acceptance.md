@@ -5,7 +5,7 @@
 - `npm run validate:exports`: független exportált fájlvalidáció.
 - `npm run test:browser`: Chromium Playwright teszt.
 - A böngészős core acceptance valós `manifold-3d@3.5.5` WASM modult tölt be, és végigjárja a VectorEngine → profil → Manifold mesh → élő forráskapcsolat → Sketch → Sweep/Loft → Generic Asset folyamatot.
-- A Parametric 3D Studio E2E teszt a tényleges oldalon ellenőrzi a WebGL viewportot, primitív létrehozását, duplikálását, undo/redo működését, törlését és GLB export letöltését.
+- A Parametric 3D Studio E2E teszt a tényleges oldalon ellenőrzi a WebGL viewportot, primitív létrehozását, duplikálását, undo/redo működését, törlését, kényszerezett Sketch létrehozását, Sweep/Loft műveleteket és GLB export letöltését.
 
 ## Gyártási kapu
 A Node regresszió külön futtatja a manufacturing pipeline teszteket és az exportált STL/3MF/OBJ/PLY/GLTF/GLB fixture validációt. A mesh zártságát, élmanifold állapotát és pozitív térfogatát a geometriai validátor ellenőrzi.
