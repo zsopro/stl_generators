@@ -156,3 +156,57 @@ test("M11 linked profile UI marks edits stale and regenerates the same scene mes
   await expect(page.locator("#regenerateLinkedProfileBtn")).toBeDisabled();
   await expect(page.locator("#objectCount")).toHaveText("1");
 });
+
+
+test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles, preflights and exports",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/laser-vector.html");
+ await expect(page.locator("#mfgOpenPanelBtn")).toBeVisible();
+ const canvas=page.locator("#vectorCanvas"),bounds=await canvas.boundingBox();
+ await page.locator('[data-tool="rect"]').click();
+ await page.mouse.move(bounds.x+50,bounds.y+45);
+ await page.mouse.down();
+ await page.mouse.move(bounds.x+145,bounds.y+115,{steps:5});
+ await page.mouse.up();
+ await expect(page.locator("#objectCount")).not.toContainText("0 objektum");
+ await page.locator("#mfgOpenPanelBtn").click();
+ await expect(page.locator("#manufacturingPanel")).toBeVisible();
+ await page.locator("#mfgMachineName").fill("M09 E2E Laser A");
+ await page.locator("#mfgMaterialName").fill("M09 E2E Plywood");
+ await page.locator("#mfgSaveProfilesBtn").click();
+ await expect(page.locator("#mfgMachineProfileSelect option")).toHaveCount(1);
+ await expect(page.locator("#mfgMaterialProfileSelect option")).toHaveCount(1);
+ await page.locator("#mfgMachineName").fill("M09 E2E Laser B");
+ await page.locator("#mfgNewMachineProfileBtn").click();
+ await expect(page.locator("#mfgMachineProfileSelect option")).toHaveCount(2);
+ await page.locator("#mfgPreflightBtn").click();
+ await expect(page.locator("#mfgStatus")).toContainText("sikeres",{timeout:30000});
+ await expect(page.locator("#mfgExportBtn")).toBeEnabled();
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#mfgExportBtn").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/\.toolpath\.json$/i);
+ expect(pageErrors).toEqual([]);
+});
+
+test("M09 Parametric Studio preflights a real scene and exports validated STL",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator('[data-add-shape="box"]').click();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ await expect(page.locator("#parametricManufacturingPanel")).toBeVisible();
+ await page.locator("#mfg3dSaveProfilesBtn").click();
+ await expect(page.locator("#mfg3dMachineProfileSelect option")).toHaveCount(1);
+ await expect(page.locator("#mfg3dMaterialProfileSelect option")).toHaveCount(1);
+ await page.locator("#mfg3dPreflightBtn").click();
+ await expect(page.locator("#mfg3dStatus")).toContainText("sikeres",{timeout:60000});
+ await expect(page.locator("#mfg3dExportBtn")).toBeEnabled();
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#mfg3dExportBtn").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/\.stl$/i);
+ expect(pageErrors).toEqual([]);
+});
