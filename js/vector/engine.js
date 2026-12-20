@@ -78,6 +78,7 @@ export class VectorEngine {
     this.document = next;
     this.selectedIds = [];
     if (clearHistory) this.history.clear();
+    this.#notify("replace-document");
     return this.document;
   }
 
