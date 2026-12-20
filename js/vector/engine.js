@@ -32,6 +32,22 @@ export class VectorEngine {
     this.document = document ? normalizeDocument(document) : createDocument();
     this.history = new SnapshotHistory(historyLimit);
     this.selectedIds = [];
+    this.listeners = new Set();
+    this.revision = 0;
+  }
+
+  subscribe(listener) {
+    if (typeof listener !== "function") throw new TypeError("A Vector Engine listener must be a function.");
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  #notify(reason) {
+    this.revision += 1;
+    const event = { reason, revision: this.revision, document: this.snapshot() };
+    for (const listener of this.listeners) {
+      try { listener(event); } catch (error) { queueMicrotask(() => { throw error; }); }
+    }
   }
 
   getDocument() { return this.document; }
@@ -46,7 +62,7 @@ export class VectorEngine {
     const before = clone(this.document);
     try {
       const result = mutator(this.document);
-      if (JSON.stringify(before) !== JSON.stringify(this.document)) this.history.record(before);
+      if (JSON.stringify(before) !== JSON.stringify(this.document)) { this.history.record(before); this.#notify("transaction"); }
       this.#pruneSelection();
       return result;
     } catch (error) {
@@ -152,6 +168,7 @@ export class VectorEngine {
     if (!previous) return false;
     this.document = normalizeDocument(previous);
     this.#pruneSelection();
+    this.#notify("undo");
     return true;
   }
 
@@ -160,6 +177,7 @@ export class VectorEngine {
     if (!next) return false;
     this.document = normalizeDocument(next);
     this.#pruneSelection();
+    this.#notify("redo");
     return true;
   }
 
@@ -175,6 +193,7 @@ export class VectorEngine {
     if(!report.valid)throw new Error("A módosítás nem rögzíthető, mert a dokumentum érvénytelen: "+report.errors.join(" "));
     this.history.record(before);
     this.#pruneSelection();
+    this.#notify("external-mutation");
     return true;
   }
 
@@ -186,6 +205,7 @@ export class VectorEngine {
     this.document=clone(source);
     this.selectedIds=selection;
     this.#pruneSelection();
+    this.#notify("restore-snapshot");
     return this.document;
   }
 
