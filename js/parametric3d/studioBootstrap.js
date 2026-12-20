@@ -331,8 +331,8 @@ $("objectColor").addEventListener("change",()=>{if(selected())controller.updateS
 $("objectVisible").addEventListener("change",event=>{if(selected())controller.updateSelected({visible:event.target.checked});});
 $("objectLocked").addEventListener("change",event=>{if(selected())controller.updateSelected({locked:event.target.checked});});
 $("inspectorCollapseBtn").addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("collapsed"));
-$("openShapesBtn").addEventListener("click",()=>$("shapePanel").classList.toggle("mobile-open"));
-$("openInspectorBtn").addEventListener("click",()=>$("inspectorPanel").classList.toggle("mobile-open"));
+$("openShapesBtn")?.addEventListener("click",()=>$("shapePanel")?.classList.toggle("mobile-open"));
+$("openInspectorBtn")?.addEventListener("click",()=>$("inspectorPanel")?.classList.toggle("mobile-open"));
 async function persistCurrentProject(){
   clearTimeout(recoveryTimer);
   try{
