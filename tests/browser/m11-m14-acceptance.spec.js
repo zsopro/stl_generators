@@ -18,6 +18,8 @@ test("Parametric 3D Studio supports viewport, editing, history and real GLB expo
   page.on("pageerror",error=>pageErrors.push(error.message));
   await page.goto("/parametric-3d-studio.html");
   await expect(page.locator("#parametricViewport canvas")).toBeVisible({ timeout: 60000 });
+  await expect(page.locator("#viewportLoading")).toHaveCount(0);
+  await expect(page.locator("#viewHomeBtn")).toBeVisible();
   await page.locator('[data-add-shape="box"]').click();
   await expect(page.locator("#objectCount")).toHaveText("1");
   await page.locator("#duplicateBtn").click();
