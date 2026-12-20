@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M11–M14 böngészős elfogadási teszt</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;background:#0b1220;color:#e5edf8}
+    main{background:#121d30;border:1px solid #34445b;border-radius:16px;padding:24px}
+    button{padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:white;font-weight:650}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;padding:16px;border-radius:8px}
+  </style>
+  <script type="importmap">
+    {"imports":{
+      "manifold-3d":"https://cdn.jsdelivr.net/npm/manifold-3d@3.5.5/manifold.js",
+      "earcut":"https://cdn.jsdelivr.net/npm/earcut@3.0.2/+esm",
+      "polygon-clipping":"https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/+esm"
+    }}
+  </script>
+</head>
+<body>
+<main>
+  <h1>M11–M14 teljes böngészős core elfogadási teszt</h1>
+  <p>Valós Manifold WASM, VectorEngine forrásprofil, élő mesh-kapcsolat, Sketch kényszerek, Sweep/Loft és parametrikus export-adapter.</p>
+  <button id="run" type="button">Elfogadási teszt futtatása</button>
+  <pre id="result" role="status" aria-live="polite">Várakozás…</pre>
+</main>
+<script type="module" src="./m11-m14-acceptance.js"></script>
+</body>
+</html>
