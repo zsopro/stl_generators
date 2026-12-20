@@ -1,5 +1,6 @@
 import {normalizeLaserMachineProfile,normalizeMaterialProfile} from "./manufacturingProfiles.js";
 import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
+import {isManufacturingPreflightFresh} from "./manufacturingPreflightGuard.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
 
@@ -76,6 +77,12 @@ async function buildInput(){
   machineProfile:{id:machine.id,version:machine.version},materialProfile:{id:material.id,version:material.version},operations});
  return {job,machineProfile:machine,materialProfile:material,payload:{...payload,sourceId,sourceHash}};
 }
+async function preflightStillFresh(input=latestInput){
+ if(!input)return false;
+ const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
+ return isManufacturingPreflightFresh({source:currentDocument,expectedSourceHash:input.payload.sourceHash,hashSource:hashDocument,
+  machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
+}
 function renderIssues(prepared){
  const list=$("mfgIssues");list.replaceChildren();
  const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
@@ -118,6 +125,7 @@ $("mfgDeleteMaterialProfileBtn").addEventListener("click",()=>{
 $("mfgPreflightBtn").addEventListener("click",async()=>{
  const button=$("mfgPreflightBtn");button.disabled=true;status("Gyártási előellenőrzés folyamatban…");
  try{latestInput=await buildInput();latestPrepared=await manufacturingWorkflow.prepare(latestInput);renderIssues(latestPrepared);
+  if(!await preflightStillFresh(latestInput)){invalidatePreflight("A terv vagy a profil az előellenőrzés közben megváltozott. Indítsd újra az ellenőrzést.");return;}
   $("mfgExportBtn").disabled=!latestPrepared.readyForExport;
   status(latestPrepared.readyForExport?"Az előellenőrzés sikeres. Az export engedélyezett.":"Az előellenőrzés hibát talált. Javítsd a listázott problémákat.");
  }catch(error){latestInput=null;latestPrepared=null;$("mfgExportBtn").disabled=true;renderIssues({validation:{errors:[{message:error.message}],warnings:[]}});status("Az előellenőrzés nem indítható: "+error.message);}
@@ -127,12 +135,13 @@ $("mfgExportBtn").addEventListener("click",async()=>{
  if(!latestInput||!latestPrepared?.readyForExport)return;
  const button=$("mfgExportBtn");button.disabled=true;
  try{
-  const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
-  if(!currentDocument||await hashDocument(currentDocument)!==latestInput.payload.sourceHash||
-   JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
+  if(!await preflightStillFresh(latestInput)){
    invalidatePreflight("A terv vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
   }
   const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfgExportFormat").value);
+  if(!await preflightStillFresh(latestInput)){
+   invalidatePreflight("A terv vagy a profil export közben megváltozott. Az exportfájlt nem töltöttem le; futtasd újra az előellenőrzést.");return;
+  }
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download=result.filename;anchor.click();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   status("Export elkészült: "+result.filename+" · SHA-256: "+result.artifact.sha256);
