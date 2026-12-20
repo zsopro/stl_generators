@@ -92,3 +92,8 @@
 .parametric-manufacturing-panel .manufacturing-issues li{margin:4px 0}
 @media(max-width:900px){.parametric-manufacturing-panel .mfg3d-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.parametric-manufacturing-panel{padding:11px}.parametric-manufacturing-panel .mfg3d-fields{grid-template-columns:1fr}}
+
+.mfg3d-profile-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+.mfg3d-profile-picker select{grid-column:1/-1;width:100%;min-width:0;padding:7px;border:1px solid #34445b;border-radius:6px;background:#0e1724;color:#e8eef8}
+.mfg3d-profile-picker button{min-width:0;padding:6px;font-size:11px}
+@media(max-width:520px){.mfg3d-profile-picker{grid-template-columns:1fr}.mfg3d-profile-picker select{grid-column:auto}}
