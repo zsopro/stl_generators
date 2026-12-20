@@ -70,10 +70,10 @@ export function convertVectorObjectsToCompoundProfiles(document,{objectIds=null,
   let points=pointsFor(object,{ellipseSegments,tolerance:curveTolerance});
   const cx=object.x+(object.w||0)/2,cy=object.y+(object.h||0)/2;
   if(object.rotation)points=rotate(points,finite(object.rotation,"rotation"),cx,cy);
-  const compound={id:object.id,type:"compoundPath",rings:[{id:String(object.id)+"-outer",role:"outer",parentRingId:null,points}],analysisSource:object.analysisSource??null};
+  const compound={id:object.id,type:"compoundPath",name:object.name??object.id,layerId:object.layerId??null,groupId:object.groupId??null,visible:object.visible??true,locked:object.locked??false,rings:[{id:String(object.id)+"-outer",role:"outer",parentRingId:null,points}],analysisSource:object.analysisSource??null,sourceType:object.type};
   const report=validateCompoundPath(compound);if(!report.valid)throw new Error("M10: a(z) "+object.id+" profil nem érvényes: "+report.errors.join(" "));
   return compound;
  });
  return {schemaVersion:1,sourceDocumentVersion:document.version,sourceObjectIds:objects.map(o=>o.id),
-  document:{version:document.version,name:document.name,width:document.width,height:document.height,objects}};
+  document:{...JSON.parse(JSON.stringify(document)),objects}};
 }
