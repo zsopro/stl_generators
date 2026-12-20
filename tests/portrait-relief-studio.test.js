@@ -581,8 +581,8 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
   assert.match(modelXml,/<vertices>[\s\\S]*<vertex /);
   assert.match(modelXml,/<triangles>[\s\\S]*<triangle /);
   assert.equal((modelXml.match(/<triangle /g)||[]).length,result.metadata.triangleCount);
-  const previousParser=globalThis.DOMParser;
-  globalThis.DOMParser=TestDOMParser;
+  const previousParser=Object.getOwnPropertyDescriptor(globalThis,"DOMParser");
+  Object.defineProperty(globalThis,"DOMParser",{value:TestDOMParser,configurable:true,writable:true});
   try{
     const report=await validateThreeMFBlob(result.blob);
     assert.equal(report.valid,true);
@@ -590,7 +590,7 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
     assert.equal(report.triangleCount,result.metadata.triangleCount);
     assert.equal(report.materialCount,result.metadata.materialCount);
   }finally{
-    if(previousParser===undefined)delete globalThis.DOMParser;
-    else globalThis.DOMParser=previousParser;
+    if(previousParser)Object.defineProperty(globalThis,"DOMParser",previousParser);
+    else delete globalThis.DOMParser;
   }
 });
