@@ -15,7 +15,8 @@ export class ParametricViewportAdapter {
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); this.renderer.setSize(width,height);
     this.renderer.shadowMap.enabled=true; this.renderer.domElement.style.touchAction="none"; this.renderer.domElement.setAttribute("aria-label","Interaktív 3D munkaterület");
-    container.replaceChildren(this.renderer.domElement);
+    container.querySelector("#viewportLoading")?.remove();
+    container.prepend(this.renderer.domElement);
     this.controls=new OrbitControls(this.camera,this.renderer.domElement); this.controls.enableDamping=true; this.controls.dampingFactor=.075; this.controls.target.set(0,0,8); this.controls.screenSpacePanning=true; this.controls.touches.ONE=THREE.TOUCH.ROTATE; this.controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
     this.scene.add(new THREE.HemisphereLight(0xdce7ff,0x263044,1.35));
     const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(90,-110,150);key.castShadow=true;this.scene.add(key);
