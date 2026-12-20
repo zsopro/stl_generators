@@ -12,6 +12,7 @@ import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters
 import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapter.js";
 import { PORTRAIT_SCORE_PROFILE } from "./core/portraitQualityScoringProfile.js";
 import { exportGenericAsset } from "../js/exportManager.js";
+import { validateThreeMFBlob } from "../js/threeMFValidator.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -276,6 +277,11 @@ async function exportPortrait(format){
  const buttons=[$("exportSTL"),$("export3MF")];buttons.forEach(button=>button.disabled=true);
  try{
   const result=await exportGenericAsset(lastGeneratedMesh.asset,format,{filename:"portre-dombormu."+format});
+  if(format==="3mf"){
+   const validation=await validateThreeMFBlob(result.blob);
+   if(!validation.valid)throw new Error("A 3MF csomag ellenőrzése nem sikerült.");
+   if(validation.triangleCount!==result.metadata.triangleCount)throw new Error("A 3MF ellenőrzött háromszögszáma eltér az export eredményétől.");
+  }
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");
   anchor.href=url;anchor.download=result.filename||("portre-dombormu."+format);anchor.hidden=true;
   document.body.append(anchor);anchor.click();anchor.remove();
