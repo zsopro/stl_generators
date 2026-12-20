@@ -21,8 +21,8 @@ test("profile store creates, lists, activates and deletes multiple machine and m
  assert.equal(store.listMachineProfiles().length,3);
  assert.equal(store.listMachineProfiles("3d-printer").length,2);
  assert.equal(store.listMaterialProfiles().length,2);
- assert.equal(store.getActiveMachineProfile().id,"printer-b");
- assert.equal(store.getActiveMaterialProfile().id,"pla");
+ assert.equal(store.getActiveMachineProfile().id,"printer-b");\n assert.equal(store.getActiveMachineProfile("laser").id,"laser-a");\n assert.equal(store.getActiveMachineProfile("3d-printer").id,"printer-b");
+ assert.equal(store.getActiveMaterialProfile().id,"plywood");\n assert.equal(store.getActiveMaterialProfile("filament").id,"pla");\n assert.equal(store.getActiveMaterialProfile("laser-material").id,"plywood");
  store.setActiveMachineProfile("printer-a");
  assert.equal(store.getActiveMachineProfile("3d-printer").name,"Printer A");
  assert.equal(store.deleteMachineProfile("printer-a"),true);
