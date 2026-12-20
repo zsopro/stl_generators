@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertVectorObjectsToCompoundProfiles} from "../js/vector/vectorToCompoundProfile.js";
+import {createVectorEngine} from "../js/vector/engine.js";
 const doc=objects=>({version:9,name:"M10",width:100,height:100,objects});
 test("M10 converts rectangle, rounded rectangle and ellipse into valid closed profiles",()=>{
  const result=convertVectorObjectsToCompoundProfiles(doc([
@@ -81,4 +82,31 @@ test("M10 rejects invalid Bezier handles and keeps configured flattening determi
  assert.deepEqual(first.document,second.document);
  assert.ok(first.document.objects[0].rings[0].points.length>=4);
  assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{...curve,points:[{x:0,y:0,out:{x:Infinity,y:1}},...curve.points.slice(1)]}])),/véges/);
+});
+
+
+test("M10 conversion is available through VectorEngine and participates in undo/redo",()=>{
+ const engine=createVectorEngine();
+ const layerId=engine.getDocument().activeLayerId;
+ engine.createObject({id:"engine-profile",name:"Engine profile",type:"rect",x:4,y:6,w:12,h:8,rotation:0,layerId,visible:true,locked:false});
+ const result=engine.convertToCompoundProfiles(["engine-profile"]);
+ assert.deepEqual(result.convertedObjectIds,["engine-profile"]);
+ assert.equal(engine.getDocument().objects[0].type,"compoundPath");
+ assert.equal(engine.getDocument().objects[0].x,4);
+ assert.equal(engine.getDocument().objects[0].y,6);
+ assert.equal(engine.validate().valid,true);
+ assert.equal(engine.undo(),true);
+ assert.equal(engine.getDocument().objects[0].type,"rect");
+ assert.equal(engine.redo(),true);
+ assert.equal(engine.getDocument().objects[0].type,"compoundPath");
+ assert.equal(engine.validate().valid,true);
+});
+
+test("M10 VectorEngine conversion rejects locked objects without mutating history",()=>{
+ const engine=createVectorEngine();
+ const layerId=engine.getDocument().activeLayerId;
+ engine.createObject({id:"locked-profile",type:"rect",x:0,y:0,w:8,h:8,rotation:0,layerId,visible:true,locked:true});
+ const before=JSON.stringify(engine.getDocument());
+ assert.throws(()=>engine.convertToCompoundProfiles(["locked-profile"]),/zárolt/);
+ assert.equal(JSON.stringify(engine.getDocument()),before);
 });
