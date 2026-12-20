@@ -95,7 +95,7 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A 3D Inspectorban nyomtató- és filamentprofil adható meg, menthető helyben, majd a jelenet hash-ével együtt Manufacturing Job készül.
 - Preflight: build volume, zárt mesh, profil- és forráshash, rétegmagasság; becslés: geometriai térfogat, filamenthossz/tömeg és elméleti idő-alsókorlát.
 - Export: STL és 3MF. A jelenet vagy profil módosítása érvényteleníti az előellenőrzést.
-- A profil UI a közös többprofilos könyvtárat használja; a böngészős E2E teszt és a valós nyomtató/szeletelő elfogadása még hátra van.
+- A profil UI a közös többprofilos könyvtárat használja. A böngészős E2E elfogadás sikeres; a valós nyomtató/szeletelő és fizikai gyártási elfogadás külön kézi kapu.
 
 
 ## 10. M09.2 – Közös többprofilos könyvtár és M09.6 UI pontosítás (2026-12-20)
@@ -110,4 +110,4 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A közös freshness guard ellenőrzi a forráshash-t és a normalizált profilokat az előellenőrzés után, az export előtt és a fájl letöltése előtt is. A módosult snapshot nem exportálható a korábbi preflight eredménnyel.
 - Automatizált szerződés-, profilkönyvtár- és freshness guard tesztek a `npm run test:manufacturing` csomagban vannak.
 - A Playwright M14 böngészős csomag külön E2E teszteli a Lézer Studio panel megtalálását, több profil mentését, preflightot és toolpath JSON exportot, valamint a Parametrikus 3D Studio preflightját és STL exportját.
-- A GitHub Actions végső zöld eredménye szükséges; a manuális slicer- és fizikai géppróba továbbra is külön elfogadási kapu.
+- 2026-12-20: a M09 Node tesztcsomag 23/23 sikeres, a M09 modulok szintaxisellenőrzése sikeres, a M14 Chromium Playwright csomag 8/8 sikeres. A Pages build/deployment is sikeres.\n- A böngészős E2E lefedi a Lézer Studio panel gyorselérését, a több gép-/anyagprofil kezelését, preflightot, toolpath JSON/SVG letöltést, valamint a 3D panel profilmentését, preflightját és STL/3MF letöltését.\n- A manuális slicer- és fizikai géppróba továbbra is külön elfogadási kapu; ezt automatizált CI nem helyettesíti.
