@@ -49,7 +49,7 @@ test("M12 reports contradictory constraints without silently accepting them", ()
 test("M12 rejects unknown references and invalid dimensions", () => {
   const sketch=createSketch({points:[{id:"a",x:0,y:0}]});
   assert.throws(()=>addSketchConstraint(sketch,{type:"coincident",a:"a",b:"missing"}),/pont nem található/);
-  assert.throws(()=>addSketchConstraint(sketch,{type:"distance",a:"a",b:"a",value:0}),/positive/);
+  assert.throws(()=>addSketchConstraint(sketch,{type:"distance",a:"a",b:"a",value:0}),/pozitív/);
   assert.throws(()=>solveSketch(sketch,{maxIterations:0}),/maxIterations/);
 });
 
