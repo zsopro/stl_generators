@@ -11,7 +11,7 @@ const document = (width = 10) => ({
 const meshBuilder = async (profile, parameters) => {
   assert.equal(profile.type, "compoundPath");
   assert.ok(parameters.heightMm > 0);
-  return { positions: [0,0,0, 10,0,0, 0,10,0], indices: [0,1,2] };
+  return { positions: [0,0,0, 1,0,0, 0,1,0, 0,0,1], indices: [0,2,1, 0,1,3, 0,3,2, 1,2,3] };
 };
 
 test("M11 links the generated mesh to its original Vector Document object", async () => {
@@ -54,7 +54,7 @@ test("M11 3D parameter edits are validated, undoable and redoable", async () => 
 test("M11 failed mesh generation never replaces the previous valid mesh", async () => {
   let fail = false;
   const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1",
-    buildMesh: async () => { if (fail) throw new Error("builder failed"); return { positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2] }; }
+    buildMesh: async () => { if (fail) throw new Error("builder failed"); return { positions: [0,0,0, 1,0,0, 0,1,0, 0,0,1], indices: [0,2,1, 0,1,3, 0,3,2, 1,2,3] }; }
   });
   await controller.regenerate();
   const previous = controller.getState().mesh;
@@ -73,7 +73,7 @@ test("M11 ignores an older asynchronous generation after a newer source edit", a
   });
   const pending = controller.regenerate();
   controller.updateSourceDocument(document(30));
-  release({ positions: [0,0,0, 1,0,0, 0,1,0], indices: [0,1,2] });
+  release({ positions: [0,0,0, 1,0,0, 0,1,0, 0,0,1], indices: [0,2,1, 0,1,3, 0,3,2, 1,2,3] });
   const result = await pending;
   assert.equal(result.stale, true);
   assert.equal(controller.isOutOfDate, true);
