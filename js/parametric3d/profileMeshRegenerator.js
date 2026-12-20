@@ -88,7 +88,7 @@ export class ProfileMeshRegenerator {
   }
   markSourceMissing() {
     this.requestId++;
-    this.state = { ...this.state, sourceRevision: this.state.sourceRevision + 1, status: "orphaned", lastError: "A forrásprofil törölve lett a Vector dokumentumból." };
+    this.state = { ...this.state, sourceRevision: this.state.sourceRevision + 1, sourceValid: false, status: "orphaned", lastError: "A forrásprofil törölve lett a Vector dokumentumból." };
     this.emit("source-missing");
     return this.getState();
   }
