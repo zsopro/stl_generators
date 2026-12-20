@@ -1,0 +1,132 @@
+/**
+ * M13 – Solid sweep and loft mesh construction.
+ * Cross-section topology is preserved between stations; earcut triangulates
+ * end caps including holes. Every result is checked as a closed manifold mesh.
+ */
+import earcut from "earcut";
+import { validateClosedTriangleMesh } from "./geometryValidation.js";
+
+const EPS=1e-9,clone=value=>JSON.parse(JSON.stringify(value));
+const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError(`M13: ${label} must be finite.`);return v;};
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>Math.hypot(...a),unit=(a,label)=>{const n=norm(a);if(n<EPS)throw new Error(`M13: ${label} is degenerate.`);return mul(a,1/n);};
+function area(points){let value=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];value+=a[0]*b[1]-b[0]*a[1];}return value/2;}
+function normalizeSection(section,label) {
+  const rings=section?.rings;
+  if(!Array.isArray(rings)||!rings.length)throw new TypeError(`M13: ${label} must contain rings.`);
+  const outer=rings.filter(r=>r.role==="outer"),holes=rings.filter(r=>r.role==="hole");
+  if(outer.length!==1||outer.length+holes.length!==rings.length)throw new Error("M13: each section requires exactly one outer ring and zero or more holes.");
+  const normalized=rings.map((ring,index)=>{
+    if(!Array.isArray(ring.points)||ring.points.length<3)throw new Error(`M13: ring ${index+1} requires at least three points.`);
+    let points=ring.points.map((p,i)=>Array.isArray(p)?[finite(p[0],`ring ${index+1} x`),finite(p[1],`ring ${index+1} y`)]:[finite(p.x,`ring ${index+1} x`),finite(p.y,`ring ${index+1} y`)]);
+    if(new Set(points.map(p=>p.join(","))).size<3)throw new Error("M13: ring has fewer than three unique points.");
+    const a=area(points);if(Math.abs(a)<EPS)throw new Error("M13: ring area must be non-zero.");
+    const shouldPositive=ring.role==="outer";if((a>0)!==shouldPositive)points.reverse();
+    return {role:ring.role,points};
+  });
+  const position=(section.position||[0,0,0]).map((v,i)=>finite(v,`${label} position ${i}`));
+  if(position.length!==3)throw new TypeError("M13: section position must be XYZ.");
+  const rotation=finite(section.rotationDeg??0,`${label} rotationDeg`);
+  return {rings:normalized,position,rotation};
+}
+function resample(points,count) {
+  const lengths=points.map((p,i)=>norm(sub(points[(i+1)%points.length],p))),total=lengths.reduce((a,b)=>a+b,0);
+  if(total<EPS)throw new Error("M13: zero perimeter ring.");
+  const output=[];let edge=0,edgeStart=0;
+  for(let k=0;k<count;k++){
+    const target=total*k/count;
+    while(edge<lengths.length-1&&edgeStart+lengths[edge]<target){edgeStart+=lengths[edge];edge++;}
+    const t=(target-edgeStart)/lengths[edge],a=points[edge],b=points[(edge+1)%points.length];
+    output.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+  }
+  return output;
+}
+function matchSections(sections) {
+  const normalized=sections.map((s,i)=>normalizeSection(s,`section ${i+1}`));
+  const ringCount=normalized[0].rings.length;
+  if(normalized.some(s=>s.rings.length!==ringCount))throw new Error("M13: every station must have the same number of contours.");
+  for(let r=0;r<ringCount;r++)if(normalized.some(s=>s.rings[r].role!==normalized[0].rings[r].role))
+    throw new Error("M13: contour order and outer/hole roles must match at every station.");
+  const counts=Array.from({length:ringCount},(_,r)=>Math.max(...normalized.map(s=>s.rings[r].points.length)));
+  if(counts.some(n=>n>2048))throw new RangeError("M13: contour resampling is limited to 2048 points per ring.");
+  return normalized.map(section=>({...section,rings:section.rings.map((ring,r)=>({...ring,points:resample(ring.points,counts[r])}))}));
+}
+function capTriangles(rings,offset,reverse=false) {
+  const flat=[],holeIndices=[],points=[];
+  for(const [i,ring] of rings.entries()){
+    if(i>0)holeIndices.push(points.length);
+    for(const point of ring.points){flat.push(point[0],point[1]);points.push(point);}
+  }
+  const triangles=earcut(flat,holeIndices,2),result=[];
+  for(let i=0;i<triangles.length;i+=3){
+    let a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+    const p=points[a],q=points[b],r=points[c],sign=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+    if((sign>0)===reverse)[b,c]=[c,b];
+    result.push(offset+a,offset+b,offset+c);
+  }
+  return result;
+}
+function buildSolid(layers,metadata={}) {
+  const ringCount=layers[0].rings.length,counts=layers[0].rings.map(r=>r.length),positions=[];
+  for(const layer of layers)for(let r=0;r<ringCount;r++)for(const point of layer.rings[r])positions.push(...point);
+  const indices=[],layerSize=counts.reduce((a,b)=>a+b,0);
+  for(let layer=0;layer<layers.length-1;layer++){
+    for(let r=0;r<ringCount;r++){
+      const start=counts.slice(0,r).reduce((a,b)=>a+b,0),count=counts[r];
+      for(let i=0;i<count;i++){
+        const a=layer*layerSize+start+i,b=layer*layerSize+start+(i+1)%count,c=b+layerSize,d=a+layerSize;
+        indices.push(a,b,c,a,c,d);
+      }
+    }
+  }
+  indices.push(...capTriangles(layers[0].rings,0,true));
+  indices.push(...capTriangles(layers.at(-1).rings,(layers.length-1)*layerSize,false));
+  const geometry={positions,indices};
+  const validation=validateClosedTriangleMesh(geometry);
+  return {...geometry,validation,triangleCount:validation.triangleCount,volumeMm3:validation.volumeMm3,...metadata};
+}
+function transformSectionPoint(point,section) {
+  const a=section.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return [section.position[0]+point[0]*c-point[1]*s,section.position[1]+point[0]*s+point[1]*c,section.position[2]];
+}
+export function buildLoftMesh(sourceSections) {
+  if(!Array.isArray(sourceSections)||sourceSections.length<2)throw new Error("M13: loft requires at least two profile sections.");
+  const sections=matchSections(sourceSections);
+  for(let i=1;i<sections.length;i++)if(norm(sub(sections[i].position,sections[i-1].position))<EPS&&sections[i].rotation===sections[i-1].rotation)
+    throw new Error("M13: consecutive loft stations must differ in position or rotation.");
+  const layers=sections.map(section=>({rings:section.rings.map(ring=>ring.points.map(point=>transformSectionPoint(point,section)))}));
+  return buildSolid(layers,{operation:"loft",stationCount:sections.length});
+}
+function rotateAround(vector,axis,angle) {
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return add(add(mul(vector,c),mul(cross(axis,vector),s)),mul(axis,dot(axis,vector)*(1-c)));
+}
+function pathFrames(path) {
+  const tangents=path.map((point,i)=>{
+    const direction=i===0?sub(path[1],point):i===path.length-1?sub(point,path[i-1]):add(unit(sub(point,path[i-1]),"path segment"),unit(sub(path[i+1],point),"path segment"));
+    return unit(direction,"path tangent");
+  });
+  const reference=[1,0,0].map((v,i)=>v),axis=Math.abs(dot(tangents[0],reference))>.9?[0,1,0]:reference;
+  let normal=unit(cross(tangents[0],axis),"initial sweep frame"),binormal=unit(cross(tangents[0],normal),"initial sweep frame");
+  const frames=[{normal,binormal,tangent:tangents[0]}];
+  for(let i=1;i<path.length;i++){
+    const previous=tangents[i-1],next=tangents[i],rotationAxis=cross(previous,next),sine=norm(rotationAxis),cosine=Math.max(-1,Math.min(1,dot(previous,next)));
+    if(sine<EPS&&cosine<0)throw new Error("M13: a 180-degree path reversal is not supported.");
+    if(sine>=EPS){const axisNow=mul(rotationAxis,1/sine),angle=Math.atan2(sine,cosine);normal=unit(rotateAround(normal,axisNow,angle),"transported sweep frame");}
+    binormal=unit(cross(next,normal),"transported sweep frame");normal=unit(cross(binormal,next),"transported sweep frame");
+    frames.push({normal,binormal,tangent:next});
+  }
+  return frames;
+}
+export function buildSweepMesh(sourceProfile,pathPoints) {
+  if(!Array.isArray(pathPoints)||pathPoints.length<2)throw new Error("M13: sweep requires at least two path points.");
+  const path=pathPoints.map((point,i)=>{
+    if(!Array.isArray(point)||point.length!==3)throw new TypeError(`M13: path point ${i+1} must be XYZ.`);
+    return point.map((v,j)=>finite(v,`path ${i+1} coordinate ${j}`));
+  });
+  for(let i=1;i<path.length;i++)if(norm(sub(path[i],path[i-1]))<EPS)throw new Error("M13: path contains a zero-length segment.");
+  const section=matchSections([sourceProfile,sourceProfile])[0],frames=pathFrames(path);
+  const layers=path.map((origin,i)=>({rings:section.rings.map(ring=>ring.points.map(([x,y])=>add(origin,add(mul(frames[i].normal,x),mul(frames[i].binormal,y)))))}));
+  return buildSolid(layers,{operation:"sweep",pathPointCount:path.length});
+}
