@@ -7,3 +7,85 @@
 
 .prs-3d-preview{margin-top:16px;background:#111c2e;border:1px solid #263752;border-radius:14px;padding:14px}.prs-3d-viewport{width:100%;height:min(62vh,620px);min-height:340px;overflow:hidden;border:1px solid #263752;border-radius:10px;background:#101520;touch-action:pan-y}.prs-3d-viewport canvas{display:block;width:100%;height:100%}.prs-geometry-group textarea{width:100%;resize:vertical;min-height:70px;border:1px solid #354b68;background:#17253a;color:#e7edf8;border-radius:9px;padding:9px;font: .78rem ui-monospace,monospace}.prs-statusline[data-state="success"]{color:#65d6a0}.prs-statusline[data-state="warning"]{color:#f5c46b}.prs-statusline[data-state="error"]{color:#ff8585}
 @media(max-width:560px){.prs-3d-viewport{height:52vh;min-height:280px}.prs-geometry-group input,.prs-geometry-group select{max-width:100%}}
+
+
+/* Mobile overflow guard: keep grid/flex descendants shrinkable after image load. */
+.portrait-relief-app,
+.portrait-relief-app * {
+  box-sizing: border-box;
+}
+.portrait-relief-app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.prs-shell,
+.prs-intro,
+.prs-toolbar,
+.prs-workspace,
+.prs-panel,
+.prs-preview-column,
+.prs-group,
+.prs-control,
+.prs-preview-card,
+.prs-canvas-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+.prs-workspace > *,
+.prs-previews > *,
+.prs-preview-column > * {
+  min-width: 0;
+}
+.prs-panel,
+.prs-preview-column {
+  width: 100%;
+}
+.prs-control input:not([type="range"]),
+.prs-control select,
+.prs-control textarea,
+.prs-group > select,
+.prs-group > textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.prs-upload {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+}
+.prs-canvas-wrap canvas,
+.prs-analysis canvas {
+  max-width: 100%;
+}
+@media (max-width: 850px) {
+  .prs-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prs-panel,
+  .prs-preview-column {
+    min-width: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .prs-shell {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .prs-toolbar {
+    width: 100%;
+  }
+  .prs-toolbar span {
+    margin-left: 0;
+    width: 100%;
+  }
+  .prs-preview-card header {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
