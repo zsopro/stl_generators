@@ -32,3 +32,49 @@ test("M10 flattens closed Bezier profiles within configured tolerance",()=>{
  ]}]),{curveTolerance:.5});
  assert.ok(result.document.objects[0].rings[0].points.length>=4);
 });
+
+
+test("M10 preserves source document and geometry while converting only the requested selection",()=>{
+ const source=doc([
+  {id:"keep",type:"rect",x:0,y:0,w:4,h:4,layerId:"layer-a"},
+  {id:"convert",type:"rect",x:10,y:20,w:8,h:6,rotation:30,layerId:"layer-b"}
+ ]);
+ source.layers=[{id:"layer-a",name:"A"}]; source.activeLayerId="layer-a";
+ const before=JSON.stringify(source);
+ const result=convertVectorObjectsToCompoundProfiles(source,{objectIds:["convert"]});
+ assert.equal(JSON.stringify(source),before);
+ assert.deepEqual(result.sourceObjectIds,["convert"]);
+ assert.equal(result.document.objects.length,1);
+ assert.equal(result.document.objects[0].id,"convert");
+ assert.equal(result.document.objects[0].type,"compoundPath");
+ assert.equal(result.document.objects[0].rings[0].points.length,4);
+ assert.equal(result.document.name,source.name);
+});
+
+test("M10 rejects duplicate and missing selection IDs and unsupported/open objects",()=>{
+ const source=doc([{id:"a",type:"rect",x:0,y:0,w:4,h:4}]);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(source,{objectIds:["a","a"]}),/nem található/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(source,{objectIds:["missing"]}),/nem található/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"x",type:"image"}])),/nem támogatott/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"x",type:"polyline",closed:false,points:[{x:0,y:0},{x:1,y:1},{x:2,y:0}]}])),/zárt/);
+});
+
+test("M10 validates degenerate geometry and numeric configuration boundaries",()=>{
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"zero",type:"rect",x:0,y:0,w:0,h:4}])),/pozitív/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"bad",type:"polygon",closed:true,points:[{x:0,y:0},{x:10,y:10},{x:20,y:20}]}])),/nem érvényes/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"nan",type:"polygon",closed:true,points:[{x:0,y:0},{x:10,y:0},{x:0,y:10}]}]),{ellipseSegments:8}),/12–512/);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"nan",type:"polygon",closed:true,points:[{x:0,y:0},{x:10,y:0},{x:0,y:10}]}]),{curveTolerance:0}),/tolerancia/);
+});
+
+test("M10 rejects invalid Bezier handles and keeps configured flattening deterministic",()=>{
+ const curve={id:"curve",type:"bezier",closed:true,points:[
+  {x:0,y:0,out:{x:0,y:5}},
+  {x:10,y:0,in:{x:10,y:5}},
+  {x:10,y:10}
+ ]};
+ const first=convertVectorObjectsToCompoundProfiles(doc([curve]),{curveTolerance:.1});
+ const second=convertVectorObjectsToCompoundProfiles(doc([curve]),{curveTolerance:.1});
+ assert.deepEqual(first.document,second.document);
+ assert.ok(first.document.objects[0].rings[0].points.length>=4);
+ assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{...curve,points:[{x:0,y:0,out:{x:Infinity,y:1}},...curve.points.slice(1)]}])),/véges/);
+});
