@@ -24,3 +24,12 @@ A Node regresszió külön futtatja a manufacturing pipeline teszteket és az ex
 
 ## Elfogadási határ
 A CI zöld eredménye igazolja az automatizált tesztkörnyezetet. A célgépen végzett Bambu Studio/slicer próba, valós nyomtatás, böngésző-GPU kompatibilitás és a fenti teljes kézi felhasználói teszt csak a felhasználó által elvégzett próbával igazolható; ezek nem állíthatók automatikusan sikeresnek.
+
+
+## Legutóbbi automatizált eredmény (2026-12-20)
+
+- M14 Chromium Playwright: 8/8 teszt sikeres.
+- M09 lézeres böngészős elfogadás: panel gyorselérés, két gépprofil, profilmentés, preflight, toolpath JSON és SVG letöltés sikeres.
+- M09 3D böngészős elfogadás: Parametric Scene → Generic Asset, profilmentés, preflight, STL és 3MF letöltés sikeres.
+- M09 Node szerződés-/profil-/geometria tesztek: 23/23 sikeres; M09 modul szintaxisellenőrzés sikeres.
+- Ez nem igazolja a cél-szeletelővel végzett vagy fizikai nyomtatási eredményt; ezek a kézi elfogadási lista szerint maradnak nyitva.
