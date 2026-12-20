@@ -122,6 +122,16 @@ export class ParametricSceneController{
     this.selectedId=object.id;this.selectedIds=[object.id];this.emit("profile-mesh-insert");
     return object.id;
   }
+  syncDerivedProfileMesh(regenerator,{id="profile-derived-mesh"}={}) {
+    const current=this.scene.objects.find(item=>item.id===id);
+    if(!current||current.type!=="mesh"||current.metadata?.derivation!=="vector-profile")
+      throw new Error("M11: a matching derived profile mesh is not present in the scene.");
+    const derived=regenerator.toParametricMeshObject({id,name:current.name,color:current.color});
+    if(derived.metadata.sourceObjectId!==current.metadata.sourceObjectId)
+      throw new Error("M11: source profile identity changed; refusing to replace the linked mesh.");
+    this.update(id,{meshData:derived.meshData,metadata:derived.metadata},{history:true,reason:"profile-mesh-sync"});
+    return id;
+  }
   mirrorSelected({axis="x",planeOffsetMm=0}={}) {
     const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);
     const sources=this.scene.objects.filter(object=>ids.includes(object.id));
