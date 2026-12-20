@@ -67,6 +67,15 @@ jobs:
           node --check js/parametric3d/sceneDocument.js
           node --check js/parametric3d/primitiveGeometry.js
           node --check js/parametric3d/sceneController.js
+          node --check js/parametric3d/profileMeshRegenerator.js
+          node --check js/parametric3d/profileMeshBinding.js
+          node --check js/parametric3d/sketchConstraints.js
+          node --check js/parametric3d/sweepLoft.js
+          node --check js/parametric3d/vectorGeometryIntegration.js
+          node --check js/vector/engine.js
+          node --check tests/profile-mesh-regenerator.test.js
+          node --check tests/sketch-constraints.test.js
+          node --check tests/sweep-loft.test.js
           node --check js/parametric3d/viewportAdapter.js
           node --check js/parametric3d/assetAdapter.js
           node --check js/parametric3d/studioBootstrap.js
