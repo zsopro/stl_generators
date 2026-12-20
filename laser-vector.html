@@ -50,12 +50,14 @@
 <h2>Gyártás-előkészítés · M09</h2>
 <p class="muted">A gép- és anyagprofil alapján előellenőrzi a munkát. Ez a panel nem vezérel lézergépet.</p>
 <details open><summary>Gépprofil</summary>
+<div class="mfg-profile-picker"><select id="mfgMachineProfileSelect" aria-label="Mentett lézer gépprofil"><option value="">Nincs mentett profil</option></select><button type="button" id="mfgNewMachineProfileBtn">Új gépprofil</button><button type="button" id="mfgDeleteMachineProfileBtn">Profil törlése</button></div>
 <label>Gép neve<input id="mfgMachineName" value="Saját lézer"></label>
 <div class="two"><label>Munkaterület szélessége (mm)<input id="mfgWorkWidth" type="number" min="1" value="400"></label><label>Munkaterület magassága (mm)<input id="mfgWorkHeight" type="number" min="1" value="400"></label></div>
 <div class="two"><label>Max. sebesség (mm/perc)<input id="mfgMaxSpeed" type="number" min="1" value="12000"></label><label>Gyorsjárat (mm/perc)<input id="mfgRapidSpeed" type="number" min="1" value="18000"></label></div>
 <label>Max. teljesítmény (%)<input id="mfgMaxPower" type="number" min="0" max="100" value="100"></label>
 </details>
 <details><summary>Anyagprofil</summary>
+<div class="mfg-profile-picker"><select id="mfgMaterialProfileSelect" aria-label="Mentett lézer anyagprofil"><option value="">Nincs mentett profil</option></select><button type="button" id="mfgNewMaterialProfileBtn">Új anyagprofil</button><button type="button" id="mfgDeleteMaterialProfileBtn">Profil törlése</button></div>
 <label>Anyag neve<input id="mfgMaterialName" value="Rétegelt lemez"></label>
 <div class="two"><label>Vastagság (mm)<input id="mfgMaterialThickness" type="number" min=".1" step=".1" value="3"></label><label>Max. teljesítmény (%)<input id="mfgMaterialPower" type="number" min="1" max="100" value="100"></label></div>
 </details>
