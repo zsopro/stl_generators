@@ -172,6 +172,7 @@ test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles,
  await expect(page.locator("#objectCount")).not.toContainText("0 objektum");
  await page.locator("#mfgOpenPanelBtn").click();
  await expect(page.locator("#manufacturingPanel")).toBeVisible();
+ await page.locator("#manufacturingPanel details").nth(0).locator("summary").click();
  await page.locator("#mfgMachineName").fill("M09 E2E Laser A");
  await page.locator("#manufacturingPanel details").nth(1).locator("summary").click();
  await page.locator("#mfgMaterialName").fill("M09 E2E Plywood");
@@ -196,6 +197,7 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("/parametric-3d-studio.html");
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.waitForFunction(()=>typeof window.parametric3DStudio?.getScene==="function");
  await page.locator('[data-add-shape="box"]').click();
  await expect(page.locator("#objectCount")).toHaveText("1");
  await expect(page.locator("#parametricManufacturingPanel")).toBeVisible();
