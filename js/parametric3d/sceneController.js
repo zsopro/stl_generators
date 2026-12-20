@@ -2,6 +2,7 @@ import { createParametricScene, addParametricObject, updateParametricObject, rem
 import { buildPrimitiveGeometry } from "./primitiveGeometry.js";
 import { instantiateComponent } from "./componentLibrary.js";
 import { createLinearPattern, createRadialPattern, mirrorObjects } from "./patternOperations.js";
+import { validateClosedTriangleMesh } from "./geometryValidation.js";
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 const DEFAULTS={box:{widthMm:20,depthMm:20,heightMm:20},cylinder:{radiusTopMm:10,radiusBottomMm:10,heightMm:20,radialSegments:48},sphere:{radiusMm:10,widthSegments:32,heightSegments:20},cone:{radiusMm:10,heightMm:20,radialSegments:48}};
@@ -113,6 +114,17 @@ export class ParametricSceneController{
     this.scene=next;
     this.selectedIds=parts.map(part=>part.id);this.selectedId=parts.length===1?parts[0].id:null;
     this.emit("component-insert");return parts.map(part=>part.id);
+  }
+  insertGeneratedMesh(meshData,{id,name="Generált geometria",color="#60A5FA",metadata={}}={}) {
+    const geometry={positions:Array.from(meshData?.positions||[]),indices:Array.from(meshData?.indices||[])};
+    validateClosedTriangleMesh(geometry);
+    const objectId=id||`generated-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+    const object={id:objectId,name,type:"mesh",parameters:{},meshData:geometry,
+      transform:{position:[0,0,0],rotationDeg:[0,0,0],scale:[1,1,1]},
+      visible:true,locked:false,color,metadata:clone(metadata)};
+    this.checkpoint();this.scene=addParametricObject(this.scene,object);
+    this.selectedId=objectId;this.selectedIds=[objectId];this.emit("generated-mesh-insert");
+    return objectId;
   }
   insertDerivedProfileMesh(regenerator,{id="profile-derived-mesh",name="Profilból generált mesh",color="#B7C94A"}={}) {
     if(!regenerator||typeof regenerator.toParametricMeshObject!=="function")throw new TypeError("Érvényes ProfileMeshRegenerator szükséges.");
