@@ -1,0 +1,35 @@
+name: M14 browser and manufacturing acceptance
+
+on:
+  push:
+    branches: ["feature/multicolor-3mf"]
+  pull_request:
+    branches: ["feature/multicolor-3mf"]
+
+jobs:
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project and browser test dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real browser acceptance
+        run: npm run test:browser
+      - name: Upload Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m14-playwright-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
