@@ -128,3 +128,29 @@ test("M13 Sweep and Loft actions are available from the Vector Editor handoff",a
   await page.locator("#vectorLoftBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
 });
+
+test("M11 linked profile UI marks edits stale and regenerates the same scene mesh",async({page})=>{
+  const handoff={
+    schemaVersion:1,source:"vector-editor",name:"Linked rectangle",objectIds:["profile-1"],
+    document:{
+      version:9,name:"Linked rectangle",width:100,height:100,units:"mm",
+      layers:[{id:"layer-1",name:"Base",color:"#60a5fa",visible:true,locked:false}],
+      activeLayerId:"layer-1",nextLayerId:2,nextId:2,nextGroupId:1,
+      objects:[{id:"profile-1",type:"rect",x:0,y:0,w:10,h:8,rotation:0,closed:true,layerId:"layer-1"}]
+    }
+  };
+  await page.addInitScript(value=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(value)),handoff);
+  await page.goto("/parametric-3d-studio.html");
+  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+  let prompts=["5"];
+  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(prompts.shift()||"10");else await dialog.dismiss();});
+  await page.locator("#vectorExtrudeBtn").click();
+  await expect(page.locator("#objectCount")).toHaveText("1");
+  await expect(page.locator("#editLinkedProfileBtn")).toBeEnabled();
+  prompts=["20","12"];
+  await page.locator("#editLinkedProfileBtn").click();
+  await expect(page.locator("#regenerateLinkedProfileBtn")).toBeEnabled();
+  await page.locator("#regenerateLinkedProfileBtn").click();
+  await expect(page.locator("#regenerateLinkedProfileBtn")).toBeDisabled();
+  await expect(page.locator("#objectCount")).toHaveText("1");
+});
