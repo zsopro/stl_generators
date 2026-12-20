@@ -119,6 +119,40 @@
             <label class="visibility-field"><input id="objectLocked" type="checkbox"> Zárolt</label>
           </section>
         </div>
+
+        <section class="inspector-section manufacturing-panel parametric-manufacturing-panel" id="parametricManufacturingPanel" aria-labelledby="mfg3dTitle">
+          <h3 id="mfg3dTitle">Gyártás-előkészítés · M09</h3>
+          <p class="manufacturing-help">3D nyomtatási előellenőrzés és STL/3MF export. A becslés nem helyettesíti a szeletelőt.</p>
+          <details open><summary>Nyomtatóprofil</summary>
+            <label class="name-field">Profil neve<input id="mfg3dMachineName" value="Saját 3D nyomtató" maxlength="80"></label>
+            <div class="mfg3d-fields">
+              <label>Építési térfogat X (mm)<input id="mfg3dBuildX" type="number" min="1" value="220"></label>
+              <label>Építési térfogat Y (mm)<input id="mfg3dBuildY" type="number" min="1" value="220"></label>
+              <label>Építési térfogat Z (mm)<input id="mfg3dBuildZ" type="number" min="1" value="250"></label>
+              <label>Fúvóka (mm)<input id="mfg3dNozzle" type="number" min="0.1" step="0.05" value="0.4"></label>
+              <label>Min. rétegmagasság (mm)<input id="mfg3dLayerMin" type="number" min="0.01" step="0.01" value="0.05"></label>
+              <label>Max. rétegmagasság (mm)<input id="mfg3dLayerMax" type="number" min="0.01" step="0.01" value="0.3"></label>
+              <label>Max. térfogatáram (mm³/s)<input id="mfg3dFlow" type="number" min="0.1" step="0.1" value="12"></label>
+            </div>
+          </details>
+          <details><summary>Filamentprofil</summary>
+            <label class="name-field">Anyag neve<input id="mfg3dMaterialName" value="PLA" maxlength="80"></label>
+            <div class="mfg3d-fields">
+              <label>Filament átmérő (mm)<input id="mfg3dFilamentDiameter" type="number" min="0.1" step="0.01" value="1.75"></label>
+              <label>Sűrűség (g/cm³)<input id="mfg3dDensity" type="number" min="0.1" step="0.01" value="1.24"></label>
+            </div>
+          </details>
+          <label>Rétegmagasság az aktuális munkához (mm)<input id="mfg3dLayerHeight" type="number" min="0.01" step="0.01" value="0.2"></label>
+          <div class="mfg3d-actions">
+            <button type="button" class="tool-btn" id="mfg3dSaveProfilesBtn">Profilok mentése</button>
+            <button type="button" class="btn-primary" id="mfg3dPreflightBtn">Gyártási előellenőrzés</button>
+          </div>
+          <label>Export formátum<select id="mfg3dExportFormat"><option value="stl">STL</option><option value="3mf">3MF</option></select></label>
+          <button type="button" class="btn-primary" id="mfg3dExportBtn" disabled>Előellenőrzés és export</button>
+          <p id="mfg3dStatus" class="manufacturing-status" role="status" aria-live="polite">Mentsd a profilokat, majd futtasd az előellenőrzést.</p>
+          <ul id="mfg3dIssues" class="manufacturing-issues"></ul>
+          <p id="mfg3dEstimate" class="manufacturing-help">A becslés a zárt geometria térfogatán alapul; a falak, kitöltés, támaszok és purge nincs benne.</p>
+        </section>
       </aside>
     </div>
   </main>
@@ -133,5 +167,6 @@
   </dialog>
   <div class="parametric-toast" id="studioToast" role="status" aria-live="polite"></div>
   <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
+  <script type="module" src="./js/manufacturing/parametricManufacturingPanel.js"></script>
 </body>
 </html>
