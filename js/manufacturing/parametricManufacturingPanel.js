@@ -157,4 +157,14 @@ for(const id of ["mfg3dMachineName","mfg3dBuildX","mfg3dBuildY","mfg3dBuildZ","m
 for(const id of ["mfg3dMaterialName","mfg3dFilamentDiameter","mfg3dDensity"])
  $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("A filamentprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
 $("mfg3dLayerHeight").addEventListener("input",()=>{if(latestPrepared)invalidatePreflight("A munkához tartozó rétegmagasság módosult. Futtasd újra az előellenőrzést.");});
+
+const openPanelButton=$("mfg3dOpenPanelBtn");
+openPanelButton?.addEventListener("click",()=>{
+ const panel=$("parametricManufacturingPanel"),inspector=$("inspectorPanel");
+ if(!panel)return;
+ inspector?.classList.add("mobile-open");
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ panel.classList.remove("is-targeted");void panel.offsetWidth;panel.classList.add("is-targeted");
+});
+
 loadProfiles();
