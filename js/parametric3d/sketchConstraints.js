@@ -101,3 +101,20 @@ export function solveSketch(source,{maxIterations=120,tolerance=1e-5,damping=1e-
   return {sketch,solved,status:solved?(degreesOfFreedom?"under-constrained":"fully-constrained"):"inconsistent",
     iterations:iteration,maxResidual:error,degreesOfFreedom,constraintCount:sketch.constraints.length,rank};
 }
+
+/** Commit a solved sketch as a normal editable object in the existing VectorEngine. */
+export function commitSketchToVectorEngine(engine,source,{objectId=null,name="Sketch profil",closed=true,layerId}={}) {
+  if(!engine||typeof engine.createObject!=="function")throw new TypeError("M12: a VectorEngine is required.");
+  const result=solveSketch(source);
+  if(!result.solved)throw new Error(`M12: sketch constraints are inconsistent (max residual ${result.maxResidual}).`);
+  const points=result.sketch.points.map(point=>({x:point.x,y:point.y}));
+  if(closed&&points.length<3)throw new Error("M12: a closed sketch requires at least three points.");
+  const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
+  const object=engine.createObject({
+    ...(objectId?{id:objectId}:{}),type:closed?"polygon":"polyline",name,
+    points,closed:closed===true,x:Math.min(...xs),y:Math.min(...ys),
+    w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),
+    ...(layerId?{layerId}:{})
+  });
+  return {objectId:object.id,object,result};
+}
