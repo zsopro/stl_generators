@@ -74,3 +74,21 @@
 .param-slider-field>span{grid-column:1;grid-row:1}
 .param-slider-field>input[type=number]{grid-column:2;grid-row:1;width:100%;min-width:0}
 .param-slider-field>input[type=range]{grid-column:1/-1;grid-row:2;width:100%;accent-color:var(--accent-start);margin:0 0 3px}
+
+/* M09: integrated 3D manufacturing preflight and export panel. */
+.parametric-manufacturing-panel{grid-column:1/-1;min-width:0;margin-top:12px;padding:14px;border:1px solid #49658a;border-radius:12px;background:linear-gradient(145deg,#1c2940,#141e30)}
+.parametric-manufacturing-panel h3{margin:0 0 8px;color:#e8f2ff;font-size:14px}
+.parametric-manufacturing-panel .manufacturing-help{color:var(--muted,#9baac0);font-size:11px;line-height:1.5}
+.parametric-manufacturing-panel details{margin:10px 0;padding:10px;border:1px solid #34445b;border-radius:8px;background:#111a29}
+.parametric-manufacturing-panel summary{cursor:pointer;color:#d7e7fb;font-weight:650}
+.parametric-manufacturing-panel label{display:grid;gap:5px;margin:9px 0;font-size:11px;color:#c5d0df}
+.parametric-manufacturing-panel input,.parametric-manufacturing-panel select{width:100%;min-width:0;padding:8px;border:1px solid #34445b;border-radius:6px;background:#0e1724;color:#e8eef8}
+.parametric-manufacturing-panel .mfg3d-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.parametric-manufacturing-panel .mfg3d-actions{display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0}
+.parametric-manufacturing-panel button{width:100%;min-height:36px;text-align:center}
+.parametric-manufacturing-panel button:disabled{opacity:.45;cursor:not-allowed}
+.parametric-manufacturing-panel .manufacturing-status{padding:9px;border:1px solid #34445b;border-radius:7px;background:#101a29;color:#d7e7fb;font-size:11px;line-height:1.5}
+.parametric-manufacturing-panel .manufacturing-issues{padding-left:20px;color:#f2c6a5;font-size:11px;line-height:1.5}
+.parametric-manufacturing-panel .manufacturing-issues li{margin:4px 0}
+@media(max-width:900px){.parametric-manufacturing-panel .mfg3d-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.parametric-manufacturing-panel{padding:11px}.parametric-manufacturing-panel .mfg3d-fields{grid-template-columns:1fr}}
