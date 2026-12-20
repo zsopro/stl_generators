@@ -81,10 +81,10 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 ## 8. M09.6 – Lézer Studio UI integráció (2026-12-19)
 
 - A `laser-vector.html` meglévő Inspector felületébe bekerült a Manufacturing panel; új 15. lézeres almenü nem jött létre.
-- `js/manufacturing/laserManufacturingPanel.js`: helyi gép- és anyagprofil mentése, normalizálás, forrás SHA-256 képzése, Manufacturing Job összeállítása, workflow preflight és SVG/toolpath JSON export.
+- `js/manufacturing/laserManufacturingPanel.js`: több lézer gép- és anyagprofil kezelése, normalizálás, forrás SHA-256 képzése, Manufacturing Job összeállítása, workflow preflight és SVG/toolpath JSON export.
 - A panel a `window.laserVectorEditor` dokumentum- és toolpath handoff API-ját használja; a vektormotor és a toolpath generátor marad az egyetlen forrás.
 - A Parametrikus 3D Studio külön Inspector-szekciót kapott: a meglévő Parametric Scene → Generic Asset adaptert használja, Manufacturing Job 3D-print csomagot állít össze, előellenőriz és STL/3MF formátumba exportál.
-- A gép-/anyagprofilok jelenleg böngészőnkénti `localStorage` tárolásúak. Több gépprofil kezelése és felhőszinkron még nincs kész; a 3D Studio panel első integrációja bekerült, teljes E2E elfogadása hátra van.
+- A gép-/anyagprofilok a közös `manufacturingProfileStore.js` profilkönyvtárban, böngészőnkénti `localStorage` tárolásúak. Több profil mentése, aktiválása, váltása és törlése támogatott; a lézer és a 3D profilok aktív kiválasztása folyamattípusonként különálló. Felhőszinkron még nincs kész.
 - Az export továbbra is fájlba készül; a panel nem kommunikál lézergéppel, és nem küld G-code-ot hardverre.
 - `tests/manufacturing-panel.test.js` ellenőrzi a panel HTML/JS integrációs szerződését. A `npm run test:manufacturing` már ezt a tesztet is futtatja.
 
@@ -95,4 +95,15 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A 3D Inspectorban nyomtató- és filamentprofil adható meg, menthető helyben, majd a jelenet hash-ével együtt Manufacturing Job készül.
 - Preflight: build volume, zárt mesh, profil- és forráshash, rétegmagasság; becslés: geometriai térfogat, filamenthossz/tömeg és elméleti idő-alsókorlát.
 - Export: STL és 3MF. A jelenet vagy profil módosítása érvényteleníti az előellenőrzést.
-- A profil UI egyelőre egy aktív profilt kezel; a többprofilos profilkönyvtár és a böngészős E2E teszt következő feladat.
+- A profil UI a közös többprofilos könyvtárat használja; a böngészős E2E teszt és a valós nyomtató/szeletelő elfogadása még hátra van.
+
+
+## 10. M09.2 – Közös többprofilos könyvtár és M09.6 UI pontosítás (2026-12-20)
+
+- `js/manufacturing/manufacturingProfileStore.js` közös, verziózott profilkönyvtárat biztosít a lézer- és 3D gép-, illetve anyagprofilokhoz.
+- A profilkönyvtár a profilokat típus szerint szűri; a lézer gép/anyag és a 3D nyomtató/filament aktív kiválasztása egymástól független.
+- A felületeken elérhető a mentett profil kiválasztása, új profil létrehozása, meglévő profil frissítése és törlése. A korábbi külön lézeres és 3D profilkulcsokból első betöltéskor migrálható a régi profil.
+- A lézeres gyártás-előkészítő panelhez felső eszköztári `Gyártás · M09` gyorsgomb vezet; a panel az Inspectorban kiemelt, teljes szélességű egység.
+- A 3D Studio gyártási panel a közös `ParametricScene → Generic Asset` adaptert használja, és STL/3MF exportot biztosít.
+- Az export előtti hash-ellenőrzés megakadályozza, hogy a terv vagy a profil módosítása után a régi preflight eredményével történjen export.
+- Automatizált szerződés- és profilkönyvtár-tesztek a `npm run test:manufacturing` csomagban vannak. A GitHub Actions végső zöld eredménye szükséges; a manuális böngészős, slicer- és fizikai géppróba továbbra is külön elfogadási kapu.
