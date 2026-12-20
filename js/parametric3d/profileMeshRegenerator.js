@@ -57,6 +57,7 @@ export class ProfileMeshRegenerator {
       meshSourceRevision: null,
       sourceRevision: 0,
       status: "dirty",
+      sourceValid: true,
       lastError: null
     };
   }
@@ -68,10 +69,19 @@ export class ProfileMeshRegenerator {
     this.redoStack = [];
   }
   updateSourceDocument(document) {
-    const source = normalizeProfileDocument(document, this.state.sourceObjectId);
     this.checkpoint();
-    this.state = { ...this.state, sourceDocument: source.document, sourceProfile: source.profile,
-      sourceRevision: this.state.sourceRevision + 1, status: "dirty", lastError: null };
+    const nextRevision=this.state.sourceRevision+1;
+    try {
+      const source=normalizeProfileDocument(document,this.state.sourceObjectId);
+      this.state={...this.state,sourceDocument:source.document,sourceProfile:source.profile,
+        sourceRevision:nextRevision,sourceValid:true,status:"dirty",lastError:null};
+    } catch(error) {
+      this.state={...this.state,sourceDocument:clone(document),sourceRevision:nextRevision,
+        sourceValid:false,status:"error",lastError:String(error?.message||error)};
+      this.requestId++;
+      this.emit("source-invalid");
+      throw error;
+    }
     this.requestId++;
     this.emit("source-update");
     return this.getState();
@@ -92,6 +102,7 @@ export class ProfileMeshRegenerator {
     return this.getState();
   }
   async regenerate() {
+    if(!this.state.sourceValid)throw new Error("M11: the current 2D source profile is invalid; repair it before regeneration.");
     const requestId = ++this.requestId;
     const sourceRevision = this.state.sourceRevision;
     const profile = clone(this.state.sourceProfile);
