@@ -13,7 +13,7 @@ test("M11–M14 core acceptance runs in a real browser with Manifold WASM", asyn
   expect(pageErrors).toEqual([]);
 });
 
-test("Parametric 3D Studio supports viewport, editing, history and real GLB export", async ({ page }) => {
+test("Parametric 3D Studio supports viewport, editing, history and real STL export", async ({ page }) => {
   const pageErrors=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
   await page.goto("/parametric-3d-studio.html");
@@ -36,12 +36,12 @@ test("Parametric 3D Studio supports viewport, editing, history and real GLB expo
   await expect(page.locator("#objectCount")).toHaveText("2");
   await page.locator("#openExportManagerBtn").click();
   await expect(page.locator("#exportManagerDialog")).toBeVisible();
-  await expect(page.locator("#exportFormatSelect option[value='glb']")).toHaveCount(1);
-  await page.locator("#exportFormatSelect").selectOption("glb");
+  await expect(page.locator("#exportFormatSelect option[value='stl']")).toHaveCount(1);
+  await page.locator("#exportFormatSelect").selectOption("stl");
   const downloadPromise=page.waitForEvent("download");
   await page.locator("#runExportButton").click();
   const download=await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\.glb$/i);
+  expect(download.suggestedFilename()).toMatch(/\.stl$/i);
   expect(pageErrors).toEqual([]);
 });
 
