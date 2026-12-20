@@ -7,6 +7,13 @@ import { flattenCubicBezier } from "./geometry.js";
 import { validateCompoundPath } from "./compoundPathValidator.js";
 
 const finite=(v,label)=>{if(!Number.isFinite(v))throw new TypeError("M10: "+label+" must be finite.");return v;};
+function profileBounds(rings){
+ const points=rings.flatMap(ring=>ring.points||[]);
+ if(!points.length)throw new Error("M10: üres profil nem alakítható át.");
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+ return {x:minX,y:minY,w:maxX-minX,h:maxY-minY,rotation:0,closed:true};
+}
 const rotate=(points,angle,cx,cy)=>{
  const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
  return points.map(p=>{const x=p.x-cx,y=p.y-cy;return{x:cx+x*c-y*s,y:cy+x*s+y*c};});
@@ -65,12 +72,15 @@ export function convertVectorObjectsToCompoundProfiles(document,{objectIds=null,
  const objects=source.map(object=>{
   if(object.type==="compoundPath"){
    const report=validateCompoundPath(object);if(!report.valid)throw new Error("M10: hibás compoundPath "+object.id+": "+report.errors.join(" "));
-   return JSON.parse(JSON.stringify(object));
+   const copy=JSON.parse(JSON.stringify(object));
+   Object.assign(copy,profileBounds(copy.rings));
+   return copy;
   }
   let points=pointsFor(object,{ellipseSegments,tolerance:curveTolerance});
   const cx=object.x+(object.w||0)/2,cy=object.y+(object.h||0)/2;
   if(object.rotation)points=rotate(points,finite(object.rotation,"rotation"),cx,cy);
-  const compound={id:object.id,type:"compoundPath",name:object.name??object.id,layerId:object.layerId??null,groupId:object.groupId??null,visible:object.visible??true,locked:object.locked??false,rings:[{id:String(object.id)+"-outer",role:"outer",parentRingId:null,points}],analysisSource:object.analysisSource??null,sourceType:object.type};
+  const rings=[{id:String(object.id)+"-outer",role:"outer",parentRingId:null,points}];
+  const compound={id:object.id,type:"compoundPath",name:object.name??object.id,layerId:object.layerId??null,groupId:object.groupId??null,visible:object.visible??true,locked:object.locked??false,...profileBounds(rings),rings,analysisSource:object.analysisSource??null,sourceType:object.type};
   const report=validateCompoundPath(compound);if(!report.valid)throw new Error("M10: a(z) "+object.id+" profil nem érvényes: "+report.errors.join(" "));
   return compound;
  });
