@@ -52,3 +52,21 @@ test("M12 rejects unknown references and invalid dimensions", () => {
   assert.throws(()=>addSketchConstraint(sketch,{type:"distance",a:"a",b:"a",value:0}),/positive/);
   assert.throws(()=>solveSketch(sketch,{maxIterations:0}),/maxIterations/);
 });
+
+import { createVectorEngine } from "../js/vector/engine.js";
+import { commitSketchToVectorEngine } from "../js/parametric3d/sketchConstraints.js";
+
+test("M12 commits a solved sketch as a standard editable Vector Document polygon",()=>{
+  const sketch=createSketch({points:[
+    {id:"a",x:0,y:0},{id:"b",x:10,y:1},{id:"c",x:10,y:10},{id:"d",x:0,y:10}
+  ]});
+  addSketchConstraint(sketch,{type:"fixed",point:"a",x:0,y:0});
+  addSketchConstraint(sketch,{type:"horizontal",a:"a",b:"b"});
+  addSketchConstraint(sketch,{type:"vertical",a:"b",b:"c"});
+  const engine=createVectorEngine();
+  const result=commitSketchToVectorEngine(engine,sketch,{name:"Constrained rectangle"});
+  const object=engine.getDocument().objects.find(item=>item.id===result.objectId);
+  assert.equal(object.type,"polygon");
+  assert.equal(object.closed,true);
+  assert.equal(object.points.length,4);
+});
