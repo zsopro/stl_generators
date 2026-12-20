@@ -88,9 +88,9 @@ test("M10 rejects invalid Bezier handles and keeps configured flattening determi
 test("M10 conversion is available through VectorEngine and participates in undo/redo",()=>{
  const engine=createVectorEngine();
  const layerId=engine.getDocument().activeLayerId;
- engine.createObject({id:"engine-profile",name:"Engine profile",type:"rect",x:4,y:6,w:12,h:8,rotation:0,layerId,visible:true,locked:false});
- const result=engine.convertToCompoundProfiles(["engine-profile"]);
- assert.deepEqual(result.convertedObjectIds,["engine-profile"]);
+ const created=engine.createObject({name:"Engine profile",type:"rect",x:4,y:6,w:12,h:8,rotation:0,layerId,visible:true});
+ const result=engine.convertToCompoundProfiles([created.id]);
+ assert.deepEqual(result.convertedObjectIds,[created.id]);
  assert.equal(engine.getDocument().objects[0].type,"compoundPath");
  assert.equal(engine.getDocument().objects[0].x,4);
  assert.equal(engine.getDocument().objects[0].y,6);
