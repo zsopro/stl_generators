@@ -34,7 +34,7 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     const relief=usesMm?raw:raw/255*depthScaleMm;
     const z=baseThicknessMm+relief;
     minDepth=Math.min(minDepth,relief);maxDepth=Math.max(maxDepth,relief);
-    const i=p*3,px=(x/(w-1)-.5)*widthMm,py=(y/(h-1)-.5)*heightMm;
+    const i=p*3,px=(x/(w-1)-.5)*widthMm,py=(.5-y/(h-1))*heightMm;
     positions[i]=px;positions[i+1]=py;positions[i+2]=z;
     positions[(count+p)*3]=px;positions[(count+p)*3+1]=py;positions[(count+p)*3+2]=0;
     uvs[p*2]=x/(w-1);uvs[p*2+1]=y/(h-1);
@@ -68,6 +68,10 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     if(x===0||!validCells[cellIndex(x-1,y)])addWall(c,a);
   }
   if(solidCellCount===0)throw new RangeError("A kivágómaszk az egész domborművet eltávolítaná.");
+  // A képtérkép sorindexe felülről lefelé nő, a 3D Y tengelye viszont felfelé.
+  // A háromszögek sorrendjét is megfordítjuk, hogy a külső normálok és a pozitív
+  // előjeles térfogat a tengelytükrözés után is helyes maradjon.
+  for(let i=0;i<indices.length;i+=3){const t=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=t;}
   const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
     gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount},depthRangeMm:{min:minDepth,max:maxDepth}};
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
