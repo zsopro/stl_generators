@@ -135,8 +135,8 @@ test("M11 invalid source edits invalidate export and cannot regenerate the previ
   const controller = new ProfileMeshRegenerator({ document: document(), objectId: "profile-1", buildMesh: meshBuilder });
   await controller.regenerate();
   const invalid = document();
-  invalid.objects[0].closed = false;
-  assert.throws(() => controller.updateSourceDocument(invalid), /closed/);
+  invalid.objects[0].w = 0;
+  assert.throws(() => controller.updateSourceDocument(invalid), /szélessége/);
   assert.equal(controller.getState().sourceValid, false);
   assert.equal(controller.isOutOfDate, true);
   assert.throws(() => controller.toParametricMeshObject(), /regenerate/);
