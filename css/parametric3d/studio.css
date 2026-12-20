@@ -100,3 +100,7 @@
 
 .mobile-panel-toggle{display:none}
 @media(max-width:760px){.mobile-panel-toggle{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}}
+
+.mfg3d-open-shortcut{border-color:#49658a;background:#1c2940;color:#e8f2ff}
+.parametric-manufacturing-panel.is-targeted{animation:mfg3d-panel-focus 1.8s ease-out}
+@keyframes mfg3d-panel-focus{0%,35%{border-color:#7dd3fc;box-shadow:0 0 0 3px #38bdf855,0 8px 24px #0005}100%{border-color:#49658a;box-shadow:none}}
