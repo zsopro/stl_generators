@@ -86,9 +86,11 @@ async function buildInput(){
 }
 async function preflightStillFresh(input=latestInput){
  if(!input)return false;
- const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
- return isManufacturingPreflightFresh({source:currentDocument,expectedSourceHash:input.payload.sourceHash,hashSource:hashDocument,
-  machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
+ try{
+  const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
+  return await isManufacturingPreflightFresh({source:currentDocument,expectedSourceHash:input.payload.sourceHash,hashSource:hashDocument,
+   machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
+ }catch{return false;}
 }
 function renderIssues(prepared){
  const list=$("mfgIssues");list.replaceChildren();
