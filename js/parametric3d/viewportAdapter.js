@@ -41,7 +41,7 @@ export class ParametricViewportAdapter {
     const live=new Set(scene.objects.map(item=>item.id));
     for(const [id,mesh] of this.objects){if(!live.has(id)){this.world.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();this.objects.delete(id);}}
     for(const item of scene.objects){
-      let mesh=this.objects.get(item.id);const geometryKey=JSON.stringify([item.type,item.type==="mesh"?item.meshData:item.parameters]);
+      let mesh=this.objects.get(item.id);const geometryKey=item.type==="mesh"?`${item.id}:${item.metadata?.sourceRevision??item.metadata?.geometryRevision??"mesh"}:${item.meshData.positions.length}:${item.meshData.indices.length}`:JSON.stringify([item.type,item.parameters]);
       if(!mesh||mesh.userData.geometryKey!==geometryKey){
         if(mesh){this.world.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
         const raw=item.type==="mesh"?buildPrimitiveGeometry("mesh",item.meshData):buildPrimitiveGeometry(item.type,item.parameters),geometry=new THREE.BufferGeometry();
