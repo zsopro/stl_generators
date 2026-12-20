@@ -36,7 +36,7 @@ test("Parametric primitive assets are welded into closed indexed meshes for manu
 });
 
 test("Parametric Asset adapter does not silently weld or repair user-supplied mesh objects",()=>{
- const scene=createParametricScene({objects:[{id:"imported-open",type:"mesh",meshData:{positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,1,2]}}]});
+ const scene=createParametricScene({objects:[{id:"imported-open",type:"mesh",meshData:{positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,1,2,0,2,3]}}]});
  const asset=createGenericAssetFromParametricScene(scene);
  assert.throws(()=>validateClosedTriangleMesh(asset.meshes[0]),/Nyitott él/);
 });
