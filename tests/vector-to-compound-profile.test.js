@@ -105,8 +105,9 @@ test("M10 conversion is available through VectorEngine and participates in undo/
 test("M10 VectorEngine conversion rejects locked objects without mutating history",()=>{
  const engine=createVectorEngine();
  const layerId=engine.getDocument().activeLayerId;
- engine.createObject({id:"locked-profile",type:"rect",x:0,y:0,w:8,h:8,rotation:0,layerId,visible:true,locked:true});
+ engine.updateLayer(layerId,{locked:true});
+ const created=engine.createObject({type:"rect",x:0,y:0,w:8,h:8,rotation:0,layerId,visible:true});
  const before=JSON.stringify(engine.getDocument());
- assert.throws(()=>engine.convertToCompoundProfiles(["locked-profile"]),/zárolt/);
+ assert.throws(()=>engine.convertToCompoundProfiles([created.id]),/zárolt/);
  assert.equal(JSON.stringify(engine.getDocument()),before);
 });
