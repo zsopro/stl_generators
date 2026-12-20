@@ -71,9 +71,10 @@ test("M10 validates degenerate geometry and numeric configuration boundaries",()
 
 test("M10 rejects invalid Bezier handles and keeps configured flattening deterministic",()=>{
  const curve={id:"curve",type:"bezier",closed:true,points:[
-  {x:0,y:0,out:{x:0,y:5}},
-  {x:10,y:0,in:{x:10,y:5}},
-  {x:10,y:10}
+  {x:0,y:0,out:{x:0,y:-3}},
+  {x:10,y:0,in:{x:10,y:-3}},
+  {x:10,y:10},
+  {x:0,y:10}
  ]};
  const first=convertVectorObjectsToCompoundProfiles(doc([curve]),{curveTolerance:.1});
  const second=convertVectorObjectsToCompoundProfiles(doc([curve]),{curveTolerance:.1});
