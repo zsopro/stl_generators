@@ -4,7 +4,10 @@ import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
 import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, loadRecovery, clearRecovery } from "../projectRepository.js";
 import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
 import { getManifoldKernel } from "./manifoldKernel.js";
-import { extrudeVectorProfileToScene, revolveVectorProfileToScene } from "./vectorGeometryIntegration.js";
+import { extrudeVectorProfileToScene, revolveVectorProfileToScene, createVectorProfile, sweepVectorProfileToScene, loftVectorProfilesToScene } from "./vectorGeometryIntegration.js";
+import { createVectorEngine } from "../vector/engine.js";
+import { createSketch, addSketchConstraint, solveSketch, commitSketchToVectorEngine } from "./sketchConstraints.js";
+import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -92,39 +95,86 @@ function updateTransformFromViewport(id,transform){controller.previewTransform(i
 
 controller=new ParametricSceneController({onChange:render,historyLimit:20});
 let pendingVectorHandoff=null;
+const vectorButtons=["vectorExtrudeBtn","vectorRevolveBtn","vectorSweepBtn","vectorLoftBtn"];
 try{
  const raw=sessionStorage.getItem("stlGenerators.vectorStudioHandoff.v1");
  if(raw){
   const handoff=JSON.parse(raw);
   if(handoff?.schemaVersion!==1||handoff?.source!=="vector-editor"||handoff.document?.version!==9||!Array.isArray(handoff.objectIds)||!handoff.objectIds.length)throw new Error("Ismeretlen vagy hiányos átadási formátum.");
-  pendingVectorHandoff=handoff;$("vectorExtrudeBtn").disabled=false;$("vectorRevolveBtn").disabled=false;
+  pendingVectorHandoff=handoff;vectorButtons.forEach(id=>$(id).disabled=false);
   toast("Vektorprofil fogadva · "+handoff.objectIds.length+" profil. Válassz műveletet.");
  }
 }catch(error){toast("A vektorprofil nem olvasható: "+error.message);}
 async function runVectorProfileOperation(operation){
  if(!pendingVectorHandoff){toast("Nincs átadott vektorprofil.");return;}
- const handoff=pendingVectorHandoff,buttons=["vectorExtrudeBtn","vectorRevolveBtn"];buttons.forEach(id=>$(id).disabled=true);
+ const handoff=pendingVectorHandoff;vectorButtons.forEach(id=>$(id).disabled=true);
  try{
   let result;
   if(operation==="extrude"){
    const raw=window.prompt("Extrudálási magasság (mm):","10");if(raw===null)return;
    const heightMm=Number(raw);if(!Number.isFinite(heightMm)||heightMm<=0)throw new Error("A magasságnak pozitív, véges számnak kell lennie.");
    result=await extrudeVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,heightMm,scene:state.scene,name:handoff.name,color:"#60A5FA"});
-  }else{
+  }else if(operation==="revolve"){
    const raw=window.prompt("Forgatási szög (fok, 0–360):","360");if(raw===null)return;
    const revolveDegrees=Number(raw);if(!Number.isFinite(revolveDegrees)||revolveDegrees===0||Math.abs(revolveDegrees)>360)throw new Error("A forgatási szög 0-nál nagyobb és legfeljebb 360 fok lehet.");
    result=await revolveVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,revolveDegrees,scene:state.scene,name:handoff.name,color:"#60A5FA"});
-  }
+  }else if(operation==="sweep"){
+   const raw=window.prompt("3D útvonal pontjai (x,y,z; x,y,z; ... mm):","0,0,0; 0,0,20; 10,0,30");if(raw===null)return;
+   const pathPoints=raw.split(";").map(item=>item.trim().split(",").map(value=>Number(value.trim())));
+   if(pathPoints.length<2||pathPoints.some(point=>point.length!==3||!point.every(Number.isFinite)))throw new Error("Legalább két, három véges koordinátából álló útvonalpont szükséges.");
+   result=sweepVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,pathPoints,scene:state.scene,name:handoff.name+" – sweep",color:"#60A5FA"});
+  }else if(operation==="loft"){
+   const rawHeight=window.prompt("Loft felső állomás magassága (mm):","20");if(rawHeight===null)return;
+   const heightMm=Number(rawHeight);if(!Number.isFinite(heightMm)||heightMm<=0)throw new Error("A loft magassága legyen pozitív, véges érték.");
+   const rawScale=window.prompt("Felső profil méretaránya (0.1–10):","1");if(rawScale===null)return;
+   const scaleTop=Number(rawScale);if(!Number.isFinite(scaleTop)||scaleTop<=0||scaleTop>10)throw new Error("A felső méretarány 0-nál nagyobb és legfeljebb 10 lehet.");
+   result=loftVectorProfilesToScene([
+    {documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:[0,0,0]},
+    {documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:[0,0,heightMm],transform:{scale:[scaleTop,scaleTop]}}
+   ],{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
+  }else throw new Error("Ismeretlen vektorprofil-művelet.");
   if(!result.sceneValidation?.valid)throw new Error("A létrejött jelenet validációja nem sikerült.");
-  const newObject=result.scene.objects.at(-1);controller.replaceScene(result.scene);controller.select(newObject.id);
+  const newObject=result.scene.objects.at(-1);
+  controller.insertGeneratedMesh(result.geometry,{id:newObject.id,name:newObject.name,color:newObject.color,metadata:newObject.metadata});
   sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
-  toast((operation==="extrude"?"Extrudálás":"Forgatás")+" kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög. Exportálás a közös Export Managerrel elérhető.");
+  const labels={extrude:"Extrudálás",revolve:"Forgatás",sweep:"Sweep",loft:"Loft"};
+  toast(labels[operation]+" kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög. Exportálás a közös Export Managerrel elérhető.");
  }catch(error){toast(error.message||"A vektorprofil feldolgozása nem sikerült.");}
- finally{buttons.forEach(id=>$(id).disabled=!pendingVectorHandoff);}
+ finally{vectorButtons.forEach(id=>$(id).disabled=!pendingVectorHandoff);}
 }
 $("vectorExtrudeBtn").addEventListener("click",()=>runVectorProfileOperation("extrude"));
 $("vectorRevolveBtn").addEventListener("click",()=>runVectorProfileOperation("revolve"));
+$("vectorSweepBtn").addEventListener("click",()=>runVectorProfileOperation("sweep"));
+$("vectorLoftBtn").addEventListener("click",()=>runVectorProfileOperation("loft"));
 
+$("sketchRectangleBtn").addEventListener("click",async()=>{
+ const rawWidth=window.prompt("Sketch téglalap szélessége (mm):","20");if(rawWidth===null)return;
+ const rawHeight=window.prompt("Sketch téglalap magassága (mm):","15");if(rawHeight===null)return;
+ const rawDepth=window.prompt("Extrudálás mélysége (mm):","10");if(rawDepth===null)return;
+ const widthMm=Number(rawWidth),heightMm=Number(rawHeight),depthMm=Number(rawDepth);
+ if(![widthMm,heightMm,depthMm].every(Number.isFinite)||[widthMm,heightMm,depthMm].some(value=>value<=0)){toast("A Sketch méretei pozitív, véges mm értékek legyenek.");return;}
+ try{
+  const sketch=createSketch({name:"Parametrikus téglalap",points:[
+   {id:"a",x:0,y:0},{id:"b",x:widthMm,y:0},{id:"c",x:widthMm,y:heightMm},{id:"d",x:0,y:heightMm}
+  ]});
+  addSketchConstraint(sketch,{id:"anchor-a",type:"fixed",point:"a",x:0,y:0});
+  addSketchConstraint(sketch,{id:"edge-ab-horizontal",type:"horizontal",a:"a",b:"b"});
+  addSketchConstraint(sketch,{id:"edge-bc-vertical",type:"vertical",a:"b",b:"c"});
+  addSketchConstraint(sketch,{id:"edge-cd-horizontal",type:"horizontal",a:"c",b:"d"});
+  addSketchConstraint(sketch,{id:"edge-da-vertical",type:"vertical",a:"d",b:"a"});
+  addSketchConstraint(sketch,{id:"width",type:"distance",a:"a",b:"b",value:widthMm});
+  addSketchConstraint(sketch,{id:"height",type:"distance",a:"b",b:"c",value:heightMm});
+  const solved=solveSketch(sketch);if(!solved.solved)throw new Error("A Sketch kényszerei nem oldhatók meg.");
+  const vectorEngine=createVectorEngine(),committed=commitSketchToVectorEngine(vectorEngine,sketch,{name:"Kényszerezett Sketch"});
+  const converted=convertVectorObjectsToCompoundProfiles(vectorEngine.getDocument(),{objectIds:[committed.objectId]});
+  const profile=createVectorProfile(converted.document,{objectIds:[committed.objectId],name:"Kényszerezett Sketch profil"});
+  const kernel=await getManifoldKernel(),geometry=await kernel.extrudeProfile(profile,{heightMm:depthMm});
+  controller.insertGeneratedMesh(geometry,{name:"Sketch téglalap · "+widthMm+" × "+heightMm+" × "+depthMm+" mm",
+   metadata:{derivation:"sketch-profile",sourceObjectId:committed.objectId,sketchSchemaVersion:sketch.schemaVersion,
+    parameters:{widthMm,heightMm,depthMm},constraintCount:sketch.constraints.length}});
+  toast("Sketch megoldva és extrudálva · "+geometry.triangleCount.toLocaleString("hu-HU")+" háromszög.");
+ }catch(error){toast(error.message||"A Sketch létrehozása nem sikerült.");}
+});
 try{
   viewport=new ParametricViewportAdapter($("parametricViewport"),{
     onSelect:(id,additive)=>{if(additive){const ids=new Set(state.selectedIds||[]);if(id){ids.has(id)?ids.delete(id):ids.add(id);}controller.selectMany([...ids]);}else controller.select(id);},
