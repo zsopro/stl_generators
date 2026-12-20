@@ -17,7 +17,7 @@ test("profile store creates, lists, activates and deletes multiple machine and m
  store.saveMachineProfile(printer("printer-a","Printer A"),{activate:false});
  store.saveMachineProfile(printer("printer-b","Printer B"));
  store.saveMaterialProfile(filament("pla","PLA"));
- store.saveMaterialProfile(laserMaterial("plywood","Plywood"),{activate:false});
+ store.saveMaterialProfile(laserMaterial("plywood","Plywood"),{activate:false});\n store.setActiveMaterialProfile("plywood");
  assert.equal(store.listMachineProfiles().length,3);
  assert.equal(store.listMachineProfiles("3d-printer").length,2);
  assert.equal(store.listMaterialProfiles().length,2);
