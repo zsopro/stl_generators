@@ -781,3 +781,17 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `js/vector/svgPathParser.js` – DOM-független SVG path parser M/L/H/V/C/S/Q/T/Z parancsokra; quadratic → cubic Bezier konverzióval.
 - `tests/vector-svg-path-parser.test.js` – SVG path parser regressziók.
+
+
+## M10–M14 – Parametrikus profil- és gyártási lánc (2026-12-20)
+
+- `js/vector/vectorToCompoundProfile.js` – M10 zárt Vector Document objektumok validált compoundPath profilokká konvertálása.
+- `js/vector/engine.js` – verziózott dokumentum-események és `subscribe()` API; M11 élő profilkapcsolat.
+- `js/parametric3d/profileMeshRegenerator.js` – M11 forrásprofilból zárt manifold mesh újragenerálása, frissesség és előzmény.
+- `js/parametric3d/profileMeshBinding.js` – M11 VectorEngine→regenerator→ParametricScene élő kapcsolat.
+- `js/parametric3d/sketchConstraints.js` – M12 Sketch v1, geometriai kényszerek, megoldó és VectorEngine commit.
+- `js/parametric3d/sweepLoft.js` – M13 sweep/loft háromszögháló és lyukakat támogató zárófelület-trianguláció.
+- `js/parametric3d/vectorGeometryIntegration.js` – M13 Vector Document profilok Parametric Scene-be illesztése.
+- `tests/profile-mesh-regenerator.test.js`, `tests/sketch-constraints.test.js`, `tests/sweep-loft.test.js` – M11–M13 regressziók.
+- `tests/browser/m11-m14-acceptance.html/js/spec.js` – valós böngészős Manifold WASM és alkalmazás E2E elfogadás.
+- `M10 Vector Profile Conversion.md` … `M14 Browser and Manufacturing Acceptance.md` – szakaszleírások és elfogadási kritériumok.
