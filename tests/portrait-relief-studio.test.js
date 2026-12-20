@@ -36,10 +36,10 @@ class TestDOMParser {
       if(token.startsWith("/")){stack.pop();continue;}
       const selfClosing=token.endsWith("/");
       const body=selfClosing?token.slice(0,-1).trim():token;
-      const name=(body.match(/^([^\\s]+)/)||[])[1];
+      const name=(body.match(/^([^\s]+)/)||[])[1];
       if(!name)continue;
       const attributes={};
-      for(const attr of body.slice(name.length).matchAll(/([^\\s=]+)="([^"]*)"/g))attributes[attr[1]]=attr[2];
+      for(const attr of body.slice(name.length).matchAll(/([^\s=]+)="([^"]*)"/g))attributes[attr[1]]=attr[2];
       const node=new TestXmlNode(name,attributes);
       if(stack.length)stack[stack.length-1].children.push(node);
       else if(!document.documentElement)document.documentElement=node;
