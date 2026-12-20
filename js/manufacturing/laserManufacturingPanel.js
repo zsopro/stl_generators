@@ -80,4 +80,15 @@ $("mfgExportBtn").addEventListener("click",async()=>{
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}
  finally{button.disabled=!latestPrepared?.readyForExport;}
 });
+
+const openPanelButton=$("mfgOpenPanelBtn");
+openPanelButton?.addEventListener("click",()=>{
+ const panel=$("manufacturingPanel");
+ if(!panel)return;
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ panel.classList.remove("is-targeted");
+ void panel.offsetWidth;
+ panel.classList.add("is-targeted");
+});
+
 loadProfiles();
