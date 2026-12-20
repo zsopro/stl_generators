@@ -83,6 +83,16 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A `laser-vector.html` meglévő Inspector felületébe bekerült a Manufacturing panel; új 15. lézeres almenü nem jött létre.
 - `js/manufacturing/laserManufacturingPanel.js`: helyi gép- és anyagprofil mentése, normalizálás, forrás SHA-256 képzése, Manufacturing Job összeállítása, workflow preflight és SVG/toolpath JSON export.
 - A panel a `window.laserVectorEditor` dokumentum- és toolpath handoff API-ját használja; a vektormotor és a toolpath generátor marad az egyetlen forrás.
-- A gép-/anyagprofilok jelenleg böngészőnkénti `localStorage` tárolásúak. Több gépprofil kezelése, felhőszinkron és 3D Studio panel még nincs kész.
+- A Parametrikus 3D Studio külön Inspector-szekciót kapott: a meglévő Parametric Scene → Generic Asset adaptert használja, Manufacturing Job 3D-print csomagot állít össze, előellenőriz és STL/3MF formátumba exportál.
+- A gép-/anyagprofilok jelenleg böngészőnkénti `localStorage` tárolásúak. Több gépprofil kezelése és felhőszinkron még nincs kész; a 3D Studio panel első integrációja bekerült, teljes E2E elfogadása hátra van.
 - Az export továbbra is fájlba készül; a panel nem kommunikál lézergéppel, és nem küld G-code-ot hardverre.
 - `tests/manufacturing-panel.test.js` ellenőrzi a panel HTML/JS integrációs szerződését. A `npm run test:manufacturing` már ezt a tesztet is futtatja.
+
+
+## 9. M09.6 – Parametrikus 3D Studio integráció
+
+- `js/manufacturing/parametricManufacturingPanel.js` a meglévő `ParametricScene → Generic Asset` adaptert használja, nem készít külön geometriai motort.
+- A 3D Inspectorban nyomtató- és filamentprofil adható meg, menthető helyben, majd a jelenet hash-ével együtt Manufacturing Job készül.
+- Preflight: build volume, zárt mesh, profil- és forráshash, rétegmagasság; becslés: geometriai térfogat, filamenthossz/tömeg és elméleti idő-alsókorlát.
+- Export: STL és 3MF. A jelenet vagy profil módosítása érvényteleníti az előellenőrzést.
+- A profil UI egyelőre egy aktív profilt kezel; a többprofilos profilkönyvtár és a böngészős E2E teszt következő feladat.
