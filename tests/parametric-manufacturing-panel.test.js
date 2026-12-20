@@ -25,4 +25,9 @@ test("3D manufacturing panel uses the shared Generic Asset adapter and does not 
  assert.match(bootstrap,/createGenericAssetFromParametricScene/);
  assert.match(panel,/api\.getAsset\(\)/);
  assert.match(panel,/createManufacturingJob/);
+ assert.match(html,/id="mfg3dMachineProfileSelect"/);
+ assert.match(html,/id="mfg3dMaterialProfileSelect"/);
+ assert.match(panel,/createManufacturingProfileStore/);
+ assert.match(panel,/saveMachineProfile/);
+ assert.match(panel,/saveMaterialProfile/);
 });
