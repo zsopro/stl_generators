@@ -10,6 +10,7 @@ import {addLayer,updateLayer,removeLayer,reorderLayer,moveObjectsToLayer,getLaye
 import {resolveSelection,selectedObjects} from "./selection.js";
 import {SnapshotHistory} from "./history.js";
 import {validateCompoundPath} from "./compoundPathValidator.js";
+import {convertVectorObjectsToCompoundProfiles} from "./vectorToCompoundProfile.js";
 import {serializeProject,parseProject} from "./projectIO.js";
 import {normalizeOperation,validateOperation,buildOperationPlan} from "./operationModel.js";
 import {optimizeToolpaths} from "./routeOptimizer.js";
@@ -227,6 +228,23 @@ export class VectorEngine {
   validateOperation(value) { return validateOperation(value); }
   buildOperationPlan(objects = this.document.objects) { return buildOperationPlan(objects); }
   optimizeToolpaths(generated, options = {}) { return optimizeToolpaths(this.document.objects, generated, options); }
+  convertToCompoundProfiles(objectIds = this.selectedIds, options = {}) {
+    const ids = [...new Set(Array.isArray(objectIds) ? objectIds : [objectIds])];
+    if (!ids.length) throw new Error("M10: nincs kijelölt vektorobjektum.");
+    for (const id of ids) {
+      const object = this.document.objects.find(item => item.id === id);
+      if (!object) throw new Error("M10: a kijelölt vektorobjektum nem található: " + id);
+      if (!canEditObject(this.document, object)) throw new Error("M10: a kijelölt objektum vagy rétege zárolt/rejtett: " + id);
+    }
+    const converted = convertVectorObjectsToCompoundProfiles(this.document, { ...options, objectIds: ids });
+    const replacements = new Map(converted.document.objects.map(object => [object.id, object]));
+    return this.transact(doc => {
+      doc.objects = doc.objects.map(object => replacements.get(object.id) || object);
+      return { schemaVersion: converted.schemaVersion, sourceDocumentVersion: converted.sourceDocumentVersion,
+        sourceObjectIds: converted.sourceObjectIds, convertedObjectIds: [...replacements.keys()] };
+    });
+  }
+
   validateToolpaths(result) { return validateToolpathResult(result,{objects:this.document.objects}); }
   measureToolpaths(result) { return measureToolpathResult(result); }
 }
