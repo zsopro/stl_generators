@@ -85,6 +85,8 @@ test("M08 portrait editor generates a 3D relief and validates 3MF before downloa
   });
   await page.locator("#portraitFile").setInputFiles({name:"m08-browser-fixture.png",mimeType:"image/png",buffer:Buffer.from(bytes)});
   await expect(page.locator("#processingStatus")).toContainText("Kész", {timeout:30000});
+  await page.locator("#frameWidthMm").fill("120");
+  await page.locator("#frameHeightMm").fill("170");
   await page.locator("#generate3DPreview").click();
   await expect(page.locator("#geometryStatus")).toContainText("M5 háló", {timeout:60000});
   await expect(page.locator("#qualityStatus")).not.toContainText("blocked");
