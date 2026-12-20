@@ -212,3 +212,9 @@ Az első M08 exportteszt-futtatás 44/46 tesztnél megállt. A két új exportte
 - A konverzió a publikus VectorEngine.convertToCompoundProfiles() tranzakciós API-ján keresztül is elérhető; az Undo/Redo egyetlen tranzakcióként kezeli.
 - A zárolt vagy rejtett objektum/réteg konverziója tiltott; az eredeti dokumentum változatlan marad hiba esetén.
 - Tesztek fedik a téglalap, lekerekített téglalap, ellipszis, sokszög, Bézier, meglévő compoundPath, lyuktopológia, forgatás, kijelölés, determinisztikusság, hibás geometriák, metadata-megőrzés és Engine Undo/Redo útvonalat.
+### 2026-12-20 – M8 valós böngészős elfogadási teszt
+
+- A Chromium/Playwright teszt valós PNG-fájlt tölt be a Portré Relief Studio felületére, lefuttatja a képfeldolgozást és a 3D relief/keret generálást.
+- A böngészős teszt ellenőrzi a topológiai panelt, az export engedélyezését, majd a 3MF letöltési útvonalat. A 3MF validálás a letöltés előtt a tényleges böngészős DOMParserrel fut.
+- A M14 browser workflow 50627746261 futásában az M08 Portré Relief Studio böngészős generálás + 3MF export teszt sikeres volt. Ugyanebben a teljes M11–M14 csomagban más, Manifold WASM runtime-hoz kötött tesztek hibáztak; ez nem az M08 teszt hibája.
+- Az automatizált M8 kapu teljesült. A külső slicerben végzett, valós nyomtatási próba és a felhasználói mobilos elfogadás továbbra is kiadás előtti kézi ellenőrzés.
