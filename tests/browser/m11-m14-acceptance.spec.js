@@ -173,6 +173,7 @@ test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles,
  await page.locator("#mfgOpenPanelBtn").click();
  await expect(page.locator("#manufacturingPanel")).toBeVisible();
  await page.locator("#mfgMachineName").fill("M09 E2E Laser A");
+ await page.locator("#manufacturingPanel details").nth(1).locator("summary").click();
  await page.locator("#mfgMaterialName").fill("M09 E2E Plywood");
  await page.locator("#mfgSaveProfilesBtn").click();
  await expect(page.locator("#mfgMachineProfileSelect option")).toHaveCount(1);
