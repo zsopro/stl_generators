@@ -188,6 +188,11 @@ test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles,
  await page.locator("#mfgExportBtn").click();
  const download=await downloadPromise;
  expect(download.suggestedFilename()).toMatch(/\.toolpath\.json$/i);
+ await page.locator("#mfgExportFormat").selectOption("svg");
+ const svgDownloadPromise=page.waitForEvent("download");
+ await page.locator("#mfgExportBtn").click();
+ const svgDownload=await svgDownloadPromise;
+ expect(svgDownload.suggestedFilename()).toMatch(/\.svg$/i);
  expect(pageErrors).toEqual([]);
 });
 
@@ -210,5 +215,10 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  await page.locator("#mfg3dExportBtn").click();
  const download=await downloadPromise;
  expect(download.suggestedFilename()).toMatch(/\.stl$/i);
+ await page.locator("#mfg3dExportFormat").selectOption("3mf");
+ const threeMfDownloadPromise=page.waitForEvent("download");
+ await page.locator("#mfg3dExportBtn").click();
+ const threeMfDownload=await threeMfDownloadPromise;
+ expect(threeMfDownload.suggestedFilename()).toMatch(/\.3mf$/i);
  expect(pageErrors).toEqual([]);
 });
