@@ -539,7 +539,7 @@ test("M8 exports a validated portrait asset to binary STL with millimeter geomet
   assert.equal(view.getUint32(80,true),relief.indices.length/3);
   const triangleCount=view.getUint32(80,true);
   assert.equal(bytes.length,84+triangleCount*50);
-  const expectedVertex=relief.positions.slice(relief.indices[0]*3,relief.indices[0]*3+3);
+  const expectedVertex=Array.from(relief.positions.slice(relief.indices[0]*3,relief.indices[0]*3+3));
   assert.deepEqual([view.getFloat32(96,true),view.getFloat32(100,true),view.getFloat32(104,true)],expectedVertex);
   for(let offset=84;offset<bytes.length;offset+=50){
     for(let component=0;component<12;component++){
