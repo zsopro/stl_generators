@@ -202,6 +202,9 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  await page.goto("/parametric-3d-studio.html");
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
  await page.waitForFunction(()=>typeof window.parametric3DStudio?.getScene==="function");
+ await expect(page.locator("#mfg3dOpenPanelBtn")).toBeVisible();
+ await page.locator("#mfg3dOpenPanelBtn").click();
+ await expect(page.locator("#parametricManufacturingPanel")).toBeVisible();
  await page.locator('[data-add-shape="box"]').click();
  await expect(page.locator("#objectCount")).toHaveText("1");
  await expect(page.locator("#parametricManufacturingPanel")).toBeVisible();
