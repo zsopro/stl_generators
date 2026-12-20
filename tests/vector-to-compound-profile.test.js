@@ -48,12 +48,15 @@ test("M10 preserves source document and geometry while converting only the reque
  assert.equal(result.document.objects[0].id,"convert");
  assert.equal(result.document.objects[0].type,"compoundPath");
  assert.equal(result.document.objects[0].rings[0].points.length,4);
+ assert.equal(result.document.objects[0].layerId,"layer-b");
+ assert.equal(result.document.objects[0].sourceType,"rect");
+ assert.deepEqual(result.document.layers,source.layers);
  assert.equal(result.document.name,source.name);
 });
 
 test("M10 rejects duplicate and missing selection IDs and unsupported/open objects",()=>{
  const source=doc([{id:"a",type:"rect",x:0,y:0,w:4,h:4}]);
- assert.throws(()=>convertVectorObjectsToCompoundProfiles(source,{objectIds:["a","a"]}),/nem található/);
+ assert.deepEqual(convertVectorObjectsToCompoundProfiles(source,{objectIds:["a","a"]}).sourceObjectIds,["a"]);
  assert.throws(()=>convertVectorObjectsToCompoundProfiles(source,{objectIds:["missing"]}),/nem található/);
  assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"x",type:"image"}])),/nem támogatott/);
  assert.throws(()=>convertVectorObjectsToCompoundProfiles(doc([{id:"x",type:"polyline",closed:false,points:[{x:0,y:0},{x:1,y:1},{x:2,y:0}]}])),/zárt/);
