@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const MACHINE_KEY="stl-generators.m09.3d-machine.v1";
 const MATERIAL_KEY="stl-generators.m09.3d-material.v1";
 const profileStore=createManufacturingProfileStore();
-let activeMachineProfileId=null,activeMaterialProfileId=null,latestInput=null,latestPrepared=null;
+let activeMachineProfileId=null,activeMaterialProfileId=null,machineDirty=false,materialDirty=false,latestInput=null,latestPrepared=null;
 const status=message=>{$("mfg3dStatus").textContent=message;};
 function profileId(prefix,name){const slug=String(name||"profile").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile";return prefix+"-"+slug+"-"+Date.now().toString(36);}
 function invalidatePreflight(message="A beállítás megváltozott. Futtasd újra a 3D gyártási előellenőrzést."){
@@ -24,7 +24,11 @@ function readMaterialProfile(id=activeMaterialProfileId||"3d-material-default"){
  return normalizeMaterialProfile({id,version:"1.0",type:"filament",name:$("mfg3dMaterialName").value,
   filamentDiameterMm:+$("mfg3dFilamentDiameter").value,densityGPerCm3:+$("mfg3dDensity").value});
 }
-function readProfiles(){return {machine:readMachineProfile(),material:readMaterialProfile()};}
+function readProfiles(){
+ if(!activeMachineProfileId||!activeMaterialProfileId)throw new Error("A 3D előellenőrzéshez mentsd el és aktiváld a nyomtató- és filamentprofilt.");
+ if(machineDirty||materialDirty)throw new Error("A profilmezők módosultak. Mentsd a profilokat az előellenőrzés előtt.");
+ return {machine:readMachineProfile(),material:readMaterialProfile()};
+}
 function fillMachine(profile){
  if(!profile)return;
  activeMachineProfileId=profile.id;$("mfg3dMachineName").value=profile.name;
@@ -49,8 +53,11 @@ function loadProfiles(){
  try{
   if(!profileStore.listMachineProfiles("3d-printer").length){const legacy=JSON.parse(localStorage.getItem(MACHINE_KEY)||"null");if(legacy)profileStore.saveMachineProfile(legacy);}
   if(!profileStore.listMaterialProfiles("filament").length){const legacy=JSON.parse(localStorage.getItem(MATERIAL_KEY)||"null");if(legacy)profileStore.saveMaterialProfile(legacy);}
-  fillMachine(profileStore.getActiveMachineProfile("3d-printer")||profileStore.listMachineProfiles("3d-printer")[0]);
-  fillMaterial(profileStore.getActiveMaterialProfile("filament")||profileStore.listMaterialProfiles("filament")[0]);
+  const machine=profileStore.getActiveMachineProfile("3d-printer")||profileStore.listMachineProfiles("3d-printer")[0];
+  const material=profileStore.getActiveMaterialProfile("filament")||profileStore.listMaterialProfiles("filament")[0];
+  if(machine){profileStore.setActiveMachineProfile(machine.id);fillMachine(machine);}
+  if(material){profileStore.setActiveMaterialProfile(material.id);fillMaterial(material);}
+  machineDirty=false;materialDirty=false;
   renderProfileSelects();
  }catch(error){status("A mentett profil nem olvasható: "+error.message);}
 }
@@ -90,24 +97,24 @@ function renderEstimate(estimate){
 }
 $("mfg3dSaveProfilesBtn").addEventListener("click",()=>{
  try{const {machine,material}=readProfiles();profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);
-  activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;renderProfileSelects();invalidatePreflight("A nyomtató- és filamentprofil mentve a profilkönyvtárba.");
+  activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;machineDirty=false;materialDirty=false;renderProfileSelects();invalidatePreflight("A nyomtató- és filamentprofil mentve a profilkönyvtárba.");
  }catch(error){status("Profilhiba: "+error.message);}
 });
 $("mfg3dNewMachineProfileBtn").addEventListener("click",()=>{
  try{const machine=readMachineProfile(profileId("3d-machine",$("mfg3dMachineName").value));profileStore.saveMachineProfile(machine);
-  fillMachine(machine);renderProfileSelects();invalidatePreflight("Új nyomtatóprofil létrehozva és aktiválva.");
+  fillMachine(machine);machineDirty=false;renderProfileSelects();invalidatePreflight("Új nyomtatóprofil létrehozva és aktiválva.");
  }catch(error){status("Nyomtatóprofil-hiba: "+error.message);}
 });
 $("mfg3dNewMaterialProfileBtn").addEventListener("click",()=>{
  try{const material=readMaterialProfile(profileId("filament",$("mfg3dMaterialName").value));profileStore.saveMaterialProfile(material);
-  fillMaterial(material);renderProfileSelects();invalidatePreflight("Új filamentprofil létrehozva és aktiválva.");
+  fillMaterial(material);materialDirty=false;renderProfileSelects();invalidatePreflight("Új filamentprofil létrehozva és aktiválva.");
  }catch(error){status("Filamentprofil-hiba: "+error.message);}
 });
 $("mfg3dMachineProfileSelect").addEventListener("change",event=>{
- if(!event.target.value)return;try{fillMachine(profileStore.setActiveMachineProfile(event.target.value));invalidatePreflight("Nyomtatóprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+ if(!event.target.value)return;try{fillMachine(profileStore.setActiveMachineProfile(event.target.value));machineDirty=false;invalidatePreflight("Nyomtatóprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
 });
 $("mfg3dMaterialProfileSelect").addEventListener("change",event=>{
- if(!event.target.value)return;try{fillMaterial(profileStore.setActiveMaterialProfile(event.target.value));invalidatePreflight("Filamentprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+ if(!event.target.value)return;try{fillMaterial(profileStore.setActiveMaterialProfile(event.target.value));materialDirty=false;invalidatePreflight("Filamentprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
 });
 $("mfg3dDeleteMachineProfileBtn").addEventListener("click",()=>{
  if(!activeMachineProfileId||!window.confirm("Törlöd az aktív nyomtatóprofilt?"))return;
@@ -143,6 +150,9 @@ $("mfg3dExportBtn").addEventListener("click",async()=>{
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}
  finally{button.disabled=!latestPrepared?.readyForExport;}
 });
-for(const id of ["mfg3dMachineName","mfg3dBuildX","mfg3dBuildY","mfg3dBuildZ","mfg3dNozzle","mfg3dLayerMin","mfg3dLayerMax","mfg3dFlow","mfg3dMaterialName","mfg3dFilamentDiameter","mfg3dDensity","mfg3dLayerHeight"])
- $(id).addEventListener("input",()=>{if(latestPrepared)invalidatePreflight();});
+for(const id of ["mfg3dMachineName","mfg3dBuildX","mfg3dBuildY","mfg3dBuildZ","mfg3dNozzle","mfg3dLayerMin","mfg3dLayerMax","mfg3dFlow"])
+ $(id).addEventListener("input",()=>{machineDirty=true;if(latestPrepared)invalidatePreflight("A nyomtatóprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
+for(const id of ["mfg3dMaterialName","mfg3dFilamentDiameter","mfg3dDensity"])
+ $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("A filamentprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
+$("mfg3dLayerHeight").addEventListener("input",()=>{if(latestPrepared)invalidatePreflight("A munkához tartozó rétegmagasság módosult. Futtasd újra az előellenőrzést.");});
 loadProfiles();
