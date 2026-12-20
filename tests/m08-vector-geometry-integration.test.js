@@ -55,7 +55,7 @@ test("M08 profile adapter preserves compound holes, provenance and explicit XY t
 test("M08 rejects self-intersecting or missing compound profile input",()=>{
   const invalid=documentWithHole();
   invalid.objects[0].rings[0].points=[{x:0,y:0},{x:20,y:20},{x:0,y:20},{x:20,y:0}];
-  assert.throws(()=>createVectorProfile(invalid),/érvénytelen/);
+  assert.throws(()=>createVectorProfile(invalid),/hibás compoundPath/);
   assert.throws(()=>createVectorProfile({version:9,objects:[]}),/nincs kiválasztott/);
 });
 
