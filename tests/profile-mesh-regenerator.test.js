@@ -128,6 +128,7 @@ test("M11 live binding marks a derived mesh orphaned when its source is deleted"
   engine.removeObject("profile-1");
   assert.equal(regenerator.getState().status, "orphaned");
   assert.throws(() => regenerator.toParametricMeshObject(), /regenerate/);
+  await assert.rejects(regenerator.regenerate(), /source profile is invalid/);
   binding.dispose();
 });
 
