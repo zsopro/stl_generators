@@ -5,6 +5,7 @@
  */
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { validateCompoundPath } from "../vector/compoundPathValidator.js";
+import { validateClosedTriangleMesh } from "./geometryValidation.js";
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const finitePositive = (value, label) => {
@@ -18,7 +19,9 @@ function validateMesh(mesh) {
   if (!mesh.positions.every(Number.isFinite)) throw new TypeError("M11: generated mesh contains non-finite coordinates.");
   const count = mesh.positions.length / 3;
   if (!mesh.indices.every(index => Number.isInteger(index) && index >= 0 && index < count)) throw new RangeError("M11: generated mesh contains an invalid vertex index.");
-  return { positions: [...mesh.positions], indices: [...mesh.indices], ...(mesh.normals ? { normals: [...mesh.normals] } : {}) };
+  const geometry = { positions: [...mesh.positions], indices: [...mesh.indices] };
+  validateClosedTriangleMesh(geometry);
+  return { ...geometry, ...(mesh.normals ? { normals: [...mesh.normals] } : {}) };
 }
 function normalizeProfileDocument(document, objectId) {
   const converted = convertVectorObjectsToCompoundProfiles(document, { objectIds: [objectId] });
@@ -71,6 +74,12 @@ export class ProfileMeshRegenerator {
       sourceRevision: this.state.sourceRevision + 1, status: "dirty", lastError: null };
     this.requestId++;
     this.emit("source-update");
+    return this.getState();
+  }
+  markSourceMissing() {
+    this.requestId++;
+    this.state = { ...this.state, sourceRevision: this.state.sourceRevision + 1, status: "orphaned", lastError: "A forrásprofil törölve lett a Vector dokumentumból." };
+    this.emit("source-missing");
     return this.getState();
   }
   updateParameters(patch) {
