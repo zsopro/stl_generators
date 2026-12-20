@@ -40,6 +40,20 @@ function pointInRing(point,ring){
   }
   return inside;
 }
+function simplifyRing(points){
+  let result=points.slice(),changed=true;
+  while(changed&&result.length>3){
+    changed=false;
+    for(let i=0;i<result.length;i++){
+      const previous=result[(i+result.length-1)%result.length],current=result[i],next=result[(i+1)%result.length];
+      const first=sub(current,previous),second=sub(next,current),scale=Math.max(1,norm(first)*norm(second));
+      if(Math.abs(orient(previous,current,next))<=1e-10*scale&&dot([first[0],first[1]],[second[0],second[1]])>=-EPS){
+        result.splice(i,1);changed=true;break;
+      }
+    }
+  }
+  return result;
+}
 function normalizeSection(section,label) {
   const rings=section?.rings;
   if(!Array.isArray(rings)||!rings.length)throw new TypeError(`M13: ${label} must contain rings.`);
@@ -51,6 +65,7 @@ function normalizeSection(section,label) {
     let points=ring.points.map((p,i)=>Array.isArray(p)?[finite(p[0],`ring ${index+1} x`),finite(p[1],`ring ${index+1} y`)]:[finite(p.x,`ring ${index+1} x`),finite(p.y,`ring ${index+1} y`)]);
     if(points.length>3&&norm(sub(points[0],points.at(-1)))<EPS)points.pop();
     points=points.filter((point,i)=>norm(sub(point,points[(i+points.length-1)%points.length]))>=EPS);
+    points=simplifyRing(points);
     if(new Set(points.map(p=>p.join(","))).size<3)throw new Error("M13: ring has fewer than three unique points.");
     if(ringSelfIntersects(points))throw new Error("M13: ring self-intersects.");
     const a=area(points);if(Math.abs(a)<EPS)throw new Error("M13: ring area must be non-zero.");
