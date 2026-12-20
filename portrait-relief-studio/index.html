@@ -25,7 +25,7 @@ initializePlatformHeader("parametric3d");
 <main class="prs-shell">
   <section class="prs-intro">
     <div><span class="prs-kicker">GENERÁTOROK / PORTRÉ</span><h1>Portré dombormű készítő</h1><p>Helyi, JavaScript-alapú képelőkészítés, kézi maszkolás és mélységkorrekció.</p></div>
-    <span class="prs-status">M1–M7 GEOMETRIA · 3D NÉZET</span>
+    <span class="prs-status">PORTRÉ ELŐKÉSZÍTÉS · 3D MŰHELY</span>
   </section>
   <section class="prs-toolbar" aria-label="Projektműveletek">
     <button id="undoBtn" type="button" disabled>↶ Visszavonás</button>
@@ -39,6 +39,10 @@ initializePlatformHeader("parametric3d");
   </section>
   <section class="prs-workspace">
     <aside class="prs-panel">
+      <section class="prs-previews">
+        <article class="prs-preview-card"><header><h2>Előkészített portré</h2><span id="imageDimensions">Forráskép</span></header><div class="prs-canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><p id="sourcePlaceholder">A kiválasztott portré itt jelenik meg.</p></div></article>
+        <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia + kézi korrekció</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
+      </section>
       <section class="prs-group">
         <h2>1. Portré betöltése</h2>
         <label class="prs-upload" for="portraitFile"><span>＋</span><strong>Kép kiválasztása</strong><small>JPG, PNG vagy WebP · max. 30 MB · helyi feldolgozás</small></label>
@@ -92,7 +96,7 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="depthBrush">Ecsetméret <output id="depthBrushValue">24 px</output></label><input id="depthBrush" type="range" min="2" max="120" value="24"></div>
         <div class="prs-control"><label for="depthBrushValueInput">Festett mélység <output id="depthPaintValue">128 / 255</output></label><input id="depthBrushValueInput" type="range" min="0" max="255" value="128"></div>
         <p class="prs-hint">A mélységcsúszka a PNG értékeit a megadott milliméteres tartományhoz rendeli.</p>
-        <h3 class="prs-subheading">M3 · Fejlett mélységleképezés</h3>
+        <h3 class="prs-subheading">Részletgazdag mélység</h3>
         <label class="prs-control" for="depthMapping">Leképezési algoritmus
           <select id="depthMapping">
             <option value="linear">Lineáris tónus</option>
@@ -109,7 +113,7 @@ initializePlatformHeader("parametric3d");
         <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel; nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
       <section class="prs-group prs-layer-group">
-        <h2>7. M4 · Rétegkompozíció</h2>
+        <h2>7. Rétegek és maszkolás</h2>
         <p class="prs-hint">A rétegek a meglévő mélységtérképre épülnek. A rétegmaszk festése a forrásképen történik.</p>
         <label class="prs-control" for="layerSelect">Aktív réteg<select id="layerSelect"><option value="portrait">Fő portré</option></select></label>
         <div class="prs-button-row"><button id="addLayer" type="button">＋ Új réteg</button><button id="deleteLayer" type="button" disabled>Törlés</button></div>
@@ -122,7 +126,7 @@ initializePlatformHeader("parametric3d");
         <p class="prs-hint">A maszkfestéshez használd a fenti ecsetméretet és a „Háttér kijelölése / Maszk törlése” eszközöket. A réteg csak a maszkolt pixeleken módosítja a mélységet.</p>
       </section>
       <section class="prs-group prs-geometry-group">
-        <h2>8. M5–M7 · 3D geometria és keret</h2>
+        <h2>8. Dombormű és keret</h2>
         <div class="prs-control"><label for="reliefWidthMm">Dombormű szélessége (mm)</label><input id="reliefWidthMm" type="number" min="10" max="300" step="1" value="100"></div>
         <div class="prs-control"><label for="reliefHeightMm">Dombormű magassága (mm)</label><input id="reliefHeightMm" type="number" min="10" max="300" step="1" value="150"></div>
         <div class="prs-control"><label for="baseThicknessMm">Alapvastagság (mm)</label><input id="baseThicknessMm" type="number" min="0.8" max="20" step="0.2" value="2"></div>
@@ -143,25 +147,21 @@ initializePlatformHeader("parametric3d");
         <p id="geometryStatus" class="prs-statusline" role="status">A 3D geometria a kép betöltése után készíthető el.</p>
       </section>
       <section class="prs-group prs-quality-group">
-        <h2>9. Minőségértékelés</h2>
+        <h2>9. Minőségellenőrzés</h2>
         <p id="qualityStatus" class="prs-statusline" role="status">A geometria elkészítése után futtatható a topológiai ellenőrzés.</p>
         <p id="qualityScore">1–10 pontozás: előkészítve, jelenleg kikapcsolva – kalibráció szükséges.</p>
         <ul id="qualityFindings"><li>Vizuális portréminőség és nyomtathatóság még nincs pontozva.</li></ul>
         <p id="qualityCoverage" class="prs-muted">A mérés lefedettsége és korlátai itt jelennek meg.</p>
       </section>
       <section class="prs-group">
-        <h2>8. Export és állapot</h2>
+        <h2>10. Export és állapot</h2>
         <button id="downloadDepth" class="prs-primary" type="button" disabled>Mélységtérkép mentése PNG-ként</button>
         <p id="processingStatus" class="prs-statusline" role="status">Tölts be egy portréfotót a kezdéshez.</p>
       </section>
     </aside>
     <section class="prs-preview-column">
-      <section class="prs-previews">
-        <article class="prs-preview-card"><header><h2>Előkészített portré</h2><span id="imageDimensions">Forráskép</span></header><div class="prs-canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><p id="sourcePlaceholder">A kiválasztott portré itt jelenik meg.</p></div></article>
-        <article class="prs-preview-card"><header><h2>Mélységtérkép</h2><span>JS luminancia + kézi korrekció</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="depthCanvas" width="640" height="480"></canvas><p id="depthPlaceholder">A mélységtérkép előnézete.</p></div></article>
-      </section>
-      <article class="prs-preview-card prs-layer-preview"><header><h2>Rétegkompozíció előnézete</h2><span>M4 · alapmélység + rétegek</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="layerCanvas" width="640" height="480"></canvas><p id="layerPlaceholder">A rétegkompozíció a kép betöltése után jelenik meg.</p></div><p id="layerSummary" class="prs-muted">Nincs aktív rétegstack.</p></article>
-      <article class="prs-preview-card prs-3d-preview"><header><h2>3D dombormű és keret</h2><span>M5–M7 · mm-alapú hálók</span></header><div id="portrait3DViewport" class="prs-3d-viewport" aria-label="Interaktív 3D portré előnézet"></div><p class="prs-muted">Forgatás, nagyítás és pásztázás a 3D nézetben.</p></article>
+      <article class="prs-preview-card prs-layer-preview"><header><h2>Rétegkompozíció előnézete</h2><span>Alapmélység + rétegek</span></header><div class="prs-canvas-wrap depth-wrap"><canvas id="layerCanvas" width="640" height="480"></canvas><p id="layerPlaceholder">A rétegkompozíció a kép betöltése után jelenik meg.</p></div><p id="layerSummary" class="prs-muted">Nincs aktív rétegstack.</p></article>
+      <article class="prs-preview-card prs-3d-preview"><header><h2>3D dombormű és keret</h2><span>Milliméteralapú 3D hálók</span></header><div id="portrait3DViewport" class="prs-3d-viewport" aria-label="Interaktív 3D portré előnézet"></div><p class="prs-muted">Forgatás, nagyítás és pásztázás a 3D nézetben.</p></article>
       <section class="prs-analysis">
         <h2>Tónuseloszlás</h2><canvas id="histogramCanvas" width="512" height="100" aria-label="A feldolgozott kép tónushisztogramja"></canvas>
         <p id="analysisSummary">A hisztogram a látható képpontok fényességeloszlását mutatja.</p>
@@ -174,7 +174,7 @@ initializePlatformHeader("parametric3d");
       <div class="prs-note"><strong>Geometriai korlát:</strong> egyetlen 2D fotó luminanciájából számított mélységtérkép csak becslés. Nem állít elő rejtett térbeli információt vagy valódi arcrekonstrukciót. A jelenlegi M2 kézi maszkolást és mélységkorrekciót ad; 3D háló és STL/3MF export későbbi mérföldkő.</div>
     </section>
   </section>
-  <footer class="prs-footer">M1–M7 portré-előkészítés, zárt geometria és 3D előnézet · AI nélkül, helyben a böngészőben.</footer>
+  <footer class="prs-footer">Portré-előkészítés, zárt geometria és 3D előnézet · AI nélkül, helyben a böngészőben.</footer>
 </main>
 <script type="module" src="./portrait-relief-studio.js"></script>
 </body></html>
