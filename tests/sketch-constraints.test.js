@@ -70,3 +70,20 @@ test("M12 commits a solved sketch as a standard editable Vector Document polygon
   assert.equal(object.closed,true);
   assert.equal(object.points.length,4);
 });
+
+test("M12 fully constrains a four-edge rectangle from dimensions and orthogonality",()=>{
+  const width=20,height=15;
+  const sketch=createSketch({points:[
+    {id:"a",x:0,y:0},{id:"b",x:width,y:0},{id:"c",x:width,y:height},{id:"d",x:0,y:height}
+  ]});
+  addSketchConstraint(sketch,{type:"fixed",point:"a",x:0,y:0});
+  addSketchConstraint(sketch,{type:"horizontal",a:"a",b:"b"});
+  addSketchConstraint(sketch,{type:"vertical",a:"b",b:"c"});
+  addSketchConstraint(sketch,{type:"horizontal",a:"c",b:"d"});
+  addSketchConstraint(sketch,{type:"vertical",a:"d",b:"a"});
+  addSketchConstraint(sketch,{type:"distance",a:"a",b:"b",value:width});
+  addSketchConstraint(sketch,{type:"distance",a:"b",b:"c",value:height});
+  const result=solveSketch(sketch);
+  assert.equal(result.solved,true);
+  assert.equal(result.status,"fully-constrained");
+});
