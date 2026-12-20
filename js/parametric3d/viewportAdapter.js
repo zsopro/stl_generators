@@ -41,12 +41,12 @@ export class ParametricViewportAdapter {
     const live=new Set(scene.objects.map(item=>item.id));
     for(const [id,mesh] of this.objects){if(!live.has(id)){this.world.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();this.objects.delete(id);}}
     for(const item of scene.objects){
-      let mesh=this.objects.get(item.id);
-      if(!mesh||mesh.userData.geometryKey!==JSON.stringify([item.type,item.type==="mesh"?item.meshData:item.parameters])){
+      let mesh=this.objects.get(item.id);const geometryKey=JSON.stringify([item.type,item.type==="mesh"?item.meshData:item.parameters]);
+      if(!mesh||mesh.userData.geometryKey!==geometryKey){
         if(mesh){this.world.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
         const raw=item.type==="mesh"?buildPrimitiveGeometry("mesh",item.meshData):buildPrimitiveGeometry(item.type,item.parameters),geometry=new THREE.BufferGeometry();
         geometry.setAttribute("position",new THREE.BufferAttribute(new Float32Array(raw.positions),3));geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(raw.indices),1));geometry.computeVertexNormals();
-        const material=new THREE.MeshStandardMaterial({color:0xb7c94a,roughness:.48,metalness:.08});mesh=new THREE.Mesh(geometry,material);mesh.userData.parametricId=item.id;mesh.userData.geometryKey=JSON.stringify([item.type,item.parameters]);mesh.castShadow=true;mesh.receiveShadow=true;this.world.add(mesh);this.objects.set(item.id,mesh);
+        const material=new THREE.MeshStandardMaterial({color:0xb7c94a,roughness:.48,metalness:.08});mesh=new THREE.Mesh(geometry,material);mesh.userData.parametricId=item.id;mesh.userData.geometryKey=geometryKey;mesh.castShadow=true;mesh.receiveShadow=true;this.world.add(mesh);this.objects.set(item.id,mesh);
       }
       mesh.name=item.name;mesh.position.fromArray(item.transform.position);mesh.rotation.set(...item.transform.rotationDeg.map(v=>v*Math.PI/180));mesh.scale.fromArray(item.transform.scale);mesh.visible=item.visible;mesh.userData.locked=item.locked;
       mesh.material.color.set(item.color||"#B7C94A");
