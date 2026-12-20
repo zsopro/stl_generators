@@ -161,7 +161,13 @@ for(const id of ["mfgMaterialName","mfgMaterialThickness","mfgMaterialPower"])
  $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("Az anyagprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
 const openPanelButton=$("mfgOpenPanelBtn");
 openPanelButton?.addEventListener("click",()=>{
- const panel=$("manufacturingPanel");if(!panel)return;
- panel.scrollIntoView({behavior:"smooth",block:"start"});panel.classList.remove("is-targeted");void panel.offsetWidth;panel.classList.add("is-targeted");
+ const panel=$("manufacturingPanel"),inspector=$("lvInspector"),toggle=$("inspectorToggleBtn");
+ if(!panel)return;
+ if(inspector&&!inspector.classList.contains("is-open")){
+  inspector.classList.add("is-open");toggle?.setAttribute("aria-expanded","true");
+  if(toggle)toggle.textContent="Beállítások bezárása";
+ }
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ panel.classList.remove("is-targeted");void panel.offsetWidth;panel.classList.add("is-targeted");
 });
 loadProfiles();
