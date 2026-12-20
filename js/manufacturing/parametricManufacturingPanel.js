@@ -96,7 +96,7 @@ function renderEstimate(estimate){
  el.textContent="Geometriai becslés · térfogat: "+estimate.solidVolumeMm3+" mm³ · filament: "+length+" · tömeg: "+mass+" · elméleti idő-alsókorlát: "+time+". A valós szeletelési idő ettől jelentősen eltérhet.";
 }
 $("mfg3dSaveProfilesBtn").addEventListener("click",()=>{
- try{const {machine,material}=readProfiles();profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);
+ try{const machine=readMachineProfile(),material=readMaterialProfile();profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);machineDirty=false;materialDirty=false;
   activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;machineDirty=false;materialDirty=false;renderProfileSelects();invalidatePreflight("A nyomtató- és filamentprofil mentve a profilkönyvtárba.");
  }catch(error){status("Profilhiba: "+error.message);}
 });
