@@ -1,26 +1,56 @@
 import {normalizePrinterMachineProfile,normalizeMaterialProfile} from "./manufacturingProfiles.js";
+import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
 
 const $=id=>document.getElementById(id);
 const MACHINE_KEY="stl-generators.m09.3d-machine.v1";
 const MATERIAL_KEY="stl-generators.m09.3d-material.v1";
-let latestInput=null,latestPrepared=null;
+const profileStore=createManufacturingProfileStore();
+let activeMachineProfileId=null,activeMaterialProfileId=null,latestInput=null,latestPrepared=null;
 const status=message=>{$("mfg3dStatus").textContent=message;};
-function readProfiles(){
- const machine=normalizePrinterMachineProfile({id:"3d-machine-default",version:"1.0",type:"3d-printer",
-  name:$("mfg3dMachineName").value,buildVolumeMm:{x:+$("mfg3dBuildX").value,y:+$("mfg3dBuildY").value,z:+$("mfg3dBuildZ").value},
+function profileId(prefix,name){const slug=String(name||"profile").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile";return prefix+"-"+slug+"-"+Date.now().toString(36);}
+function invalidatePreflight(message="A beállítás megváltozott. Futtasd újra a 3D gyártási előellenőrzést."){
+ latestInput=null;latestPrepared=null;$("mfg3dExportBtn").disabled=true;status(message);
+}
+function readMachineProfile(id=activeMachineProfileId||"3d-machine-default"){
+ return normalizePrinterMachineProfile({id,version:"1.0",type:"3d-printer",name:$("mfg3dMachineName").value,
+  buildVolumeMm:{x:+$("mfg3dBuildX").value,y:+$("mfg3dBuildY").value,z:+$("mfg3dBuildZ").value},
   nozzleDiameterMm:+$("mfg3dNozzle").value,layerHeightMm:{min:+$("mfg3dLayerMin").value,max:+$("mfg3dLayerMax").value},
   maxVolumetricFlowMm3PerSec:+$("mfg3dFlow").value,requireClosedSolids:true});
- const material=normalizeMaterialProfile({id:"3d-material-default",version:"1.0",type:"filament",
-  name:$("mfg3dMaterialName").value,filamentDiameterMm:+$("mfg3dFilamentDiameter").value,densityGPerCm3:+$("mfg3dDensity").value});
- return {machine,material};
+}
+function readMaterialProfile(id=activeMaterialProfileId||"3d-material-default"){
+ return normalizeMaterialProfile({id,version:"1.0",type:"filament",name:$("mfg3dMaterialName").value,
+  filamentDiameterMm:+$("mfg3dFilamentDiameter").value,densityGPerCm3:+$("mfg3dDensity").value});
+}
+function readProfiles(){return {machine:readMachineProfile(),material:readMaterialProfile()};}
+function fillMachine(profile){
+ if(!profile)return;
+ activeMachineProfileId=profile.id;$("mfg3dMachineName").value=profile.name;
+ $("mfg3dBuildX").value=profile.buildVolumeMm.x;$("mfg3dBuildY").value=profile.buildVolumeMm.y;$("mfg3dBuildZ").value=profile.buildVolumeMm.z;
+ $("mfg3dNozzle").value=profile.nozzleDiameterMm;$("mfg3dLayerMin").value=profile.layerHeightMm.min;$("mfg3dLayerMax").value=profile.layerHeightMm.max;
+ $("mfg3dFlow").value=profile.maxVolumetricFlowMm3PerSec??12;
+}
+function fillMaterial(profile){
+ if(!profile)return;
+ activeMaterialProfileId=profile.id;$("mfg3dMaterialName").value=profile.name;
+ $("mfg3dFilamentDiameter").value=profile.filamentDiameterMm;$("mfg3dDensity").value=profile.densityGPerCm3??1.24;
+}
+function renderProfileSelects(){
+ const machineSelect=$("mfg3dMachineProfileSelect"),materialSelect=$("mfg3dMaterialProfileSelect");
+ const machines=profileStore.listMachineProfiles("3d-printer"),materials=profileStore.listMaterialProfiles("filament");
+ machineSelect.replaceChildren(...(machines.length?machines.map(p=>new Option(p.name,p.id)):[new Option("Nincs mentett nyomtatóprofil","")]));
+ materialSelect.replaceChildren(...(materials.length?materials.map(p=>new Option(p.name,p.id)):[new Option("Nincs mentett filamentprofil","")]));
+ machineSelect.value=activeMachineProfileId||"";materialSelect.value=activeMaterialProfileId||"";
+ $("mfg3dDeleteMachineProfileBtn").disabled=!activeMachineProfileId;$("mfg3dDeleteMaterialProfileBtn").disabled=!activeMaterialProfileId;
 }
 function loadProfiles(){
  try{
-  const machine=JSON.parse(localStorage.getItem(MACHINE_KEY)||"null"),material=JSON.parse(localStorage.getItem(MATERIAL_KEY)||"null");
-  if(machine){$("mfg3dMachineName").value=machine.name;$("mfg3dBuildX").value=machine.buildVolumeMm.x;$("mfg3dBuildY").value=machine.buildVolumeMm.y;$("mfg3dBuildZ").value=machine.buildVolumeMm.z;$("mfg3dNozzle").value=machine.nozzleDiameterMm;$("mfg3dLayerMin").value=machine.layerHeightMm.min;$("mfg3dLayerMax").value=machine.layerHeightMm.max;$("mfg3dFlow").value=machine.maxVolumetricFlowMm3PerSec??12;}
-  if(material){$("mfg3dMaterialName").value=material.name;$("mfg3dFilamentDiameter").value=material.filamentDiameterMm;$("mfg3dDensity").value=material.densityGPerCm3??1.24;}
+  if(!profileStore.listMachineProfiles("3d-printer").length){const legacy=JSON.parse(localStorage.getItem(MACHINE_KEY)||"null");if(legacy)profileStore.saveMachineProfile(legacy);}
+  if(!profileStore.listMaterialProfiles("filament").length){const legacy=JSON.parse(localStorage.getItem(MATERIAL_KEY)||"null");if(legacy)profileStore.saveMaterialProfile(legacy);}
+  fillMachine(profileStore.getActiveMachineProfile("3d-printer")||profileStore.listMachineProfiles("3d-printer")[0]);
+  fillMaterial(profileStore.getActiveMaterialProfile("filament")||profileStore.listMaterialProfiles("filament")[0]);
+  renderProfileSelects();
  }catch(error){status("A mentett profil nem olvasható: "+error.message);}
 }
 async function hashScene(scene){
@@ -28,40 +58,59 @@ async function hashScene(scene){
  return Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
 }
 async function buildInput(){
- const api=window.parametric3DStudio;
- if(!api)throw new Error("A Parametrikus 3D Studio még nem áll készen.");
- const scene=JSON.parse(JSON.stringify(api.getScene()));
- const asset=api.getAsset();
+ const api=window.parametric3DStudio;if(!api)throw new Error("A Parametrikus 3D Studio még nem áll készen.");
+ const scene=JSON.parse(JSON.stringify(api.getScene())),asset=api.getAsset();
  if(!asset.meshes?.length)throw new Error("Nincs exportálható, látható 3D objektum a jelenetben.");
- const layerHeightMm=+$("mfg3dLayerHeight").value;
- const {machine,material}=readProfiles();
- const sourceId=String(scene.id||scene.name||"parametric-scene");
- const sourceHash=await hashScene(scene);
- const operations=asset.meshes.map((mesh,index)=>({id:"3d-op-"+(index+1),type:"3d-print",objectIds:[mesh.id],
-  settings:{layerHeightMm},order:index}));
+ const layerHeightMm=+$("mfg3dLayerHeight").value,{machine,material}=readProfiles();
+ const sourceId=String(scene.id||scene.name||"parametric-scene"),sourceHash=await hashScene(scene);
+ const operations=asset.meshes.map((mesh,index)=>({id:"3d-op-"+(index+1),type:"3d-print",objectIds:[mesh.id],settings:{layerHeightMm},order:index}));
  const job=createManufacturingJob({id:"3d-job-"+Date.now(),name:scene.name||"3D gyártási feladat",process:"3d-print",
   source:{type:"parametric-scene",id:sourceId,version:scene.schemaVersion,hash:sourceHash},
   machineProfile:{id:machine.id,version:machine.version},materialProfile:{id:material.id,version:material.version},operations});
  return {job,machineProfile:machine,materialProfile:material,payload:{asset,sourceId,sourceHash,layerHeightMm}};
 }
 function renderIssues(prepared){
- const list=$("mfg3dIssues");list.replaceChildren();
- const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
+ const list=$("mfg3dIssues");list.replaceChildren();const items=[...(prepared.validation?.errors||[]),...(prepared.validation?.warnings||[])];
  for(const item of items){const li=document.createElement("li");li.textContent=(item.severity==="warning"?"Figyelmeztetés: ":"Hiba: ")+item.message;list.append(li);}
  if(!items.length){const li=document.createElement("li");li.textContent="Nem találtam előellenőrzési hibát.";list.append(li);}
 }
 function renderEstimate(estimate){
- const el=$("mfg3dEstimate");
- if(!estimate){el.textContent="Nincs becslés.";return;}
+ const el=$("mfg3dEstimate");if(!estimate){el.textContent="Nincs becslés.";return;}
  const mass=estimate.estimatedMaterialMassG==null?"nem számítható":estimate.estimatedMaterialMassG+" g";
  const length=estimate.estimatedFilamentLengthMm==null?"nem számítható":estimate.estimatedFilamentLengthMm+" mm";
  const time=estimate.estimatedTimeLowerBoundSeconds==null?"nem számítható":Math.floor(estimate.estimatedTimeLowerBoundSeconds/60)+" perc "+estimate.estimatedTimeLowerBoundSeconds%60+" mp";
  el.textContent="Geometriai becslés · térfogat: "+estimate.solidVolumeMm3+" mm³ · filament: "+length+" · tömeg: "+mass+" · elméleti idő-alsókorlát: "+time+". A valós szeletelési idő ettől jelentősen eltérhet.";
 }
 $("mfg3dSaveProfilesBtn").addEventListener("click",()=>{
- try{const {machine,material}=readProfiles();localStorage.setItem(MACHINE_KEY,JSON.stringify(machine));localStorage.setItem(MATERIAL_KEY,JSON.stringify(material));
-  latestInput=null;latestPrepared=null;$("mfg3dExportBtn").disabled=true;status("A nyomtató- és filamentprofil helyben elmentve.");
+ try{const {machine,material}=readProfiles();profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);
+  activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;renderProfileSelects();invalidatePreflight("A nyomtató- és filamentprofil mentve a profilkönyvtárba.");
  }catch(error){status("Profilhiba: "+error.message);}
+});
+$("mfg3dNewMachineProfileBtn").addEventListener("click",()=>{
+ try{const machine=readMachineProfile(profileId("3d-machine",$("mfg3dMachineName").value));profileStore.saveMachineProfile(machine);
+  fillMachine(machine);renderProfileSelects();invalidatePreflight("Új nyomtatóprofil létrehozva és aktiválva.");
+ }catch(error){status("Nyomtatóprofil-hiba: "+error.message);}
+});
+$("mfg3dNewMaterialProfileBtn").addEventListener("click",()=>{
+ try{const material=readMaterialProfile(profileId("filament",$("mfg3dMaterialName").value));profileStore.saveMaterialProfile(material);
+  fillMaterial(material);renderProfileSelects();invalidatePreflight("Új filamentprofil létrehozva és aktiválva.");
+ }catch(error){status("Filamentprofil-hiba: "+error.message);}
+});
+$("mfg3dMachineProfileSelect").addEventListener("change",event=>{
+ if(!event.target.value)return;try{fillMachine(profileStore.setActiveMachineProfile(event.target.value));invalidatePreflight("Nyomtatóprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+});
+$("mfg3dMaterialProfileSelect").addEventListener("change",event=>{
+ if(!event.target.value)return;try{fillMaterial(profileStore.setActiveMaterialProfile(event.target.value));invalidatePreflight("Filamentprofil váltva. Futtasd újra az előellenőrzést.");}catch(error){status(error.message);}
+});
+$("mfg3dDeleteMachineProfileBtn").addEventListener("click",()=>{
+ if(!activeMachineProfileId||!window.confirm("Törlöd az aktív nyomtatóprofilt?"))return;
+ profileStore.deleteMachineProfile(activeMachineProfileId);const next=profileStore.getActiveMachineProfile("3d-printer");if(next)fillMachine(next);else activeMachineProfileId=null;
+ renderProfileSelects();invalidatePreflight("Nyomtatóprofil törölve.");
+});
+$("mfg3dDeleteMaterialProfileBtn").addEventListener("click",()=>{
+ if(!activeMaterialProfileId||!window.confirm("Törlöd az aktív filamentprofilt?"))return;
+ profileStore.deleteMaterialProfile(activeMaterialProfileId);const next=profileStore.getActiveMaterialProfile("filament");if(next)fillMaterial(next);else activeMaterialProfileId=null;
+ renderProfileSelects();invalidatePreflight("Filamentprofil törölve.");
 });
 $("mfg3dPreflightBtn").addEventListener("click",async()=>{
  const button=$("mfg3dPreflightBtn");button.disabled=true;status("3D gyártási előellenőrzés folyamatban…");
@@ -72,20 +121,19 @@ $("mfg3dPreflightBtn").addEventListener("click",async()=>{
  finally{button.disabled=false;}
 });
 $("mfg3dExportBtn").addEventListener("click",async()=>{
- if(!latestInput||!latestPrepared?.readyForExport)return;
- const button=$("mfg3dExportBtn");button.disabled=true;
+ if(!latestInput||!latestPrepared?.readyForExport)return;const button=$("mfg3dExportBtn");button.disabled=true;
  try{
-  const api=window.parametric3DStudio,currentScene=api?.getScene();
-  const {machine,material}=readProfiles();
+  const api=window.parametric3DStudio,currentScene=api?.getScene(),{machine,material}=readProfiles();
   if(!currentScene||await hashScene(currentScene)!==latestInput.payload.sourceHash||
-    JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
-   latestInput=null;latestPrepared=null;status("A jelenet vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
+   JSON.stringify(machine)!==JSON.stringify(latestInput.machineProfile)||JSON.stringify(material)!==JSON.stringify(latestInput.materialProfile)){
+   invalidatePreflight("A jelenet vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
   }
   const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfg3dExportFormat").value);
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download=result.filename;anchor.click();
-  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-  status("Export elkészült: "+result.filename+" · SHA-256: "+result.artifact.sha256);
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);status("Export elkészült: "+result.filename+" · SHA-256: "+result.artifact.sha256);
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}
  finally{button.disabled=!latestPrepared?.readyForExport;}
 });
+for(const id of ["mfg3dMachineName","mfg3dBuildX","mfg3dBuildY","mfg3dBuildZ","mfg3dNozzle","mfg3dLayerMin","mfg3dLayerMax","mfg3dFlow","mfg3dMaterialName","mfg3dFilamentDiameter","mfg3dDensity","mfg3dLayerHeight"])
+ $(id).addEventListener("input",()=>{if(latestPrepared)invalidatePreflight();});
 loadProfiles();
