@@ -28,6 +28,10 @@ test("Parametric 3D Studio supports viewport, editing, history and real GLB expo
   await expect(page.locator("#objectCount")).toHaveText("2");
   await page.locator("#deleteBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
+  const sketchPrompts=["20","15","10"];
+  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(sketchPrompts.shift()||"10");else await dialog.dismiss();});
+  await page.locator("#sketchRectangleBtn").click();
+  await expect(page.locator("#objectCount")).toHaveText("2");
   await page.locator("#openExportManagerBtn").click();
   await expect(page.locator("#exportManagerDialog")).toBeVisible();
   await expect(page.locator("#exportFormatSelect option[value='glb']")).toHaveCount(1);
@@ -91,4 +95,35 @@ test("M08 portrait editor generates a 3D relief and validates 3MF before downloa
   expect(download.suggestedFilename()).toMatch(/\.3mf$/i);
   await expect(page.locator("#processingStatus")).toContainText("3MF export elkészült", {timeout:30000});
   expect(pageErrors).toEqual([]);
+});
+
+const profileHandoff=()=>({
+  schemaVersion:1,source:"vector-editor",name:"Browser profile",objectIds:["profile-1"],
+  document:{
+    version:9,name:"Browser profile",width:100,height:100,units:"mm",
+    layers:[{id:"layer-1",name:"Base",color:"#60a5fa",visible:true,locked:false}],
+    activeLayerId:"layer-1",nextLayerId:2,nextId:2,nextGroupId:1,
+    objects:[{id:"profile-1",type:"compoundPath",name:"Browser profile",layerId:"layer-1",visible:true,locked:false,
+      rings:[{id:"profile-1-outer",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}]}]
+  }
+});
+
+test("M13 Sweep and Loft actions are available from the Vector Editor handoff",async({page})=>{
+  await page.addInitScript(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+  await page.goto("/parametric-3d-studio.html");
+  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+  expect(await page.locator("#vectorSweepBtn").isEnabled()).toBe(true);
+  const prompts=["0,0,0; 0,0,20; 10,0,30"];
+  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(prompts.shift());else await dialog.dismiss();});
+  await page.locator("#vectorSweepBtn").click();
+  await expect(page.locator("#objectCount")).toHaveText("1");
+  await expect(page.locator("#vectorSweepBtn")).toBeDisabled();
+
+  await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+  await page.reload();
+  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+  const loftPrompts=["20","1.5"];
+  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(loftPrompts.shift());else await dialog.dismiss();});
+  await page.locator("#vectorLoftBtn").click();
+  await expect(page.locator("#objectCount")).toHaveText("1");
 });
