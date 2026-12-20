@@ -113,3 +113,11 @@ portrait-relief-studio/
 - A meglévő `js/stlGenericExporter.js` és `js/threeMFGenericExporter.js` végzi a csomagolást; új formátum-specifikus exportmotor nem készült.
 - A szerkesztő az exportot blokkolja QAE kritikus topológiai hiba és `interference` / `invalid` keretillesztés esetén.
 - A QAE továbbra is részleges: vizuális portréminőség, falvastagság, túlnyúlás, önmetszés és nyomtatóprofil szerinti alkalmasság nem igazolt.
+
+
+## 2026-12-20 – M8 exportvalidálás és M10 kapcsolódó Vector Engine modul
+
+- M8: a szerkesztő a közös `validateThreeMFBlob()` validátorral ellenőrzi a 3MF csomagot a letöltés előtt; az STL/3MF round-trip regresszió a `tests/portrait-relief-studio.test.js` fájlban található.
+- M8: a pontozási profil előkészített, de kalibráció hiányában inaktív. Böngészős/WebGL, mobil és slicer elfogadás továbbra is külső kiadási kapu.
+- M10 nem a Portré Relief Studio saját modulja: a Vector Engine profilkonverziója a `js/vector/vectorToCompoundProfile.js` és a publikus `VectorEngine.convertToCompoundProfiles()` API útvonalon érhető el.
+- M10 tesztek: `tests/vector-to-compound-profile.test.js`; a részletes mérföldkőleírás a `M07 Vector Engine.md` végén található.
