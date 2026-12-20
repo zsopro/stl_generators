@@ -98,8 +98,8 @@ function renderIssues(prepared){
 }
 $("mfgSaveProfilesBtn").addEventListener("click",()=>{
  try{
-  const {machine,material}=readProfiles();
-  profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);
+  const machine=readMachineProfile(),material=readMaterialProfile();
+  profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);machineDirty=false;materialDirty=false;
   activeMachineProfileId=machine.id;activeMaterialProfileId=material.id;machineDirty=false;materialDirty=false;renderProfileSelects();invalidatePreflight("A gép- és anyagprofil mentve a profilkönyvtárba.");
  }catch(error){status("Profilhiba: "+error.message);}
 });
