@@ -33,7 +33,8 @@ test("profile store creates, lists, activates and deletes multiple machine and m
  assert.equal(store.deleteMachineProfile("printer-a"),true);
  assert.equal(store.getActiveMachineProfile().id,"printer-b");
  assert.equal(store.deleteMaterialProfile("pla"),true);
- assert.equal(store.getActiveMaterialProfile(),null);
+ assert.equal(store.getActiveMaterialProfile().id,"plywood");
+ assert.equal(store.getActiveMaterialProfile("filament"),null);
 });
 
 test("profile store replaces a profile with the same id and returns defensive copies",()=>{
