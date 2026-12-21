@@ -2,7 +2,7 @@ import {
   createDefaultEditState, transformRgba, cropRgba,
   paintDepth, paintMask, calculateHistogram
 } from "./core/portraitImageEngine.js";
-import { runPortraitImagePipeline } from "./core/portraitImageWorkerClient.js";
+import { runPortraitImagePipeline, cancelPortraitProcessing } from "./core/portraitImageWorkerClient.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
@@ -329,6 +329,13 @@ function schedulePortrait3DPreview(delay = 220) {
   }, delay);
 }
 function schedulePortraitRender(delay = 70) {
+  renderToken++;
+  cancelPortraitProcessing();
+  if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
+  previewGenerationToken++;
+  lastGeneratedMesh = null;
+  $("exportSTL").disabled = true;
+  $("export3MF").disabled = true;
   if (renderTimer) clearTimeout(renderTimer);
   setStatus("Kép feldolgozása…");
   renderTimer = setTimeout(() => {
