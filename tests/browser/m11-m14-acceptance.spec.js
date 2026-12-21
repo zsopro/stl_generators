@@ -246,6 +246,8 @@ test("M07 browser SVG import handles arc paths, nested transforms and inherited 
  expect(imported.types).toEqual(["bezier","polygon","polygon"]);
  expect(imported.fill).toBe("#336699");
  expect(imported.stroke).toBe("#112233");
+ expect(imported.objects[2].points[0].x).toBe(45);
+ expect(imported.objects[0].strokeWidth).toBe(1.5);
  expect(imported.curve).toBe(true);
  expect(imported.warnings).toEqual([]);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm"><path d="M0 0 A8 8 0 0 1 8 8 Z"/></svg>';
