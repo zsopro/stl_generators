@@ -45,5 +45,9 @@ jobs:
       - name: Run portrait engine tests
         run: node --test tests/portrait-relief-studio.test.js
 
+      - name: Install browser test dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Run portrait relief browser acceptance
         run: npm run test:portrait-relief:browser
