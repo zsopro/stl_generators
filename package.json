@@ -21,7 +21,8 @@
     "test:manufacturing": "node --test tests/manufacturing-pipeline.test.js tests/manufacturing-panel.test.js tests/parametric-manufacturing-panel.test.js tests/manufacturing-profile-store.test.js tests/manufacturing-preflight-guard.test.js tests/parametric-geometry-validation.test.js",
     "test:browser": "playwright test",
     "test:portrait-relief:browser": "playwright test --config=playwright.portrait.config.js",
-    "test:photo-restoration": "node --test tests/photo-restoration-phr00.test.js"
+    "test:photo-restoration": "node --test tests/photo-restoration-phr00.test.js tests/photo-restoration-phr01-11.test.js",
+    "test:photo-restoration-engine": "node --test tests/photo-restoration-phr01-11.test.js"
   },
   "dependencies": {
     "polygon-clipping": "0.15.7",
