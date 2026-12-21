@@ -218,3 +218,15 @@ Az első M08 exportteszt-futtatás 44/46 tesztnél megállt. A két új exportte
 - A böngészős teszt ellenőrzi a topológiai panelt, az export engedélyezését, majd a 3MF letöltési útvonalat. A 3MF validálás a letöltés előtt a tényleges böngészős DOMParserrel fut.
 - A M14 browser workflow 50627746261 futásában az M08 Portré Relief Studio böngészős generálás + 3MF export teszt sikeres volt. Ugyanebben a teljes M11–M14 csomagban más, Manifold WASM runtime-hoz kötött tesztek hibáztak; ez nem az M08 teszt hibája.
 - Az automatizált M8 kapu teljesült. A külső slicerben végzett, valós nyomtatási próba és a felhasználói mobilos elfogadás továbbra is kiadás előtti kézi ellenőrzés.
+
+## 2026-12-21 – M9 stabilizálás és böngészős elfogadási kapu
+
+- A képvezérlők input eseményei 70 ms-os összevonással indítják a feldolgozást, így a gyors csúszka-mozgatás nem indít minden köztes értékre külön Worker-feladatot.
+- A 3D preview újragenerálása 220 ms-os debounce-ot kapott; a geometriai vezérlők módosítása 80 ms után frissít. A régi mesh azonnal érvénytelenedik, ezért a felhasználó nem tud korábbi kép-/geometriaállapotból exportálni.
+- A párhuzamos 3D frissítések generációs tokennel védettek; egy későn befejeződő viewport-betöltés nem írhatja felül az újabb állapotot.
+- A kritikus keretillesztési állapotok (invalid/interference) a minőségi blokkolás mellett az exportgombokat is letiltják.
+- Új Node regresszió ellenőrzi a képsorok és a 3D Y-tengely irányának megfelelését, valamint a pozitív előjeles térfogatot.
+- Új Playwright elfogadási csomag: mobil viewport vízszintes túlcsordulás, élő kép-előnézet frissülése, IndexedDB mentés/visszatöltés, 3D viewport, koordinátairány, STL és 3MF letöltés.
+- A dedikált böngészős teszt külön konfigurációt és CI lépést kapott, így nem keveredik az M11–M14 más moduljainak tesztjeivel.
+
+**Nyitott külső kapu:** Android fizikai készülékes érintéses ellenőrzés és külső szeletelőprogramban végzett próbaszeletelés. Ezeket a GitHub Actions Chromium-teszt nem tudja hitelesen helyettesíteni.
