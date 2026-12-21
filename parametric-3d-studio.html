@@ -191,7 +191,14 @@
       </div>
     </section>
   </dialog>
-\n  <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
+\n  <dialog class="m13-editor-dialog" id="m13EditorDialog" aria-labelledby="m13EditorTitle">
+    <section class="m13-editor-shell"><header class="sketch-editor-header"><div><small>M13 · TÉRBELI MŰVELETEK</small><h2 id="m13EditorTitle">Sweep / Loft szerkesztő</h2><p id="m13EditorDescription">Útvonal vagy keresztmetszeti állomások szerkesztése.</p></div><button type="button" id="m13EditorClose" class="tool-btn">Bezárás</button></header>
+      <div id="m13SweepEditor" class="m13-editor-body"><button type="button" id="m13AddPathPoint" class="tool-btn">Útvonalpont felvétele</button><svg id="m13PathCanvas" viewBox="0 0 100 100" role="img" aria-label="Sweep útvonal előnézet"></svg><div id="m13PathPoints" class="m13-point-list"></div><p class="sketch-editor-help">Kapcsold be a pontfelvételt, majd kattints a vászonra. A pontok X/Y/Z koordinátái külön is módosíthatók.</p></div>
+      <div id="m13LoftEditor" class="m13-editor-body" hidden><div id="m13Stations" class="m13-stations"></div><button type="button" id="m13AddStation" class="tool-btn">+ Állomás hozzáadása</button><svg id="m13LoftPreview" viewBox="0 0 100 100" role="img" aria-label="Loft állomások előnézete"></svg><p class="sketch-editor-help">Minden állomás ugyanazt a forrásprofilt használja; a Z pozíció, XY méretarány és elfordulás állítható.</p></div>
+      <p id="m13EditorStatus" role="status" aria-live="polite">Kész az útvonal szerkesztésére.</p><div class="m13-editor-footer"><button type="button" id="m13EditorSave" class="btn-primary">Geometria létrehozása</button></div>
+    </section>
+  </dialog>
+  <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
   <script type="module" src="./js/manufacturing/parametricManufacturingPanel.js"></script>
 </body>
 </html>
