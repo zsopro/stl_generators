@@ -12,6 +12,7 @@ import {ContextMenu} from "../interaction/contextMenu.js";
 import {InteractionCore} from "../interaction/interactionCore.js";
 import {createVectorEngineInteractionAdapter} from "../interaction/adapters/vectorEngine.js";
 import {consumeM06VectorHandoff} from "./m06ImportBridge.js";
+import {parseSvgToVectorObjects} from "./svgImport.js";
 import {convertVectorObjectsToCompoundProfiles} from "./vectorToCompoundProfile.js";
 const $=id=>document.getElementById(id),svg=$("vectorCanvas"),art=$("artLayer"),selection=$("selectionLayer");
 const engine=createVectorEngine();let doc=engine.getDocument(),tool="select",selected=null,selectedIds=[],selectedNode=null,drag=null,drawing=null,zoom=1,baseCanvasWidth=0,baseCanvasHeight=0,panState=null,spaceHeld=false;
@@ -310,7 +311,18 @@ $("layerList").addEventListener("change",e=>{const input=e.target.closest('[data
 $("saveProjectBtn").onclick=()=>{engine.transact(()=>{doc.name=$("projectName").value;});download(engine.serialize(),safeName(doc.name)+".lvp","application/json");$("saveState").textContent="Mentve";status("A szerkeszthető projektfájl elkészült.");};
 $("openProjectBtn").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{if(!e.target.files?.[0])return;doc=engine.loadProject(await e.target.files[0].text());resetSelection();refresh();fitCanvas();$("saveState").textContent="Projekt megnyitva";status("Projekt betöltve.");}catch(err){status("Projekt nem nyitható meg: "+err.message);}e.target.value="";};
 $("exportSvgBtn").onclick=()=>download(exportSvg(doc),safeName(doc.name)+".svg","image/svg+xml");$("importSvgBtn").onclick=()=>$("svgFile").click();
-$("svgFile").onchange=async e=>{try{const xml=new DOMParser().parseFromString(await e.target.files[0].text(),"image/svg+xml");if(xml.querySelector("parsererror")||xml.documentElement.localName!=="svg")throw Error("Nem érvényes SVG.");const nodes=[...xml.querySelectorAll(":scope > rect,:scope > circle,:scope > ellipse,:scope > line,:scope > polyline")];engine.transact(()=>{for(const n of nodes){const a=n.attributes,tag=n.localName;let o;if(tag==="rect")o=addObject(doc,{type:"rect",x:+a.x?.value||0,y:+a.y?.value||0,w:+a.width?.value||0,h:+a.height?.value||0});else if(tag==="circle"||tag==="ellipse"){const rx=+(a.rx?.value||a.r?.value||0),ry=+(a.ry?.value||a.r?.value||0);o=addObject(doc,{type:"ellipse",x:(+a.cx?.value||0)-rx,y:(+a.cy?.value||0)-ry,w:rx*2,h:ry*2});}else if(tag==="line")o=addObject(doc,{type:"line",x:+a.x1?.value||0,y:+a.y1?.value||0,w:(+a.x2?.value||0)-(+a.x1?.value||0),h:(+a.y2?.value||0)-(+a.y1?.value||0)});else{const vals=(a.points?.value||"").trim().split(/[ ,]+/).map(Number),points=[];for(let i=0;i+1<vals.length;i+=2)if(Number.isFinite(vals[i])&&Number.isFinite(vals[i+1]))points.push({x:vals[i],y:vals[i+1]});o=addObject(doc,{type:"polyline",points});}o.stroke=a.stroke?.value||"#111827";o.fill=a.fill?.value||"none";o.strokeWidth=+(a["stroke-width"]?.value||.5);}});refresh();status(nodes.length+" SVG objektum importálva. Támogatott: rect, circle, ellipse, line, polyline.");}catch(err){status("SVG import hiba: "+err.message);}e.target.value="";};
+$("svgFile").onchange=async e=>{
+ try{
+  const file=e.target.files?.[0];if(!file)return;
+  const imported=parseSvgToVectorObjects(await file.text(),{layerId:doc.activeLayerId});
+  if(!imported.objects.length)throw new Error(imported.warnings.join(" ")||"Az SVG nem tartalmaz importálható geometriát.");
+  engine.transact(()=>{for(const object of imported.objects)addObject(doc,object);});
+  refresh();
+  const notes=imported.warnings.length?" Figyelmeztetés: "+imported.warnings.join("; "):"";
+  status(imported.objects.length+" SVG objektum importálva (útvonalak, alakzatok, csoportok, transzformációk)."+notes);
+ }catch(err){status("SVG import hiba: "+err.message);}
+ e.target.value="";
+};
 function safeName(s){return String(s||"vektorterv").replace(/[^\p{L}\p{N}_-]+/gu,"-").slice(0,60)||"vektorterv"}function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function importM06VectorHandoff(){
  let imported;
