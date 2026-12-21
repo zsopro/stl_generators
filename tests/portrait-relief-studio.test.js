@@ -11,6 +11,7 @@ import {
 import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
+import { analyzePortraitReferenceQuality, recommendPortraitReferenceSettings } from "../portrait-relief-studio/core/portraitReferenceOptimizer.js";
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relief-studio/core/portraitReliefMeshBuilder.js";
@@ -605,4 +606,42 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
     if(previousParser)Object.defineProperty(globalThis,"DOMParser",previousParser);
     else delete globalThis.DOMParser;
   }
+});
+
+
+test("M10 reference optimizer supports color and grayscale and returns bounded deterministic settings",()=>{
+  const color=fixture(32,24);
+  for(let p=0;p<color.width*color.height;p++){
+    const i=p*4,x=p%color.width,y=Math.floor(p/color.width);
+    color.data[i]=Math.round(70+x*4);
+    color.data[i+1]=Math.round(65+y*5);
+    color.data[i+2]=Math.round(80+(x+y)*2);
+    color.data[i+3]=255;
+  }
+  const first=recommendPortraitReferenceSettings(color);
+  const second=recommendPortraitReferenceSettings(color);
+  assert.deepEqual(first.settings,second.settings);
+  assert.equal(first.profileId,"portrait-relief.reference-quality.v1");
+  assert.equal(first.guarantees.supportsColorAndGrayscale,true);
+  assert.equal(first.guarantees.faceLandmarksDetected,false);
+  assert.ok(first.settings.spikeSuppression>=0&&first.settings.spikeSuppression<=100);
+  assert.ok(first.settings.edgePreserve>=0&&first.settings.edgePreserve<=100);
+  const gray=fixture(32,24);
+  const grayAnalysis=analyzePortraitReferenceQuality(gray);
+  assert.equal(grayAnalysis.inputKind,"grayscale-or-low-saturation");
+  assert.equal(grayAnalysis.sampledPixels,32*24);
+  assert.ok(grayAnalysis.dynamicRange>=0&&grayAnalysis.dynamicRange<=255);
+  assert.throws(()=>recommendPortraitReferenceSettings({width:1,height:1,data:new Uint8Array(2)}),/RGBA/);
+});
+
+test("M10 isolated spike suppression reduces a single-pixel depth outlier without changing the baseline mode",()=>{
+  const image={width:9,height:9,data:new Uint8ClampedArray(9*9*4)};
+  for(let p=0;p<81;p++){const i=p*4;image.data[i]=image.data[i+1]=image.data[i+2]=120;image.data[i+3]=255;}
+  const center=(4*9+4)*4;
+  image.data[center]=image.data[center+1]=image.data[center+2]=255;
+  const baseline=buildAdvancedDepthMap(image,{depthMapping:"linear"});
+  const suppressed=buildAdvancedDepthMap(image,{depthMapping:"linear",spikeSuppression:100});
+  assert.ok(suppressed.depth[40]<baseline.depth[40]);
+  assert.equal(baseline.depth[0],suppressed.depth[0]);
+  assert.ok(suppressed.depth.every(Number.isFinite));
 });
