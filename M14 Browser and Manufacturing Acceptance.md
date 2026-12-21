@@ -45,3 +45,11 @@ Vizsgált commit: `7df7d2182d60ed6cfacbd3a88e7a684cbe8aa09e` (`feature/multicolo
 - Ugyanezen a commiton az M09 Manufacturing Pipeline, M06 image analysis, M07 Vector Engine, Laser Vector Editor és Platform UI workflow-k is sikeresek.
 
 **A CI által igazolt határ:** a mobil teszt Chromium 390×844 viewportot emulál; ez nem fizikai Android-eszközös érintéses elfogadás. A Bambu Studio vagy más külső szeletelőprogram próbaszeletelése, a célgépen történő fájlmegnyitás és a fizikai nyomtatás továbbra is külső, kézi elfogadási kapu. A CI ezeket nem tudja hitelesen helyettesíteni.
+
+## Új M11–M12 felületi elfogadási esetek – 2026-12-21
+
+A böngészős elfogadási csomaghoz két új UI-folyamat került hozzá:
+- M12: interaktív Sketch megnyitása, négy pont felvétele, pontok kijelölése, vízszintes kényszer felvétele, solver futtatása és Manifold WASM 3D extrudálás.
+- M11: kapcsolt forrásprofil megnyitása a közös Sketch szerkesztőben, egy kontúrpont módosítása, solver futtatása, majd a meglévő 3D jelenetobjektum újragenerálása.
+
+**Ellenőrzési státusz:** a tesztek és a felületkód bekerült a feature/multicolor-3mf ágba. Ehhez a legutóbbi módosításcsomaghoz a GitHub Actions futási eredménye nem volt lekérdezhető, ezért a két új eset sikeres futását még nem állítjuk. A korábbi 11/11-es M14 eredmény a korábban vizsgált commitra vonatkozik, nem erre az új kódra.
