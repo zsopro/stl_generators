@@ -125,7 +125,7 @@ const profileHandoff=()=>({
 });
 
 test("M13 visual Sweep path and Loft station editors build valid solids",async({page})=>{
- const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ let stage="initial";const pageErrors=[];page.on("pageerror",error=>pageErrors.push(stage+": "+error.message));
  await page.addInitScript(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
  await page.goto("/parametric-3d-studio.html");
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
@@ -137,13 +137,14 @@ test("M13 visual Sweep path and Loft station editors build valid solids",async({
  await page.mouse.click(pathBounds.x+pathBounds.width*.2,pathBounds.y+pathBounds.height*.5);
  await page.mouse.click(pathBounds.x+pathBounds.width*.8,pathBounds.y+pathBounds.height*.5);
  await expect(page.locator("#m13PathPoints .m13-point-row")).toHaveCount(2);
- await page.locator("#m13EditorSave").click();
+ stage="sweep";await page.locator("#m13EditorSave").click();
  await expect(page.locator("#m13EditorDialog")).toBeHidden();
  await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
  await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
  await page.reload();
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
- await page.locator("#vectorLoftBtn").click();
+ stage="loft";await page.locator("#vectorLoftBtn").click();
  await expect(page.locator("#m13LoftEditor")).toBeVisible();
  const stationInputs=page.locator("#m13Stations input");
  await stationInputs.nth(3).fill("25");await stationInputs.nth(4).fill("1.5");
