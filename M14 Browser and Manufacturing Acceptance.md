@@ -33,3 +33,15 @@ A CI zöld eredménye igazolja az automatizált tesztkörnyezetet. A célgépen 
 - M09 3D böngészős elfogadás: Parametric Scene → Generic Asset, profilmentés, preflight, STL és 3MF letöltés sikeres.
 - M09 Node szerződés-/profil-/geometria tesztek: 23/23 sikeres; M09 modul szintaxisellenőrzés sikeres.
 - Ez nem igazolja a cél-szeletelővel végzett vagy fizikai nyomtatási eredményt; ezek a kézi elfogadási lista szerint maradnak nyitva.
+
+## Legfrissebb elfogadási futás – 2026-12-21
+
+Vizsgált commit: `7df7d2182d60ed6cfacbd3a88e7a684cbe8aa09e` (`feature/multicolor-3mf`).
+
+- M14 valós Chromium/Playwright elfogadás: **11/11 teszt sikeres**.
+- A 11. teszt a Parametric 3D Studio 390×844 mobil viewportját ellenőrzi: a vászon látható és használható, az Alakzatok és Inspector panelek megnyithatók/bezárhatók, az alakzat hozzáadható, nincs vízszintes dokumentum-túlcsordulás, és nem keletkezik böngészőoldali JavaScript-hiba.
+- A korábbi 10 teszt továbbra is lefedi az M11–M14 Manifold WASM core folyamatot, a Parametric 3D Studio szerkesztését és STL exportját, az M10 profilkonverziót, az M08 relief 3MF exportot, az M13 Sweep/Loft műveleteket, az M11 élő profilkapcsolatot, az M09 lézeres és 3D gyártás-előkészítést, valamint az M07 SVG importot.
+- A 3D generator regression workflow sikeres: Parametric regresszió, teljes `npm test`, független exportfájl-validáció és a kijelölt JavaScript modulok szintaxisellenőrzése.
+- Ugyanezen a commiton az M09 Manufacturing Pipeline, M06 image analysis, M07 Vector Engine, Laser Vector Editor és Platform UI workflow-k is sikeresek.
+
+**A CI által igazolt határ:** a mobil teszt Chromium 390×844 viewportot emulál; ez nem fizikai Android-eszközös érintéses elfogadás. A Bambu Studio vagy más külső szeletelőprogram próbaszeletelése, a célgépen történő fájlmegnyitás és a fizikai nyomtatás továbbra is külső, kézi elfogadási kapu. A CI ezeket nem tudja hitelesen helyettesíteni.
