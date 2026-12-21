@@ -1,0 +1,5 @@
+/** File-ID: PHR-DETAIL-001 | PHR-07 */
+import {cloneImage} from "../core/contracts.js";
+export function createRepairMask(width,height){return {width,height,data:new Uint8Array(width*height)};}
+export function paintMask(mask,{x,y,radius=12,value=255,erase=false}){const r=Math.max(1,radius),x0=Math.max(0,Math.floor(x-r)),x1=Math.min(mask.width-1,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(mask.height-1,Math.ceil(y+r));for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++)if((px-x)**2+(py-y)**2<=r*r)mask.data[py*mask.width+px]=erase?0:value;return mask;}
+export function applyMaskedMedianRepair(image,mask){if(mask.width!==image.width||mask.height!==image.height)throw new RangeError("Mask/image dimensions differ");const out=cloneImage(image),{width,height,data}=image;for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){if(mask.data[y*width+x]===0)continue;const p=(y*width+x)*4;for(let c=0;c<3;c++){const a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)a.push(data[((y+dy)*width+x+dx)*4+c]);a.sort((u,v)=>u-v);out.data[p+c]=a[a.length>>1];}}return out;}
