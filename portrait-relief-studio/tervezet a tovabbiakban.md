@@ -253,3 +253,15 @@ Tudatosan nyitva maradó korlátok:
 - A 3MF a reliefet és a keretet külön mesh-komponensként tartalmazza; Boolean-unió nem történt.
 - Az 1–10 portréminőségi pontszám kalibráció hiányában továbbra is kikapcsolt.
 - A geometriai QAE nem jelent teljes gyárthatósági tanúsítványt.
+
+
+M10 – Portré referencia-minőségű automatikus finomhangolás
+
+- Új core: `core/portraitReferenceOptimizer.js`; determinisztikus mintavételezés színes és szürkeárnyalatos RGBA képeken.
+- Elemzi a tónustartományt, mediánt, lokális élkülönbséget, nagyfrekvenciás maradékot, színtelítettséget és clipping arányt.
+- Egyetlen „Referencia-minőségű portré készítése” gomb ajánlott tónus-, gamma-, zajcsökkentési, mélységleképezési, élmegőrzési és tüskeelnyomási értékeket alkalmaz.
+- Új, alapértelmezésben kikapcsolt `spikeSuppression` szűrő csillapítja az izolált, kiugró mélységpixeleket; a szélesebb kontúrokat a lokális tartományfeltétel védi.
+- A beállítás egyetlen Undo/Redo műveletként kerül a projektállapotba; a szokásos Worker-feldolgozás és élő 2D/3D előnézet használja.
+- A módszer nem AI és nem arcfelismerés. A luminanciaalapú 2D mélységbecslésből önmagában nem garantálható a szemek/arc anatómiai pontossága vagy a referencia pontos másolata.
+- Következő M10 alfeladat: arcpontok/arcmaszk alapú részletvédelem (szem, szemöldök, orr, száj), kézi korrekciós lehetőséggel és színes/szürke tesztkészlettel.
+- A Vector Engine meglévő M10 profilkonverziós mérföldköve változatlan; ez a Portré Relief Studio saját M10 munkacsomagja.
