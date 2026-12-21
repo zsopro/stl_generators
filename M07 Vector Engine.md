@@ -455,11 +455,11 @@ A korábbi M07.7 SVG adapter bővült M07.8 funkciókkal. A bővítés célja a 
 
 ### Újonnan támogatott import
 
-- SVG \`viewBox\` és \`preserveAspectRatio\`: alapértelmezett \`xMidYMid meet\`, illetve \`none\`; a \`slice\` igazítási mód is a viewBox transzformáció része.
-- Beágyazott egyszerű CSS: elem-, \`.class\`, \`#id\`, összetett \`tag.class\`/\`tag#id\` szelektorok, deklarációs kaszkád, prezentációs attribútumok, inline stílus.
-- SVG szöveg: szövegtartalom, fontcsalád, méret, súly, dőlt stílus, horgony, baseline, kitöltés/körvonal és átlátszóság; a szöveg szerkeszthető \`text\` objektum marad.
+- SVG `viewBox` és `preserveAspectRatio`: alapértelmezett `xMidYMid meet`, illetve `none`; a `slice` igazítási mód is a viewBox transzformáció része.
+- Beágyazott egyszerű CSS: elem-, `.class`, `#id`, összetett `tag.class`/`tag#id` szelektorok, deklarációs kaszkád, prezentációs attribútumok, inline stílus.
+- SVG szöveg: szövegtartalom, fontcsalád, méret, súly, dőlt stílus, horgony, baseline, kitöltés/körvonal és átlátszóság; a szöveg szerkeszthető `text` objektum marad.
 - Beágyazott base64 PNG/JPEG/WebP/GIF/BMP képek; külső URL-t nem tölt le. Az eredeti képarány-beállítás megőrződik.
-- Helyi \`use\` és \`symbol\` hivatkozások, \`symbol viewBox\`, x/y eltolás és ciklikus hivatkozásvédelem.
+- Helyi `use` és `symbol` hivatkozások, `symbol viewBox`, x/y eltolás és ciklikus hivatkozásvédelem.
 - Csoport- és elemtranszformációk, görbék, ívparancsok, compound path lyukstruktúrák.
 - Kitöltés/körvonal átlátszóság, csoport-opacity, vonalvég és vonalcsatlakozás.
 - A Vector Document normalizálás, editor renderer és SVG serializer megőrzi a fenti szöveg- és megjelenítési metaadatokat.
@@ -468,21 +468,21 @@ A korábbi M07.7 SVG adapter bővült M07.8 funkciókkal. A bővítés célja a 
 
 - Külső kép/CSS/font erőforrás nem kerül letöltésre.
 - A gradient/pattern paint server, filter, clipPath és mask hatás nem válik szerkeszthető geometriává; figyelmeztetéssel kimarad.
-- A CSS szelektor támogatás szándékosan egyszerű: nincs teljes selector engine, pseudo selector, descendant/child selector vagy \`@import\`.
-- A \`tspan\`/\`textPath\` tartalma egyszerű szöveggé vonható össze; a részszövegek eltérő formázása és a szöveg görbére fűzése nem teljesen megőrzött.
-- A \`symbol\` saját viewBox-a támogatott, de az SVG specifikáció minden viewport/overflow/clip kombinációja nem.
+- A CSS szelektor támogatás szándékosan egyszerű: nincs teljes selector engine, pseudo selector, descendant/child selector vagy `@import`.
+- A `tspan`/`textPath` tartalma egyszerű szöveggé vonható össze; a részszövegek eltérő formázása és a szöveg görbére fűzése nem teljesen megőrzött.
+- A `symbol` saját viewBox-a támogatott, de az SVG specifikáció minden viewport/overflow/clip kombinációja nem. A `slice` méretezési/igazítási transzformáció kiszámított, de a viewporton kívüli geometria levágása nem teljesen modellezett.
 - A támogatott elemekre törekszünk szerkeszthető, körbejárható import/exportra; a teljes SVG 1.1/2.0 és CSS specifikáció támogatása nem állítható.
 
 ### Automatizált elfogadási tesztek
 
-Új Playwright csomag: \`tests/browser/svg-editor-acceptance.spec.js\`
+Új Playwright csomag: `tests/browser/svg-editor-acceptance.spec.js`
 
 - CSS kaszkád és szerkeszthető szöveg, projekt JSON mentés/betöltés és SVG round-trip.
-- \`defs/use/symbol\` feloldás és ciklikus referencia elleni védelem.
+- `defs/use/symbol` feloldás és ciklikus referencia elleni védelem.
 - Beágyazott raster kép, forgatás, opacity, export és külső kép blokkolása.
-- \`preserveAspectRatio\` meet/none geometriai ellenőrzés.
-- A tényleges Laser Vector Editor UI-ban SVG import, egyetlen Undo/Redo tranzakció, \`.lvp\` mentés és SVG export.
+- `preserveAspectRatio` meet/none geometriai ellenőrzés.
+- A tényleges Laser Vector Editor UI-ban SVG import, egyetlen Undo/Redo tranzakció, `.lvp` mentés és SVG export.
 
-Kézi elfogadási forgatókönyv: \`M07 SVG Editor User Acceptance.md\`; a tesztfájlok a \`tests/browser/fixtures/\` mappában találhatók.
+Kézi elfogadási forgatókönyv: `M07 SVG Editor User Acceptance.md`; a tesztfájlok a `tests/browser/fixtures/` mappában találhatók.
 
 **Lezárási szabály:** az automatizált CI sikeres futása szükséges, de nem helyettesíti a felhasználói tesztlap kitöltését. A fizikai lézergép/szeletelő elfogadás külön gyártási teszt.
