@@ -53,3 +53,8 @@ A böngészős elfogadási csomaghoz két új UI-folyamat került hozzá:
 - M11: kapcsolt forrásprofil megnyitása a közös Sketch szerkesztőben, egy kontúrpont módosítása, solver futtatása, majd a meglévő 3D jelenetobjektum újragenerálása.
 
 **Ellenőrzési státusz:** a tesztek és a felületkód bekerült a feature/multicolor-3mf ágba. Ehhez a legutóbbi módosításcsomaghoz a GitHub Actions futási eredménye nem volt lekérdezhető, ezért a két új eset sikeres futását még nem állítjuk. A korábbi 11/11-es M14 eredmény a korábban vizsgált commitra vonatkozik, nem erre az új kódra.
+## M13 vizuális műveleti felület – új elfogadási eset
+
+A böngészős teszt most már nem prompt-ablakokkal végzi a Sweep és Loft műveleteket: az M13 párbeszédablakban útvonalpontokat rajzol, majd loftállomásokat és azok méretarányát állítja. A teszt mindkét esetben megvárja a létrejött jelenetobjektumot, és figyeli a böngészőoldali JavaScript-hibákat.
+
+A M11, M12 és M13 új felületi tesztjei a legfrissebb fejlesztési commit részei. Ezek futási eredménye a következő M14 CI-ellenőrzésből állapítható meg; a korábbi 11/11 eredmény nem vonatkozik rájuk.
