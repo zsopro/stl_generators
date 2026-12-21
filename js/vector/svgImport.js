@@ -144,7 +144,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(!paths){warnings.push("Nem támogatott SVG elem: "+tag);return;}
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
-  if(tag==="path"&&transformed.length&&transformed.every(path=>path.closed)){
+  if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
    objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth});
   }else for(const path of transformed){
