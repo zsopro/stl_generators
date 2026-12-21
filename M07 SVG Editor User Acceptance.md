@@ -9,8 +9,8 @@
 
 ## 1. Előkészítés
 
-1. Nyisd meg a projekt GitHub Pages demóját vagy a branchből futtatott helyi webes példányt.
-2. Lépj a **Vektoros rajzoló és szerkesztő** felületre.
+1. A branchből futtatott helyi példányhoz a repository gyökerében indíts HTTP szervert: `python3 -m http.server 8000`.
+2. Nyisd meg: `http://localhost:8000/laser-vector.html` (vagy a branch GitHub Pages demóját, ha az aktuális build már települt).
 3. Ellenőrizd, hogy a felső eszköztár, a vászon, az Inspector és az objektumszámláló látható.
 4. Töltsd le a két mintafájlt a repositoryból:
    - `tests/browser/fixtures/svg-user-acceptance.svg`
