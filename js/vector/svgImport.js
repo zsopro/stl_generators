@@ -87,10 +87,10 @@ function styleFor(node,parent,rules){
  const style={};
  for(const key of INHERITED)if(parent[key]!==undefined)style[key]=parent[key];
  const matched=rules.filter(rule=>matchesSelector(node,rule.selector)).sort((a,b)=>a.specificity-b.specificity||a.order-b.order);
- for(const rule of matched)Object.assign(style,rule.values);
  for(const key of PRESENTATION){const value=node.getAttribute(key);if(value!==null)style[key]=value;}
+ for(const rule of matched)Object.assign(style,rule.values);
  Object.assign(style,declarations(node.getAttribute("style")||""));
- if(style.display==="none"||style.visibility==="hidden")style.__hidden=true;
+ if(style.visibility==="hidden")style.__hidden=true;
  style.__opacity=(parent.__opacity??1)*Math.max(0,Math.min(1,Number(style.opacity??1)||0));
  return style;
 }
@@ -209,9 +209,10 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(["title","desc","metadata","style","linearGradient","radialGradient","pattern","filter","clipPath","mask"].includes(tag))return;
   if(tag==="defs"||tag==="symbol")return;
   const matrix=multiply(parentMatrix,parseTransform(node.getAttribute("transform")||"")),style=styleFor(node,parentStyle,rules);
-  if(style.__hidden)return;
+  if(style.display==="none")return;
   const totalOpacity=parentOpacity*opacity(style.opacity,1);
   if(tag==="g"||tag==="svg"){for(const child of node.children)visit(child,matrix,style,totalOpacity);return;}
+  if(style.__hidden)return;
   if(tag==="use"){
    const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
    if(!href.startsWith("#")){warnings.push("Külső SVG use hivatkozás biztonsági okból kimaradt.");return;}
@@ -221,14 +222,20 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    useStack.add(id);
    const translated=multiply(matrix,[1,0,0,1,coordinate(node.getAttribute("x")),coordinate(node.getAttribute("y"))]);
    if(target.localName==="symbol"){
-    if(target.hasAttribute("viewBox"))warnings.push("A symbol saját viewBox transzformációja kimaradt: "+id);
-    for(const child of target.children)visit(child,translated,style,totalOpacity);
+    const symbolView=(target.getAttribute("viewBox")||"").trim().split(/[\\s,]+/).filter(Boolean).map(Number);
+    let symbolMatrix=translated;
+    if(symbolView.length===4&&symbolView.every(finite)&&symbolView[2]>0&&symbolView[3]>0){
+     const symbolWidth=coordinate(node.getAttribute("width"),symbolView[2]),symbolHeight=coordinate(node.getAttribute("height"),symbolView[3]);
+     symbolMatrix=multiply(translated,viewportMatrix(target,symbolWidth,symbolHeight,symbolView));
+    }
+    for(const child of target.children)visit(child,symbolMatrix,style,totalOpacity);
    }else visit(target,translated,style,totalOpacity);
    useStack.delete(id);return;
   }
   if(tag==="text"||tag==="tspan"){
    if(tag==="tspan"){warnings.push("A külön formázott tspan részszöveg összevonva került importálásra.");return;}
    const rawText=node.textContent||"";
+   if(node.querySelector("tspan,textPath"))warnings.push("Az SVG tspan/textPath részformázása és útvonalhoz igazítása egyszerű szöveggé összevonva importálódott.");
    if(!rawText.trim())return;
    const fontScale=Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]));
    const fontSize=Math.max(.1,length(style["font-size"]||"16")*fontScale);
