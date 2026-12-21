@@ -230,3 +230,26 @@ Az első M08 exportteszt-futtatás 44/46 tesztnél megállt. A két új exportte
 - A dedikált böngészős teszt külön konfigurációt és CI lépést kapott, így nem keveredik az M11–M14 más moduljainak tesztjeivel.
 
 **Nyitott külső kapu:** Android fizikai készülékes érintéses ellenőrzés és külső szeletelőprogramban végzett próbaszeletelés. Ezeket a GitHub Actions Chromium-teszt nem tudja hitelesen helyettesíteni.
+
+
+## 2026-12-21 – M9 Chromium elfogadás: sikeres
+
+A dedikált Portré Relief Studio workflow a 92788ea kódállapoton sikeresen lefutott:
+- JavaScript szintaktikai ellenőrzés: sikeres.
+- Node regresszió: 47/47 teszt sikeres.
+- Playwright/Chromium: 2/2 elfogadási teszt sikeres.
+- Mobil 390×844 viewport: a dokumentum és a body vízszintes túlcsordulása megszűnt. A teszt által azonosított ok a body alapértelmezett 8 px margója volt; a javítás a .portrait-relief-app scope-on belül nullázza ezt, nem globális platformstílust ír felül.
+- Élő előnézet: a fényerő állításakor a forráskép tényleges pixelértéke változik.
+- IndexedDB mentés/visszatöltés: a beállítások visszaállnak.
+- Koordinátairány: a képtérkép felső sora pozitív Y, alsó sora negatív Y; a mesh zárt és pozitív előjeles térfogatú.
+- Chromium WebGL viewport: megjelenik.
+- STL és 3MF: a böngészős letöltési útvonal sikeres.
+
+A M14 teljes, közös böngészős workflow ugyanebben a CI-környezetben egy külön M07 SVG-import teszten hibázott; a Portré Relief Studio saját, dedikált 2/2 böngészős elfogadása ettől függetlenül sikeres. A M07 hibát nem módosítottuk, mert nem tartozik a Portré Relief Studio feladatköréhez.
+
+M9 státusz: az automatizált kód-, mobil viewport-, Chromium-, mentési és exportkapu teljesült. A teljes kiadás még nem zárható le: fizikai Android-eszközön végzett érintéses ellenőrzés és külső szeletelőprogramban végzett próbaszeletelés szükséges.
+
+Tudatosan nyitva maradó korlátok:
+- A 3MF a reliefet és a keretet külön mesh-komponensként tartalmazza; Boolean-unió nem történt.
+- Az 1–10 portréminőségi pontszám kalibráció hiányában továbbra is kikapcsolt.
+- A geometriai QAE nem jelent teljes gyárthatósági tanúsítványt.
