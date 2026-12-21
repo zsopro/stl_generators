@@ -225,3 +225,31 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  expect(threeMfDownload.suggestedFilename()).toMatch(/\.3mf$/i);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("M07 browser SVG import handles arc paths, nested transforms and inherited styles",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/laser-vector.html");
+ const imported=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const result=parseSvgToVectorObjects(`<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80">
+   <g transform="translate(5 4)" fill="#336699" stroke="#112233" stroke-width="1.5">
+    <path d="M0 0 A10 10 0 0 1 10 10 L20 10 Z"/>
+    <rect x="25" y="5" width="10" height="8" transform="rotate(15 30 9)"/>
+    <polygon points="40,0 50,0 45,10"/>
+   </g>
+  </svg>`);
+  return {count:result.objects.length,types:result.objects.map(o=>o.type),fill:result.objects[0]?.fill,stroke:result.objects[0]?.stroke,curve:!!result.objects[0]?.points?.some(p=>p.in||p.out),warnings:result.warnings};
+ });
+ expect(imported.count).toBe(3);
+ expect(imported.types).toEqual(["bezier","polygon","polygon"]);
+ expect(imported.fill).toBe("#336699");
+ expect(imported.stroke).toBe("#112233");
+ expect(imported.curve).toBe(true);
+ expect(imported.warnings).toEqual([]);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm"><path d="M0 0 A8 8 0 0 1 8 8 Z"/></svg>';
+ await page.locator("#svgFile").setInputFiles({name:"m07-arc.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
+ await expect(page.locator("#objectCount")).toContainText("1 objektum");
+ expect(pageErrors).toEqual([]);
+});
