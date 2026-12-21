@@ -170,14 +170,16 @@ $("vectorLoftBtn").addEventListener("click",()=>runVectorProfileOperation("loft"
 $("editLinkedProfileBtn").addEventListener("click",()=>{
  if(!activeProfileEngine||!activeProfileRegenerator){toast("Nincs aktív profilkapcsolat.");return;}
  const sourceId=activeProfileRegenerator.getState().sourceObjectId;
- const source=activeProfileEngine.getDocument().objects.find(item=>item.id===sourceId);
- if(!source||source.type!=="rect"){toast("A gyorsszerkesztő jelenleg téglalap forrásprofilhoz használható. Más kontúrt a Vector Editorban módosíts.");return;}
- const rawWidth=window.prompt("Forrásprofil szélessége (mm):",String(source.w));if(rawWidth===null)return;
- const rawHeight=window.prompt("Forrásprofil magassága (mm):",String(source.h));if(rawHeight===null)return;
- const w=Number(rawWidth),h=Number(rawHeight);
- if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0){toast("A profil méretei pozitív, véges mm értékek legyenek.");return;}
- try{activeProfileEngine.updateObject(sourceId,{w,h});toast("A 2D forrás módosult. A 3D mesh elavult; indítsd el az újragenerálást.");}
- catch(error){toast(error.message||"A forrásprofil módosítása nem sikerült.");}
+ try{
+  const converted=convertVectorObjectsToCompoundProfiles(activeProfileEngine.getDocument(),{objectIds:[sourceId]});
+  const profile=converted.document.objects[0];
+  if(profile.rings.length!==1)throw new Error("A többkontúros profil szerkesztését jelenleg a Vector Editorban végezd, hogy a furatok és belső kontúrok megmaradjanak.");
+  sketchEditor.editProfile(profile.rings[0].points,async sketch=>{
+   const points=sketch.points.map(point=>({x:point.x,y:point.y})),xs=points.map(point=>point.x),ys=points.map(point=>point.y);
+   activeProfileEngine.updateObject(sourceId,{type:"polygon",points,closed:true,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),rotation:0});
+   toast("A forrásprofil frissült. A 3D mesh elavult; indítsd el az újragenerálást.");
+  });
+ }catch(error){toast(error.message||"A forrásprofil szerkesztése nem sikerült.");}
 });
 $("regenerateLinkedProfileBtn").addEventListener("click",async()=>{
  if(!activeProfileBinding)return;
