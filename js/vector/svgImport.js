@@ -241,9 +241,9 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    const fontSize=Math.max(.1,length(style["font-size"]||"16")*fontScale);
    const x=coordinate(node.getAttribute("x")),y=coordinate(node.getAttribute("y"));
    const anchor=style["text-anchor"]||"start",textWidth=Math.max(fontSize*.25,rawText.length*fontSize*.58);
-   const baseline=point({x,y},matrix),boxX=anchor==="middle"?baseline.x-textWidth/2:anchor==="end"?baseline.x-textWidth:baseline.x;
+   const baseline=point({x,y},matrix),rotation=Math.atan2(matrix[1],matrix[0])*180/Math.PI;
    const fill=cssColor(style.fill,cssColor(style.color,"#000000"));
-   objects.push({type:"text",x:boxX,y:baseline.y-fontSize,w:textWidth,h:fontSize*1.25,layerId,text:rawText,fontSize,fontFamily:style["font-family"]||"Arial",fontWeight:style["font-weight"]||"normal",fontStyle:style["font-style"]||"normal",textAnchor:["start","middle","end"].includes(anchor)?anchor:"start",dominantBaseline:style["dominant-baseline"]||"alphabetic",fill,stroke:cssColor(style.stroke,"none"),strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*fontScale),opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1)});
+   objects.push({type:"text",x:baseline.x,y:baseline.y-fontSize,w:textWidth,h:fontSize*1.25,rotation,layerId,text:rawText,fontSize,fontFamily:style["font-family"]||"Arial",fontWeight:style["font-weight"]||"normal",fontStyle:style["font-style"]||"normal",textAnchor:["start","middle","end"].includes(anchor)?anchor:"start",dominantBaseline:style["dominant-baseline"]||"alphabetic",fill,stroke:cssColor(style.stroke,"none"),strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*fontScale),opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1)});
    return;
   }
   if(tag==="image"){
