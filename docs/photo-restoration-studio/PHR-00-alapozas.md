@@ -116,3 +116,7 @@ A Képjavító Studio a közös PlatformHeader és PlatformBrand komponenseket h
 ## Fájlazonosítás és változáskövetés
 
 A PHR modul minden saját fájlja stabil File-ID-t kapott. A pontos útvonalakat, felelősségeket, függőségeket, fogyasztókat és tesztkapcsolatokat a PHR-MANIFEST-001 jegyzék tartalmazza. Új fájl létrehozásakor az azonosítót ugyanott kell regisztrálni; átnevezéskor a File-ID változatlan marad.
+
+## PHR-01–PHR-11 végrehajtási hivatkozás
+
+A tényleges első algoritmus- és UI-integráció leírása: `PHR-01-11-megvalositas.md` (PHR-SPEC-011). A fázisok részletes státuszát és a kész/nem kész képességek határát ott kell naprakészen tartani. A PHR-00 korábbi „a javító motor még nincs bekötve” állapotleírása történeti napló, a jelenlegi belépési pont már a `photo-restoration-studio/ui/controller.js`.

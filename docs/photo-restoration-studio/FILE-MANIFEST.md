@@ -22,7 +22,21 @@ Repository: zsopro/stl_generators
 |---|---|---|---|
 | PHR-UI-HTML-001 | photo-restoration-studio/index.html | Oldalstruktúra, fejléc bootstrap, képbetöltő és eredmény UI | PHR-UI-CSS-001, PHR-UI-JS-001, PlatformHeader |
 | PHR-UI-CSS-001 | photo-restoration-studio/photo-restoration-studio.css | PHR-specifikus layout és vezérlőstílusok | HTML, design tokens, sharedStudioSkin, studioHeader, platform-brand |
-| PHR-UI-JS-001 | photo-restoration-studio/photo-restoration-studio.js | Helyi képbetöltés, előnézet, kapcsolófüggőségek, Object URL életciklus | PHR-UI-HTML-001 |
+| PHR-UI-JS-001 | photo-restoration-studio/photo-restoration-studio.js | PHR-00 legacy UI controller (nem betöltött kompatibilitási fájl) | PHR-UI-HTML-001 |
+| PHR-CORE-001 | photo-restoration-studio/core/contracts.js | Közös képadat- és job-szerződések | PHR-PIPE-001, PHR-ACCESS-001 |
+| PHR-ANALYSIS-001 | photo-restoration-studio/analysis/diagnostics.js | Képi diagnosztika és sérülésjelölt-maszk | PHR-PIPE-001 |
+| PHR-PROC-001 | photo-restoration-studio/processing/classical.js | Mediánszűrés, tónusnormalizálás, élesítés, heurisztikus színezés | PHR-VARIANTS-001 |
+| PHR-QUALITY-001 | photo-restoration-studio/quality/preservation.js | Vászonmegőrzés és confidence map | PHR-GATE-001, PHR-VARIANTS-001 |
+| PHR-GATE-001 | photo-restoration-studio/quality/quality-gate.js | Geometriai minőségkapu | PHR-VARIANTS-001, PHR-PIPE-001 |
+| PHR-VARIANTS-001 | photo-restoration-studio/variants/planner.js | A/B/C jelöltváltozatok előállítása | PHR-PROC-001, PHR-GATE-001 |
+| PHR-PIPE-001 | photo-restoration-studio/core/pipeline.js | Automatikus feldolgozási pipeline | PHR-ANALYSIS-001, PHR-VARIANTS-001 |
+| PHR-WORKER-001 | photo-restoration-studio/workers/restoration.worker.js | Worker belépő és progress protokoll | PHR-PIPE-001 |
+| PHR-ACCESS-001 | photo-restoration-studio/core/entitlements.js | AUTO/DETAIL/EXPERT/AI capability határok | PHR-CORE-001 |
+| PHR-EXPORT-001 | photo-restoration-studio/core/export.js | PNG eredményexport | Browser Canvas API |
+| PHR-CONTROLLER-001 | photo-restoration-studio/ui/controller.js | Képbetöltés, feldolgozás, A/B/C megjelenítés | PHR-PIPE-001, PHR-ACCESS-001, PHR-EXPORT-001 |
+| PHR-TEST-002 | tests/photo-restoration-phr01-11.test.js | PHR-01–11 algoritmus- és hozzáférési regresszió | PHR-ANALYSIS-001, PHR-PROC-001, PHR-PIPE-001 |
+| PHR-SPEC-011 | docs/photo-restoration-studio/PHR-01-11-megvalositas.md | PHR-01–11 megvalósítási státusz és korlátok | PHR-ROADMAP-001 |
+| PHR-ROADMAP-001 | docs/photo-restoration-studio/PHR-ROADMAP.md | Szakaszok, kimenetek, tesztkapuk | PHR-SPEC-000, PHR-SPEC-011 |
 | PHR-TEST-001 | tests/photo-restoration-phr00.test.js | PHR-00 UI-, navigációs és fejléc-regresszió | HTML, headerConfigs, PlatformHeader |
 | PHR-SPEC-000 | docs/photo-restoration-studio/PHR-00-alapozas.md | Termék- és szakaszspecifikáció, elfogadási kritériumok | AUDIT, MANIFEST |
 | PHR-AUDIT-001 | docs/photo-restoration-studio/komponens-feltaras.md | Meglévő komponensek és újrahasznosítási lehetőségek | SPEC, MANIFEST |
@@ -51,7 +65,14 @@ flowchart TD
   HTML --> HEADER[PlatformHeader + PlatformBrand]
   HEADER --> CONFIG[headerConfigs.photoRestoration]
   HEADER --> BRANDCSS[studioHeader.css + platform-brand.css]
-  TEST[PHR-TEST-001] --> HTML
+  PIPE[PHR-PIPE-001] --> ANALYSIS[PHR-ANALYSIS-001]
+  PIPE --> VARIANTS[PHR-VARIANTS-001]
+  VARIANTS --> OPS[PHR-PROC-001]
+  VARIANTS --> GATE[PHR-GATE-001]
+  CONTROLLER[PHR-CONTROLLER-001] --> PIPE
+  CONTROLLER --> EXPORT[PHR-EXPORT-001]
+  TEST[PHR-TEST-001 + PHR-TEST-002] --> HTML
+  TEST --> PIPE
   TEST --> SPEC
 ```
 
@@ -67,7 +88,7 @@ flowchart TD
 
 ## Elfogadási kapuk
 
-- [ ] Minden PHR-fájl File-ID-val szerepel a regiszterben.
+- [x] A PHR-00–11 első implementációs fájljai File-ID-val szerepelnek a regiszterben.
 - [ ] Minden függőség és fogyasztó rögzített.
 - [ ] A fejléc a közös renderelőt használja.
 - [ ] A visszalépés a Kép kategória eszközlistájára vezet.
