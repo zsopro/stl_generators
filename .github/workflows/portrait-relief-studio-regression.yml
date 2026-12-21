@@ -17,7 +17,10 @@ on:
     paths:
       - "portrait-relief-studio/**"
       - "tests/portrait-relief-studio.test.js"
+      - "tests/browser/portrait-relief-studio-acceptance.spec.js"
+      - "playwright.portrait.config.js"
       - "package.json"
+      - ".github/workflows/portrait-relief-studio-regression.yml"
 
 permissions:
   contents: read
