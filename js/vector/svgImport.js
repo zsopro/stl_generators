@@ -1,36 +1,43 @@
 /**
- * M07.7 – browser SVG DOM import adapter.
- * Imports editable primitive and path geometry, inherited presentation attributes,
- * nested groups and affine transforms. Unsupported SVG features are reported.
+ * M07.8 – editable SVG DOM import adapter.
+ * Supports SVG geometry, viewBox alignment, simple embedded CSS, text,
+ * embedded PNGs, local use references, nested transforms and compound holes.
+ * External resources and advanced paint/filter effects are never fetched.
  */
 import {parseSvgPathData} from "./svgPathParser.js";
 import {pointInRing,signedArea,flattenCubicBezier} from "./geometry.js";
 
 const finite=n=>Number.isFinite(n);
 const IDENTITY=[1,0,0,1,0,0];
+const PRESENTATION=["fill","stroke","stroke-width","fill-rule","visibility","display","opacity","fill-opacity","stroke-opacity","stroke-linecap","stroke-linejoin","color","font-family","font-size","font-weight","font-style","text-anchor","dominant-baseline"];
+const INHERITED=new Set(PRESENTATION.filter(key=>!["opacity","display"].includes(key)));
 const multiply=(a,b)=>[
  a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],
  a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],
  a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]
 ];
 const point=(p,m)=>({x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5]});
+const magnitude=(x,y)=>Math.hypot(x,y);
 function parseTransform(value=""){
- let matrix=IDENTITY.slice(),match,re=/([a-zA-Z]+)\s*\(([^)]*)\)/g;
+ let matrix=IDENTITY.slice(),match,re=/([a-zA-Z]+)\s*\(([^)]*)\)/g,last=0;
  while((match=re.exec(value))){
+  if(value.slice(last,match.index).trim().replace(/,/g,""))throw new SyntaxError("Hibás SVG transzformáció.");
+  last=re.lastIndex;
   const values=match[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
   if(!values.every(finite))throw new SyntaxError("Hibás SVG transzformáció.");
   let next=IDENTITY.slice();
   switch(match[1]){
    case "matrix":if(values.length!==6)throw new SyntaxError("A matrix transzformáció 6 értéket igényel.");next=values;break;
-   case "translate":next[4]=values[0]||0;next[5]=values[1]||0;break;
-   case "scale":next[0]=values[0];next[3]=values.length>1?values[1]:values[0];break;
-   case "rotate":{const a=(values[0]||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);next=[c,s,-s,c,0,0];if(values.length>=3)next=multiply(multiply([1,0,0,1,values[1],values[2]],next),[1,0,0,1,-values[1],-values[2]]);break;}
-   case "skewX":{const t=Math.tan((values[0]||0)*Math.PI/180);next[2]=t;break;}
-   case "skewY":{const t=Math.tan((values[0]||0)*Math.PI/180);next[1]=t;break;}
+   case "translate":if(!values.length||values.length>2)throw new SyntaxError("Hibás translate transzformáció.");next[4]=values[0]||0;next[5]=values[1]||0;break;
+   case "scale":if(!values.length||values.length>2)throw new SyntaxError("Hibás scale transzformáció.");next[0]=values[0];next[3]=values.length>1?values[1]:values[0];break;
+   case "rotate":{if(!values.length||values.length===2||values.length>3)throw new SyntaxError("Hibás rotate transzformáció.");const a=values[0]*Math.PI/180,c=Math.cos(a),s=Math.sin(a);next=[c,s,-s,c,0,0];if(values.length===3)next=multiply(multiply([1,0,0,1,values[1],values[2]],next),[1,0,0,1,-values[1],-values[2]]);break;}
+   case "skewX":if(values.length!==1)throw new SyntaxError("Hibás skewX transzformáció.");next[2]=Math.tan(values[0]*Math.PI/180);break;
+   case "skewY":if(values.length!==1)throw new SyntaxError("Hibás skewY transzformáció.");next[1]=Math.tan(values[0]*Math.PI/180);break;
    default:throw new SyntaxError("Nem támogatott SVG transzformáció: "+match[1]);
   }
   matrix=multiply(matrix,next);
  }
+ if(value.slice(last).trim().replace(/,/g,""))throw new SyntaxError("Hibás SVG transzformáció.");
  return matrix;
 }
 function length(value,fallback=0){
@@ -41,19 +48,69 @@ function length(value,fallback=0){
  const result=Number(match[1])*scale;if(!finite(result))throw new SyntaxError("Nem véges SVG méret.");return result;
 }
 function coordinate(value,fallback=0){if(value==null||value==="")return fallback;const numeric=Number(value);return finite(numeric)?numeric:length(value);}
-function styleFor(node,parent){
- const style={...parent};
- for(const key of ["fill","stroke","stroke-width","fill-rule","visibility","display","opacity","stroke-linecap","stroke-linejoin"]){
-  const value=node.getAttribute(key);if(value!==null)style[key]=value;
+function declarations(source=""){
+ const result={};
+ for(const part of String(source).split(";")){
+  const at=part.indexOf(":");if(at<0)continue;
+  const key=part.slice(0,at).trim().toLowerCase(),value=part.slice(at+1).trim().replace(/\s*!important\s*$/i,"");
+  if(key&&value)result[key]=value;
  }
- for(const part of (node.getAttribute("style")||"").split(";")){
-  const at=part.indexOf(":");if(at<0)continue;const key=part.slice(0,at).trim(),value=part.slice(at+1).trim();if(key)style[key]=value;
+ return result;
+}
+function parseStylesheets(root,warnings){
+ const rules=[];let order=0;
+ for(const node of root.querySelectorAll("style")){
+  const css=(node.textContent||"").replace(/\/\*[\s\S]*?\*\//g,"");
+  if(/@import|@font-face|@media|@supports/i.test(css))warnings.push("A beágyazott CSS @import/@font-face/@media/@supports szabályai kimaradtak.");
+  const clean=css.replace(/@[^{}]*\{[^{}]*\}/g,"");
+  for(const match of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   const values=declarations(match[2]);
+   for(const selector of match[1].split(",")){
+    const text=selector.trim();
+    if(!text)continue;
+    if(!/^(?:\*|[a-zA-Z][\w-]*)?(?:#[\w-]+)?(?:\.[\w-]+)*$/.test(text)){warnings.push("Nem támogatott CSS szelektor: "+text);continue;}
+    const specificity=(text.includes("#")?100:0)+(text.match(/\./g)||[]).length*10+(/^([a-zA-Z])/.test(text)?1:0);
+    rules.push({selector:text,specificity,order:order++,values});
+   }
+  }
  }
+ return rules;
+}
+function matchesSelector(node,selector){
+ if(selector==="*")return true;
+ const tag=selector.match(/^[a-zA-Z][\w-]*/)?.[0];
+ const id=selector.match(/#([\w-]+)/)?.[1];
+ const classes=[...selector.matchAll(/\.([\w-]+)/g)].map(match=>match[1]);
+ return (!tag||node.localName===tag)&&(!id||node.getAttribute("id")===id)&&classes.every(name=>(node.getAttribute("class")||"").split(/\s+/).includes(name));
+}
+function styleFor(node,parent,rules){
+ const style={};
+ for(const key of INHERITED)if(parent[key]!==undefined)style[key]=parent[key];
+ const matched=rules.filter(rule=>matchesSelector(node,rule.selector)).sort((a,b)=>a.specificity-b.specificity||a.order-b.order);
+ for(const rule of matched)Object.assign(style,rule.values);
+ for(const key of PRESENTATION){const value=node.getAttribute(key);if(value!==null)style[key]=value;}
+ Object.assign(style,declarations(node.getAttribute("style")||""));
  if(style.display==="none"||style.visibility==="hidden")style.__hidden=true;
+ style.__opacity=(parent.__opacity??1)*Math.max(0,Math.min(1,Number(style.opacity??1)||0));
  return style;
 }
+function cssColor(value,fallback="none"){
+ if(!value||value==="none")return "none";
+ if(value==="currentColor")value=fallback==="none"?"#000000":fallback;
+ if(/^url\(/i.test(value))return "none";
+ const match=String(value).match(/^rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
+ if(match){const rgb=match.slice(1,4).map(v=>Math.max(0,Math.min(255,Math.round(Number(v)))));return "#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("")+(match[4]!==undefined?Math.round(Math.max(0,Math.min(1,Number(match[4])))*255).toString(16).padStart(2,"0"):"");}
+ if(/^#[\da-f]{3,8}$/i.test(value))return value;
+ try{
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(ctx){ctx.fillStyle="#010203";ctx.fillStyle=value;const normalized=ctx.fillStyle;if(normalized!== "#010203"||value.toLowerCase()==="#010203")return normalized;}
+ }catch{}
+ return fallback;
+}
+function opacity(value,fallback=1){const n=Number(value);return finite(n)?Math.max(0,Math.min(1,n)):fallback;}
 function box(points){
  const xs=points.flatMap(p=>[p.x,p.in?.x,p.out?.x].filter(finite)),ys=points.flatMap(p=>[p.y,p.in?.y,p.out?.y].filter(finite));
+ if(!xs.length||!ys.length)return{x:0,y:0,w:1e-6,h:1e-6};
  const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
  return{x,y,w:Math.max(w,1e-6),h:Math.max(h,1e-6)};
 }
@@ -69,7 +126,7 @@ function shapePoints(node){
  if(tag==="rect"){
   const x=coordinate(a("x")),y=coordinate(a("y")),w=coordinate(a("width")),h=coordinate(a("height"));
   if(w<=0||h<=0)throw new SyntaxError("Az SVG téglalap mérete pozitív legyen.");
-  const rx=Math.min(coordinate(a("rx")),w/2),ry=Math.min(length(a("ry"),rx),h/2);
+  const rx=Math.min(coordinate(a("rx")),w/2),ry=Math.min(coordinate(a("ry"),rx),h/2);
   if(rx>0||ry>0){const k=.5522847498307936,xx=rx||ry,yy=ry||rx;
    return [{closed:true,points:[
     {x:x+xx,y,in:{x:x+xx-k*xx,y},out:{x:x+xx+k*xx,y}},
@@ -78,7 +135,7 @@ function shapePoints(node){
     {x:x+w-xx,y:y+h,in:{x:x+w-xx+k*xx,y:y+h},out:{x:x+w-xx-k*xx,y:y+h}},
     {x:x+xx,y:y+h,in:{x:x+xx+k*xx,y:y+h},out:{x:x+xx-k*xx,y:y+h}},
     {x,y:y+h-yy,in:{x,y:y+h-yy+k*yy},out:{x,y:y+h-yy-k*yy}},
-    {x:x,y:y+yy,in:{x,y:y+yy+k*yy},out:{x,y:y+yy-k*yy}},
+    {x:x,y:y+yy,in:{x:x,y:y+yy+k*yy},out:{x:x,y:y+yy-k*yy}},
     {x:x+xx,y,in:{x:x+xx-k*xx,y},out:{x:x+xx+k*xx,y}}
    ]}];
   }
@@ -101,10 +158,8 @@ function flattenPath(points){
  const result=[];
  for(let i=0;i<points.length;i++){
   const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};
-  if(a.out||b.in){
-   const segment=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{tolerance:.1});
-   result.push(...segment.slice(0,-1));
-  }else result.push(p0);
+  if(a.out||b.in){const segment=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{tolerance:.1});result.push(...segment.slice(0,-1));}
+  else result.push(p0);
  }
  return result;
 }
@@ -121,39 +176,98 @@ function compoundFromClosedPaths(paths){
  const depth=index=>{let count=0,parent=parents[index],guard=0;while(parent>=0&&guard++<parents.length){count++;parent=parents[parent];}return count;};
  return paths.map((path,index)=>({id:"svg-ring-"+(index+1),role:depth(index)%2?"hole":"outer",parentRingId:parents[index]>=0?"svg-ring-"+(parents[index]+1):null,points:path.points}));
 }
-function parseSvg(source){
+function viewportMatrix(root,width,height,view){
+ const preserve=(root.getAttribute("preserveAspectRatio")||"xMidYMid meet").trim().replace(/^defer\s+/,"");
+ if(preserve==="none")return [width/view[2],0,0,height/view[3],-view[0]*width/view[2],-view[1]*height/view[3]];
+ const match=preserve.match(/^(xMin|xMid|xMax)(YMin|YMid|YMax)?\s*(meet|slice)?$/);
+ if(!match)throw new SyntaxError("Nem támogatott preserveAspectRatio érték: "+preserve);
+ const mode=match[3]||"meet",scale=mode==="slice"?Math.max(width/view[2],height/view[3]):Math.min(width/view[2],height/view[3]);
+ const spareX=width-view[2]*scale,spareY=height-view[3]*scale;
+ const alignX=match[1]==="xMin"?0:match[1]==="xMax"?1:.5,alignY=match[2]==="YMin"?0:match[2]==="YMax"?1:.5;
+ return [scale,0,0,scale,spareX*alignX-view[0]*scale,spareY*alignY-view[1]*scale];
+}
+function collectIds(root){
+ const ids=new Map();
+ for(const node of root.querySelectorAll("[id]")){const id=node.getAttribute("id");if(id){if(ids.has(id))throw new SyntaxError("Duplikált SVG azonosító: "+id);ids.set(id,node);}}
+ return ids;
+}
+function parseSvg(source,warnings){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
  const view=(root.getAttribute("viewBox")||"0 0 300 200").trim().split(/[\s,]+/).map(Number);
- if(view.length!==4||!view.every(finite)||view[2]<=0||view[3]<=0)throw new SyntaxError("Hibás SVG viewBox: "+String(root.getAttribute("viewBox"))+" → "+JSON.stringify(view));
+ if(view.length!==4||!view.every(finite)||view[2]<=0||view[3]<=0)throw new SyntaxError("Hibás SVG viewBox.");
  const width=length(root.getAttribute("width"),view[2]),height=length(root.getAttribute("height"),view[3]);
  if(width<=0||height<=0)throw new SyntaxError("Az SVG dokumentum mérete pozitív legyen.");
- const rootMatrix=multiply([width/view[2],0,0,height/view[3],-view[0]*width/view[2],-view[1]*height/view[3]],parseTransform(root.getAttribute("transform")||""));
- return {xml,root,width,height,rootMatrix};
+ const rootMatrix=multiply(viewportMatrix(root,width,height,view),parseTransform(root.getAttribute("transform")||""));
+ return {root,width,height,rootMatrix,ids:collectIds(root),rules:parseStylesheets(root,warnings)};
 }
 export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
- const {root,width,height,rootMatrix}=parseSvg(source),objects=[],warnings=[];
- const visit=(node,parentMatrix,parentStyle)=>{
+ const warnings=[],{root,width,height,rootMatrix,ids,rules}=parseSvg(source,warnings),objects=[],useStack=new Set();
+ const warnUnsupported=new Set();
+ const visit=(node,parentMatrix,parentStyle,parentOpacity=1)=>{
   const tag=node.localName;
-  if(["defs","title","desc","metadata","clipPath","mask","linearGradient","radialGradient","pattern","filter"].includes(tag))return;
-  const matrix=multiply(parentMatrix,parseTransform(node.getAttribute("transform")||"")),style=styleFor(node,parentStyle);
+  if(["title","desc","metadata","style","linearGradient","radialGradient","pattern","filter","clipPath","mask"].includes(tag))return;
+  if(tag==="defs"||tag==="symbol")return;
+  const matrix=multiply(parentMatrix,parseTransform(node.getAttribute("transform")||"")),style=styleFor(node,parentStyle,rules);
   if(style.__hidden)return;
-  if(tag==="g"||tag==="svg"){for(const child of node.children)visit(child,matrix,style);return;}
-  if(tag==="text"||tag==="image"||tag==="use"){warnings.push("Nem importált SVG elem: "+tag);return;}
+  const totalOpacity=parentOpacity*opacity(style.opacity,1);
+  if(tag==="g"||tag==="svg"){for(const child of node.children)visit(child,matrix,style,totalOpacity);return;}
+  if(tag==="use"){
+   const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+   if(!href.startsWith("#")){warnings.push("Külső SVG use hivatkozás biztonsági okból kimaradt.");return;}
+   const id=href.slice(1),target=ids.get(id);
+   if(!target){warnings.push("Fel nem oldható SVG use hivatkozás: "+href);return;}
+   if(useStack.has(id)){warnings.push("Ciklikus SVG use hivatkozás kimaradt: "+href);return;}
+   useStack.add(id);
+   const translated=multiply(matrix,[1,0,0,1,coordinate(node.getAttribute("x")),coordinate(node.getAttribute("y"))]);
+   if(target.localName==="symbol"){
+    if(target.hasAttribute("viewBox"))warnings.push("A symbol saját viewBox transzformációja kimaradt: "+id);
+    for(const child of target.children)visit(child,translated,style,totalOpacity);
+   }else visit(target,translated,style,totalOpacity);
+   useStack.delete(id);return;
+  }
+  if(tag==="text"||tag==="tspan"){
+   if(tag==="tspan"){warnings.push("A külön formázott tspan részszöveg összevonva került importálásra.");return;}
+   const rawText=node.textContent||"";
+   if(!rawText.trim())return;
+   const fontScale=Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]));
+   const fontSize=Math.max(.1,length(style["font-size"]||"16")*fontScale);
+   const x=coordinate(node.getAttribute("x")),y=coordinate(node.getAttribute("y"));
+   const anchor=style["text-anchor"]||"start",textWidth=Math.max(fontSize*.25,rawText.length*fontSize*.58);
+   const baseline=point({x,y},matrix),boxX=anchor==="middle"?baseline.x-textWidth/2:anchor==="end"?baseline.x-textWidth:baseline.x;
+   const fill=cssColor(style.fill,cssColor(style.color,"#000000"));
+   objects.push({type:"text",x:boxX,y:baseline.y-fontSize,w:textWidth,h:fontSize*1.25,layerId,text:rawText,fontSize,fontFamily:style["font-family"]||"Arial",fontWeight:style["font-weight"]||"normal",fontStyle:style["font-style"]||"normal",textAnchor:["start","middle","end"].includes(anchor)?anchor:"start",dominantBaseline:style["dominant-baseline"]||"alphabetic",fill,stroke:cssColor(style.stroke,"none"),strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*fontScale),opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1)});
+   return;
+  }
+  if(tag==="image"){
+   const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+   if(!/^data:image\/(?:png|jpeg|webp|gif|bmp);base64,/i.test(href)){warnings.push("Csak beágyazott PNG/JPEG/WebP/GIF/BMP SVG képek importálhatók; külső kép kimaradt.");return;}
+   const x=coordinate(node.getAttribute("x")),y=coordinate(node.getAttribute("y")),w=coordinate(node.getAttribute("width")),h=coordinate(node.getAttribute("height"));
+   if(w<=0||h<=0){warnings.push("Nulla vagy negatív méretű SVG kép kimaradt.");return;}
+   const ex={x:matrix[0],y:matrix[1]},ey={x:matrix[2],y:matrix[3]},dot=ex.x*ey.x+ex.y*ey.y;
+   if(Math.abs(dot)>1e-7*magnitude(ex.x,ex.y)*magnitude(ey.x,ey.y)){warnings.push("A nyírást tartalmazó SVG képtranszformáció nem támogatott; a kép kimaradt.");return;}
+   const sx=magnitude(ex.x,ex.y),sy=magnitude(ey.x,ey.y),center=point({x:x+w/2,y:y+h/2},matrix),scaledW=w*sx,scaledH=h*sy,rotation=Math.atan2(ex.y,ex.x)*180/Math.PI;
+   objects.push({type:"image",x:center.x-scaledW/2,y:center.y-scaledH/2,w:scaledW,h:scaledH,rotation,layerId,imageSource:href,imageData:/^data:image\/png;base64,/i.test(href)?href:"",sourceWidth:scaledW,sourceHeight:scaledH,opacity:totalOpacity});
+   return;
+  }
   const paths=shapePoints(node);
-  if(!paths){warnings.push("Nem támogatott SVG elem: "+tag);return;}
+  if(!paths){if(!warnUnsupported.has(tag)){warnings.push("Nem támogatott SVG elem: "+tag);warnUnsupported.add(tag);}return;}
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
+  const fill=cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
+  const shared={layerId,fill,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"round",strokeLinejoin:style["stroke-linejoin"]||"round"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
-   objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth});
+   objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,fillRule:style["fill-rule"]||"nonzero",...shared});
   }else for(const path of transformed){
    const points=path.points;if(points.length<2)continue;
    const b=box(points),hasCurve=points.some(p=>p.in||p.out),type=path.closed?(hasCurve?"bezier":"polygon"):(hasCurve?"bezier":"polyline");
-   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth});
+   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,fillRule:style["fill-rule"]||"nonzero",...shared});
   }
  };
- const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero"};
- for(const child of root.children)visit(child,rootMatrix,base);
+ const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero",color:"black","font-size":"16"};
+ for(const child of root.children)visit(child,rootMatrix,base,1);
+ const advanced=["linearGradient","radialGradient","pattern","filter","clipPath","mask"];
+ for(const tag of advanced)if(root.querySelector(tag))warnings.push("Az SVG "+tag+" effektusai nem szerkeszthető vektorként, hanem figyelmeztetéssel kimaradnak.");
  return {width,height,objects,warnings};
 }
