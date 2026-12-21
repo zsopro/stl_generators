@@ -14,9 +14,9 @@ Alap: PHR-SPEC-000 · PHR-ARCH-001 · PHR-MANIFEST-001
 | PHR-03 | Színezés | Determinisztikus, visszafogott tónusbecslés; nem szemantikus színező |
 | PHR-04 | Kompozíció- és azonosságvédelem | Vászonméret-invariáns, pixel-eltérés térkép; arcazonosság szemantikai védelme még korlátozott |
 | PHR-05 | Quality Gate és referenciaadat | Geometriai kapu és diagnosztikai jelentés; arany standard képkészlet külön felveendő |
-| PHR-06 | Csempézett feldolgozás, Worker | Worker protokoll és háttérfeldolgozó belépő elkészült; memóriakorlátos csempézés további optimalizálást igényel |
-| PHR-07 | Részletes javítás | Jogosultsági határ előkészítve; részletes maszk-/ecsetes UI nem része a kész automatikus motornak |
-| PHR-08 | Szakértői szerkesztés | Jogosultsági határ előkészítve; teljes réteg-/maszk-/history editor további kiadás |
+| PHR-06 | Csempézett feldolgozás, Worker | Overlap-alapú csempéző feldolgozó és Worker belépő elkészült; Worker/UI integráció és nagyméretű benchmark még szükséges |
+| PHR-07 | Részletes javítás | Ecsetes javítómaszk és maszkolt mediánjavító motor elkészült; külön UI és entitlement-integráció még szükséges |
+| PHR-08 | Szakértői szerkesztés | Nem roncsoló rétegmodell és undo/redo core elkészült; teljes interaktív szerkesztő UI még szükséges |
 | PHR-09 | Export és projektmanifest | PNG export és reprodukálható feldolgozási manifest |
 | PHR-10 | Regresszió és elfogadási tesztek | Automatizált determinisztikus tesztcsomag |
 | PHR-11 | Hozzáférés, termékhatárok, kiadási keményítés | AUTO/DETAIL/EXPERT/AI entitlement szerződés, AI explicit consent |
@@ -26,6 +26,10 @@ Alap: PHR-SPEC-000 · PHR-ARCH-001 · PHR-MANIFEST-001
 A jelenlegi, AI nélküli implementáció valódi képpontműveleteket végez. Nem állítja, hogy tökéletesen rekonstruál karcolást, eltüntet tükröződést vagy szemantikailag helyes színeket állít elő. A sérülésmaszk heurisztikus jelöltmaszk; az automatikus színezés tónusalapú becslés. Az eredmény minden esetben ugyanazon vászonméreten készül, nincs crop/zoom/perspektívamódosítás.
 
 Arcazonosságot megőrző szemantikai modell nincs a klasszikus feldolgozásban. Ezért a rendszer nem végez arcátalakítást, szépségretust vagy arcgenerálást. Bizonytalan rekonstrukciót nem szabad bizonyított eredeti részletként kommunikálni.
+
+## PHR-06–08 további integrációs feladatok
+
+A csempéző API jelenleg önálló, tesztelt feldolgozó, a fő automatikus pipeline még nem delegál minden operátort erre az API-ra. A részletes javítómaszk és az ExpertDocument core rendelkezésre áll, de a fő Studio felületen nincs teljes ecsetes/rétegkezelő UI. A hozzáférési kapu a szolgáltatási belépési ponton alkalmazandó, és a következő integrációs körben kell az editor adapterekbe is bekötni.
 
 ## Futtatás
 
