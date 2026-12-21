@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="100mm" viewBox="0 0 160 100">
+  <title>M07 SVG import user acceptance</title>
+  <style>
+    .outline { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.2; stroke-linejoin: round; }
+    .caption { fill: #7c3aed; font-family: Arial, sans-serif; font-size: 7px; font-weight: 700; text-anchor: middle; }
+  </style>
+  <defs>
+    <symbol id="target" viewBox="0 0 10 10">
+      <circle cx="5" cy="5" r="4" fill="#f59e0b" stroke="#92400e" stroke-width=".5"/>
+    </symbol>
+  </defs>
+  <g transform="translate(5 4)">
+    <path class="outline" fill-rule="evenodd" d="M0 0 H54 V44 H0 Z M14 12 H40 V32 H14 Z"/>
+    <path d="M65 5 A14 14 0 0 1 93 5 L93 34 Q79 48 65 34 Z" fill="#bbf7d0" stroke="#166534" stroke-width="1.1"/>
+    <rect x="105" y="5" width="35" height="25" rx="4" fill="#fce7f3" stroke="#be185d"/>
+    <polygon points="112,48 128,38 144,48 138,67 118,67" fill="#e0e7ff" stroke="#4338ca"/>
+    <use href="#target" x="70" y="55" width="20" height="20"/>
+    <text class="caption" x="83" y="91">SVG szerkesztési próba</text>
+  </g>
+</svg>
