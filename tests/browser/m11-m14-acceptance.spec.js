@@ -281,3 +281,31 @@ test("M08 real Manifold 3.5.5 WASM smoke validates hollow extrusion and geometry
  await expect(page.locator("#result")).toContainText("Lyukas profil: megőrizve");
  expect(pageErrors).toEqual([]);
 });
+
+test("Parametric 3D Studio mobile viewport keeps the workspace usable without horizontal overflow",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await expect(page.locator("#openShapesBtn")).toBeVisible();
+ await expect(page.locator("#openInspectorBtn")).toBeVisible();
+ await page.locator("#openShapesBtn").click();
+ await expect(page.locator("#shapePanel")).toHaveClass(/mobile-open/);
+ await page.locator('[data-add-shape="box"]').click();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ await page.locator("#openShapesBtn").click();
+ await expect(page.locator("#shapePanel")).not.toHaveClass(/mobile-open/);
+ await page.locator("#openInspectorBtn").click();
+ await expect(page.locator("#inspectorPanel")).toHaveClass(/mobile-open/);
+ const dimensions=await page.evaluate(()=>({
+  viewport:window.innerWidth,
+  document:document.documentElement.scrollWidth,
+  body:document.body.scrollWidth,
+  canvas:document.querySelector("#parametricViewport canvas")?.getBoundingClientRect().width
+ }));
+ expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport+1);
+ expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport+1);
+ expect(dimensions.canvas).toBeGreaterThan(200);
+ expect(pageErrors).toEqual([]);
+});
