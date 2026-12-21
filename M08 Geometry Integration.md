@@ -66,3 +66,11 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - A projekt tényleges `createManifoldKernel()` adapterét használja, mock nélkül.
 - Ellenőrzi a lyukas profil extrudálását (10×10 mm külső kontúr, 4×4 mm belső lyuk, 2 mm magas test; várt térfogat 168 mm³), Z-eltolást, csavarást/felső skálázást és a nulla vastagság elutasítását.
 - Futtatás: repository rootból HTTP szerver, majd `/tests/browser/manifold-wasm-smoke.html`. Ez browser acceptance harness; CI-ben még nem automatikusan futtatott teszt, és nem helyettesíti a teljes Studio E2E-t vagy a slicer/nyomtatási elfogadást.
+
+
+## 7. Valós Manifold WASM CI elfogadás – 2026-12-21
+
+- A korábbi különálló manifold-wasm-smoke.html teszt bekerült a Playwright M14 böngészős csomagba.
+- A CI valós böngészőben tölti be a rögzített manifold-3d@3.5.5 WASM modult és a projekt tényleges createManifoldKernel() adapterét; mock nincs.
+- Ellenőrzés: 10×10 mm külső kontúr, 4×4 mm belső lyuk, 2 mm extrudálás, 168 mm³ elvárt térfogat 0.02 mm³ toleranciával; háromszögindexek, Z-offset, twist/scale és nulla vastagság elutasítása.
+- A teszt a legközelebbi M14 workflow futásban kap elfogadási státuszt; csak sikeres workflow után tekinthető CI-vel igazoltnak. Ez nem helyettesíti a felhasználói 3D Studio, slicer és fizikai nyomtatási próbát.
