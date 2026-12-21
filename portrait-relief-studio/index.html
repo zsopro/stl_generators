@@ -48,6 +48,8 @@ initializePlatformHeader("parametric3d");
         <label class="prs-upload" for="portraitFile"><span>＋</span><strong>Kép kiválasztása</strong><small>JPG, PNG vagy WebP · max. 30 MB · helyi feldolgozás</small></label>
         <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp">
         <p id="portraitFileName" class="prs-muted">Még nincs betöltött kép.</p>
+        <button id="autoReferenceQuality" type="button" class="prs-primary" disabled>✦ Referencia-minőségű portré készítése</button>
+        <p id="autoReferenceSummary" class="prs-statusline" role="status">A gomb a kép betöltése után automatikusan beállítja a tónusokat, a mélységleképezést és a tüskeelnyomást.</p>
       </section>
       <section class="prs-group">
         <h2>2. Kép igazítása</h2>
@@ -110,7 +112,8 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="depthGamma">Mélységgamma <output id="depthGammaValue">1.00</output></label><input id="depthGamma" type="range" min="0.25" max="4" step="0.05" value="1"></div>
         <div class="prs-control"><label for="edgePreserve">Élmegőrző simítás <output id="edgePreserveValue">0%</output></label><input id="edgePreserve" type="range" min="0" max="100" value="0"></div>
         <div class="prs-control"><label for="detailEnhance">Részletkiemelés <output id="detailEnhanceValue">0%</output></label><input id="detailEnhance" type="range" min="0" max="100" value="0"></div>
-        <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel; nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
+        <div class="prs-control"><label for="spikeSuppression">Izolált tüskék elnyomása <output id="spikeSuppressionValue">0%</output></label><input id="spikeSuppression" type="range" min="0" max="100" value="0"></div>
+        <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel. A tüskeelnyomás csak izolált kiugrásokat csillapít, a szélesebb arckontúrokat megőrzi. Az automatikus profil nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
       <section class="prs-group prs-layer-group">
         <h2>7. Rétegek és maszkolás</h2>
