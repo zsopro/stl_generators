@@ -6,9 +6,9 @@ const NS="http://www.w3.org/2000/svg";
 const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
 export function pathData(points,closed=false){return svgPathData(points,{closed});}
 function makeObjectNode(o){
- if(o.type==="image"&&o.imageData)return el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData,preserveAspectRatio:"none"});
+ if(o.type==="image"&&(o.imageData||o.imageSource)){const node=el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData||o.imageSource,preserveAspectRatio:"none"});if(o.rotation)node.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);return node;}
  if(o.type==="compoundPath"){const rings=o.rings||[];return el("path",{d:rings.map(ring=>pathData(ring.points,true)).join(" "), "fill-rule":"evenodd"});}
- if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial",fill:o.fill==="none"?o.stroke:o.fill});n.textContent=o.text||"";return n;}
+ if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial","font-weight":o.fontWeight||"normal","font-style":o.fontStyle||"normal","text-anchor":o.textAnchor||"start","dominant-baseline":o.dominantBaseline||"alphabetic",fill:o.fill==="none"?o.stroke:o.fill,stroke:o.stroke==="none"?null:o.stroke,"stroke-width":o.strokeWidth});n.textContent=o.text||"";return n;}
  if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});
  if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
  if(o.type==="ellipse")return el("ellipse",{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:Math.abs(o.w/2),ry:Math.abs(o.h/2)});
@@ -16,7 +16,7 @@ function makeObjectNode(o){
  if(o.type==="bezier"||o.type==="polygon"||o.type==="star"||o.type==="polyline"&&o.closed)return el("path",{d:pathData(o.points,o.closed||o.type==="polygon"||o.type==="star")});
  return el("polyline",{points:(o.points||[]).map(p=>p.x+","+p.y).join(" ")});
 }
-function styleObject(n,o){if(o.type!=="image"&&o.type!=="text"){n.setAttribute("fill",["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill));n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);n.setAttribute("stroke-linejoin","round");n.setAttribute("stroke-linecap","round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
+function styleObject(n,o){n.setAttribute("opacity",o.opacity??1);if(o.type!=="image"){if(o.type!=="text")n.setAttribute("fill",["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill));n.setAttribute("fill-opacity",o.fillOpacity??1);n.setAttribute("stroke-opacity",o.strokeOpacity??1);if(o.type!=="text"||o.stroke!=="none"){n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);}n.setAttribute("stroke-linejoin",o.strokeLinejoin||"round");n.setAttribute("stroke-linecap",o.strokeLinecap||"round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
 export function render(doc,art,selection,selectedIds=[],activeNode=null){
  const hitLayer=document.getElementById("hitLayer");
  const selected=new Set(Array.isArray(selectedIds)?selectedIds:[selectedIds]),layers=doc.layers||[],layerMap=new Map(layers.map((layer,index)=>[layer.id,{...layer,index}]));
