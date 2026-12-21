@@ -276,7 +276,8 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   }
  };
  const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero",color:"black","font-size":"16"};
- for(const child of root.children)visit(child,rootMatrix,base,1);
+ const rootStyle=styleFor(root,base,rules),rootOpacity=opacity(rootStyle.opacity,1);
+ if(rootStyle.display!=="none")for(const child of root.children)visit(child,rootMatrix,rootStyle,rootOpacity);
  const advanced=["linearGradient","radialGradient","pattern","filter","clipPath","mask"];
  for(const tag of advanced)if(root.querySelector(tag))warnings.push("Az SVG "+tag+" effektusai nem szerkeszthető vektorként, hanem figyelmeztetéssel kimaradnak.");
  return {width,height,objects,warnings};
