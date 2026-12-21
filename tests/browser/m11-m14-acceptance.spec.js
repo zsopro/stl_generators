@@ -250,6 +250,13 @@ test("M07 browser SVG import handles arc paths, nested transforms and inherited 
  expect(imported.objects[0].strokeWidth).toBe(1.5);
  expect(imported.curve).toBe(true);
  expect(imported.warnings).toEqual([]);
+ const holeResult=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  return parseSvgToVectorObjects(`<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M0 0 H20 V20 H0 Z M5 5 H15 V15 H5 Z"/></svg>`).objects[0];
+ });
+ expect(holeResult.type).toBe("compoundPath");
+ expect(holeResult.rings.map(ring=>ring.role)).toEqual(["outer","hole"]);
+ expect(holeResult.rings[1].parentRingId).toBe(holeResult.rings[0].id);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm"><path d="M0 0 A8 8 0 0 1 8 8 Z"/></svg>';
  await page.locator("#svgFile").setInputFiles({name:"m07-arc.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
  await expect(page.locator("#objectCount")).toContainText("1 objektum");
