@@ -149,8 +149,17 @@ test("M11 linked profile UI marks edits stale and regenerates the same scene mes
   await page.locator("#vectorExtrudeBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
   await expect(page.locator("#editLinkedProfileBtn")).toBeEnabled();
-  prompts=["20","12"];
   await page.locator("#editLinkedProfileBtn").click();
+  await expect(page.locator("#sketchEditorDialog")).toBeVisible();
+  const sketchCanvas=page.locator("#sketchEditorCanvas"),sketchBounds=await sketchCanvas.boundingBox();
+  const firstPoint=page.locator('#sketchEditorCanvas circle[data-point-id="P1"]'),pointBounds=await firstPoint.boundingBox();
+  await page.mouse.move(pointBounds.x+pointBounds.width/2,pointBounds.y+pointBounds.height/2);
+  await page.mouse.down();
+  await page.mouse.move(pointBounds.x+pointBounds.width/2+24,pointBounds.y+pointBounds.height/2,{steps:4});
+  await page.mouse.up();
+  await page.locator("#sketchSolve").click();
+  await page.locator("#sketchExtrude").click();
+  await expect(page.locator("#sketchEditorDialog")).toBeHidden();
   await expect(page.locator("#regenerateLinkedProfileBtn")).toBeEnabled();
   await page.locator("#regenerateLinkedProfileBtn").click();
   await expect(page.locator("#regenerateLinkedProfileBtn")).toBeDisabled();
