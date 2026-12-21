@@ -149,7 +149,7 @@ async function runVectorProfileOperation(operation){
     const result=await sweepVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,pathPoints,scene:state.scene,name:handoff.name+" – sweep",color:"#60A5FA"});
     if(!result.sceneValidation?.valid)throw new Error("A Sweep jelenetvalidációja nem sikerült.");
     const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
-    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
+    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;vectorButtons.forEach(id=>$(id).disabled=true);viewport?.home();
     toast("Sweep kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög.");
    });return;
   }else if(operation==="loft"){
@@ -158,7 +158,7 @@ async function runVectorProfileOperation(operation){
     const result=loftVectorProfilesToScene(sections,{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
     if(!result.sceneValidation?.valid)throw new Error("A Loft jelenetvalidációja nem sikerült.");
     const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
-    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
+    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;vectorButtons.forEach(id=>$(id).disabled=true);viewport?.home();
     toast("Loft kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög.");
    });return;
   }else throw new Error("Ismeretlen vektorprofil-művelet.");
