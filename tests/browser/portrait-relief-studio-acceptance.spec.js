@@ -1,0 +1,124 @@
+import { test, expect } from "@playwright/test";
+
+async function makePortraitFixture(page) {
+  const bytes = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 96; canvas.height = 72;
+    const context = canvas.getContext("2d");
+    const image = context.createImageData(canvas.width, canvas.height);
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const i = (y * canvas.width + x) * 4;
+        const v = Math.round(25 + 205 * (x / (canvas.width - 1)) * (0.65 + 0.35 * y / (canvas.height - 1)));
+        image.data[i] = v;
+        image.data[i + 1] = Math.min(255, v + 8);
+        image.data[i + 2] = Math.max(0, v - 12);
+        image.data[i + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.locator("#portraitFile").setInputFiles({
+    name: "portrait-m9-fixture.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(bytes)
+  });
+  await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
+}
+
+test("M9 mobile layout remains within the viewport and image previews update live", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/portrait-relief-studio/index.html");
+  await makePortraitFixture(page);
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport + 1);
+
+  const before = await page.locator("#sourceCanvas").evaluate(canvas => {
+    const d = canvas.getContext("2d").getImageData(20, 20, 1, 1).data;
+    return Array.from(d);
+  });
+  await page.locator("#brightness").evaluate(node => {
+    node.value = "35";
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
+  const after = await page.locator("#sourceCanvas").evaluate(canvas => {
+    const d = canvas.getContext("2d").getImageData(20, 20, 1, 1).data;
+    return Array.from(d);
+  });
+  expect(after[0]).not.toBe(before[0]);
+
+  await expect(page.locator("#sourceCanvas")).toBeVisible();
+  await expect(page.locator("#depthCanvas")).toBeVisible();
+  await expect(page.locator("#generate3DPreview")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("M9 portrait save/restore, upright mesh coordinates and STL/3MF exports pass in Chromium", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/portrait-relief-studio/index.html");
+  await makePortraitFixture(page);
+
+  const orientation = await page.evaluate(async () => {
+    const { buildPortraitReliefMesh } = await import("/portrait-relief-studio/core/portraitReliefMeshBuilder.js");
+    const mesh = buildPortraitReliefMesh({
+      width: 2, height: 2, depth: new Uint8Array([0, 0, 255, 255])
+    }, { widthMm: 20, heightMm: 30, baseThicknessMm: 2, depthScaleMm: 5, maxGridSize: 16 });
+    return {
+      topY: mesh.positions[1],
+      bottomY: mesh.positions[7],
+      valid: mesh.validation.valid,
+      signedVolume: mesh.validation.signedVolume
+    };
+  });
+  expect(orientation.topY).toBe(15);
+  expect(orientation.bottomY).toBe(-15);
+  expect(orientation.valid).toBe(true);
+  expect(orientation.signedVolume).toBeGreaterThan(0);
+
+  await page.locator("#brightness").evaluate(node => {
+    node.value = "22";
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+    node.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
+  await page.locator("#saveProject").click();
+  await expect(page.locator("#processingStatus")).toContainText("helyben", { timeout: 15000 });
+
+  await page.locator("#brightness").evaluate(node => {
+    node.value = "0";
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+    node.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
+  await page.locator("#loadProject").click();
+  await expect(page.locator("#brightness")).toHaveValue("22", { timeout: 45000 });
+
+  await page.locator("#generate3DPreview").click();
+  await expect(page.locator("#geometryStatus")).toContainText("M5 háló", { timeout: 60000 });
+  await expect(page.locator("#portrait3DViewport canvas")).toBeVisible({ timeout: 60000 });
+  await expect(page.locator("#exportSTL")).toBeEnabled();
+  await expect(page.locator("#export3MF")).toBeEnabled();
+
+  const stlPromise = page.waitForEvent("download");
+  await page.locator("#exportSTL").click();
+  expect((await stlPromise).suggestedFilename()).toMatch(/\.stl$/i);
+
+  const threeMfPromise = page.waitForEvent("download");
+  await page.locator("#export3MF").click();
+  expect((await threeMfPromise).suggestedFilename()).toMatch(/\.3mf$/i);
+  await expect(page.locator("#processingStatus")).toContainText("3MF export elkészült", { timeout: 30000 });
+  expect(errors).toEqual([]);
+});
