@@ -21,3 +21,16 @@ A Parametric 3D Studio `Sketch téglalap` eszköze méretekkel létrehoz egy tel
 
 ## Tesztek
 `tests/sketch-constraints.test.js`: megoldhatóság, alulkényszerezett rendszer, ellentmondás, geometriai kapcsolatok és VectorEngine commit.
+
+
+## Interaktív szerkesztő – 2026-12-21
+
+A Parametrikus 3D Studio M12 eszköze már nem csak előre definiált téglalapot hoz létre. Az új Sketch szerkesztő SVG-alapú, milliméteres 2D munkaterületet ad:
+
+- pontok felvétele, kijelölése, húzással történő mozgatása és törlése;
+- vízszintes, függőleges, egybeeső, távolság-, rögzítettpont-, egyenlőhossz-, párhuzamos és merőleges kényszerek felvétele;
+- a meglévő Sketch solver futtatása, szabadságfok- és maradékhiba-visszajelzéssel;
+- a megoldott zárt profil átalakítása a normál Vector Document v9 objektummodellbe;
+- Manifold WASM-alapú 3D extrudálás, a meglévő Parametric Scene-be illesztve.
+
+A böngészős elfogadási teszt az interaktív szerkesztőben négy pont felvételét, kényszer kiválasztását, megoldást és 3D test létrehozását ellenőrzi. Ez az első teljes szerkesztői változat; a teljes méretkényszer-paletta és a pontonkénti finom CAD-funkciók további fejlesztési területet jelentenek.
