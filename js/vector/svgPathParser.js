@@ -4,8 +4,8 @@
  * Quadratic and elliptical arc commands are converted to cubic Bezier handles.
  */
 import { normalizePath } from "./geometry.js";
-const TOKEN = /[a-zA-Z]|[-+]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:[eE][-+]?\\d+)?/g;
-const SEPARATORS = /^[\\s,]*$/;
+const TOKEN = /[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g;
+const SEPARATORS = /^[\s,]*$/;
 function tokenizePathData(source) {
   const text=String(source??""),tokens=[];let last=0,match;
   TOKEN.lastIndex=0;
