@@ -25,7 +25,7 @@ let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, p
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
 let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, previewGenerationToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
 
-const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","invert","cropLeft","cropTop","cropRight","cropBottom"];
+const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
   if (typeof structuredClone === "function") return structuredClone(value);
   if (ArrayBuffer.isView(value)) return new value.constructor(value);
@@ -80,7 +80,7 @@ function syncControls() {
     if (id === "invert") node.checked = Boolean(state.invertDepth);
     else if (id === "depth") node.value = String(state.depthMm);
     else if (id === "depthMapping") node.value = state.depthMapping || "linear";
-    else if (["depthGamma","edgePreserve","detailEnhance"].includes(id)) node.value = String(state[id] ?? (id === "depthGamma" ? 1 : 0));
+    else if (["depthGamma","edgePreserve","detailEnhance","spikeSuppression"].includes(id)) node.value = String(state[id] ?? (id === "depthGamma" ? 1 : 0));
     else if (["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights"].includes(id)) node.value = String(state[id] ?? 0);
   }
   $("cropLeft").value = String(state.cropLeft ?? 0); $("cropTop").value = String(state.cropTop ?? 0);
@@ -101,6 +101,7 @@ function updateLabels() {
   $("depthGammaValue").textContent = Number($("depthGamma").value).toFixed(2);
   $("edgePreserveValue").textContent = $("edgePreserve").value + "%";
   $("detailEnhanceValue").textContent = $("detailEnhance").value + "%";
+  $("spikeSuppressionValue").textContent = $("spikeSuppression").value + "%";
   for (const id of ["cropLeft","cropTop","cropRight","cropBottom"]) $(id+"Value").textContent = $(id).value + "%";
   $("maskBrushValue").textContent = $("maskBrush").value + " px";
   $("depthBrushValue").textContent = $("depthBrush").value + " px";
@@ -363,6 +364,7 @@ async function render({ useWorker = true } = {}) {
       depthGamma:state.depthGamma,
       edgePreserve:state.edgePreserve,
       detailEnhance:state.detailEnhance,
+      spikeSuppression:state.spikeSuppression ?? 0,
       backgroundMask:effectiveMask
     };
     const pipeline = await runPortraitImagePipeline(cropped,state,depthSettings,{useWorker});
@@ -420,6 +422,25 @@ async function loadSource(blob,name) {
   $("portraitFileName").textContent=name||"Betöltött kép";
   syncControls(); updateHistoryButtons(); await render();
 }
+$("autoReferenceQuality").addEventListener("click",()=>{
+  if(!rawImage){setStatus("Az automatikus referencia-beállításhoz előbb tölts be egy portrét.");return;}
+  try {
+    const source=getCroppedImage();
+    const recommendation=recommendPortraitReferenceSettings(source);
+    mutate("Referencia-minőségű automatikus beállítás",()=>{
+      Object.assign(state,recommendation.settings);
+      syncControls();
+    });
+    const warningText=recommendation.warnings.length?" Figyelem: "+recommendation.warnings.join(" "):"";
+    $("autoReferenceSummary").textContent=
+      "Alkalmazva: "+recommendation.profileName+" · "+recommendation.analysis.inputKind+
+      " · tónustartomány "+recommendation.analysis.dynamicRange+"/255 · zajbecslés "+
+      recommendation.analysis.highFrequencyResidual.toFixed(1)+"."+warningText;
+    $("autoReferenceSummary").dataset.state=recommendation.warnings.length?"warning":"success";
+    setStatus("Referencia-minőségű beállítások alkalmazva. Ellenőrizd az arcot és a szemeket az élő előnézeten.");
+  } catch(error){setStatus("Automatikus minőségbeállítási hiba: "+error.message);}
+});
+
 fileInput.addEventListener("change",async()=>{
   const file=fileInput.files?.[0]; if(!file)return;
   setStatus("Kép dekódolása…");
@@ -433,7 +454,7 @@ for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction
     if(id==="invert") state.invertDepth=node.checked;
     else if(id==="depth") state.depthMm=Number(node.value);
     else if(id==="depthMapping") state.depthMapping=node.value;
-    else if(["depthGamma","edgePreserve","detailEnhance"].includes(id)) state[id]=Number(node.value);
+    else if(["depthGamma","edgePreserve","detailEnhance","spikeSuppression"].includes(id)) state[id]=Number(node.value);
     else if(id.startsWith("crop")) {state[id]=Number(node.value);state.cropAspect="free";$("cropAspect").value="free";}
     else state[id]=Number(node.value);
     updateLabels(); schedulePortraitRender();
