@@ -223,13 +223,14 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    useStack.add(id);
    const translated=multiply(matrix,[1,0,0,1,coordinate(node.getAttribute("x")),coordinate(node.getAttribute("y"))]);
    if(target.localName==="symbol"){
+    const symbolStyle=styleFor(target,style,rules),symbolOpacity=totalOpacity*opacity(symbolStyle.opacity,1);
     const symbolView=(target.getAttribute("viewBox")||"").trim().split(/[\\s,]+/).filter(Boolean).map(Number);
-    let symbolMatrix=translated;
+    let symbolMatrix=multiply(translated,parseTransform(target.getAttribute("transform")||""));
     if(symbolView.length===4&&symbolView.every(finite)&&symbolView[2]>0&&symbolView[3]>0){
      const symbolWidth=coordinate(node.getAttribute("width"),symbolView[2]),symbolHeight=coordinate(node.getAttribute("height"),symbolView[3]);
-     symbolMatrix=multiply(translated,viewportMatrix(target,symbolWidth,symbolHeight,symbolView));
+     symbolMatrix=multiply(symbolMatrix,viewportMatrix(target,symbolWidth,symbolHeight,symbolView));
     }
-    for(const child of target.children)visit(child,symbolMatrix,style,totalOpacity);
+    for(const child of target.children)visit(child,symbolMatrix,symbolStyle,symbolOpacity);
    }else visit(target,translated,style,totalOpacity);
    useStack.delete(id);return;
   }
