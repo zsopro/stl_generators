@@ -107,7 +107,7 @@ function cssColor(value,fallback="none"){
  }catch{}
  return fallback;
 }
-function fontLength(value){const raw=String(value??"16").trim();return /^[-+]?(?:\\d*\\.)?\\d+(?:e[-+]?\\d+)?$/i.test(raw)?Number(raw):length(raw);}
+function fontLength(value){const raw=String(value??"16").trim();return /^[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?$/i.test(raw)?Number(raw):length(raw);}
 function opacity(value,fallback=1){const n=Number(value);return finite(n)?Math.max(0,Math.min(1,n)):fallback;}
 function box(points){
  const xs=points.flatMap(p=>[p.x,p.in?.x,p.out?.x].filter(finite)),ys=points.flatMap(p=>[p.y,p.in?.y,p.out?.y].filter(finite));
@@ -255,7 +255,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    const ex={x:matrix[0],y:matrix[1]},ey={x:matrix[2],y:matrix[3]},dot=ex.x*ey.x+ex.y*ey.y;
    if(Math.abs(dot)>1e-7*magnitude(ex.x,ex.y)*magnitude(ey.x,ey.y)){warnings.push("A nyírást tartalmazó SVG képtranszformáció nem támogatott; a kép kimaradt.");return;}
    const sx=magnitude(ex.x,ex.y),sy=magnitude(ey.x,ey.y),center=point({x:x+w/2,y:y+h/2},matrix),scaledW=w*sx,scaledH=h*sy,rotation=Math.atan2(ex.y,ex.x)*180/Math.PI;
-   objects.push({type:"image",x:center.x-scaledW/2,y:center.y-scaledH/2,w:scaledW,h:scaledH,rotation,layerId,imageSource:href,imageData:/^data:image\/png;base64,/i.test(href)?href:"",sourceWidth:scaledW,sourceHeight:scaledH,opacity:totalOpacity});
+   objects.push({type:"image",x:center.x-scaledW/2,y:center.y-scaledH/2,w:scaledW,h:scaledH,rotation,layerId,imageSource:href,imageData:/^data:image\/png;base64,/i.test(href)?href:"",imagePreserveAspectRatio:node.getAttribute("preserveAspectRatio")||"xMidYMid meet",sourceWidth:scaledW,sourceHeight:scaledH,opacity:totalOpacity});
    return;
   }
   const paths=shapePoints(node);
@@ -263,6 +263,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
   const fill=cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
+  if((/^url\(/i.test(style.fill||"")||/^url\(/i.test(style.stroke||""))&&!warnUnsupported.has("paint-server")){warnings.push("A gradient/pattern paint server hivatkozás kimaradt; a geometria szerkeszthető marad.");warnUnsupported.add("paint-server");}
   if((/^url\\(/i.test(style.fill||"")||/^url\\(/i.test(style.stroke||""))&&!warnUnsupported.has("paint-server")){warnings.push("A gradient/pattern paint server hivatkozás kimaradt; a geometria szerkeszthető marad.");warnUnsupported.add("paint-server");}
   const shared={layerId,fill,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"round",strokeLinejoin:style["stroke-linejoin"]||"round"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
