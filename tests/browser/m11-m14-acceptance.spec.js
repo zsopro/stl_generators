@@ -255,3 +255,15 @@ test("M07 browser SVG import handles arc paths, nested transforms and inherited 
  await expect(page.locator("#objectCount")).toContainText("1 objektum");
  expect(pageErrors).toEqual([]);
 });
+
+
+test("M08 real Manifold 3.5.5 WASM smoke validates hollow extrusion and geometry",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/tests/browser/manifold-wasm-smoke.html");
+ await page.locator("#run").click();
+ await expect(page.locator("#result")).toContainText("SIKERES – valós Manifold WASM",{timeout:60000});
+ await expect(page.locator("#result")).toContainText("Térfogat: 168.0000 mm³");
+ await expect(page.locator("#result")).toContainText("Lyukas profil: megőrizve");
+ expect(pageErrors).toEqual([]);
+});
