@@ -125,3 +125,22 @@
 #sketchEditorStatus{min-height:38px;margin:2px 0;color:var(--text-muted);font-size:.68rem;line-height:1.45}
 .sketch-editor-controls .btn-primary:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:720px){.sketch-editor-layout{grid-template-columns:minmax(0,1fr)}.sketch-editor-shell{padding:12px}.sketch-editor-dialog{max-height:94dvh}.sketch-editor-header h2{font-size:1rem}#sketchEditorCanvas{max-height:42dvh}}
+
+/* M13 visual Sweep path and Loft station controls */
+.m13-editor-dialog{width:min(980px,calc(100vw - 24px));max-width:980px;max-height:92dvh;padding:0;border:1px solid var(--border-subtle);border-radius:16px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 24px 80px #0009}
+.m13-editor-dialog::backdrop{background:#050914c9;backdrop-filter:blur(4px)}
+.m13-editor-shell{display:grid;gap:12px;padding:18px;max-height:92dvh;overflow:auto}
+.m13-editor-body{display:grid;gap:10px;min-width:0}
+#m13PathCanvas,#m13LoftPreview{width:100%;height:auto;max-height:42dvh;aspect-ratio:2/1;border:1px solid var(--border-subtle);border-radius:10px;background:var(--bg-app);touch-action:none}
+#m13PathCanvas{cursor:crosshair}
+.m13-point-list{display:grid;gap:6px;max-height:180px;overflow:auto}
+.m13-point-row{display:grid;grid-template-columns:32px repeat(3,minmax(0,1fr)) 32px;gap:6px;align-items:center;color:var(--text-muted);font-size:.68rem}
+.m13-point-row label,.m13-station-row label{display:grid;gap:3px}
+.m13-point-row input,.m13-station-row input{width:100%;min-width:0;padding:6px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-app);color:var(--text-main);font:inherit}
+.m13-point-row button,.m13-station-row button{min-height:32px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-elevated);color:var(--text-muted)}
+.m13-stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.m13-station-row{display:grid;gap:7px;padding:10px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-elevated);color:var(--text-muted);font-size:.68rem}
+.m13-station-row strong{color:var(--text-main);font-size:.75rem}
+.m13-editor-footer{display:flex;justify-content:flex-end}
+#m13EditorStatus{min-height:20px;margin:0;color:var(--text-muted);font-size:.7rem}
+@media(max-width:620px){.m13-editor-shell{padding:12px}.m13-point-row{grid-template-columns:24px repeat(3,minmax(0,1fr)) 28px}.m13-point-row input,.m13-station-row input{padding:5px}}
