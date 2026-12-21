@@ -1,0 +1,81 @@
+import {test,expect} from "@playwright/test";
+test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem("stlGeneratorsDevSession","active"));});
+test("SVG CSS cascade imports editable text and preserves typography through project and SVG round-trip",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {createVectorEngine}=await import("/js/vector/engine.js");
+  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const source=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><style>.label{fill:tomato;font-size:12px;font-family:Arial;font-weight:400;text-anchor:middle;opacity:.5;fill-opacity:.8;stroke-opacity:.4}#headline{font-weight:700}</style><text id="headline" class="label" x="50" y="30" style="font-style:italic">Smuki &amp; family</text></svg>').objects[0];
+  const engine=createVectorEngine();engine.createObject(source);
+  const restored=parseProject(serializeProject(engine.snapshot()));
+  const svg=serializeVectorDocumentToSvg(restored);
+  const roundTrip=parseSvgToVectorObjects(svg).objects[0];
+  return {source,roundTrip,svg};
+ });
+ expect(result.source.type).toBe("text");expect(result.source.text).toBe("Smuki & family");
+ expect(result.source.fill.toLowerCase()).toBe("#ff6347");expect(result.source.fontWeight).toBe("700");
+ expect(result.source.fontStyle).toBe("italic");expect(result.source.textAnchor).toBe("middle");
+ expect(result.source.opacity).toBe(.5);expect(result.source.fillOpacity).toBe(.8);expect(result.source.strokeOpacity).toBe(.4);
+ expect(result.roundTrip.text).toBe(result.source.text);expect(result.roundTrip.fontWeight).toBe("700");
+ expect(result.roundTrip.textAnchor).toBe("middle");expect(result.roundTrip.opacity).toBe(.5);expect(result.svg).toContain("<text");
+});
+test("SVG defs/use and symbol viewBox resolve local references without recursion",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  return parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><symbol id="symbolMark" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10"/></symbol><g id="recursive"><use href="#recursive"/></g></defs><use href="#symbolMark" x="20" y="30" width="20" height="10"/><use href="#recursive"/></svg>');
+ });
+ expect(result.objects).toHaveLength(1);expect(result.objects[0].type).toBe("polygon");
+ expect(result.objects[0].x).toBeCloseTo(25,5);expect(result.objects[0].y).toBeCloseTo(30,5);
+ expect(result.objects[0].w).toBeCloseTo(10,5);expect(result.warnings.some(w=>w.includes("Ciklikus SVG use"))).toBe(true);
+});
+test("SVG embedded raster images remain editable and exportable without fetching external resources",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#336699";ctx.fillRect(0,0,2,2);const href=canvas.toDataURL("image/png");
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {createVectorEngine}=await import("/js/vector/engine.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const parsed=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><image x="10" y="12" width="20" height="15" href="'+href+'" transform="rotate(90 20 19)" opacity=".4"/></svg>');
+  const engine=createVectorEngine();engine.createObject(parsed.objects[0]);
+  const normalized=engine.snapshot().objects[0],svg=serializeVectorDocumentToSvg(engine.snapshot());
+  const external=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.invalid/a.png" width="10" height="10"/></svg>');
+  return {object:normalized,svg,externalWarnings:external.warnings};
+ });
+ expect(result.object.type).toBe("image");expect(result.object.imageData).toMatch(/^data:image\/png;base64,/);
+ expect(result.object.opacity).toBe(.4);expect(Math.abs(result.object.rotation)).toBeCloseTo(90,4);
+ expect(result.svg).toContain("data:image/png;base64,");expect(result.externalWarnings.some(w=>w.includes("külső kép"))).toBe(true);
+});
+test("SVG viewBox alignment honors default meet and explicit none",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const base='<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="100mm" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="10"/></svg>';
+  const none=base.replace('viewBox="0 0 100 100"','viewBox="0 0 100 100" preserveAspectRatio="none"');
+  return {meet:parseSvgToVectorObjects(base).objects[0],none:parseSvgToVectorObjects(none).objects[0]};
+ });
+ expect(result.meet.x).toBeCloseTo(50,5);expect(result.meet.w).toBeCloseTo(10,5);
+ expect(result.none.x).toBeCloseTo(0,5);expect(result.none.w).toBeCloseTo(20,5);expect(result.none.h).toBeCloseTo(10,5);
+});
+test("Laser Vector Editor imports SVG as one undoable transaction and exports the edited project",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));await page.goto("/laser-vector.html");
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="60mm" viewBox="0 0 80 60"><rect x="5" y="6" width="20" height="15" fill="#336699"/><text x="10" y="40" font-size="5" fill="#111111">User acceptance</text></svg>';
+ await page.locator("#svgFile").setInputFiles({name:"user-acceptance.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
+ await expect(page.locator("#objectCount")).toContainText("2 objektum");
+ const imported=await page.evaluate(()=>window.laserVectorEditor.getDocument().objects.map(object=>object.type));expect(imported).toEqual(["polygon","text"]);
+ await page.locator("#undoBtn").click();await expect(page.locator("#objectCount")).toContainText("0 objektum");
+ await page.locator("#redoBtn").click();await expect(page.locator("#objectCount")).toContainText("2 objektum");
+ const savePromise=page.waitForEvent("download");await page.locator("#saveProjectBtn").click();const project=await savePromise;
+ expect(project.suggestedFilename()).toMatch(/\.lvp$/i);
+ const stream=await project.createReadStream();let chunks=[];for await(const chunk of stream)chunks.push(chunk);
+ const json=JSON.parse(Buffer.concat(chunks).toString("utf8"));expect(json.objects).toHaveLength(2);
+ expect(json.objects.some(object=>object.type==="text"&&object.text==="User acceptance")).toBe(true);
+ const svgPromise=page.waitForEvent("download");await page.locator("#exportSvgBtn").click();const exported=await svgPromise;
+ expect(exported.suggestedFilename()).toMatch(/\.svg$/i);
+ const svgStream=await exported.createReadStream();chunks=[];for await(const chunk of svgStream)chunks.push(chunk);
+ const svgOutput=Buffer.concat(chunks).toString("utf8");expect(svgOutput).toContain("<text");expect(svgOutput).toContain("User acceptance");
+ expect(pageErrors).toEqual([]);
+});
