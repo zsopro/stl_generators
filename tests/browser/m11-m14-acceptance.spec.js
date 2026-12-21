@@ -324,6 +324,10 @@ test("M12 interactive Sketch editor creates a constrained 3D profile without pro
   await page.mouse.click(bounds.x+bounds.width*x,bounds.y+bounds.height*y);
  }
  await expect(page.locator("#sketchPointList button")).toHaveCount(4);
+ await page.locator("#sketchPointList button").nth(0).click();
+ await page.locator("#sketchPointList button").nth(1).click();
+ await page.locator("#sketchConstraintType").selectOption("horizontal");
+ await page.locator("[data-sketch-add-constraint]").click();
  await page.locator("#sketchSolve").click();
  await expect(page.locator("#sketchExtrude")).toBeEnabled();
  await page.locator("#sketchExtrudeDepth").fill("8");
