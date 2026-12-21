@@ -59,6 +59,18 @@ export const platformHeaderConfigs = Object.freeze({
     backHref: "./category.html?category=laser",
     backClass: "lv-back"
   },
+  photoRestoration: {
+    headerClass: "topbar studio-site-header",
+    brandClass: "brand-lockup studio-brand",
+    markClass: "brand-mark studio-brand-mark",
+    titleClass: "brand-title studio-brand-title",
+    brandTitle: "Photo Restoration Studio",
+    brandLabel: "STL Generators – Képjavító Studio",
+    backLabel: "Kép",
+    backHref: "./category.html?category=image",
+    backClass: "parametric-header-back",
+    wrapperClass: "topbar-left"
+  },
   parametric3d: {
     headerClass: "topbar studio-site-header",
     brandClass: "brand-lockup studio-brand",
