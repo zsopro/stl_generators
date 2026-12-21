@@ -4,6 +4,7 @@
  * nested groups and affine transforms. Unsupported SVG features are reported.
  */
 import {parseSvgPathData} from "./svgPathParser.js";
+import {pointInRing,signedArea,flattenCubicBezier} from "./geometry.js";
 
 const finite=n=>Number.isFinite(n);
 const IDENTITY=[1,0,0,1,0,0];
@@ -96,6 +97,30 @@ function shapePoints(node){
  }
  return null;
 }
+function flattenPath(points){
+ const result=[];
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};
+  if(a.out||b.in){
+   const segment=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{tolerance:.1});
+   result.push(...segment.slice(0,-1));
+  }else result.push(p0);
+ }
+ return result;
+}
+function compoundFromClosedPaths(paths){
+ const flat=paths.map(path=>flattenPath(path.points)),areas=flat.map(ring=>Math.abs(signedArea(ring)));
+ const parents=flat.map((ring,index)=>{
+  let parent=-1,parentArea=Infinity;const sample=ring[0];
+  for(let candidate=0;candidate<flat.length;candidate++){
+   if(candidate===index||areas[candidate]<=areas[index]||areas[candidate]>=parentArea)continue;
+   if(pointInRing(sample,flat[candidate])==="inside"){parent=candidate;parentArea=areas[candidate];}
+  }
+  return parent;
+ });
+ const depth=index=>{let count=0,parent=parents[index],guard=0;while(parent>=0&&guard++<parents.length){count++;parent=parents[parent];}return count;};
+ return paths.map((path,index)=>({id:"svg-ring-"+(index+1),role:depth(index)%2?"hole":"outer",parentRingId:parents[index]>=0?"svg-ring-"+(parents[index]+1):null,points:path.points}));
+}
 function parseSvg(source){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
@@ -117,11 +142,15 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(tag==="text"||tag==="image"||tag==="use"){warnings.push("Nem importált SVG elem: "+tag);return;}
   const paths=shapePoints(node);
   if(!paths){warnings.push("Nem támogatott SVG elem: "+tag);return;}
-  for(const path of paths){
-   const points=path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;});
-   if(points.length<2)continue;
+  const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
+  const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
+  if(tag==="path"&&transformed.length&&transformed.every(path=>path.closed)){
+   const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
+   objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth});
+  }else for(const path of transformed){
+   const points=path.points;if(points.length<2)continue;
    const b=box(points),hasCurve=points.some(p=>p.in||p.out),type=path.closed?(hasCurve?"bezier":"polygon"):(hasCurve?"bezier":"polyline");
-   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]))),fillRule:style["fill-rule"]||"nonzero"});
+   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth});
   }
  };
  const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero"};
