@@ -22,7 +22,7 @@ function mount(host,data,lang){
  host.innerHTML='<button class="workshop-trigger" type="button" aria-expanded="false" aria-haspopup="true"><span class="workshop-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.9 6.9L3.5 17.5a2.1 2.1 0 0 0 3 3l4.3-4.3a5 5 0 0 0 6.9-6.9l-3.1 3.1-3.2-3.2 3.3-2.9Z"/></svg></span><span>'+title+'</span><span class="workshop-chevron" aria-hidden="true">⌄</span></button><section class="workshop-panel" hidden aria-label="'+title+'"><div class="workshop-panel-heading"><span>'+title+'</span><button type="button" class="workshop-close" aria-label="Bezárás">×</button></div><nav class="workshop-categories" aria-label="'+title+' kategóriák"></nav></section>';
  const trigger=$(host,".workshop-trigger"),panel=$(host,".workshop-panel"),categories=$(host,".workshop-categories");
  if(!trigger||!panel||!categories)throw new Error("Workshop menu elements could not be created");
- const isWorkshopPage=/^(studio|category|parametric-3d-studio|keychain|import|laser-).*\.html$/.test(location.pathname.split("/").pop()||"");
+ const isWorkshopPage=/^(studio|category|parametric-3d-studio|keychain|import|laser-).*\\.html$/.test(location.pathname.split("/").pop()||"")||location.pathname.includes("photo-restoration-studio");
  if(isWorkshopPage)trigger.classList.add("is-current");
  categories.innerHTML=data.categories.map(category=>{
   const label=categoryLabel(category,lang);
