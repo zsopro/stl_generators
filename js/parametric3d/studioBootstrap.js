@@ -154,7 +154,7 @@ async function runVectorProfileOperation(operation){
    });return;
   }else if(operation==="loft"){
    m13Editors.openLoft(async loftStations=>{
-    const sections=loftStations.map(station=>({documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:station.position,transform:{scale:[station.scale,station.scale],rotationDeg:station.rotation}}));
+    const sections=loftStations.map(station=>({documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:station.position,rotationDeg:station.rotation,transform:{scale:[station.scale,station.scale]}}));
     const result=loftVectorProfilesToScene(sections,{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
     if(!result.sceneValidation?.valid)throw new Error("A Loft jelenetvalidációja nem sikerült.");
     const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
