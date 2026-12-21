@@ -39,6 +39,7 @@ function length(value,fallback=0){
  const scale={mm:1,cm:10,in:25.4,pt:25.4/72,pc:25.4/6,px:25.4/96}[String(match[2]||"px").toLowerCase()];
  const result=Number(match[1])*scale;if(!finite(result))throw new SyntaxError("Nem véges SVG méret.");return result;
 }
+function coordinate(value,fallback=0){if(value==null||value==="")return fallback;const numeric=Number(value);return finite(numeric)?numeric:length(value);}
 function styleFor(node,parent){
  const style={...parent};
  for(const key of ["fill","stroke","stroke-width","fill-rule","visibility","display","opacity","stroke-linecap","stroke-linejoin"]){
@@ -65,7 +66,7 @@ function shapePoints(node){
   return [{points:Array.from({length:values.length/2},(_,i)=>({x:values[i*2],y:values[i*2+1]})),closed:tag==="polygon"}];
  }
  if(tag==="rect"){
-  const x=length(a("x")),y=length(a("y")),w=length(a("width")),h=length(a("height"));
+  const x=length(a("x")),y=length(a("y")),w=coordinate(a("width")),h=coordinate(a("height"));
   if(w<=0||h<=0)throw new SyntaxError("Az SVG téglalap mérete pozitív legyen.");
   const rx=Math.min(length(a("rx")),w/2),ry=Math.min(length(a("ry"),rx),h/2);
   if(rx>0||ry>0){const k=.5522847498307936,xx=rx||ry,yy=ry||rx;
@@ -120,7 +121,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    const points=path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;});
    if(points.length<2)continue;
    const b=box(points),hasCurve=points.some(p=>p.in||p.out),type=path.closed?(hasCurve?"bezier":"polygon"):(hasCurve?"bezier":"polyline");
-   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth:Math.max(0,length(style["stroke-width"],.5)),fillRule:style["fill-rule"]||"nonzero"});
+   objects.push({type,x:b.x,y:b.y,w:b.w,h:b.h,points,closed:path.closed,layerId,fill:style.fill||"none",stroke:style.stroke||"#111827",strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]))),fillRule:style["fill-rule"]||"nonzero"});
   }
  };
  const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero"};
