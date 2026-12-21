@@ -7,7 +7,7 @@ test("SVG CSS cascade imports editable text and preserves typography through pro
   const {createVectorEngine}=await import("/js/vector/engine.js");
   const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
-  const source=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><style>.label{fill:tomato;font-size:12px;font-family:Arial;font-weight:400;text-anchor:middle;opacity:.5;fill-opacity:.8;stroke-opacity:.4}#headline{font-weight:700}</style><text id="headline" class="label" x="50" y="30" style="font-style:italic">Smuki &amp; family</text></svg>').objects[0];
+  const source=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><style>.label{fill:tomato;font-size:12px;font-family:Arial;font-weight:400;text-anchor:middle;opacity:.5;fill-opacity:.8;stroke-opacity:.4}#headline{font-weight:700}</style><text id="headline" class="label" x="50" y="30" transform="rotate(10 50 30)" style="font-style:italic">Smuki &amp; family</text></svg>').objects[0];
   const engine=createVectorEngine();engine.createObject(source);
   const restored=parseProject(serializeProject(engine.snapshot()));
   const svg=serializeVectorDocumentToSvg(restored);
@@ -17,9 +17,9 @@ test("SVG CSS cascade imports editable text and preserves typography through pro
  expect(result.source.type).toBe("text");expect(result.source.text).toBe("Smuki & family");
  expect(result.source.fill.toLowerCase()).toBe("#ff6347");expect(result.source.fontWeight).toBe("700");
  expect(result.source.fontStyle).toBe("italic");expect(result.source.textAnchor).toBe("middle");
- expect(result.source.opacity).toBe(.5);expect(result.source.fillOpacity).toBe(.8);expect(result.source.strokeOpacity).toBe(.4);
+ expect(result.source.rotation).toBeCloseTo(10,5);expect(result.source.opacity).toBe(.5);expect(result.source.fillOpacity).toBe(.8);expect(result.source.strokeOpacity).toBe(.4);
  expect(result.roundTrip.text).toBe(result.source.text);expect(result.roundTrip.fontWeight).toBe("700");
- expect(result.roundTrip.textAnchor).toBe("middle");expect(result.roundTrip.opacity).toBe(.5);expect(result.svg).toContain("<text");
+ expect(result.roundTrip.textAnchor).toBe("middle");expect(result.roundTrip.rotation).toBeCloseTo(10,5);expect(result.roundTrip.opacity).toBe(.5);expect(result.svg).toContain("<text");
 });
 test("SVG defs/use and symbol viewBox resolve local references without recursion",async({page})=>{
  await page.goto("/laser-vector.html");
