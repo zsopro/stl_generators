@@ -104,3 +104,24 @@
 .mfg3d-open-shortcut{border-color:#49658a;background:#1c2940;color:#e8f2ff}
 .parametric-manufacturing-panel.is-targeted{animation:mfg3d-panel-focus 1.8s ease-out}
 @keyframes mfg3d-panel-focus{0%,35%{border-color:#7dd3fc;box-shadow:0 0 0 3px #38bdf855,0 8px 24px #0005}100%{border-color:#49658a;box-shadow:none}}
+
+/* M12 interactive Sketch workspace */
+.sketch-editor-dialog{width:min(1120px,calc(100vw - 24px));max-width:1120px;max-height:min(90dvh,900px);padding:0;border:1px solid var(--border-subtle);border-radius:16px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 24px 80px #0009}
+.sketch-editor-dialog::backdrop{background:#050914c9;backdrop-filter:blur(4px)}
+.sketch-editor-shell{display:grid;gap:14px;padding:18px;max-height:90dvh;overflow:auto}
+.sketch-editor-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-subtle);padding-bottom:12px}
+.sketch-editor-header small{color:var(--accent-start);font-size:.62rem;font-weight:850;letter-spacing:.14em}
+.sketch-editor-header h2{margin:5px 0;font-size:1.15rem}.sketch-editor-header p,.sketch-editor-help{margin:4px 0;color:var(--text-muted);font-size:.72rem;line-height:1.5}
+.sketch-editor-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:16px;min-height:0}
+.sketch-editor-canvas-wrap{display:flex;flex-direction:column;min-width:0;gap:8px}
+#sketchEditorCanvas{width:100%;height:auto;max-height:62dvh;aspect-ratio:1/1;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-app);color:var(--text-muted);touch-action:none;cursor:crosshair}
+#sketchEditorCanvas circle{cursor:grab}#sketchEditorCanvas circle:active{cursor:grabbing}
+.sketch-editor-controls{display:flex;flex-direction:column;gap:9px;min-width:0}.sketch-editor-controls h3{margin:5px 0 0;font-size:.78rem}
+.sketch-editor-controls label{display:grid;gap:5px;color:var(--text-muted);font-size:.7rem}
+.sketch-editor-controls input,.sketch-editor-controls select{width:100%;min-height:36px;padding:7px 9px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-app);color:var(--text-main);font:inherit}
+.sketch-editor-actions{display:flex;gap:6px;flex-wrap:wrap}.sketch-point-list{display:flex;flex-wrap:wrap;gap:5px;max-height:110px;overflow:auto}
+.sketch-point-chip{padding:5px 7px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-elevated);color:var(--text-muted);font-size:.63rem}
+.sketch-point-chip[aria-pressed=true]{border-color:var(--accent-start);background:var(--accent-soft);color:var(--text-main)}
+#sketchEditorStatus{min-height:38px;margin:2px 0;color:var(--text-muted);font-size:.68rem;line-height:1.45}
+.sketch-editor-controls .btn-primary:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:720px){.sketch-editor-layout{grid-template-columns:minmax(0,1fr)}.sketch-editor-shell{padding:12px}.sketch-editor-dialog{max-height:94dvh}.sketch-editor-header h2{font-size:1rem}#sketchEditorCanvas{max-height:42dvh}}
