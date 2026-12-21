@@ -425,3 +425,15 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A 3D generator regressziós workflow a M10 konverziós és a kapcsolódó parametrikus profil/regenerálási tesztekkel sikeres.
 - A valós Chromium tesztben a M10 primitive → compoundPath konverzió, dokumentumvalidáció és Undo/Redo eset sikeres volt.
 - A teljes M11–M14 böngészős workflow korábbi futása más, Manifold WASM runtime hibák miatt sikertelen lett; a M10 saját böngészős tesztje ettől függetlenül zöld. A Manifold import map verzióját 4.0.0-ra frissítettük, ennek új browser CI ellenőrzése folyamatban van.
+
+
+## 11. M07 SVG parser és DOM-import bővítés – 2026-12-21
+
+- Az A/a elliptikus ívparancs támogatott; a parser SVG endpoint-paraméterezésből legfeljebb 90 fokos köbös Bézier szegmenseket állít elő.
+- Kezeli a relatív/abszolút íveket, elforgatott ellipsziseket, ismételt paramétercsoportokat, nulla sugarú egyenes szakaszokat és azonos végpontú üres íveket.
+- A nagyív- és irányjelző kizárólag 0 vagy 1 lehet; hibás és nem véges bemenetet elutasít.
+- Új js/vector/svgImport.js böngészős adapter: path, rect, circle, ellipse, line, polyline, polygon; csoportok, örökölt prezentációs attribútumok, inline style, viewBox és affine transform (matrix/translate/scale/rotate/skewX/skewY).
+- A laser-vector SVG importja a közös adaptert hívja, az objektumok egyetlen VectorEngine tranzakcióban jönnek létre.
+- A nem támogatott elemeket (például text/image/use, clipPath és szűrők) a rendszer figyelmeztetésben jelzi; ez nem teljes SVG/CSS implementáció. A külső stylesheet, font/text shaping, gradient/pattern festékek és a clip/mask/filter kompozitálás külön fejlesztési kör.
+- Hozzáadott parser- és Playwright böngészős tesztek az ívparancsra, transzformációkra, stílusöröklésre és az editor importútvonalára.
+- A commitok után a CI futtatása szükséges; a tesztforrás hozzáadása önmagában nem jelent elfogadott böngészős eredményt.
