@@ -30,3 +30,10 @@ A Node tesztek az adapter-szerződést és az állapotkezelést ellenőrzik. Nem
 ## Integrációs tesztek
 
 A `tests/profile-mesh-regenerator.test.js` ellenőrzi a zárt manifold mesh követelményt, a VectorEngine élő figyelését, a 2D módosítás/undo folyamatot, a scene mesh szinkronizálását, a forrás törlését és az érvénytelen profilból történő regenerálás tiltását. A valós böngészős Manifold teszt az M14 csomag része.
+
+
+## Interaktív forrásprofil-szerkesztés – 2026-12-21
+
+A kapcsolt 3D objektum forrásprofilja az M12 Sketch szerkesztővel is módosítható. Az egykontúros profilok (téglalapból, sokszögből, ellipszisből vagy más támogatott zárt vektorobjektumból konvertálva) pontjai húzással szerkeszthetők; a módosítás visszakerül a VectorEngine tranzakciós dokumentumába. A ProfileMeshBinding a forrásváltozást dirty állapotként jelzi, és az explicit 3D újragenerálás ugyanazt a kapcsolt jelenetobjektumot frissíti.
+
+A többkontúros profilokat – különösen a furatokat és belső kontúrokat – ez a gyorsszerkesztő nem alakítja át egyetlen kontúrrá: ilyen esetben a Vector Editor az irányított szerkesztő, így a topológia nem vész el.
