@@ -1,3 +1,4 @@
+/* File-ID: PHR-TEST-001 | Covers PHR-UI-HTML-001 and shared PlatformHeader integration */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -43,4 +44,19 @@ test("PHR-00 documentation records preservation and reusable component audit",as
  const audit=await read("../docs/photo-restoration-studio/komponens-feltaras.md");
  for(const phrase of ["Képkivágás","Arcazonosság","Quality Gate","photo.detail","photo.expert"])assert.ok(doc.includes(phrase));
  for(const component of ["imagePipeline.js","imageAnalysis.js","operationFeedback.js","PlatformHeader.js","projectRepository.js"])assert.ok(audit.includes(component));
+});
+
+
+test("Photo Restoration Studio uses the canonical STL Generators header and parent-category back link", async()=>{
+ const configSource=await read("../js/core/ui/headerConfigs.js");
+ const headerSource=await read("../js/core/ui/PlatformHeader.js");
+ const html=await read("../photo-restoration-studio/index.html");
+ assert.match(html,/initializePlatformHeader\("photoRestoration"\)/);
+ assert.match(html,/css\/platform-brand\.css[^"]*phr1/);
+ assert.match(configSource,/photoRestoration:\s*\{[\s\S]*?headerClass:\s*"top studio-site-header"/);
+ assert.match(configSource,/photoRestoration:\s*\{[\s\S]*?brandClass:\s*"studio-brand"/);
+ assert.match(configSource,/photoRestoration:\s*\{[\s\S]*?backLabel:\s*"Kép"/);
+ assert.match(configSource,/photoRestoration:\s*\{[\s\S]*?backHref:\s*"\.\/category\.html\?category=image"/);
+ assert.match(configSource,/photoRestoration:\s*\{[\s\S]*?backClass:\s*"top-back"/);
+ assert.match(headerSource,/renderPlatformBrand/);
 });
