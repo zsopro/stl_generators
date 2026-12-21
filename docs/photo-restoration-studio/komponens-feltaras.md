@@ -1,5 +1,9 @@
 # Photo Restoration Studio – meglévő komponensek feltárása
 
+Dokumentumazonosító: PHR-AUDIT-001  
+Fő specifikáció: PHR-SPEC-000  
+Fájl- és függőségi jegyzék: PHR-MANIFEST-001
+
 Vizsgált ág: `feature/multicolor-3mf`  
 Vizsgálat: Git-fa, meglévő modulok, tesztek, katalógus és navigáció.
 
@@ -52,3 +56,8 @@ A PHR tesztek nem helyettesítik ezeket; külön célzott regressziós csomagké
 ## Fontos biztonsági korlát
 
 A meglévő képfeldolgozó pipeline képes crop, forgatás és tükrözés végrehajtására. A Photo Restoration Studio helyreállítási szerződésében ezek nem lehetnek automatikus műveletek. A forrás és a feldolgozott kép koordinátarendszerét végig nyomon kell követni.
+
+
+## Platformfejléc – konkrét integráció
+
+A Képjavító Studio a meglévő közös fejlécet használja: js/core/ui/PlatformHeader.js, js/core/ui/PlatformBrand.js, js/core/ui/headerBootstrap.js, js/core/ui/headerConfigs.js, css/studioHeader.css és css/platform-brand.css. A Kép főágba visszavezető link célja ./category.html?category=image. Az oldal saját CSS-e nem definiálhatja újra a logót vagy a fejléc navigációját.
