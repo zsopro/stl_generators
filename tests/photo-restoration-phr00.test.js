@@ -28,7 +28,7 @@ test("PHR-01–11 automatic engine is connected and can produce real results",as
  const html=await read("../photo-restoration-studio/index.html");
  const controller=await read("../photo-restoration-studio/ui/controller.js");
  const pipeline=await read("../photo-restoration-studio/core/pipeline.js");
- assert.match(html,/ui\\/controller\\.js/);
+ assert.ok(html.includes("ui/controller.js"));
  assert.match(html,/id="phrVariantResults"/);
  assert.match(html,/id="phrLiveLog"/);
  assert.match(controller,/runAutomaticRestoration/);
