@@ -14,6 +14,7 @@ export function addObject(doc,obj){
 }
 
 export function bounds(object){
+  if(object.type==="text")return{x:object.x-(object.textAnchor==="middle"?(object.w||0)/2:object.textAnchor==="end"?(object.w||0):0),y:object.y,w:object.w||0,h:object.h||object.fontSize||12};
   if(object.points?.length||object.rings?.length){
     const points=[];
     const source=object.rings?.length?object.rings.flatMap(ring=>ring.points||[]):(object.points||[]);
