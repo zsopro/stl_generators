@@ -67,6 +67,9 @@ test("Laser Vector Editor imports SVG as one undoable transaction and exports th
  await page.locator("#svgFile").setInputFiles({name:"user-acceptance.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
  await expect(page.locator("#objectCount")).toContainText("2 objektum");
  const imported=await page.evaluate(()=>window.laserVectorEditor.getDocument().objects.map(object=>object.type));expect(imported).toEqual(["polygon","text"]);
+ await page.locator("#svgFile").setInputFiles({name:"broken.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg><rect")});
+ await expect(page.locator("#fileStatus")).toContainText("SVG import hiba");
+ await expect(page.locator("#objectCount")).toContainText("2 objektum");
  await page.locator("#undoBtn").click();await expect(page.locator("#objectCount")).toContainText("0 objektum");
  await page.locator("#redoBtn").click();await expect(page.locator("#objectCount")).toContainText("2 objektum");
  const savePromise=page.waitForEvent("download");await page.locator("#saveProjectBtn").click();const project=await savePromise;
