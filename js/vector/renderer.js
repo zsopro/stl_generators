@@ -7,7 +7,7 @@ const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const[k,v
 export function pathData(points,closed=false){return svgPathData(points,{closed});}
 function makeObjectNode(o){
  if(o.type==="image"&&(o.imageData||o.imageSource)){const node=el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData||o.imageSource,preserveAspectRatio:"none"});if(o.rotation)node.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);return node;}
- if(o.type==="compoundPath"){const rings=o.rings||[];return el("path",{d:rings.map(ring=>pathData(ring.points,true)).join(" "), "fill-rule":"evenodd"});}
+ if(o.type==="compoundPath"){const rings=o.rings||[];return el("path",{d:rings.map(ring=>pathData(ring.points,true)).join(" "), "fill-rule":o.fillRule||"evenodd"});}
  if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial","font-weight":o.fontWeight||"normal","font-style":o.fontStyle||"normal","text-anchor":o.textAnchor||"start","dominant-baseline":o.dominantBaseline||"alphabetic",fill:o.fill==="none"?o.stroke:o.fill,stroke:o.stroke==="none"?"none":o.stroke,"stroke-width":o.strokeWidth});n.textContent=o.text||"";return n;}
  if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});
  if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
