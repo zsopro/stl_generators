@@ -264,7 +264,6 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
   const fill=cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
   if((/^url\(/i.test(style.fill||"")||/^url\(/i.test(style.stroke||""))&&!warnUnsupported.has("paint-server")){warnings.push("A gradient/pattern paint server hivatkozás kimaradt; a geometria szerkeszthető marad.");warnUnsupported.add("paint-server");}
-  if((/^url\\(/i.test(style.fill||"")||/^url\\(/i.test(style.stroke||""))&&!warnUnsupported.has("paint-server")){warnings.push("A gradient/pattern paint server hivatkozás kimaradt; a geometria szerkeszthető marad.");warnUnsupported.add("paint-server");}
   const shared={layerId,fill,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
