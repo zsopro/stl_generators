@@ -23,7 +23,7 @@ const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.get
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
 let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "", selectedLayerId = "portrait";
+let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
@@ -354,7 +354,7 @@ async function render({ useWorker = true } = {}) {
     $("sourcePlaceholder").hidden=$("depthPlaceholder").hidden=true;
     $("imageDimensions").textContent=preparedImage.width+" × "+preparedImage.height+" px";
     $("downloadDepth").disabled=false;
-    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); renderLayerPreview(); updateLabels(); generatePortrait3DPreview();
+    renderHistogram(preparedImage); renderCustomizationMetrics(preparedImage, depthMap); renderLayerPreview(); updateLabels(); schedulePortrait3DPreview();
     const mode=pipeline.workerUsed?"háttérszál":"főszál";
     setStatus("Kész · "+preparedImage.width+" × "+preparedImage.height+" px · "+state.depthMm+" mm · "+mode+" · "+Math.round(pipeline.durationMs)+" ms.");
   } catch(error) {
@@ -580,9 +580,9 @@ updateLabels();updateHistoryButtons();
 
 for(const id of ["reliefWidthMm","reliefHeightMm","baseThicknessMm","frameShape","frameWidthMm","frameHeightMm","frameBorderMm","frameThicknessMm","frameCornerMm","frameClearanceMm","frameOverlapMm","frameCustomContour","frameProfileStyle","frameProfileWidthMm","frameProfileHeightMm"]){
  $(id).addEventListener("pointerdown",beginEdit);$(id).addEventListener("keydown",beginEdit);
- $(id).addEventListener("change",()=>{state.geometrySettings=readGeometrySettings();commitEdit("Geometria és keret paraméterezése");if(depthMap)generatePortrait3DPreview();});
+ $(id).addEventListener("change",()=>{state.geometrySettings=readGeometrySettings();commitEdit("Geometria és keret paraméterezése");if(depthMap)schedulePortrait3DPreview(80);});
 }
-$("generate3DPreview").addEventListener("click",generatePortrait3DPreview);
+$("generate3DPreview").addEventListener("click",()=>{if(previewTimer){clearTimeout(previewTimer);previewTimer=0;}generatePortrait3DPreview();});
 
 $("exportSTL").addEventListener("click",()=>exportPortrait("stl"));
 $("export3MF").addEventListener("click",()=>exportPortrait("3mf"));
