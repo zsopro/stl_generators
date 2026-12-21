@@ -240,14 +240,14 @@ test("M07 browser SVG import handles arc paths, nested transforms and inherited 
     <polygon points="40,0 50,0 45,10"/>
    </g>
   </svg>`);
-  return {count:result.objects.length,types:result.objects.map(o=>o.type),fill:result.objects[0]?.fill,stroke:result.objects[0]?.stroke,curve:!!result.objects[0]?.points?.some(p=>p.in||p.out),warnings:result.warnings};
+  return {count:result.objects.length,types:result.objects.map(o=>o.type),fill:result.objects[0]?.fill,stroke:result.objects[0]?.stroke,strokeWidth:result.objects[0]?.strokeWidth,thirdPointX:result.objects[2]?.points?.[0]?.x,curve:!!result.objects[0]?.points?.some(p=>p.in||p.out),warnings:result.warnings};
  });
  expect(imported.count).toBe(3);
  expect(imported.types).toEqual(["bezier","polygon","polygon"]);
  expect(imported.fill).toBe("#336699");
  expect(imported.stroke).toBe("#112233");
- expect(imported.objects[2].points[0].x).toBe(45);
- expect(imported.objects[0].strokeWidth).toBe(1.5);
+ expect(imported.thirdPointX).toBe(45);
+ expect(imported.strokeWidth).toBe(1.5);
  expect(imported.curve).toBe(true);
  expect(imported.warnings).toEqual([]);
  const holeResult=await page.evaluate(async()=>{
