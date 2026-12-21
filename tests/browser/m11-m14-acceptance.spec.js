@@ -309,3 +309,26 @@ test("Parametric 3D Studio mobile viewport keeps the workspace usable without ho
  expect(dimensions.canvas).toBeGreaterThan(200);
  expect(pageErrors).toEqual([]);
 });
+
+test("M12 interactive Sketch editor creates a constrained 3D profile without prompt dialogs",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#sketchRectangleBtn").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeVisible();
+ const canvas=page.locator("#sketchEditorCanvas"),bounds=await canvas.boundingBox();
+ const points=[[.2,.8],[.8,.8],[.8,.2],[.2,.2]];
+ for(const [x,y] of points){
+  await page.locator("#sketchAddPoint").click();
+  await page.mouse.click(bounds.x+bounds.width*x,bounds.y+bounds.height*y);
+ }
+ await expect(page.locator("#sketchPointList button")).toHaveCount(4);
+ await page.locator("#sketchSolve").click();
+ await expect(page.locator("#sketchExtrude")).toBeEnabled();
+ await page.locator("#sketchExtrudeDepth").fill("8");
+ await page.locator("#sketchExtrude").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeHidden();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
+});
