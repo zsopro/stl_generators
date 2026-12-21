@@ -112,23 +112,33 @@ const profileHandoff=()=>({
   }
 });
 
-test("M13 Sweep and Loft actions are available from the Vector Editor handoff",async({page})=>{
-  await page.addInitScript(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
-  await page.goto("/parametric-3d-studio.html");
-  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
-  expect(await page.locator("#vectorSweepBtn").isEnabled()).toBe(true);
-  let prompts=["0,0,0; 0,0,20; 10,0,30"];
-  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(prompts.shift()||"10");else await dialog.dismiss();});
-  await page.locator("#vectorSweepBtn").click();
-  await expect(page.locator("#objectCount")).toHaveText("1");
-  await expect(page.locator("#vectorSweepBtn")).toBeDisabled();
-
-  await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
-  await page.reload();
-  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
-  prompts=["20","1.5"];
-  await page.locator("#vectorLoftBtn").click();
-  await expect(page.locator("#objectCount")).toHaveText("1");
+test("M13 visual Sweep path and Loft station editors build valid solids",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.addInitScript(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ expect(await page.locator("#vectorSweepBtn").isEnabled()).toBe(true);
+ await page.locator("#vectorSweepBtn").click();
+ await expect(page.locator("#m13EditorDialog")).toBeVisible();
+ const pathCanvas=page.locator("#m13PathCanvas"),pathBounds=await pathCanvas.boundingBox();
+ await page.locator("#m13AddPathPoint").click();
+ await page.mouse.click(pathBounds.x+pathBounds.width*.2,pathBounds.y+pathBounds.height*.5);
+ await page.mouse.click(pathBounds.x+pathBounds.width*.8,pathBounds.y+pathBounds.height*.5);
+ await expect(page.locator("#m13PathPoints .m13-point-row")).toHaveCount(2);
+ await page.locator("#m13EditorSave").click();
+ await expect(page.locator("#m13EditorDialog")).toBeHidden();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+ await page.reload();
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#vectorLoftBtn").click();
+ await expect(page.locator("#m13LoftEditor")).toBeVisible();
+ const stationInputs=page.locator("#m13Stations input");
+ await stationInputs.nth(3).fill("25");await stationInputs.nth(4).fill("1.5");
+ await page.locator("#m13EditorSave").click();
+ await expect(page.locator("#m13EditorDialog")).toBeHidden();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
 });
 
 test("M11 linked profile UI marks edits stale and regenerates the same scene mesh",async({page})=>{
