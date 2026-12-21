@@ -27,7 +27,8 @@ test("PHR-00 does not pretend the restoration engine is implemented",async()=>{
  const html=await read("../photo-restoration-studio/index.html");
  const js=await read("../photo-restoration-studio/photo-restoration-studio.js");
  assert.match(html,/PHR-01/);
- assert.match(js,/nem indít szimulált feldolgozást/);
+ assert.match(html,/id="startRepair"[^>]*disabled/);
+ assert.match(js,/startButton\.disabled=true/);
 });
 
 test("colorization enables required restoration and detail prerequisites",async()=>{
