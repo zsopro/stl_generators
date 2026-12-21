@@ -1,0 +1,3 @@
+/** File-ID: PHR-EXPORT-001 | PHR-09 */
+export function resultBlob(image,type="image/png"){const canvas=document.createElement("canvas");canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext("2d");const frame=new ImageData(new Uint8ClampedArray(image.data),image.width,image.height);ctx.putImageData(frame,0,0);return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG export failed")),type));}
+export async function downloadResult(image,name="photo-restored.png"){const blob=await resultBlob(image),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

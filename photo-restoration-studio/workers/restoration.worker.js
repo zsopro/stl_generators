@@ -1,0 +1,3 @@
+/** File-ID: PHR-WORKER-001 | PHR-06 */
+import {runAutomaticRestoration} from "../core/pipeline.js";
+self.addEventListener("message",async event=>{const {id,image,options}=event.data||{};try{const result=await runAutomaticRestoration(image,options,{onProgress:progress=>self.postMessage({id,type:"progress",progress})});const transferable=[];for(const v of result.variants){transferable.push(v.image.data.buffer,v.confidence.data.buffer);}self.postMessage({id,type:"result",result},transferable);}catch(error){self.postMessage({id,type:"error",error:{name:error.name,message:error.message,code:error.code||"PROCESSING_ERROR"}});}});
