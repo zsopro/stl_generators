@@ -44,3 +44,6 @@ jobs:
           node --check portrait-relief-studio/core/portraitImageWorkerClient.js
       - name: Run portrait engine tests
         run: node --test tests/portrait-relief-studio.test.js
+
+      - name: Run portrait relief browser acceptance
+        run: npm run test:portrait-relief:browser
