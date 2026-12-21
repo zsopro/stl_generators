@@ -1,6 +1,6 @@
 # PHR-00 – Feltárás és architekturális alapozás
 
-Állapot: **alapozási csomag létrehozva; implementációs ellenőrzés folyamatban**  
+Állapot: **PHR-00 megvalósítva; navigáció és előnézeti felület bekötve; regressziós ellenőrzés sikeres**  
 Projekt: `zsopro/stl_generators`  
 Fejlesztési ág: `feature/multicolor-3mf`  
 Modul: Photo Restoration Studio
@@ -86,3 +86,20 @@ A PHR-00 nem kötődik fizetési szolgáltatóhoz; csak a capability/entitlement
 ## Biztonság és adatkezelés
 
 Az elsődleges feldolgozás helyben, a böngészőben történjen. AI vagy felhőszolgáltatás csak külön, egyértelmű felhasználói engedéllyel kaphat képadatot. Az eredeti képet nem írjuk felül. A napló ne tartalmazzon képpontadatot vagy személyes metaadatot.
+
+
+## Megvalósítási napló – 2026-12-21
+
+- Új Műhely-főág: **Kép**.
+- Új munkafelület: `photo-restoration-studio/index.html`.
+- Képbetöltés és helyi előnézet elkészült; az eredeti fájl nem módosul.
+- A helyreállítás, színezés és részletjavítás kapcsolói működnek; színezés esetén a szükséges előfeltétel-kapcsolók automatikusan bekapcsolnak.
+- Az A/B/C eredményhelyek és a feldolgozási folyamat előkészített nézete megjelenik.
+- A javításindító gomb szándékosan inaktív marad a PHR-01/02 motor elkészültéig; nincs szimulált eredmény.
+- PHR-specifikus automatizált tesztek: **5/5 sikeres**.
+- A teljes generator regression workflow: sikeres.
+- Platform UI, M06, M07, M09 és Laser Vector ellenőrzések: sikeres.
+- GitHub Pages build és deploy: sikeres.
+- A valós böngészős M14 elfogadási futásban 17 teszt sikeresen lefutott; a futás végső lezárása külön ellenőrzendő.
+
+A PHR-00 a navigációs és felületi alapozás szintjén lezárható. A tényleges fénykép-helyreállító algoritmus fejlesztése a PHR-01 szakaszban kezdődik.
