@@ -2,8 +2,9 @@
 const $=(root,selector)=>root?.querySelector?.(selector)||null;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const labels={hu:"Műhely",en:"Workshop"};
-const english={ai:"AI 3D",generators:"Generators",textures:"Textures",mesh:"Mesh & models",printing:"3D printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"};
+const english={ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh & models",printing:"3D printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"};
 const icons={
+ image:'<path d="M4 4h16v16H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/><circle cx="9" cy="8" r="1.5"/>',
  ai:'<path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z"/><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"/>',
  generators:'<path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="M8 14.8 12 8l4 6.8M9.5 12.3h5"/>',
  textures:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>',

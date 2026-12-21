@@ -1,0 +1,88 @@
+# PHR-00 – Feltárás és architekturális alapozás
+
+Állapot: **alapozási csomag létrehozva; implementációs ellenőrzés folyamatban**  
+Projekt: `zsopro/stl_generators`  
+Fejlesztési ág: `feature/multicolor-3mf`  
+Modul: Photo Restoration Studio
+
+## Cél
+
+A műhely új, önálló **Kép** főágának és a Photo Restoration Studio munkafelületének létrehozása úgy, hogy a későbbi helyreállító motor moduláris, tesztelhető és más alkalmazásokból újrahasznosítható legyen.
+
+## PHR-00 hatóköre
+
+1. A meglévő képfeldolgozó, képelemző, Worker, műveleti visszajelző, navigációs és projektmentési komponensek feltárása.
+2. A közös és a termékspecifikus felelősségek elválasztása.
+3. A Photo Restoration Studio külön belépési pontjának és első felületének létrehozása.
+4. A Műhely navigációban az új Kép főág felvétele.
+5. A következő szakaszok adat-, pipeline-, teszt- és minőségi szerződéseinek rögzítése.
+6. Regressziós teszt alap létrehozása.
+
+## Nem része a PHR-00-nak
+
+- Sérüléseltávolító vagy inpainting algoritmus.
+- Automatikus színezés.
+- De-blur / szuperfelbontás.
+- Arcazonosságot módosító generatív feldolgozás.
+- Három ténylegesen javított A/B/C eredmény előállítása.
+- Felhőmentés és portrészépítő átadás.
+
+Ezeket a későbbi szakaszok valósítják meg. A PHR-00 felület nem mutathat szimulált feldolgozási eredményt.
+
+## Felhasználói munkafolyamat
+
+### Automatikus javítás
+
+- Helyreállítás kapcsoló: karc, repedés, gyűrődés, folt, tükröződés és fényképezési hiba javítása.
+- Színezés kapcsoló: csak kifejezett választásra induljon; bekapcsolásakor a szükséges helyreállítás és részlet-előkészítés automatikusan aktiválódik.
+- Részletjavítás kapcsoló: zajcsökkentés, élesség és részletkiemelés.
+- Három változat: A természetes, B kiegyensúlyozott, C részletgazdag.
+- Minden futtatás új, külön eredménykészletet hoz létre; az eredeti forrás változatlan marad.
+
+### Tartalommegőrzési invariánsok
+
+- Eredeti képpontok és forrásfájl megőrzése.
+- Képkivágás, képarány és kompozíció változatlan.
+- Nincs automatikus crop, zoom, perspektívaváltás vagy újrakomponálás.
+- Személyek száma, testhelyzet, tárgyak és háttér pozíciója megőrzendő.
+- Arcazonosság és életkori jellemzők nem retusálhatók át önkényesen.
+- Bizonytalan, rekonstruált területek jelölése confidence map segítségével.
+- Minőségromlás vagy jelentős kompozícióeltérés esetén a Quality Gate utasítsa el az eredményt.
+
+## PHR-00 elfogadási feltételek
+
+- A Kép főág megjelenik a Műhely navigációban.
+- A Képjavító Studio útvonal megnyitható asztali és mobil nézetben.
+- A felhasználó képet tud betölteni és helyben előnézetben megtekinteni.
+- A három automatikus kapcsoló működik; színezés bekapcsolásakor a szükséges előfeltétel-kapcsolók aktiválódnak.
+- A javítás indítása nem állíthatja, hogy eredmény született, amíg a PHR-01/02 motor nincs implementálva.
+- Az új modulok és navigációs bejegyzések automatizált tesztjei rendelkezésre állnak.
+- A meglévő platformfejléc és műhelynavigáció regressziója ellenőrzött.
+
+## Szakaszok
+
+- PHR-00 – Feltárás, modulhatárok, navigáció és UI-alap.
+- PHR-01 – Forráskép-betöltés, diagnosztika, képi minőségi jellemzők, sérüléstérkép.
+- PHR-02 – Klasszikus, AI nélküli javító pipeline és A/B/C variánsok.
+- PHR-03 – Színezés és színkonzisztencia.
+- PHR-04 – Kompozíció-, arcazonosság- és bizonytalanságvédelem.
+- PHR-05 – Quality Gate és referencia-adatkészlet.
+- PHR-06 – Nagy felbontású, csempézett feldolgozás és teljesítmény.
+- PHR-07 – Részletes javítás.
+- PHR-08 – Szakértői szerkesztés.
+- PHR-09 – Export, projektmentés és későbbi átadási API.
+- PHR-10 – Integrációs, regressziós és gyártási elfogadási tesztek.
+
+## Kereskedelmi leválasztás
+
+A hozzáférés nem UI-elrejtésre épül. A funkciójogosultságokat szolgáltatási szinten kell ellenőrizni:
+- `photo.auto` – ingyenes automatikus javítás.
+- `photo.detail` – későbbi fizetős részletes javítás.
+- `photo.expert` – későbbi fizetős szakértői szerkesztés.
+- `photo.ai-assist` – opcionális, külön jogosultságú AI-kiegészítés.
+
+A PHR-00 nem kötődik fizetési szolgáltatóhoz; csak a capability/entitlement határokat rögzíti.
+
+## Biztonság és adatkezelés
+
+Az elsődleges feldolgozás helyben, a böngészőben történjen. AI vagy felhőszolgáltatás csak külön, egyértelmű felhasználói engedéllyel kaphat képadatot. Az eredeti képet nem írjuk felül. A napló ne tartalmazzon képpontadatot vagy személyes metaadatot.

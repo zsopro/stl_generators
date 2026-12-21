@@ -46,6 +46,20 @@
       ]
     },
     {
+      "id": "image",
+      "label": "Kép",
+      "icon": "▧",
+      "items": [
+        {
+          "id": "photo-restoration-studio",
+          "label": "Képjavító Studio",
+          "desc": "Régi és sérült fényképek helyreállításának előkészített munkafelülete. PHR-00: felület és architektúra alapozása; a tényleges javító algoritmus a következő szakaszban készül.",
+          "status": "live",
+          "href": "photo-restoration-studio/index.html"
+        }
+      ]
+    },
+    {
       "id": "generators",
       "label": "Generátorok",
       "icon": "◈",

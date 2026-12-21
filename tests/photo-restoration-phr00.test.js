@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("Photo Restoration Studio is registered as a Workshop main category", async () => {
+ const directory=JSON.parse(await read("../data/toolDirectory.json"));
+ const category=directory.categories.find(item=>item.id==="image");
+ assert.ok(category);
+ assert.equal(category.label,"Kép");
+ assert.ok(category.items.some(item=>item.id==="photo-restoration-studio"&&item.href==="photo-restoration-studio/index.html"));
+ const navigation=await read("../js/workshopNavigation.js");
+ assert.match(navigation,/image:/);
+});
+
+test("PHR-00 page provides upload, three automatic controls and A/B/C result slots",async()=>{
+ const html=await read("../photo-restoration-studio/index.html");
+ for(const id of ["photoFile","repairToggle","colorizeToggle","detailToggle","startRepair","sourceImage","processingStatus"])assert.ok(html.includes('id="'+id+'"'));
+ for(const label of ["Természetes","Kiegyensúlyozott","Részletgazdag"])assert.ok(html.includes(label));
+ assert.match(html,/PHR-00/);
+});
+
+test("PHR-00 does not pretend the restoration engine is implemented",async()=>{
+ const html=await read("../photo-restoration-studio/index.html");
+ const js=await read("../photo-restoration-studio/photo-restoration-studio.js");
+ assert.match(html,/PHR-01/);
+ assert.match(js,/nem indít szimulált feldolgozást/);
+});
+
+test("colorization enables required restoration and detail prerequisites",async()=>{
+ const js=await read("../photo-restoration-studio/photo-restoration-studio.js");
+ assert.match(js,/colorizeToggle/);
+ assert.match(js,/repairToggle/);
+ assert.match(js,/detailToggle/);
+});
+
+test("PHR-00 documentation records preservation and reusable component audit",async()=>{
+ const doc=await read("../docs/photo-restoration-studio/PHR-00-alapozas.md");
+ const audit=await read("../docs/photo-restoration-studio/komponens-feltaras.md");
+ for(const phrase of ["Képkivágás","Arcazonosság","Quality Gate","photo.detail","photo.expert"])assert.ok(doc.includes(phrase));
+ for(const component of ["imagePipeline.js","imageAnalysis.js","operationFeedback.js","PlatformHeader.js","projectRepository.js"])assert.ok(audit.includes(component));
+});
