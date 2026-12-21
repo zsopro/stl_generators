@@ -26,6 +26,8 @@ jobs:
           node --check js/vector/compoundPathGeometry.js
           node --check js/vector/viewport.js
           node --check js/vector/svgPath.js
+          node --check js/vector/svgPathParser.js
+          node --check js/vector/svgImport.js
           node --check js/vector/toolpathGenerator.js
           node --check js/interaction/interactionCore.js
           node --check js/interaction/adapters/vectorEngine.js
