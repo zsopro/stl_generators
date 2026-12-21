@@ -35,13 +35,17 @@ test("M9 mobile layout remains within the viewport and image previews update liv
   await page.goto("/portrait-relief-studio/index.html");
   await makePortraitFixture(page);
 
-  const dimensions = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth
-  }));
-  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
-  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport + 1);
+  const dimensions = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.querySelectorAll("body *")].map(node => {
+      const rect = node.getBoundingClientRect();
+      return { tag: node.tagName, id: node.id, className: String(node.className || "").slice(0, 100),
+        left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+    }).filter(item => item.right > viewport + 1 || item.left < -1).sort((a,b) => b.right-a.right).slice(0, 12);
+    return { viewport, document: document.documentElement.scrollWidth, body: document.body.scrollWidth, offenders };
+  });
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
 
   const before = await page.locator("#sourceCanvas").evaluate(canvas => {
     const d = canvas.getContext("2d").getImageData(20, 20, 1, 1).data;
