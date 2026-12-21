@@ -361,6 +361,18 @@ test("M5 mesh validator detects open and non-manifold topology",()=>{
   assert.ok(validatePortraitMesh(open).boundaryEdges>0);
 });
 
+
+test("M5 image rows map to upright positive-Y portrait coordinates",()=>{
+  const map={width:2,height:2,depth:new Uint8Array([0,0,255,255])};
+  const mesh=buildPortraitReliefMesh(map,{widthMm:20,heightMm:30,baseThicknessMm:2,depthScaleMm:5,maxGridSize:16});
+  const topLeft=mesh.positions.slice(0,3);
+  const bottomLeft=mesh.positions.slice(2*3,2*3+3);
+  assert.equal(topLeft[1],15);
+  assert.equal(bottomLeft[1],-15);
+  assert.ok(mesh.validation.valid);
+  assert.ok(mesh.validation.signedVolume>0);
+});
+
 test("M6 builds closed rectangular, rounded and oval frame meshes",()=>{
   for(const shape of ["rect","rounded-rect","oval"]){
     const frame=buildPortraitFrameMesh({shape,widthMm:100,heightMm:120,borderMm:5,thicknessMm:3,cornerRadiusMm:12});
