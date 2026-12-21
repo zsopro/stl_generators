@@ -8,6 +8,7 @@ import { extrudeVectorProfileToScene, revolveVectorProfileToScene, createVectorP
 import { createVectorEngine } from "../vector/engine.js";
 import { commitSketchToVectorEngine } from "./sketchConstraints.js";
 import { mountSketchEditor } from "./sketchEditor.js";
+import { mountM13Editors } from "./m13Editors.js";
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
 import { ProfileMeshBinding } from "./profileMeshBinding.js";
@@ -108,6 +109,11 @@ try{
   toast("Vektorprofil fogadva · "+handoff.objectIds.length+" profil. Válassz műveletet.");
  }
 }catch(error){toast("A vektorprofil nem olvasható: "+error.message);}
+const m13Editors=mountM13Editors({
+ dialog:$("m13EditorDialog"),description:$("m13EditorDescription"),sweepPanel:$("m13SweepEditor"),loftPanel:$("m13LoftEditor"),
+ pathSvg:$("m13PathCanvas"),pathList:$("m13PathPoints"),stationsList:$("m13Stations"),loftSvg:$("m13LoftPreview"),status:$("m13EditorStatus"),
+ addPathButton:$("m13AddPathPoint"),addStationButton:$("m13AddStation"),saveButton:$("m13EditorSave"),closeButton:$("m13EditorClose")
+});
 async function runVectorProfileOperation(operation){
  if(!pendingVectorHandoff){toast("Nincs átadott vektorprofil.");return;}
  const handoff=pendingVectorHandoff;vectorButtons.forEach(id=>$(id).disabled=true);
@@ -139,19 +145,22 @@ async function runVectorProfileOperation(operation){
    const revolveDegrees=Number(raw);if(!Number.isFinite(revolveDegrees)||revolveDegrees===0||Math.abs(revolveDegrees)>360)throw new Error("A forgatási szög 0-nál nagyobb és legfeljebb 360 fok lehet.");
    result=await revolveVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,revolveDegrees,scene:state.scene,name:handoff.name,color:"#60A5FA"});
   }else if(operation==="sweep"){
-   const raw=window.prompt("3D útvonal pontjai (x,y,z; x,y,z; ... mm):","0,0,0; 0,0,20; 10,0,30");if(raw===null)return;
-   const pathPoints=raw.split(";").map(item=>item.trim().split(",").map(value=>Number(value.trim())));
-   if(pathPoints.length<2||pathPoints.some(point=>point.length!==3||!point.every(Number.isFinite)))throw new Error("Legalább két, három véges koordinátából álló útvonalpont szükséges.");
-   result=sweepVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,pathPoints,scene:state.scene,name:handoff.name+" – sweep",color:"#60A5FA"});
+   m13Editors.openSweep(async pathPoints=>{
+    const result=await sweepVectorProfileToScene(handoff.document,{objectIds:handoff.objectIds,pathPoints,scene:state.scene,name:handoff.name+" – sweep",color:"#60A5FA"});
+    if(!result.sceneValidation?.valid)throw new Error("A Sweep jelenetvalidációja nem sikerült.");
+    const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
+    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
+    toast("Sweep kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög.");
+   });return;
   }else if(operation==="loft"){
-   const rawHeight=window.prompt("Loft felső állomás magassága (mm):","20");if(rawHeight===null)return;
-   const heightMm=Number(rawHeight);if(!Number.isFinite(heightMm)||heightMm<=0)throw new Error("A loft magassága legyen pozitív, véges érték.");
-   const rawScale=window.prompt("Felső profil méretaránya (0.1–10):","1");if(rawScale===null)return;
-   const scaleTop=Number(rawScale);if(!Number.isFinite(scaleTop)||scaleTop<=0||scaleTop>10)throw new Error("A felső méretarány 0-nál nagyobb és legfeljebb 10 lehet.");
-   result=loftVectorProfilesToScene([
-    {documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:[0,0,0]},
-    {documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:[0,0,heightMm],transform:{scale:[scaleTop,scaleTop]}}
-   ],{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
+   m13Editors.openLoft(async loftStations=>{
+    const sections=loftStations.map(station=>({documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:station.position,transform:{scale:[station.scale,station.scale],rotationDeg:station.rotation}}));
+    const result=loftVectorProfilesToScene(sections,{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
+    if(!result.sceneValidation?.valid)throw new Error("A Loft jelenetvalidációja nem sikerült.");
+    const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
+    sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;viewport?.home();
+    toast("Loft kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög.");
+   });return;
   }else throw new Error("Ismeretlen vektorprofil-művelet.");
   if(!result.sceneValidation?.valid)throw new Error("A létrejött jelenet validációja nem sikerült.");
   const newObject=result.scene.objects.at(-1);
