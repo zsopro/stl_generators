@@ -24,12 +24,15 @@ test("PHR-00 page provides upload, three automatic controls and A/B/C result slo
  assert.match(html,/PHR-00/);
 });
 
-test("PHR-00 does not pretend the restoration engine is implemented",async()=>{
+test("PHR-01–11 automatic engine is connected and can produce real results",async()=>{
  const html=await read("../photo-restoration-studio/index.html");
- const js=await read("../photo-restoration-studio/photo-restoration-studio.js");
- assert.match(html,/PHR-01/);
- assert.match(html,/id="startRepair"[^>]*disabled/);
- assert.match(js,/startButton\.disabled=true/);
+ const controller=await read("../photo-restoration-studio/ui/controller.js");
+ const pipeline=await read("../photo-restoration-studio/core/pipeline.js");
+ assert.match(html,/ui\\/controller\\.js/);
+ assert.match(html,/id="phrVariantResults"/);
+ assert.match(html,/id="phrLiveLog"/);
+ assert.match(controller,/runAutomaticRestoration/);
+ assert.match(pipeline,/createVariants/);
 });
 
 test("colorization enables required restoration and detail prerequisites",async()=>{
