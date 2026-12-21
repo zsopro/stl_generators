@@ -10,7 +10,10 @@ test("Photo Restoration Studio is registered as a Workshop main category", async
  assert.equal(category.label,"Kép");
  assert.ok(category.items.some(item=>item.id==="photo-restoration-studio"&&item.href==="photo-restoration-studio/index.html"));
  const navigation=await read("../js/workshopNavigation.js");
+ const categoryPage=await read("../js/categoryPage.js");
  assert.match(navigation,/image:/);
+ assert.match(categoryPage,/image:"Image"/);
+ assert.match(categoryPage,/photo-restoration-studio/);
 });
 
 test("PHR-00 page provides upload, three automatic controls and A/B/C result slots",async()=>{
