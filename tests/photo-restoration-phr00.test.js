@@ -33,10 +33,12 @@ test("PHR-00 does not pretend the restoration engine is implemented",async()=>{
 });
 
 test("colorization enables required restoration and detail prerequisites",async()=>{
- const js=await read("../photo-restoration-studio/photo-restoration-studio.js");
- assert.match(js,/colorizeToggle/);
- assert.match(js,/repairToggle/);
- assert.match(js,/detailToggle/);
+ const controller=await read("../photo-restoration-studio/ui/controller.js");
+ const html=await read("../photo-restoration-studio/index.html");
+ assert.match(controller,/colorizeToggle/);
+ assert.match(controller,/repairToggle/);
+ assert.match(controller,/detailToggle/);
+ assert.match(html,/Fekete-fehér kép színezése/);
 });
 
 test("PHR-00 documentation records preservation and reusable component audit",async()=>{
