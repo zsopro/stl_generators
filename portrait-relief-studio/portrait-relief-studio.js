@@ -23,7 +23,7 @@ const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.get
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
 let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
+let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, previewGenerationToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
@@ -235,6 +235,7 @@ function renderLayerPreview() {
 }
 
 async function generatePortrait3DPreview(){
+ const generationToken=++previewGenerationToken;
  if(!depthMap||!preparedImage){$("geometryStatus").textContent="Előbb tölts be egy portréfotót.";return;}
  try{
   if(!state.layerStack||state.layerStack.width!==depthMap.width||state.layerStack.height!==depthMap.height)state.layerStack=createPortraitLayerStack(depthMap.width,depthMap.height);
@@ -261,8 +262,11 @@ async function generatePortrait3DPreview(){
   $("qualityCoverage").textContent="Elvégzett: "+assessment.coverage.performed.join(", ")+". Nem támogatott: "+assessment.coverage.unsupported.join(", ")+".";
   const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
-  await portraitViewport.update(asset);lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit,assessment};
-  $("exportSTL").disabled=assessment.status==="blocked";$("export3MF").disabled=assessment.status==="blocked";
+  await portraitViewport.update(asset);
+  if(generationToken!==previewGenerationToken)return;
+  lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit,assessment};
+  const exportBlocked=assessment.status==="blocked"||["invalid","interference"].includes(fit.status);
+  $("exportSTL").disabled=exportBlocked;$("export3MF").disabled=exportBlocked;
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
    reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
@@ -336,6 +340,7 @@ async function render({ useWorker = true } = {}) {
   if (!rawImage) return;
   if (renderTimer) { clearTimeout(renderTimer); renderTimer = 0; }
   if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
+  previewGenerationToken++;
   lastGeneratedMesh = null;
   $("exportSTL").disabled = true;
   $("export3MF").disabled = true;
