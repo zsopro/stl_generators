@@ -100,6 +100,32 @@ function enhanceDetails(values, width, height, amount, radius = 2) {
   return output;
 }
 
+/** Izolált mélységtüskék visszafogása; a szélesebb éleket és kontúrokat megőrzi. */
+function suppressIsolatedOutliers(values, width, height, amount) {
+  const strength = clamp(amount, 0, 100) / 100;
+  if (!strength || width < 3 || height < 3) return values;
+  const output = new Float32Array(values);
+  const threshold = 26;
+  const neighbors = new Array(8);
+  for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+    const index = y * width + x;
+    let n = 0, min = 255, max = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const value = values[(y + dy) * width + x + dx];
+      neighbors[n++] = value; min = Math.min(min, value); max = Math.max(max, value);
+    }
+    const sorted = neighbors.slice().sort((a,b)=>a-b);
+    const median = (sorted[3] + sorted[4]) / 2;
+    const deviation = Math.abs(values[index] - median);
+    if (deviation > threshold && max - min < 58) {
+      const correction = Math.min(1, (deviation - threshold) / 48) * strength;
+      output[index] = values[index] * (1 - correction) + median * correction;
+    }
+  }
+  return output;
+}
+
 function rgbaFromGray(source, values) {
   const data = new Uint8ClampedArray(source.data.length);
   for (let p = 0; p < values.length; p++) {
@@ -123,6 +149,7 @@ export function buildAdvancedDepthMap(image, settings = {}) {
   values = edgeAwareSmooth(values, width, height, settings.edgePreserve ?? 0, 2);
   values = enhanceDetails(values, width, height, settings.detailEnhance ?? 0, 2);
   values = mapTone(values, settings.depthMapping || "linear", settings.depthGamma ?? 1, settings.mappingStrength ?? 100);
+  values = suppressIsolatedOutliers(values, width, height, settings.spikeSuppression ?? 0);
   const mapped = rgbaFromGray(image, values);
   return buildDepthMap(mapped, {
     depthMm: settings.depthMm,
