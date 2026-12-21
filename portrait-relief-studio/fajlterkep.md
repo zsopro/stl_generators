@@ -53,7 +53,9 @@ portrait-relief-studio/
 | `js/threeMFValidator.js` | 3MF validáció |
 | `js/undoManager.js` | Közös 20 lépéses Undo/Redo megoldás mintája |
 | `quality_assessment_engine/core/assessmentResult.js` | Verziózott, pontszámot nem kényszerítő QAE eredményboríték |
-| `tests/portrait-relief-studio.test.js` | M1–M7 motor-, customization-, worker-fallback-, mesh-, keret-, adapter- és mentési regressziós tesztek |
+| `tests/portrait-relief-studio.test.js` | M1–M9 motor-, worker-, mesh-, keret-, adapter-, mentési és export-regressziók |
+| `tests/browser/portrait-relief-studio-acceptance.spec.js` | M9 Chromium elfogadás: mobil szélesség, élő előnézet, mentés/visszatöltés, tájolás, STL/3MF |
+| `playwright.portrait.config.js` | Dedikált Playwright-konfiguráció a Portré Relief Studio böngészős tesztjeihez |
 | `.github/workflows/portrait-relief-studio-regression.yml` | Ág-specifikus szintaxis- és regressziós CI |
 
 ## Következő saját modulok – M8+ tervezett
