@@ -6,7 +6,8 @@ import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js
 import { getManifoldKernel } from "./manifoldKernel.js";
 import { extrudeVectorProfileToScene, revolveVectorProfileToScene, createVectorProfile, sweepVectorProfileToScene, loftVectorProfilesToScene } from "./vectorGeometryIntegration.js";
 import { createVectorEngine } from "../vector/engine.js";
-import { createSketch, addSketchConstraint, solveSketch, commitSketchToVectorEngine } from "./sketchConstraints.js";
+import { commitSketchToVectorEngine } from "./sketchConstraints.js";
+import { mountSketchEditor } from "./sketchEditor.js";
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
 import { ProfileMeshBinding } from "./profileMeshBinding.js";
@@ -186,34 +187,25 @@ $("regenerateLinkedProfileBtn").addEventListener("click",async()=>{
 });
 
 
-$("sketchRectangleBtn").addEventListener("click",async()=>{
- const rawWidth=window.prompt("Sketch téglalap szélessége (mm):","20");if(rawWidth===null)return;
- const rawHeight=window.prompt("Sketch téglalap magassága (mm):","15");if(rawHeight===null)return;
- const rawDepth=window.prompt("Extrudálás mélysége (mm):","10");if(rawDepth===null)return;
- const widthMm=Number(rawWidth),heightMm=Number(rawHeight),depthMm=Number(rawDepth);
- if(![widthMm,heightMm,depthMm].every(Number.isFinite)||[widthMm,heightMm,depthMm].some(value=>value<=0)){toast("A Sketch méretei pozitív, véges mm értékek legyenek.");return;}
- try{
-  const sketch=createSketch({name:"Parametrikus téglalap",points:[
-   {id:"a",x:0,y:0},{id:"b",x:widthMm,y:0},{id:"c",x:widthMm,y:heightMm},{id:"d",x:0,y:heightMm}
-  ]});
-  addSketchConstraint(sketch,{id:"anchor-a",type:"fixed",point:"a",x:0,y:0});
-  addSketchConstraint(sketch,{id:"edge-ab-horizontal",type:"horizontal",a:"a",b:"b"});
-  addSketchConstraint(sketch,{id:"edge-bc-vertical",type:"vertical",a:"b",b:"c"});
-  addSketchConstraint(sketch,{id:"edge-cd-horizontal",type:"horizontal",a:"c",b:"d"});
-  addSketchConstraint(sketch,{id:"edge-da-vertical",type:"vertical",a:"d",b:"a"});
-  addSketchConstraint(sketch,{id:"width",type:"distance",a:"a",b:"b",value:widthMm});
-  addSketchConstraint(sketch,{id:"height",type:"distance",a:"b",b:"c",value:heightMm});
-  const solved=solveSketch(sketch);if(!solved.solved)throw new Error("A Sketch kényszerei nem oldhatók meg.");
-  const vectorEngine=createVectorEngine(),committed=commitSketchToVectorEngine(vectorEngine,sketch,{name:"Kényszerezett Sketch"});
-  const converted=convertVectorObjectsToCompoundProfiles(vectorEngine.getDocument(),{objectIds:[committed.objectId]});
-  const profile=createVectorProfile(converted.document,{objectIds:[committed.objectId],name:"Kényszerezett Sketch profil"});
+const sketchEditor=mountSketchEditor({
+ dialog: $("sketchEditorDialog"),svg:$("sketchEditorCanvas"),pointList:$("sketchPointList"),
+ status:$("sketchEditorStatus"),constraintType:$("sketchConstraintType"),distanceInput:$("sketchDistance"),
+ depthInput:$("sketchExtrudeDepth"),addPointButton:$("sketchAddPoint"),solveButton:$("sketchSolve"),
+ extrudeButton:$("sketchExtrude"),closeButton:$("sketchEditorClose"),
+ onExtrude:async(sketch,depthMm)=>{
+  if(sketch.points.length<3)throw new Error("A zárt profil legalább három pontot igényel.");
+  const engine=createVectorEngine();
+  const committed=commitSketchToVectorEngine(engine,sketch,{name:"Interaktív Sketch profil"});
+  const converted=convertVectorObjectsToCompoundProfiles(engine.getDocument(),{objectIds:[committed.objectId]});
+  const profile=createVectorProfile(converted.document,{objectIds:[committed.objectId],name:"Interaktív Sketch profil"});
   const kernel=await getManifoldKernel(),geometry=await kernel.extrudeProfile(profile,{heightMm:depthMm});
-  controller.insertGeneratedMesh(geometry,{name:"Sketch téglalap · "+widthMm+" × "+heightMm+" × "+depthMm+" mm",
+  controller.insertGeneratedMesh(geometry,{name:"Sketch extrudálás · "+depthMm+" mm",
    metadata:{derivation:"sketch-profile",sourceObjectId:committed.objectId,sketchSchemaVersion:sketch.schemaVersion,
-    parameters:{widthMm,heightMm,depthMm},constraintCount:sketch.constraints.length}});
+    parameters:{depthMm},constraintCount:sketch.constraints.length}});
   toast("Sketch megoldva és extrudálva · "+geometry.triangleCount.toLocaleString("hu-HU")+" háromszög.");
- }catch(error){toast(error.message||"A Sketch létrehozása nem sikerült.");}
+ }
 });
+$("sketchRectangleBtn").addEventListener("click",()=>{sketchEditor.reset();$("sketchEditorDialog").showModal();});
 try{
   viewport=new ParametricViewportAdapter($("parametricViewport"),{
     onSelect:(id,additive)=>{if(additive){const ids=new Set(state.selectedIds||[]);if(id){ids.has(id)?ids.delete(id):ids.add(id);}controller.selectMany([...ids]);}else controller.select(id);},
