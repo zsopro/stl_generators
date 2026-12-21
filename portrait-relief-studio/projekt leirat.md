@@ -139,3 +139,10 @@ A geometriai értékelő adapter most már a szerkesztő UI-jába is be van köt
 ## 2026-12-19 – M08 közös exportintegráció
 
 Az STL és 3MF export a közös Generic Asset Export Manageren keresztül működik. A relief és a keret külön mesh-ként kerül átadásra, így a 3MF több mesh komponensét a meglévő exporter csomagolja. Kritikus QAE topológiai hiba vagy keretütközés esetén az exportgombok tiltottak. Az új regressziós tesztek ellenőrzik az STL bináris méretét és háromszögszámát, valamint a 3MF ZIP-csomag szerkezetének kezdő aláírását és exportmetaadatait. A teljes független visszaolvasás és szeletelőpróba továbbra is nyitott.
+
+
+## 2026-12-21 – M9 végrehajtási állapot
+
+Az M9 stabilizálási körben a gyors képbeállítás-változtatások 70 ms-os összevonást kaptak; az előző Worker-feladat megszakad, és a régi eredmény tokenellenőrzéssel nem írhatja felül az újabb állapotot. A 3D előnézet frissítése külön késleltetett feladat, a párhuzamos frissítéseket generációs token védi. A kép vagy geometria módosításakor a korábbi exportálható mesh érvénytelenné válik, és az exportgombok letiltódnak az újragenerálásig. A keretütközés és invalid illesztés is tiltja az exportot.
+
+A M9 dedikált Playwright csomagja mobilos túlcsordulást, élő előnézetet, IndexedDB mentés/visszatöltést, a pozitív Y irányú képkoordinátát, 3D viewportot és STL/3MF letöltést ellenőriz. A CI-futtatás eredményét a végrehajtás után kell rögzíteni. A fizikai Android-eszköz és a külső szeletelőprogram továbbra is kézi elfogadási kapu.
