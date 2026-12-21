@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="70mm" viewBox="0 0 100 70">
+  <defs>
+    <g id="cycle"><use href="#cycle"/></g>
+    <linearGradient id="paint"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+  </defs>
+  <rect x="5" y="5" width="20" height="15" fill="url(#paint)"/>
+  <use href="#cycle"/>
+  <image href="https://example.invalid/external.png" x="35" y="5" width="20" height="20"/>
+  <path d="M5 35 A0 10 0 0 1 25 55" fill="none" stroke="#111"/>
+</svg>
