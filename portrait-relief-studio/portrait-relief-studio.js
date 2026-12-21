@@ -317,8 +317,28 @@ function createEffectiveMask(width,height) {
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x<x0||x>=x1||y<y0||y>=y1)mask[y*width+x]=255;
   return mask;
 }
+function schedulePortrait3DPreview(delay = 220) {
+  if (previewTimer) clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    previewTimer = 0;
+    generatePortrait3DPreview();
+  }, delay);
+}
+function schedulePortraitRender(delay = 70) {
+  if (renderTimer) clearTimeout(renderTimer);
+  setStatus("Kép feldolgozása…");
+  renderTimer = setTimeout(() => {
+    renderTimer = 0;
+    render();
+  }, delay);
+}
 async function render({ useWorker = true } = {}) {
   if (!rawImage) return;
+  if (renderTimer) { clearTimeout(renderTimer); renderTimer = 0; }
+  if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
+  lastGeneratedMesh = null;
+  $("exportSTL").disabled = true;
+  $("export3MF").disabled = true;
   const token = ++renderToken;
   try {
     const cropped = getCroppedImage();
@@ -404,7 +424,7 @@ for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction
     else if(["depthGamma","edgePreserve","detailEnhance"].includes(id)) state[id]=Number(node.value);
     else if(id.startsWith("crop")) {state[id]=Number(node.value);state.cropAspect="free";$("cropAspect").value="free";}
     else state[id]=Number(node.value);
-    updateLabels(); render();
+    updateLabels(); schedulePortraitRender();
   });
   node.addEventListener("change",()=>commitEdit("Beállítás módosítása"));
 }
