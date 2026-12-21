@@ -18,3 +18,12 @@ A `loftVectorProfilesToScene` és `sweepVectorProfileToScene` a Vector Document 
 
 ## Tesztek
 `tests/sweep-loft.test.js`: zárt háló, térfogat, lyukak, útvonalak, hibás topológia és Vector→Scene integráció.
+
+## Vizuális útvonal- és állomásszerkesztő – 2026-12-21
+
+A Parametrikus 3D Studio Sweep és Loft műveletei külön M13 szerkesztőfelületet kaptak:
+- Sweep: útvonalpontok felvétele az XY előnézeti vásznon, majd az X/Y/Z koordináták egyenkénti szerkesztése és törlése.
+- Loft: tetszőleges számú keresztmetszeti állomás hozzáadása/törlése, Z pozíció, XY méretarány és elfordulás megadásával; az állomások vizuális előnézete frissül.
+- Mentéskor a meglévő validált Sweep/Loft geometriaépítők és a Parametric Scene integráció futnak tovább; az új UI nem hoz létre párhuzamos geometriai adatmodellt.
+
+A böngészős elfogadási teszt az útvonalpont-felvételt, Sweep test létrehozását, majd többállomásos Loft paraméterezést és test létrehozását ellenőrzi. Az új tesztek CI-eredményét külön kell megvárni; a korábbi M13 geometriai egységtesztek nem helyettesítik az új felület elfogadását.
