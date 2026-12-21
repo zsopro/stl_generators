@@ -30,9 +30,21 @@ test("Parametric 3D Studio supports viewport, editing, history and real STL expo
   await expect(page.locator("#objectCount")).toHaveText("2");
   await page.locator("#deleteBtn").click();
   await expect(page.locator("#objectCount")).toHaveText("1");
-  const sketchPrompts=["20","15","10"];
-  page.on("dialog",async dialog=>{if(dialog.type()==="prompt")await dialog.accept(sketchPrompts.shift()||"10");else await dialog.dismiss();});
   await page.locator("#sketchRectangleBtn").click();
+  await expect(page.locator("#sketchEditorDialog")).toBeVisible();
+  const sketchCanvas=page.locator("#sketchEditorCanvas"),sketchBounds=await sketchCanvas.boundingBox();
+  for(const [x,y] of [[.2,.8],[.8,.8],[.8,.2],[.2,.2]]){
+    await page.locator("#sketchAddPoint").click();
+    await page.mouse.click(sketchBounds.x+sketchBounds.width*x,sketchBounds.y+sketchBounds.height*y);
+  }
+  await page.locator("#sketchPointList button").nth(0).click();
+  await page.locator("#sketchPointList button").nth(1).click();
+  await page.locator("#sketchConstraintType").selectOption("horizontal");
+  await page.locator("[data-sketch-add-constraint]").click();
+  await page.locator("#sketchSolve").click();
+  await page.locator("#sketchExtrudeDepth").fill("10");
+  await page.locator("#sketchExtrude").click();
+  await expect(page.locator("#sketchEditorDialog")).toBeHidden();
   await expect(page.locator("#objectCount")).toHaveText("2");
   await page.locator("#openExportManagerBtn").click();
   await expect(page.locator("#exportManagerDialog")).toBeVisible();
