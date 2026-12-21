@@ -1,5 +1,9 @@
 # PHR-00 – Feltárás és architekturális alapozás
 
+Dokumentumazonosító: PHR-SPEC-000  
+Kapcsolódó jegyzék: PHR-MANIFEST-001  
+Kapcsolódó teszt: PHR-TEST-001
+
 Állapot: **PHR-00 megvalósítva; navigáció és előnézeti felület bekötve; regressziós ellenőrzés sikeres**  
 Projekt: `zsopro/stl_generators`  
 Fejlesztési ág: `feature/multicolor-3mf`  
@@ -103,3 +107,12 @@ Az elsődleges feldolgozás helyben, a böngészőben történjen. AI vagy felh�
 - A valós böngészős M14 elfogadási futásban 17 teszt sikeresen lefutott; a futás végső lezárása külön ellenőrzendő.
 
 A PHR-00 a navigációs és felületi alapozás szintjén lezárható. A tényleges fénykép-helyreállító algoritmus fejlesztése a PHR-01 szakaszban kezdődik.
+
+
+## Egységes platformfejléc – kiegészítés
+
+A Képjavító Studio a közös PlatformHeader és PlatformBrand komponenseket használja. A márka az STL Generators két színű platformlogója, névvel és Studio/Beta lockuppal. A jobb oldali visszalépés szövege „← Kép”, célja category.html?category=image. A fejléc CSS-e a közös studioHeader.css és platform-brand.css fájlokból érkezik; a platform-brand stílus a lapstílusok után töltődik be. A PHR modul nem tartalmaz saját, párhuzamos logó- vagy navigációs markupot.
+
+## Fájlazonosítás és változáskövetés
+
+A PHR modul minden saját fájlja stabil File-ID-t kapott. A pontos útvonalakat, felelősségeket, függőségeket, fogyasztókat és tesztkapcsolatokat a PHR-MANIFEST-001 jegyzék tartalmazza. Új fájl létrehozásakor az azonosítót ugyanott kell regisztrálni; átnevezéskor a File-ID változatlan marad.
