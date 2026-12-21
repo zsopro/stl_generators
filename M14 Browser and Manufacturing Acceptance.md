@@ -61,6 +61,6 @@ A M11, M12 és M13 új felületi tesztjei a legfrissebb fejlesztési commit rés
 
 ## 2026-12-21 – M07 SVG editor acceptance bővítés
 
-A Chromium browser acceptance suite most a \`tests/browser/svg-editor-acceptance.spec.js\` teszteket is futtatja a \`npm run test:browser\` parancs részeként. A lefedett esetek: CSS kaszkád és szöveg round-trip, helyi \`use/symbol\` referencia, beágyazott kép, viewBox igazítás, tényleges editor UI import/Undo/Redo/mentés/export.
+A Chromium browser acceptance suite most a `tests/browser/svg-editor-acceptance.spec.js` teszteket is futtatja a `npm run test:browser` parancs részeként. A lefedett esetek: CSS kaszkád és szöveg round-trip, helyi `use/symbol` referencia, beágyazott kép, viewBox igazítás, tényleges editor UI import/Undo/Redo/mentés/export.
 
-A kézi felhasználói elfogadás külön dokumentuma: \`M07 SVG Editor User Acceptance.md\`. A kézi teszt és a valós gyártási próbák eredményeit külön kell rögzíteni; CI zöld státuszból nem következik fizikai gyártási elfogadás.
+A kézi felhasználói elfogadás külön dokumentuma: `M07 SVG Editor User Acceptance.md`. A kézi teszt és a valós gyártási próbák eredményeit külön kell rögzíteni; CI zöld státuszból nem következik fizikai gyártási elfogadás.
