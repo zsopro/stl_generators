@@ -11,7 +11,7 @@ const DEFAULTS = Object.freeze({
   brightness: 0, contrast: 100, gamma: 1, localContrast: 0, noiseReduction: 0,
   toneShadows: 0, toneMidtones: 0, toneHighlights: 0,
   depthMm: 8, depthMapping: "linear", depthGamma: 1,
-  edgePreserve: 0, detailEnhance: 0, invertDepth: false
+  edgePreserve: 0, detailEnhance: 0, spikeSuppression: 0, invertDepth: false
 });
 
 /**
@@ -53,7 +53,7 @@ export function measurePortraitCustomization({ editState = {}, image, depthMap }
   const roiCoverage = roi ? clamp01(roi.width) * clamp01(roi.height) : null;
   const categories = {
     tonalAdjustment: changedSettings.some(item => ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights"].includes(item.key)),
-    depthMapping: changedSettings.some(item => ["depthMapping","depthGamma","edgePreserve","detailEnhance","depthMm","invertDepth"].includes(item.key)),
+    depthMapping: changedSettings.some(item => ["depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","depthMm","invertDepth"].includes(item.key)),
     cropOrTransform: cropActive || transformActive,
     backgroundMask: maskedPixels > 0,
     roiSelection: Boolean(roi && roiCoverage > 0),
