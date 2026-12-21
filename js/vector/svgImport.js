@@ -14,9 +14,9 @@ const multiply=(a,b)=>[
 ];
 const point=(p,m)=>({x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5]});
 function parseTransform(value=""){
- let matrix=IDENTITY.slice(),match,re=/([a-zA-Z]+)\\s*\\(([^)]*)\\)/g;
+ let matrix=IDENTITY.slice(),match,re=/([a-zA-Z]+)\s*\(([^)]*)\)/g;
  while((match=re.exec(value))){
-  const values=match[2].trim().split(/[\\s,]+/).filter(Boolean).map(Number);
+  const values=match[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
   if(!values.every(finite))throw new SyntaxError("Hibás SVG transzformáció.");
   let next=IDENTITY.slice();
   switch(match[1]){
@@ -34,7 +34,7 @@ function parseTransform(value=""){
 }
 function length(value,fallback=0){
  if(value==null||value==="")return fallback;
- const match=String(value).trim().match(/^([-+]?(?:\\d*\\.)?\\d+(?:e[-+]?\\d+)?)(mm|cm|in|pt|pc|px)?$/i);
+ const match=String(value).trim().match(/^([-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?)(mm|cm|in|pt|pc|px)?$/i);
  if(!match)throw new SyntaxError("Nem támogatott SVG méret: "+value);
  const scale={mm:1,cm:10,in:25.4,pt:25.4/72,pc:25.4/6,px:25.4/96}[String(match[2]||"px").toLowerCase()];
  const result=Number(match[1])*scale;if(!finite(result))throw new SyntaxError("Nem véges SVG méret.");return result;
@@ -60,7 +60,7 @@ function shapePoints(node){
  if(tag==="path")return parseSvgPathData(a("d")||"");
  if(tag==="line")return [{points:[{x:length(a("x1")),y:length(a("y1"))},{x:length(a("x2")),y:length(a("y2"))}],closed:false}];
  if(tag==="polyline"||tag==="polygon"){
-  const values=(a("points")||"").trim().split(/[\\s,]+/).filter(Boolean).map(Number);
+  const values=(a("points")||"").trim().split(/[\s,]+/).filter(Boolean).map(Number);
   if(values.length<4||values.length%2||!values.every(finite))throw new SyntaxError("Hibás SVG pontlista.");
   return [{points:Array.from({length:values.length/2},(_,i)=>({x:values[i*2],y:values[i*2+1]})),closed:tag==="polygon"}];
  }
@@ -98,7 +98,7 @@ function shapePoints(node){
 function parseSvg(source){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
- const view=(root.getAttribute("viewBox")||"0 0 300 200").trim().split(/[\\s,]+/).map(Number);
+ const view=(root.getAttribute("viewBox")||"0 0 300 200").trim().split(/[\s,]+/).map(Number);
  if(view.length!==4||!view.every(finite)||view[2]<=0||view[3]<=0)throw new SyntaxError("Hibás SVG viewBox.");
  const width=length(root.getAttribute("width"),view[2]),height=length(root.getAttribute("height"),view[3]);
  if(width<=0||height<=0)throw new SyntaxError("Az SVG dokumentum mérete pozitív legyen.");
