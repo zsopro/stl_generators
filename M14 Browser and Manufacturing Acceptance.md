@@ -58,3 +58,9 @@ A böngészős elfogadási csomaghoz két új UI-folyamat került hozzá:
 A böngészős teszt most már nem prompt-ablakokkal végzi a Sweep és Loft műveleteket: az M13 párbeszédablakban útvonalpontokat rajzol, majd loftállomásokat és azok méretarányát állítja. A teszt mindkét esetben megvárja a létrejött jelenetobjektumot, és figyeli a böngészőoldali JavaScript-hibákat.
 
 A M11, M12 és M13 új felületi tesztjei a legfrissebb fejlesztési commit részei. Ezek futási eredménye a következő M14 CI-ellenőrzésből állapítható meg; a korábbi 11/11 eredmény nem vonatkozik rájuk.
+
+## 2026-12-21 – M07 SVG editor acceptance bővítés
+
+A Chromium browser acceptance suite most a \`tests/browser/svg-editor-acceptance.spec.js\` teszteket is futtatja a \`npm run test:browser\` parancs részeként. A lefedett esetek: CSS kaszkád és szöveg round-trip, helyi \`use/symbol\` referencia, beágyazott kép, viewBox igazítás, tényleges editor UI import/Undo/Redo/mentés/export.
+
+A kézi felhasználói elfogadás külön dokumentuma: \`M07 SVG Editor User Acceptance.md\`. A kézi teszt és a valós gyártási próbák eredményeit külön kell rögzíteni; CI zöld státuszból nem következik fizikai gyártási elfogadás.
