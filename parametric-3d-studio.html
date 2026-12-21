@@ -30,7 +30,7 @@
 
 
   <main class="parametric-shell">
-    <section class="parametric-toolbar" aria-label="Szerkesztő eszközök"><div class="tool-group" aria-label="Projektműveletek"><button class="tool-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶ Visszavonás</button><button class="tool-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷ Újra</button><button class="tool-btn" id="openProjectBtn" type="button">Megnyitás</button><button class="tool-btn" id="saveBtn" type="button">Mentés</button><button class="tool-btn" id="openExportManagerBtn" type="button">Exportálás</button><button class="tool-btn mfg3d-open-shortcut" id="mfg3dOpenPanelBtn" type="button" title="Ugrás a gyártás-előkészítéshez">Gyártás · M09</button><button class="tool-btn" id="vectorExtrudeBtn" type="button" disabled title="Átvett Vector Editor profil extrudálása">Vektor extrudálás</button><button class="tool-btn" id="vectorRevolveBtn" type="button" disabled title="Átvett Vector Editor profil forgatása">Vektor forgatás</button><button class="tool-btn" id="vectorSweepBtn" type="button" disabled title="Átvett Vector Editor profil végigvezetése 3D útvonalon">Vektor sweep</button><button class="tool-btn" id="vectorLoftBtn" type="button" disabled title="Átvett profil loftolása két vagy több állomás között">Vektor loft</button><button class="tool-btn" id="editLinkedProfileBtn" type="button" disabled title="Kapcsolt téglalap forrásprofil módosítása">Forrásprofil szerkesztése</button><button class="tool-btn" id="regenerateLinkedProfileBtn" type="button" disabled title="Kapcsolt 3D mesh újragenerálása">3D újragenerálás</button><button class="tool-btn" id="sketchRectangleBtn" type="button" title="Kényszerezett Sketch téglalap létrehozása és extrudálása">Sketch téglalap</button></div><div class="tool-separator"></div>
+    <section class="parametric-toolbar" aria-label="Szerkesztő eszközök"><div class="tool-group" aria-label="Projektműveletek"><button class="tool-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶ Visszavonás</button><button class="tool-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷ Újra</button><button class="tool-btn" id="openProjectBtn" type="button">Megnyitás</button><button class="tool-btn" id="saveBtn" type="button">Mentés</button><button class="tool-btn" id="openExportManagerBtn" type="button">Exportálás</button><button class="tool-btn mfg3d-open-shortcut" id="mfg3dOpenPanelBtn" type="button" title="Ugrás a gyártás-előkészítéshez">Gyártás · M09</button><button class="tool-btn" id="vectorExtrudeBtn" type="button" disabled title="Átvett Vector Editor profil extrudálása">Vektor extrudálás</button><button class="tool-btn" id="vectorRevolveBtn" type="button" disabled title="Átvett Vector Editor profil forgatása">Vektor forgatás</button><button class="tool-btn" id="vectorSweepBtn" type="button" disabled title="Átvett Vector Editor profil végigvezetése 3D útvonalon">Vektor sweep</button><button class="tool-btn" id="vectorLoftBtn" type="button" disabled title="Átvett profil loftolása két vagy több állomás között">Vektor loft</button><button class="tool-btn" id="editLinkedProfileBtn" type="button" disabled title="Kapcsolt téglalap forrásprofil módosítása">Forrásprofil szerkesztése</button><button class="tool-btn" id="regenerateLinkedProfileBtn" type="button" disabled title="Kapcsolt 3D mesh újragenerálása">3D újragenerálás</button><button class="tool-btn" id="sketchRectangleBtn" type="button" title="Interaktív Sketch: pontok, méretek, geometriai kényszerek és 3D extrudálás">Sketch szerkesztő</button></div><div class="tool-separator"></div>
       <div class="tool-group">
         <button type="button" class="tool-btn active" data-tool="select" title="Kijelölés (Q)">↖ <span>Kijelölés</span></button>
         <button type="button" class="tool-btn" data-tool="translate" title="Mozgatás (W)">✥ <span>Mozgatás</span></button>
@@ -170,7 +170,28 @@
     </form>
   </dialog>
   <div class="parametric-toast" id="studioToast" role="status" aria-live="polite"></div>
-  <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
+
+  <dialog class="sketch-editor-dialog" id="sketchEditorDialog" aria-labelledby="sketchEditorTitle">
+    <section class="sketch-editor-shell">
+      <header class="sketch-editor-header"><div><small>M12 · PARAMETRIKUS VÁZLAT</small><h2 id="sketchEditorTitle">Sketch szerkesztő</h2><p>Pontok felvétele és mozgatása milliméteres koordinátarendszerben.</p></div><button type="button" id="sketchEditorClose" class="tool-btn">Bezárás</button></header>
+      <div class="sketch-editor-layout">
+        <div class="sketch-editor-canvas-wrap"><svg id="sketchEditorCanvas" viewBox="0 0 100 100" role="img" aria-label="Interaktív 2D Sketch vászon"></svg><p class="sketch-editor-help">A pont hozzáadása eszközzel kattints a vászonra. Meglévő pontot húzással mozgathatsz, kattintással kijelölhetsz.</p></div>
+        <aside class="sketch-editor-controls">
+          <div class="sketch-editor-actions"><button type="button" id="sketchAddPoint" class="tool-btn">Pont hozzáadása</button><button type="button" data-sketch-remove-point class="tool-btn">Kijelölt pont törlése</button></div>
+          <h3>Pontok</h3><div id="sketchPointList" class="sketch-point-list"></div>
+          <h3>Geometriai kényszer</h3>
+          <label>Kényszer típusa<select id="sketchConstraintType"><option value="horizontal">Vízszintes</option><option value="vertical">Függőleges</option><option value="coincident">Egybeeső</option><option value="distance">Távolság</option><option value="fixed">Rögzített pont</option><option value="equalLength">Egyenlő hossz</option><option value="parallel">Párhuzamos</option><option value="perpendicular">Merőleges</option></select></label>
+          <label id="sketchDistanceField" hidden>Távolság (mm)<input id="sketchDistance" type="number" min="0.001" step="0.1" value="20"></label>
+          <button type="button" data-sketch-add-constraint class="tool-btn">Kényszer hozzáadása</button>
+          <button type="button" id="sketchSolve" class="btn-primary">Kényszerek megoldása</button>
+          <label>Extrudálás mélysége (mm)<input id="sketchExtrudeDepth" type="number" min="0.001" step="0.1" value="10"></label>
+          <p id="sketchEditorStatus" role="status" aria-live="polite">0 pont · 0 kényszer · mm</p>
+          <button type="button" id="sketchExtrude" class="btn-primary" disabled>3D test létrehozása</button>
+        </aside>
+      </div>
+    </section>
+  </dialog>
+\n  <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
   <script type="module" src="./js/manufacturing/parametricManufacturingPanel.js"></script>
 </body>
 </html>
