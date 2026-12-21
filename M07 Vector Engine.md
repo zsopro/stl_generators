@@ -437,3 +437,13 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - A nem támogatott elemeket (például text/image/use, clipPath és szűrők) a rendszer figyelmeztetésben jelzi; ez nem teljes SVG/CSS implementáció. A külső stylesheet, font/text shaping, gradient/pattern festékek és a clip/mask/filter kompozitálás külön fejlesztési kör.
 - Hozzáadott parser- és Playwright böngészős tesztek az ívparancsra, transzformációkra, stílusöröklésre és az editor importútvonalára.
 - A commitok után a CI futtatása szükséges; a tesztforrás hozzáadása önmagában nem jelent elfogadott böngészős eredményt.
+
+
+### 2026-12-21 – SVG import topológia, koordináták és editor-integráció
+
+- Az SVG DOM adapter a viewBox user-unit koordinátáit a dokumentum fizikai méretére képezi le; a csoport- és elemtranszformációk egymásba ágyazva alkalmazódnak.
+- A zárt SVG path több alútvonala egy compoundPath objektummá áll össze. A gyűrűk pont-bennefoglalt vizsgálattal outer/hole szerepet és parentRingId kapcsolatot kapnak, így a belső kivágások nem külön kitöltött alakzatként jelennek meg.
+- Az egyszeres zárt path továbbra is szerkeszthető Bezier/polygon objektum marad; a többgyűrűs path lyukstruktúrája a Vector Document compoundPath sémáját használja.
+- Az SVG importált objektumai egyetlen Engine-tranzakciót alkotnak. A Command Bus most már a nyílbillentyűs mozgatást is kezeli: normál lépés 1 mm, Shift mellett 10 mm.
+- A Chromium elfogadási teszt ellenőrzi a path-íveket, viewBox koordinátákat, csoporttranszformációkat, örökölt stílusokat, lyuk-topológiát és a VectorEngine → SVG export → SVG import körutat.
+- A tudatosan nem támogatott elemek továbbra is figyelmeztetéssel kimaradnak: szöveg/font shaping, raszterkép, külső CSS, gradient/pattern, clip/mask/filter és use hivatkozások. Ezért a támogatás kiterjedt, de nem a teljes SVG/CSS specifikáció.
