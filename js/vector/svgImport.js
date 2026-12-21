@@ -59,16 +59,16 @@ function box(points){
 function shapePoints(node){
  const tag=node.localName,a=node.getAttribute.bind(node);
  if(tag==="path")return parseSvgPathData(a("d")||"");
- if(tag==="line")return [{points:[{x:length(a("x1")),y:length(a("y1"))},{x:length(a("x2")),y:length(a("y2"))}],closed:false}];
+ if(tag==="line")return [{points:[{x:coordinate(a("x1")),y:coordinate(a("y1"))},{x:coordinate(a("x2")),y:coordinate(a("y2"))}],closed:false}];
  if(tag==="polyline"||tag==="polygon"){
   const values=(a("points")||"").trim().split(/[\s,]+/).filter(Boolean).map(Number);
   if(values.length<4||values.length%2||!values.every(finite))throw new SyntaxError("Hibás SVG pontlista.");
   return [{points:Array.from({length:values.length/2},(_,i)=>({x:values[i*2],y:values[i*2+1]})),closed:tag==="polygon"}];
  }
  if(tag==="rect"){
-  const x=length(a("x")),y=length(a("y")),w=coordinate(a("width")),h=coordinate(a("height"));
+  const x=coordinate(a("x")),y=coordinate(a("y")),w=coordinate(a("width")),h=coordinate(a("height"));
   if(w<=0||h<=0)throw new SyntaxError("Az SVG téglalap mérete pozitív legyen.");
-  const rx=Math.min(length(a("rx")),w/2),ry=Math.min(length(a("ry"),rx),h/2);
+  const rx=Math.min(coordinate(a("rx")),w/2),ry=Math.min(length(a("ry"),rx),h/2);
   if(rx>0||ry>0){const k=.5522847498307936,xx=rx||ry,yy=ry||rx;
    return [{closed:true,points:[
     {x:x+xx,y,in:{x:x+xx-k*xx,y},out:{x:x+xx+k*xx,y}},
@@ -84,7 +84,7 @@ function shapePoints(node){
   return [{closed:true,points:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]}];
  }
  if(tag==="circle"||tag==="ellipse"){
-  const cx=length(a("cx")),cy=length(a("cy")),rx=length(a(tag==="circle"?"r":"rx")),ry=length(a(tag==="circle"?"r":"ry"));
+  const cx=coordinate(a("cx")),cy=coordinate(a("cy")),rx=coordinate(a(tag==="circle"?"r":"rx")),ry=coordinate(a(tag==="circle"?"r":"ry"));
   if(rx<=0||ry<=0)throw new SyntaxError("Az SVG ellipszis sugarai pozitívak legyenek.");
   const k=.5522847498307936;
   return [{closed:true,points:[
