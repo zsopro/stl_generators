@@ -8,21 +8,23 @@ const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;"
 const n=value=>{if(!finite(Number(value)))throw new TypeError("Az SVG dokumentum nem véges geometriai értéket tartalmaz.");const v=Number(Number(value).toFixed(6));return Object.is(v,-0)?"0":String(v);};
 const attrs=values=>Object.entries(values).filter(([,v])=>v!==undefined&&v!==null).map(([key,value])=>` ${key}="${esc(value)}"`).join("");
 function style(object){
-  if(object.type==="image"||object.type==="text")return {};
+  const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1)};
+  if(object.type==="image")return common;
+  if(object.type==="text")return {...common,fill:object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
   const fill=["polygon","star","compoundPath"].includes(object.type)?object.fill:
     (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill);
-  return {fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"};
+  return {...common,fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":object.strokeLinejoin||"round","stroke-linecap":object.strokeLinecap||"round","fill-rule":object.fillRule||"nonzero","vector-effect":"non-scaling-stroke"};
 }
 function geometryMarkup(object){
   const common=style(object),transform=object.rotation?{transform:`rotate(${n(object.rotation)} ${n(object.x+object.w/2)} ${n(object.y+object.h/2)})`}:{};
   const a={...common,...transform};
-  if(object.type==="image"&&object.imageData)return `<image${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),href:object.imageData,preserveAspectRatio:"none",...a})}/>`;
-  if(object.type==="text")return `<text${attrs({x:n(object.x),y:n(object.y+(object.fontSize||12)), "font-size":n(object.fontSize||12),"font-family":object.fontFamily||"Arial",fill:object.fill==="none"?object.stroke:object.fill,...transform})}>${esc(object.text||"")}</text>`;
+  if(object.type==="image"&&(object.imageData||object.imageSource))return `<image${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),href:object.imageData||object.imageSource,preserveAspectRatio:"none",...a})}/>`;
+  if(object.type==="text")return `<text${attrs({x:n(object.x),y:n(object.y+(object.fontSize||12)),"font-size":n(object.fontSize||12),"font-family":object.fontFamily||"Arial","font-weight":object.fontWeight||"normal","font-style":object.fontStyle||"normal","text-anchor":object.textAnchor||"start","dominant-baseline":object.dominantBaseline||"alphabetic",...a})}>${esc(object.text||"")}</text>`;
   if(object.type==="rect")return `<rect${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),...a})}/>`;
   if(object.type==="roundedRect"){const radius=Math.min(object.cornerRadius||4,Math.abs(object.w)/2,Math.abs(object.h)/2);return `<rect${attrs({x:n(object.x),y:n(object.y),width:n(object.w),height:n(object.h),rx:n(radius),ry:n(radius),...a})}/>`;}
   if(object.type==="ellipse")return `<ellipse${attrs({cx:n(object.x+object.w/2),cy:n(object.y+object.h/2),rx:n(Math.abs(object.w/2)),ry:n(Math.abs(object.h/2)),...a})}/>`;
   if(object.type==="line")return `<line${attrs({x1:n(object.x),y1:n(object.y),x2:n(object.x+object.w),y2:n(object.y+object.h),...a})}/>`;
-  if(object.type==="compoundPath")return `<path${attrs({d:compoundPathData(object.rings||[]),"fill-rule":"evenodd",...a})}/>`;
+  if(object.type==="compoundPath")return `<path${attrs({d:compoundPathData(object.rings||[]),"fill-rule":object.fillRule||"evenodd",...a})}/>`;
   if(["bezier","polygon","star"].includes(object.type)||(object.type==="polyline"&&object.closed))return `<path${attrs({d:svgPathData(object.points||[],{closed:object.closed||["polygon","star"].includes(object.type)}),...a})}/>`;
   if(object.type==="polyline"||object.type==="freehand")return `<polyline${attrs({points:(object.points||[]).map(point=>n(point.x)+","+n(point.y)).join(" "),...a})}/>`;
   return "";
