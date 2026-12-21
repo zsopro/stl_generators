@@ -99,7 +99,7 @@ function parseSvg(source){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
  const view=(root.getAttribute("viewBox")||"0 0 300 200").trim().split(/[\s,]+/).map(Number);
- if(view.length!==4||!view.every(finite)||view[2]<=0||view[3]<=0)throw new SyntaxError("Hibás SVG viewBox.");
+ if(view.length!==4||!view.every(finite)||view[2]<=0||view[3]<=0)throw new SyntaxError("Hibás SVG viewBox: "+String(root.getAttribute("viewBox"))+" → "+JSON.stringify(view));
  const width=length(root.getAttribute("width"),view[2]),height=length(root.getAttribute("height"),view[3]);
  if(width<=0||height<=0)throw new SyntaxError("Az SVG dokumentum mérete pozitív legyen.");
  const rootMatrix=multiply([width/view[2],0,0,height/view[3],-view[0]*width/view[2],-view[1]*height/view[3]],parseTransform(root.getAttribute("transform")||""));
