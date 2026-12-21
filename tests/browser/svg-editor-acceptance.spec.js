@@ -25,11 +25,12 @@ test("SVG defs/use and symbol viewBox resolve local references without recursion
  await page.goto("/laser-vector.html");
  const result=await page.evaluate(async()=>{
   const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
-  return parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><symbol id="symbolMark" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10"/></symbol><g id="recursive"><use href="#recursive"/></g></defs><use href="#symbolMark" x="20" y="30" width="20" height="10"/><use href="#recursive"/></svg>');
+  return parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><linearGradient id="paint"><stop offset="0" stop-color="#fff"/></linearGradient><symbol id="symbolMark" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10"/></symbol><g id="recursive"><use href="#recursive"/></g></defs><rect x="1" y="1" width="2" height="2" fill="url(#paint)"/><use href="#symbolMark" x="20" y="30" width="20" height="10"/><use href="#recursive"/></svg>');
  });
- expect(result.objects).toHaveLength(1);expect(result.objects[0].type).toBe("polygon");
- expect(result.objects[0].x).toBeCloseTo(25,5);expect(result.objects[0].y).toBeCloseTo(30,5);
- expect(result.objects[0].w).toBeCloseTo(10,5);expect(result.warnings.some(w=>w.includes("Ciklikus SVG use"))).toBe(true);
+ expect(result.objects).toHaveLength(2);expect(result.objects[1].type).toBe("polygon");
+ expect(result.objects[1].x).toBeCloseTo(25,5);expect(result.objects[1].y).toBeCloseTo(30,5);
+ expect(result.objects[1].w).toBeCloseTo(10,5);expect(result.warnings.some(w=>w.includes("Ciklikus SVG use"))).toBe(true);
+ expect(result.warnings.some(w=>w.includes("paint server"))).toBe(true);
 });
 test("SVG embedded raster images remain editable and exportable without fetching external resources",async({page})=>{
  await page.goto("/laser-vector.html");
