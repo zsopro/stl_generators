@@ -8,6 +8,9 @@ A Vector Document 2D forrásprofilja és a belőle származtatott 3D mesh közö
 - `js/parametric3d/profileMeshBinding.js`: VectorEngine dokumentummódosítás, undo/redo és dokumentumcsere figyelése; változáskor a 3D mesh elavulttá válik, regeneráláskor ugyanaz a jelenetobjektum frissül.
 - `js/parametric3d/compoundProfileEditor.js`: dedikált, vizuális profil-editor. Több külső kontúr és több belső furat kezelése, gyűrű kiválasztása, pontfelvétel, pontmozgatás, koordinátaszerkesztés, gyűrű hozzáadása/törlése, külső/furat szerep beállítása.
 - Mentés előtt a `validateCompoundPath` ellenőrzi a zárt gyűrűket, az önmetszést, a furatok szülőkapcsolatát és a befoglalást. Hibás profil nem menthető/regenerálható.
+- `js/parametric3d/compoundProfileEditor.js`: dedikált, vizuális profil-editor. Több külső kontúr és több belső furat kezelése, gyűrű kiválasztása, pontfelvétel, pontmozgatás, koordinátaszerkesztés, gyűrű hozzáadása/törlése, külső/furat szerep beállítása.
+- A furat minden esetben konkrét szülő külső kontúrhoz rendelhető; a felület nem feltételezi, hogy csak egyetlen külső kontúr létezik.
+- A kapcsolt forrásprofil szerkesztése saját Visszavonás/Újra műveletet biztosít, közvetlenül a VectorEngine előzményére kapcsolva.
 - A mentés a VectorEngine tranzakciós `updateObject` útján történik; ez a normál forrásdokumentum-előzménybe kerül, és a ProfileMeshBinding automatikusan érvényteleníti a korábbi mesh-revíziót.
 - A regenerálás a meglévő Manifold WASM extrudálást használja, a lyukakat és több gyűrűt megőrzi.
 
