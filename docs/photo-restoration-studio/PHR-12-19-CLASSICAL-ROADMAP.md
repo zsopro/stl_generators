@@ -56,3 +56,20 @@ Az első klasszikus algoritmuscsomag és az integrált PHR-19 API elkészült. E
 - [ ] Csempézett/nem csempézett eredmény összevetése.
 - [ ] Mobil és desktop teljesítmény és memória benchmark.
 - [ ] A becslés és bizonytalanság egyértelmű UI-jelzése.
+
+
+## Újratervezési döntés – PHR-20–27
+
+A felhasználói A/B/C tesztfotó alapján a PHR-12–19 első implementációja nem fogadható el fotórestaurálási eredményként: az A/B profil nulla javított pixelt jelzett, a C profil pedig csak 105 pixelt. A teljes képen módosított pixelek száma nem bizonyítja a sérülésjavítást, ezért a feldolgozási és javítási mérőszámokat külön kell kezelni.
+
+A PHR-20 szakaszban a karcdetektor újratervezése megtörtént: a detektor a vonal középvonalát a két oldalával hasonlítja össze, több irányt vizsgál, folytonossági feltételt használ, és a maxWidth paramétert ténylegesen alkalmazza. Az A/B/C küszöbök az új, 0–255 közötti confidence maszkhoz igazodnak. A PHR-20 regressziós teszt fényes és sötét, egy pixel széles függőleges karcot is vizsgál.
+
+### Új elfogadási szabályok
+- A sérülésjelölt nem egyenlő bizonyított sérüléssel.
+- A teljes képen módosult pixelek száma nem használható javítási eredményként.
+- A javított pixeleket, a jelölt pixeleket és a rekonstrukció bizonytalanságát külön kell jelenteni.
+- A javítás minőségét ismert sérülésmaszkhoz viszonyítva kell mérni: sérült terület hibája csökkenjen, ép terület hibája ne növekedjen érdemben.
+- Arcok és fontos részletek automatikus védelme nélkül a rendszer nem állíthatja, hogy személyazonosságot megőrzött.
+- Ha nincs elég információ egy hiányzó részlet hiteles rekonstruálásához, a rendszer jelezze a bizonytalanságot, és ne találjon ki részletet.
+
+A részletes végrehajtási terv: `docs/photo-restoration-studio/PHR-20-27-REBUILD-STRATEGY.md`.
