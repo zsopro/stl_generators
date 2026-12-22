@@ -1,0 +1,3 @@
+/** PHR-27 Off-main-thread A/B/C automatic restoration worker. */
+import {runAutomaticRestoration} from "../core/pipeline.js";
+self.addEventListener("message",async event=>{const {id,image,options={}}=event.data||{};if(!id)return;try{const result=await runAutomaticRestoration(image,options,{onProgress:p=>self.postMessage({id,type:"progress",progress:p})});const transfer=result.variants.map(v=>v.image.data.buffer);self.postMessage({id,type:"result",result},transfer);}catch(error){self.postMessage({id,type:"error",error:{name:error.name,message:error.message,code:error.code||"PHR_WORKER_ERROR"}});}});
