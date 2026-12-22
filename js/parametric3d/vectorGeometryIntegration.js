@@ -130,10 +130,13 @@ export function loftVectorProfilesToScene(sectionSources,{scene=null,id,name="Ve
   if(!Array.isArray(sectionSources)||sectionSources.length<2)throw new Error("M13: a lofthoz legalább két vektorprofil-szakasz szükséges.");
   const sections=sectionSources.map((source,index)=>{
     const profile=createVectorProfile(source.documentOrEngine,{objectIds:source.objectIds,transform:source.transform,name:source.name||`Loft section ${index+1}`});
-    return {rings:vectorProfileRings(profile),position:source.position||[0,0,index*10],rotationDeg:source.rotationDeg||0};
+    return {profile,rings:vectorProfileRings(profile),position:source.position||[0,0,index*10],rotationDeg:source.rotationDeg||0};
   });
   const geometry=buildLoftMesh(sections);
-  const resultScene=sceneWithMesh(scene,geometry,{id,name,color,metadata:{m13:{operation:"loft",stationCount:sections.length}}});
+  const sourceObjectIdsByStation=sections.map(section=>section.profile.provenance.sources.map(source=>source.objectId));
+  const stationTransforms=sections.map(section=>({position:section.position.slice(),rotationDeg:section.rotationDeg,scale:section.profile.transform.scale.slice()}));
+  const resultScene=sceneWithMesh(scene,geometry,{id,name,color,metadata:{m13:{operation:"loft",stationCount:sections.length,
+    sourceDocumentVersion:sections[0].profile.sourceDocumentVersion,sourceObjectIdsByStation,stationTransforms}}});
   return {geometry,scene:resultScene,sceneValidation:validateParametricScene(resultScene),asset:createGenericAssetFromParametricScene(resultScene)};
 }
 /** Sweeps one selected Vector Document profile along an XYZ polyline. */
