@@ -5,7 +5,7 @@
 const clone=value=>JSON.parse(JSON.stringify(value));
 const finite=(value,label)=>{const n=Number(value);if(!Number.isFinite(n))throw new TypeError("M12: "+label+" must be finite.");return n;};
 export function createSketch({id="sketch-1",name="Új vázlat",points=[],constraints=[],contours=null}={}) {
- const sketch={schemaVersion:2,id:String(id),name:String(name),unit:"mm",points:[],constraints:[],contours:[]};
+ const sketch={schemaVersion:1,id:String(id),name:String(name),unit:"mm",points:[],constraints:[],contours:[]};
  const sourceContours=Array.isArray(contours)&&contours.length?contours:[{id:"outer-1",role:"outer"}];
  for(const contour of sourceContours)addSketchContour(sketch,contour);
  for(const point of points)addSketchPoint(sketch,{...point,contourId:point.contourId||sketch.contours[0].id});
@@ -46,6 +46,7 @@ export function addSketchConstraint(sketch,constraint={}) {
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
  for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
+ if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
  if(type==="distance"&&normalized.value<=0)throw new RangeError("M12: a távolság legyen pozitív.");
  if(sketch.constraints.some(item=>item.id===normalized.id))throw new Error("M12: duplikált kényszerazonosító.");
  sketch.constraints.push(normalized);return normalized.id;
