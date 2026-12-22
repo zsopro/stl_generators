@@ -48,6 +48,17 @@ export const platformHeaderConfigs = Object.freeze({
     backHref: "./category.html?category=laser",
     backClass: "wizard-back"
   },
+  svgDxfConverter: {
+    headerClass: "studio-site-header",
+    brandClass: "studio-brand",
+    markClass: "studio-brand-mark",
+    titleClass: "studio-brand-title",
+    brandTitle: "3D és Lézer Stúdió",
+    brandLabel: "Vissza a Műhelyhez",
+    backLabel: "Konvertálás",
+    backHref: "./category.html?category=convert",
+    backClass: "studio-parent-back"
+  },
   laserVector: {
     headerClass: "lv-top studio-site-header",
     brandClass: "lv-brand studio-brand",
