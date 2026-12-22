@@ -51,3 +51,8 @@ Minden hiba strukturált mezői: code, severity, element, message, action. A fel
 ## SDX-06 utóellenőrzés – 2026-12-22
 
 A CI-böngészőteszt feltárta, hogy az entitás-serializáló a DXF entitás törzsét numerikussá próbálta alakítani (`+body`), ezért a validátor nem kapott érvényes entitásrekordokat, és a letöltés helyett a hibakezelő ág futott. Javítás: az entitás törzsét változtatás nélkül adjuk át a DXF-párgenerátornak. A regressziós ellenőrzés a tényleges letöltést és a DXF tartalmát vizsgálja.
+
+
+## Android fájlválasztó – 2026-12-22
+
+Az SVG-import `input[type=file]` vezérlője korábban `.svg,image/svg+xml` accept szűrőt használt. Androidon ez a képválasztó (például Google Fotók) megnyitását eredményezhette, ami nem megfelelő a Letöltésekben vagy más fájlmappában tárolt SVG-k kiválasztásához. Az accept most `*/*`, így a rendszer általános fájlválasztója elérhető. Az alkalmazásoldali kiterjesztés/MIME ellenőrzés változatlanul kizárólag SVG-t enged tovább; a nem SVG fájl konkrét hibajelzést kap. A böngészős elfogadási teszt ellenőrzi a tág fájlválasztó-szűrőt és a nem SVG fájl elutasítását. Android készüléken történő kézi ellenőrzés továbbra is szükséges.
