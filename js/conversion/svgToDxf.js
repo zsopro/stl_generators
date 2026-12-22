@@ -89,12 +89,12 @@ export function validateDxf(content,analysis){
   if(code==="0"){current={type:value,pairs:[]};entities.push(current);}
   else if(current)current.pairs.push(pairValue);
  }
- const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE"]);
+ const layerNames=new Set(["0"]);for(let i=0;i<pairs.length;i++){if(pairs[i][0]==="0"&&pairs[i][1]==="LAYER"){for(let j=i+1;j<pairs.length&&pairs[j][0]!=="0";j++)if(pairs[j][0]==="2")layerNames.add(pairs[j][1]);}}\n const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE"]);
  const outputPoints=[];
  for(const item of entities){
   if(!supported.has(item.type))continue;
   const get=code=>item.pairs.filter(p=>p[0]===String(code)).map(p=>p[1]);
-  if(!get(8).length)issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitásból hiányzik a rétegazonosító."});
+  if(!get(8).length||!layerNames.has(get(8)[0]))issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitás rétegazonosítója hiányzik vagy a réteg nincs definiálva a LAYER táblában."});
   if(!get(5).length||!get(330).length)issues.push({severity:"blocking",code:"DXF_ENTITY_OWNERSHIP",element:item.type,message:"Az R2000 entitásból hiányzik a handle vagy a modelspace tulajdonosi hivatkozás."});
   if(!get(100).includes("AcDbEntity"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbEntity altípusjelölő."});
   if(item.type==="LWPOLYLINE"){
