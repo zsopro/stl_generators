@@ -47,6 +47,9 @@ function blocks(){
  s+=pair(0,"ENDBLK")+pair(5,"1B")+pair(330,"17")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockEnd");
  return s+pair(0,"ENDSEC");
 }
+function objects(){
+ return pair(0,"SECTION")+pair(2,"OBJECTS")+pair(0,"DICTIONARY")+pair(5,"C")+pair(330,"0")+pair(100,"AcDbDictionary")+pair(280,0)+pair(281,1)+pair(0,"ENDSEC");
+}
 function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,(Number.isInteger(layer.trueColor)?pair(420,layer.trueColor):"")+body);
  if(o.type==="text")return add("TEXT",pair(100,"AcDbText")+pair(10,n(o.x))+pair(20,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(30,0)+pair(40,n(Math.max(.1,Number(o.fontSize)||12)))+pair(1,esc(o.text))+pair(50,-(Number(o.rotation)||0))+pair(7,"STANDARD")+pair(72,o.textAnchor==="middle"?1:o.textAnchor==="end"?2:0)+pair(73,0)+pair(11,n(o.x))+pair(21,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(31,0));
  if(o.type==="image"){issues.push({severity:"blocking",code:"SVG_IMAGE_UNSUPPORTED",element:"image",message:"A beágyazott raszterkép nem alakítható át vektoros DXF-entitássá.",action:"Távolítsd el a képet, vagy előbb vektorizáld."});return "";}
@@ -128,7 +131,7 @@ export function convertVectorAnalysisToDxf(analysis,{acceptLossy=false}={}){
  const layers=new Map(),entities=[];layers.heightMm=analysis.heightMm;
  for(const o of analysis.objects){const d=toEntity(o,layers,issues);if(d)entities.push(d);}
  if(issues.some(x=>x.severity==="blocking")){const e=new Error("A DXF export leállt, mert egy vagy több forráselem nem őrizhető meg biztonságosan.");e.code="DXF_PREFLIGHT_FAILED";e.issues=issues;throw e;}
- const content=header()+tables(layers)+blocks()+pair(0,"SECTION")+pair(2,"ENTITIES")+entities.join("")+pair(0,"ENDSEC")+pair(0,"EOF");
+ const content=header()+tables(layers)+blocks()+pair(0,"SECTION")+pair(2,"ENTITIES")+entities.join("")+pair(0,"ENDSEC")+objects()+pair(0,"EOF");
  const validation=validateDxf(content,analysis);
  if(!validation.valid){const e=new Error("Az elkészült DXF nem ment át az export utáni szerkezeti és geometriai ellenőrzésen.");e.code="DXF_VALIDATION_FAILED";e.issues=validation.issues;throw e;}
  return{content,analysis,validation,filename:"converted-r2000-inch.dxf"};
