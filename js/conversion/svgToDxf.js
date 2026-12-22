@@ -31,7 +31,7 @@ function tables(layers){
  s+=pair(0,"LTYPE")+pair(5,"11")+pair(330,"10")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLinetypeTableRecord")+pair(2,"CONTINUOUS")+pair(70,0)+pair(3,"Solid line")+pair(72,65)+pair(73,0)+pair(40,0)+pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"LAYER")+pair(5,"12")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,layers.size+1);
  const records=[{name:"0",color:7},...layers.values()];
- records.forEach((l,index)=>s+=pair(0,"LAYER")+pair(5,(0x20+index).toString(16).toUpperCase())+pair(330,"12")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)++pair(6,"CONTINUOUS"));
+ records.forEach((l,index)=>s+=pair(0,"LAYER")+pair(5,(0x20+index).toString(16).toUpperCase())+pair(330,"12")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)+pair(6,"CONTINUOUS"));
  s+=pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"STYLE")+pair(5,"13")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,1)+pair(0,"STYLE")+pair(5,"14")+pair(330,"13")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbTextStyleTableRecord")+pair(2,"STANDARD")+pair(70,0)+pair(40,0)+pair(41,1)+pair(50,0)+pair(71,0)+pair(42,2.5)+pair(3,"txt")+pair(4,"")+pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"BLOCK_RECORD")+pair(5,"15")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,2);
