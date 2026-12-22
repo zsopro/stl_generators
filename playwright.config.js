@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/browser",
-  testMatch: ["m11-m14-acceptance.spec.js","svg-editor-acceptance.spec.js"],
+  testMatch: ["m11-m14-acceptance.spec.js","svg-editor-acceptance.spec.js","svg-to-dxf-acceptance.spec.js"],
   timeout: 90000,
   expect: { timeout: 20000 },
   use: {
