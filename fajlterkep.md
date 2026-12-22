@@ -789,7 +789,10 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/vector/engine.js` – verziózott dokumentum-események és `subscribe()` API; M11 élő profilkapcsolat.
 - `js/parametric3d/profileMeshRegenerator.js` – M11 forrásprofilból zárt manifold mesh újragenerálása, frissesség és előzmény.
 - `js/parametric3d/profileMeshBinding.js` – M11 VectorEngine→regenerator→ParametricScene élő kapcsolat.
-- `js/parametric3d/sketchConstraints.js` – M12 Sketch v1, geometriai kényszerek, megoldó és VectorEngine commit.
+- `js/parametric3d/compoundProfileEditor.js` – M11 több külső kontúros/furatos profil vizuális szerkesztése, szülőkontúr-választás és undo/redo.
+- `js/parametric3d/sketchConstraints.js` – M12 Sketch v1 többkontúros CAD modell, méret- és geometriai kényszerek, megoldó és VectorEngine commit.
+- `js/parametric3d/sketchEditor.js` – M12 CAD Sketch rajzeszközök, méretezhető téglalap/kör, furatok és kényszerlista.
+- `js/parametric3d/m13Editors.js` – M13 vizuális Sweep útvonal és állomásonként külön Loft forrásprofil.
 - `js/parametric3d/sweepLoft.js` – M13 sweep/loft háromszögháló és lyukakat támogató zárófelület-trianguláció.
 - `js/parametric3d/vectorGeometryIntegration.js` – M13 Vector Document profilok Parametric Scene-be illesztése.
 - `tests/profile-mesh-regenerator.test.js`, `tests/sketch-constraints.test.js`, `tests/sweep-loft.test.js` – M11–M13 regressziók.
