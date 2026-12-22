@@ -85,3 +85,5 @@ jobs:
           node --check tests/parametric-boolean.test.js
           node --check tests/parametric-3d-studio.test.js
           node --check tests/parametric-studio-controller.test.js
+
+# M11-M13 CAD profile, sketch and multi-source loft acceptance coverage.
