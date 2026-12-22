@@ -69,8 +69,10 @@ export function validateDxf(content,analysis){
  if(lines.length%2)issues.push({severity:"blocking",code:"DXF_PAIR_COUNT",message:"A DXF csoportkód/érték sorpárok száma hibás."});
  const pairs=[];for(let i=0;i+1<lines.length;i+=2)pairs.push([lines[i].trim(),lines[i+1].trim()]);
  const has=(code,value)=>pairs.some(([a,b])=>a===String(code)&&b===String(value));
- if(!has(1,"AC1015"))issues.push({severity:"blocking",code:"DXF_VERSION",message:"A DXF fejléc nem R2000 (AC1015)."});
- if(!has(9,"$INSUNITS")||!has(70,"1"))issues.push({severity:"blocking",code:"DXF_UNITS",message:"A DXF egységbeállítása nem inch."});
+ const variable=name=>{const index=pairs.findIndex(([code,value])=>code==="9"&&value===name);return index>=0?pairs[index+1]:null;};
+ const version=variable("$ACADVER"),units=variable("$INSUNITS");
+ if(!version||version[0]!=="1"||version[1]!=="AC1015")issues.push({severity:"blocking",code:"DXF_VERSION",message:"A DXF fejléc nem R2000 (AC1015)."});
+ if(!units||units[0]!=="70"||units[1]!=="1")issues.push({severity:"blocking",code:"DXF_UNITS",message:"A DXF $INSUNITS változója nem inch (1)."});
  if(!has(0,"EOF"))issues.push({severity:"blocking",code:"DXF_EOF",message:"Hiányzik a DXF lezáró EOF rekordja."});
  const entities=[];let inEntities=false,current=null;
  for(const pairValue of pairs){
