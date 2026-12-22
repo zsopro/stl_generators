@@ -7,6 +7,7 @@ import { repairMaskedLocal } from "../processing/localRepair.js";
 import { protectRegions } from "../processing/maskOps.js";
 import { evaluateQuality } from "../quality/quality-gate.js";
 import { confidenceMap } from "../quality/preservation.js";
+import { filterDamageComponents } from "../analysis/damageComponents.js";
 
 const PROFILES = [
   { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.012, denoise:.12, sharpen:.08, tone:.12, includeCreases:false },
@@ -16,8 +17,10 @@ const PROFILES = [
 
 function countMask(mask){let n=0;for(const v of mask.data)if(v>0)n++;return n;}
 function buildRepairMask(damage,profile,protectedMask){
-  const maps=[damage.scratch.mask,damage.dust.mask];
-  if(profile.includeCreases)maps.push(damage.crease.mask);
+  const scratch=filterDamageComponents(damage.scratch.mask,{confidence:damage.scratch.confidence,minArea:2,maxArea:Math.ceil(damage.source.width*damage.source.height*.01),minAspect:1.2});
+  const dust=filterDamageComponents(damage.dust.mask,{confidence:damage.dust.confidence,minArea:1,maxArea:8,maxAspect:3});
+  const maps=[scratch.mask,dust.mask];
+  if(profile.includeCreases){const crease=filterDamageComponents(damage.crease.mask,{confidence:damage.crease.confidence,minArea:4,maxArea:Math.ceil(damage.source.width*damage.source.height*.008),minAspect:1.8});maps.push(crease.mask);}
   const data=new Uint8Array(damage.source.width*damage.source.height);
   for(let p=0;p<data.length;p++){
     let score=0;for(const map of maps)if(map.data[p]>score)score=map.data[p];
@@ -74,7 +77,7 @@ export function createVariants(source,options={}){
         reason:repair?.reason||(options.repair===false?"repair-disabled":(!candidatePixels?"no-candidates":null)),candidatePixels,
         candidateRatio:Number(candidateRatio.toFixed(5)),repairedPixels,
         uncertainty:repair?.uncertainty||null},
-      metrics:{changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5))},
+      metrics:{changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5)),reconstructedPixels:repairedPixels,denoisedAndTonePixels:Math.max(0,changedPixels-repairedPixels)},
       limitations:["A sérülésjelölés heurisztikus; a javítás nem garantáltan talál el minden karcot.","A lokális interpoláció nem rekonstruál hiányzó tárgyat vagy hiteles textúrát.","A C változat érzékenyebb, ezért több valódi képi részletet is módosíthat."]
     };
   });
