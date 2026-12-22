@@ -59,7 +59,7 @@ export function createVariants(source,options={}){
       if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,7,1);
     }
     // A restrained tonal adjustment is secondary; it is never the claimed repair.
-    if(profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.45);
+    if(options.repair!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.45);
     if(options.colorize) {
       // Preserve compatibility with the legacy opt-in estimate, but do not describe it as restoration.
       image=colorizeHeuristic(image,.12);
