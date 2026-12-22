@@ -64,14 +64,14 @@ export function createVariants(source,options={}){
       // Preserve compatibility with the legacy opt-in estimate, but do not describe it as restoration.
       image=colorizeHeuristic(image,.12);
     }
-    const quality=evaluateQuality(source,image);
+    const repairedPixels=repair?.accepted&&repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0;\n    const quality=evaluateQuality(source,image);
     const changedPixels=countChangedPixels(source,image);
     return {
       id:profile.id,label:profile.label,description:profile.description,image,quality,
       confidence:confidenceMap(source,image),accepted:quality.accepted,
       repair:{attempted:!!(options.repair!==false&&candidatePixels),accepted:!!repair?.accepted,
         reason:repair?.reason||(!options.repair?"repair-disabled":(!candidatePixels?"no-candidates":null)),candidatePixels,
-        candidateRatio:Number(candidateRatio.toFixed(5)),repairedPixels:repair?.accepted?candidatePixels:0,
+        candidateRatio:Number(candidateRatio.toFixed(5)),repairedPixels,
         uncertainty:repair?.uncertainty||null},
       metrics:{changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5))},
       limitations:["A sérülésjelölés heurisztikus; a javítás nem garantáltan talál el minden karcot.","A lokális interpoláció nem rekonstruál hiányzó tárgyat vagy hiteles textúrát.","A C változat érzékenyebb, ezért több valódi képi részletet is módosíthat."]
