@@ -10,6 +10,6 @@ export function analyzeDamageComponents(mask,{confidence=null,minArea=1,maxArea=
   const bw=maxX-minX+1,bh=maxY-minY+1,aspect=Math.max(bw,bh)/Math.max(1,Math.min(bw,bh)),area=queue.length;
   components.push({id:components.length,area,bounds:{x:minX,y:minY,width:bw,height:bh},aspect,meanConfidence:sum/area,accepted:area>=minArea&&area<=maxArea&&aspect>=minAspect&&aspect<=maxAspect,reason:area<minArea?"component-too-small":area>maxArea?"component-too-large":aspect<minAspect?"aspect-too-low":aspect>maxAspect?"aspect-too-high":null});
  }
- return {width:w,height:h,components,componentCount:components.length,acceptedCount:components.filter(c=>c.accepted).length,maskForAccepted: {width:w,height:h,data:Uint8Array.from(data,(v,p)=>{const c=components.find(c=>p>=c.bounds.y*w+c.bounds.x);return v;})}};
+ return {width:w,height:h,components,componentCount:components.length,acceptedCount:components.filter(c=>c.accepted).length};
 }
 export function filterDamageComponents(mask,options={}){const report=analyzeDamageComponents(mask,options),out=new Uint8Array(mask.data.length);for(const c of report.components)if(c.accepted)for(let y=c.bounds.y;y<c.bounds.y+c.bounds.height;y++)for(let x=c.bounds.x;x<c.bounds.x+c.bounds.width;x++){const p=y*mask.width+x;if(mask.data[p])out[p]=mask.data[p];}return {...report,mask:{width:mask.width,height:mask.height,data:out}};}
