@@ -38,6 +38,12 @@ initializePlatformHeader("photoRestoration");
       <label class="prs-toggle"><span><b>Fekete-fehér kép színezése</b><small>Globális színtónus-becslés; nem objektumfelismerő színezés, az eredeti színek nem állíthatók vissza biztosan.</small></span><input id="colorizeToggle" type="checkbox"></label>
       <label class="prs-toggle"><span><b>Részletgazdagság javítása</b><small>Zajcsökkentés, élesség és részletkiemelés.</small></span><input id="detailToggle" type="checkbox" checked></label>
       <div class="prs-divider"></div>
+      <h2>3. Képrészletek védelme</h2>
+      <p class="prs-help">Jelöld ki az arcokat vagy más fontos részeket. A kijelölt területeket a javító és részletjavító műveletek változatlanul hagyják.</p>
+      <button id="protectMode" class="prs-secondary" type="button" disabled>Védett terület kijelölése</button>
+      <button id="clearProtection" class="prs-secondary" type="button" disabled>Védett területek törlése</button>
+      <p id="protectionStatus" class="prs-statusline">Nincs kijelölt védett terület.</p>
+      <div class="prs-divider"></div>
       <button id="startRepair" class="prs-primary" type="button" disabled>Automatikus javítás indítása</button>
       <p id="processingStatus" class="prs-statusline" role="status">AI nélküli klasszikus automatikus motor · három összehasonlítható változat.</p>
       <button id="clearPhoto" class="prs-secondary" type="button" disabled>Kép eltávolítása</button>
@@ -45,7 +51,7 @@ initializePlatformHeader("photoRestoration");
     <section class="prs-results">
       <article class="prs-preview-card">
         <header><h2>Eredeti fénykép</h2><span>Változatlan forrás</span></header>
-        <div class="prs-canvas-wrap" id="sourcePreview"><div class="prs-empty"><span>▧</span><b>Itt jelenik meg a feltöltött fénykép</b><small>Az eredeti fájl nem módosul.</small></div><img id="sourceImage" alt="Feltöltött eredeti fénykép" hidden></div>
+        <div class="prs-canvas-wrap" id="sourcePreview"><div class="prs-empty"><span>▧</span><b>Itt jelenik meg a feltöltött fénykép</b><small>Az eredeti fájl nem módosul.</small></div><img id="sourceImage" alt="Feltöltött eredeti fénykép" hidden><canvas id="protectionOverlay" aria-label="Védett területek kijelölése"></canvas></div>
       </article>
       <section class="prs-variants">
         <div class="prs-section-heading"><div><h2>Automatikus eredmények</h2><p>Három összehasonlítható változat készül majd.</p></div><span class="prs-phase">A / B / C</span></div>
