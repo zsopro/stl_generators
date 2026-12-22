@@ -70,7 +70,7 @@ export function createVariants(source,options={}){
       id:profile.id,label:profile.label,description:profile.description,image,quality,
       confidence:confidenceMap(source,image),accepted:quality.accepted,
       repair:{attempted:!!(options.repair!==false&&candidatePixels),accepted:!!repair?.accepted,
-        reason:repair?.reason||(!options.repair?"repair-disabled":(!candidatePixels?"no-candidates":null)),candidatePixels,
+        reason:repair?.reason||(options.repair===false?"repair-disabled":(!candidatePixels?"no-candidates":null)),candidatePixels,
         candidateRatio:Number(candidateRatio.toFixed(5)),repairedPixels,
         uncertainty:repair?.uncertainty||null},
       metrics:{changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5))},
