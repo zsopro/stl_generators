@@ -18,3 +18,5 @@ test("rejects duplicated entity handles",()=>{const r=validateDxf(valid.replace(
 
 test("rejects entity references to undefined layers",()=>{const r=validateDxf(valid.replace("8\nSVG_DEFAULT","8\nMISSING_LAYER"),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_ENTITY_LAYER"));});
 test("rejects missing R2000 handseed",()=>{const r=validateDxf(valid.replace("9\n$HANDSEED\n5\n200\n",""),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_HANDSEED"));});
+
+test("closes an open SVG subpath when its filled contour is explicitly accepted as an outline",()=>{const source={widthMm:10,heightMm:10,objectCount:1,warningDetails:[],reviewWarnings:[],objects:[{type:"polyline",closed:false,fill:"#336699",stroke:"none",points:[{x:1,y:1},{x:9,y:1},{x:5,y:9}]}]};const out=convertVectorAnalysisToDxf(source,{acceptLossy:true});assert.match(out.content,/70\n1/);assert.equal(out.validation.valid,true);});
