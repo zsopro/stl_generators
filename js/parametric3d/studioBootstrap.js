@@ -9,6 +9,7 @@ import { createVectorEngine } from "../vector/engine.js";
 import { commitSketchToVectorEngine } from "./sketchConstraints.js";
 import { mountSketchEditor } from "./sketchEditor.js";
 import { mountM13Editors } from "./m13Editors.js";
+import { mountCompoundProfileEditor } from "./compoundProfileEditor.js";
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
 import { ProfileMeshBinding } from "./profileMeshBinding.js";
@@ -114,6 +115,12 @@ const m13Editors=mountM13Editors({
  pathSvg:$("m13PathCanvas"),pathList:$("m13PathPoints"),stationsList:$("m13Stations"),loftSvg:$("m13LoftPreview"),status:$("m13EditorStatus"),
  addPathButton:$("m13AddPathPoint"),addStationButton:$("m13AddStation"),saveButton:$("m13EditorSave"),closeButton:$("m13EditorClose")
 });
+const m11ProfileEditor=mountCompoundProfileEditor({
+ dialog: $("m11ProfileEditorDialog"),svg:$("m11ProfileCanvas"),ringSelect:$("m11ProfileRingSelect"),roleSelect:$("m11ProfileRole"),
+ pointList:$("m11ProfilePointList"),status:$("m11ProfileStatus"),addPointButton:$("m11ProfileAddPoint"),addRingButton:$("m11ProfileAddRing"),
+ removeRingButton:$("m11ProfileRemoveRing"),saveButton:$("m11ProfileSave"),closeButton:$("m11ProfileEditorClose")
+});
+
 async function runVectorProfileOperation(operation){
  if(!pendingVectorHandoff){toast("Nincs átadott vektorprofil.");return;}
  const handoff=pendingVectorHandoff;vectorButtons.forEach(id=>$(id).disabled=true);
@@ -154,13 +161,13 @@ async function runVectorProfileOperation(operation){
    });return;
   }else if(operation==="loft"){
    m13Editors.openLoft(async loftStations=>{
-    const sections=loftStations.map(station=>({documentOrEngine:handoff.document,objectIds:handoff.objectIds,position:station.position,rotationDeg:station.rotation,transform:{scale:[station.scale,station.scale]}}));
+    const sections=loftStations.map(station=>({documentOrEngine:handoff.document,objectIds:[station.sourceObjectId],position:station.position,rotationDeg:station.rotation,transform:{scale:[station.scale,station.scale]}}));
     const result=loftVectorProfilesToScene(sections,{scene:state.scene,name:handoff.name+" – loft",color:"#60A5FA"});
     if(!result.sceneValidation?.valid)throw new Error("A Loft jelenetvalidációja nem sikerült.");
     const item=result.scene.objects.at(-1);controller.insertGeneratedMesh(result.geometry,{id:item.id,name:item.name,color:item.color,metadata:item.metadata});
     sessionStorage.removeItem("stlGenerators.vectorStudioHandoff.v1");pendingVectorHandoff=null;vectorButtons.forEach(id=>$(id).disabled=true);viewport?.home();
     toast("Loft kész · "+(result.geometry.triangleCount||0).toLocaleString("hu-HU")+" háromszög.");
-   });return;
+   },handoff.objectIds.map(id=>{const object=handoff.document.objects.find(item=>item.id===id);if(!object)throw new Error("A Loft forrásprofil nem található: "+id);const profile=createVectorProfile(handoff.document,{objectIds:[id],name:object.name||id});return{id,name:object.name||object.type||id,contours:profile.contours,ringMap:profile.ringMap};}));return;
   }else throw new Error("Ismeretlen vektorprofil-művelet.");
   if(!result.sceneValidation?.valid)throw new Error("A létrejött jelenet validációja nem sikerült.");
   const newObject=result.scene.objects.at(-1);
@@ -182,11 +189,9 @@ $("editLinkedProfileBtn").addEventListener("click",()=>{
  try{
   const converted=convertVectorObjectsToCompoundProfiles(activeProfileEngine.getDocument(),{objectIds:[sourceId]});
   const profile=converted.document.objects[0];
-  if(profile.rings.length!==1)throw new Error("A többkontúros profil szerkesztését jelenleg a Vector Editorban végezd, hogy a furatok és belső kontúrok megmaradjanak.");
-  sketchEditor.editProfile(profile.rings[0].points,async sketch=>{
-   const points=sketch.points.map(point=>({x:point.x,y:point.y})),xs=points.map(point=>point.x),ys=points.map(point=>point.y);
-   activeProfileEngine.updateObject(sourceId,{type:"polygon",points,closed:true,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),rotation:0});
-   toast("A forrásprofil frissült. A 3D mesh elavult; indítsd el az újragenerálást.");
+  m11ProfileEditor.open(profile,async({rings,...bounds})=>{
+   activeProfileEngine.updateObject(sourceId,{type:"compoundPath",rings,closed:true,rotation:0,...bounds});
+   toast("A teljes forrásprofil frissült. A 3D mesh elavult; indítsd el az újragenerálást.");
   });
  }catch(error){toast(error.message||"A forrásprofil szerkesztése nem sikerült.");}
 });
@@ -203,6 +208,8 @@ const sketchEditor=mountSketchEditor({
  status:$("sketchEditorStatus"),constraintType:$("sketchConstraintType"),distanceInput:$("sketchDistance"),
  depthInput:$("sketchExtrudeDepth"),addPointButton:$("sketchAddPoint"),solveButton:$("sketchSolve"),
  extrudeButton:$("sketchExtrude"),closeButton:$("sketchEditorClose"),
+ contourSelect:$("sketchContourSelect"),contourRole:$("sketchContourRole"),addContourButton:$("sketchAddContour"),
+ addRectangleButton:$("sketchAddRectangle"),addCircleButton:$("sketchAddCircle"),constraintList:$("sketchConstraintList"),addConstraintButton:$("sketchAddConstraint"),
  onExtrude:async(sketch,depthMm)=>{
   if(sketch.points.length<3)throw new Error("A zárt profil legalább három pontot igényel.");
   const engine=createVectorEngine();
