@@ -118,7 +118,8 @@ const m13Editors=mountM13Editors({
 const m11ProfileEditor=mountCompoundProfileEditor({
  dialog: $("m11ProfileEditorDialog"),svg:$("m11ProfileCanvas"),ringSelect:$("m11ProfileRingSelect"),roleSelect:$("m11ProfileRole"),
  pointList:$("m11ProfilePointList"),status:$("m11ProfileStatus"),addPointButton:$("m11ProfileAddPoint"),addRingButton:$("m11ProfileAddRing"),
- removeRingButton:$("m11ProfileRemoveRing"),saveButton:$("m11ProfileSave"),closeButton:$("m11ProfileEditorClose")
+ removeRingButton:$("m11ProfileRemoveRing"),saveButton:$("m11ProfileSave"),closeButton:$("m11ProfileEditorClose"),
+ undoButton:$("m11ProfileUndo"),redoButton:$("m11ProfileRedo")
 });
 
 async function runVectorProfileOperation(operation){
@@ -189,9 +190,14 @@ $("editLinkedProfileBtn").addEventListener("click",()=>{
  try{
   const converted=convertVectorObjectsToCompoundProfiles(activeProfileEngine.getDocument(),{objectIds:[sourceId]});
   const profile=converted.document.objects[0];
+  const readProfile=()=>convertVectorObjectsToCompoundProfiles(activeProfileEngine.getDocument(),{objectIds:[sourceId]}).document.objects[0];
   m11ProfileEditor.open(profile,async({rings,...bounds})=>{
    activeProfileEngine.updateObject(sourceId,{type:"compoundPath",rings,closed:true,rotation:0,...bounds});
    toast("A teljes forrásprofil frissült. A 3D mesh elavult; indítsd el az újragenerálást.");
+  },{
+   canUndo:()=>activeProfileEngine.canUndo,canRedo:()=>activeProfileEngine.canRedo,
+   undo:()=>{if(!activeProfileEngine.undo())return null;return readProfile();},
+   redo:()=>{if(!activeProfileEngine.redo())return null;return readProfile();}
   });
  }catch(error){toast(error.message||"A forrásprofil szerkesztése nem sikerült.");}
 });
