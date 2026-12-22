@@ -54,9 +54,6 @@ test("M12 rejects unknown references and invalid dimensions", () => {
   assert.throws(()=>solveSketch(sketch,{maxIterations:0}),/maxIterations/);
 });
 
-import { createVectorEngine } from "../js/vector/engine.js";
-import { commitSketchToVectorEngine } from "../js/parametric3d/sketchConstraints.js";
-
 test("M12 commits a solved sketch as a standard editable Vector Document polygon",()=>{
   const sketch=createSketch({points:[
     {id:"a",x:0,y:0},{id:"b",x:10,y:1},{id:"c",x:10,y:10},{id:"d",x:0,y:10}
