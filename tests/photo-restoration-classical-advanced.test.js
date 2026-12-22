@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {correctGamma,stretchTone,denoiseBilateral,sharpenEdgeAware,applyThroughMask} from "../photo-restoration-studio/processing/classicalAdvanced.js";
+function fixture(w=9,h=7){const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,v=35+x*13+y*4;data[i]=v;data[i+1]=v-3;data[i+2]=v-6;data[i+3]=(x+y)%2?255:128;}return {width:w,height:h,data};}
+test("PHR-12 gamma and tone stretch are deterministic, non-mutating and alpha-safe",()=>{const src=fixture(),before=src.data.slice();for(const out of [correctGamma(src,1.2),stretchTone(src,.7)]){assert.equal(out.width,src.width);assert.equal(out.height,src.height);for(let i=3;i<out.data.length;i+=4)assert.equal(out.data[i],src.data[i]);}assert.deepEqual(src.data,before);assert.deepEqual(correctGamma(src,1.2).data,correctGamma(src,1.2).data);});
+test("PHR-13 bilateral and edge-aware sharpening preserve canvas and alpha",()=>{const src=fixture();for(const out of [denoiseBilateral(src),sharpenEdgeAware(src)]){assert.equal(out.data.length,src.data.length);for(let i=3;i<out.data.length;i+=4)assert.equal(out.data[i],src.data[i]);}});
+test("masked operator leaves every unmasked pixel bit-identical",()=>{const src=fixture(),processed=correctGamma(src,1.7),mask={width:src.width,height:src.height,data:new Uint8Array(src.width*src.height)};mask.data[10]=255;const out=applyThroughMask(src,processed,mask);for(let p=0;p<mask.data.length;p++)if(p!==10){const i=p*4;assert.deepEqual([...out.data.slice(i,i+4)],[...src.data.slice(i,i+4)]);}});
+test("invalid parameters fail explicitly",()=>{const src=fixture();assert.throws(()=>correctGamma(src,0));assert.throws(()=>denoiseBilateral(src,9));});
