@@ -5,7 +5,7 @@
  */
 import { parseSvgToVectorObjects } from "../vector/svgImport.js";
 import { flattenCubicBezier } from "../vector/geometry.js";
-const MM_PER_INCH=25.4, finite=Number.isFinite;
+const MM_PER_INCH=25.4, finite=Number.isFinite;\nlet nextEntityHandle=0x100;\nconst newHandle=()=>{const value=nextEntityHandle.toString(16).toUpperCase();nextEntityHandle++;return value;};
 const pair=(c,v)=>String(c)+"\n"+String(v)+"\n";
 const esc=v=>String(v??"").replace(/[\r\n]/g," ");
 const n=v=>{if(!finite(v))throw new TypeError("Nem véges koordináta került a DXF exportba.");return Number((v/MM_PER_INCH).toFixed(8));};
@@ -21,26 +21,28 @@ function layerFor(o){
  return{name:"SVG_"+raw.replace(/[^a-z0-9_-]/gi,"").slice(0,24).toUpperCase()||"DEFAULT",color:colorIndex,trueColor};
 }
 function flatten(points,closed){const out=[];const segments=closed?points.length:Math.max(0,points.length-1);for(let i=0;i<segments;i++){const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};if(a.out||b.in){const seg=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{linear:.08});out.push(...seg.slice(0,-1));}else out.push(p0);}if(!closed&&points.length)out.push({...points.at(-1)});return out;}
-const entity=(type,layer,body)=>pair(0,type)+pair(100,"AcDbEntity")+pair(8,layer)+body;
-function header(){return pair(0,"SECTION")+pair(2,"HEADER")+pair(9,"$ACADVER")+pair(1,"AC1015")+pair(9,"$INSUNITS")+pair(70,1)+pair(9,"$MEASUREMENT")+pair(70,0)+pair(0,"ENDSEC");}
+const entity=(type,layer,body)=>pair(0,type)+pair(5,newHandle())+pair(330,"16")+pair(100,"AcDbEntity")+pair(8,layer)+body;
+function header(){return pair(0,"SECTION")+pair(2,"HEADER")+pair(9,"$ACADVER")+pair(1,"AC1015")+pair(9,"$INSUNITS")+pair(70,1)+pair(9,"$MEASUREMENT")+pair(70,0)+pair(9,"$HANDSEED")+pair(5,(nextEntityHandle+1).toString(16).toUpperCase())+pair(0,"ENDSEC");}
 function tables(layers){
  let s=pair(0,"SECTION")+pair(2,"TABLES");
- s+=pair(0,"TABLE")+pair(2,"LTYPE")+pair(70,1)+pair(0,"LTYPE")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLinetypeTableRecord")+pair(2,"CONTINUOUS")+pair(70,0)+pair(3,"Solid line")+pair(72,65)+pair(73,0)+pair(40,0)+pair(0,"ENDTAB");
- s+=pair(0,"TABLE")+pair(2,"LAYER")+pair(70,layers.size+1);
+ s+=pair(0,"TABLE")+pair(2,"LTYPE")+pair(5,"10")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,1);
+ s+=pair(0,"LTYPE")+pair(5,"11")+pair(330,"10")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLinetypeTableRecord")+pair(2,"CONTINUOUS")+pair(70,0)+pair(3,"Solid line")+pair(72,65)+pair(73,0)+pair(40,0)+pair(0,"ENDTAB");
+ s+=pair(0,"TABLE")+pair(2,"LAYER")+pair(5,"12")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,layers.size+1);
  const records=[{name:"0",color:7},...layers.values()];
- for(const l of records)s+=pair(0,"LAYER")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)+(Number.isInteger(l.trueColor)?pair(420,l.trueColor):"")+pair(6,"CONTINUOUS");
+ records.forEach((l,index)=>s+=pair(0,"LAYER")+pair(5,(0x20+index).toString(16).toUpperCase())+pair(330,"12")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)+(Number.isInteger(l.trueColor)?pair(420,l.trueColor):"")+pair(6,"CONTINUOUS"));
  s+=pair(0,"ENDTAB");
- s+=pair(0,"TABLE")+pair(2,"STYLE")+pair(70,1)+pair(0,"STYLE")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbTextStyleTableRecord")+pair(2,"STANDARD")+pair(70,0)+pair(40,0)+pair(41,1)+pair(50,0)+pair(71,0)+pair(42,2.5)+pair(3,"txt")+pair(4,"")+pair(0,"ENDTAB");
- s+=pair(0,"TABLE")+pair(2,"BLOCK_RECORD")+pair(70,2);
- for(const name of ["*Model_Space","*Paper_Space"])s+=pair(0,"BLOCK_RECORD")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbBlockTableRecord")+pair(2,name)+pair(70,0);
+ s+=pair(0,"TABLE")+pair(2,"STYLE")+pair(5,"13")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,1)+pair(0,"STYLE")+pair(5,"14")+pair(330,"13")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbTextStyleTableRecord")+pair(2,"STANDARD")+pair(70,0)+pair(40,0)+pair(41,1)+pair(50,0)+pair(71,0)+pair(42,2.5)+pair(3,"txt")+pair(4,"")+pair(0,"ENDTAB");
+ s+=pair(0,"TABLE")+pair(2,"BLOCK_RECORD")+pair(5,"15")+pair(330,"C")+pair(100,"AcDbSymbolTable")+pair(70,2);
+ s+=pair(0,"BLOCK_RECORD")+pair(5,"16")+pair(330,"15")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbBlockTableRecord")+pair(2,"*Model_Space")+pair(70,0);
+ s+=pair(0,"BLOCK_RECORD")+pair(5,"17")+pair(330,"15")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbBlockTableRecord")+pair(2,"*Paper_Space")+pair(70,0);
  return s+pair(0,"ENDTAB")+pair(0,"ENDSEC");
 }
 function blocks(){
  let s=pair(0,"SECTION")+pair(2,"BLOCKS");
- for(const name of ["*Model_Space","*Paper_Space"]){
-  s+=pair(0,"BLOCK")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockBegin")+pair(2,name)+pair(70,0)+pair(10,0)+pair(20,0)+pair(30,0);
-  s+=pair(0,"ENDBLK")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockEnd");
- }
+ s+=pair(0,"BLOCK")+pair(5,"18")+pair(330,"16")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockBegin")+pair(2,"*Model_Space")+pair(70,0)+pair(10,0)+pair(20,0)+pair(30,0);
+ s+=pair(0,"ENDBLK")+pair(5,"19")+pair(330,"16")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockEnd");
+ s+=pair(0,"BLOCK")+pair(5,"1A")+pair(330,"17")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockBegin")+pair(2,"*Paper_Space")+pair(70,0)+pair(10,0)+pair(20,0)+pair(30,0);
+ s+=pair(0,"ENDBLK")+pair(5,"1B")+pair(330,"17")+pair(100,"AcDbEntity")+pair(8,"0")+pair(100,"AcDbBlockEnd");
  return s+pair(0,"ENDSEC");
 }
 function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,(Number.isInteger(layer.trueColor)?pair(420,layer.trueColor):"")+body);
@@ -89,7 +91,7 @@ export function validateDxf(content,analysis){
  for(const item of entities){
   if(!supported.has(item.type))continue;
   const get=code=>item.pairs.filter(p=>p[0]===String(code)).map(p=>p[1]);
-  if(!get(8).length)issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitásból hiányzik a rétegazonosító."});
+  if(!get(8).length)issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitásból hiányzik a rétegazonosító."});\n  if(!get(5).length||!get(330).length)issues.push({severity:"blocking",code:"DXF_ENTITY_OWNERSHIP",element:item.type,message:"Az R2000 entitásból hiányzik a handle vagy a modelspace tulajdonosi hivatkozás."});
   if(!get(100).includes("AcDbEntity"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbEntity altípusjelölő."});
   if(item.type==="LWPOLYLINE"){
    const declared=Number(get(90)[0]),xs=get(10).map(Number),ys=get(20).map(Number);
