@@ -46,3 +46,8 @@ Minden hiba strukturált mezői: code, severity, element, message, action. A fel
 6. A geometriai méretellenőrzés 0,02 mm tolerancián belül történik; sikertelen ellenőrzés blokkolja a letöltést.
 7. Veszteséges átalakítás csak egyértelmű felhasználói jóváhagyással történhet.
 8. A böngészős elfogadási teszt a fájlfeltöltéstől a DXF-letöltésig ellenőrzi a munkafolyamatot.
+
+
+## SDX-06 utóellenőrzés – 2026-12-22
+
+A CI-böngészőteszt feltárta, hogy az entitás-serializáló a DXF entitás törzsét numerikussá próbálta alakítani (`+body`), ezért a validátor nem kapott érvényes entitásrekordokat, és a letöltés helyett a hibakezelő ág futott. Javítás: az entitás törzsét változtatás nélkül adjuk át a DXF-párgenerátornak. A regressziós ellenőrzés a tényleges letöltést és a DXF tartalmát vizsgálja.
