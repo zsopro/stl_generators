@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildLoftMesh, buildSweepMesh } from "../js/parametric3d/sweepLoft.js";
 import { validateClosedTriangleMesh } from "../js/parametric3d/geometryValidation.js";
+import { createVectorEngine } from "../js/vector/engine.js";
+import { loftVectorProfilesToScene } from "../js/parametric3d/vectorGeometryIntegration.js";
 
 const square=(size=2)=>({rings:[{role:"outer",points:[[-size,-size],[size,-size],[size,size],[-size,size]]}]});
 const withHole=()=>({rings:[
@@ -104,4 +106,18 @@ test("M13 rejects self-intersecting outer contours and holes outside the profile
   ]};
   assert.throws(()=>buildSweepMesh(bowtie,[[0,0,0],[0,0,5]]),/self-intersects/);
   assert.throws(()=>buildLoftMesh([{...outsideHole,position:[0,0,0]},{...outsideHole,position:[0,0,5]}]),/strictly inside/);
+});
+
+test("M13 loft integration accepts a different source profile at each station",()=>{
+ const engine=createVectorEngine();
+ const first=engine.createObject({id:"loft-a",type:"rect",name:"Large section",x:0,y:0,w:20,h:20,rotation:0,closed:true});
+ const second=engine.createObject({id:"loft-b",type:"rect",name:"Small section",x:0,y:0,w:10,h:10,rotation:0,closed:true});
+ const document=engine.getDocument();
+ const result=loftVectorProfilesToScene([
+  {documentOrEngine:document,objectIds:[first.id],position:[0,0,0]},
+  {documentOrEngine:document,objectIds:[second.id],position:[0,0,15]}
+ ]);
+ assert.equal(result.geometry.stationCount,2);
+ assert.equal(result.sceneValidation.valid,true);
+ assert.ok(result.geometry.volumeMm3>0);
 });
