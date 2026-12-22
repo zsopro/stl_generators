@@ -21,7 +21,7 @@
     "test:manufacturing": "node --test tests/manufacturing-pipeline.test.js tests/manufacturing-panel.test.js tests/parametric-manufacturing-panel.test.js tests/manufacturing-profile-store.test.js tests/manufacturing-preflight-guard.test.js tests/parametric-geometry-validation.test.js",
     "test:browser": "playwright test",
     "test:portrait-relief:browser": "playwright test --config=playwright.portrait.config.js",
-    "test:photo-restoration": "node --test tests/photo-restoration-phr00.test.js tests/photo-restoration-phr01-11.test.js tests/photo-restoration-advanced.test.js tests/photo-restoration-classical-advanced.test.js tests/photo-restoration-phr12-19.test.js tests/photo-restoration-variants.test.js",
+    "test:photo-restoration": "node --test tests/photo-restoration-phr00.test.js tests/photo-restoration-phr01-11.test.js tests/photo-restoration-advanced.test.js tests/photo-restoration-classical-advanced.test.js tests/photo-restoration-phr12-19.test.js tests/photo-restoration-variants.test.js tests/photo-restoration-rebuild.test.js",
     "test:photo-restoration-engine": "node --test tests/photo-restoration-phr01-11.test.js",
     "test:photo-restoration-advanced": "node --test tests/photo-restoration-advanced.test.js",
     "test:conversion": "node --check js/conversion/svgToDxf.js && node --check js/conversion/svgDxfConverter.js && node --test tests/svg-to-dxf.test.js"
