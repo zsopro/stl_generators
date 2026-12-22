@@ -9,7 +9,7 @@ const MM_PER_INCH=25.4, finite=Number.isFinite;
 const pair=(c,v)=>String(c)+"\n"+String(v)+"\n";
 const esc=v=>String(v??"").replace(/[\r\n]/g," ");
 const n=v=>{if(!finite(v))throw new TypeError("Nem véges koordináta került a DXF exportba.");return Number((v/MM_PER_INCH).toFixed(8));};
-const ny=(v,height)=>n(height-v);\nconst ny=(v,height)=>n(height-v);
+const ny=(v,height)=>n(height-v);
 function layerFor(o){const color=o.stroke&&o.stroke!=="none"?o.stroke:o.fill;const raw=String(color||"DEFAULT").replace("#","");const hex=raw.length===3?raw.split("").map(x=>x+x).join(""):raw;let colorIndex=7;if(/^[\da-f]{6}$/i.test(hex)){const rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));const palette=[[255,0,0,1],[255,255,0,2],[0,255,0,3],[0,255,255,4],[0,0,255,5],[255,0,255,6],[255,255,255,7]];let best=Infinity;for(const p of palette){const d=rgb.reduce((sum,v,i)=>sum+(v-p[i])**2,0);if(d<best){best=d;colorIndex=p[3];}}}return{name:"SVG_"+raw.replace(/[^a-z0-9_-]/gi,"").slice(0,24).toUpperCase()||"DEFAULT",color:colorIndex};}
 function flatten(points,closed){const out=[];const segments=closed?points.length:Math.max(0,points.length-1);for(let i=0;i<segments;i++){const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};if(a.out||b.in){const seg=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{linear:.08});out.push(...seg.slice(0,-1));}else out.push(p0);}if(!closed&&points.length)out.push({...points.at(-1)});return out;}
 const entity=(type,layer,body)=>pair(0,type)+pair(100,"AcDbEntity")+pair(8,layer)+body;
