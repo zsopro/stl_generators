@@ -12,7 +12,7 @@ import { repairWithSourcePatches } from "../processing/patchRepair.js";
 import { filterDamageComponents } from "../analysis/damageComponents.js";
 
 const PROFILES = [
-  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.012, denoise:.12, sharpen:.08, tone:0, includeCreases:false },
+  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.02, denoise:.12, sharpen:.08, tone:0, includeCreases:false },
   { id:"B", label:"Kiegyensúlyozott", description:"Erősebb karc- és foltjelöltek óvatos helyi javítása, enyhe zajcsökkentéssel.", threshold:118, radius:3, maxMaskedRatio:.025, denoise:.24, sharpen:.12, tone:0, includeCreases:false },
   { id:"C", label:"Részletes", description:"Érzékenyebb sérülésjelölés és erősebb, de területkorlátos helyi javítás.", threshold:82, radius:4, maxMaskedRatio:.04, denoise:.32, sharpen:.18, tone:0, includeCreases:true }
 ];
