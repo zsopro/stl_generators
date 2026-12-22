@@ -87,3 +87,5 @@ jobs:
           node --check tests/parametric-studio-controller.test.js
 
 # M11-M13 CAD profile, sketch and multi-source loft acceptance coverage.
+
+# Regression target: latest M11 multi-ring editor, M12 multi-contour CAD, M13 source-per-station Loft.
