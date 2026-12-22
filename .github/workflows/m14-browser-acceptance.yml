@@ -32,3 +32,5 @@ jobs:
             test-results/
             playwright-report/
           if-no-files-found: ignore
+
+# M11-M13 CAD profile, sketch and multi-source loft acceptance coverage.
