@@ -19,7 +19,7 @@
 | SDX-01 | Önálló oldal, fájlimport, fájlnév, miniatűr, standard fejléc, mobilnézet | Kész |
 | SDX-02 | SVG méret/ViewBox, objektumok, típusok, azonosítók, parser figyelmeztetések és veszteségi előzetes vizsgálat | Kész – az importmotor által támogatott elemekre |
 | SDX-03 | Nagy SVG-előnézet és miniatűr, fájlfrissítéskor régi előnézet törlése | Kész |
-| SDX-04 | R2000 ASCII DXF, inch-koordináták, rétegek, true color, vonalvastagság, szöveg és polivonal entitások | Kész – az alábbi korlátokkal |
+| SDX-04 | R2000 ASCII DXF, inch-koordináták, rétegek, R2000 ACI színközelítés, vonalvastagság, szöveg és polivonal entitások | Kész – az alábbi korlátokkal |
 | SDX-05 | R2000 fejléc/egység, entitásstruktúra, réteg, handle/owner, polivonal-pontszám, véges koordináták és geometriai kiterjedés validálása | Kész |
 | SDX-06 | Validált fájl letöltése, strukturált hibák, konkrét javítási javaslat, veszteséges konverzió explicit jóváhagyása | Kész |
 | SDX-07 | További mobil- és regressziós finomítások | Külön következő szakasz |
@@ -30,7 +30,7 @@
 - A szöveg TEXT entitásként kerül át. A vízszintes igazítás és forgatás átkerül; a forrás betűtípusa/stílusa az R2000 STANDARD stílusra eshet vissza, ezt a jelentés jelzi.
 - Az SVG-kitöltés nem lesz HATCH: a kontúr kerül át. A felhasználónak ezt külön jóvá kell hagynia.
 - Az R2000 export nem őrzi meg az átlátszóságot; az ilyen objektumokat a jelentés jelzi és jóváhagyást kér.
-- A színalapú rétegek az SVG csoporthierarchiát nem őrzik meg. A szín true color formában is bekerül.
+- A színalapú rétegek az SVG csoporthierarchiát nem őrzik meg. A színek az R2000-kompatibilis ACI palettához legközelebbi rétegszínre képeződnek le; pontos 24 bites RGB-színmegőrzés nem része az R2000 változatnak.
 - Külső/beágyazott raszterképek, nem támogatott SVG-elemek, nem feloldható hivatkozások, nem támogatott effektusok vagy transzformációk blokkolják az exportot.
 - A DXF export utáni validálás szerkezeti és koordináta-kiterjedés alapú; nem helyettesít egy teljes CAD-kernel általi újranyitást és topológiai javítást.
 
