@@ -1,10 +1,10 @@
 /** File-ID: PHR-VARIANTS-002 | PHR-02/14/16/19: visible, mask-based restoration variants. */
 import { cloneImage } from "../core/contracts.js";
-import { normalizeTone } from "../processing/classical.js";
+import { normalizeTone, colorizeHeuristic } from "../processing/classical.js";
 import { denoiseBilateral, sharpenEdgeAware } from "../processing/classicalAdvanced.js";
 import { detectDamageClasses } from "../analysis/damageDetectors.js";
 import { repairMaskedLocal } from "../processing/localRepair.js";
-import { protectRegions, thresholdMask } from "../processing/maskOps.js";
+import { protectRegions } from "../processing/maskOps.js";
 import { evaluateQuality } from "../quality/quality-gate.js";
 import { confidenceMap } from "../quality/preservation.js";
 
@@ -62,7 +62,6 @@ export function createVariants(source,options={}){
     if(profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.45);
     if(options.colorize) {
       // Preserve compatibility with the legacy opt-in estimate, but do not describe it as restoration.
-      const {colorizeHeuristic}=awaitlessColorize();
       image=colorizeHeuristic(image,.12);
     }
     const quality=evaluateQuality(source,image);
@@ -81,5 +80,3 @@ export function createVariants(source,options={}){
   return variants;
 }
 function countChangedPixels(a,b){let n=0;for(let p=0;p<a.width*a.height;p++){const i=p*4;if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2])n++;}return n;}
-// Kept as a tiny lazy boundary so the optional legacy color estimator stays opt-in.
-function awaitlessColorize(){return {colorizeHeuristic:(image,strength)=>{const out=cloneImage(image);for(let p=0;p<image.data.length;p+=4){const d=image.data,y=.2126*d[p]+.7152*d[p+1]+.0722*d[p+2];out.data[p]=Math.min(255,Math.round(y*(1+strength*.12)));out.data[p+1]=Math.min(255,Math.round(y*(1+strength*.035)));out.data[p+2]=Math.max(0,Math.round(y*(1-strength*.10)));}return out;}};}
