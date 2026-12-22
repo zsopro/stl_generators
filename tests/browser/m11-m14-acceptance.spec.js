@@ -113,6 +113,17 @@ test("M08 portrait editor generates a 3D relief and validates 3MF before downloa
   expect(pageErrors).toEqual([]);
 });
 
+const loftHandoff=()=>({
+ schemaVersion:1,source:"vector-editor",name:"Multi-profile loft",objectIds:["profile-1","profile-2"],
+ document:{
+  version:9,name:"Multi-profile loft",width:100,height:100,units:"mm",
+  layers:[{id:"layer-1",name:"Base",color:"#60a5fa",visible:true,locked:false}],activeLayerId:"layer-1",nextLayerId:2,nextId:3,nextGroupId:1,
+  objects:[
+   {id:"profile-1",type:"compoundPath",name:"Nagy négyzet",layerId:"layer-1",visible:true,locked:false,rings:[{id:"profile-1-outer",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]}]},
+   {id:"profile-2",type:"rect",name:"Kisebb négyzet",layerId:"layer-1",visible:true,locked:false,x:0,y:0,w:12,h:12,rotation:0,closed:true}
+  ]
+ }
+});
 const profileHandoff=()=>({
   schemaVersion:1,source:"vector-editor",name:"Browser profile",objectIds:["profile-1"],
   document:{
@@ -141,11 +152,14 @@ test("M13 visual Sweep path and Loft station editors build valid solids",async({
  await expect(page.locator("#m13EditorDialog")).toBeHidden();
  await expect(page.locator("#objectCount")).toHaveText("1");
  expect(pageErrors).toEqual([]);
- await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+ await page.evaluate(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),loftHandoff());
  await page.reload();
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
  stage="loft";await page.locator("#vectorLoftBtn").click();
  await expect(page.locator("#m13LoftEditor")).toBeVisible();
+ await expect(page.locator("#m13Stations select")).toHaveCount(2);
+ await expect(page.locator("#m13Stations select").nth(0)).toHaveValue("profile-1");
+ await expect(page.locator("#m13Stations select").nth(1)).toHaveValue("profile-2");
  const stationInputs=page.locator("#m13Stations input");
  await stationInputs.nth(3).fill("25");await stationInputs.nth(4).fill("1.5");
  await page.locator("#m13EditorSave").click();
