@@ -5,7 +5,9 @@
  */
 import { parseSvgToVectorObjects } from "../vector/svgImport.js";
 import { flattenCubicBezier } from "../vector/geometry.js";
-const MM_PER_INCH=25.4, finite=Number.isFinite;\nlet nextEntityHandle=0x100;\nconst newHandle=()=>{const value=nextEntityHandle.toString(16).toUpperCase();nextEntityHandle++;return value;};
+const MM_PER_INCH=25.4, finite=Number.isFinite;
+let nextEntityHandle=0x100;
+const newHandle=()=>{const value=nextEntityHandle.toString(16).toUpperCase();nextEntityHandle++;return value;};
 const pair=(c,v)=>String(c)+"\n"+String(v)+"\n";
 const esc=v=>String(v??"").replace(/[\r\n]/g," ");
 const n=v=>{if(!finite(v))throw new TypeError("Nem véges koordináta került a DXF exportba.");return Number((v/MM_PER_INCH).toFixed(8));};
@@ -91,7 +93,8 @@ export function validateDxf(content,analysis){
  for(const item of entities){
   if(!supported.has(item.type))continue;
   const get=code=>item.pairs.filter(p=>p[0]===String(code)).map(p=>p[1]);
-  if(!get(8).length)issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitásból hiányzik a rétegazonosító."});\n  if(!get(5).length||!get(330).length)issues.push({severity:"blocking",code:"DXF_ENTITY_OWNERSHIP",element:item.type,message:"Az R2000 entitásból hiányzik a handle vagy a modelspace tulajdonosi hivatkozás."});
+  if(!get(8).length)issues.push({severity:"blocking",code:"DXF_ENTITY_LAYER",element:item.type,message:"A DXF entitásból hiányzik a rétegazonosító."});
+  if(!get(5).length||!get(330).length)issues.push({severity:"blocking",code:"DXF_ENTITY_OWNERSHIP",element:item.type,message:"Az R2000 entitásból hiányzik a handle vagy a modelspace tulajdonosi hivatkozás."});
   if(!get(100).includes("AcDbEntity"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbEntity altípusjelölő."});
   if(item.type==="LWPOLYLINE"){
    const declared=Number(get(90)[0]),xs=get(10).map(Number),ys=get(20).map(Number);
