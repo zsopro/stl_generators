@@ -192,8 +192,7 @@ test("M11 linked profile UI marks edits stale and regenerates the same scene mes
   await page.locator("#m11ProfileAddRing").click();
   await expect(page.locator("#m11ProfileRingSelect option")).toHaveCount(2);
   await page.locator("#m11ProfileRingSelect").selectOption({index:1});
-  const firstHolePoint=page.locator('#m11ProfileCanvas circle[data-ring-id]:first-of-type');
-  const holeBounds=await page.locator('#m11ProfileCanvas circle[data-ring-id]').first().boundingBox();
+  const holeBounds=await page.locator('#m11ProfileCanvas circle[data-ring-id]').nth(4).boundingBox();
   await page.mouse.move(holeBounds.x+holeBounds.width/2,holeBounds.y+holeBounds.height/2);
   await page.mouse.down();
   await page.mouse.move(holeBounds.x+holeBounds.width/2+2,holeBounds.y+holeBounds.height/2,{steps:3});
