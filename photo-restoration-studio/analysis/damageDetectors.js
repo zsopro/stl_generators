@@ -1,0 +1,17 @@
+/** File-ID: PHR-DAMAGE-014 | PHR-14 deterministic damage candidate detectors. */
+import {assertImage} from "../core/contracts.js";
+const lum=(d,i)=>.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function blank(image){return {width:image.width,height:image.height,data:new Uint8Array(image.width*image.height)};}
+function neighbors(data,w,h,x,y,r=1){const a=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h)a.push(lum(data,(yy*w+xx)*4));}return a;}
+/** Detect thin, high-contrast line candidates using directional continuity. */
+export function detectScratchCandidates(image,{threshold=34,maxWidth=2}={}){assertImage(image);if(threshold<1||threshold>150||maxWidth<1||maxWidth>4)throw new RangeError("Invalid scratch detector settings");const {width:w,height:h,data}=image,mask=blank(image),confidence=new Float32Array(w*h);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x,i=p*4,c=lum(data,i),horizontal=Math.abs(c-(lum(data,i-4)+lum(data,i+4))/2),vertical=Math.abs(c-(lum(data,i-w*4)+lum(data,i+w*4))/2),diag=Math.max(Math.abs(c-(lum(data,i-(w+1)*4)+lum(data,i+(w+1)*4))/2),Math.abs(c-(lum(data,i-(w-1)*4)+lum(data,i+(w-1)*4))/2));const line=Math.max(horizontal,vertical,diag);if(line>threshold){const score=clamp((line-threshold)/(120-threshold),0,1);mask.data[p]=Math.round(score*255);confidence[p]=score;}}
+ return {mask,confidence,kind:"scratch-candidates",warning:"Vonalas élek és karcok összetéveszthetők; felhasználói ellenőrzés szükséges.",settings:{threshold,maxWidth}};}
+/** Impulse outliers compared with a local neighborhood median. */
+export function detectDustCandidates(image,{radius=2,threshold=42}={}){assertImage(image);if(!Number.isInteger(radius)||radius<1||radius>4||threshold<1||threshold>150)throw new RangeError("Invalid dust detector settings");const {width:w,height:h,data}=image,mask=blank(image),confidence=new Float32Array(w*h);
+ for(let y=radius;y<h-radius;y++)for(let x=radius;x<w-radius;x++){const p=y*w+x,i=p*4,vals=neighbors(data,w,h,x,y,radius).sort((a,b)=>a-b),med=vals[vals.length>>1],delta=Math.abs(lum(data,i)-med);if(delta>threshold){const s=clamp((delta-threshold)/100,0,1);mask.data[p]=Math.round(s*255);confidence[p]=s;}}
+ return {mask,confidence,kind:"dust-spot-candidates",warning:"A nagy kontrasztú valódi részletek is jelölődhetnek."};}
+/** Conservative wrinkle/crack ridge candidates based on local gradient anisotropy. */
+export function detectCreaseCandidates(image,{threshold=24}={}){assertImage(image);const {width:w,height:h,data}=image,mask=blank(image),confidence=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4,gx=Math.abs(lum(data,i+4)-lum(data,i-4)),gy=Math.abs(lum(data,i+w*4)-lum(data,i-w*4)),g=Math.max(gx,gy),anis=Math.abs(gx-gy)/Math.max(1,gx+gy);if(g>threshold&&anis>.45){const s=clamp((g-threshold)/100,0,1)*anis;mask.data[y*w+x]=Math.round(s*255);confidence[y*w+x]=s;}}return {mask,confidence,kind:"crease-crack-candidates",warning:"A gyűrődés/repedés csak képi jelölt, nem szemantikai bizonyosság."};}
+export function detectDamageClasses(image,options={}){return {scratch:detectScratchCandidates(image,options.scratch),dust:detectDustCandidates(image,options.dust),crease:detectCreaseCandidates(image,options.crease),source:{width:image.width,height:image.height},aiUsed:false};}
