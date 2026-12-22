@@ -112,3 +112,5 @@ flowchart TD
 | PHR-QUALITY-018 | photo-restoration-studio/quality/restorationGate.js | Védett pixelek, alpha és geometriai invariánsok ellenőrzése | PHR-18, PHR-CLASSICAL-PIPE-019 |
 | PHR-CLASSICAL-PIPE-019 | photo-restoration-studio/core/classicalPipeline.js | Integrált AI-mentes klasszikus feldolgozási API, csempézés és manifest | PHR-12–19 |
 | PHR-TEST-019 | tests/photo-restoration-phr12-19.test.js | PHR-12–19 algoritmus- és integrációs regressziós tesztek | PHR-DAMAGE-014, PHR-MASK-015, PHR-REPAIR-016, PHR-COLOR-017, PHR-QUALITY-018 |
+
+| PHR-CLASSICAL-WORKER-019 | photo-restoration-studio/workers/classicalRestoration.worker.js | AI-mentes integrált pipeline Worker adaptere és transfer protokollja | PHR-CLASSICAL-PIPE-019 |
