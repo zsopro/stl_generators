@@ -1,29 +1,33 @@
-# M13 – Sweep és Loft
+# M13 – Vizuális Sweep és többforrású Loft
 
-## Elkészült geometriai motor
-A `js/parametric3d/sweepLoft.js` zárt háromszöghálót épít 2D profilokból:
-- Loft: legalább két keresztmetszeti állomás között, a megfelelő kontúrtopológia megtartásával.
-- Sweep: egy profil végigvezetése 3D töröttvonalon, párhuzamosan szállított lokális koordinátakerettel.
+## Geometriai motor
+A `js/parametric3d/sweepLoft.js` zárt háromszöghálót épít:
+- Sweep: egy compoundPath keresztmetszet végigvezetése 3D töröttvonalon, párhuzamosan szállított lokális koordinátakerettel.
+- Loft: legalább két, külön Vector Document objektumból kiválasztott keresztmetszeti profil közötti átmenet.
+- Eltérő pontszámú, de azonos kontúrtopológiájú gyűrűk ívhossz szerint újramintavételezhetők.
+- A külső gyűrűk és furatok topológiáját minden állomásnak meg kell őriznie. Az eltérő gyűrűszámú vagy lyukstruktúrájú szakaszokat a motor egyértelmű hibával elutasítja.
+- A zárófelületek Earcut triangulációval készülnek; minden eredmény átmegy a zárt manifold háló validálásán.
 
-A kontúrok eltérő pontszáma ívhossz szerinti újramintavételezéssel egyeztethető. A zárófelületek Earcut triangulációval készülnek, lyukakkal együtt. Minden kimenet átmegy a `validateClosedTriangleMesh` ellenőrzésen.
+## Vizuális szerkesztő
+- Sweep: útvonalpontok felvétele az XY előnézeti vásznon, majd az X/Y/Z koordináták egyenkénti szerkesztése és ponttörlés.
+- Loft: tetszőleges számú állomás; minden állomáshoz külön Vector Editor forrásprofil választható.
+- Állomásonkénti Z pozíció, XY méretarány és elfordulás.
+- A Loft előnézet az adott állomáshoz kiválasztott forrásprofil külső és belső gyűrűit rajzolja ki.
+- A mentés a meglévő `loftVectorProfilesToScene` / `sweepVectorProfileToScene` integrációt használja, a jelenetbe kerülő háló a közös Undo és Export Manager folyamat része.
 
-## Vector és Parametric Scene integráció
-A `loftVectorProfilesToScene` és `sweepVectorProfileToScene` a Vector Document compoundPath profilját a meglévő Parametric Scene v1 modellbe illeszti, Generic Asset exportadapterrel. A Parametric 3D Studio átadott Vector Editor profil esetén `Vektor sweep` és `Vektor loft` műveletet is kínál; az eredmény a jelenlegi jelenetbe kerül, és az Undo előzmény része.
+## Forrásprofil-proveniencia
+A Loft szakaszai külön-külön kapják meg a `documentOrEngine` és `objectIds` forrást; az eredmény metaadata állomásonként tárolja a forrásobjektum-azonosítókat, a transzformációkat és az állomásszámot. A felhasználó által kiválasztott profilok azonosítói így visszakövethetők.
 
-## Tudatos korlátok
-- Egy loft/sweep keresztmetszet pontosan egy külső kontúrt és opcionális lyukakat tartalmazhat.
-- A loft állomások kontúrszáma, szerepsorrendje és topológiája egyezzen; önálló topológiai átmenet (lyuk keletkezése/megszűnése) nem támogatott.
-- A sweep nyitott polivonalon működik; a nulla hosszú szakasz és 180 fokos visszafordulás elutasított.
-- A sweep éles töréspontjai csomóponti keresztmetszetekkel készülnek; automatikus görbeív-simítás és önmetszés-mentes útvonaltervezés külön fejlesztés.
+## Elfogadási kritériumok
+- Sweep legalább két érvényes, nem degenerált útvonalponttal készít zárt testet.
+- Loft minden állomásnál külön forrásprofilt használhat.
+- Az azonos kontúrtopológia, a furatok és a zárt háló épsége megmarad.
+- Hibás, nem véges, egymásra eső Z állomás vagy inkompatibilis profil-topológia nem eredményez hibás exportálható testet.
+- A böngészős elfogadási teszt két különböző méretű forrásprofilt rendel két Loft állomáshoz, majd validált testet hoz létre.
 
-## Tesztek
-`tests/sweep-loft.test.js`: zárt háló, térfogat, lyukak, útvonalak, hibás topológia és Vector→Scene integráció.
-
-## Vizuális útvonal- és állomásszerkesztő – 2026-12-21
-
-A Parametrikus 3D Studio Sweep és Loft műveletei külön M13 szerkesztőfelületet kaptak:
-- Sweep: útvonalpontok felvétele az XY előnézeti vásznon, majd az X/Y/Z koordináták egyenkénti szerkesztése és törlése.
-- Loft: tetszőleges számú keresztmetszeti állomás hozzáadása/törlése, Z pozíció, XY méretarány és elfordulás megadásával; az állomások vizuális előnézete frissül.
-- Mentéskor a meglévő validált Sweep/Loft geometriaépítők és a Parametric Scene integráció futnak tovább; az új UI nem hoz létre párhuzamos geometriai adatmodellt.
-
-A böngészős elfogadási teszt az útvonalpont-felvételt, Sweep test létrehozását, majd többállomásos Loft paraméterezést és test létrehozását ellenőrzi. Az új tesztek CI-eredményét külön kell megvárni; a korábbi M13 geometriai egységtesztek nem helyettesítik az új felület elfogadását.
+## Fájlok
+- `js/parametric3d/sweepLoft.js`
+- `js/parametric3d/m13Editors.js`
+- `js/parametric3d/vectorGeometryIntegration.js`
+- `tests/sweep-loft.test.js`
+- `tests/browser/m11-m14-acceptance.spec.js`
