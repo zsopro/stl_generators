@@ -5,8 +5,8 @@ A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kény
 
 ## CAD geometriai eszközök
 - Interaktív pontfelvétel, pontkijelölés, húzás, törlés.
-- Paraméterezett téglalap-generálás automatikus vízszintes/függőleges kényszerekkel.
-- Körprofil létrehozása 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként.
+- Paraméterezett téglalap-generálás szerkeszthető szélesség- és magasságértékkel, automatikus vízszintes/függőleges kényszerekkel.
+- Körprofil létrehozása szerkeszthető sugárral, 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként.
 - Több külső kontúr és belső furat; minden furat explicit külső szülőkontúrhoz kötött.
 - A zárt Sketch Manifold WASM extrudálása egyetlen polygon vagy compoundPath profilként történik. Nyitott polivonal külön VectorEngine objektumként commitolható a motorból, de 3D tömörtestként nem extrudálható.
 
