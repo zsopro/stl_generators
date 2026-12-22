@@ -30,7 +30,7 @@
 
 
   <main class="parametric-shell">
-    <section class="parametric-toolbar" aria-label="Szerkesztő eszközök"><div class="tool-group" aria-label="Projektműveletek"><button class="tool-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶ Visszavonás</button><button class="tool-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷ Újra</button><button class="tool-btn" id="openProjectBtn" type="button">Megnyitás</button><button class="tool-btn" id="saveBtn" type="button">Mentés</button><button class="tool-btn" id="openExportManagerBtn" type="button">Exportálás</button><button class="tool-btn mfg3d-open-shortcut" id="mfg3dOpenPanelBtn" type="button" title="Ugrás a gyártás-előkészítéshez">Gyártás · M09</button><button class="tool-btn" id="vectorExtrudeBtn" type="button" disabled title="Átvett Vector Editor profil extrudálása">Vektor extrudálás</button><button class="tool-btn" id="vectorRevolveBtn" type="button" disabled title="Átvett Vector Editor profil forgatása">Vektor forgatás</button><button class="tool-btn" id="vectorSweepBtn" type="button" disabled title="Átvett Vector Editor profil végigvezetése 3D útvonalon">Vektor sweep</button><button class="tool-btn" id="vectorLoftBtn" type="button" disabled title="Átvett profil loftolása két vagy több állomás között">Vektor loft</button><button class="tool-btn" id="editLinkedProfileBtn" type="button" disabled title="Kapcsolt téglalap forrásprofil módosítása">Forrásprofil szerkesztése</button><button class="tool-btn" id="regenerateLinkedProfileBtn" type="button" disabled title="Kapcsolt 3D mesh újragenerálása">3D újragenerálás</button><button class="tool-btn" id="sketchRectangleBtn" type="button" title="Interaktív Sketch: pontok, méretek, geometriai kényszerek és 3D extrudálás">Sketch szerkesztő</button></div><div class="tool-separator"></div>
+    <section class="parametric-toolbar" aria-label="Szerkesztő eszközök"><div class="tool-group" aria-label="Projektműveletek"><button class="tool-btn" id="undoBtn" type="button" disabled title="Visszavonás · Ctrl+Z">↶ Visszavonás</button><button class="tool-btn" id="redoBtn" type="button" disabled title="Újra · Ctrl+Y">↷ Újra</button><button class="tool-btn" id="openProjectBtn" type="button">Megnyitás</button><button class="tool-btn" id="saveBtn" type="button">Mentés</button><button class="tool-btn" id="openExportManagerBtn" type="button">Exportálás</button><button class="tool-btn mfg3d-open-shortcut" id="mfg3dOpenPanelBtn" type="button" title="Ugrás a gyártás-előkészítéshez">Gyártás · M09</button><button class="tool-btn" id="vectorExtrudeBtn" type="button" disabled title="Átvett Vector Editor profil extrudálása">Vektor extrudálás</button><button class="tool-btn" id="vectorRevolveBtn" type="button" disabled title="Átvett Vector Editor profil forgatása">Vektor forgatás</button><button class="tool-btn" id="vectorSweepBtn" type="button" disabled title="Átvett Vector Editor profil végigvezetése 3D útvonalon">Vektor sweep</button><button class="tool-btn" id="vectorLoftBtn" type="button" disabled title="Átvett profil loftolása két vagy több állomás között">Vektor loft</button><button class="tool-btn" id="editLinkedProfileBtn" type="button" disabled title="Kapcsolt profil – külső kontúrok és furatok szerkesztése">Forrásprofil szerkesztése</button><button class="tool-btn" id="regenerateLinkedProfileBtn" type="button" disabled title="Kapcsolt 3D mesh újragenerálása">3D újragenerálás</button><button class="tool-btn" id="sketchRectangleBtn" type="button" title="Interaktív Sketch: pontok, méretek, geometriai kényszerek és 3D extrudálás">Sketch szerkesztő</button></div><div class="tool-separator"></div>
       <div class="tool-group">
         <button type="button" class="tool-btn active" data-tool="select" title="Kijelölés (Q)">↖ <span>Kijelölés</span></button>
         <button type="button" class="tool-btn" data-tool="translate" title="Mozgatás (W)">✥ <span>Mozgatás</span></button>
@@ -173,16 +173,23 @@
 
   <dialog class="sketch-editor-dialog" id="sketchEditorDialog" aria-labelledby="sketchEditorTitle">
     <section class="sketch-editor-shell">
-      <header class="sketch-editor-header"><div><small>M12 · PARAMETRIKUS VÁZLAT</small><h2 id="sketchEditorTitle">Sketch szerkesztő</h2><p>Pontok felvétele és mozgatása milliméteres koordinátarendszerben.</p></div><button type="button" id="sketchEditorClose" class="tool-btn">Bezárás</button></header>
+      <header class="sketch-editor-header"><div><small>M12 · PARAMETRIKUS CAD VÁZLAT</small><h2 id="sketchEditorTitle">CAD Sketch szerkesztő</h2><p>Milliméteres geometria, több kontúr, furatok és méret-/geometriai kényszerek.</p></div><button type="button" id="sketchEditorClose" class="tool-btn">Bezárás</button></header>
       <div class="sketch-editor-layout">
-        <div class="sketch-editor-canvas-wrap"><svg id="sketchEditorCanvas" viewBox="0 0 100 100" role="img" aria-label="Interaktív 2D Sketch vászon"></svg><p class="sketch-editor-help">A pont hozzáadása eszközzel kattints a vászonra. Meglévő pontot húzással mozgathatsz, kattintással kijelölhetsz.</p></div>
+        <div class="sketch-editor-canvas-wrap"><svg id="sketchEditorCanvas" viewBox="0 0 100 100" role="img" aria-label="Interaktív CAD Sketch vászon"></svg><p class="sketch-editor-help">Válassz kontúrt és eszközt. Pontot kattintással adhatsz hozzá, húzással mozgathatsz; a furatok külön kontúrok.</p></div>
         <aside class="sketch-editor-controls">
+          <h3>Geometria</h3>
+          <label>Aktív kontúr<select id="sketchContourSelect"></select></label>
+          <div class="sketch-editor-actions"><label>Új kontúr típusa<select id="sketchContourRole"><option value="outer">Külső kontúr</option><option value="hole">Furat</option></select></label><button type="button" id="sketchAddContour" class="tool-btn">Kontúr hozzáadása</button></div>
+          <div class="sketch-editor-actions"><button type="button" id="sketchAddRectangle" class="tool-btn">Téglalap</button><button type="button" id="sketchAddCircle" class="tool-btn">Kör · 48 szegmens</button></div>
           <div class="sketch-editor-actions"><button type="button" id="sketchAddPoint" class="tool-btn">Pont hozzáadása</button><button type="button" data-sketch-remove-point class="tool-btn">Kijelölt pont törlése</button></div>
           <h3>Pontok</h3><div id="sketchPointList" class="sketch-point-list"></div>
           <h3>Geometriai kényszer</h3>
-          <label>Kényszer típusa<select id="sketchConstraintType"><option value="horizontal">Vízszintes</option><option value="vertical">Függőleges</option><option value="coincident">Egybeeső</option><option value="distance">Távolság</option><option value="fixed">Rögzített pont</option><option value="equalLength">Egyenlő hossz</option><option value="parallel">Párhuzamos</option><option value="perpendicular">Merőleges</option></select></label>
-          <label id="sketchDistanceField" hidden>Távolság (mm)<input id="sketchDistance" type="number" min="0.001" step="0.1" value="20"></label>
-          <button type="button" data-sketch-add-constraint class="tool-btn">Kényszer hozzáadása</button>
+          <label>Kényszer típusa<select id="sketchConstraintType">
+            <option value="horizontal">Vízszintes</option><option value="vertical">Függőleges</option><option value="coincident">Egybeeső</option><option value="distance">Távolság</option><option value="fixed">Rögzített pont</option><option value="equalLength">Egyenlő hossz</option><option value="parallel">Párhuzamos</option><option value="perpendicular">Merőleges</option><option value="midpoint">Felezőpont</option><option value="horizontalDistance">Vízszintes méret</option><option value="verticalDistance">Függőleges méret</option><option value="angle">Szög</option><option value="pointOnLine">Pont az egyenesen</option><option value="collinear">Egy egyenesben</option><option value="symmetric">Szimmetrikus</option>
+          </select></label>
+          <label id="sketchDistanceField" hidden>Távolság (mm)<input id="sketchDistance" type="number" step="0.1" value="20"></label>
+          <button type="button" id="sketchAddConstraint" class="tool-btn">Kényszer hozzáadása</button>
+          <div id="sketchConstraintList" class="sketch-constraint-list"></div>
           <button type="button" id="sketchSolve" class="btn-primary">Kényszerek megoldása</button>
           <label>Extrudálás mélysége (mm)<input id="sketchExtrudeDepth" type="number" min="0.001" step="0.1" value="10"></label>
           <p id="sketchEditorStatus" role="status" aria-live="polite">0 pont · 0 kényszer · mm</p>
@@ -191,10 +198,28 @@
       </div>
     </section>
   </dialog>
+  <dialog class="sketch-editor-dialog m11-profile-editor-dialog" id="m11ProfileEditorDialog" aria-labelledby="m11ProfileEditorTitle">
+    <section class="sketch-editor-shell">
+      <header class="sketch-editor-header"><div><small>M11 · KAPCSOLT FORRÁSPROFIL</small><h2 id="m11ProfileEditorTitle">Összetett profil szerkesztése</h2><p>A külső kontúrok és belső furatok külön-külön szerkeszthetők.</p></div><button type="button" id="m11ProfileEditorClose" class="tool-btn">Bezárás</button></header>
+      <div class="sketch-editor-layout">
+        <div class="sketch-editor-canvas-wrap"><svg id="m11ProfileCanvas" viewBox="0 0 100 100" role="img" aria-label="Többkontúros profil szerkesztő vászon"></svg><p class="sketch-editor-help">A kijelölt gyűrű pontjai húzhatók. Pontfelvételhez kapcsold be az eszközt, majd kattints a vászonra.</p></div>
+        <aside class="sketch-editor-controls">
+          <label>Kontúr kiválasztása<select id="m11ProfileRingSelect"></select></label>
+          <label>Kontúr szerepe<select id="m11ProfileRole"><option value="outer">Külső kontúr</option><option value="hole">Belső furat</option></select></label>
+          <div class="sketch-editor-actions"><button type="button" id="m11ProfileAddRing" class="tool-btn">Kontúr / furat hozzáadása</button><button type="button" id="m11ProfileRemoveRing" class="tool-btn">Kontúr törlése</button></div>
+          <button type="button" id="m11ProfileAddPoint" class="tool-btn">Pont felvétele</button>
+          <h3>Koordináták (mm)</h3><div id="m11ProfilePointList" class="sketch-point-list"></div>
+          <p id="m11ProfileStatus" role="status" aria-live="polite"></p>
+          <button type="button" id="m11ProfileSave" class="btn-primary">Forrásprofil mentése</button>
+        </aside>
+      </div>
+    </section>
+  </dialog>
+
 \n  <dialog class="m13-editor-dialog" id="m13EditorDialog" aria-labelledby="m13EditorTitle">
     <section class="m13-editor-shell"><header class="sketch-editor-header"><div><small>M13 · TÉRBELI MŰVELETEK</small><h2 id="m13EditorTitle">Sweep / Loft szerkesztő</h2><p id="m13EditorDescription">Útvonal vagy keresztmetszeti állomások szerkesztése.</p></div><button type="button" id="m13EditorClose" class="tool-btn">Bezárás</button></header>
       <div id="m13SweepEditor" class="m13-editor-body"><button type="button" id="m13AddPathPoint" class="tool-btn">Útvonalpont felvétele</button><svg id="m13PathCanvas" viewBox="0 0 100 100" role="img" aria-label="Sweep útvonal előnézet"></svg><div id="m13PathPoints" class="m13-point-list"></div><p class="sketch-editor-help">Kapcsold be a pontfelvételt, majd kattints a vászonra. A pontok X/Y/Z koordinátái külön is módosíthatók.</p></div>
-      <div id="m13LoftEditor" class="m13-editor-body" hidden><div id="m13Stations" class="m13-stations"></div><button type="button" id="m13AddStation" class="tool-btn">+ Állomás hozzáadása</button><svg id="m13LoftPreview" viewBox="0 0 100 100" role="img" aria-label="Loft állomások előnézete"></svg><p class="sketch-editor-help">Minden állomás ugyanazt a forrásprofilt használja; a Z pozíció, XY méretarány és elfordulás állítható.</p></div>
+      <div id="m13LoftEditor" class="m13-editor-body" hidden><div id="m13Stations" class="m13-stations"></div><button type="button" id="m13AddStation" class="tool-btn">+ Állomás hozzáadása</button><svg id="m13LoftPreview" viewBox="0 0 100 100" role="img" aria-label="Loft állomások előnézete"></svg><p class="sketch-editor-help">Minden állomáshoz külön forrásprofil választható; a Z pozíció, XY méretarány és elfordulás külön állítható.</p></div>
       <p id="m13EditorStatus" role="status" aria-live="polite">Kész az útvonal szerkesztésére.</p><div class="m13-editor-footer"><button type="button" id="m13EditorSave" class="btn-primary">Geometria létrehozása</button></div>
     </section>
   </dialog>
