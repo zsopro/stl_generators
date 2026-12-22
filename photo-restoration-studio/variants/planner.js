@@ -31,6 +31,7 @@ function buildRepairMask(damage,profile,protectedMask){
   const candidate={width:damage.source.width,height:damage.source.height,data,kind:"automatic-damage-candidate"};
   return protectedMask?protectRegions(candidate,protectedMask,{dilateProtection:2}):candidate;
 }
+function restoreProtected(source,processed,mask){if(!mask)return processed;const out=cloneImage(processed);for(let p=0;p<mask.data.length;p++)if(mask.data[p]>0){const i=p*4;out.data.set(source.data.subarray(i,i+4),i);}return out;}
 function blend(a,b,amount){
   const out=cloneImage(a);
   for(let i=0;i<out.data.length;i+=4)for(let c=0;c<3;c++)
@@ -67,6 +68,7 @@ export function createVariants(source,options={}){
     if(options.colorize&&options.colorMasks){colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;}
     else if(options.colorize){image=colorizeHeuristic(image,.12);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
     const repairedPixels=repair?.accepted?(repair.reconstructedPixels??(repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0)):0;
+    image=restoreProtected(source,image,protectedMask);
     const quality=evaluateQuality(source,image);
     const changedPixels=countChangedPixels(source,image);
     return {
