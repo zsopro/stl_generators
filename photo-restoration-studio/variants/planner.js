@@ -64,7 +64,8 @@ export function createVariants(source,options={}){
       // Preserve compatibility with the legacy opt-in estimate, but do not describe it as restoration.
       image=colorizeHeuristic(image,.12);
     }
-    const repairedPixels=repair?.accepted&&repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0;\n    const quality=evaluateQuality(source,image);
+    const repairedPixels=repair?.accepted&&repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0;
+    const quality=evaluateQuality(source,image);
     const changedPixels=countChangedPixels(source,image);
     return {
       id:profile.id,label:profile.label,description:profile.description,image,quality,
