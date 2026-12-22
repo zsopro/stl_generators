@@ -92,7 +92,8 @@ export function validateDxf(content,analysis){
   if(code==="0"){current={type:value,pairs:[]};entities.push(current);}
   else if(current)current.pairs.push(pairValue);
  }
- const layerNames=new Set(["0"]);for(let i=0;i<pairs.length;i++){if(pairs[i][0]==="0"&&pairs[i][1]==="LAYER"){for(let j=i+1;j<pairs.length&&pairs[j][0]!=="0";j++)if(pairs[j][0]==="2")layerNames.add(pairs[j][1]);}}\n const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE"]);
+ const layerNames=new Set(["0"]);for(let i=0;i<pairs.length;i++){if(pairs[i][0]==="0"&&pairs[i][1]==="LAYER"){for(let j=i+1;j<pairs.length&&pairs[j][0]!=="0";j++)if(pairs[j][0]==="2")layerNames.add(pairs[j][1]);}}
+ const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE"]);
  const outputPoints=[];
  for(const item of entities){
   if(!supported.has(item.type))continue;
