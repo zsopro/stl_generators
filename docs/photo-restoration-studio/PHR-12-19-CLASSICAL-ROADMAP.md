@@ -9,14 +9,14 @@ A PHR-12–19 szakaszok kizárólag klasszikus, determinisztikus, helyben futó 
 ## Szakaszok
 | ID | Szakasz | Algoritmusok | Elfogadási feltétel |
 |---|---|---|---|
-| PHR-12 | Tónus és kontraszt | hisztogram-percentilis, gamma, tónusgörbe, lokális CLAHE/LAB-Luma | determinisztikus, csatorna- és alpha-megőrzés, nincs clipping-regresszió |
-| PHR-13 | Zaj és részlet | medián, élvédő/bilaterális zajcsökkentés, korlátozott unsharp mask | élek védelme, alpha megőrzése, nincs túlélesítési halo a tesztmintákon |
+| PHR-12 | Tónus és kontraszt | hisztogram-percentilis, gamma-korrekció és tónusnyújtás | [x] első determinisztikus operátorok; CLAHE/LAB-Luma még nyitott |
+| PHR-13 | Zaj és részlet | medián, élvédő bilaterális zajcsökkentés, korlátozott élesítés | [x] alapoperátorok; vizuális halo-regresszió még nyitott |
 | PHR-14 | Sérülésdiagnosztika | vonal-/karcjelölt, impulzusos folt/por, repedés és gyűrődés-jelöltek | osztályonkénti confidence; jelölt nem egyenlő bizonyított sérüléssel |
-| PHR-15 | Maszkkezelés | morfológiai nyitás/zárás, dilatáció/erózió, komponensszűrés, védőmaszk | determinisztikus maszk, ép terület kizárása, koordináták változatlanok |
-| PHR-16 | Rekonstrukció | lokális interpoláció, patch matching, él-/textúrafolytonosság, uncertainty map | csak maszkban ír; nagy hiánynál elutasít vagy becslésként jelöl |
-| PHR-17 | AI nélküli színezés | Lab színtranszfer, lokális referenciaillesztés, tónusvezérelt paletta | referencia nélkül becslésjelzés; színezés nem módosít geometriát |
-| PHR-18 | Megőrzés és minőség | pixel-geometria invariánsok, él-/struktúra-eltérés, arc körüli konzervatív védelem | minden kimenet Quality Gate-en megy át; kétes eset elutasítva |
-| PHR-19 | Integráció és elfogadás | pipeline/Worker/csempézés, golden corpus, vizuális és teljesítményteszt | teljes pipeline tesztelt; mobil/desktop elfogadási jegyzőkönyv |
+| PHR-15 | Maszkkezelés | morfológiai műveletek, kombinálás, védőmaszk | [x] alapműveletek; komponensszűrés és interaktív maszk UI még nyitott |
+| PHR-16 | Rekonstrukció | korlátozott lokális interpoláció, bizonytalansági térkép, nagy maszk elutasítása | [x] konzervatív alap; patch matching és él-/textúrafolytonosság még nyitott |
+| PHR-17 | AI nélküli színezés | Lab globális statisztikai referencia-színtranszfer | [x] első változat; lokális illesztés és palettakezelés még nyitott |
+| PHR-18 | Megőrzés és minőség | vászon/alpha és védett pixelek szigorú ellenőrzése | [x] geometriai/alpha/védett pixel kapu; arc-szemantikai validálás nincs |
+| PHR-19 | Integráció és elfogadás | külön AI-mentes integrált pipeline, csempézés adapter, manifest és tesztcsomag | [x] integrációs API és tesztforrás létrejött; futtatott CI, golden corpus és eszközös elfogadás még igazolandó |
 
 ## Közös algoritmikus szerződés
 - Input/output: azonos width, height, RGBA pixelrács; a forrás buffer nem módosítható.
@@ -41,6 +41,10 @@ Külön almodulok és külön tesztfájlok; a diagnosztikai osztályok, a maszko
 - Nem rekonstruálható bizonyosan olyan képrészlet, amelynek információja teljesen hiányzik.
 - Arcazonosságot nem szabad pusztán vászonméret-egyezésből igazoltnak tekinteni.
 - A PHR-08 szakértői szerkesztő UI és fizetési integráció a korábbi döntés szerint most nem része a fejlesztésnek; a webes költözéskor aktiválandó.
+
+## Implementációs státusz – őszinte állapot
+
+Az első klasszikus algoritmuscsomag és az integrált PHR-19 API elkészült. Ez nem jelenti azt, hogy minden tervezett algoritmus kész: a patch matching, komponensalapú maszkszűrés, CLAHE, lokális Lab illesztés, vizuális golden corpus és arcazonosság-védelmi modell még hiányzik. A detektorok heurisztikus jelöltek; a javítás csak explicit jóváhagyott maszkkal indul. A `runClassicalRestoration()` külön API, a régi UI/Worker automatikus pipeline-ba való bekötése még külön integrációs feladat.
 
 ## Elfogadási ellenőrzőlista
 - [ ] Determinisztikus tesztek minden operátorhoz.
