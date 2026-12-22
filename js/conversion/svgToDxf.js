@@ -116,7 +116,8 @@ export function validateDxf(content,analysis){
  if(!entities.some(e=>supported.has(e.type)))issues.push({severity:"blocking",code:"DXF_NO_ENTITIES",message:"A DXF nem tartalmaz exportálható geometriai entitást."});
  const sourceBounds=analysis.sourceBoundsMm||geometryBounds(analysis.objects,analysis.heightMm);
  let physicalSizePreserved=null,outputBoundsMm=null;
- if(sourceBounds&&outputPoints.length){
+ if(!sourceBounds||!outputPoints.length)issues.push({severity:"blocking",code:"DXF_GEOMETRY_EXTENTS_UNAVAILABLE",message:"A forrás vagy az exportált geometria kiterjedése nem állapítható meg; a fizikai méretmegőrzés nem igazolható."});
+ else{
   const xs=outputPoints.map(p=>p.x),ys=outputPoints.map(p=>p.y);
   outputBoundsMm={minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
   const tolerance=.02;
