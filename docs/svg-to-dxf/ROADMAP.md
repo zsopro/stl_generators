@@ -1,39 +1,48 @@
-# SVG → DXF konverter – fejlesztési terv
+# SVG → DXF konverter – fejlesztési terv és megvalósítási állapot
+
+## Cél és hatókör
+Önálló, egyszerű konvertáló oldal a Konvertálás menüben. Az SVG-import, geometriai előnézet, elemzés, R2000 DXF-export és részletes hibadiagnosztika közös vektoros motorra épül. A DXF → SVG külön későbbi irány.
 
 ## Rögzített műszaki döntések
-- Belső geometria és UI: milliméter (mm).
-- DXF: AutoCAD R2000 / AC1015.
-- DXF export egysége: inch; koordináták mm / 25,4; fejléc: $INSUNITS=1.
-- Fizikai méretmegőrzés ellenőrzése kötelező.
-- Csoport/szín szerinti rétegmegőrzés cél; első változatban a feldolgozott objektumok színéből képzett rétegek.
-- Konverzió előtti preflight és export utáni DXF-validálás kötelező.
-- Meglévő SVG-import és geometriai modulok újrahasznosítása; nincs párhuzamos parser.
+- Belső geometria, elemzés és UI: milliméter (mm).
+- DXF célverzió: AutoCAD R2000 / AC1015.
+- DXF exportegység: inch; minden koordináta mm / 25,4; fejlécben $INSUNITS=1.
+- A forrásfájl fizikai geometriai kiterjedését az exportált DXF koordinátáiból visszaolvasva is ellenőrizzük.
+- Színalapú DXF-rétegek és R2000 true color csoportkód (420); SVG csoporthierarchia külön továbbfejlesztési pont.
+- Konverzió előtti preflight és export utáni szerkezeti/geometriai validálás kötelező.
+- A meglévő js/vector/svgImport.js és js/vector/geometry.js az egyetlen SVG/geometriai alap; külön párhuzamos parser nem készül.
+- Nem támogatott vagy veszteséges elem esetén nincs csendes adateldobás: konkrét jelentés és exportblokkolás vagy felhasználói jóváhagyás szükséges.
 
-## Megvalósítási állapot (2026-12-22)
-- SDX-01: megvalósítva – önálló oldal, fájlbetöltés, standard fejléc, mobil stílus.
-- SDX-02: első változat – SVG méret, objektumtípusok, azonosítók és parser figyelmeztetések.
-- SDX-03: megvalósítva – SVG előnézet miniatűrben és nagy viewerben.
-- SDX-04: első változat – R2000 ASCII DXF, inch egység, színalapú rétegek, polivonal és szöveg entitások.
-- SDX-05: első változat – fejléc, egység, entitás és EOF validálás.
-- SDX-06: megvalósítva – letöltés csak sikeres validálás után, strukturált hibaüzenetek.
-- SDX-07: regressziós tesztcsomag bekerült az npm tesztfolyamatba; GitHub Actions futási eredmény még nem érkezett vissza.
+## Fejlesztési szakaszok és állapot
+| Szakasz | Tartalom | Állapot |
+|---|---|---|
+| SDX-01 | Önálló oldal, fájlimport, fájlnév, miniatűr, standard fejléc, mobilnézet | Kész |
+| SDX-02 | SVG méret/ViewBox, objektumok, típusok, azonosítók, parser figyelmeztetések és veszteségi előzetes vizsgálat | Kész – az importmotor által támogatott elemekre |
+| SDX-03 | Nagy SVG-előnézet és miniatűr, fájlfrissítéskor régi előnézet törlése | Kész |
+| SDX-04 | R2000 ASCII DXF, inch-koordináták, rétegek, true color, vonalvastagság, szöveg és polivonal entitások | Kész – az alábbi korlátokkal |
+| SDX-05 | R2000 fejléc/egység, entitásstruktúra, réteg, handle/owner, polivonal-pontszám, véges koordináták és geometriai kiterjedés validálása | Kész |
+| SDX-06 | Validált fájl letöltése, strukturált hibák, konkrét javítási javaslat, veszteséges konverzió explicit jóváhagyása | Kész |
+| SDX-07 | További mobil- és regressziós finomítások | Külön következő szakasz |
 
-## Fejlesztési szakaszok
-1. SDX-01 – Fájlimport és felület: SVG kiválasztás, fájlnév, miniatűr, standard platform fejléc, mobilnézet.
-2. SDX-02 – SVG elemzés: méretek, viewBox, objektumszám/típusok, nyitott és zárt kontúrok, transzformációk, figyelmeztetések.
-3. SDX-03 – 2D viewer: SVG geometria előnézete.
-4. SDX-04 – DXF R2000 export: mm→inch átváltás, rétegek, támogatott DXF entitások.
-5. SDX-05 – Validálás: DXF szerkezet, entitásszám, verzió, egység és fizikai méret.
-6. SDX-06 – Export és hibajelentés: letöltés csak sikeres validálás után; részletes, elemhez kötött hibák.
-7. SDX-07 – Mobil és regressziós tesztek.
+## Exportált geometria és ismert korlátok
+- Az egyszerű vonalak, poligonok és Bézier-alapú kontúrok LWPOLYLINE entitásként kerülnek át. A Bézier-görbék adaptív mintavételezéssel, 0,08 mm cél-toleranciával lapulnak; nem valódi SPLINE entitások.
+- A körök és ellipszisek az importmotor által előállított Bézier-kontúrból polivonalként kerülnek át.
+- A szöveg TEXT entitásként kerül át. A vízszintes igazítás és forgatás átkerül; a forrás betűtípusa/stílusa az R2000 STANDARD stílusra eshet vissza, ezt a jelentés jelzi.
+- Az SVG-kitöltés nem lesz HATCH: a kontúr kerül át. A felhasználónak ezt külön jóvá kell hagynia.
+- Az R2000 export nem őrzi meg az átlátszóságot; az ilyen objektumokat a jelentés jelzi és jóváhagyást kér.
+- A színalapú rétegek az SVG csoporthierarchiát nem őrzik meg. A szín true color formában is bekerül.
+- Külső/beágyazott raszterképek, nem támogatott SVG-elemek, nem feloldható hivatkozások, nem támogatott effektusok vagy transzformációk blokkolják az exportot.
+- A DXF export utáni validálás szerkezeti és koordináta-kiterjedés alapú; nem helyettesít egy teljes CAD-kernel általi újranyitást és topológiai javítást.
 
 ## Hibajelzési szerződés
-Minden hiba strukturált: code, severity, element, message, action. A felhasználói felület nem írhat ki általános „Hiba történt” üzenetet önmagában. Export blokkolásakor meg kell nevezni az okot, az érintett elemet és a javítási javaslatot. A sikertelen konverzió nem eredményezhet letölthető fájlt.
+Minden hiba strukturált mezői: code, severity, element, message, action. A felhasználói felület nem jeleníthet meg önmagában általános „Hiba történt” üzenetet. A hibajelentés megnevezi az érintett SVG-elemet (ha azonosítható), a konkrét okot és a következő javítási lépést. Blokkoló hiba esetén DXF-letöltés nem indulhat.
 
-## Első implementáció korlátai
-- Bézier-kontúrok első körben toleranciával mintavételezett LWPOLYLINE entitásként kerülnek át, nem valódi SPLINE-ként.
-- Beágyazott raszterképek és a parser által jelzett, nem megőrizhető SVG-funkciók blokkolják az exportot.
-- A szöveg DXF TEXT entitásként kerül át; a betűtípus-helyettesítés CAD-alkalmazásonként eltérhet.
-- Az első változat színalapú rétegeket hoz létre; az SVG csoporthierarchia külön fejlesztés. 
-- A kitöltött alakzatok első körben kontúrként kerülnek át; ezt a felület külön jelzi, és a felhasználó kifejezett jóváhagyása nélkül az export nem indul el.
-- Az export utáni validálás strukturális és egységellenőrzés. Teljes CAD-kernel alapú geometriai visszaolvasás még nem része ennek a változatnak.
+## Elfogadási kritériumok SDX-06-hoz
+1. SVG-fájl betölthető, előnézete megjelenik, az elemzés mm-ben mutatja a méreteket.
+2. A konverter a meglévő SVG-import és geometriai motort használja.
+3. A DXF R2000 / AC1015, $INSUNITS=1, inch koordinátákkal.
+4. A fájl rétegeket, színeket, true color értékeket, vonalvastagságot és támogatott szövegigazítást tartalmaz.
+5. A DXF-validátor ellenőrzi a fejlécváltozókat, EOF-ot, entitásokat, handle/owner mezőket, pontszámokat és geometriai kiterjedést.
+6. A geometriai méretellenőrzés 0,02 mm tolerancián belül történik; sikertelen ellenőrzés blokkolja a letöltést.
+7. Veszteséges átalakítás csak egyértelmű felhasználói jóváhagyással történhet.
+8. A böngészős elfogadási teszt a fájlfeltöltéstől a DXF-letöltésig ellenőrzi a munkafolyamatot.
