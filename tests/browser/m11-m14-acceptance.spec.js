@@ -219,6 +219,8 @@ test("M12 CAD Sketch builds a compound solid with a circular hole and dimension 
  await page.goto("/parametric-3d-studio.html");
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
  await page.locator("#sketchRectangleBtn").click();
+ await expect(page.locator("#sketchRemoveContour")).toBeVisible();
+ await expect(page.locator("#sketchCircleRadius")).toHaveValue("20");
  await page.locator("#sketchAddRectangle").click();
  await page.locator("#sketchContourRole").selectOption("hole");
  await page.locator("#sketchAddContour").click();
