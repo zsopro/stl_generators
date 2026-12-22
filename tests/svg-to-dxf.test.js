@@ -15,3 +15,6 @@ test("preserves true RGB color, lineweight and closed/open polyline semantics",(
 test("exports text with explicit R2000 text subclass and horizontal alignment",()=>{const source={widthMm:20,heightMm:20,objectCount:1,warningDetails:[],reviewWarnings:[],objects:[{type:"text",x:2,y:3,fontSize:4,text:"CAD",textAnchor:"middle",fill:"#000000"}]};const out=convertVectorAnalysisToDxf(source);assert.match(out.content,/AcDbText/);assert.match(out.content,/72\n1/);assert.match(out.content,/AcDbText[\s\S]*?1\nCAD/);assert.equal(out.validation.valid,true);});
 
 test("rejects duplicated entity handles",()=>{const r=validateDxf(valid.replace("5\n100\n330\n16","5\n100\n330\n16").replace("0\nENDSEC\n0\nEOF","0\nLWPOLYLINE\n5\n100\n330\n16\n100\nAcDbEntity\n8\nSVG_DEFAULT\n100\nAcDbPolyline\n90\n2\n70\n0\n10\n0\n20\n0\n10\n1\n20\n1\n0\nENDSEC\n0\nEOF"),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_DUPLICATE_HANDLE"));});
+
+test("rejects entity references to undefined layers",()=>{const r=validateDxf(valid.replace("8\nSVG_DEFAULT","8\nMISSING_LAYER"),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_ENTITY_LAYER"));});
+test("rejects missing R2000 handseed",()=>{const r=validateDxf(valid.replace("9\n$HANDSEED\n5\n200\n",""),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_HANDSEED"));});
