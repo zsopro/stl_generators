@@ -214,7 +214,7 @@ const sketchEditor=mountSketchEditor({
  status:$("sketchEditorStatus"),constraintType:$("sketchConstraintType"),distanceInput:$("sketchDistance"),
  depthInput:$("sketchExtrudeDepth"),addPointButton:$("sketchAddPoint"),solveButton:$("sketchSolve"),
  extrudeButton:$("sketchExtrude"),closeButton:$("sketchEditorClose"),
- contourSelect:$("sketchContourSelect"),contourRole:$("sketchContourRole"),contourParentSelect:$("sketchContourParent"),addContourButton:$("sketchAddContour"),
+ contourSelect:$("sketchContourSelect"),contourRole:$("sketchContourRole"),contourParentSelect:$("sketchContourParent"),addContourButton:$("sketchAddContour"),removeContourButton:$("sketchRemoveContour"),
  addRectangleButton:$("sketchAddRectangle"),addCircleButton:$("sketchAddCircle"),constraintList:$("sketchConstraintList"),addConstraintButton:$("sketchAddConstraint"),
  rectangleWidthInput:$("sketchRectangleWidth"),rectangleHeightInput:$("sketchRectangleHeight"),circleRadiusInput:$("sketchCircleRadius"),
  onExtrude:async(sketch,depthMm)=>{
