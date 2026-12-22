@@ -116,7 +116,7 @@ const m13Editors=mountM13Editors({
  addPathButton:$("m13AddPathPoint"),addStationButton:$("m13AddStation"),saveButton:$("m13EditorSave"),closeButton:$("m13EditorClose")
 });
 const m11ProfileEditor=mountCompoundProfileEditor({
- dialog: $("m11ProfileEditorDialog"),svg:$("m11ProfileCanvas"),ringSelect:$("m11ProfileRingSelect"),roleSelect:$("m11ProfileRole"),
+ dialog: $("m11ProfileEditorDialog"),svg:$("m11ProfileCanvas"),ringSelect:$("m11ProfileRingSelect"),roleSelect:$("m11ProfileRole"),parentSelect:$("m11ProfileParent"),
  pointList:$("m11ProfilePointList"),status:$("m11ProfileStatus"),addPointButton:$("m11ProfileAddPoint"),addRingButton:$("m11ProfileAddRing"),
  removeRingButton:$("m11ProfileRemoveRing"),saveButton:$("m11ProfileSave"),closeButton:$("m11ProfileEditorClose"),
  undoButton:$("m11ProfileUndo"),redoButton:$("m11ProfileRedo")
