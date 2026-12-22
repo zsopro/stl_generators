@@ -10,12 +10,14 @@ A felület minden hibát vagy veszteségi figyelmeztetést konkrét üzenettel j
 | SVG_FILL_TO_OUTLINE | jóváhagyás szükséges | A kitöltésből csak kontúr készül, HATCH kitöltés nem | Csak akkor engedélyezd, ha a kontúrként export megfelelő. |
 | SVG_TRANSPARENCY_LOSS | jóváhagyás szükséges | R2000 nem őrzi meg az SVG átlátszóságát | Csak akkor engedélyezd, ha a teljes fedettség elfogadható. |
 | SVG_TEXT_STYLE_FALLBACK | jóváhagyás szükséges | A forrás betűtípusa/stílusa STANDARD DXF szövegstílusra eshet vissza | Ellenőrizd a szöveget a cél CAD-programban. |
+| SVG_INVISIBLE_OBJECT | blokkoló | A forrásban nem látható objektum DXF-geometriaként megjelenne | Tedd láthatóvá vagy távolítsd el az objektumot. |
 | SVG_EMPTY_GEOMETRY | blokkoló | Nincs exportálható vektorgeometria | Ellenőrizd a fájl tartalmát. |
 | DXF_ENTITY_UNSUPPORTED | blokkoló | Egy feldolgozott objektum nem rendelhető támogatott DXF-entitáshoz | Alakítsd át vagy távolítsd el a megnevezett objektumot. |
 | DXF_PREFLIGHT_FAILED | blokkoló | Az export előtti ellenőrzés hibát talált | A mellékelt részletes hibákat javítsd, majd elemezd újra. |
 | DXF_VERSION | blokkoló | Nem R2000 / AC1015 fejléc | Az exportálót vagy a fájlt ellenőrizd. |
 | DXF_UNITS | blokkoló | A DXF $INSUNITS értéke nem inch | Az export egységjelölését ellenőrizd. |
 | DXF_EOF / DXF_PAIR_COUNT | blokkoló | Hibás vagy csonka DXF szerkezet | Ne használd a fájlt; ismételd meg az exportot. |
+| DXF_SUBCLASS_MARKERS / DXF_TEXT_INVALID / DXF_NO_ENTITIES | blokkoló | Hiányzó R2000 altípusjelölő, hibás szöveg vagy exportálható entitás nélküli fájl | Ellenőrizd a forrás SVG-t; hibás DXF nem tölthető le. |
 | DXF_ENTITY_LAYER / DXF_ENTITY_OWNERSHIP | blokkoló | Hiányzó réteg, handle vagy modelspace owner | Az export szerkezeti hibája; töltsd fel újra a forrást és próbáld újra. |
 | DXF_POLYLINE_VERTEX_COUNT / DXF_COORDINATE_INVALID | blokkoló | Hibás polivonal-pontszám vagy nem véges koordináta | A forrásgeometriát ellenőrizd; hibás DXF nem tölthető le. |
 | DXF_DUPLICATE_HANDLE / DXF_HANDSEED | blokkoló | Ismétlődő vagy hibás R2000 objektumazonosító | Ismételd meg az exportot; a fájl nem tekinthető érvényesnek. |
