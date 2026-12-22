@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSketch, addSketchConstraint, solveSketch } from "../js/parametric3d/sketchConstraints.js";
+import { createSketch, addSketchConstraint, solveSketch, addSketchContour, commitSketchToVectorEngine } from "../js/parametric3d/sketchConstraints.js";
+import { createVectorEngine } from "../js/vector/engine.js";
 
 test("M12 solves horizontal, vertical, distance and fixed constraints", () => {
   const sketch=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:9,y:2}]});
@@ -86,4 +87,45 @@ test("M12 fully constrains a four-edge rectangle from dimensions and orthogonali
   const result=solveSketch(sketch);
   assert.equal(result.solved,true);
   assert.equal(result.status,"fully-constrained");
+});
+
+
+test("M12 adds midpoint and signed horizontal/vertical dimensions while preserving Sketch v1",()=>{
+ const sketch=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:10,y:2},{id:"m",x:4,y:4}]});
+ addSketchConstraint(sketch,{type:"fixed",point:"a",x:0,y:0});
+ addSketchConstraint(sketch,{type:"horizontalDistance",a:"a",b:"b",value:8});
+ addSketchConstraint(sketch,{type:"verticalDistance",a:"a",b:"b",value:0});
+ addSketchConstraint(sketch,{type:"midpoint",a:"a",b:"b",point:"m"});
+ const result=solveSketch(sketch);
+ assert.equal(sketch.schemaVersion,1);
+ assert.equal(result.solved,true);
+ assert.ok(Math.abs(result.sketch.points[1].x-8)<1e-3);
+ assert.ok(Math.abs(result.sketch.points[2].x-4)<1e-3);
+ assert.ok(Math.abs(result.sketch.points[2].y)<1e-3);
+});
+
+test("M12 solves angular, point-on-line and symmetry constraints",()=>{
+ const angular=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:10,y:0},{id:"c",x:0,y:0},{id:"d",x:5,y:5}]});
+ addSketchConstraint(angular,{type:"fixed",point:"a",x:0,y:0});
+ addSketchConstraint(angular,{type:"fixed",point:"b",x:10,y:0});
+ addSketchConstraint(angular,{type:"angle",a:"a",b:"b",c:"c",d:"d",value:90});
+ const angleResult=solveSketch(angular);
+ assert.equal(angleResult.solved,true);
+ const onLine=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:10,y:0},{id:"p",x:4,y:3}]});
+ addSketchConstraint(onLine,{type:"pointOnLine",a:"a",b:"b",point:"p"});
+ assert.equal(solveSketch(onLine).solved,true);
+ const symmetric=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:0,y:10},{id:"c",x:-3,y:4},{id:"d",x:3,y:4}]});
+ addSketchConstraint(symmetric,{type:"symmetric",a:"a",b:"b",c:"c",d:"d"});
+ assert.equal(solveSketch(symmetric).solved,true);
+});
+
+test("M12 commits outer and hole Sketch contours as one validated compound profile",()=>{
+ const sketch=createSketch({contours:[{id:"outer",role:"outer"},{id:"hole",role:"hole",parentContourId:"outer"}],points:[
+  {id:"a",contourId:"outer",x:0,y:0},{id:"b",contourId:"outer",x:20,y:0},{id:"c",contourId:"outer",x:20,y:20},{id:"d",contourId:"outer",x:0,y:20},
+  {id:"e",contourId:"hole",x:5,y:5},{id:"f",contourId:"hole",x:5,y:10},{id:"g",contourId:"hole",x:10,y:10},{id:"h",contourId:"hole",x:10,y:5}
+ ]});
+ const engine=createVectorEngine(),result=commitSketchToVectorEngine(engine,sketch);
+ assert.equal(result.object.type,"compoundPath");
+ assert.equal(result.object.rings.length,2);
+ assert.equal(engine.validate().valid,true);
 });
