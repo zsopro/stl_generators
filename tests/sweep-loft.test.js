@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { buildLoftMesh, buildSweepMesh } from "../js/parametric3d/sweepLoft.js";
 import { validateClosedTriangleMesh } from "../js/parametric3d/geometryValidation.js";
 import { createVectorEngine } from "../js/vector/engine.js";
-import { loftVectorProfilesToScene } from "../js/parametric3d/vectorGeometryIntegration.js";
 
 const square=(size=2)=>({rings:[{role:"outer",points:[[-size,-size],[size,-size],[size,size],[-size,size]]}]});
 const withHole=()=>({rings:[
