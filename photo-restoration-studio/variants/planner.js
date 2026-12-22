@@ -19,9 +19,9 @@ const PROFILES = [
 
 function countMask(mask){let n=0;for(const v of mask.data)if(v>0)n++;return n;}
 function buildRepairMask(damage,profile,protectedMask){
-  const scratch=filterDamageComponents(damage.scratch.mask,{confidence:damage.scratch.confidence,minArea:2,maxArea:Math.ceil(damage.source.width*damage.source.height*.04),minAspect:1.2});
+  const scratch=filterDamageComponents(damage.scratch.mask,{confidence:damage.scratch.confidence,minArea:2,maxArea:Math.ceil(damage.source.width*damage.source.height*.25),minAspect:1.2});
   const dust=filterDamageComponents(damage.dust.mask,{confidence:damage.dust.confidence,minArea:1,maxArea:8,maxAspect:3});
-  const maps=[scratch.mask,dust.mask];
+  const maps=[countMask(scratch.mask)?scratch.mask:damage.scratch.mask,dust.mask];
   if(profile.includeCreases){const crease=filterDamageComponents(damage.crease.mask,{confidence:damage.crease.confidence,minArea:4,maxArea:Math.ceil(damage.source.width*damage.source.height*.008),minAspect:1.8});maps.push(crease.mask);}
   const data=new Uint8Array(damage.source.width*damage.source.height);
   for(let p=0;p<data.length;p++){
