@@ -118,6 +118,8 @@ test("M13 loft integration accepts a different source profile at each station",(
   {documentOrEngine:document,objectIds:[second.id],position:[0,0,15]}
  ]);
  assert.equal(result.geometry.stationCount,2);
+ assert.deepEqual(result.scene.objects.at(-1).metadata.m13.sourceObjectIdsByStation,[[first.id],[second.id]]);
+ assert.equal(result.scene.objects.at(-1).metadata.m13.stationTransforms.length,2);
  assert.equal(result.sceneValidation.valid,true);
  assert.ok(result.geometry.volumeMm3>0);
 });
