@@ -26,6 +26,8 @@ Repository: zsopro/stl_generators
 | PHR-CORE-001 | photo-restoration-studio/core/contracts.js | Közös képadat- és job-szerződések | PHR-PIPE-001, PHR-ACCESS-001 |
 | PHR-ANALYSIS-001 | photo-restoration-studio/analysis/diagnostics.js | Képi diagnosztika és sérülésjelölt-maszk | PHR-PIPE-001 |
 | PHR-PROC-001 | photo-restoration-studio/processing/classical.js | Mediánszűrés, tónusnormalizálás, élesítés, heurisztikus színezés | PHR-VARIANTS-001 |
+| PHR-PROC-ADV-001 | photo-restoration-studio/processing/classicalAdvanced.js | Gamma, percentilis tónusnyújtás, élvédő bilaterális zajcsökkentés, élvédő élesítés, maszkolt operátor | PHR-12, PHR-13, PHR-TEST-ADV-001 |
+| PHR-SPEC-CLASSICAL-019 | docs/photo-restoration-studio/PHR-12-19-CLASSICAL-ROADMAP.md | AI nélküli algoritmusmotor szakaszterve és elfogadási kapui | PHR-12–19 |
 | PHR-TILES-001 | photo-restoration-studio/processing/tiles.js | Overlap-alapú csempézett képfeldolgozás | PHR-PIPE-001 |
 | PHR-DETAIL-001 | photo-restoration-studio/editors/detailedRepair.js | Javítómaszk, ecset és maszkolt mediánjavítás | PHR-ACCESS-001 |
 | PHR-EXPERT-001 | photo-restoration-studio/editors/expertDocument.js | Nem roncsoló rétegmodell, undo/redo | PHR-ACCESS-001 |
@@ -39,6 +41,7 @@ Repository: zsopro/stl_generators
 | PHR-CONTROLLER-001 | photo-restoration-studio/ui/controller.js | Képbetöltés, feldolgozás, A/B/C megjelenítés | PHR-PIPE-001, PHR-ACCESS-001, PHR-EXPORT-001 |
 | PHR-TEST-002 | tests/photo-restoration-phr01-11.test.js | PHR-01–11 algoritmus- és hozzáférési regresszió | PHR-ANALYSIS-001, PHR-PROC-001, PHR-PIPE-001 |
 | PHR-TEST-003 | tests/photo-restoration-advanced.test.js | PHR-06–08 csempézés, részletes maszk és szakértői history teszt | PHR-TILES-001, PHR-DETAIL-001, PHR-EXPERT-001 |
+| PHR-TEST-ADV-001 | tests/photo-restoration-classical-advanced.test.js | PHR-12–13 klasszikus tónus-, zaj- és maszkolási regresszió | PHR-PROC-ADV-001 |
 | PHR-SPEC-011 | docs/photo-restoration-studio/PHR-01-11-megvalositas.md | PHR-01–11 megvalósítási státusz és korlátok | PHR-ROADMAP-001 |
 | PHR-ROADMAP-001 | docs/photo-restoration-studio/PHR-ROADMAP.md | Szakaszok, kimenetek, tesztkapuk | PHR-SPEC-000, PHR-SPEC-011 |
 | PHR-TEST-001 | tests/photo-restoration-phr00.test.js | PHR-00 UI-, navigációs és fejléc-regresszió | HTML, headerConfigs, PlatformHeader |
