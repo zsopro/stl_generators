@@ -10,7 +10,7 @@
 | PHR-05 | Minőség | Quality Gate, manifest | quality |
 | PHR-06 | Teljesítmény | Worker protokoll | worker |
 | PHR-07 | Részletes | photo.detail capability | entitlement |
-| PHR-08 | Szakértői | photo.expert capability | entitlement |
+| PHR-08 | Szakértői | Rétegalapú interaktív szerkesztő; jelenleg csak „később fizetős” jelölés, webes költözéskor megvalósítandó | editor + entitlement |
 | PHR-09 | Export | PNG + manifest | export |
 | PHR-10 | Regresszió | motor- és integrációs tesztek | npm tests |
 | PHR-11 | Kiadás | hozzáférés- és adatkezelési határok | entitlement |

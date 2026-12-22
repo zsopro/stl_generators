@@ -55,3 +55,8 @@
 .prs-result-card button{border:1px solid var(--ds-border);border-radius:8px;padding:8px 12px;background:var(--ds-bg-raised);color:var(--ds-text);cursor:pointer}
 .prs-log-entry{font-size:.72rem!important;color:var(--ds-text-muted);padding:4px 0!important}
 @media(max-width:850px){.prs-result-grid{grid-template-columns:1fr}.prs-variant-grid{grid-template-columns:1fr}}
+
+/* File-ID: PHR-UI-CSS-003 | PHR-08 future paid expert editor marker */
+.prs-expert-roadmap{margin-top:18px;padding:18px;border:1px dashed #8063b6;border-radius:16px;background:linear-gradient(135deg,rgba(86,65,130,.16),rgba(36,68,104,.12))}
+.prs-expert-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.prs-expert-head h2{margin:5px 0;font-size:1.05rem}.prs-expert-head p,.prs-expert-note{color:var(--ds-text-muted);font-size:.8rem;line-height:1.55;margin:5px 0 10px}.prs-paid-label{flex:0 0 auto;padding:7px 10px;border:1px solid #a17bdb;border-radius:999px;color:#d9c7ff;background:#352654;font-size:.67rem;font-weight:850;letter-spacing:.05em}.prs-expert-roadmap ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 22px;padding-left:19px;color:var(--ds-text);font-size:.78rem;line-height:1.5}.prs-expert-note{padding:10px 12px;border-left:3px solid #9a72e8;background:rgba(139,92,246,.07)}
+@media(max-width:560px){.prs-expert-head{display:block}.prs-paid-label{display:inline-flex;margin-top:8px}.prs-expert-roadmap ul{grid-template-columns:1fr}}

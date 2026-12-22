@@ -20,8 +20,8 @@ Repository: zsopro/stl_generators
 
 | File-ID | Útvonal | Felelősség | Kapcsolatok |
 |---|---|---|---|
-| PHR-UI-HTML-001 | photo-restoration-studio/index.html | Oldalstruktúra, fejléc bootstrap, képbetöltő és eredmény UI | PHR-UI-CSS-001, PHR-UI-JS-001, PlatformHeader |
-| PHR-UI-CSS-001 | photo-restoration-studio/photo-restoration-studio.css | PHR-specifikus layout és vezérlőstílusok | HTML, design tokens, sharedStudioSkin, studioHeader, platform-brand |
+| PHR-UI-HTML-001 | photo-restoration-studio/index.html | Oldalstruktúra, fejléc bootstrap, képbetöltő, eredmény UI és PHR-08 később fizetős jelölés | PHR-UI-CSS-001, PHR-UI-CSS-003, PHR-UI-JS-001, PlatformHeader |
+| PHR-UI-CSS-001 | photo-restoration-studio/photo-restoration-studio.css | PHR-specifikus layout és vezérlőstílusok | HTML, design tokens, sharedStudioSkin, studioHeader, platform-brand |\n| PHR-UI-CSS-003 | photo-restoration-studio/photo-restoration-studio.css | PHR-08 később fizetős szakértői szakasz jelölésének stílusa | PHR-UI-HTML-001, PHR-SPEC-011 |
 | PHR-UI-JS-001 | photo-restoration-studio/photo-restoration-studio.js | PHR-00 legacy UI controller (nem betöltött kompatibilitási fájl) | PHR-UI-HTML-001 |
 | PHR-CORE-001 | photo-restoration-studio/core/contracts.js | Közös képadat- és job-szerződések | PHR-PIPE-001, PHR-ACCESS-001 |
 | PHR-ANALYSIS-001 | photo-restoration-studio/analysis/diagnostics.js | Képi diagnosztika és sérülésjelölt-maszk | PHR-PIPE-001 |
