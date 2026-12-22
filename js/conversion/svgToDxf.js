@@ -81,7 +81,7 @@ export function validateDxf(content,analysis){
  const version=variable("$ACADVER"),units=variable("$INSUNITS");
  if(!version||version[0]!=="1"||version[1]!=="AC1015")issues.push({severity:"blocking",code:"DXF_VERSION",message:"A DXF fejléc nem R2000 (AC1015)."});
  if(!units||units[0]!=="70"||units[1]!=="1")issues.push({severity:"blocking",code:"DXF_UNITS",message:"A DXF $INSUNITS változója nem inch (1)."});
- if(!has(0,"EOF"))issues.push({severity:"blocking",code:"DXF_EOF",message:"Hiányzik a DXF lezáró EOF rekordja."});
+ if(!pairs.length||pairs.at(-1)[0]!=="0"||pairs.at(-1)[1]!=="EOF")issues.push({severity:"blocking",code:"DXF_EOF",message:"A DXF fájl utolsó rekordja nem a lezáró EOF."});
  const entities=[];let inEntities=false,current=null;
  for(const pairValue of pairs){
   const [code,value]=pairValue;
