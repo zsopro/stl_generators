@@ -1,5 +1,13 @@
 import {test,expect} from "@playwright/test";
 test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem("stlGeneratorsDevSession","active"));});
+test("Android-compatible file input exposes device files and rejects non-SVG formats",async({page})=>{
+ await page.goto("/svg-to-dxf.html");
+ await expect(page.locator("#svgFile")).toHaveAttribute("accept","*/*");
+ await expect(page.locator("#openSvg")).toHaveText("SVG-fájl kiválasztása");
+ await page.locator("#svgFile").setInputFiles({name:"photo.png",mimeType:"image/png",buffer:Buffer.from("not-an-svg")});
+ await expect(page.locator("#status")).toContainText("A kiválasztott fájl nem SVG");
+ await expect(page.locator("#analyze")).toBeDisabled();
+});
 test("SVG to DXF page imports, analyzes and downloads a dimension-verified R2000 inch file",async({page})=>{
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("/svg-to-dxf.html");
