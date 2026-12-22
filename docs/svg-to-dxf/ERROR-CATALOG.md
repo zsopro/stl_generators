@@ -21,6 +21,7 @@ A felület minden hibát vagy veszteségi figyelmeztetést konkrét üzenettel j
 | DXF_ENTITY_LAYER / DXF_ENTITY_OWNERSHIP | blokkoló | Hiányzó réteg, handle vagy modelspace owner | Az export szerkezeti hibája; töltsd fel újra a forrást és próbáld újra. |
 | DXF_POLYLINE_VERTEX_COUNT / DXF_COORDINATE_INVALID | blokkoló | Hibás polivonal-pontszám vagy nem véges koordináta | A forrásgeometriát ellenőrizd; hibás DXF nem tölthető le. |
 | DXF_DUPLICATE_HANDLE / DXF_HANDSEED | blokkoló | Ismétlődő vagy hibás R2000 objektumazonosító | Ismételd meg az exportot; a fájl nem tekinthető érvényesnek. |
+| DXF_GEOMETRY_EXTENTS_UNAVAILABLE | blokkoló | A fizikai kiterjedés nem mérhető vissza a DXF-ből | Ne használd a fájlt; ellenőrizd a geometriát és próbáld újra. |
 | DXF_GEOMETRY_EXTENTS_MISMATCH | blokkoló | A visszaolvasott geometriai kiterjedés eltér a forrástól | A letöltés blokkolva marad; ellenőrizd a transzformációkat és mértékegységeket. |
 | DXF_VALIDATION_FAILED | blokkoló | Az elkészült DXF nem ment át az export utáni ellenőrzésen | A mellékelt hibakódok szerint javítsd a forrást vagy jelezd a hibát. |
 
