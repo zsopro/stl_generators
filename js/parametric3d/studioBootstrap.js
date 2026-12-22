@@ -210,6 +210,7 @@ const sketchEditor=mountSketchEditor({
  extrudeButton:$("sketchExtrude"),closeButton:$("sketchEditorClose"),
  contourSelect:$("sketchContourSelect"),contourRole:$("sketchContourRole"),addContourButton:$("sketchAddContour"),
  addRectangleButton:$("sketchAddRectangle"),addCircleButton:$("sketchAddCircle"),constraintList:$("sketchConstraintList"),addConstraintButton:$("sketchAddConstraint"),
+ rectangleWidthInput:$("sketchRectangleWidth"),rectangleHeightInput:$("sketchRectangleHeight"),circleRadiusInput:$("sketchCircleRadius"),
  onExtrude:async(sketch,depthMm)=>{
   if(sketch.points.length<3)throw new Error("A zárt profil legalább három pontot igényel.");
   const engine=createVectorEngine();
