@@ -5,9 +5,9 @@
 import {createSketch,addSketchPoint,addSketchContour,addSketchConstraint,solveSketch} from "./sketchConstraints.js";
 const NS="http://www.w3.org/2000/svg",clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const labels={coincident:"Egybeeső",horizontal:"Vízszintes",vertical:"Függőleges",distance:"Távolság",fixed:"Rögzített",equalLength:"Egyenlő hossz",parallel:"Párhuzamos",perpendicular:"Merőleges",midpoint:"Felezőpont",horizontalDistance:"Vízszintes méret",verticalDistance:"Függőleges méret",angle:"Szög",pointOnLine:"Pont az egyenesen",collinear:"Egy egyenesben",symmetric:"Szimmetrikus"};
-export function mountSketchEditor({dialog,svg,pointList,status,constraintType,distanceInput,depthInput,addPointButton,solveButton,extrudeButton,closeButton,contourSelect=null,contourRole=null,contourParentSelect=null,addContourButton=null,removeContourButton=null,addRectangleButton=null,addCircleButton=null,constraintList=null,addConstraintButton=null,rectangleWidthInput=null,rectangleHeightInput=null,circleRadiusInput=null}={}) {
+export function mountSketchEditor({dialog,svg,pointList,status,constraintType,distanceInput,depthInput,addPointButton,solveButton,extrudeButton,closeButton,contourSelect=null,contourRole=null,contourParentSelect=null,addContourButton=null,removeContourButton=null,addRectangleButton=null,addCircleButton=null,constraintList=null,addConstraintButton=null,rectangleWidthInput=null,rectangleHeightInput=null,circleRadiusInput=null,onExtrude=null}={}) {
  const required={dialog,svg,pointList,status,constraintType,distanceInput,depthInput,addPointButton,solveButton,extrudeButton,closeButton};
- if(Object.values(required).some(v=>!v))throw new TypeError("M12: hiányos Sketch Editor felület.");
+ if(Object.values(required).some(v=>!v)||typeof onExtrude!=="function")throw new TypeError("M12: hiányos Sketch Editor felület vagy extrudálási művelet.");
  let sketch=createSketch({name:"Interaktív CAD Sketch"}),selected=[],adding=false,dragId=null,lastResult=null,commitHandler=null,activeContourId=sketch.contours[0].id,nextPointNumber=1;
  const pointById=id=>sketch.points.find(point=>point.id===id);
  const contour=()=>sketch.contours.find(item=>item.id===activeContourId)||sketch.contours[0];
