@@ -55,7 +55,6 @@ test("M13 rejects self-degenerate section data and non-finite path coordinates",
   assert.throws(()=>buildSweepMesh(square(),[[0,0,0],[1,0,Infinity]]),/finite/);
 });
 
-import { createVectorEngine } from "../js/vector/engine.js";
 import { sweepVectorProfileToScene, loftVectorProfilesToScene } from "../js/parametric3d/vectorGeometryIntegration.js";
 
 test("M13 vector-profile sweep and loft produce validated Parametric Scenes",()=>{
