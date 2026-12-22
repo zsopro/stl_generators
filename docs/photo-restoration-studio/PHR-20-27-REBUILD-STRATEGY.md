@@ -200,3 +200,32 @@ Feladatok:
 PHR-20 → PHR-21 → PHR-22 → PHR-23 → PHR-24 → PHR-25 → PHR-26 → PHR-27.
 
 Egy szakasz csak akkor jelölhető késznek, ha a kód, teszt, UI-integráció (ha érintett), dokumentáció és CI egyaránt igazolt.
+
+
+## Megvalósítási napló – 2026-12-22
+
+### Kódban elkészült első implementációk
+- PHR-20: többirányú, width-aware karcjelölt-detektor; sötét és világos szintetikus karc teszt.
+- PHR-21: 8-kapcsolatú komponensanalízis és komponensszűrés; a komponensmaszk számításából eltávolítva a fölösleges kvadratikus keresés.
+- PHR-22: lokális javítás távolság szerinti többoldali mintavételezéssel; maszkon kívüli pixelek és alpha megőrzése tesztelve.
+- PHR-23: korlátozott, forrásból vett patch-exemplar javító API; csak explicit `repairStrategy: "patch"` esetén és kis C-maszkra használható.
+- PHR-24: explicit téglalap/poligon védőmaszk-generátor. Automatikus arcfelismerés NINCS; ezt a UI is jelzi.
+- PHR-25: explicit maszkokkal működő, palettaalapú színező API. A régi kapcsoló globális heurisztikus tónusszínezés maradt, ezt a UI pontosan megnevezi.
+- PHR-26: ground-truth alapú sérült/ép terület MAE mérőszám és regressziós teszt.
+- PHR-27: A/B/C automatikus feldolgozás Web Workerbe került, fallback maradt Worker nélküli környezetre; kép törlése megszakítja a futó Workert.
+- A globális tónusnormalizálás kikerült az alapértelmezett A/B/C folyamatból; külön opt-in maradt.
+- A geometriai megőrzési kapu UI-felirata elválik a tényleges restaurálási eredményességtől.
+
+### Új tesztfájl
+`tests/photo-restoration-rebuild.test.js` – PHR-21, PHR-23, PHR-24, PHR-25 és PHR-26 egység/regressziós tesztek. A `test:photo-restoration` script része.
+
+### Még nem igazolt / további szükséges munka
+- GitHub Actions teljes tesztfutás eredménye még függőben van.
+- A Worker tényleges böngészős futása és mobil memória/performance tesztje még nincs igazolva.
+- A UI nem tartalmaz ecsetes/poligon kézi maszkrajzolót; a védő- és színezőmaszk jelenleg programozott API-n keresztül adható meg.
+- Nincs automatikus arcfelismerés vagy szemantikus szegmentálás.
+- Nincs hiteles, valós fényképeken kalibrált golden corpus; a jelenlegi fixture tesztek szintetikusak.
+- A patch repair még kísérleti, korlátozott, és nem bizonyít textúrahelyreállítást minden képtípuson.
+- A régi automatikus színezőkapcsoló továbbra is globális színtónus-becslés; a szemantikus API csak explicit maszkokkal működik.
+
+**Státusz:** a PHR-20–27 modulok első implementációja és egységtesztjeinek egy része elkészült. A teljes PHR-27 elfogadás nem jelölhető késznek, amíg a CI, böngészős Worker-teszt, UI maszkszerkesztés és golden corpus nem igazolt.
