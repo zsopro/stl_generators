@@ -23,7 +23,7 @@ initializePlatformHeader("photoRestoration");
 <main class="prs-shell editor-main">
   <section class="prs-intro">
     <div><span class="prs-kicker">MŰHELY / KÉP / HELYREÁLLÍTÁS</span><h1>Képjavító Studio</h1><p>Régi, sérült, fakó vagy rosszul lefotózott fényképek helyreállításának munkafelülete.</p></div>
-    <span class="prs-phase">PHR-01–11 · AUTOMATIKUS HELYREÁLLÍTÁS</span>
+    <span class="prs-phase">PHR-20–27 · KLASSZIKUS RESTAURÁLÓ MOTOR</span>
   </section>
   <section class="prs-workspace">
     <aside class="prs-panel">
@@ -33,9 +33,9 @@ initializePlatformHeader("photoRestoration");
       <p id="photoFileName" class="prs-muted">Még nincs betöltött kép.</p>
       <div class="prs-divider"></div>
       <h2>2. Automatikus javítás</h2>
-      <p class="prs-help">Válaszd ki, milyen változtatásokat szeretnél. Az eredeti képkivágás és kompozíció megőrzése alapkövetelmény.</p>
+      <p class="prs-help">Válaszd ki a műveleteket. Az eredeti képkivágás és kompozíció megmarad. Az automatikus arc- és szemantikai felismerés jelenleg nem része a klasszikus motornak; védett maszkot a feldolgozó API fogad.</p>
       <label class="prs-toggle"><span><b>Képjavítás és helyreállítás</b><small>Karcok, repedések, gyűrődések, foltok és fényképezési hibák.</small></span><input id="repairToggle" type="checkbox" checked></label>
-      <label class="prs-toggle"><span><b>Fekete-fehér kép színezése</b><small>Természetes színek becslése, az eredeti képtartalom megtartásával.</small></span><input id="colorizeToggle" type="checkbox"></label>
+      <label class="prs-toggle"><span><b>Fekete-fehér kép színezése</b><small>Globális színtónus-becslés; nem objektumfelismerő színezés, az eredeti színek nem állíthatók vissza biztosan.</small></span><input id="colorizeToggle" type="checkbox"></label>
       <label class="prs-toggle"><span><b>Részletgazdagság javítása</b><small>Zajcsökkentés, élesség és részletkiemelés.</small></span><input id="detailToggle" type="checkbox" checked></label>
       <div class="prs-divider"></div>
       <button id="startRepair" class="prs-primary" type="button" disabled>Automatikus javítás indítása</button>
@@ -50,13 +50,13 @@ initializePlatformHeader("photoRestoration");
       <section class="prs-variants">
         <div class="prs-section-heading"><div><h2>Automatikus eredmények</h2><p>Három összehasonlítható változat készül majd.</p></div><span class="prs-phase">A / B / C</span></div>
         <div id="phrVariantResults" class="prs-result-grid" aria-live="polite"></div><div class="prs-variant-grid">
-          <article class="prs-variant"><span class="prs-variant-letter">A</span><div><b>Természetes</b><small>Visszafogott, hű helyreállítás</small></div><span class="prs-pending">PHR-01</span></article>
+          <article class="prs-variant"><span class="prs-variant-letter">A</span><div><b>Természetes</b><small>Visszafogott, hű helyreállítás</small></div><span class="prs-pending">PHR-27</span></article>
           <article class="prs-variant"><span class="prs-variant-letter">B</span><div><b>Kiegyensúlyozott</b><small>Részletek és tónusok egyensúlya</small></div><span class="prs-pending">PHR-01</span></article>
           <article class="prs-variant"><span class="prs-variant-letter">C</span><div><b>Részletgazdag</b><small>Erősebb, de ellenőrzött javítás</small></div><span class="prs-pending">PHR-01</span></article>
         </div>
       </section>
       <section class="prs-progress">
-        <div class="prs-section-heading"><div><h2>Feldolgozási folyamat</h2><p>A közös Operation Progress modulhoz előkészített nézet.</p></div><span class="prs-phase">ELŐKÉSZÍTVE</span></div>
+        <div class="prs-section-heading"><div><h2>Feldolgozási folyamat</h2><p>A háttérben futó feldolgozás lépései és állapotai.</p></div><span class="prs-phase">ELŐKÉSZÍTVE</span></div>
         <div id="phrLiveLog" class="prs-log" aria-live="polite"></div><div class="prs-log">
           <p><i class="done"></i><span>PHR-00 architektúra és modulhatárok rögzítése</span><b>Kész</b></p>
           <p><i class="done"></i><span>Meglévő képelemző és Worker komponensek feltárása</span><b>Kész</b></p>
