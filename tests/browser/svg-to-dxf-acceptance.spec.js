@@ -36,3 +36,22 @@ test("unsupported external SVG image produces a concrete blocking diagnostic",as
  await expect(page.locator("#report")).toContainText("külső kép kimaradt");
  await expect(page.locator("#status")).toContainText("export blokkolt");
 });
+
+test("invisible geometry is blocked instead of becoming a visible DXF line",async({page})=>{
+ await page.goto("/svg-to-dxf.html");
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm" viewBox="0 0 10 10"><path id="hidden-path" d="M1 1 L9 9" fill="none" stroke="none"/></svg>';
+ await page.locator("#svgFile").setInputFiles({name:"hidden.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
+ await page.locator("#analyze").click();
+ await expect(page.locator("#export")).toBeDisabled();
+ await expect(page.locator("#report")).toContainText("SVG_INVISIBLE_OBJECT");
+ await expect(page.locator("#report")).toContainText("nem látható");
+});
+test("alpha transparency loss is disclosed and requires acknowledgement",async({page})=>{
+ await page.goto("/svg-to-dxf.html");
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="#33669980"/></svg>';
+ await page.locator("#svgFile").setInputFiles({name:"alpha.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
+ await page.locator("#analyze").click();
+ await expect(page.locator("#lossyConsentWrap")).toBeVisible();
+ await expect(page.locator("#report")).toContainText("SVG_TRANSPARENCY_LOSS");
+ await expect(page.locator("#export")).toBeDisabled();
+});
