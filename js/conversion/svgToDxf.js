@@ -50,7 +50,7 @@ function blocks(){
 function objects(){
  return pair(0,"SECTION")+pair(2,"OBJECTS")+pair(0,"DICTIONARY")+pair(5,"C")+pair(330,"0")+pair(100,"AcDbDictionary")+pair(280,0)+pair(281,1)+pair(0,"ENDSEC");
 }
-function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,+body);
+function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,body);
  if(o.type==="text")return add("TEXT",pair(100,"AcDbText")+pair(10,n(o.x))+pair(20,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(30,0)+pair(40,n(Math.max(.1,Number(o.fontSize)||12)))+pair(1,esc(o.text))+pair(50,-(Number(o.rotation)||0))+pair(7,"STANDARD")+pair(72,o.textAnchor==="middle"?1:o.textAnchor==="end"?2:0)+pair(73,0)+pair(11,n(o.x))+pair(21,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(31,0));
  if(o.type==="image"){issues.push({severity:"blocking",code:"SVG_IMAGE_UNSUPPORTED",element:"image",message:"A beágyazott raszterkép nem alakítható át vektoros DXF-entitássá.",action:"Távolítsd el a képet, vagy előbb vektorizáld."});return "";}
  if(o.type==="compoundPath"){let out="";for(const ring of o.rings||[]){const pts=flatten(ring.points||[],true);if(pts.length<2)continue;let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,1)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));out+=add("LWPOLYLINE",body);}return out;}
