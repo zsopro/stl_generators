@@ -8,6 +8,7 @@ import { protectRegions } from "../processing/maskOps.js";
 import { evaluateQuality } from "../quality/quality-gate.js";
 import { confidenceMap } from "../quality/preservation.js";
 import { colorizeWithMasks } from "../colorization/semanticColorizer.js";
+import { repairWithSourcePatches } from "../processing/patchRepair.js";
 import { filterDamageComponents } from "../analysis/damageComponents.js";
 
 const PROFILES = [
@@ -50,11 +51,9 @@ export function createVariants(source,options={}){
     const candidateMask=buildRepairMask(damage,profile,protectedMask);
     const candidatePixels=countMask(candidateMask),candidateRatio=candidatePixels/(source.width*source.height);
     if(options.repair!==false&&candidatePixels){
-      repair=repairMaskedLocal(image,candidateMask,{
-        radius:profile.radius,
-        maxMaskedRatio:profile.maxMaskedRatio,
-        protectedMask
-      });
+      repair=options.repairStrategy==="patch"&&profile.id==="C"&&candidatePixels<=1200
+        ?repairWithSourcePatches(image,candidateMask,{patchRadius:1,searchRadius:10,maxMaskedRatio:Math.min(profile.maxMaskedRatio,.002),maxMeanError:24})
+        :repairMaskedLocal(image,candidateMask,{radius:profile.radius,maxMaskedRatio:profile.maxMaskedRatio,protectedMask});
       if(repair.accepted)image=repair.image;
     }
     if(options.detail!==false){
@@ -67,7 +66,7 @@ export function createVariants(source,options={}){
     let colorization=null;
     if(options.colorize&&options.colorMasks){colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;}
     else if(options.colorize){image=colorizeHeuristic(image,.12);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
-    const repairedPixels=repair?.accepted&&repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0;
+    const repairedPixels=repair?.accepted?(repair.reconstructedPixels??(repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0)):0;
     const quality=evaluateQuality(source,image);
     const changedPixels=countChangedPixels(source,image);
     return {
