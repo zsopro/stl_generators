@@ -193,6 +193,32 @@ test("M11 linked profile UI marks edits stale and regenerates the same scene mes
 });
 
 
+test("M12 CAD Sketch builds a compound solid with a circular hole and dimension constraints",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#sketchRectangleBtn").click();
+ await page.locator("#sketchAddRectangle").click();
+ await page.locator("#sketchContourRole").selectOption("hole");
+ await page.locator("#sketchAddContour").click();
+ await page.locator("#sketchAddCircle").click();
+ await expect(page.locator("#sketchContourSelect option")).toHaveCount(2);
+ await expect(page.locator("#sketchPointList button")).toHaveCount(52);
+ await page.locator("#sketchPointList button").nth(0).click();
+ await page.locator("#sketchPointList button").nth(1).click();
+ await page.locator("#sketchConstraintType").selectOption("horizontalDistance");
+ await page.locator("#sketchDistance").fill("50");
+ await page.locator("#sketchAddConstraint").click();
+ await expect(page.locator("#sketchConstraintList .sketch-constraint-row")).toHaveCount(5);
+ await page.locator("#sketchSolve").click();
+ await expect(page.locator("#sketchExtrude")).toBeEnabled();
+ await page.locator("#sketchExtrudeDepth").fill("8");
+ await page.locator("#sketchExtrude").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeHidden();
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
+});
+
 test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles, preflights and exports",async({page})=>{
  const pageErrors=[];
  page.on("pageerror",error=>pageErrors.push(error.message));
