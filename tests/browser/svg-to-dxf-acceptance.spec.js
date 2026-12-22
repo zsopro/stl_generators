@@ -13,7 +13,7 @@ test("SVG to DXF page imports, analyzes and downloads a dimension-verified R2000
  expect(download.suggestedFilename()).toBe("basic.dxf");
  const stream=await download.createReadStream();let chunks=[];for await(const chunk of stream)chunks.push(chunk);
  const dxf=Buffer.concat(chunks).toString("utf8");
- expect(dxf).toContain("AC1015");expect(dxf).toContain("$INSUNITS");expect(dxf).toContain("LWPOLYLINE");expect(dxf).toContain("AcDbPolyline");expect(dxf).toContain("420");expect(dxf.trim().endsWith("EOF")).toBe(true);
+ expect(dxf).toContain("AC1015");expect(dxf).toContain("$INSUNITS");expect(dxf).toContain("LWPOLYLINE");expect(dxf).toContain("AcDbPolyline");expect(dxf).toContain("SVG_12ABEF");expect(dxf.trim().endsWith("EOF")).toBe(true);
  await expect(page.locator("#status")).toContainText("geometriai ellenőrzés sikeres");
  await expect(page.locator("#report")).toContainText("0,02 mm tolerancián belül");
  expect(pageErrors).toEqual([]);
