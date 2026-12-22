@@ -257,9 +257,10 @@
         },
         {
           "id": "convert-svg-dxf",
-          "label": "SVG ↔ DXF konverter",
-          "desc": "Vektoros rajzok importja és exportja.",
-          "status": "planned"
+          "label": "SVG → DXF konverter",
+          "desc": "SVG rajzok elemzése, geometriai előnézete és DXF R2000 exportja, részletes hibadiagnosztikával.",
+          "status": "live",
+          "href": "svg-to-dxf.html"
         },
         {
           "id": "convert-raster-vector",
