@@ -229,3 +229,13 @@ Egy szakasz csak akkor jelölhető késznek, ha a kód, teszt, UI-integráció (
 - A régi automatikus színezőkapcsoló továbbra is globális színtónus-becslés; a szemantikus API csak explicit maszkokkal működik.
 
 **Státusz:** a PHR-20–27 modulok első implementációja és egységtesztjeinek egy része elkészült. A teljes PHR-27 elfogadás nem jelölhető késznek, amíg a CI, böngészős Worker-teszt, UI maszkszerkesztés és golden corpus nem igazolt.
+
+
+### Kiegészítés – manuális védőmaszk UI és CI (2026-12-22)
+- A Photo Restoration Studio UI most már lehetővé teszi, hogy a felhasználó egérrel vagy érintéssel téglalap alakú védett régiókat jelöljön ki az eredeti képen.
+- A védőmaszk a Worker üzenetben a pipeline-hoz kerül; a végső A/B/C képen a védett pixeleket az eredeti forrásból visszaállítjuk, így a zajszűrés, élesítés és színezési heurisztika sem módosítja őket.
+- A védőoverlay a megjelenített méretben renderel, nem foglal még egy teljes felbontású RGBA puffert.
+- Új regressziós teszt ellenőrzi, hogy az A/B/C minden védett pixelét bitpontosan megőrzi.
+- A külön Photo Restoration Studio GitHub Actions workflow a `5fd27aeb99e6d5d78cd8bb38dad91cc9d5727065` commiton sikeres: szintaxisellenőrzés és a teljes `test:photo-restoration` script zöld.
+
+**Elfogadási korlát:** a sikeres automatizált teszt nem helyettesíti a valós böngészős, mobilos és valós fényképes vizuális elfogadást. Automatikus arc- és objektumfelismerés nincs; a védelmet a felhasználó jelöli ki. A szemantikus színezőmotor API-szinten rendelkezésre áll, de a kézi színmaszk-festő UI még nem készült el. A patch javító kísérleti és külön bekapcsolandó.
