@@ -223,3 +223,10 @@ Minden új fájl, átnevezés, áthelyezés vagy törlés után ezt a térképet
 - `tests/vector-to-compound-profile.test.js` – konverziós regressziók (téglalap, lekerekített téglalap, ellipszis, compoundPath-lyukak, polygon, Bézier, nyitott profil elutasítása).
 - `js/vector/editor.js` – a konverziós adapter használata a 3D átadás előtt.
 - `package.json` – új teszt a `test:vector-engine` csomagban.
+
+
+## M11–M13 CAD profile workflow
+- `../js/parametric3d/compoundProfileEditor.js` – multiple outer rings and holes, parent contour selection, source profile undo/redo.
+- `../js/parametric3d/sketchConstraints.js` and `../js/parametric3d/sketchEditor.js` – multi-contour CAD Sketch, editable rectangle/circle primitives, dimensional and geometric constraints, Manifold extrusion.
+- `../js/parametric3d/m13Editors.js` – visual Sweep path editor and Loft stations with independent source profile selection.
+- `../js/parametric3d/vectorGeometryIntegration.js` – per-station Loft source provenance stored in Parametric Scene metadata.
