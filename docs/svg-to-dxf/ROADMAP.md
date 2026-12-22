@@ -9,7 +9,14 @@
 - Konverzió előtti preflight és export utáni DXF-validálás kötelező.
 - Meglévő SVG-import és geometriai modulok újrahasznosítása; nincs párhuzamos parser.
 
-## Megvalósítási állapot (2026-12-22)\n- SDX-01: megvalósítva – önálló oldal, fájlbetöltés, standard fejléc, mobil stílus.\n- SDX-02: első változat – SVG méret, objektumtípusok, azonosítók és parser figyelmeztetések.\n- SDX-03: megvalósítva – SVG előnézet miniatűrben és nagy viewerben.\n- SDX-04: első változat – R2000 ASCII DXF, inch egység, színalapú rétegek, polivonal és szöveg entitások.\n- SDX-05: első változat – fejléc, egység, entitás és EOF validálás.\n- SDX-06: megvalósítva – letöltés csak sikeres validálás után, strukturált hibaüzenetek.\n- SDX-07: regressziós tesztcsomag bekerült az npm tesztfolyamatba; GitHub Actions futási eredmény még nem érkezett vissza.\n\n## Fejlesztési szakaszok
+## Megvalósítási állapot (2026-12-22)
+- SDX-01: megvalósítva – önálló oldal, fájlbetöltés, standard fejléc, mobil stílus.
+- SDX-02: első változat – SVG méret, objektumtípusok, azonosítók és parser figyelmeztetések.
+- SDX-03: megvalósítva – SVG előnézet miniatűrben és nagy viewerben.
+- SDX-04: első változat – R2000 ASCII DXF, inch egység, színalapú rétegek, polivonal és szöveg entitások.
+- SDX-05: első változat – fejléc, egység, entitás és EOF validálás.
+- SDX-06: megvalósítva – letöltés csak sikeres validálás után, strukturált hibaüzenetek.
+- SDX-07: regressziós tesztcsomag bekerült az npm tesztfolyamatba; GitHub Actions futási eredmény még nem érkezett vissza.\n\n## Fejlesztési szakaszok
 1. SDX-01 – Fájlimport és felület: SVG kiválasztás, fájlnév, miniatűr, standard platform fejléc, mobilnézet.
 2. SDX-02 – SVG elemzés: méretek, viewBox, objektumszám/típusok, nyitott és zárt kontúrok, transzformációk, figyelmeztetések.
 3. SDX-03 – 2D viewer: SVG geometria előnézete.
