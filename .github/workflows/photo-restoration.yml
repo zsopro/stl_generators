@@ -1,0 +1,29 @@
+name: Photo Restoration Studio
+on:
+  push:
+    branches: [feature/multicolor-3mf]
+    paths:
+      - "photo-restoration-studio/**"
+      - "tests/photo-restoration-*.test.js"
+      - "package.json"
+      - ".github/workflows/photo-restoration.yml"
+  pull_request:
+    paths:
+      - "photo-restoration-studio/**"
+      - "tests/photo-restoration-*.test.js"
+      - "package.json"
+      - ".github/workflows/photo-restoration.yml"
+jobs:
+  photo-restoration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Syntax-check restoration modules
+        run: |
+          find photo-restoration-studio -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Run restoration regression and golden-fixture tests
+        run: npm run test:photo-restoration
