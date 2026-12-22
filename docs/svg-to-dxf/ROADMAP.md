@@ -25,5 +25,6 @@ Minden hiba strukturált: code, severity, element, message, action. A felhaszná
 - Bézier-kontúrok első körben toleranciával mintavételezett LWPOLYLINE entitásként kerülnek át, nem valódi SPLINE-ként.
 - Beágyazott raszterképek és a parser által jelzett, nem megőrizhető SVG-funkciók blokkolják az exportot.
 - A szöveg DXF TEXT entitásként kerül át; a betűtípus-helyettesítés CAD-alkalmazásonként eltérhet.
-- Az első változat színalapú rétegeket hoz létre; az SVG csoporthierarchia külön fejlesztés.\n- A kitöltött alakzatok első körben kontúrként kerülnek át; ezt a felület külön jelzi, és a felhasználó kifejezett jóváhagyása nélkül az export nem indul el.
+- Az első változat színalapú rétegeket hoz létre; az SVG csoporthierarchia külön fejlesztés. 
+- A kitöltött alakzatok első körben kontúrként kerülnek át; ezt a felület külön jelzi, és a felhasználó kifejezett jóváhagyása nélkül az export nem indul el.
 - Az export utáni validálás strukturális és egységellenőrzés. Teljes CAD-kernel alapú geometriai visszaolvasás még nem része ennek a változatnak.
