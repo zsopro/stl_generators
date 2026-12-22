@@ -101,3 +101,14 @@ flowchart TD
 - [ ] A visszalépés a Kép kategória eszközlistájára vezet.
 - [ ] PHR és platform header regressziós tesztek sikeresek.
 - [ ] A Pages build/deploy az aktuális commiton sikeres.
+## PHR-12–19 új fájlok
+
+| File-ID | Útvonal | Felelősség | Kapcsolatok |
+|---|---|---|---|
+| PHR-DAMAGE-014 | photo-restoration-studio/analysis/damageDetectors.js | Karc-, por/folt-, repedés/gyűrődés-jelölt detektorok | PHR-14, PHR-CLASSICAL-PIPE-019 |
+| PHR-MASK-015 | photo-restoration-studio/processing/maskOps.js | Morfológiai maszkoperátorok és védett területek kizárása | PHR-15, PHR-CLASSICAL-PIPE-019 |
+| PHR-REPAIR-016 | photo-restoration-studio/processing/localRepair.js | Korlátozott lokális maszkolt rekonstrukció és bizonytalanság | PHR-16, PHR-CLASSICAL-PIPE-019 |
+| PHR-COLOR-017 | photo-restoration-studio/processing/referenceColor.js | AI-mentes Lab referencia-színtranszfer | PHR-17, PHR-CLASSICAL-PIPE-019 |
+| PHR-QUALITY-018 | photo-restoration-studio/quality/restorationGate.js | Védett pixelek, alpha és geometriai invariánsok ellenőrzése | PHR-18, PHR-CLASSICAL-PIPE-019 |
+| PHR-CLASSICAL-PIPE-019 | photo-restoration-studio/core/classicalPipeline.js | Integrált AI-mentes klasszikus feldolgozási API, csempézés és manifest | PHR-12–19 |
+| PHR-TEST-019 | tests/photo-restoration-phr12-19.test.js | PHR-12–19 algoritmus- és integrációs regressziós tesztek | PHR-DAMAGE-014, PHR-MASK-015, PHR-REPAIR-016, PHR-COLOR-017, PHR-QUALITY-018 |
