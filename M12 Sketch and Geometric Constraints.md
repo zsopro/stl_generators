@@ -1,36 +1,31 @@
-# M12 – Sketch és geometriai kényszerek
+# M12 – CAD Sketch és geometriai kényszerek
 
-## Elkészült alapmotor
-A `js/parametric3d/sketchConstraints.js` DOM-független Sketch v1 dokumentumot és mm-alapú kényszermegoldót biztosít.
+## Adatmodell
+A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kényszereket és egy vagy több kontúrt tartalmaz. A bővítés visszafelé kompatibilis marad a korábbi egykontúros Sketch v1 dokumentumokkal. A VectorEngine tárolja a commitolt 2D objektumot; a Sketch editor nem vezet be párhuzamos rajzadatbázist.
 
-## Kényszerek
-- Coincident – pontok egybeesése
-- Horizontal / Vertical – vízszintes és függőleges szakasz
-- Distance – méretkényszer
-- Fixed – rögzített pont
-- Equal length – egyenlő szakaszhossz
-- Parallel / Perpendicular – párhuzamos és merőleges szakaszok
+## CAD geometriai eszközök
+- Interaktív pontfelvétel, pontkijelölés, húzás, törlés.
+- Paraméterezett téglalap-generálás automatikus vízszintes/függőleges kényszerekkel.
+- Körprofil létrehozása 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként.
+- Több külső kontúr és belső furat; minden furat explicit külső szülőkontúrhoz kötött.
+- A zárt Sketch Manifold WASM extrudálása egyetlen polygon vagy compoundPath profilként történik. Nyitott polivonal külön VectorEngine objektumként commitolható a motorból, de 3D tömörtestként nem extrudálható.
 
-A megoldó numerikus, csillapított Gauss–Newton iterációt használ, maradékhibát, rangot és becsült szabadságfokot ad vissza. Az ellentmondó kényszereket nem jelöli sikeresnek.
+## Támogatott geometriai kényszerek
+- Egybeeső, vízszintes, függőleges, rögzített pont.
+- Távolság, vízszintes méret (ΔX), függőleges méret (ΔY), szög.
+- Felezőpont, egyenesre illesztés, kollinearitás.
+- Egyenlő hossz, párhuzamos, merőleges, tengelyre szimmetrikus szakaszpár.
+- A kényszerek listázhatók és egyenként törölhetők; a numerikus méretek és szögek szerkeszthetők.
 
-## VectorEngine integráció
-A `commitSketchToVectorEngine` a sikeresen megoldott vázlatot szabványos, szerkeszthető Vector Document polygon/polyline objektumként menti. Sikertelen kényszerrendszer nem commitolható.
+## Megoldó és diagnosztika
+A determinisztikus, csillapított Gauss–Newton megoldó numerikus Jacobi-mátrixot, rangbecslést, szabadságfokot és maximális maradékhibát számol. A konzisztens, alul- vagy teljesen kényszerezett állapot külön látható. Ellentmondó kényszerrendszer nem commitolható. A méret- és csillapítási paraméterek pozitív, véges értékekre korlátozottak.
 
-## Felhasználói felület
-A Parametric 3D Studio `Sketch téglalap` eszköze méretekkel létrehoz egy teljesen kényszerezett téglalap-vázlatot, megoldja a kényszereket, Vector Document profillá alakítja, majd a valós Manifold kernellel extrudálja. A pontonkénti szabadkézi sketch-szerkesztő, méretfeliratok és interaktív kényszer-törlés/szerkesztés további UI-bővítés; a kényszermegoldó és a commit API már rendelkezésre áll.
+## Integráció
+- `js/parametric3d/sketchConstraints.js`: Sketch modell, kontúrok, kényszerek, megoldó, VectorEngine commit.
+- `js/parametric3d/sketchEditor.js`: CAD szerkesztő, rajzeszközök, kényszerlista és extrudálás.
+- `js/parametric3d/vectorGeometryIntegration.js` + Manifold WASM: compound profil extrudálása.
+- `tests/sketch-constraints.test.js`: numerikus és modelltesztek.
+- `tests/browser/m11-m14-acceptance.spec.js`: valós böngészős CAD Sketch és lyukas test elfogadás.
 
-## Tesztek
-`tests/sketch-constraints.test.js`: megoldhatóság, alulkényszerezett rendszer, ellentmondás, geometriai kapcsolatok és VectorEngine commit.
-
-
-## Interaktív szerkesztő – 2026-12-21
-
-A Parametrikus 3D Studio M12 eszköze már nem csak előre definiált téglalapot hoz létre. Az új Sketch szerkesztő SVG-alapú, milliméteres 2D munkaterületet ad:
-
-- pontok felvétele, kijelölése, húzással történő mozgatása és törlése;
-- vízszintes, függőleges, egybeeső, távolság-, rögzítettpont-, egyenlőhossz-, párhuzamos és merőleges kényszerek felvétele;
-- a meglévő Sketch solver futtatása, szabadságfok- és maradékhiba-visszajelzéssel;
-- a megoldott zárt profil átalakítása a normál Vector Document v9 objektummodellbe;
-- Manifold WASM-alapú 3D extrudálás, a meglévő Parametric Scene-be illesztve.
-
-A böngészős elfogadási teszt az interaktív szerkesztőben négy pont felvételét, kényszer kiválasztását, megoldást és 3D test létrehozását ellenőrzi. Ez az első teljes szerkesztői változat; a teljes méretkényszer-paletta és a pontonkénti finom CAD-funkciók további fejlesztési területet jelentenek.
+## Tudatos geometriai korlátok
+A kör 48 szegmenses, zárt poligonként kerül a vektordokumentumba, nem analitikus kör- vagy ív entitásként. A teljes paraméteres CAD rendszerhez később külön kör/ív entitás, sugár/átmérő, érintő- és koncentrikus kényszer, valamint konstrukciós geometria adható hozzá. Ezeket a jelenlegi kiadás nem állítja elkészültnek.
