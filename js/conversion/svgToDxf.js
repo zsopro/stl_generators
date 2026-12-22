@@ -28,7 +28,7 @@ function tables(layers){
  s+=pair(0,"TABLE")+pair(2,"LTYPE")+pair(70,1)+pair(0,"LTYPE")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLinetypeTableRecord")+pair(2,"CONTINUOUS")+pair(70,0)+pair(3,"Solid line")+pair(72,65)+pair(73,0)+pair(40,0)+pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"LAYER")+pair(70,layers.size+1);
  const records=[{name:"0",color:7},...layers.values()];
- for(const l of records)s+=pair(0,"LAYER")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)+(l.trueColor!==null?pair(420,l.trueColor):"")+pair(6,"CONTINUOUS");
+ for(const l of records)s+=pair(0,"LAYER")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbLayerTableRecord")+pair(2,l.name)+pair(70,0)+pair(62,l.color)+(Number.isInteger(l.trueColor)?pair(420,l.trueColor):"")+pair(6,"CONTINUOUS");
  s+=pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"STYLE")+pair(70,1)+pair(0,"STYLE")+pair(100,"AcDbSymbolTableRecord")+pair(100,"AcDbTextStyleTableRecord")+pair(2,"STANDARD")+pair(70,0)+pair(40,0)+pair(41,1)+pair(50,0)+pair(71,0)+pair(42,2.5)+pair(3,"txt")+pair(4,"")+pair(0,"ENDTAB");
  s+=pair(0,"TABLE")+pair(2,"BLOCK_RECORD")+pair(70,2);
@@ -43,7 +43,7 @@ function blocks(){
  }
  return s+pair(0,"ENDSEC");
 }
-function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,(layer.trueColor!==null?pair(420,layer.trueColor):"")+body);
+function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,(Number.isInteger(layer.trueColor)?pair(420,layer.trueColor):"")+body);
  if(o.type==="text")return add("TEXT",pair(100,"AcDbText")+pair(10,n(o.x))+pair(20,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(30,0)+pair(40,n(Math.max(.1,Number(o.fontSize)||12)))+pair(1,esc(o.text))+pair(50,-(Number(o.rotation)||0))+pair(7,"STANDARD")+pair(72,o.textAnchor==="middle"?1:o.textAnchor==="end"?2:0)+pair(73,0)+pair(11,n(o.x))+pair(21,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(31,0));
  if(o.type==="image"){issues.push({severity:"blocking",code:"SVG_IMAGE_UNSUPPORTED",element:"image",message:"A beágyazott raszterkép nem alakítható át vektoros DXF-entitássá.",action:"Távolítsd el a képet, vagy előbb vektorizáld."});return "";}
  if(o.type==="compoundPath"){let out="";for(const ring of o.rings||[]){const pts=flatten(ring.points||[],true);if(pts.length<2)continue;let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,1)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));out+=add("LWPOLYLINE",body);}return out;}
