@@ -200,6 +200,14 @@ test("M11 linked profile UI marks edits stale and regenerates the same scene mes
   await page.locator("#m11ProfileSave").click();
   await expect(page.locator("#m11ProfileEditorDialog")).toBeHidden();
   await expect(page.locator("#regenerateLinkedProfileBtn")).toBeEnabled();
+  await page.locator("#editLinkedProfileBtn").click();
+  await expect(page.locator("#m11ProfileUndo")).toBeEnabled();
+  await page.locator("#m11ProfileUndo").click();
+  await expect(page.locator("#m11ProfileRingSelect option")).toHaveCount(1);
+  await expect(page.locator("#m11ProfileRedo")).toBeEnabled();
+  await page.locator("#m11ProfileRedo").click();
+  await expect(page.locator("#m11ProfileRingSelect option")).toHaveCount(2);
+  await page.locator("#m11ProfileEditorClose").click();
   await page.locator("#regenerateLinkedProfileBtn").click();
   await expect(page.locator("#regenerateLinkedProfileBtn")).toBeDisabled();
   await expect(page.locator("#objectCount")).toHaveText("1");
