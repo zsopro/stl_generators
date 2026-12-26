@@ -57,3 +57,20 @@ test("failed or incomplete checks cannot produce a pass", async () => {
   assert.equal(partial.status, "incomplete");
   assert.equal(partial.coverage.complete, false);
 });
+
+test("blocking findings remain visible when another check is incomplete", async () => {
+  const result = await runAssessment({
+    domain: "geometry.mesh", profileId: "mesh.basic.v1",
+    checks: [
+      { id: "blocker", run: async () => createAssessmentResult({
+        domain: "test.blocked", profileId: "test.profile", status: "blocked",
+        findings: [{ id: "critical", severity: "critical", message: "Blocking fixture" }],
+        coverage: { complete: true, performed: ["fixture"] }
+      }) },
+      { id: "unavailable", run: async () => { throw new Error("not available"); } }
+    ]
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.coverage.complete, false);
+  assert.ok(result.findings.some(item => item.severity === "critical"));
+});
