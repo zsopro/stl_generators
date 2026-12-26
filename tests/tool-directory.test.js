@@ -53,3 +53,12 @@ test("new categories and tools have English labels in catalog-driven views", () 
     assert.match(source, /"origami-papercraft"\s*:\s*"Origami and papercraft"/);
   }
 });
+
+test("model splitting is a single live tool with two in-workspace modes", () => {
+  const matches = allItems.filter((item) => item.id === "model-splitting-studio");
+  assert.equal(matches.length, 1, "model splitting must have exactly one menu entry");
+  assert.equal(matches[0].categoryId, "mesh");
+  assert.equal(matches[0].status, "live");
+  assert.equal(matches[0].href, "model-splitting-studio.html");
+  assert.equal(allItems.some((item) => ["ai-model-splitting", "ai-color-separation"].includes(item.id)), false);
+});
