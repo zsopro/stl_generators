@@ -189,3 +189,20 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - **F12:** dedikált CI workflow és regressziós tesztek létrehozva; a CI zöld eredmény, nagy mesh/performance, böngészős és nyomtatási elfogadási tesztek még hiányoznak.
 
 A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a még csak tervezett integrációktól. Egyik fázis sem jelölhető teljesnek pusztán dokumentáció vagy stub alapján.
+
+
+## Legfrissebb tesztkapu – 2026-12-26
+
+- Dedikált algoritmusmag-CI: **26/26 teszt sikeres, 0 hiba**. A lefedés tartalmazza a topológiát, szín- és geometriai régiókat, vertex-color seam-et, ecset/régiónövesztést, kijelölési műveleteket, részmesh-kinyerést, vágásisík-klippelést, kötés- és külön csap/furatkorrekciót, kalibrációt, exploded view-t, assembly manifestet és a controller Undo/Redo műveleteit.
+- Dedikált browser acceptance: **sikeres**. Ellenőrizve a két külön munkamód belépése, modellimport, régiójavaslat és kijelölhető alkatrész UI.
+- Ez az első működő, integrált prototípus tesztkapuja, nem az F0–F12 gyártási kiadás lezárása. A hiányzó funkciók a fázisleírásokban nyitottként maradnak.
+
+## Kötelező további kiadási blokkolók
+
+1. Zárt, térfogati bontás és a vágófelületek robusztus lezárása; szín-/textúrarégióból valódi nyomtatható alkatrészek képzése.
+2. UV-textúra mintavételezés, anyag-ID és vertex-color egységes régiógráfja.
+3. Lokális falvastagság, vékony fal és gyárthatósági orientáció/támasz elemzés.
+4. Valós csap/furat, kulcsolt, fecskefarkú, nyelv-horony és pattintós kötésgeometria generálása, majd Boolean/mesh integráció.
+5. XY/Z, nyomtató- és anyagspecifikus kalibrációs profilok mentése és alkalmazása.
+6. Assembly ütközésvizsgálat, összeállítási sorrend és illeszkedési ellenőrzés.
+7. Nagy hálók worker-alapú feldolgozása, teljes fixture-mátrix és Bambu Studio / külső szeletelő round-trip elfogadás.
