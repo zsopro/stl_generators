@@ -83,12 +83,15 @@ test("built-in generators expose versioned parameter schemas through the shared 
 test("schema-driven primitive generators build validated Generic Assets",async()=>{
  const {buildRegisteredGeneratorAsset}=await import("../js/generatorRegistry.js");
  const box=buildRegisteredGeneratorAsset("parametric-box",{widthMm:30,depthMm:20,heightMm:10});
- assert.equal(box.meshes[0].positions.length/3,24);
+ assert.equal(box.meshes[0].positions.length/3,8);
+ assert.equal(validateClosedTriangleMesh(box.meshes[0]).valid,true);
  assert.equal(box.metadata.parameters.widthMm,30);
  const cylinder=buildRegisteredGeneratorAsset("parametric-cylinder",{radiusBottomMm:8,radiusTopMm:4,heightMm:25,radialSegments:24});
  assert.equal(cylinder.meshes[0].triangleCount,96);
+ assert.equal(validateClosedTriangleMesh(cylinder.meshes[0]).valid,true);
  const sphere=buildRegisteredGeneratorAsset("parametric-sphere",{radiusMm:5,widthSegments:16,heightSegments:8});
  assert.ok(sphere.meshes[0].triangleCount>100);
+ assert.equal(validateClosedTriangleMesh(sphere.meshes[0]).valid,true);
  const cone=buildRegisteredGeneratorAsset("parametric-cone",{radiusMm:10,heightMm:20,radialSegments:32});
  assert.equal(validateClosedTriangleMesh(cone.meshes[0]).valid,true);
  assert.throws(()=>buildRegisteredGeneratorAsset("parametric-box",{widthMm:0}),/range/);
