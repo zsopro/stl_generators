@@ -125,3 +125,17 @@ F0 után F1–F3 részben párhuzamosítható. F4 az F2/F3-ra épül; F5 az F1/F
 - Minden vágás/manuális korrekció Undo/Redo-képes.
 - Hibás alkatrész nem exportálható csendben; diagnosztika kötelező.
 - Slicer és valós nyomtatási eredmény dokumentált.
+
+
+### F0 – meglévő CI-alapállapot (2026-12-26)
+
+A forráság HEAD-jén (commit `d39de5ca174296ce666fbc4d5b7f6f407ce3d150`) a GitHub Actions ellenőrzéskor az alábbi, a modellbontó implementációtól független regressziós munkafolyamatok sikeresek voltak:
+
+- Platform UI regression – sikeres.
+- 3D generator regression tests – sikeres.
+- M06 image analysis regression – sikeres.
+- M09 Manufacturing Pipeline – sikeres.
+
+A M07 Vector Engine, M14 browser/manufacturing acceptance és Laser vector editor munkafolyamatok az ellenőrzés pillanatában még futottak. Ezek eredménye nem tekinthető sikeresnek vagy sikertelennek, amíg le nem zárulnak.
+
+Ezek a zöld CI-futások a meglévő platform regressziós alapállapotát igazolják, nem a modellbontó funkcióit. A modellbontóhoz tartozó célzott unit/contract/integration tesztek még nem léteznek, ezért F0 ettől még nem zárható le.
