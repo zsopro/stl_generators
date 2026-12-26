@@ -236,3 +236,13 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `adapters/parametricSceneAssessmentAdapter.js`: M08 Parametric Scene → Generic Asset → közös Geometry QA adapter.
 - Tesztek: `quality-assessment-image.test.js`, `quality-assessment-vector.test.js`, `quality-assessment-parametric-scene.test.js`.
 - `assessmentOrchestrator.js`: részvizsgálati findingok normalizálása az orchestrációs határon.
+
+## 2026-12-26 – S6–S12 előkészítő szolgáltatások
+
+- `core/assessmentInterpretation.js`: bizonyíték-hivatkozásos AI Interpreter kimeneti szerződés.
+- `core/assessmentFeedback.js`: explicit elfogad/elutasít/módosít feedback rekord és injektált persistence adapter.
+- `core/assessmentCalibration.js`: referencia-adathalmaz értékelése; csak candidate-pass/rejected státusz, automatikus kalibráció nincs.
+- `ui/assessmentDashboardModel.js`: általános dashboard view-model, pontszám nélkül.
+- `core/assessmentMonitor.js`: korlátos, memóriabeli monitoring; külső telemetria nincs.
+- `core/assessmentAdapterRegistry.js`: verziózott adapterregiszter domain-szerződéssel.
+- Teszt: `tests/quality-assessment-lifecycle.test.js`, `tests/quality-assessment-calibration.test.js`.
