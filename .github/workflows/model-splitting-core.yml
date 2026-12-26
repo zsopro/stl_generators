@@ -1,0 +1,34 @@
+name: Model splitting core validation
+
+on:
+  push:
+    branches: [feature/multicolor-3mf]
+    paths:
+      - "model-splitting-studio/**"
+      - "tests/model-splitting-*.test.js"
+      - "js/genericAssetCore.js"
+      - "package.json"
+      - ".github/workflows/model-splitting-core.yml"
+  pull_request:
+    paths:
+      - "model-splitting-studio/**"
+      - "tests/model-splitting-*.test.js"
+      - "js/genericAssetCore.js"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model-splitting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run deterministic splitting core tests
+        run: npm run test:model-splitting
