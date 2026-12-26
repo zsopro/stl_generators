@@ -2,7 +2,8 @@ import {
   createDefaultEditState, transformRgba, cropRgba,
   paintDepth, paintMask, calculateHistogram
 } from "./core/portraitImageEngine.js";
-import { runPortraitImagePipeline, cancelPortraitProcessing } from "./core/portraitImageWorkerClient.js";\nimport { buildPortraitFeatureProtectionMap } from "./core/portraitReferenceOptimizer.js";
+import { runPortraitImagePipeline, cancelPortraitProcessing } from "./core/portraitImageWorkerClient.js";
+import { buildPortraitFeatureProtectionMap } from "./core/portraitReferenceOptimizer.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
@@ -101,7 +102,8 @@ function updateLabels() {
   $("depthGammaValue").textContent = Number($("depthGamma").value).toFixed(2);
   $("edgePreserveValue").textContent = $("edgePreserve").value + "%";
   $("detailEnhanceValue").textContent = $("detailEnhance").value + "%";
-  $("spikeSuppressionValue").textContent = $("spikeSuppression").value + "%";\n  $("detailProtectionValue").textContent = $("detailProtection").value + "%";
+  $("spikeSuppressionValue").textContent = $("spikeSuppression").value + "%";
+  $("detailProtectionValue").textContent = $("detailProtection").value + "%";
   for (const id of ["cropLeft","cropTop","cropRight","cropBottom"]) $(id+"Value").textContent = $(id).value + "%";
   $("maskBrushValue").textContent = $("maskBrush").value + " px";
   $("depthBrushValue").textContent = $("depthBrush").value + " px";
@@ -356,7 +358,12 @@ async function render({ useWorker = true } = {}) {
   try {
     const cropped = getCroppedImage();
     ensureMasks(cropped.width,cropped.height);
-    const effectiveMask=createEffectiveMask(cropped.width,cropped.height);\n    const featureGeometryKey=makeMaskGeometryKey(cropped.width,cropped.height);\n    if(state.featureProtectionMap && state.featureProtectionGeometryKey!==featureGeometryKey){\n      state.featureProtectionMap=buildPortraitFeatureProtectionMap(cropped);\n      state.featureProtectionGeometryKey=featureGeometryKey;\n    }
+    const effectiveMask=createEffectiveMask(cropped.width,cropped.height);
+    const featureGeometryKey=makeMaskGeometryKey(cropped.width,cropped.height);
+    if(state.featureProtectionMap && state.featureProtectionGeometryKey!==featureGeometryKey){
+      state.featureProtectionMap=buildPortraitFeatureProtectionMap(cropped);
+      state.featureProtectionGeometryKey=featureGeometryKey;
+    }
     const depthSettings = {
       depthMm:state.depthMm,
       invertDepth:state.invertDepth,
@@ -427,9 +434,13 @@ $("autoReferenceQuality").addEventListener("click",()=>{
   if(!rawImage){setStatus("Az automatikus referencia-beállításhoz előbb tölts be egy portrét.");return;}
   try {
     const source=getCroppedImage();
-    const recommendation=recommendPortraitReferenceSettings(source);\n    const featureProtectionMap=buildPortraitFeatureProtectionMap(source);
+    const recommendation=recommendPortraitReferenceSettings(source);
+    const featureProtectionMap=buildPortraitFeatureProtectionMap(source);
     mutate("Referencia-minőségű automatikus beállítás",()=>{
-      Object.assign(state,recommendation.settings);\n      state.featureProtectionMap=featureProtectionMap;\n      state.featureProtectionGeometryKey=makeMaskGeometryKey(source.width,source.height);\n      state.detailProtection=82;
+      Object.assign(state,recommendation.settings);
+      state.featureProtectionMap=featureProtectionMap;
+      state.featureProtectionGeometryKey=makeMaskGeometryKey(source.width,source.height);
+      state.detailProtection=82;
       syncControls();
     });
     const warningText=recommendation.warnings.length?" Figyelem: "+recommendation.warnings.join(" "):"";
