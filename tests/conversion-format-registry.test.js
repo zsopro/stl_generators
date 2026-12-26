@@ -26,7 +26,10 @@ test("write capabilities do not overstate unfinished adapters", () => {
   assert.equal(MESH_FORMAT_INFO["3mf"].writeStatus, "available");
   assert.equal(MESH_FORMAT_INFO.gltf.writeStatus, "available-adapter");
   assert.equal(MESH_FORMAT_INFO.glb.writeStatus, "available-adapter");
-  for (const id of ["obj", "ply", "amf", "step", "iges"]) {
+  for (const id of ["obj", "ply"]) {
+    assert.equal(MESH_FORMAT_INFO[id].writeStatus, "available");
+  }
+  for (const id of ["amf", "step", "iges"]) {
     assert.equal(MESH_FORMAT_INFO[id].writeStatus, "planned");
   }
 });
