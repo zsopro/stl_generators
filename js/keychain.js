@@ -75,7 +75,7 @@ function applyKeychainParameters(values){
 const keychainParameterForm=mountRegisteredGeneratorParameterForm("keychain",$("generatorParameters"),{
  values:{shape:"rounded",width:60,height:28,thickness:3,relief:1,showHole:true,holeX:-60,holeY:0,holeDiameter:6.5},
  validateValues(values){
-  if(values.holeDiameter>=Math.min(values.width,values.height))throw new RangeError("A furat átmérője kisebb kell legyen a kulcstartó méreténél.");
+  if(values.holeDiameter>=Math.min(values.width,values.height)/2)throw new RangeError("A furat átmérője nem lehet nagyobb a legkisebb oldalméret felénél; maradjon elegendő peremanyag.");
  },
  onChange:applyKeychainParameters
 });
