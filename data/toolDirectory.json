@@ -169,6 +169,43 @@
       ]
     },
     {
+      "id": "optimization",
+      "label": "3D optimalizálás",
+      "icon": "⬡",
+      "items": [
+        {
+          "id": "impostor-generator",
+          "label": "Impostor generátor",
+          "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása.",
+          "status": "planned"
+        },
+        {
+          "id": "lod-generator",
+          "label": "LOD generátor",
+          "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése.",
+          "status": "planned"
+        },
+        {
+          "id": "mesh-decimator",
+          "label": "Poligonszám-optimalizáló",
+          "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
+          "status": "planned"
+        },
+        {
+          "id": "scene-profiler",
+          "label": "Jelenet- és teljesítménydiagnosztika",
+          "desc": "Háromszög-, draw call-, memória-, textúra- és renderelési költségek elemzése.",
+          "status": "planned"
+        },
+        {
+          "id": "asset-optimizer",
+          "label": "3D eszközoptimalizáló",
+          "desc": "GLB/ glTF optimalizálás, tömörítés, textúraméretezés és attribútum-ellenőrzés.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
       "id": "mesh",
       "label": "Háló",
       "icon": "⌘",
@@ -434,43 +471,6 @@
           "id": "laser-generators",
           "label": "Lézervágási generátorok",
           "desc": "Ujjillesztéses dobozok, táblák, sablonok, díszek és kirakók.",
-          "status": "planned"
-        }
-      ]
-    },
-    {
-      "id": "optimization",
-      "label": "3D optimalizálás",
-      "icon": "⬡",
-      "items": [
-        {
-          "id": "impostor-generator",
-          "label": "Impostor generátor",
-          "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása.",
-          "status": "planned"
-        },
-        {
-          "id": "lod-generator",
-          "label": "LOD generátor",
-          "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése.",
-          "status": "planned"
-        },
-        {
-          "id": "mesh-decimator",
-          "label": "Poligonszám-optimalizáló",
-          "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
-          "status": "planned"
-        },
-        {
-          "id": "scene-profiler",
-          "label": "Jelenet- és teljesítménydiagnosztika",
-          "desc": "Háromszög-, draw call-, memória-, textúra- és renderelési költségek elemzése.",
-          "status": "planned"
-        },
-        {
-          "id": "asset-optimizer",
-          "label": "3D eszközoptimalizáló",
-          "desc": "GLB/ glTF optimalizálás, tömörítés, textúraméretezés és attribútum-ellenőrzés.",
           "status": "planned"
         }
       ]
