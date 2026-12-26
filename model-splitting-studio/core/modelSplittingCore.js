@@ -1,0 +1,202 @@
+/**
+ * Deterministic, format-independent model splitting core.
+ * No AI, browser globals, or Three.js dependency.
+ */
+import { createGenericAsset, validateGenericAsset } from "../../js/genericAssetCore.js";
+
+const EPS = 1e-9;
+const vec = (p, i) => [Number(p[i*3]), Number(p[i*3+1]), Number(p[i*3+2])];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm = a => Math.hypot(...a);
+const unit = a => { const n=norm(a)||1; return a.map(x=>x/n); };
+const keyEdge = (a,b) => a<b ? a+":"+b : b+":"+a;
+
+export function validateSplitMesh(mesh) {
+  if (!mesh || !mesh.positions || !mesh.indices) throw new TypeError("Mesh positions and indices are required.");
+  const v=mesh.positions.length/3, f=mesh.indices.length/3;
+  if (!Number.isInteger(v) || !Number.isInteger(f) || f<1) throw new Error("Mesh buffers must contain vertices and complete triangles.");
+  for (const x of mesh.positions) if (!Number.isFinite(Number(x))) throw new Error("Mesh contains a non-finite vertex.");
+  for (const x of mesh.indices) if (!Number.isInteger(Number(x)) || x<0 || x>=v) throw new Error("Mesh contains an invalid vertex index.");
+  if (mesh.triangleMaterials && mesh.triangleMaterials.length!==f) throw new Error("Triangle material count does not match face count.");
+  return {vertexCount:v,faceCount:f};
+}
+
+export function buildMeshTopology(mesh) {
+  validateSplitMesh(mesh);
+  const faces=[], edgeFaces=new Map(), neighbors=Array.from({length:mesh.indices.length/3},()=>new Set());
+  for(let f=0;f<mesh.indices.length/3;f++){
+    const ids=[mesh.indices[f*3],mesh.indices[f*3+1],mesh.indices[f*3+2]];
+    const a=vec(mesh.positions,ids[0]),b=vec(mesh.positions,ids[1]),c=vec(mesh.positions,ids[2]);
+    const n=unit(cross(sub(b,a),sub(c,a)));
+    const centroid=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];
+    const area=norm(cross(sub(b,a),sub(c,a)))/2;
+    faces.push({index:f,ids,normal:n,centroid,area,material:mesh.triangleMaterials?.[f]??0});
+    for(const [x,y] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+      const k=keyEdge(x,y); if(!edgeFaces.has(k))edgeFaces.set(k,[]); edgeFaces.get(k).push(f);
+    }
+  }
+  for(const fs of edgeFaces.values()) if(fs.length===2){neighbors[fs[0]].add(fs[1]);neighbors[fs[1]].add(fs[0]);}
+  const boundaryEdges=[...edgeFaces].filter(([,fs])=>fs.length===1).map(([edge])=>edge);
+  const nonManifoldEdges=[...edgeFaces].filter(([,fs])=>fs.length>2).map(([edge])=>edge);
+  return {faces,neighbors:neighbors.map(s=>[...s]),edgeFaces,boundaryEdges,nonManifoldEdges};
+}
+
+export function analyzeMeshStructure(mesh) {
+  const t=buildMeshTopology(mesh), visited=new Uint8Array(t.faces.length), components=[];
+  for(let i=0;i<t.faces.length;i++) if(!visited[i]){
+    const stack=[i], ids=[]; visited[i]=1;
+    while(stack.length){const f=stack.pop();ids.push(f);for(const n of t.neighbors[f])if(!visited[n]){visited[n]=1;stack.push(n);}}
+    components.push(ids);
+  }
+  const areas=t.faces.map(f=>f.area), totalArea=areas.reduce((a,b)=>a+b,0);
+  return {
+    faceCount:t.faces.length,vertexCount:mesh.positions.length/3,
+    componentCount:components.length,components,
+    boundaryEdgeCount:t.boundaryEdges.length,nonManifoldEdgeCount:t.nonManifoldEdges.length,
+    surfaceArea:totalArea,
+    bounds:boundsOf(mesh.positions),
+    topology:t
+  };
+}
+
+function boundsOf(p){
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<p.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],p[i+a]);max[a]=Math.max(max[a],p[i+a]);}
+  return {min,max,size:max.map((x,i)=>x-min[i])};
+}
+
+export function growFaceRegion(topology, seedFaces, options={}) {
+  const seeds=[...new Set(seedFaces.map(Number))].filter(i=>Number.isInteger(i)&&i>=0&&i<topology.faces.length);
+  if(!seeds.length) return {faces:[],stopReasons:{},seedFaces:[]};
+  const maxAngle=(options.maxAngleDegrees??35)*Math.PI/180;
+  const maxDistance=Number.isFinite(options.maxGeodesicDistance)?options.maxGeodesicDistance:Infinity;
+  const materialAware=options.materialAware!==false, colorAware=options.colorAware===true;
+  const allowedMaterials=options.allowedMaterials?new Set(options.allowedMaterials):null;
+  const distance=new Float64Array(topology.faces.length);distance.fill(Infinity);
+  const queue=seeds.map(i=>({i,d:0}));for(const s of seeds)distance[s]=0;
+  const selected=new Set(seeds),stopReasons={};
+  while(queue.length){
+    queue.sort((a,b)=>a.d-b.d);const current=queue.shift(),face=topology.faces[current.i];
+    for(const ni of topology.neighbors[current.i]){
+      if(selected.has(ni))continue;
+      const next=topology.faces[ni],angle=Math.acos(Math.max(-1,Math.min(1,dot(face.normal,next.normal))));
+      if(angle>maxAngle){stopReasons.curvature=(stopReasons.curvature||0)+1;continue;}
+      if(materialAware&&face.material!==next.material){stopReasons.materialBoundary=(stopReasons.materialBoundary||0)+1;continue;}
+      if(allowedMaterials&&!allowedMaterials.has(next.material)){stopReasons.materialFilter=(stopReasons.materialFilter||0)+1;continue;}
+      const d=current.d+norm(sub(face.centroid,next.centroid));
+      if(d>maxDistance){stopReasons.distance=(stopReasons.distance||0)+1;continue;}
+      distance[ni]=d;selected.add(ni);queue.push({i:ni,d});
+    }
+  }
+  return {faces:[...selected].sort((a,b)=>a-b),seedFaces:seeds,stopReasons};
+}
+
+export function segmentByMaterial(mesh) {
+  validateSplitMesh(mesh);
+  const groups=new Map();
+  for(let f=0;f<mesh.indices.length/3;f++){const m=mesh.triangleMaterials?.[f]??0;if(!groups.has(m))groups.set(m,[]);groups.get(m).push(f);}
+  return [...groups].map(([material,faces],i)=>({id:"color-region-"+(i+1),label:"Color "+(i+1),material,faces}));
+}
+
+export function segmentByGeometry(mesh, options={}) {
+  const topology=buildMeshTopology(mesh), visited=new Uint8Array(topology.faces.length), regions=[];
+  const maxAngle=(options.maxAngleDegrees??45)*Math.PI/180;
+  for(let i=0;i<topology.faces.length;i++)if(!visited[i]){
+    const stack=[i],faces=[];visited[i]=1;
+    while(stack.length){const f=stack.pop();faces.push(f);for(const n of topology.neighbors[f]){
+      if(visited[n])continue;
+      const angle=Math.acos(Math.max(-1,Math.min(1,dot(topology.faces[f].normal,topology.faces[n].normal))));
+      if(angle<=maxAngle){visited[n]=1;stack.push(n);}
+    }}
+    regions.push({id:"geometry-region-"+(regions.length+1),label:"Part "+(regions.length+1),faces:faces.sort((a,b)=>a-b)});
+  }
+  return regions;
+}
+
+export function combineRegions(geometryRegions,colorRegions,options={}) {
+  const colorByFace=new Map();for(const r of colorRegions)for(const f of r.faces)colorByFace.set(f,r.material);
+  const out=[];
+  for(const g of geometryRegions){
+    const buckets=new Map();
+    for(const f of g.faces){const m=colorByFace.get(f)??0;if(!buckets.has(m))buckets.set(m,[]);buckets.get(m).push(f);}
+    if(options.preferGeometry){out.push({...g,faces:[...g.faces]});continue;}
+    for(const [material,faces] of buckets)out.push({id:"combined-"+(out.length+1),label:"Part "+(out.length+1),material,faces});
+  }
+  return out;
+}
+
+export function editFaceSelection(selection,faces,operation="add") {
+  const a=new Set(selection||[]),b=new Set(faces||[]);
+  if(operation==="replace")return [...b].sort((x,y)=>x-y);
+  if(operation==="add")for(const x of b)a.add(x);
+  else if(operation==="subtract")for(const x of b)a.delete(x);
+  else if(operation==="intersect")for(const x of a)if(!b.has(x))a.delete(x);
+  else throw new Error("Unknown selection operation.");
+  return [...a].sort((x,y)=>x-y);
+}
+
+export function extractFaceSubmesh(mesh, faceIndices, name="Part") {
+  validateSplitMesh(mesh);
+  const sourceFaces=[...new Set(faceIndices)].filter(f=>Number.isInteger(f)&&f>=0&&f<mesh.indices.length/3);
+  if(!sourceFaces.length)throw new Error("Cannot extract an empty part.");
+  const vertexMap=new Map(),positions=[],indices=[],normals=[],uvs=[],colors=[],triangleMaterials=[];
+  const hasNormals=!!mesh.normals,hasUvs=!!mesh.uvs,hasColors=!!mesh.vertexColors;
+  for(const f of sourceFaces)for(let c=0;c<3;c++){
+    const old=mesh.indices[f*3+c];let ni=vertexMap.get(old);
+    if(ni===undefined){ni=vertexMap.size;vertexMap.set(old,ni);positions.push(...vec(mesh.positions,old));if(hasNormals)normals.push(...mesh.normals.slice(old*3,old*3+3));if(hasUvs)uvs.push(...mesh.uvs.slice(old*2,old*2+2));if(hasColors){const stride=mesh.vertexColors.length/(mesh.positions.length/3);colors.push(...mesh.vertexColors.slice(old*stride,old*stride+stride));}}
+    indices.push(ni);
+  }
+  const materials=mesh.materials||[];
+  for(const f of sourceFaces)triangleMaterials.push(mesh.triangleMaterials?.[f]??0);
+  return createGenericAsset({name,source:{type:"model-splitting",sourceMeshId:mesh.id||null,sourceFaces},unit:"mm",meshes:[{id:"part-mesh",name,positions,indices,normals:hasNormals?normals:null,uvs:hasUvs?uvs:null,vertexColors:hasColors?colors:null,materials,triangleMaterials:materials.length?triangleMaterials:null}]});
+}
+
+export function createCutPlaneCandidate(bounds,axis="x",offset=null) {
+  const ai=({x:0,y:1,z:2})[axis];if(ai===undefined)throw new Error("Cut axis must be x, y, or z.");
+  const value=offset==null?(bounds.min[ai]+bounds.max[ai])/2:Number(offset);
+  if(value<bounds.min[ai]||value>bounds.max[ai])throw new RangeError("Cut plane lies outside model bounds.");
+  return {type:"plane",normal:[0,0,0].map((_,i)=>i===ai?1:0),offset:value,axis,score:1-Math.abs(value-(bounds.min[ai]+bounds.max[ai])/2)/Math.max(EPS,bounds.size[ai]/2)};
+}
+
+export function planJoint(type,options={}) {
+  const allowed=["round_pin","keyed_pin","dovetail","tongue_groove","snap_fit","sliding"];
+  if(!allowed.includes(type))throw new Error("Unsupported joint type.");
+  const diameter=Number(options.diameter??4),clearance=Number(options.clearance??0.2),depth=Number(options.depth??6);
+  if(!(diameter>0&&clearance>=0&&depth>0))throw new RangeError("Joint dimensions must be positive and clearance non-negative.");
+  return {type,nominal:{diameter,depth},male:{diameter:diameter-2*clearance},female:{diameter:diameter+2*clearance},clearance,fit:options.fit||"sliding",units:"mm",requiresCalibration:options.calibrated!==true};
+}
+
+export function calibrateFit(samples,options={}) {
+  if(!Array.isArray(samples)||samples.length<2)throw new Error("At least two calibration samples are required.");
+  const xs=samples.map(s=>Number(s.nominal)),ys=samples.map(s=>Number(s.measured));
+  if(xs.some(x=>!Number.isFinite(x)||x<=0)||ys.some(y=>!Number.isFinite(y)||y<=0))throw new Error("Calibration dimensions must be positive finite values.");
+  const mean=x=>x.reduce((a,b)=>a+b,0)/x.length,mx=mean(xs),my=mean(ys);
+  const slope=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0)/xs.reduce((s,x)=>s+(x-mx)**2,0);
+  const intercept=my-slope*mx;
+  return {slope,intercept,axis:options.axis||"xy",printer:options.printer||"unspecified",material:options.material||"unspecified",sampleCount:samples.length,correctionFor:(nominal,target=nominal)=>Math.max(0,(target-intercept)/slope-nominal)};
+}
+
+export function createExplodedTransforms(parts,progress=0,options={}) {
+  const t=Math.max(0,Math.min(1,Number(progress)/100)),distance=Number(options.distance??20);
+  return parts.map((part,index)=>{const d=part.direction||[index%2?1:-1,0,index%3?0:1],n=norm(d)||1;return {partId:part.id,translation:d.map(x=>x/n*distance*t),progress:t*100};});
+}
+
+export function assessPartManufacturability(mesh,options={}) {
+  const topology=buildMeshTopology(mesh),bounds=boundsOf(mesh.positions);
+  const degenerate=topology.faces.filter(f=>f.area<=EPS).length;
+  const minWall=Number(options.minimumWallThickness??0);
+  return {valid:degenerate===0&&topology.nonManifoldEdges.length===0,degenerateFaceCount:degenerate,boundaryEdgeCount:topology.boundaryEdges.length,nonManifoldEdgeCount:topology.nonManifoldEdges.length,bounds,minimumWallThicknessTarget:minWall,wallThicknessMeasured:false,warnings:minWall>0?["A pontos falvastagság-vizsgálathoz lokális vastagságmérő szükséges."]:[]};
+}
+
+export function buildSplitPlan(asset,options={}) {
+  const validation=validateGenericAsset(asset),plans=[];
+  for(const mesh of asset.meshes){
+    const geometry=segmentByGeometry(mesh,options.geometry||{}),colors=segmentByMaterial(mesh);
+    const regions=options.mode==="color"?colors:options.mode==="combined"?combineRegions(geometry,colors):geometry;
+    plans.push({meshId:mesh.id,regions:regions.map((r,i)=>({...r,number:i+1,color:palette(i)}))});
+  }
+  return {assetId:asset.id,sourceRevision:options.sourceRevision||0,mode:options.mode||"geometry",validation,meshes:plans,createdAt:new Date().toISOString()};
+}
+function palette(i){return ["#8B5CF6","#06B6D4","#22C55E","#F59E0B","#EF4444","#3B82F6","#EC4899","#84CC16"][i%8];}
