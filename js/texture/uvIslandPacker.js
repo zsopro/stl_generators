@@ -68,7 +68,8 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
    if(target===undefined){
     target=positions.length/3;vertexMap.set(key,target);
     positions.push(...mesh.positions.slice(source*3,source*3+3));
-    if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));\n    if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
+    if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));
+    if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
     if(vertexColors)vertexColors.push(...mesh.vertexColors.slice(source*colorWidth,source*colorWidth+colorWidth));
     const u=mesh.uvs[source*2]-island.minU,v=mesh.uvs[source*2+1]-island.minV;
     uvs.push(place.x+u*low,place.y+v*low);
