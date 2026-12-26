@@ -272,12 +272,18 @@ export class ThreeViewport {
 
     this.meshGroup.position.set(0, 0, 0);
     this.meshGroup.updateMatrixWorld(true);
-    const standingBounds = new THREE.Box3().setFromObject(this.meshGroup);
-    if (!standingBounds.isEmpty()) this.meshGroup.position.y -= standingBounds.min.y;
+    const sourceBounds = new THREE.Box3().setFromObject(this.meshGroup);
+    if (!sourceBounds.isEmpty()) {
+      const sourceCenter = new THREE.Vector3();
+      sourceBounds.getCenter(sourceCenter);
+      // Imported files often use an arbitrary world origin. Center the part
+      // over the build plate in X/Z and place its lowest point on Y=0.
+      this.meshGroup.position.set(-sourceCenter.x, -sourceBounds.min.y, -sourceCenter.z);
+    }
     this.meshGroup.updateMatrixWorld(true);
+    const standingBounds = new THREE.Box3().setFromObject(this.meshGroup);
     const standingSize = new THREE.Vector3();
     const standingCenter = new THREE.Vector3();
-    standingBounds.setFromObject(this.meshGroup);
     standingBounds.getSize(standingSize);
     standingBounds.getCenter(standingCenter);
     const largestDimension = Math.max(standingSize.x, standingSize.y, standingSize.z, 1);
