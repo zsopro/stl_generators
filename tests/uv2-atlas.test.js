@@ -20,3 +20,13 @@ test("generates UV2 when UV0 is missing",()=>{
  assert.equal(result.mesh.uv2.length,6);
  assert.equal(result.mesh.uvs,null);
 });
+
+test("UV2 atlas converts pixel gutters to normalized padding and validates resolution",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]};
+ const result=generateUv2Atlas(mesh,{resolution:2048,paddingPixels:8});
+ assert.equal(result.report.resolution,2048);
+ assert.equal(result.report.paddingPixels,8);
+ assert.equal(result.report.effectivePadding,8/2048);
+ assert.throws(()=>generateUv2Atlas(mesh,{resolution:8}),/resolution/);
+ assert.throws(()=>generateUv2Atlas(mesh,{resolution:256,paddingPixels:0}),/paddingPixels/);
+});
