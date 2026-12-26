@@ -28,6 +28,7 @@ function renderRegions(){
  row.append(name,button);root.append(row);});
 }
 function showPlan(){
+ if(asset){$("explode").value=0;$("explodeValue").textContent="0%";viewer.updateGenericAsset(asset);}
  const regions=controller.suggest({geometry:{maxAngleDegrees:Number($("angle").value)},color:{}}).map((r,i)=>({...r,number:i+1,color:r.color||["#8b5cf6","#06b6d4","#22c55e","#f59e0b","#ef4444"][i%5]}));
  controller.regions=regions;cutResult=null;viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);refresh();status(regions.length+" bontási régió készült. A javaslatok manuálisan módosíthatók.");
 }
@@ -51,14 +52,14 @@ $("redo").addEventListener("click",()=>{if(controller.redo()){viewer.updateGener
 let down=null;
 $("viewer").addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
 $("viewer").addEventListener("pointerup",e=>{
- if(!controller||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}down=null;
+ if(!controller||cutResult||Number($("explode").value)>0||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}down=null;
  const hit=viewer.pickFaceFromClientPoint(e.clientX,e.clientY);if(!hit)return;
  try{const result=controller.brush([hit.faceIndex],{maxAngleDegrees:Number($("angle").value),maxGeodesicDistance:Number($("distance").value)||Infinity,materialAware:$("materialAware").checked,operation:"add"});
  viewer.setFaceSelectionOverlay(hit.meshId,result.selection);setEnabled();status("Ecsetkijelölés: "+result.selection.length+" háromszög. Megállási okok: "+JSON.stringify(result.stopReasons));
  }catch(error){status("Kijelölési hiba: "+error.message,"ms-warning");}
 });
 $("explode").addEventListener("input",()=>{
- if(!controller||!controller.regions.length)return;const value=Number($("explode").value);$("explodeValue").textContent=value+"%";
+ if(!controller||!controller.regions.length)return;const value=Number($("explode").value);$("explodeValue").textContent=value+"%";if(value===0){viewer.updateGenericAsset(asset);return;}
  const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};
  try{const parts=extractSplitPlanParts(asset,plan);const t=controller.setExplodedProgress(value,{distance:24});
  const transforms=controller.getExplodedTransforms({distance:24});
