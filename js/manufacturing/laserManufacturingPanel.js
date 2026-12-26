@@ -25,6 +25,7 @@ function readMaterialProfile(id=activeMaterialProfileId||"laser-material-default
  return normalizeMaterialProfile({id,version:"1.0",type:"laser-material",name:$("mfgMaterialName").value,
   thicknessMm:+$("mfgMaterialThickness").value,maxPowerPercent:+$("mfgMaterialPower").value});
 }
+function readSafetyChecklist(){return {enclosureClosed:$("mfgSafetyEnclosure").checked,exhaustActive:$("mfgSafetyExhaust").checked,materialVerified:$("mfgSafetyMaterial").checked,fireWatchReady:$("mfgSafetyFireWatch").checked};}
 function readProfiles(){
  if(!activeMachineProfileId||!activeMaterialProfileId)throw new Error("A gyártási előellenőrzéshez mentsd el és aktiváld a gép- és anyagprofilt.");
  if(machineDirty||materialDirty)throw new Error("A profilmezők módosultak. Mentsd a profilokat az előellenőrzés előtt.");
@@ -88,6 +89,8 @@ async function preflightStillFresh(input=latestInput){
  if(!input)return false;
  try{
   const currentDocument=window.laserVectorEditor?.getDocument(),{machine,material}=readProfiles();
+  const safety=readSafetyChecklist();
+  if(JSON.stringify(safety)!==JSON.stringify(input.payload.operatorSafetyConfirmation))return false;
   return await isManufacturingPreflightFresh({source:currentDocument,expectedSourceHash:input.payload.sourceHash,hashSource:hashDocument,
    machineProfile:machine,materialProfile:material,expectedMachineProfile:input.machineProfile,expectedMaterialProfile:input.materialProfile});
  }catch{return false;}
