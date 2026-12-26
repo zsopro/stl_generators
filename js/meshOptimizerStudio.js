@@ -6,7 +6,7 @@ import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.j
 import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
-import { captureMeshImpostorAtlas, createImpostorViewDirections } from "./meshImpostorBaker.js";
+import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
 import { estimateMeshWorkingSet, formatWorkingSetBytes } from "./meshWorkingSetBenchmark.js";
 
 const $=id=>document.getElementById(id);
@@ -217,7 +217,7 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;importController=new AbortController();$("cancelImportButton").disabled=false;$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Fájl ellenőrzése";$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
+  if(busy)return;busy=true;runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();runtimeImpostor?.sprite?.material?.dispose?.();runtimeImpostor=null;runtimeImpostorLevelIndex=-1;viewport.dataset.runtimeImpostor="false";importController=new AbortController();$("cancelImportButton").disabled=false;$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Fájl ellenőrzése";$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
   setStatus("Háttérszálas fájlbetöltés és formátumvizsgálat…");
   try{
     const imported=await importMeshInWorker(file,{}, {signal:importController.signal,onProgress:message=>{$("optimizerProgress").value=message.progress??0;$("optimizerProgressLabel").textContent=[message.stage,message.detail].filter(Boolean).join(" · ");setStatus((message.stage||"Importálás")+" · "+(message.progress??0)+"%");}});importedMesh=imported.mesh;
@@ -286,6 +286,7 @@ $("impostorButton").addEventListener("click",async()=>{
   const result=await captureMeshImpostorAtlas(renderer,captureRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mesh-impostor-atlas.png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   const loaded=await createImpostorTexture(result.blob);runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();
+  loaded.texture.repeat.set(1/result.columns,1/result.rows);
   runtimeImpostor={...loaded,sprite:new THREE.Sprite(new THREE.SpriteMaterial({map:loaded.texture,transparent:true,alphaTest:.015,depthWrite:false})),directions:result.directions,columns:result.columns,rows:result.rows,pixelThreshold:24,activeFrame:-1};
   runtimeImpostor.sprite.name="optimizer-runtime-impostor";
   if(sourceAsset)renderRuntimeLods(sourceAsset,lodLevels,{fitCamera:false});updateRuntimeImpostorFrame();
