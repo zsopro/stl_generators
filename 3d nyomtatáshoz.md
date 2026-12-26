@@ -1236,3 +1236,10 @@ A forrásmesh és a hozzá tartozó tömbök változatlanok maradnak. A javítá
 
 ## Parametrikus 3D Studio – új fejlesztési feladat (2026-12-11)
 A hálójavítás fejlesztésétől elkülönítve új vizuális eszköz indul. A külön műszaki terv: `docs/parametric-3d-studio.md`. Az első alapmodulok elkészültek: verziózott jelenetdokumentum és négy primitív (téglatest, henger, gömb, kúp) hálóépítője. A UI, kijelölés/transzformációs eszközök, viewport és Export Manager integráció még hátravan. A boolean/fillet/chamfer műveletek igazolt geometriai kernel kiválasztásáig nem részei az MVP-nek.
+
+---
+
+
+## 15. Modellbontó és összeállító stúdió
+
+A részletes specifikáció és a szakaszterv a `model-splitting-studio/` könyvtárban található. A modul a Háló és nyomtatás-előkészítés kategóriába kerül, nem új főmenübe. Geometriai, színalapú és kombinált automatikus bontást, intelligens ecsetet, manuális vágást, többféle kötést, anyag-/gépfüggő kalibrációt, Exploded View-t, alkatrész-diagnosztikát és STL/3MF exportot fog össze. A részletes F0–F12 szakaszok és a fájlkapcsolati szabályok a modul dokumentumaiban szerepelnek. Ez jelenleg specifikáció, nem implementált funkció.
