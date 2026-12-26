@@ -27,7 +27,7 @@
     "test:conversion": "node --check js/conversion/formatRegistry.js && node --check js/conversion/svgToDxf.js && node --check js/conversion/svgDxfConverter.js && node --test tests/conversion-format-registry.test.js tests/svg-to-dxf.test.js",
     "test:model-splitting": "node --check model-splitting-studio/core/modelSplittingCore.js && node --check model-splitting-studio/core/ModelSplittingController.js && node --check model-splitting-studio.js && node --check js/threeViewport.js && node --test tests/model-splitting-core.test.js tests/model-splitting-controller.test.js",
     "test:texture": "node --check js/texture/uvToolkit.js && node --test tests/uv-toolkit.test.js",
-    "test:optimization": "node --check js/meshOptimization.js && node --check js/meshOptimizerStudio.js && node --test tests/mesh-optimization.test.js",
+    "test:optimization": "node --check js/meshOptimization.js && node --check js/meshOptimizerStudio.js && node --check js/meshOptimizationWorker.js && node --test tests/mesh-optimization.test.js",
     "test:tool-directory": "node --test tests/tool-directory.test.js"
   },
   "dependencies": {
