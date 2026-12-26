@@ -46,7 +46,7 @@ function renderAsset(asset){
   modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
 }
 function optimizeInWorker(asset,action="cleanup",options={}){
- if(typeof Worker==="undefined")return Promise.resolve(optimizeGenericAsset(asset));
+ if(typeof Worker==="undefined")return Promise.resolve(action==="decimate"?decimateGenericAsset(asset,options):action==="generate-lods"?generateMeshLods(asset,options):optimizeGenericAsset(asset,options));
  return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL("./meshOptimizationWorker.js",import.meta.url),{type:"module"});
   const finish=()=>worker.terminate();
