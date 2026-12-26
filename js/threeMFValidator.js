@@ -211,6 +211,15 @@ export async function validateThreeMFBlob(blob) {
       }
       vertexPositions.push(point);
     }
+    // STL commonly duplicates each triangle's vertices. The assembly exporter
+    // preserves those source indices, so topology must be evaluated on welded
+    // coordinates at the same precision used by the 3MF writer (5 decimals).
+    const weldedVertexIds = new Map();
+    const topologyVertexIds = vertexPositions.map(point => {
+      const key = point.map(value => value.toFixed(5)).join(",");
+      if (!weldedVertexIds.has(key)) weldedVertexIds.set(key, weldedVertexIds.size);
+      return weldedVertexIds.get(key);
+    });
 
     const edgeUse = new Map();
     for (const [index, triangle] of triangles.entries()) {
@@ -230,8 +239,12 @@ export async function validateThreeMFBlob(blob) {
       if (!Number.isFinite(area2) || area2 <= 1e-16) {
         throw new Error("Degenerált háromszög a(z) " + index + ". háromszögnél, objektum: " + objectId);
       }
+      const topologyIds = ids.map(id => topologyVertexIds[id]);
+      if (new Set(topologyIds).size !== 3) {
+        throw new Error("A háromszög a 3MF pontosságán összeomlik, objektum: " + objectId);
+      }
       for (let edge = 0; edge < 3; edge++) {
-        const from = ids[edge], to = ids[(edge + 1) % 3];
+        const from = topologyIds[edge], to = topologyIds[(edge + 1) % 3];
         const key = from < to ? from + ":" + to : to + ":" + from;
         const direction = from < to ? 1 : -1;
         const use = edgeUse.get(key) || { count: 0, direction: 0 };
