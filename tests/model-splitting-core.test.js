@@ -61,8 +61,16 @@ test("fit calibration rejects a zero-response sample set",()=>{
 test("automatic cut candidates sample each requested axis",()=>{
  const m=quadMesh(),r=core.generateCutPlaneCandidates(m,{axes:["x","y"],fractions:[0.5]});assert.equal(r.length,2);assert.ok(r.every(x=>x.source==="bounds-sampling"));
 });
-test("split plan extraction creates separately validated part assets",()=>{
- const asset=createGenericAssetFromMesh({...quadMesh(),id:"mesh"}),plan=core.buildSplitPlan(asset,{mode:"color"}),parts=core.extractSplitPlanParts(asset,plan);assert.equal(parts.length,2);assert.equal(parts[0].asset.meshes[0].indices.length,3);
+test("color split plan blocks open surface regions instead of exporting false solids",()=>{
+ const asset=createGenericAssetFromMesh({...quadMesh(),id:"mesh"}),plan=core.buildSplitPlan(asset,{mode:"color"});
+ assert.throws(()=>core.extractSplitPlanParts(asset,plan),/nem zárt térfogati alkatrész/);
+});
+test("color split plan accepts a closed single-color solid shell",()=>{
+ const source={...cubeMesh(),id:"closed-colored",vertexColors:Array.from({length:8},()=>[255,0,0]).flat()};
+ const asset=createGenericAssetFromMesh(source),plan=core.buildSplitPlan(asset,{mode:"color"});
+ const parts=core.extractSplitPlanParts(asset,plan);
+ assert.equal(parts.length,1);assert.equal(parts[0].manufacturing.closed,true);
+ assert.equal(parts[0].asset.meshes[0].metadata.manufacturing.closed,true);
 });
 test("assembly manifest validates unique parts and joint references",()=>{
  const source=createGenericAssetFromMesh({...quadMesh(),id:"source"}),parts=[{id:"a"},{id:"b"}],joints=[{partA:"a",partB:"b",type:"round_pin"}];const manifest=core.createAssemblyManifest(source,parts,joints);assert.equal(core.validateAssemblyManifest(manifest).jointCount,1);assert.throws(()=>core.createAssemblyManifest(source,parts,[{partA:"a",partB:"x"}]));
