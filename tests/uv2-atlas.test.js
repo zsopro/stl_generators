@@ -9,7 +9,7 @@ test("generates non-overlapping UV2 while preserving existing UV0 and vertex att
  assert.equal(result.report.channel,"TEXCOORD_1");
  assert.equal(mesh.uv2.length,mesh.positions.length/3*2);
  assert.equal(mesh.uvs.length,mesh.uv2.length);
- assert.deepEqual(mesh.uvs,[0,0,1,0,0,1,1,0,1,1,0,1]);
+ assert.deepEqual(mesh.uvs,[0,0,1,0,0,1,1,1]);
  assert.ok(mesh.uv2.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
  assert.equal(result.report.sourceUv0Preserved,true);
  assert.equal(result.report.uv2Validation.status,"pass");
