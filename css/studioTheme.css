@@ -39,3 +39,12 @@
 .studio-app .studio-context-menu__item:hover,.studio-app .studio-context-menu__item:focus-visible{
   background:#3b2b20!important;
 }
+
+/* Shared schema-driven generator parameter controls. */
+.studio-app .generator-parameter-form{display:grid;gap:12px}
+.studio-app .generator-parameter-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.9fr);align-items:center;gap:8px;color:var(--studio-text);font-size:.84rem}
+.studio-app .generator-parameter-field[hidden]{display:none}
+.studio-app .generator-parameter-field input,.studio-app .generator-parameter-field select{width:100%;min-width:0;padding:8px 10px;background:var(--bg-panel);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:8px}
+.studio-app .generator-parameter-field input[type=checkbox]{width:18px;height:18px;justify-self:start;accent-color:var(--studio-accent)}
+.studio-app .generator-parameter-field small{grid-column:2;color:var(--studio-muted);font-size:.72rem}
+.studio-app .generator-parameter-status{margin:0;color:#ffb4a2;font-size:.78rem}
