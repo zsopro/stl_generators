@@ -35,3 +35,21 @@ test("UV audit blocks non-finite UV values and rejects malformed buffers",()=>{
  assert.throws(()=>analyzeUvLayout({...mesh([0,0,1,0,0,1]),uvs:[0,0]}),/exactly two values/);
  assert.throws(()=>analyzeUvLayout(mesh([0,0,1,0,0,1]),{rangeTolerance:-1}),/rangeTolerance/);
 });
+
+test("UV audit detects positive-area overlap between separate triangles but ignores a shared edge",()=>{
+ const overlapping={positions:[0,0,0,1,0,0,0,1,0, 0,0,1,1,0,1,0,1,1],indices:[0,1,2,3,4,5],uvs:[0,0,1,0,0,1,.1,.1,.9,.1,.1,.9]};
+ const result=analyzeUvLayout(overlapping);
+ assert.equal(result.metrics.overlapPairCount,1);
+ assert.equal(result.metrics.overlapTriangleCount,2);
+ assert.ok(result.findings.some(item=>item.id==="uv.triangle-overlap"));
+ assert.equal(result.coverage.performed.includes("uv.triangle-overlap"),true);
+ const adjacent={positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],uvs:[0,0,1,0,1,1,0,1]};
+ assert.equal(analyzeUvLayout(adjacent).metrics.overlapPairCount,0);
+});
+test("UV overlap audit is bounded and marks capped results incomplete",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0, 0,0,1,1,0,1,0,1,1],indices:[0,1,2,3,4,5],uvs:[0,0,1,0,0,1,.1,.1,.9,.1,.1,.9]};
+ const result=analyzeUvLayout(mesh,{maxCandidatePairs:1});
+ assert.equal(result.status,"incomplete");
+ assert.equal(result.coverage.complete,false);
+ assert.throws(()=>analyzeUvLayout(mesh,{maxOverlapPairs:0}),/pair limits/);
+});
