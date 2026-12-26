@@ -29,7 +29,7 @@ self.onmessage=async event=>{
    const parts=splitMeshConnectedComponents(mesh);
    mesh.assemblySplitProcessed=true;
    if(parts.length>1)mesh.assemblyParts=parts;
-   else if(parts.length===1)mesh.singleComponentName=file.name.replace(/\\.stl$/i,"")||"STL model";
+   else if(parts.length===1)mesh.singleComponentName=file.name.replace(/\.stl$/i,"")||"STL model";
   }
   const buffers=new Set();
   for(const key of ["positions","indices","triangleMaterials","vertexColors","uvs","uv2","normals"])if(mesh[key]?.buffer)buffers.add(mesh[key].buffer);
