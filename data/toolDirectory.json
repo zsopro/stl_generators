@@ -384,13 +384,6 @@
           "desc": "STEP, IGES és más CAD-formátumok adapteralapú beolvasása és exportja, a geometriai veszteségek jelzésével.",
           "status": "planned",
           "group": "CAD konverzió"
-        },
-        {
-          "id": "convert-3d-batch",
-          "label": "Kötegelt 3D konvertáló",
-          "desc": "Több modell feldolgozása, formátumonkénti kompatibilitás-ellenőrzéssel és ZIP-kimenettel.",
-          "status": "planned",
-          "group": "3D fájlkonverzió"
         }
       ]
     },
