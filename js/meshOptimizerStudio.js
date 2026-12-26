@@ -151,8 +151,7 @@ $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
 $("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
 $("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
-$("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
-$("lodLevelSelect").addEventListener("change",event=>{const level=lodLevels.find(item=>item.id===event.target.value);if(!level)return;optimizedAsset=level.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD: "+level.id);renderReport(level.report);setStatus("Kiválasztott LOD: "+level.id+". Ez a szint kerül exportálásra.");});
+
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
