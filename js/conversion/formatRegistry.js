@@ -22,15 +22,15 @@ export const MESH_FORMAT_INFO = Object.freeze({
   }),
   obj: Object.freeze({
     label: "OBJ", status: "available", family: "mesh",
-    readStatus: "available", writeStatus: "planned",
-    readAdapter: "obj-importer", writeAdapter: null,
+    readStatus: "available", writeStatus: "available",
+    readAdapter: "obj-importer", writeAdapter: "obj-exporter",
     preserves: ["triangle-geometry", "available-normals", "available-uvs", "available-materials"],
     limitations: ["external-mtl-and-texture-resolution-depends-on-input"]
   }),
   ply: Object.freeze({
     label: "PLY", status: "available", family: "mesh",
-    readStatus: "available", writeStatus: "planned",
-    readAdapter: "ply-importer", writeAdapter: null,
+    readStatus: "available", writeStatus: "available",
+    readAdapter: "ply-importer", writeAdapter: "ply-exporter",
     preserves: ["triangle-geometry", "available-vertex-colors", "available-normals"],
     limitations: ["attribute-layout-varies-by-file"]
   }),
