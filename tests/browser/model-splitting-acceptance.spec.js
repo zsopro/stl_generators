@@ -21,7 +21,7 @@ function tetrahedronStl() {
 
 test.beforeEach(async ({ page }) => {\n  await page.addInitScript(() => localStorage.setItem("stlGeneratorsDevSession", "active"));\n});\n\ntest("model splitting workspace imports a mesh and produces editable color regions", async ({ page }) => {
   await page.goto("/model-splitting-studio.html?mode=color");
-  await expect(page.getByRole("heading",{name:"Modellbontó és összeállító"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Modellbontó és összeállító"})).toBeVisible();\n  await expect(page.locator(".ms-import-icon")).toBeVisible();
   await expect(page.locator('[data-mode="color"]')).toHaveClass(/active/);
   await page.locator("#modelFile").setInputFiles({
     name:"tetrahedron.stl",mimeType:"model/stl",buffer:Buffer.from(tetrahedronStl())
