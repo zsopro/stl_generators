@@ -16,7 +16,14 @@ export function validateAssessmentRequest(request) {
   if (request.profileVersion !== undefined && (!Number.isSafeInteger(request.profileVersion) || request.profileVersion < 1))
     errors.push("A profileVersion pozitív egész szám legyen.");
   if (request.source !== undefined && !isRecord(request.source)) errors.push("A source objektum legyen.");
-  if (!Array.isArray(request.checks) || request.checks.length === 0) errors.push("Legalább egy ellenőrzés szükséges a minősítéshez.");
+  const hasChecks = Array.isArray(request.checks) && request.checks.length > 0;
+  const hasAdapters = Array.isArray(request.adapters) && request.adapters.length > 0;
+  if (!hasChecks && !hasAdapters) errors.push("Legalább egy ellenőrzés vagy regisztrált adapter szükséges a minősítéshez.");
+  if (hasAdapters) request.adapters.forEach((adapter, index) => {
+    if (!isRecord(adapter) || !nonEmpty(adapter.id)) errors.push(`Az adapters[${index}] elemhez id szükséges.`);
+    if (adapter?.version !== undefined && (!Number.isSafeInteger(adapter.version) || adapter.version < 1)) errors.push(`Az adapters[${index}].version pozitív egész legyen.`);
+    if (adapter?.input !== undefined && !isRecord(adapter.input)) errors.push(`Az adapters[${index}].input objektum legyen.`);
+  });
   if (Array.isArray(request.checks)) {
     const ids = new Set();
     request.checks.forEach((check, index) => {
