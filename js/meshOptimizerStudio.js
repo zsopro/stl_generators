@@ -7,10 +7,10 @@ import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
-import { estimateMeshWorkingSet, formatWorkingSetBytes } from "./meshWorkingSetBenchmark.js";
+import { estimateMeshWorkingSet, formatWorkingSetBytes, benchmarkMeshAsset } from "./meshWorkingSetBenchmark.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0,runtimeImpostor=null,runtimeImpostorLevelIndex=-1;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0,runtimeImpostor=null,runtimeImpostorLevelIndex=-1,deviceBenchmarkController=null;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -299,3 +299,18 @@ $("impostorButton").addEventListener("click",async()=>{
  }catch(error){setStatus("Impostor atlas hiba: "+(error.message||String(error)),true);}
  finally{button.disabled=!sourceAsset;}
 });
+
+$("deviceBenchmarkButton").addEventListener("click",async()=>{
+ if(!sourceAsset||busy||deviceBenchmarkController)return;
+ const button=$("deviceBenchmarkButton");button.disabled=true;$("cancelDeviceBenchmarkButton").disabled=false;
+ deviceBenchmarkController=new AbortController();setStatus("Valós eszközteszt: CPU mesh-pufferek mérése, megszakítható részletekben…");
+ try{
+  const result=await benchmarkMeshAsset(sourceAsset,{iterations:2,signal:deviceBenchmarkController.signal});
+  const host=$("optimizerReport"),panel=document.createElement("section");panel.className="optimizer-report";
+  const values=[["Mérési idő",result.elapsedMs.toFixed(1)+" ms"],["Csúcsfeldolgozás",result.verticesPerSecond.toLocaleString("hu-HU")+"/s"],["Háromszögindex",result.trianglesPerSecond.toLocaleString("hu-HU")+"/s"],["Logikai szálak",result.device.hardwareConcurrency??"n/a"],["Eszközmemória-jelzés",result.device.deviceMemoryGiB==null?"n/a":result.device.deviceMemoryGiB+" GiB"],["JS heap használat",result.device.jsHeapUsedBytes==null?"n/a":formatWorkingSetBytes(result.device.jsHeapUsedBytes)]];
+  for(const [label,value] of values){const item=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value;item.append(small,strong);panel.append(item);}
+  host.append(panel);setStatus("Eszközteszt kész. "+result.scannedVertices.toLocaleString("hu-HU")+" csúcs és "+result.scannedTriangles.toLocaleString("hu-HU")+" háromszögindex feldolgozva. Ez CPU-terhelési mérés, nem GPU/VRAM teszt.");
+ }catch(error){setStatus(error.name==="AbortError"?"Az eszközteszt megszakítva.":"Eszközteszt hiba: "+(error.message||String(error)),error.name!=="AbortError");}
+ finally{deviceBenchmarkController=null;button.disabled=!sourceAsset;$("cancelDeviceBenchmarkButton").disabled=true;}
+});
+$("cancelDeviceBenchmarkButton").addEventListener("click",()=>deviceBenchmarkController?.abort());
