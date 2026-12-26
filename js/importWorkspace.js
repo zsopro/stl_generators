@@ -1,5 +1,8 @@
 let THREE = null, OrbitControls = null;
 import { importMeshInWorker } from "./meshImportWorkerClient.js";
+import { inspectImportedAssembly } from "../model_assembly_inspector_selector/core/assemblyInspector.js";
+import { mountAssemblySelector } from "../model_assembly_inspector_selector/ui/assemblySelector.js";
+import { createDefaultAssemblyEditorRouter } from "../model_assembly_inspector_selector/core/editorRouter.js";
 import { inspectStudioMesh } from "./exportDiagnostics.js";
 import { repairMeshConservatively } from "./meshRepair.js";
 import { buildRepairReport } from "./intelligentMeshRepair/repairReport.js";
@@ -28,6 +31,14 @@ const $ = id => document.getElementById(id);
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[], importController=null;
 let repairSession=null, repairPreview=null, repairGuidance=null, viewerTools=null, knowledgeBase=null, knowledgePersistence="memory", currentPatternAnalysis=null, repairDeltaGroup=null;
 const preview=$("preview");
+const assemblyHost=document.createElement("section");
+assemblyHost.id="maisAssemblyHost";assemblyHost.className="mais-workspace-host";assemblyHost.hidden=true;
+if(preview)preview.insertAdjacentElement("afterend",assemblyHost);
+else document.body.append(assemblyHost);
+const assemblyStyle=document.createElement("link");
+assemblyStyle.rel="stylesheet";assemblyStyle.href=new URL("../model_assembly_inspector_selector/ui/assemblySelector.css",import.meta.url).href;
+if(!document.querySelector('link[data-mais-selector-style]')){assemblyStyle.dataset.maisSelectorStyle="true";document.head.append(assemblyStyle);}
+const assemblyRouter=createDefaultAssemblyEditorRouter();let assemblySelectorView=null;
 async function initViewer(){
   try{
   // A 3D nézet külső CDN-függőség. Ha nem tölthető le, az importfelület akkor is működjön.
@@ -145,6 +156,7 @@ function setGuidanceMode(mode){
 }
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
+   assemblySelectorView?.destroy();assemblySelectorView=null;assemblyHost.hidden=true;assemblyHost.replaceChildren();
    setImportProgress(null);
   imported=null;repaired=null;lastChecks=[];repairSession=null;repairPreview=null;repairGuidance=null;currentPatternAnalysis=null;
   viewerTools?.setMode("none");viewerTools?.setVisible(false);setGuidanceButtonsEnabled(false);renderGuidanceStatus(null);
@@ -179,7 +191,12 @@ async function loadFile(file){
   if(!file||busy)return;
   resetResults();busy=true;importController=new AbortController();$("modelFile").disabled=true;setStatus("Háttérszálas fájlbeolvasás előkészítése…");setImportProgress(0,"Fájl ellenőrzése",file.name);
   try{
-    const result=await importMeshInWorker(file,{tolerant:true},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
+    const result=await importMeshInWorker(file,{tolerant:true},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;
+    const assemblyResult=await inspectImportedAssembly(file,result);
+    imported.assembly=assemblyResult.assembly;
+    assemblySelectorView=mountAssemblySelector(assemblyHost,{assembly:assemblyResult.assembly,router:assemblyRouter});
+    assemblyHost.hidden=false;
+    repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
     setGuidanceButtonsEnabled(!!viewerTools);renderGuidanceStatus(viewerTools?.getState());
     $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setImportProgress(100,"Import kész",file.name);setStatus((result.mesh.partial?"Részleges helyreállítás":"Sikeres import")+": "+file.name+" · indítsd el az ellenőrzést.",!!result.mesh.partial);
   }catch(error){resetResults();$("formatChip").textContent=error?.name==="AbortError"?"Megszakítva":"Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
