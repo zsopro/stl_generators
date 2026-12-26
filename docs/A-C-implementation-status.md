@@ -50,7 +50,7 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - A decimálás nem QEM edge-collapse és nem curvature-aware remeshing. Nem ígér topológiai vagy manifold megőrzést olyan összevonásoknál, amelyek eltávolítanak háromszögeket.
 - A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
 - A közös ThreeViewport képernyőtér-alapú LOD-váltása implementált; az instancing és draw-call optimalizáció még nincs integrálva. A 3D Optimalizáló saját nézetében szintén van automatikus képernyőméret-alapú választás.
-- `meshImpostorBaker.js`: 4–32 nézetes, Fibonacci-gömb mintavételezésű átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből; az azimutális és elevációs irányok a teljes gömböt lefedik. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít. Runtime billboard/depth/normal impostor és automatikus LOD-impostor csere még nincs.
+- `meshImpostorBaker.js`: 4–32 nézetes, Fibonacci-gömb mintavételezésű átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből; az azimutális és elevációs irányok a teljes gömböt lefedik. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít, majd a textúrát runtime `THREE.Sprite` impostorként telepíti a `THREE.LOD` utolsó, távoli szintjére. A kamera irányához legközelebbi atlasznézetet választja; a tile-UV-k egy pixeles belső margót kapnak és a mipmap ki van kapcsolva a szomszédos képkockák átszűrődésének elkerülésére. A távolságküszöb a viewport magasságából, FOV-ból és 24 px-es célméretből számolódik.
 - `js/meshWorkingSetBenchmark.js`: a forrás és a generált LOD assetek CPU pufferigényét pontosan (typed array esetén), a GPU feltöltési és ideiglenes másolatokat becsléssel összesíti. A Mesh Optimizer LOD-generálás után megjeleníti a becsült csúcsterhelést. Ez determinisztikus pufferbecslés, nem valós eszköz-RAM/VRAM mérés; böngészőfolyamat- és driver-szintű memória benchmark továbbra is szükséges.
 
 ## Tesztelés és T14
@@ -74,7 +74,7 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - `js/meshImpostorBaker.js` determinisztikus, 4–32 nézetes, átlátszó PNG sprite-atlasz rögzítést kínál meglévő Three.js Object3D-ből.
 - Mesh Optimizer UI 8 nézetes atlaszt exportál letölthető PNG-ként, a jelentésben forrás bounding box és atlasz-paraméterek.
 - Tesztek: `tests/mesh-impostor-baker.test.js` (nézetirányok), valamint M14 browser exportteszt.
-- Korlát: ez offline atlasz-generálás; nincs depth/normal impostor, runtime billboard csere vagy automatikus távolság-alapú impostor kiválasztás.
+- Korlát: a runtime impostor szín-alapú billboard, nem depth/normal impostor; nincs parallax-korrekció, árnyék- és occlusion-megőrzés, és a 24 px-es váltási küszöb jelenleg fix alapérték. A böngészős elfogadási teszt az atlasz exportját és a runtime LOD telepítését ellenőrzi; valós GPU/VRAM mérés továbbra is szükséges.
 
 ## F – Kép, logó és szöveg alapú 3D közös mesh útvonal
 
