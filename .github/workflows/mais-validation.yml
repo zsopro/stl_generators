@@ -16,6 +16,8 @@ on:
       - "js/threeMFExporter.js"
       - "js/meshImport.js"
       - "js/meshImportAdapters.js"
+      - "js/meshImportWorker.js"
+      - "js/meshImportWorkerClient.js"
       - "package.json"
       - ".github/workflows/mais-validation.yml"
   pull_request:
