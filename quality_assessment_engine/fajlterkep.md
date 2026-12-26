@@ -221,3 +221,9 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `core/assessmentProfileRegistry.js` – verziózott, immutable QAE profilok regisztrálása, lekérése és domain szerinti listázása; pontozás és kalibráció aktiválása nélkül.
 - `tests/quality-assessment-profile-registry.test.js` – verziókezelés, duplikáció, immutabilitás és nem kalibrált státusz.
 - `core/assessmentOrchestrator.js` – opcionális profilregiszterből történő pontos profilfeloldás és domain-egyezés ellenőrzése.
+
+
+## 11. S1 publikus API és finding szerződés
+- `api/qualityAssessmentApi.js` – publikus QAE API: profilregisztráció, profillekérdezés, értékelésindítás és eredményvalidáció.
+- `core/assessmentFinding.js` – egységes finding/kockázati mezők validációja és normalizálása.
+- `tests/quality-assessment-api.test.js` és `tests/quality-assessment-finding.test.js` – API- és finding-szerződés regressziós tesztek.
