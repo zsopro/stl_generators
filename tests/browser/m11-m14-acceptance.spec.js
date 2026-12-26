@@ -497,7 +497,7 @@ test("C optimizer installs the captured impostor atlas as a directional runtime 
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("/mesh-optimizer.html");
  await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
- const stl="solid impostor-fixture\\nfacet normal 0 0 1\\nouter loop\\nvertex 0 0 0\\nvertex 20 0 0\\nvertex 0 20 0\\nendloop\\nendfacet\\nendsolid impostor-fixture\\n";
+ const stl="solid impostor-fixture\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 20 0 0\nvertex 0 20 0\nendloop\nendfacet\nendsolid impostor-fixture\n";
  await page.locator("#optimizerFile").setInputFiles({name:"impostor-fixture.stl",mimeType:"model/stl",buffer:Buffer.from(stl)});
  await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
  const downloadPromise=page.waitForEvent("download");
