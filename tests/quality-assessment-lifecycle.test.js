@@ -6,6 +6,9 @@ import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../qual
 import { buildAssessmentDashboardModel, renderAssessmentDashboard } from "../quality_assessment_engine/ui/assessmentDashboardModel.js";
 import { createAssessmentMonitor } from "../quality_assessment_engine/core/assessmentMonitor.js";
 import { createAssessmentAdapterRegistry } from "../quality_assessment_engine/core/assessmentAdapterRegistry.js";
+import { createDefaultAssessmentAdapterRegistry } from "../quality_assessment_engine/core/builtInAssessmentAdapters.js";
+import { createAssessmentProfileRegistry } from "../quality_assessment_engine/core/assessmentProfileRegistry.js";
+import { createQualityAssessmentApi } from "../quality_assessment_engine/api/qualityAssessmentApi.js";
 
 const assessment=()=>createAssessmentResult({
  domain:"geometry.mesh",profileId:"mesh.v1",assessmentId:"assessment-1",status:"warning",
@@ -101,4 +104,20 @@ test("S10 renders a generic dashboard using text nodes and explicit coverage lab
  assert.equal(container.children[0].attributes["aria-label"],"Quality Assessment");
  assert.equal(model.findingCounts.high,1);
  assert.equal(container.children[0].children.some(node=>node.className==="qae-assessment-findings"),true);
+});
+
+test("S9/S12 public API runs registered M06 adapters and records monitoring",async()=>{
+ const profiles=createAssessmentProfileRegistry();
+ profiles.register({id:"image.profile",version:1,domain:"image.raster",label:"Image profile",parameters:{}});
+ const adapters=createDefaultAssessmentAdapterRegistry();
+ const monitor=createAssessmentMonitor();
+ const api=createQualityAssessmentApi({profileRegistry:profiles,adapterRegistry:adapters,monitor});
+ const result=await api.assess({
+  domain:"image.raster",profileId:"image.profile",
+  adapters:[{id:"m06.image-quality",input:{image:{width:1,height:1,data:new Uint8ClampedArray([80,80,80,255])},options:{thresholds:{minWidthPx:1}}}}]
+ });
+ assert.equal(result.domain,"image.raster");
+ assert.equal(result.status,"pass");
+ assert.equal(monitor.snapshot().eventCount,1);
+ assert.ok(adapters.list().some(item=>item.id==="m09.manufacturing-readiness"));
 });
