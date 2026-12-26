@@ -29,6 +29,8 @@ function cg(rows,n,maxIterations,tolerance){
 export function unwrapUvLscm(mesh,{padding=.02,maxIterations=12000,tolerance=1e-9}={}){
  if(!mesh?.positions||!mesh?.indices||mesh.positions.length%3||mesh.indices.length%3||mesh.indices.length<3)throw new TypeError("LSCM requires indexed triangle geometry.");
  if(!Number.isFinite(padding)||padding<0||padding>=.25)throw new RangeError("LSCM padding must be in [0,.25).");
+ if(!Number.isInteger(maxIterations)||maxIterations<1||maxIterations>100000)throw new RangeError("LSCM maxIterations must be an integer in [1,100000].");
+ if(!Number.isFinite(tolerance)||tolerance<=0||tolerance>=1)throw new RangeError("LSCM tolerance must be in (0,1).");
  const count=mesh.positions.length/3,faces=[],edges=new Map(),points=Array.from({length:count},(_,i)=>Array.from(mesh.positions.slice(i*3,i*3+3),Number));
  if(points.some(p=>p.some(v=>!Number.isFinite(v))))throw new TypeError("LSCM positions must be finite.");
  for(let f=0;f<mesh.indices.length/3;f++){
