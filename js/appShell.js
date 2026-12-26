@@ -77,6 +77,9 @@ class StudioAppShell {
       }
     }
     initAi3DStudioUI(this);
+    // The Studio workspace registers activateStudioProgram during UI initialization;
+    // apply the requested editor mode only after that registration exists.
+    window.activateStudioProgram?.(this.state.mode);
     await this.loadCatalog();
     this.renderInspector();
 
