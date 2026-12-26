@@ -205,3 +205,13 @@ Ezek első implementációs változatok. A tesztkapu sikeréig nem jelölhetők 
 - `felhasznaloi_teszt.md` – a M02–M05 Mesh Quality integráció lépésenkénti böngészős elfogadási tesztje; tartalmazza a tesztadatok előkészítését, a tiszta/nyitott/javítható hálók elvárt eredményét, az M05 rangsor ellenőrzését, az M02/M03 előtte/utána panelt, a mobilnézetet és a visszajelzési sablont.
 
 A teszt külön jelzi, hogy M04 jelenleg belső M09 preflight eredmény, nem külön felhasználói dashboard.
+
+## 9. QAE S1 – első Core/API alapréteg
+
+Ténylegesen létrehozva a feature ágon:
+- `api/assessmentContracts.js` – kérés- és eredményszerződés ellenőrzése; kalibrálatlan eredményben tiltja a pontszámot.
+- `core/assessmentContext.js` – verziózott, immutable futási kontextus.
+- `core/assessmentOrchestrator.js` – regisztrált ellenőrzések sorrendtartó futtatása; kivétel vagy hiányos részvizsgálat esetén nem adhat PASS státuszt.
+- `../tests/quality-assessment-orchestrator.test.js` – kontextus, szerződés, sikeres futás, üres ellenőrzéslista és hibás/hiányos futás tesztje.
+
+A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem jelenti az S1 teljes elfogadását: a profilregiszter, teljes hibamodell, futásazonosító-/eredménytörténet-tárolás és API-kompatibilitási kapuk még hiányoznak.
