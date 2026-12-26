@@ -113,24 +113,37 @@ export function growFaceRegion(topology, seedFaces, options={}) {
 
 export function segmentByMaterial(mesh, options={}) {
   validateSplitMesh(mesh);
-  const groups=new Map();
-  const vertexCount=mesh.positions.length/3;
+  const topology=buildMeshTopology(mesh),vertexCount=mesh.positions.length/3;
   const colorStride=mesh.vertexColors ? mesh.vertexColors.length/vertexCount : 0;
   const tolerance=Math.max(0,Number(options.colorTolerance??0));
-  const colorKey=(face)=>{
-    if(!mesh.vertexColors)return null;
-    const ids=[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]];
-    const channels=[0,0,0];
-    for(const id of ids)for(let k=0;k<3;k++)channels[k]+=Number(mesh.vertexColors[id*colorStride+k]??0)/3;
-    return channels.map(v=>Math.round(v/Math.max(1,tolerance+1))*Math.max(1,tolerance+1)).join(",");
-  };
-  for(let f=0;f<mesh.indices.length/3;f++){
-    const material=mesh.triangleMaterials?.[f]??0, color=colorKey(f);
-    const key=color===null?"material:"+material:"material:"+material+"|rgb:"+color;
-    if(!groups.has(key))groups.set(key,{material,color,faces:[]});
-    groups.get(key).faces.push(f);
+  const bucket=Math.max(1,tolerance+1);
+  const faceKeys=topology.faces.map(face=>{
+    const material=face.material;
+    let color=null;
+    if(mesh.vertexColors){
+      const channels=[0,0,0];
+      for(const id of face.ids)for(let k=0;k<3;k++)channels[k]+=Number(mesh.vertexColors[id*colorStride+k]??0)/3;
+      color=channels.map(v=>Math.round(v/bucket)*bucket).join(",");
+    }
+    return {material,color,key:color===null?"material:"+material:"material:"+material+"|rgb:"+color};
+  });
+  // A color/material label is not itself a physical part. Keep disconnected
+  // islands separate so later extraction cannot silently combine unrelated shells.
+  const visited=new Uint8Array(topology.faces.length),regions=[];
+  for(let seed=0;seed<topology.faces.length;seed++){
+    if(visited[seed])continue;
+    const label=faceKeys[seed],stack=[seed],faces=[];
+    visited[seed]=1;
+    while(stack.length){
+      const face=stack.pop();faces.push(face);
+      for(const next of topology.neighbors[face]){
+        if(visited[next]||faceKeys[next].key!==label.key)continue;
+        visited[next]=1;stack.push(next);
+      }
+    }
+    regions.push({material:label.material,color:label.color,faces:faces.sort((a,b)=>a-b)});
   }
-  return [...groups.values()].map((group,i)=>({
+  return regions.map((group,i)=>({
     id:"color-region-"+(i+1),label:"Color "+(i+1),material:group.material,
     color:group.color,faces:group.faces
   }));
