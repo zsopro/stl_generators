@@ -44,4 +44,4 @@ jobs:
       - name: Install pinned project dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run complete project regression and export validation
-        run: npm test && npm run validate:exports
+        run: npm run test:qae && npm test && npm run validate:exports
