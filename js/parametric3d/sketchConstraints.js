@@ -8,7 +8,7 @@ export function createSketch({id="sketch-1",name="Új vázlat",points=[],constra
  const sketch={schemaVersion:1,id:String(id),name:String(name),unit:"mm",points:[],constraints:[],contours:[]};
  const sourceContours=Array.isArray(contours)&&contours.length?contours:[{id:"outer-1",role:"outer"}];
  for(const contour of sourceContours)addSketchContour(sketch,contour);
- for(const point of points)addSketchPoint(sketch,{...point,contourId:point.contourId||sketch.contours[0].id});
+ for(const point of points)addSketchPoint(sketch,{...point,contourId:point.construction?null:(point.contourId||sketch.contours[0].id)});
  for(const constraint of constraints)addSketchConstraint(sketch,constraint);
  return sketch;
 }
@@ -21,7 +21,7 @@ export function addSketchContour(sketch,{id,role="outer",parentContourId=null}={
  sketch.contours.push({id:key,role,parentContourId:role==="hole"?String(parentContourId):null,pointIds:[]});
  return key;
 }
-export function addSketchPoint(sketch,{id,x=0,y=0,contourId=null}={}) {
+export function addSketchPoint(sketch,{id,x=0,y=0,contourId=null,construction=false}={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion)||sketch.unit!=="mm")throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const key=String(id??"").trim();if(!key||sketch.points.some(point=>point.id===key))throw new Error("M12: a pontazonosító legyen egyedi és nem üres.");
  if(!Array.isArray(sketch.contours))sketch.contours=[{id:"outer-1",role:"outer",parentContourId:null,pointIds:[]}];
@@ -37,7 +37,7 @@ const pointKeys={
  angle:["a","b","c","d"],pointOnLine:["a","b","point"],collinear:["a","b","point"],
  symmetric:["a","b","c","d"]
 };
-const numericValues=new Set(["distance","horizontalDistance","verticalDistance","angle"]);
+const numericValues=new Set(["distance","horizontalDistance","verticalDistance","angle","circleRadius"]);
 export function addSketchConstraint(sketch,constraint={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const type=constraint.type,keys=pointKeys[type];if(!keys)throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
@@ -47,7 +47,7 @@ export function addSketchConstraint(sketch,constraint={}) {
  for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
- if(type==="distance"&&normalized.value<=0)throw new RangeError("M12: a távolság legyen pozitív.");
+ if((type==="distance"||type==="circleRadius")&&normalized.value<=0)throw new RangeError("M12: a távolság és sugár legyen pozitív.");
  if(sketch.constraints.some(item=>item.id===normalized.id))throw new Error("M12: duplikált kényszerazonosító.");
  sketch.constraints.push(normalized);return normalized.id;
 }
@@ -63,7 +63,7 @@ function residuals(sketch,vector) {
   if(c.type==="coincident"){const a=xy(c.a),b=xy(c.b);output.push(a[0]-b[0],a[1]-b[1]);}
   else if(c.type==="horizontal")output.push(xy(c.a)[1]-xy(c.b)[1]);
   else if(c.type==="vertical")output.push(xy(c.a)[0]-xy(c.b)[0]);
-  else if(c.type==="distance")output.push(length(segment(c.a,c.b))-c.value);
+  else if(c.type==="distance")output.push(length(segment(c.a,c.b))-c.value);\n  else if(c.type==="circleRadius"){const center=xy(c.center);for(const pointId of c.pointIds){const point=xy(pointId);output.push(Math.hypot(point[0]-center[0],point[1]-center[1])-c.value);}}
   else if(c.type==="fixed"){const p=xy(c.point);output.push(p[0]-c.x,p[1]-c.y);}
   else if(c.type==="midpoint"){const a=xy(c.a),b=xy(c.b),p=xy(c.point);output.push(p[0]-(a[0]+b[0])/2,p[1]-(a[1]+b[1])/2);}
   else if(c.type==="horizontalDistance")output.push(segment(c.a,c.b)[0]-c.value);
