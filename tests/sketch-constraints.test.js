@@ -146,3 +146,48 @@ test("M12 circle radius constraint rejects incomplete or invalid circle referenc
  assert.throws(()=>addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:["a","b","missing"],value:2}),/nem található/);
  assert.throws(()=>addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:["a","b","a"],value:2}),/egyedi/);
 });
+
+
+test("M12 circle diameter dimension constrains every circumference vertex",()=>{
+ const points=[{id:"center",x:0,y:0,construction:true}];
+ for(let i=0;i<48;i++){const angle=i*Math.PI*2/48;points.push({id:"v"+i,x:10*Math.cos(angle),y:10*Math.sin(angle)});}
+ const sketch=createSketch({points});
+ addSketchConstraint(sketch,{type:"circleDiameter",center:"center",pointIds:points.slice(1).map(point=>point.id),value:24});
+ const result=solveSketch(sketch);
+ assert.equal(result.solved,true);
+ assert.ok(result.maxResidual<1e-5);
+ assert.equal(result.sketch.constraints[0].value,24);
+});
+
+test("M12 concentric constraint aligns construction centers",()=>{
+ const sketch=createSketch({points:[
+  {id:"center-a",x:0,y:0,construction:true},
+  {id:"center-b",x:8,y:-3,construction:true}
+ ]});
+ addSketchConstraint(sketch,{type:"concentric",centerA:"center-a",centerB:"center-b"});
+ const result=solveSketch(sketch);
+ assert.equal(result.solved,true);
+ const a=result.sketch.points.find(point=>point.id==="center-a");
+ const b=result.sketch.points.find(point=>point.id==="center-b");
+ assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-5);
+});
+
+test("M12 tangent constraint solves a line-to-circle tangency relation",()=>{
+ const sketch=createSketch({points:[
+  {id:"line-a",x:-5,y:0},{id:"line-b",x:5,y:0},
+  {id:"circle-center",x:0,y:4,construction:true},{id:"circle-radius",x:0,y:1}
+ ]});
+ addSketchConstraint(sketch,{type:"tangent",a:"line-a",b:"line-b",center:"circle-center",radiusPoint:"circle-radius"});
+ const result=solveSketch(sketch);
+ assert.equal(result.solved,true);
+ assert.ok(result.maxResidual<1e-5);
+});
+
+test("M12 circle diameter and tangent constraints reject invalid geometry references",()=>{
+ const sketch=createSketch({points:[
+  {id:"center",x:0,y:0,construction:true},{id:"a",x:1,y:0},{id:"b",x:0,y:1},
+  {id:"same-a",x:2,y:2},{id:"same-b",x:2,y:2},{id:"radius",x:2,y:3}
+ ]});
+ assert.throws(()=>addSketchConstraint(sketch,{type:"circleDiameter",center:"center",pointIds:["a","b"],value:4}),/legalább három/);
+ assert.throws(()=>addSketchConstraint(sketch,{type:"tangent",a:"same-a",b:"same-b",center:"center",radiusPoint:"radius"}),/nem degenerált/);
+});
