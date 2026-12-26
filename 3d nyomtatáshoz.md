@@ -1243,3 +1243,14 @@ A hálójavítás fejlesztésétől elkülönítve új vizuális eszköz indul. 
 ## 15. Modellbontó és összeállító stúdió
 
 A részletes specifikáció és a szakaszterv a `model-splitting-studio/` könyvtárban található. A modul a Háló és nyomtatás-előkészítés kategóriába kerül, nem új főmenübe. Geometriai, színalapú és kombinált automatikus bontást, intelligens ecsetet, manuális vágást, többféle kötést, anyag-/gépfüggő kalibrációt, Exploded View-t, alkatrész-diagnosztikát és STL/3MF exportot fog össze. A részletes F0–F12 szakaszok és a fájlkapcsolati szabályok a modul dokumentumaiban szerepelnek. Ez jelenleg specifikáció, nem implementált funkció.
+
+
+## Modellbontó és összeállító
+
+- `model-splitting-studio.html` / `model-splitting-studio.js`: két külön Háló-kategóriás belépési mód közös munkafelülettel.
+- `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus topológia, régiónövesztés, geometriai/szín szerinti régiók, manuális kijelölés, vágásisík-klippelés, kötésterv, kalibráció, exploded transzform, alkatrészkinyerés és assembly manifest.
+- `model-splitting-studio/core/ModelSplittingController.js`: közös módvezérlés, brush, Undo/Redo, alkatrész- és összeállítási műveletek.
+- `js/genericAssetAdapters.js`: importált hálók generikus adatmodellre alakítása.
+- `js/threeViewport.js`: Generic Asset face-picking és nem destruktív kijelölési overlay.
+- `tests/model-splitting-core.test.js`, `tests/model-splitting-controller.test.js`, `tests/browser/model-splitting-acceptance.spec.js`: algoritmus-, vezérlő- és böngészős tesztek.
+- `.github/workflows/model-splitting-core.yml`: célzott algoritmusmag-CI.
