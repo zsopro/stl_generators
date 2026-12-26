@@ -13,7 +13,7 @@ test("color segmentation preserves per-face material regions",()=>{
  const r=core.segmentByMaterial(quadMesh());assert.equal(r.length,2);assert.deepEqual(r.map(x=>x.faces),[[0],[1]]);
 });
 test("geometry segmentation is deterministic and region growing respects angle",()=>{
- const m=quadMesh(),t=core.buildMeshTopology(m);assert.deepEqual(core.growFaceRegion(t,[0],{maxAngleDegrees:5}).faces,[0,1]);assert.equal(core.segmentByGeometry(m).length,1);
+ const m=quadMesh(),t=core.buildMeshTopology(m);assert.deepEqual(core.growFaceRegion(t,[0],{maxAngleDegrees:5,materialAware:false}).faces,[0,1]);assert.equal(core.segmentByGeometry(m).length,1);
 });
 test("selection supports add subtract replace and intersect",()=>{
  assert.deepEqual(core.editFaceSelection([1,2],[2,3],"add"),[1,2,3]);assert.deepEqual(core.editFaceSelection([1,2],[2,3],"subtract"),[1]);assert.deepEqual(core.editFaceSelection([1,2],[2,3],"intersect"),[2]);
