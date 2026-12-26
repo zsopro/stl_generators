@@ -692,7 +692,7 @@ test("M14 image and text relief builders create validated printable assets in Ch
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("/tests/browser/m11-m14-acceptance.html");
  const result=await page.evaluate(async()=>{
-  const {buildImageReliefAsset,buildTextReliefAsset}=await import("/js/imageReliefAssetBuilder.js");
+  const {buildImageReliefAsset,buildTextReliefAsset,buildSvgReliefAsset}=await import("/js/imageReliefAssetBuilder.js");
   const width=24,height=24,rgba=new Uint8ClampedArray(width*height*4);
   for(let i=0;i<width*height;i++){rgba[i*4]=rgba[i*4+1]=rgba[i*4+2]=240;rgba[i*4+3]=255;}
   for(let y=5;y<19;y++)for(let x=5;x<19;x++){const i=(y*width+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=20;}
@@ -700,8 +700,8 @@ test("M14 image and text relief builders create validated printable assets in Ch
   const text=buildTextReliefAsset("M14\nTEST",{fontSizePx:48,maxSide:256,widthMm:80,maxGridSize:64});
   return {image:image.report.status,text:text.report.status,textTriangles:text.report.triangleCount,imageUnit:image.asset.unit,textUnit:text.asset.unit};
  });
- expect(result.image).toBe("pass");expect(result.text).toBe("pass");
- expect(result.textTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");
+ expect(result.image).toBe("pass");expect(result.text).toBe("pass");expect(result.svg).toBe("pass");
+ expect(result.textTriangles).toBeGreaterThan(0);expect(result.svgTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");expect(result.svgUnit).toBe("mm");
  expect(errors).toEqual([]);
 });
 
