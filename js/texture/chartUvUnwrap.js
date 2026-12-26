@@ -82,7 +82,7 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
 /** Measure angular and relative area distortion between source triangles and UV triangles. */
 export function auditUvDistortion(mesh,{degenerateEpsilon=1e-12}={}){
  if(!mesh?.positions||!mesh?.indices||!mesh?.uvs||mesh.positions.length%3||mesh.uvs.length!==mesh.positions.length/3*2||mesh.indices.length%3)throw new TypeError("UV distortion audit requires matching indexed positions and UVs.");
- const angle=(a,b,c)=>{const x=b-a,y=c-a;return Math.acos(Math.max(-1,Math.min(1,(x*x+y*y-(b-c)*(b-c))/(2*Math.hypot(x,y)*Math.hypot(x,y))));};
+ const angle=(opposite,sideA,sideB)=>Math.acos(Math.max(-1,Math.min(1,(sideA*sideA+sideB*sideB-opposite*opposite)/(2*sideA*sideB))));
  const triangles=[];let maxAngleError=0,totalAngleError=0,angleSamples=0,degenerateUv=0;
  for(let f=0;f<mesh.indices.length/3;f++){
   const ids=[mesh.indices[f*3],mesh.indices[f*3+1],mesh.indices[f*3+2]];
