@@ -170,6 +170,57 @@ test("M13 visual Sweep path and Loft station editors build valid solids",async({
  expect(pageErrors).toEqual([]);
 });
 
+test("M11 Manifold WASM extrudes multiple outer regions with independently assigned holes",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const result=await page.evaluate(async()=>{
+  const {extrudeVectorProfileToScene}=await import("/js/parametric3d/vectorGeometryIntegration.js");
+  const ring=(id,role,parentRingId,points)=>({id,role,parentRingId,points:points.map(([x,y])=>({x,y}))});
+  const document={version:9,name:"M11 two-region extrusion",width:60,height:30,units:"mm",
+   layers:[{id:"layer-1",name:"Base",color:"#60a5fa",visible:true,locked:false}],activeLayerId:"layer-1",
+   objects:[{id:"multi-region",type:"compoundPath",layerId:"layer-1",rings:[
+    ring("outer-left","outer",null,[[0,0],[20,0],[20,20],[0,20]]),
+    ring("hole-left","hole","outer-left",[[5,5],[5,10],[10,10],[10,5]]),
+    ring("outer-right","outer",null,[[30,0],[50,0],[50,20],[30,20]]),
+    ring("hole-right","hole","outer-right",[[35,5],[35,10],[40,10],[40,5]])
+   ]}]};
+  const generated=await extrudeVectorProfileToScene(document,{objectIds:["multi-region"],heightMm:8});
+  return {valid:generated.sceneValidation.valid,volume:generated.geometry.volumeMm3,groups:generated.profile.contourGroups.length,
+   rings:generated.profile.contours.length,meshCount:generated.asset.meshes.length};
+ });
+ expect(result.valid).toBe(true);expect(result.volume).toBeGreaterThan(0);
+ expect(result.groups).toBe(1);expect(result.rings).toBe(4);expect(result.meshCount).toBe(1);
+ expect(pageErrors).toEqual([]);
+});
+
+test("M13 browser loft keeps two outer regions and their holes as a closed solid",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const result=await page.evaluate(async()=>{
+  const {loftVectorProfilesToScene}=await import("/js/parametric3d/vectorGeometryIntegration.js");
+  const ring=(id,role,parentRingId,points)=>({id,role,parentRingId,points:points.map(([x,y])=>({x,y}))});
+  const makeObject=(id,scale)=>({id,type:"compoundPath",layerId:"layer-1",rings:[
+   ring("outer-left","outer",null,[[-6*scale,-2*scale],[-2*scale,-2*scale],[-2*scale,2*scale],[-6*scale,2*scale]]),
+   ring("hole-left","hole","outer-left",[[-5*scale,-1*scale],[-5*scale,1*scale],[-3*scale,1*scale],[-3*scale,-1*scale]]),
+   ring("outer-right","outer",null,[[2*scale,-2*scale],[6*scale,-2*scale],[6*scale,2*scale],[2*scale,2*scale]]),
+   ring("hole-right","hole","outer-right",[[3*scale,-1*scale],[3*scale,1*scale],[5*scale,1*scale],[5*scale,-1*scale]])
+  ]});
+  const document={version:9,name:"M13 grouped loft",width:30,height:10,units:"mm",
+   layers:[{id:"layer-1",name:"Base",color:"#60a5fa",visible:true,locked:false}],activeLayerId:"layer-1",
+   objects:[makeObject("station-a",1),makeObject("station-b",1.25)]};
+  const result=loftVectorProfilesToScene([
+   {documentOrEngine:document,objectIds:["station-a"],position:[0,0,0]},
+   {documentOrEngine:document,objectIds:["station-b"],position:[0,0,8]}
+  ]);
+  return {valid:result.sceneValidation.valid,volume:result.geometry.volumeMm3,triangles:result.geometry.triangleCount,
+   sources:result.scene.objects[0].metadata.m13.sourceObjectIdsByStation};
+ });
+ expect(result.valid).toBe(true);expect(result.volume).toBeGreaterThan(0);
+ expect(result.triangles).toBeGreaterThan(0);
+ expect(result.sources).toEqual([["station-a"],["station-b"]]);
+ expect(pageErrors).toEqual([]);
+});
+
 test("M11 linked profile UI marks edits stale and regenerates the same scene mesh",async({page})=>{
   const handoff={
     schemaVersion:1,source:"vector-editor",name:"Linked rectangle",objectIds:["profile-1"],
