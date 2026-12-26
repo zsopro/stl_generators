@@ -13,7 +13,7 @@ export function buildImageReliefAsset(raster,{
  validateRaster(raster);
  if(!Number.isFinite(widthMm)||widthMm<=0||heightMm!=null&&(!Number.isFinite(heightMm)||heightMm<=0)||!Number.isFinite(baseThicknessMm)||baseThicknessMm<=0||!Number.isFinite(reliefDepthMm)||reliefDepthMm<0)throw new RangeError("Image relief dimensions and thickness must be finite and valid.");
  if(!["solid","transparent"].includes(backgroundMode))throw new RangeError("backgroundMode must be solid or transparent.");
- if(!Number.isInteger(alphaThreshold)||alphaThreshold<0||alphaThreshold>255)throw new RangeError("alphaThreshold must be an integer in [0,255].");
+ if(!Number.isInteger(alphaThreshold)||alphaThreshold<1||alphaThreshold>255)throw new RangeError("alphaThreshold must be an integer in [0,255].");
  const depth=new Uint8Array(raster.width*raster.height),cutout=backgroundMode==="transparent"?new Uint8Array(depth.length):null;
  for(let pixel=0;pixel<depth.length;pixel++){
   const offset=pixel*4,r=raster.rgba[offset],g=raster.rgba[offset+1],b=raster.rgba[offset+2],a=raster.rgba[offset+3];
@@ -47,7 +47,7 @@ export function rasterizeTextToRgba(text,{fontFamily="sans-serif",fontSizePx=160
  const measured=lines.map(line=>context.measureText(line||" ").width),rawWidth=Math.ceil(Math.max(1,...measured)+paddingPx*2),rawHeight=Math.ceil(lines.length*fontSizePx*lineHeight+paddingPx*2);
  const scale=Math.min(1,maxSide/Math.max(rawWidth,rawHeight)),width=Math.max(2,Math.round(rawWidth*scale)),height=Math.max(2,Math.round(rawHeight*scale));
  canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,width,height);ctx.fillStyle="#fff";ctx.textBaseline="top";ctx.textAlign="left";ctx.font=font;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,width,height);ctx.fillStyle="#fff";ctx.textBaseline="top";ctx.textAlign="left";ctx.font=String(fontWeight)+" "+(fontSizePx*scale)+"px "+String(fontFamily);
  const x=paddingPx*scale,y=paddingPx*scale;
  lines.forEach((line,index)=>ctx.fillText(line,x,y+index*fontSizePx*lineHeight*scale));
  const image=ctx.getImageData(0,0,width,height);
