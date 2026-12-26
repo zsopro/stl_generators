@@ -21,14 +21,14 @@
 | STL/3MF import | `js/meshImport.js`, `js/meshImportAdapters.js` | Működő alap |
 | OBJ/PLY import | `js/meshImportAdapters.js`, `tests/mesh-import-adapters.test.js` | Működő alap |
 | STL/3MF/OBJ/PLY export | `js/exportManager.js`, `js/stlGenericExporter.js`, `js/threeMFGenericExporter.js`, `js/objExporter.js`, `js/plyExporter.js` | Működő alap; Export Manager regisztrálja |
-| glTF/GLB import/export adapter | `js/gltfExporter.js`, glTF import adapter | Részleges; GLTFExporter függőség-injektált adapter, nem bizonyított az Export Manager teljes UI-útvonalába kötés |
+| glTF/GLB import/export adapter | `js/gltfExporter.js`, `js/threeGltfAdapter.js`, `js/exportManager.js`, `js/exportManagerUI.js`, `js/parametric3d/studioBootstrap.js` | Import és export adapter megvan; a közös Export Managerbe és a Parametric Studio export UI-ba bekötve. A GLTFExporter böngészős függőséget igényel. |
 | AMF, STEP, IGES | `formatRegistry.js` | Hiányzik; CAD esetén B-rep kernel szükséges |
 | FBX, USD/USDZ, BLEND, SOLIDWORKS | `js/exportManager.js` formátumdefiníciói | Hiányzik; csak tervezett formátumdefiníció, nincs exporter |
 | Automatikus felismerés | `js/meshImportAdapters.js` | Részleges; kiterjesztés alapján történik, tartalom-alapú sniffing és megbízható MIME-fallback nem teljes |
 | Veszteségjelzés és kompatibilitás | `formatRegistry.js`, `exportManager.js` | Részleges; korlátozások és exporttervezés létezik, teljes UI-s figyelmeztetési lánc auditálandó |
 | Batch konvertálás, előzmények | vizsgált konverziós fájlokban nincs igazolt teljes workflow | Hiányzik / további feltárás |
 
-**Megjegyzés:** az STL és 3MF mellett az OBJ és PLY export is ténylegesen regisztrálva van. A korábbi formátumjegyzék ezt tévesen `planned` állapotúnak jelölte. Ezt a forrásban és a regressziós tesztben javítottuk.
+**Megjegyzés:** az STL, 3MF, OBJ és PLY export alapértelmezetten regisztrált. A glTF/GLB adapter a böngészős Three.js regisztráción keresztül kerül a közös Export Managerbe; a Node-tesztekhez függőség-injektált regisztráció készült. A glTF/GLB csak olyan felületen jelenik meg, ahol a Three.js és a GLTFExporter függőség ténylegesen regisztrálva van. Az AMF, FBX, USD/USDZ, BLEND és natív CAD formátumok továbbra is tervezettek.
 
 ## B. 3D modellvizsgálat és diagnosztika
 
