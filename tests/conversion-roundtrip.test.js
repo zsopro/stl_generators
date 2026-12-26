@@ -38,3 +38,25 @@ test("binary PLY export/import round-trip retains triangle geometry and RGBA ver
  assert.deepEqual(Array.from(mesh.indices),[0,1,2,1,3,2]);
  assert.deepEqual(Array.from(mesh.vertexColors),[1,0,0,1,0,1,0,1,0,0,1,1,1,1,0,1]);
 });
+
+
+test("3MF export/import round-trip retains millimeter geometry and per-triangle material colors",async()=>{
+ const asset=createGenericAsset({id:"roundtrip-3mf",name:"3MF roundtrip",meshes:[{
+  name:"Two colored faces",positions:[0,0,0,10,0,0,0,10,0,10,10,0],
+  indices:[0,1,2,1,3,2],
+  materials:[{name:"Red",color:"#FF0000"},{name:"Blue",color:"#0000FF"}],
+  triangleMaterials:[0,1]
+ }]});
+ const {exportGenericAsset}=await import("../js/exportManager.js");
+ const exported=await exportGenericAsset(asset,"3mf");
+ const imported=await importAny3DModel(namedBlob(exported.blob,"roundtrip.3mf"));
+ const mesh=imported.mesh;
+ assert.equal(mesh.format,"3mf");
+ assert.equal(mesh.unit,"millimeter");
+ assert.equal(mesh.triangleCount,2);
+ assert.deepEqual(Array.from(mesh.indices),[0,1,2,1,3,2]);
+ assert.equal(mesh.triangleMaterials.length,2);
+ const assigned=Array.from(mesh.triangleMaterials).map(index=>mesh.materials[index].color.toUpperCase());
+ assert.deepEqual(assigned,["#FF0000FF","#0000FFFF"]);
+ assert.equal(mesh.assemblyParts.filter(part=>part.kind==="mesh").length,1);
+});
