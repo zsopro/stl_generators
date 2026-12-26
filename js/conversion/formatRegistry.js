@@ -114,10 +114,10 @@ export function planMeshConversion(sourceFormat, targetFormat) {
   const targetId = String(targetFormat || "").toLowerCase().replace(/^\./, "");
   const source = getMeshFormatInfo(sourceId), target = getMeshFormatInfo(targetId);
   if (!source || !target) return { available: false, reason: "unknown-format", warnings: [] };
+  if (target.family === "cad") return { available: false, reason: "native-cad-kernel-required", warnings: ["Triangle mesh data cannot be exported as native CAD B-rep without a CAD kernel."] };
   if (source.readStatus !== "available" || target.writeStatus === "planned") {
     return { available: false, reason: "adapter-unavailable", warnings: [...source.limitations, ...target.limitations] };
   }
-  if (target.family === "cad") return { available: false, reason: "native-cad-kernel-required", warnings: ["Triangle mesh data cannot be exported as native CAD B-rep without a CAD kernel."] };
   const warnings = [...source.limitations, ...target.limitations];
   const lost = source.preserves.filter(key => !target.preserves.includes(key));
   if (lost.length) warnings.push("Potential attribute loss: " + lost.join(", ") + ".");
