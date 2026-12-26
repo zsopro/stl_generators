@@ -102,3 +102,17 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - A több szintű LOD-generálás összesített, szintenkénti progress értéket küld.
 - A M14 Chromium teszt ellenőrzi a worker importot és a worker optimalizálás befejezését.
 - Korlát: a tisztítás/decimálás továbbra is szinkron algoritmus a Web Workerben; a felhasználói megszakítás a workert terminálja, nem a core algoritmuson belüli kooperatív abort. A memóriahasználatot és a különböző mobil hardvereken elérhető maximális modellméretet még mérni kell.
+
+## C – valós böngészős eszközterhelés-mérés
+- `benchmarkMeshAsset()` a ténylegesen betöltött mesh CPU pufferén chunkolt, megszakítható bejárást futtat; a chunkok között átadja a vezérlést, így a felület nem egyetlen hosszú szinkron ciklus alatt fagy meg.
+- Mérési eredmények: eltelt idő, feldolgozott csúcsok és háromszögindexek, csúcs/s és háromszög/s, checksum, elérhető hardwareConcurrency, deviceMemory és JS heap mezők.
+- A Mesh Optimizer kapott „Eszközterhelés teszt” és megszakítás vezérlőt.
+- A deviceMemory/hardwareConcurrency csak böngésző-képességjelzés; a JS heap mérőszámok opcionálisak. Ez nem GPU/VRAM, teljes browser RSS vagy slicing benchmark.
+- Regresszió: a `tests/mesh-working-set-benchmark.test.js` lefedi a throughput számítást, képességmezőket és megszakítást; a `test:optimization` része.
+
+## F – SVG kontúr-extrudálás
+- `js/imageSvgExtrusionBuilder.js`: önálló, aktív tartalomtól és külső erőforrásoktól megtisztított SVG-ből zárt, mm-alapú Generic Asset szilárdtestet készít.
+- A zárt kitöltött kontúrokat Earcut triangulációval sapkázza, a külső és belső kontúrok falait külön kezeli, a kitöltőszínt 3MF-kompatibilis anyagként és háromszög-hozzárendelésként megőrzi.
+- Bézier szakaszok korlátos toleranciával lapulnak polivonallá. Stroke, gradient, filter, raszterkép és ívelt szöveg nem kerül csendben geometriai extrudálásra.
+- A kimenet a közös Generic Asset exportútvonalon STL/3MF formátumban továbbítható.
+- Regresszió: `tests/svg-contour-extrusion.test.js` zárt külső kontúrt, lyukas kontúrt, színt és vastagsághibát vizsgál; `test:svg-extrusion` bekerült a fő `npm test` láncba.
