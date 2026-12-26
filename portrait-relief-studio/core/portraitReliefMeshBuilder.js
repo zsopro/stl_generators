@@ -119,14 +119,14 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     const cell=cellIndex(x,y),component=cellComponents[cell];
     if(component<0)continue;
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    const ta=vertexFor(component,a),tb=vertexFor(component,b),tc=vertexFor(component,c),td=vertexFor(component,d);
-    const ba=vertexFor(component,count+a),bb=vertexFor(component,count+b),bc=vertexFor(component,count+c),bd=vertexFor(component,count+d);
+    const ta=vertexFor(component,a,cell),tb=vertexFor(component,b,cell),tc=vertexFor(component,c,cell),td=vertexFor(component,d,cell);
+    const ba=vertexFor(component,count+a,cell),bb=vertexFor(component,count+b,cell),bc=vertexFor(component,count+c,cell),bd=vertexFor(component,count+d,cell);
     tri(ta,tb,tc);tri(tb,td,tc);
     tri(ba,bc,bb);tri(bb,bc,bd);
   }
-  const addWall=(component,u,v)=>{
-    tri(vertexFor(component,u),vertexFor(component,count+u),vertexFor(component,v));
-    tri(vertexFor(component,v),vertexFor(component,count+u),vertexFor(component,count+v));
+  const addWall=(component,u,v,cell)=>{
+    tri(vertexFor(component,u,cell),vertexFor(component,count+u,cell),vertexFor(component,v,cell));
+    tri(vertexFor(component,v,cell),vertexFor(component,count+u,cell),vertexFor(component,count+v,cell));
   };
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
     const cell=cellIndex(x,y),component=cellComponents[cell];
