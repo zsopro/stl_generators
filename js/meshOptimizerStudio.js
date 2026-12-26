@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { importAny3DModel } from "./meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
-import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.js";\nimport { generateMeshLods } from "./meshLodGenerator.js";
+import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.js";
+import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 
@@ -84,18 +85,34 @@ async function loadFile(file){
   finally{busy=false;}
 }
 async function optimize(action="cleanup"){
-  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus(action==="decimate"?"Háttérszál: korlátozott geometriai decimálás…":action==="generate-lods"?"Háttérszál: három LOD-szint generálása…":"Háttérszál: attribútumok és topológia ellenőrzése, majd hálótisztítás…");
+  if(!sourceAsset||busy)return;
+  busy=true;
+  for(const id of ["optimizeButton","decimateButton","lodButton","openExportManagerBtn"])$(id).disabled=true;
+  setStatus(action==="decimate"?"Háttérszál: korlátozott geometriai decimálás…":action==="generate-lods"?"Háttérszál: három LOD-szint generálása…":"Háttérszál: attribútumkímélő hálótisztítás…");
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-    const result=await optimizeInWorker(sourceAsset);
-    optimizedAsset=result.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
+    const options=action==="decimate"?{targetRatio:.5,maxErrorMm:.05}:action==="generate-lods"?{levels:[{id:"lod1",targetRatio:.75,maxErrorMm:.025},{id:"lod2",targetRatio:.5,maxErrorMm:.05},{id:"lod3",targetRatio:.25,maxErrorMm:.1}]}:{};
+    const result=await optimizeInWorker(sourceAsset,action,options);
+    if(action==="generate-lods"){
+      optimizedAsset=result.levels[0].asset;
+      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");renderReport(result.levels[0].report);
+      setStatus("LOD elkészült: "+result.levels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
+    }else{
+      optimizedAsset=result.asset;renderAsset(optimizedAsset);
+      updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
+      setStatus(action==="decimate"?"Decimálás kész. A jelentés mutatja a tényleges csökkentést és mért csúcselmozdulást.":"Hálótisztítás kész. Az eredeti modell változatlan maradt.");
+    }
     $("openExportManagerBtn").disabled=false;
-    setStatus(result.changed?"Optimalizálás kész. Az eredeti modell változatlan maradt.":"Nem találtam biztonságosan eltávolítható ismétlődést vagy hibás lapot.");
   }catch(error){setStatus("Optimalizálási hiba: "+(error.message||String(error)),true);}
-  finally{busy=false;$("optimizeButton").disabled=!sourceAsset;}
+  finally{
+    busy=false;
+    $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;
+  }
 }
 $("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)void loadFile(file);});
-$("optimizeButton").addEventListener("click",()=>void optimize());
+$("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
+$("decimateButton").addEventListener("click",()=>void optimize("decimate"));
+$("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
