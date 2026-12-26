@@ -13,19 +13,53 @@ function boundsFor(positions) {
   return {min,max,size:max.map((v,i)=>v-min[i])};
 }
 function splitConnectedComponents(mesh) {
-  const parent=Array.from({length:mesh.vertexCount},(_,i)=>i);
+  const count=mesh.vertexCount,positions=mesh.positions;
+  if(!Number.isInteger(count)||count<1||!positions||positions.length!==count*3)throw new Error("Invalid STL vertex buffer.");
+  const parent=Array.from({length:count},(_,i)=>i);
   const find=x=>{while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;};
   const union=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
-  for(let i=0;i<mesh.indices.length;i+=3){const a=mesh.indices[i],b=mesh.indices[i+1],c=mesh.indices[i+2];union(a,b);union(b,c);}
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<positions.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
+  const scale=Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2],1);
+  const tolerance=scale*1e-7,spatial=new Map();
+  for(let i=0;i<count;i++){
+    const x=positions[i*3],y=positions[i*3+1],z=positions[i*3+2];
+    const key=[x,y,z].map(v=>Math.round(v/tolerance)).join(",");
+    const previous=spatial.get(key);
+    if(previous===undefined)spatial.set(key,i);else union(previous,i);
+  }
   const groups=new Map();
-  for(let i=0;i<mesh.indices.length;i+=3){const root=find(mesh.indices[i]);if(!groups.has(root))groups.set(root,[]);groups.get(root).push(mesh.indices[i],mesh.indices[i+1],mesh.indices[i+2]);}
-  return [...groups.values()].map((indices,index)=>{
-    const map=new Map(),positions=[],remapped=[];
-    for(const old of indices){let next=map.get(old);if(next===undefined){next=map.size;map.set(old,next);positions.push(mesh.positions[old*3],mesh.positions[old*3+1],mesh.positions[old*3+2]);}remapped.push(next);}
-    const typedPositions=Float32Array.from(positions),typedIndices=Uint32Array.from(remapped);
-    return {id:`part-${index+1}`,name:`Alkatrész ${index+1}`,geometry:{positions:typedPositions,indices:typedIndices},
+  for(let i=0;i<mesh.indices.length;i+=3){
+    const a=mesh.indices[i],b=mesh.indices[i+1],d=mesh.indices[i+2];
+    if(![a,b,d].every(v=>Number.isInteger(v)&&v>=0&&v<count))throw new Error("Invalid STL triangle index.");
+    const root=find(a);if(!groups.has(root))groups.set(root,[]);groups.get(root).push([a,b,d]);
+  }
+  return [...groups.values()].map((triangles,index)=>{
+    const map=new Map(),outPositions=[],outIndices=[],triangleMaterialIndices=[];
+    const vertexAttributes={};
+    for(const field of ["normals","vertexColors","uvs"]){
+      const data=mesh[field];if(data)vertexAttributes[field]=[];
+    }
+    for(let face=0;face<triangles.length;face++){
+      for(const old of triangles[face]){
+        let next=map.get(old);
+        if(next===undefined){
+          next=map.size;map.set(old,next);
+          outPositions.push(positions[old*3],positions[old*3+1],positions[old*3+2]);
+          if(vertexAttributes.normals)vertexAttributes.normals.push(...mesh.normals.slice(old*3,old*3+3));
+          if(vertexAttributes.vertexColors)vertexAttributes.vertexColors.push(...mesh.vertexColors.slice(old*3,old*3+3));
+          if(vertexAttributes.uvs)vertexAttributes.uvs.push(...mesh.uvs.slice(old*2,old*2+2));
+        }
+        outIndices.push(next);
+      }
+      if(mesh.triangleMaterials)triangleMaterialIndices.push(Number(mesh.triangleMaterials[triangles[face]&&face])||0);
+    }
+    const typedPositions=Float32Array.from(outPositions),typedIndices=Uint32Array.from(outIndices);
+    return {id:`part-${index+1}`,name:`Alkatrész ${index+1}`,kind:"mesh",selectable:true,
+      geometry:{positions:typedPositions,indices:typedIndices,...Object.fromEntries(Object.entries(vertexAttributes).map(([k,v])=>[k,Float32Array.from(v)]))},
       bounds:boundsFor(typedPositions),vertexCount:typedPositions.length/3,triangleCount:typedIndices.length/3,
-      metadata:{sourceFormat:mesh.format,splitMethod:"vertex-connectivity"}};
+      materialIds:(mesh.materials||[]).map((_,i)=>String(i)),
+      metadata:{sourceFormat:mesh.format,splitMethod:"welded-vertex-connectivity",triangleMaterialIndices}};
   });
 }
 function meshComponent(mesh,id,name) {
