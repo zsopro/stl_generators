@@ -239,3 +239,13 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - A `colorTolerance` továbbra is determinisztikus színkvantálást vezérel.
 - Új regressziós teszt ellenőrzi, hogy két térben és topológiában különálló, azonos piros színű háromszög két régió marad.
 - **Korlát:** ez felületi régiószegmentálás, nem térfogati szétvágás. A kapott felületcsoport önmagában nem tekinthető zárt, nyomtatható alkatrésznek. A zárt színalkatrészekhez a színhatár mentén tényleges határfelület-generálás, peremzárás és watertight validáció szükséges; addig ilyen exportot nem szabad nyomtatható szilárdtestként ígérni.
+
+
+### F5 – zárt színalkatrész-export védelme (2026-12-27)
+
+- A színalapú bontás alkatrészkivonása most minden régióra topológiai minőségellenőrzést végez: határélek, non-manifold élek és degenerált háromszögek száma alapján.
+- Színalapú módban csak zárt, két-manifold, degenerált lapoktól mentes régió kerülhet tovább az alkatrész-export felé.
+- Nyitott színfelület esetén a kivonás egyértelmű hibával leáll; nem készül hamis STL/3MF szilárdtest, és a hiányzó szín-határfelületeket nem próbálja kitalálni.
+- A validáció eredménye az alkatrész metadata és a visszaadott alkatrészrekord része.
+- Új regressziós esetek: nyitott színrégió exportblokkolása és zárt, egyszínű kockahéj elfogadása.
+- **Korlát:** ez a lépés a már különálló, zárt színes héjak biztonságos szétválasztását támogatja. Egyetlen összefüggő, több színű külső felületből még nem generál térfogati színválaszfalakat; ehhez a színhatár menti belső felületek robusztus generálása és önmetszés-ellenőrzés szükséges.
