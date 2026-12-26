@@ -37,3 +37,5 @@
 .iw-strategy-list li{padding-left:3px;display:grid;gap:3px;min-width:0}
 .iw-strategy-list strong{font-size:.77rem;overflow-wrap:anywhere}
 .iw-strategy-list span{font-size:.7rem;color:var(--muted);overflow-wrap:anywhere}
+
+.iw-progress-wrap{display:flex;align-items:center;gap:12px;margin:6px 2px 14px;color:var(--muted);font-size:.76rem;min-width:0}.iw-progress-wrap[hidden]{display:none}.iw-progress-wrap progress{width:min(360px,55%);height:8px;accent-color:var(--accent);flex:0 0 auto}.iw-progress-wrap span{min-width:0;overflow-wrap:anywhere}
