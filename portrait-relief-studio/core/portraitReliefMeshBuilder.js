@@ -147,7 +147,7 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
   mesh.bounds=calculateBounds(mesh.positions);
   mesh.validation=validatePortraitMesh(mesh);
-  if(!mesh.validation.valid)throw new Error("Az M5 relief háló nem zárt vagy hibás: "+mesh.validation.errors.join("; "));
+  if(!mesh.validation.valid)throw new Error("Az M5 relief háló nem zárt vagy hibás: "+mesh.validation.errors.join("; ")+"; edge minták: "+JSON.stringify(mesh.validation.nonManifoldEdgeSamples||[]));
   return mesh;
 }
 export function computeVertexNormals(positions,indices){
@@ -187,12 +187,12 @@ export function validatePortraitMesh(mesh){
     if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-10)degenerateTriangles++;
     for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+","+v:v+","+u;edges.set(key,(edges.get(key)||0)+1);}
   }
-  let boundaryEdges=0,nonManifoldEdges=0;
-  for(const n of edges.values()){if(n===1)boundaryEdges++;else if(n!==2)nonManifoldEdges++;}
+  let boundaryEdges=0,nonManifoldEdges=0;const nonManifoldEdgeSamples=[];
+  for(const [key,n] of edges){if(n===1)boundaryEdges++;else if(n!==2){nonManifoldEdges++;if(nonManifoldEdgeSamples.length<8){const [a,b]=key.split(",").map(Number);nonManifoldEdgeSamples.push({count:n,a:[mesh.positions[a*3],mesh.positions[a*3+1],mesh.positions[a*3+2]],b:[mesh.positions[b*3],mesh.positions[b*3+1],mesh.positions[b*3+2]]});}}}
   if(degenerateTriangles)errors.push("Degenerált háromszögek: "+degenerateTriangles);
   if(boundaryEdges)errors.push("Nyitott élek: "+boundaryEdges);
   if(nonManifoldEdges)errors.push("Nem-manifold élek: "+nonManifoldEdges);
   const signedVolume=signedVolume6/6;
   if(signedVolume<=1e-10)errors.push("A mesh normáliránya nem kifelé mutat vagy a térfogata nulla.");
-  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,degenerateTriangles,signedVolume};
+  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,nonManifoldEdgeSamples,degenerateTriangles,signedVolume};
 }
