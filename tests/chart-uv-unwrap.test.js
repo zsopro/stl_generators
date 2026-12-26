@@ -24,3 +24,12 @@ test("rejects malformed or degenerate geometry",()=>{
  assert.throws(()=>unwrapUvCharts({positions:[0,0,0,1,0,0,2,0,0],indices:[0,1,2]}),/degenerate/);
  assert.throws(()=>unwrapUvCharts({positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,3]}),/invalid index/);
 });
+
+
+test("preserves material table and per-triangle assignments through UV chart unwrap",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0,1,1,0],indices:[0,1,2,1,3,2],
+  materials:[{name:"Red",color:"#FF0000"},{name:"Blue",color:"#0000FF"}],triangleMaterials:[0,1]};
+ const result=unwrapUvCharts(mesh,{padding:.01});
+ assert.deepEqual(result.mesh.materials,mesh.materials);
+ assert.deepEqual(Array.from(result.mesh.triangleMaterials),[0,1]);
+});
