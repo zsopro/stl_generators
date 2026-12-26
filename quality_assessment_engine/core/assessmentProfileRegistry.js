@@ -1,4 +1,5 @@
-/** Verziózott, explicit QAE profilregiszter. Nem tartalmaz pontozó algoritmust. */
+/** Verziózott QAE profilregiszter; pontozás kizárólag ellenőrzött kalibrációval engedélyezhető. */
+import { validateAssessmentCalibrationCertificate } from "./assessmentScoring.js";
 const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 const nonEmpty=value=>typeof value==="string"&&value.trim().length>0;
 function cloneAndFreeze(value){
@@ -28,12 +29,21 @@ export function validateAssessmentProfile(profile){
    errors.push(`A ${key} szöveges azonosítók tömbje legyen.`);
  }
  if(profile.parameters!==undefined&&!isRecord(profile.parameters))errors.push("A parameters objektum legyen.");
- if(profile.calibration!==undefined){
-  if(!isRecord(profile.calibration)||profile.calibration.status!=="uncalibrated")
-   errors.push("A pontozás nélküli S1 profil kalibrációs státusza kizárólag uncalibrated lehet.");
+ const calibration=profile.calibration??{status:"uncalibrated"};
+ if(!isRecord(calibration)||!["uncalibrated","validated"].includes(calibration.status))
+  errors.push("A profil kalibrációs státusza uncalibrated vagy validated lehet.");
+ if(calibration?.status==="uncalibrated"&&profile.scoreEnabled===true)
+  errors.push("Kalibrálatlan profil nem engedélyezhet pontszámítást.");
+ if(calibration?.status==="validated"){
+  if(profile.scoreEnabled!==true)errors.push("Validált kalibrációhoz scoreEnabled=true szükséges.");
+  if(!validateAssessmentCalibrationCertificate(calibration.certificate,profile))
+   errors.push("A validált profilhoz illeszkedő kalibrációs tanúsítvány szükséges.");
+  const scoring=profile.parameters?.scoring,penalties=scoring?.severityPenalties;
+  if(!isRecord(scoring)||scoring.baseScore!==100||!isRecord(penalties)||
+   ["critical","high","medium","low","info"].some(key=>!Number.isFinite(penalties[key])||penalties[key]<0||penalties[key]>100)||
+   penalties?.critical!==100)
+   errors.push("A validált profil pontozási paraméterei érvénytelenek.");
  }
- if(profile.scoreEnabled!==undefined&&profile.scoreEnabled!==false)
-  errors.push("Az S1 profilregiszter nem engedélyezhet pontszámítást.");
  return {valid:errors.length===0,errors};
 }
 export function createAssessmentProfileRegistry(){
@@ -49,7 +59,7 @@ export function createAssessmentProfileRegistry(){
     id:profile.id.trim(),version:profile.version,domain:profile.domain.trim(),label:profile.label.trim(),
     ...(profile.description!==undefined?{description:profile.description.trim()}:{}),
     requiredInputs:profile.requiredInputs||[],supportedChecks:profile.supportedChecks||[],
-    parameters:profile.parameters||{},calibration:{status:"uncalibrated"},scoreEnabled:false
+    parameters:profile.parameters||{},calibration:profile.calibration?.status==="validated"?{status:"validated",certificate:profile.calibration.certificate}:{status:"uncalibrated"},scoreEnabled:profile.scoreEnabled===true
    });
    profiles.set(profileKey,stored);
    return stored;
