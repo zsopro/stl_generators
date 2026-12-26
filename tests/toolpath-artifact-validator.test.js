@@ -38,9 +38,19 @@ test("read-back validator applies material power limits to raster payloads",asyn
  raster.materialProfile.maxPowerPercent=50;
  raster.operations[0].settings={mode:"image",speed:1000,power:60,passes:1,frequency:20000,lineInterval:.1};
  raster.toolpaths.paths=[];
- raster.toolpaths.rasters=[{objectId:"shape-1",width:32,height:16,dataUrl:"data:image/png;base64,AA==",speed:1000,power:60}];
+ raster.toolpaths.rasters=[{objectId:"shape-1",width:32,height:16,dataUrl:"data:image/png;base64,AA==",x:5,y:5,w:20,h:10,speed:1000,power:60}];
  const result=await validateToolpathArtifact(raster);
  assert.equal(result.valid,false);
  assert.ok(result.errors.some(item=>item.code==="artifact.power-limit"));
  assert.ok(result.errors.some(item=>item.code==="artifact.raster-power-limit"));
+});
+
+test("read-back validator checks physical raster extents against machine work area",async()=>{
+ const raster=structuredClone(base);
+ raster.operations[0].settings={mode:"image",speed:1000,power:30,passes:1,frequency:20000,lineInterval:.1};
+ raster.toolpaths.paths=[];
+ raster.toolpaths.rasters=[{objectId:"shape-1",width:32,height:16,dataUrl:"data:image/png;base64,AA==",x:95,y:5,w:20,h:10,speed:1000,power:30}];
+ const result=await validateToolpathArtifact(raster);
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(item=>item.code==="artifact.raster-out-of-bounds"));
 });
