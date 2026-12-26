@@ -471,8 +471,12 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   // other triangles in the same model use base/color groups. Generic Asset
   // requires every triangle material index to reference a real material.
   // Add a neutral fallback entry instead of leaking the 0xFFFFFFFF sentinel.
-  const defaultMaterialIndex = materials.length;
-  if (materials.length) materials.push({ id: "default", type: "default", name: "Default", color: "#E2E8F0" });
+  const hasUnassignedMaterial=[...objects.values()].some(object=>object.type==="mesh"&&object.triangles.some(face=>{
+    const key=face.pid&&face.p1!==null?face.pid+":"+face.p1:null;
+    return !key||!materialLookup.has(key);
+  }));
+  const defaultMaterialIndex=hasUnassignedMaterial?materials.length:-1;
+  if(hasUnassignedMaterial)materials.push({id:"default",type:"default",name:"Default",color:"#E2E8F0"});
   const assemblyParts = [];
   let instanceSequence = 0;
   const toMatrix4 = matrix => [
