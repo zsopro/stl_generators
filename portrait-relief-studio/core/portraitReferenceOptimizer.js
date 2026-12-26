@@ -160,7 +160,12 @@ export function buildPortraitFeatureProtectionMap(image, { threshold = 10, stren
     const g=gray[p+width-1],h=gray[p+width],i=gray[p+width+1];
     const gx=(-a+c)-2*d+2*e-g+i;
     const gy=(-a-2*b-c)+(g+2*h+i);
-    const magnitude=Math.hypot(gx,gy)/4;
+    // Sobel alone is zero at the centre of a perfectly symmetric one-pixel
+    // dark/light ridge. Add centre-vs-neighbour contrast so the feature itself,
+    // not only its two boundary rows, receives protection.
+    const neighbourhoodMean=(a+b+c+d+e+g+h+i)/8;
+    const centreContrast=Math.abs(gray[p]-neighbourhoodMean);
+    const magnitude=Math.max(Math.hypot(gx,gy)/4,centreContrast);
     const normalized=clamp((magnitude-minGradient)/42,0,1);
     output[p]=Math.round(255*Math.pow(normalized,0.72)*Math.min(1,gain));
   }
