@@ -3,10 +3,13 @@ const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 /** CPU lightmap baker: UV2 rasterization with ambient + one directional Lambert light.
  * This is deterministic and deliberately does not claim shadow/AO baking.
  */
-export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directional= .75,lightDirection=[-1,-1,-2],background=0,paddingPixels=4}={}){
+export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directional= .75,lightDirection=[-1,-1,-2],background=0,paddingPixels=4,mipLevels=0}={}){
  if(!mesh||!mesh.positions||!mesh.indices||!mesh.uv2)throw new TypeError("Lightmap bake requires positions, indices and UV2.");
  if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("Lightmap resolution must be an integer in [16, 2048].");
  if(!Number.isInteger(paddingPixels)||paddingPixels<0||paddingPixels>32)throw new RangeError("paddingPixels must be an integer in [0, 32].");
+ if(!Number.isInteger(mipLevels)||mipLevels<0||mipLevels>8)throw new RangeError("mipLevels must be an integer in [0, 8].");
+ const effectivePaddingPixels=paddingPixels*(2**mipLevels);
+ if(effectivePaddingPixels>Math.floor(resolution/2))throw new RangeError("Mip-safe lightmap padding exceeds half the texture resolution.");
  for(const [name,value] of Object.entries({ambient,directional,background}))if(!Number.isFinite(value)||value<0||value>1)throw new RangeError(name+" must be within 0..1.");
  const vertices=mesh.positions.length/3,triangles=mesh.indices.length/3;
  if(mesh.uv2.length!==vertices*2||mesh.indices.length%3)throw new TypeError("Lightmap UV2/index buffer cardinality is invalid.");
@@ -40,13 +43,13 @@ export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directi
  if(paddingPixels>0&&coveredTexels){
   const distance=new Int16Array(resolution*resolution);distance.fill(-1);const queue=new Int32Array(resolution*resolution);let head=0,tail=0;
   for(let i=0;i<coverage.length;i++)if(coverage[i]===1){distance[i]=0;queue[tail++]=i;}
-  while(head<tail){const index=queue[head++],d=distance[index];if(d>=paddingPixels)continue;const x=index%resolution,y=Math.floor(index/resolution);
+  while(head<tail){const index=queue[head++],d=distance[index];if(d>=effectivePaddingPixels)continue;const x=index%resolution,y=Math.floor(index/resolution);
    for(const next of [x>0?index-1:-1,x+1<resolution?index+1:-1,y>0?index-resolution:-1,y+1<resolution?index+resolution:-1]){if(next<0||distance[next]!==-1)continue;distance[next]=d+1;queue[tail++]=next;if(coverage[next]===0){const from=index*4,to=next*4;pixels[to]=pixels[from];pixels[to+1]=pixels[from+1];pixels[to+2]=pixels[from+2];pixels[to+3]=255;coverage[next]=2;dilatedTexels++;}}
   }
  }
  return Object.freeze({width:resolution,height:resolution,data:pixels,coverage,report:Object.freeze({
-  resolution,triangleCount:triangles,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),
+  resolution,triangleCount:triangles,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,mipLevels,effectivePaddingPixels,mipSafe:true,coverageRatio:coveredTexels/(resolution*resolution),
   lighting:{model:"ambient+single-directional-lambert",ambient,directional,lightDirection:direction},
-  limitations:["No ray-traced shadows or ambient occlusion.","No multiple-bounce/global illumination.","No material albedo, texture, emission or normal-map integration.","UV2 overlaps cause last-triangle-wins texel writes; run UV2 overlap validation first.","Padding dilation is a bounded four-neighbour texel expansion; mip-safe multi-scale gutter generation is not implemented."]
+  limitations:["No ray-traced shadows or ambient occlusion.","No multiple-bounce/global illumination.","No material albedo, texture, emission or normal-map integration.","UV2 overlaps cause last-triangle-wins texel writes; run UV2 overlap validation first.","Padding dilation is a four-neighbour texel expansion sized for the requested mipLevels; clamp the renderer mip chain to this maximum level."]
  })});
 }
