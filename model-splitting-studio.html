@@ -30,7 +30,7 @@ body{background:var(--ms-bg);color:#edf2fa}.ms-shell{max-width:1500px;margin:aut
 <div id="viewer" class="ms-viewer"></div>
 <div class="ms-tools"><button class="ms-btn" id="undo" disabled>↶ Visszavonás</button><button class="ms-btn" id="redo" disabled>↷ Újra</button><button class="ms-btn" id="clearSelection" disabled>Kijelölés törlése</button></div>
 <p class="ms-muted">Kattints a modell felületére az intelligens ecset kezdőpontjához. Az ecset a háló szomszédságán terjed, és a beállított geometriai / anyaghatároknál megáll.</p>
-<div class="ms-row"><label><input id="materialAware" type="checkbox" checked> Anyaghatár tiszteletben tartása</label><label>Élérzékenység <input id="angle" type="range" min="5" max="120" value="35"></label><label>Távolság (mm) <input id="distance" type="number" min="0" step="1" value="0" class="ms-input" style="width:82px"></label></div>
+<div class="ms-row"><label><input id="materialAware" type="checkbox" checked> Anyaghatár tiszteletben tartása</label><label>Élérzékenység <input id="angle" type="range" min="5" max="120" value="35"></label><label>Ecset sugara (mm) <input id="distance" type="number" min="0.1" step="0.5" value="8" class="ms-input" style="width:82px"></label><label>Kijelölési művelet <select id="selectionOperation" class="ms-select"><option value="add">Hozzáadás</option><option value="subtract">Kivonás</option><option value="replace">Csere</option><option value="intersect">Metszet</option></select></label></div>
 </article>
 <aside class="ms-panel">
 <h2>Bontási munkamód</h2>
