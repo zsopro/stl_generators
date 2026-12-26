@@ -106,7 +106,7 @@ function normalizeMesh(mesh, meshIndex) {
   const positions = Float32Array.from(mesh.positions);
   const indices = Uint32Array.from(mesh.indices);
   const normals = mesh.normals == null ? null : Float32Array.from(mesh.normals);
-  const uvs = mesh.uvs == null ? null : Float32Array.from(mesh.uvs);
+  const uvs = mesh.uvs == null ? null : Float32Array.from(mesh.uvs);\n  const uv2 = mesh.uv2 == null ? null : Float32Array.from(mesh.uv2);
   const vertexColors = mesh.vertexColors == null ? null : Uint8Array.from(mesh.vertexColors, value => Math.round(Number(value)));
 
   return {
@@ -156,7 +156,7 @@ export function validateGenericAsset(asset) {
       }
     }
     if (mesh.normals != null) finiteArray(mesh.normals, `meshes[${index}].normals`, vertexCount * 3);
-    if (mesh.uvs != null) finiteArray(mesh.uvs, `meshes[${index}].uvs`, vertexCount * 2);
+    if (mesh.uvs != null) finiteArray(mesh.uvs, `meshes[${index}].uvs`, vertexCount * 2);\n    if (mesh.uv2 != null) finiteArray(mesh.uv2, `meshes[${index}].uv2`, vertexCount * 2);
     if (mesh.vertexColors != null) {
       if (!isArrayLike(mesh.vertexColors) || ![vertexCount * 3, vertexCount * 4].includes(mesh.vertexColors.length)) {
         throw new TypeError(`Generic Asset: mesh ${index} has an invalid vertex color buffer.`);
