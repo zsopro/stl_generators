@@ -55,6 +55,26 @@ function transformNormals(normals, matrix) {
   return output;
 }
 
+
+function normalizeMaterialColor(material) {
+  const item = { ...material };
+  const existing = typeof item.color === "string" ? item.color : null;
+  if (existing && /^#?[0-9a-f]{6}([0-9a-f]{2})?$/i.test(existing)) {
+    item.color = existing.startsWith("#") ? existing : "#" + existing;
+    return item;
+  }
+  const base = item.baseColor;
+  if (Array.isArray(base) && [3,4].includes(base.length) && base.every(Number.isFinite)) {
+    const channels = base.slice(0,3).map(value => {
+      const byte = value <= 1 ? value * 255 : value;
+      return Math.max(0, Math.min(255, Math.round(byte)));
+    });
+    item.color = "#" + channels.map(value => value.toString(16).padStart(2,"0")).join("").toUpperCase();
+    if (base.length === 4 && item.opacity == null) item.opacity = Math.max(0, Math.min(1, base[3] <= 1 ? base[3] : base[3] / 255));
+  }
+  return item;
+}
+
 function copyOptionalMeshAttributes(mesh) {
   return {
     normals: mesh.normals || null,
@@ -80,7 +100,7 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     positions,
     indices: mesh.indices,
     ...copyOptionalMeshAttributes(mesh),
-    materials: mesh.materials || [],
+    materials: Array.isArray(mesh.materials) ? mesh.materials.map(normalizeMaterialColor) : [],
     triangleMaterials: mesh.triangleMaterials || null,
     metadata: {
       format: mesh.format || "unknown",
