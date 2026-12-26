@@ -61,10 +61,20 @@ test("assembly manifest validates unique parts and joint references",()=>{
  const source=createGenericAssetFromMesh({...quadMesh(),id:"source"}),parts=[{id:"a"},{id:"b"}],joints=[{partA:"a",partB:"b",type:"round_pin"}];const manifest=core.createAssemblyManifest(source,parts,joints);assert.equal(core.validateAssemblyManifest(manifest).jointCount,1);assert.throws(()=>core.createAssemblyManifest(source,parts,[{partA:"a",partB:"x"}]));
 });
 
-test("plane split clips triangles into two validated open submeshes",()=>{
+function cubeMesh(){
+ return {id:"cube",positions:[0,0,0,1,0,0,1,1,0,0,1,0,0,0,1,1,0,1,1,1,1,0,1,1],
+ indices:[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]};
+}
+test("plane split caps both halves and validates watertight cube parts",()=>{
+ const r=core.splitMeshByPlane(cubeMesh(),{normal:[1,0,0],offset:0.5});
+ assert.ok(r.positive);assert.ok(r.negative);assert.equal(r.capRequired,false);assert.equal(r.watertight,true);
+ assert.equal(core.assessPartManufacturability(r.positive.meshes[0]).boundaryEdgeCount,0);
+ assert.equal(core.assessPartManufacturability(r.negative.meshes[0]).boundaryEdgeCount,0);
+ assert.ok(r.positive.meshes[0].indices.length>18);assert.ok(r.negative.meshes[0].indices.length>18);
+});
+test("plane split rejects an open source contour rather than claiming printable caps",()=>{
  const m={id:"tri",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]};
- const r=core.splitMeshByPlane(m,{normal:[1,0,0],offset:0.5});assert.ok(r.positive);assert.ok(r.negative);assert.equal(r.capRequired,true);assert.equal(r.watertight,false);
- assert.equal(r.positive.meshes[0].indices.length,3);assert.equal(r.negative.meshes[0].indices.length,6);
+ assert.throws(()=>core.splitMeshByPlane(m,{normal:[1,0,0],offset:0.5}),/kontúr|contour/i);
 });
 
 test("vertex-color boundary stops intelligent growth across duplicated seam vertices",()=>{
