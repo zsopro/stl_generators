@@ -63,7 +63,7 @@ export function calculateRawAssessmentScore(findings, scoring) {
   let totalPenalty = 0;
   const breakdown = [];
   for (const finding of findings) {
-    if (!["critical", "high", "medium", "low", "info"].includes(finding.severity) ||
+    if (!nonEmpty(finding.id) || !["critical", "high", "medium", "low", "info"].includes(finding.severity) ||
         !Number.isSafeInteger(finding.count) || finding.count < 0) {
       throw new Error("Ismeretlen súlyosságú vagy nem mért finding mellett a pontszám nem számítható ki.");
     }
