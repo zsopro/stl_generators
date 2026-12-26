@@ -6,7 +6,8 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 
 - `js/texture/uvToolkit.js`: UV0 adatellenőrzés, tartomány, degenerált háromszögek, bounded háromszög-overlap audit.
 - `js/texture/uv2Atlas.js`: külön UV2/TEXCOORD_1 lightmap atlasz koordinátákat generál; meglévő UV0-t megőrzi. A Generic Asset szerződés, Three.js adapter és glTF/GLB exporter is továbbviszi az UV2 csatornát. Az Export Manager a hiányzó UV2-t külön képességhiányként jelzi. A jelenlegi per-face chart módszer sok seamet eredményez.
-- `js/texture/lightmapBaker.js`: UV2 koordinátákon CPU raszterizálással ambient + egy irányított Lambert-fény lightmapet készít; az UV Inspector előnézetet és PNG/JSON ZIP mellékletet ad. Nincs ray-traced árnyék, AO, GI vagy material albedo. A bake után bounded, négyirányú texel-dilatációt alkalmaz, de mip-szintenkénti gutter még nincs.
+- `js/texture/ambientOcclusionBaker.js`: bounded, determinisztikus hemisphere-ray mintavételezésből AO lightmapet raszterizál UV2-re. Ray/triangle tesztlimitet használ, kimerüléskor `incomplete` státuszt ad; ez nem path tracer.
+- `js/texture/lightmapBaker.js`: UV2 koordinátákon CPU raszterizálással ambient + egy irányított Lambert-fény lightmapet készít; az UV Inspector előnézetet és PNG/JSON ZIP mellékletet ad. A directional bake nem ray-traced. Külön AO baker már van, bounded hemisphere-ray mintavételezéssel. Nincs több-bounce GI, material albedo vagy normálmap-integráció. A bake után bounded, négyirányú texel-dilatációt alkalmaz, de mip-szintenkénti gutter még nincs.
 - `js/texture/planarUvUnwrap.js`: hiányzó UV0 esetén determinisztikus, háromszögönkénti planar unwrap, majd atlaszcsomagolás. Ez biztonságos fallback, de minden háromszög külön sziget, így a textúra-folytonosságot nem őrzi meg.
 - `js/texture/uvIslandPacker.js`: UV-sziget felismerés a geometriai közös élek és folytonos UV-koordináták alapján; determinisztikus, paddinget tartó, tengelypárhuzamos befoglaló téglalapokon alapuló shelf packing.
 - A packer az island határokon csúcsokat duplikál, hogy az egymástól független szigetek UV-transzformációja ne írja felül a közös forráscsúcsot. A pozíciók, normálok, vertex színek, háromszögindexek és triangle material hivatkozások megmaradnak.
@@ -27,6 +28,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - `tests/uv-island-packer.test.js`
 - `tests/planar-uv-unwrap.test.js`\n- `tests/uv2-atlas.test.js`
 - `tests/lightmap-baker.test.js`
+- `tests/ambient-occlusion-baker.test.js`
 - `tests/gltf-exporter.test.js`: TEXCOORD_1 exportellenőrzés
 - `tests/export-manager.test.js`: UV2 capability planning
 - A `test:texture` script szintaxisellenőrzést és mindkét UV tesztcsomagot futtatja.
