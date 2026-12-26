@@ -4,6 +4,7 @@
 import { createAssessmentResult } from "./assessmentResult.js";
 import { createAssessmentContext } from "./assessmentContext.js";
 import { normalizeAssessmentFinding } from "./assessmentFinding.js";
+import { calculateAssessmentScore } from "./assessmentScoring.js";
 import { validateAssessmentRequest, assertAssessmentResult } from "../api/assessmentContracts.js";
 
 function statusFor(results, failed) {
@@ -17,8 +18,9 @@ export async function runAssessment(request = {}, { profileRegistry } = {}) {
   const validation = validateAssessmentRequest(request);
   if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
   let profileVersion = request.profileVersion || 1;
+  let profile = null;
   if (profileRegistry) {
-    const profile = profileRegistry.get(request.profileId, request.profileVersion);
+    profile = profileRegistry.get(request.profileId, request.profileVersion);
     if (!profile) throw new Error("A kért QAE profilverzió nincs regisztrálva.");
     if (profile.domain !== request.domain) throw new Error("A QAE profil domainje nem egyezik a kért értékelési domainnel.");
     profileVersion = profile.version;
@@ -48,7 +50,7 @@ export async function runAssessment(request = {}, { profileRegistry } = {}) {
   const completed = results.length;
   const complete = failures.length === 0 && results.every(result => result.coverage.complete);
   const status = statusFor(results, failures.length > 0);
-  return createAssessmentResult({
+  const baseResult = createAssessmentResult({
     assessmentId: context.assessmentId,
     generatedAt: context.generatedAt,
     domain: context.domain,
@@ -72,7 +74,26 @@ export async function runAssessment(request = {}, { profileRegistry } = {}) {
     limitations: [
       "Az összesítő státusz kizárólag a regisztrált ellenőrzések eredményeit foglalja össze.",
       "A részellenőrzések korlátai és nem támogatott vizsgálatai változatlanul érvényesek.",
-      "Pontszám nem készül; ehhez külön kalibrált, verziózott profil szükséges."
+      "Pontszám csak emberileg jóváhagyott, verziózott kalibrációs tanúsítvánnyal készülhet."
     ]
   });
+  if (!profile?.scoreEnabled) return baseResult;
+  try {
+    const score = calculateAssessmentScore(baseResult, profile);
+    return createAssessmentResult({
+      assessmentId: baseResult.assessmentId, generatedAt: baseResult.generatedAt,
+      domain: baseResult.domain, profileId: baseResult.profile.id, profileVersion: baseResult.profile.version,
+      source: baseResult.source, status: baseResult.status, metrics: baseResult.metrics,
+      findings: baseResult.findings, coverage: baseResult.coverage, limitations: baseResult.limitations,
+      score: score.score, scoreStatus: score.scoreStatus, scoring: score
+    });
+  } catch (error) {
+    return createAssessmentResult({
+      assessmentId: baseResult.assessmentId, generatedAt: baseResult.generatedAt,
+      domain: baseResult.domain, profileId: baseResult.profile.id, profileVersion: baseResult.profile.version,
+      source: baseResult.source, status: baseResult.status, metrics: baseResult.metrics,
+      findings: baseResult.findings, coverage: baseResult.coverage,
+      limitations: [...baseResult.limitations, `Pontozás nem készült: ${error instanceof Error ? error.message : String(error)}`]
+    });
+  }
 }
