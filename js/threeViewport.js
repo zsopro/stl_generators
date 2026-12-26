@@ -264,6 +264,7 @@ export class ThreeViewport {
 
       const object = new THREE.Mesh(geometry, materials.length === 1 ? materials[0] : materials);
       object.name = assetMesh.name || assetMesh.id;
+      object.userData.assetMeshId = assetMesh.id;
       object.castShadow = true;
       object.receiveShadow = true;
       this.meshGroup.add(object);
@@ -292,6 +293,44 @@ export class ThreeViewport {
     }
     if (this.refGrid) this.refGrid.position.y = 0;
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
+  }
+
+
+  /** Return the nearest Generic Asset triangle under a viewport pointer. */
+  pickFaceFromClientPoint(clientX, clientY) {
+    if (!this.webglAvailable || !this.camera || !this.renderer || !this.meshGroup) return null;
+    const rect=this.renderer.domElement.getBoundingClientRect();
+    if(!rect.width||!rect.height)return null;
+    const pointer=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,-((clientY-rect.top)/rect.height)*2+1);
+    const raycaster=new THREE.Raycaster();
+    raycaster.setFromCamera(pointer,this.camera);
+    const hits=raycaster.intersectObjects(this.meshGroup.children,false);
+    const hit=hits.find(item=>Number.isInteger(item.faceIndex)&&item.object?.userData?.assetMeshId);
+    if(!hit)return null;
+    return {meshId:hit.object.userData.assetMeshId,faceIndex:hit.faceIndex,point:[hit.point.x,hit.point.y,hit.point.z],normal:hit.face?.normal?[hit.face.normal.x,hit.face.normal.y,hit.face.normal.z]:null,distance:hit.distance};
+  }
+
+  /** Render selected source faces as a non-destructive overlay. */
+  setFaceSelectionOverlay(meshId, faceIndices, color="#8B5CF6") {
+    if(!this.meshGroup||!this.lastGenericAsset)return false;
+    if(this.selectionOverlay){this.meshGroup.remove(this.selectionOverlay);this.selectionOverlay.geometry?.dispose();this.selectionOverlay.material?.dispose();this.selectionOverlay=null;}
+    const source=this.lastGenericAsset.meshes.find(mesh=>mesh.id===meshId);
+    if(!source||!faceIndices?.length)return false;
+    const positions=[];
+    for(const face of new Set(faceIndices)){
+      if(!Number.isInteger(face)||face<0||face>=source.indices.length/3)continue;
+      for(let corner=0;corner<3;corner++){const id=source.indices[face*3+corner];positions.push(source.positions[id*3],source.positions[id*3+1],source.positions[id*3+2]);}
+    }
+    if(!positions.length)return false;
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geometry.computeVertexNormals();
+    const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.48,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+    this.selectionOverlay=new THREE.Mesh(geometry,material);
+    this.selectionOverlay.name="model-splitting-selection-overlay";
+    this.selectionOverlay.userData.nonExportable=true;
+    this.meshGroup.add(this.selectionOverlay);
+    return true;
   }
 
   updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color", backlightBrightness = 30) {
