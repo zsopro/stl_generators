@@ -55,6 +55,22 @@ addBuiltIn({
   engine: "legacy-studio", assetAdapter: "studio-model-v1",
   buildHeightData: buildEmbossHeightData, renderInspector: renderEmbossInspector
 });
+addBuiltIn({
+  id: "keychain", labelKey: "tool.keychain", settingsTitleKey: "group.keychain",
+  capabilities: ["parametric-geometry", "holes", "multi-text", "mesh", "stl", "3mf"],
+  parameterSchema:{version:1,parameters:[
+    {key:"shape",label:"Alapforma",type:"enum",options:["rounded","rectangle","pill","circle","ellipse","hexagon","octagon","shield","tag","diamond","star"],default:"rounded"},
+    {key:"width",label:"Szélesség",type:"number",min:25,max:100,default:60,unit:"mm"},
+    {key:"height",label:"Magasság",type:"number",min:18,max:70,default:28,unit:"mm"},
+    {key:"thickness",label:"Alapvastagság",type:"number",min:2,max:8,step:.2,default:3,unit:"mm"},
+    {key:"relief",label:"Felirat Z-magassága",type:"number",min:.4,max:3,step:.1,default:1,unit:"mm"},
+    {key:"showHole",label:"Kulcskarikának való furat",type:"boolean",default:true},
+    {key:"holeX",label:"Furat vízszintes pozíciója",type:"integer",min:-80,max:80,default:-60,unit:"%"},
+    {key:"holeY",label:"Furat függőleges pozíciója",type:"integer",min:-80,max:80,default:0,unit:"%"},
+    {key:"holeDiameter",label:"Furat átmérője",type:"number",min:3,max:10,step:.5,default:6.5,unit:"mm"}
+  ]},
+  engine: "threejs-keychain", assetAdapter: "three-object-v1"
+});
 
 export const GENERATOR_REGISTRY = new Proxy(Object.create(null), {
   get: (_, id) => definitions.get(String(id)),
