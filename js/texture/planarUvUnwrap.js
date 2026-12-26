@@ -8,7 +8,7 @@ const normalize=a=>{const n=length(a);if(n<1e-12)throw new Error("UV unwrap cann
  * This is a robust fallback for arbitrary triangle meshes, not a distortion-minimizing chart unwrap.
  */
 export function unwrapPlanarFaces(mesh,{padding=.01,epsilon=1e-7}={}){
- if(!mesh||!Array.isArray(mesh.positions)||!Array.isArray(mesh.indices)||mesh.positions.length%3||mesh.indices.length%3||!mesh.indices.length)throw new TypeError("Planar UV unwrap requires non-empty indexed triangle geometry.");
+ if(!mesh||!(Array.isArray(mesh.positions)||ArrayBuffer.isView(mesh.positions))||!(Array.isArray(mesh.indices)||ArrayBuffer.isView(mesh.indices))||mesh.positions.length%3||mesh.indices.length%3||!mesh.indices.length)throw new TypeError("Planar UV unwrap requires non-empty indexed triangle geometry.");
  const count=mesh.positions.length/3,faceCount=mesh.indices.length/3;
  for(const i of mesh.indices)if(!Number.isInteger(i)||i<0||i>=count)throw new RangeError("UV unwrap found invalid vertex index.");
  const positions=[],indices=[],uvs=[],normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
