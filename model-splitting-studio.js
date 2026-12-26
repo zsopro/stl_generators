@@ -1,0 +1,83 @@
+import { ThreeViewport } from "./js/threeViewport.js";
+import { importAny3DModel } from "./js/meshImportAdapters.js";
+import { createAssetFromImportedMesh } from "./js/genericAssetAdapters.js";
+import { createGenericAsset } from "./js/genericAssetCore.js";
+import { ModelSplittingController } from "./model-splitting-studio/core/ModelSplittingController.js";
+import { planJoint, calibrateFit, extractSplitPlanParts, buildSplitPlan } from "./model-splitting-studio/core/modelSplittingCore.js";
+import { exportGenericAssetToSTL } from "./js/stlGenericExporter.js";
+import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
+
+const $=id=>document.getElementById(id);
+const viewer=new ThreeViewport($("viewer"));
+let asset=null,controller=null,cutResult=null,sourceName="modell";
+function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function active(){return !!controller;}
+function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
+function refresh(){
+ if(!controller)return;const mesh=controller.activeMesh;
+ $("modelInfo").textContent=asset.name+" · "+mesh.positions.length/3+" csúcs · "+mesh.indices.length/3+" háromszög";
+ renderRegions();setEnabled();
+}
+function renderRegions(){
+ const root=$("regions");root.replaceChildren();
+ if(!controller.regions.length){root.innerHTML='<p class="ms-muted">Nincs alkatrészjavaslat. Indíts automatikus bontást vagy jelölj ki egy régiót.</p>';return;}
+ controller.regions.forEach((r,i)=>{const row=document.createElement("div");row.className="ms-region";
+ const name=document.createElement("span");const dot=document.createElement("i");dot.className="ms-dot";dot.style.background=r.color||["#8b5cf6","#06b6d4","#22c55e","#f59e0b"][i%4];name.append(dot,document.createTextNode((r.number||i+1)+". "+r.label+" · "+r.faces.length+" lap"));
+ const button=document.createElement("button");button.className="ms-btn";button.textContent="Kijelöl";button.addEventListener("click",()=>{controller.selection=[...r.faces];viewer.setFaceSelectionOverlay(controller.activeMesh.id,r.faces,r.color||"#8b5cf6");setEnabled();});
+ row.append(name,button);root.append(row);});
+}
+function showPlan(){
+ const regions=controller.suggest({geometry:{maxAngleDegrees:Number($("angle").value)},color:{}}).map((r,i)=>({...r,number:i+1,color:r.color||["#8b5cf6","#06b6d4","#22c55e","#f59e0b","#ef4444"][i%5]}));
+ controller.regions=regions;cutResult=null;viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);refresh();status(regions.length+" bontási régió készült. A javaslatok manuálisan módosíthatók.");
+}
+$("modelFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;status("Modell importálása…");
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{name:file.name,meshId:"imported-mesh"});sourceName=file.name.replace(/\.[^.]+$/,"");
+ controller=new ModelSplittingController(asset);cutResult=null;viewer.updateGenericAsset(asset);refresh();
+ status("Import sikeres. "+(imported.warnings||[]).join(" "),"ms-good");
+ }catch(error){status("Importhiba: "+error.message,"ms-warning");}
+});
+document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
+ if(!controller)return;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
+ controller.setMode(button.dataset.mode);if(button.dataset.mode!=="manual")showPlan();else status("Manuális mód: kattints a felületre az intelligens ecset használatához.");
+}));
+$("suggest").addEventListener("click",showPlan);
+$("makeRegion").addEventListener("click",()=>{try{controller.createRegionFromSelection();viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);refresh();status("A kijelölt felületekből új alkatrész készült.");}catch(e){status(e.message,"ms-warning");}});
+$("clearSelection").addEventListener("click",()=>{controller.selection=[];viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);setEnabled();});
+$("undo").addEventListener("click",()=>{if(controller.undo()){viewer.updateGenericAsset(asset);refresh();status("Visszavonás kész.");}});
+$("redo").addEventListener("click",()=>{if(controller.redo()){viewer.updateGenericAsset(asset);refresh();status("Újra végrehajtva.");}});
+let down=null;
+$("viewer").addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+$("viewer").addEventListener("pointerup",e=>{
+ if(!controller||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}down=null;
+ const hit=viewer.pickFaceFromClientPoint(e.clientX,e.clientY);if(!hit)return;
+ try{const result=controller.brush([hit.faceIndex],{maxAngleDegrees:Number($("angle").value),maxGeodesicDistance:Number($("distance").value)||Infinity,materialAware:$("materialAware").checked,operation:"add"});
+ viewer.setFaceSelectionOverlay(hit.meshId,result.selection);setEnabled();status("Ecsetkijelölés: "+result.selection.length+" háromszög. Megállási okok: "+JSON.stringify(result.stopReasons));
+ }catch(error){status("Kijelölési hiba: "+error.message,"ms-warning");}
+});
+$("explode").addEventListener("input",()=>{
+ if(!controller||!controller.regions.length)return;const value=Number($("explode").value);$("explodeValue").textContent=value+"%";
+ const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};
+ try{const parts=extractSplitPlanParts(asset,plan);const t=controller.setExplodedProgress(value,{distance:24});
+ const transforms=controller.getExplodedTransforms({distance:24});
+ const meshes=parts.map((p,i)=>({...p.asset.meshes[0],id:"exploded-"+i,transform:[1,0,0,0,0,1,0,0,0,0,1,0,...transforms[i].translation]}));
+ const exploded=createGenericAsset({name:asset.name+" – exploded",source:{type:"exploded-view"},unit:"mm",meshes});viewer.updateGenericAsset(exploded);
+ }catch(error){status("Exploded View hiba: "+error.message,"ms-warning");}
+});
+$("cutModel").addEventListener("click",()=>{
+ if(!controller)return;try{const axis=$("cutAxis").value,offset=Number($("cutOffset").value);cutResult=controller.cutActiveMesh({normal:axis==="x"?[1,0,0]:axis==="y"?[0,1,0]:[0,0,1],offset});
+ const combined=createGenericAsset({name:asset.name+" – vágott modell",source:{type:"plane-cut"},unit:"mm",meshes:[...cutResult.positive.meshes,...cutResult.negative.meshes].map((m,i)=>({...m,id:"cut-"+i}))});
+ viewer.updateGenericAsset(combined);$("cutWarning").textContent=cutResult.warning;status("A vágás elkészült, de a két vágott felület nyitott. Lezárás nélkül nem gyártható.","ms-warning");
+ }catch(error){status("Vágási hiba: "+error.message,"ms-warning");}
+});
+$("exportAllStl").addEventListener("click",()=>{
+ if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const out=exportGenericAssetToSTL(p.asset,{filename:sourceName+"_"+p.number+".stl"});download(out.blob,out.filename);}status("Az alkatrészek külön STL-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
+});
+$("exportAll3mf").addEventListener("click",async()=>{
+ if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az alkatrészek külön 3MF-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
+});
+$("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),depth:Number($("jointDepth").value)});$("jointResult").textContent=JSON.stringify(result,null,2);}catch(e){$("jointResult").textContent=e.message;}});
+$("calibrate").addEventListener("click",()=>{try{const nominal=$("nominalSamples").value.split(",").map(Number),measured=$("measuredSamples").value.split(",").map(Number);if(nominal.length!==measured.length)throw Error("A névleges és mért minták száma eltér.");const samples=nominal.map((n,i)=>({nominal:n,measured:measured[i]}));$("calibrationResult").textContent=JSON.stringify(calibrateFit(samples,{printer:$("printerProfile").value,material:$("materialProfile").value}),null,2);}catch(e){$("calibrationResult").textContent=e.message;}});
+$("assess").addEventListener("click",()=>{const r=controller.assess();$("assessment").innerHTML="";for(const [k,v] of Object.entries(r)){const li=document.createElement("li");li.textContent=k+": "+(typeof v==="object"?JSON.stringify(v):v);$("assessment").append(li);}});
+const mode=new URLSearchParams(location.search).get("mode");if(mode==="color"){document.querySelector('[data-mode="color"]').click();}
