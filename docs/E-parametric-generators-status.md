@@ -12,7 +12,10 @@
 - A közös dinamikus form-renderer már elkészült (`js/generatorParameterForm.js`), a feltételes mezőket elrejti, és csak validált értékeket továbbít. A közös form-renderer a Litofán és Dombormű Studio Inspectorokba is be van kötve; a Litofán vastagságok közötti keresztmezős feltételt külön validálja. A régi képfeldolgozási és anyagválasztó vezérlők továbbra is a saját meglévő kezelőjükön maradnak.
 - A parametrikus komponenskönyvtár primitíveket kezel; generátor-családonkénti bővítés, valós idejű előnézeti újragenerálás és a közös 3D szerkesztőbe történő átadás további integrációt igényel.
 - A schema validáció nem helyettesíti a geometriai/manifold és gyártási QAE ellenőrzést.
-\n## M14 böngészős elfogadási bővítés\n- A Playwright teszt ellenőrzi a dombormű kétoldalas paraméterezésének feltételes `mirrorBack` mezőjét, az állapotváltást és a validált callbacket.\n
+
+## M14 böngészős elfogadási bővítés
+- A Playwright teszt ellenőrzi a dombormű kétoldalas paraméterezésének feltételes `mirrorBack` mezőjét, az állapotváltást és a validált callbacket.
+
 ## Aktuális Studio integráció
 - A js/inspectorRenderer.js mindkét generátorhoz a mountRegisteredGeneratorParameterForm API-t használja.
 - Litofán: minThicknessMm, maxThicknessMm és invertRelief; a maxThicknessMm csak a minimum fölötti értéket fogadja el.
