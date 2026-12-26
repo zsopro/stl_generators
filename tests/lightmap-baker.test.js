@@ -7,7 +7,7 @@ test("bakes ambient plus directional light into UV2 raster",()=>{
  assert.equal(result.width,32);assert.equal(result.height,32);
  assert.equal(result.report.rasterizedTriangleCount,1);
  assert.ok(result.report.coveredTexels>0);
- const values=[];for(let i=0;i<result.data.length;i+=4)if(result.data[i+3])values.push(result.data[i]);
+ const values=[];for(let i=0;i<result.coverage.length;i++)if(result.coverage[i])values.push(result.data[i*4]);
  assert.ok(values.every(value=>value===255));
 });
 test("validates UV2, resolution and light parameters",()=>{
