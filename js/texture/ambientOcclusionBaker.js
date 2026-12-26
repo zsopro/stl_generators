@@ -17,13 +17,20 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
  if(!Number.isInteger(samples)||samples<4||samples>128)throw new RangeError("samples must be in [4, 128].");
  if(!Number.isInteger(maxRayTriangleTests)||maxRayTriangleTests<1)throw new RangeError("maxRayTriangleTests must be positive.");
  const count=mesh.positions.length/3,faceCount=mesh.indices.length/3;
- if(mesh.uv2.length!==count*2||mesh.indices.length%3)throw new TypeError("AO UV2/index cardinality mismatch.");
+ if(!Number.isInteger(count)||mesh.positions.length%3||mesh.indices.length%3||mesh.uv2.length!==count*2)throw new TypeError("AO geometry/UV2/index cardinality mismatch.");
+ if(!Number.isFinite(epsilon)||epsilon<=0)throw new RangeError("epsilon must be finite and positive.");
+ if(!Number.isInteger(paddingPixels)||paddingPixels<0||paddingPixels>32)throw new RangeError("paddingPixels must be an integer in [0, 32].");
+ for(const value of mesh.positions)if(!Number.isFinite(value))throw new TypeError("AO positions must be finite.");
+ for(const value of mesh.uv2)if(!Number.isFinite(value))throw new TypeError("AO UV2 coordinates must be finite.");
+ for(const index of mesh.indices)if(!Number.isInteger(index)||index<0||index>=count)throw new RangeError("AO found invalid triangle index.");
+ if(mesh.normals&&mesh.normals.length!==count*3)throw new TypeError("AO normal buffer cardinality mismatch.");
+ if(mesh.normals)for(const value of mesh.normals)if(!Number.isFinite(value))throw new TypeError("AO normals must be finite.");
  const faces=Array.from({length:faceCount},(_,face)=>[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]]);
  const points=Array.from({length:count},(_,i)=>mesh.positions.slice(i*3,i*3+3));
  const normals=Array.from({length:count},()=>[0,0,0]);
  for(const ids of faces){const n=cross(ids[1]===undefined?[0,0,0]:points[ids[1]].map((v,i)=>v-points[ids[0]][i]),points[ids[2]].map((v,i)=>v-points[ids[0]][i]));for(const id of ids)for(let k=0;k<3;k++)normals[id][k]+=n[k];}
  for(let i=0;i<count;i++)normals[i]=normalize(mesh.normals?.length===count*3?mesh.normals.slice(i*3,i*3+3):normals[i]);
- const golden=Math.PI*(3-Math.sqrt(5)),ao=new Float32Array(count);let tests=0,complete=true,rayCount=0;
+ const golden=Math.PI*(3-Math.sqrt(5)),ao=new Float32Array(count);ao.fill(1);let tests=0,complete=true,rayCount=0,processedVertices=0;
  for(let vertex=0;vertex<count;vertex++){
   const n=normals[vertex],helper=Math.abs(n[2])<.9?[0,0,1]:[0,1,0],t=normalize(cross(helper,n)),b=cross(n,t);let blocked=0,cast=0;
   for(let sample=0;sample<samples;sample++){
@@ -57,5 +64,5 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
   while(head<tail){const i=queue[head++],d=distance[i];if(d>=paddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;dilatedTexels++;}}}
  }
  const coveredTexels=coverage.reduce((sum,v)=>sum+(v===1?1:0),0);
- return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling; not a physically complete path tracer.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; inspect the report before using the bake.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
+ return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,processedVertices,unprocessedVertices:count-processedVertices,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling; not a physically complete path tracer.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; unprocessed vertices retain neutral AO=1 and are explicitly counted.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
 }
