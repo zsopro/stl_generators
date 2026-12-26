@@ -41,6 +41,9 @@ test("M09 machine and material profiles require explicit, bounded values",()=>{
   assert.equal(laserMachine().workAreaMm.width,400);
   assert.equal(printer().layerHeightMm.max,.32);
   assert.equal(filament().densityGPerCm3,1.24);
+  const configuredGrbl=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:1000}});
+  assert.deepEqual(configuredGrbl.postprocessor,{id:"grbl-laser-v1",sMax:1000});
+  assert.throws(()=>normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:0}}),/S maximum/);
   assert.throws(()=>normalizeLaserMachineProfile({type:"laser",id:"x",version:"1",name:"bad",workAreaMm:{width:0,height:20}}),/positive/);
   assert.throws(()=>normalizePrinterMachineProfile({type:"3d-printer",id:"x",version:"1",name:"bad",buildVolumeMm:{x:20,y:20,z:20},nozzleDiameterMm:.4,layerHeightMm:{min:.3,max:.1}}),/maximum layer/);
 });
@@ -168,4 +171,13 @@ test("M09 GRBL G-code export runs only after laser preflight and records control
  assert.equal(result.metadata.sMax,1000);
  await assert.rejects(()=>exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
   payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"grbl.gcode",postprocessorOptions:{sMax:1000}}),/nem exportálható/);
+});
+
+test("M09 GRBL export can use an explicitly configured machine-profile S range",async()=>{
+ const configured=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:500}});
+ const result=await exportManufacturingArtifact({job:laserJob(),machineProfile:configured,materialProfile:laserMaterial(),
+  payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},
+  format:"grbl.gcode"});
+ assert.match(result.content,/M3 S200/);
+ assert.equal(result.metadata.sMax,500);
 });
