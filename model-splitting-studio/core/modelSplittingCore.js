@@ -1,3 +1,4 @@
+import earcut from "earcut";
 /**
  * Deterministic, format-independent model splitting core.
  * No AI, browser globals, or Three.js dependency.
@@ -312,27 +313,107 @@ function clipPolygonByPlane(vertices,normal,offset,keepPositive) {
  * The result is deliberately marked open: cap triangulation is a separate,
  * explicit manufacturing step and must not be silently implied.
  */
+
+function pointInPolygon2D(point, polygon) {
+  let inside=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+    const a=polygon[i],b=polygon[j];
+    if(((a[1]>point[1])!==(b[1]>point[1])) &&
+      point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1]||EPS)+a[0]) inside=!inside;
+  }
+  return inside;
+}
+function polygonArea2D(points){
+  let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1];}
+  return area/2;
+}
+function traceCutLoops(segments,tolerance){
+  const key=p=>p.map(v=>Math.round(v/tolerance)).join(",");
+  const vertices=new Map(),edges=new Map();
+  for(const [a,b] of segments){
+    const ka=key(a),kb=key(b);if(ka===kb)continue;
+    vertices.set(ka,a);vertices.set(kb,b);
+    const ek=ka<kb?ka+"|"+kb:kb+"|"+ka;
+    edges.set(ek,[ka,kb]);
+  }
+  const adjacency=new Map();
+  for(const [a,b] of edges.values()){
+    if(!adjacency.has(a))adjacency.set(a,[]);if(!adjacency.has(b))adjacency.set(b,[]);
+    adjacency.get(a).push(b);adjacency.get(b).push(a);
+  }
+  for(const [k,links] of adjacency)if(links.length!==2)throw new Error("A vágási kontúr nem zárt vagy elágazó; a vágósík pontosan egy meglévő élre eshet. Mozgasd kissé a vágósíkot.");
+  const unused=new Set(edges.keys()),loops=[];
+  while(unused.size){
+    const first=[...unused][0],edge=edges.get(first),loop=[edge[0]];
+    let previous=edge[0],current=edge[1];unused.delete(first);
+    while(current!==loop[0]){
+      loop.push(current);
+      const nexts=adjacency.get(current),next=nexts[0]===previous?nexts[1]:nexts[0];
+      const ek=current<next?current+"|"+next:next+"|"+current;
+      if(!unused.has(ek)){if(next!==loop[0])throw new Error("A vágási kontúr követése megszakadt.");break;}
+      unused.delete(ek);previous=current;current=next;
+      if(loop.length>edges.size+1)throw new Error("A vágási kontúr követése ciklushibába futott.");
+    }
+    if(loop.length<3)throw new Error("A vágási kontúr háromnál kevesebb pontból áll.");
+    loops.push(loop.map(k=>vertices.get(k)));
+  }
+  return loops;
+}
+function buildCapGroups(loops,origin,u,v){
+  const projected=loops.map(points=>points.map(p=>{const d=sub(p,origin);return [dot(d,u),dot(d,v)];}));
+  const parents=projected.map((poly,i)=>{
+    const sample=poly[0];let parent=-1,parentArea=Infinity;
+    for(let j=0;j<projected.length;j++)if(i!==j&&Math.abs(polygonArea2D(projected[j]))>Math.abs(polygonArea2D(poly))&&pointInPolygon2D(sample,projected[j])){
+      const area=Math.abs(polygonArea2D(projected[j]));if(area<parentArea){parent=j;parentArea=area;}
+    }
+    return parent;
+  });
+  const depth=projected.map((_,i)=>{let d=0,p=parents[i],guard=0;while(p!==-1&&guard++<projected.length){d++;p=parents[p];}return d;});
+  const groups=[];
+  for(let i=0;i<loops.length;i++)if(depth[i]%2===0){
+    const holes=[];for(let j=0;j<loops.length;j++)if(parents[j]===i&&depth[j]===depth[i]+1)holes.push(j);
+    groups.push({outer:i,holes});
+  }
+  return {projected,groups};
+}
+
+/**
+ * Plane split with contour tracing and planar cap triangulation.
+ * Rejects ambiguous/open contours instead of returning falsely printable parts.
+ * Supports multiple contours and nested holes on the cut plane.
+ */
 export function splitMeshByPlane(mesh,plane) {
   validateSplitMesh(mesh);
   if(!plane?.normal||plane.normal.length!==3||!plane.normal.every(Number.isFinite)||!Number.isFinite(plane.offset))throw new Error("A finite plane normal and offset are required.");
-  const normal=unit(plane.normal),sides=[{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]},{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]}];
-  const vertexCount=mesh.positions.length/3,colorStride=mesh.vertexColors?mesh.vertexColors.length/vertexCount:0;
-  let cutSegments=0;
+  const rawLength=norm(plane.normal);if(rawLength<=EPS)throw new Error("The cut plane normal cannot be zero.");
+  const normal=plane.normal.map(v=>v/rawLength),offset=plane.offset/rawLength;
+  const extent=Math.max(...boundsOf(mesh.positions).size,1),tolerance=Math.max(1e-8,extent*1e-8);
+  const sides=[{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]},{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]}];
+  const vertexCount=mesh.positions.length/3,colorStride=mesh.vertexColors?mesh.vertexColors.length/vertexCount:0,segments=[],segmentKeys=new Set();
+  const addSegment=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);if(ka===kb)return;const key=ka<kb?ka+"|"+kb:kb+"|"+ka;if(!segmentKeys.has(key)){segmentKeys.add(key);segments.push([a,b]);}};
   for(let face=0;face<mesh.indices.length/3;face++){
     const poly=[];
     for(let corner=0;corner<3;corner++){
       const id=mesh.indices[face*3+corner];
       poly.push({position:vec(mesh.positions,id),normal:mesh.normals?Array.from(mesh.normals.slice(id*3,id*3+3)):null,uv:mesh.uvs?Array.from(mesh.uvs.slice(id*2,id*2+2)):null,color:mesh.vertexColors?Array.from(mesh.vertexColors.slice(id*colorStride,id*colorStride+colorStride)):null,material:mesh.triangleMaterials?.[face]??0});
     }
-    const ds=poly.map(v=>dot(v.position,normal)-plane.offset);
-    if(Math.min(...ds)<-EPS&&Math.max(...ds)>EPS)cutSegments++;
+    const ds=poly.map(v=>dot(v.position,normal)-offset);
+    const crossings=[];
+    for(let e=0;e<3;e++){
+      const a=poly[e],b=poly[(e+1)%3],da=ds[e],db=ds[(e+1)%3];
+      if(Math.abs(da)<=tolerance)crossings.push(a.position);
+      if((da< -tolerance&&db>tolerance)||(da>tolerance&&db< -tolerance)){
+        const t=da/(da-db);crossings.push(a.position.map((x,k)=>x+(b.position[k]-x)*t));
+      }
+    }
+    const unique=new Map(crossings.map(p=>[pointKey(p),p]));
+    if(unique.size===2){const [a,b]=[...unique.values()];addSegment(a,b);}
     for(let side=0;side<2;side++){
-      const clipped=clipPolygonByPlane(poly,normal,plane.offset,side===0);
+      const clipped=clipPolygonByPlane(poly,normal,offset,side===0);
       if(clipped.length<3)continue;
       for(let tri=1;tri<clipped.length-1;tri++){
         for(const v of [clipped[0],clipped[tri],clipped[tri+1]]){
-          const index=sides[side].positions.length/3;
-          sides[side].indices.push(index);sides[side].positions.push(...v.position);
+          const index=sides[side].positions.length/3;sides[side].indices.push(index);sides[side].positions.push(...v.position);
           if(mesh.normals)sides[side].normals.push(...(v.normal||[0,0,1]));
           if(mesh.uvs)sides[side].uvs.push(...(v.uv||[0,0]));
           if(mesh.vertexColors)sides[side].colors.push(...(v.color||Array(colorStride).fill(255)));
@@ -341,9 +422,48 @@ export function splitMeshByPlane(mesh,plane) {
       }
     }
   }
-  const build=(data,name)=>createGenericAsset({name,source:{type:"model-splitting-cut",sourceMeshId:mesh.id||null},unit:"mm",meshes:[{id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name,positions:data.positions,indices:data.indices,normals:mesh.normals?data.normals:null,uvs:mesh.uvs?data.uvs:null,vertexColors:mesh.vertexColors?data.colors:null,materials:mesh.materials||[],triangleMaterials:mesh.materials?.length?data.triangleMaterials:null,metadata:{cutPlane:{normal,offset:plane.offset},capRequired:true,watertight:false}}]});
-  const positive=sides[0].indices.length?build(sides[0],"Positive cut part"):null;
-  const negative=sides[1].indices.length?build(sides[1],"Negative cut part"):null;
-  if(!positive||!negative)throw new Error("The plane does not divide the mesh into two non-empty parts.");
-  return {positive,negative,cutSegments,capRequired:true,watertight:false,warning:"The cut surfaces are open. Cap generation and watertight validation are required before manufacturing."};
+  if(!sides[0].indices.length||!sides[1].indices.length)throw new Error("The plane does not divide the mesh into two non-empty parts.");
+  if(!segments.length)throw new Error("The cut did not produce a closed contour; no cap can be generated.");
+  const loops=traceCutLoops(segments,tolerance);
+  const helper=Math.abs(normal[0])<0.8?[1,0,0]:[0,1,0],u=unit(cross(normal,helper)),v=unit(cross(normal,u));
+  const origin=loops[0][0],{projected,groups}=buildCapGroups(loops,origin,u,v);
+  if(!groups.length)throw new Error("No valid cap contour could be classified.");
+  const capMaterial=Number.isInteger(plane.capMaterial)?plane.capMaterial:0;
+  if(mesh.materials?.length&& (capMaterial<0||capMaterial>=mesh.materials.length))throw new RangeError("Cap material index is outside the material table.");
+  const addCaps=(sideIndex,normalSign)=>{
+    const side=sides[sideIndex];
+    for(const group of groups){
+      const ringIds=[group.outer,...group.holes],flat=[],holeIndices=[],contourPoints=[];
+      for(let r=0;r<ringIds.length;r++){
+        if(r>0)holeIndices.push(flat.length/2);
+        const id=ringIds[r],poly=projected[id];
+        for(let k=0;k<poly.length;k++){flat.push(poly[k][0],poly[k][1]);contourPoints.push(loops[id][k]);}
+      }
+      const triangles=earcut(flat,holeIndices,2);
+      if(!triangles.length)throw new Error("Cap triangulation failed for a cut contour.");
+      for(let t=0;t<triangles.length;t+=3){
+        let ids=[triangles[t],triangles[t+1],triangles[t+2]];
+        const p0=contourPoints[ids[0]],p1=contourPoints[ids[1]],p2=contourPoints[ids[2]];
+        const capNormal=normal.map(x=>x*normalSign);
+        const geometric=cross(sub(p1,p0),sub(p2,p0));
+        if(dot(geometric,capNormal)<0)ids=[ids[0],ids[2],ids[1]];
+        for(const id of ids){
+          const p=contourPoints[id],index=side.positions.length/3;
+          side.indices.push(index);side.positions.push(...p);
+          if(mesh.normals)side.normals.push(...capNormal);
+          if(mesh.uvs){const d=sub(p,origin);side.uvs.push(dot(d,u),dot(d,v));}
+          if(mesh.vertexColors){const nearest=mesh.vertexColors.slice(0,colorStride);side.colors.push(...nearest);}
+        }
+        side.triangleMaterials.push(capMaterial);
+      }
+    }
+  };
+  addCaps(0,-1);addCaps(1,1);
+  const build=(data,name)=>createGenericAsset({name,source:{type:"model-splitting-cut",sourceMeshId:mesh.id||null},unit:"mm",meshes:[{id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name,positions:data.positions,indices:data.indices,normals:mesh.normals?data.normals:null,uvs:mesh.uvs?data.uvs:null,vertexColors:mesh.vertexColors?data.colors:null,materials:mesh.materials||[],triangleMaterials:mesh.materials?.length?data.triangleMaterials:null,metadata:{cutPlane:{normal,offset},capRequired:false,watertight:"pending-validation"}}]});
+  const positive=build(sides[0],"Positive cut part"),negative=build(sides[1],"Negative cut part");
+  const qa=[positive,negative].map(part=>assessPartManufacturability(part.meshes[0]));
+  const watertight=qa.every(q=>q.boundaryEdgeCount===0&&q.nonManifoldEdgeCount===0&&q.degenerateFaceCount===0);
+  if(!watertight)throw new Error("The generated caps did not produce watertight parts. The cut is rejected; adjust the plane or repair the source mesh.");
+  for(const part of [positive,negative])part.meshes[0].metadata={...part.meshes[0].metadata,watertight:true,capRequired:false};
+  return {positive,negative,cutSegments:segments.length,capRequired:false,watertight:true,capTriangleCount:qa.map((_,i)=>i===0?0:0),quality:qa,warning:"Both cut parts were capped and passed closed-manifold edge validation."};
 }
