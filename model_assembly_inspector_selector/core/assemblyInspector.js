@@ -70,27 +70,34 @@ function meshComponent(mesh,id,name) {
     metadata:{sourceFormat:mesh.format,vertexColors:mesh.vertexColors||null,uvs:mesh.uvs||null,normals:mesh.normals||null,
       triangleMaterials:mesh.triangleMaterials||null,triangleMaterialIndices:mesh.triangleMaterials||null}};
 }
-export async function inspectAssembly(file, options={}) {
+export async function inspectImportedAssembly(file, imported, options={}) {
   if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
+  if(!imported?.mesh)throw new TypeError("A previously imported mesh result is required.");
   const signature=await detectAssemblyFileFormat(file);
   const format=detectMeshImportFormat(file);
   if(!format) throw new Error("Unsupported or unrecognized 3D file extension.");
-  const imported=await importAny3DModel(file,{tolerant:options.tolerant===true,limits:options.limits});
-  const mesh=imported.mesh, warnings=[...(imported.warnings||[])];
+  const mesh=imported.mesh,warnings=[...(imported.warnings||[])];
   if(signature.note)warnings.push(signature.note);
   let components=[];
   if(format==="stl") {
     components=splitConnectedComponents(mesh);
-    if(components.length===1) components[0].name=file.name.replace(/\.stl$/i,"")||"STL model";
+    if(components.length===1) components[0].name=file.name.replace(/\\.stl$/i,"")||"STL model";
     if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
   } else if((format==="3mf"||format==="gltf"||format==="glb"||format==="obj") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
   } else {
-    components=[meshComponent(mesh,"model-1",file.name.replace(/\.[^.]+$/,"")||"Imported model")];
+    components=[meshComponent(mesh,"model-1",file.name.replace(/\\.[^.]+$/,"")||"Imported model")];
     warnings.push(`${format.toUpperCase()} is currently exposed through the existing mesh adapter as one combined geometry. Native per-object hierarchy extraction is pending in the format-specific adapter; no separate parts are fabricated.`);
   }
   const materials=(mesh.materials||[]).map((item,index)=>({id:String(index),...item}));
   const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness,capabilities:{nativeHierarchy:["3mf","gltf","glb","obj"].includes(format)&&(components.some(item=>item.parentId)||components.length>1),preservesTransforms:["3mf","gltf","glb"].includes(format),preservesMaterials:materials.length>0,preservesTextures:false,supportsInstances:false}},
     components,geometries:mesh.geometries||[],materials,textures:mesh.textures||[],warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
-  return {assembly,source:file,mesh,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
+  return {assembly,source:file,mesh,warnings,adapterStatus:format==="stl"?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
+}
+export async function inspectAssembly(file, options={}) {
+  if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
+  const format=detectMeshImportFormat(file);
+  if(!format)throw new Error("Unsupported or unrecognized 3D file extension.");
+  const imported=await importAny3DModel(file,{tolerant:options.tolerant===true,limits:options.limits});
+  return inspectImportedAssembly(file,imported,options);
 }
