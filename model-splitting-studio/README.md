@@ -215,3 +215,8 @@ A célzott tesztmátrix és a teljes 3D regressziós futás a GitHub Actions ala
 
 **Nyitott F0-feladatok:** a valós, többobjektumos fixture-fájlok round-trip tesztje; az importált assembly hierarchiájának első osztályú Generic Asset/Assembly adaptere (jelenleg a forrás metaadat megőrződik, de nem válik automatikusan szerkeszthető közös assembly dokumentummá); viewer picking/brush API audit; a forrásvideók tényleges követelményfeldolgozása; CI hibák elhárítása.
 
+
+
+### F0 – adapterfüggőségek szétválasztása
+
+A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön `js/genericAssetAdapters.js` modulba kerültek. Ez a fájl kizárólag a Generic Asset Core-tól függ, nem tölti be a Generator Studio Core-t vagy annak Three.js buildláncát. A `js/studioAssetAdapters.js` megtartja a generátor-specifikus `createAssetFromStudioModel()` funkciót, és kompatibilitási re-exportot ad a generikus adapterekhez. Az import/javító munkaterület közvetlenül a független adaptert használja. Ez csökkenti a modulcsatolást és lehetővé teszi a mesh import/adapter tesztek futtatását a generátor Three.js függősége nélkül.
