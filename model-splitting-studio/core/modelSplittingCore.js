@@ -93,11 +93,29 @@ export function growFaceRegion(topology, seedFaces, options={}) {
   return {faces:[...selected].sort((a,b)=>a-b),seedFaces:seeds,stopReasons};
 }
 
-export function segmentByMaterial(mesh) {
+export function segmentByMaterial(mesh, options={}) {
   validateSplitMesh(mesh);
   const groups=new Map();
-  for(let f=0;f<mesh.indices.length/3;f++){const m=mesh.triangleMaterials?.[f]??0;if(!groups.has(m))groups.set(m,[]);groups.get(m).push(f);}
-  return [...groups].map(([material,faces],i)=>({id:"color-region-"+(i+1),label:"Color "+(i+1),material,faces}));
+  const vertexCount=mesh.positions.length/3;
+  const colorStride=mesh.vertexColors ? mesh.vertexColors.length/vertexCount : 0;
+  const tolerance=Math.max(0,Number(options.colorTolerance??0));
+  const colorKey=(face)=>{
+    if(!mesh.vertexColors)return null;
+    const ids=[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]];
+    const channels=[0,0,0];
+    for(const id of ids)for(let k=0;k<3;k++)channels[k]+=Number(mesh.vertexColors[id*colorStride+k]??0)/3;
+    return channels.map(v=>Math.round(v/Math.max(1,tolerance+1))*Math.max(1,tolerance+1)).join(",");
+  };
+  for(let f=0;f<mesh.indices.length/3;f++){
+    const material=mesh.triangleMaterials?.[f]??0, color=colorKey(f);
+    const key=color===null?"material:"+material:"material:"+material+"|rgb:"+color;
+    if(!groups.has(key))groups.set(key,{material,color,faces:[]});
+    groups.get(key).faces.push(f);
+  }
+  return [...groups.values()].map((group,i)=>({
+    id:"color-region-"+(i+1),label:"Color "+(i+1),material:group.material,
+    color:group.color,faces:group.faces
+  }));
 }
 
 export function segmentByGeometry(mesh, options={}) {
@@ -164,7 +182,7 @@ export function planJoint(type,options={}) {
   const allowed=["round_pin","keyed_pin","dovetail","tongue_groove","snap_fit","sliding"];
   if(!allowed.includes(type))throw new Error("Unsupported joint type.");
   const diameter=Number(options.diameter??4),clearance=Number(options.clearance??0.2),depth=Number(options.depth??6);
-  if(!(diameter>0&&clearance>=0&&depth>0))throw new RangeError("Joint dimensions must be positive and clearance non-negative.");
+  if(!(diameter>0&&clearance>=0&&clearance<diameter/2&&depth>0))throw new RangeError("Joint dimensions must be positive; clearance must be non-negative and smaller than half the diameter.");
   return {type,nominal:{diameter,depth},male:{diameter:diameter-2*clearance},female:{diameter:diameter+2*clearance},clearance,fit:options.fit||"sliding",units:"mm",requiresCalibration:options.calibrated!==true};
 }
 
