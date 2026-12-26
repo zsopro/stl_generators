@@ -20,8 +20,12 @@ function thumbnail(component,assembly) {
   const step=Math.max(1,Math.ceil((idx.length/3)/1500));
   for(let i=0;i<idx.length;i+=3*step){
     const triangle=i/3,materialRef=perTriangle?.[triangle];
-    const materialId=component.metadata?.triangleMaterialIds?String(materialRef):component.metadata?.triangleMaterialIndices?(Number(materialRef)>=0?String(materialRef):null):component.materialIds?.[0];
-    ctx.fillStyle=colorFor(materials.get(materialId));ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
+    const material=component.metadata?.triangleMaterialIds
+      ?materials.get(String(materialRef))
+      :component.metadata?.triangleMaterialIndices
+        ?(Number.isInteger(Number(materialRef))&&Number(materialRef)>=0?assembly.materials?.[Number(materialRef)]:null)
+        :materials.get(String(component.materialIds?.[0]||""));
+    ctx.fillStyle=colorFor(material);ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
     ctx.beginPath();
     for(let j=0;j<3;j++){const v=idx[i+j],x=p[v*3]-p[v*3+1]*.45,y=p[v*3+2]+p[v*3+1]*.25,sx=90+(x-cx)*scale,sy=70-(y-cy)*scale;if(j===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}
     ctx.closePath();ctx.fill();ctx.stroke();
