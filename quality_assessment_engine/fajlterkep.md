@@ -215,3 +215,9 @@ Ténylegesen létrehozva a feature ágon:
 - `../tests/quality-assessment-orchestrator.test.js` – kontextus, szerződés, sikeres futás, üres ellenőrzéslista és hibás/hiányos futás tesztje.
 
 A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem jelenti az S1 teljes elfogadását: a profilregiszter, teljes hibamodell, futásazonosító-/eredménytörténet-tárolás és API-kompatibilitási kapuk még hiányoznak.
+
+
+## 10. S1 profilregiszter
+- `core/assessmentProfileRegistry.js` – verziózott, immutable QAE profilok regisztrálása, lekérése és domain szerinti listázása; pontozás és kalibráció aktiválása nélkül.
+- `tests/quality-assessment-profile-registry.test.js` – verziókezelés, duplikáció, immutabilitás és nem kalibrált státusz.
+- `core/assessmentOrchestrator.js` – opcionális profilregiszterből történő pontos profilfeloldás és domain-egyezés ellenőrzése.
