@@ -1,0 +1,184 @@
+# Modellbontó és összeállító stúdió – projektalap és architektúra
+
+**Modulazonosító:** `MOD-STLG-MODEL-SPLITTING`  
+**Projekt:** `PRJ-STLG` – `zsopro/stl_generators`  
+**Kijelölt ág:** `feature/multicolor-3mf`  
+**Állapot:** specifikációs / tervezési szakasz; implementációt nem állítunk késznek.  
+**Terméknév (munkanév):** Modellbontó és összeállító.
+
+## 1. Termékcél
+
+Univerzális, böngészőben használható 3D modell-előkészítő modul, amely meglévő 3D modelleket többféle algoritmussal bont nyomtatható, színezhető és összeszerelhető alkatrészekre. A rendszer ne egyetlen algoritmusra és ne egyetlen tárgytípusra épüljön. A geometriai/topológiai feldolgozás legyen elsődleges és determinisztikus; AI legfeljebb opcionális, későbbi szemantikai segítség lehet.
+
+A célmodellek: figurák, állatok, rovarok, járművek, gépészeti elemek, épületek, organikus/absztrakt formák és tetszőleges felhasználói mesh-ek.
+
+## 2. Főmenü és navigáció
+
+**Nem hozunk létre új főmenüt.** A modul a meglévő **Háló és nyomtatás-előkészítés** fő kategóriába kerül, önálló eszközként:
+
+- Háló és nyomtatás-előkészítés
+  - Modellbontó és összeállító
+    - Automatikus bontás
+    - Színalapú bontás
+    - Kombinált bontás
+    - Manuális bontás
+    - Alkatrészek kezelése
+    - Illesztések és csapolások
+    - Széthúzott nézet / Exploded View
+    - Nyomtatási és összeszerelési ellenőrzés
+    - Export
+
+A tényleges katalógus- és lokalizációs kulcsokat a UI-integrációs szakaszban kell hozzáadni, a jelenlegi katalógusséma ellenőrzése után. A funkció nem kerül a 3D generátorok közé, mert meglévő/importált modelleket készít elő, nem új modellt generál.
+
+## 3. Bemenetek és közös adatmodell
+
+- Elsődleges bemenet: verziózott generikus 3D asset, több mesh-sel, mm koordinátarendszerrel, anyag-/szín-hozzárendelésekkel és forrásmetaadattal.
+- Formátumok: STL, 3MF, OBJ, GLB/GLTF; a tényleges támogatást formátumonkénti import/round-trip tesztek igazolják.
+- STL esetén szín/anyag nincs garantálva; színalapú bontás csak valóban elérhető anyag-, vertex-color- vagy textúraadatból dolgozhat.
+- 3MF/OBJ/GLTF esetén az anyagok, objektumok, textúrák és szín-hozzárendelések megőrzése külön adapterfeladat.
+- Az eredeti asset változatlan, visszaállítható forrás marad; a bontási műveletek verziózott, Undo/Redo-képes tranzakciók.
+
+## 4. Elemzőmotor – algoritmuscsaládok
+
+A bontómotor több, egymással kombinálható algoritmust tartalmaz:
+
+1. Topológiai komponensfelismerés: összefüggő komponensek, határélek, non-manifold élek, héjak és különálló héjak.
+2. Geometriai elemzés: normálvektor-változás, görbület, élélesség, lokális vastagság, geometriai szűkület és felületi folytonosság.
+3. Régiónövesztés (Region Growing): szomszédság, normál-/görbület-küszöb, anyag- és színhatár figyelembevételével.
+4. Szerkezeti gráf: geometriai régiók és csatlakozási nyakak gráfja; elágazások és vékony részek felismerése.
+5. Szimmetria és ismétlődés: páros/ismétlődő geometriai részek felismerése, csak javaslatként.
+6. Vágási jelöltgenerálás: sík, görbe/felületkövető, lokális és felhasználó által rajzolt határok.
+7. Szín-/anyag-régió elemzés: material ID, vertex color, textúra és 3MF komponens/anyag-adatok feldolgozása.
+8. Gyárthatósági elemzés: nyomtató munkatér, orientáció, falvastagság, alátámasztási kockázat, alkatrészszám és összeszerelhetőség.
+9. Döntés/optimalizálás: jelöltek rangsorolása több célfüggvénnyel; bizonytalanság és kompromisszumok megjelenítése.
+
+A geometriai leírók alakot és szerkezetet tudnak osztályozni (pl. hosszúkás, gömbszerű, lapos, gyűrűs, elágazó), de önmagukban nem bizonyítják a szemantikai objektumnevet. A rendszer ne állítsa, hogy biztosan tudja, mit ábrázol a modell.
+
+## 5. Bontási módok
+
+- **Geometriai automata bontás:** topológiai/geometriai régiók és gyárthatósági célok alapján.
+- **Színalapú automata bontás:** szín-/anyaghatárok mentén; ha egy színrégiók közötti határ nem zárt vagy nem alkot közvetlenül szétválasztható testeket, a rendszer vágási felületet generál, és jelzi a bizonytalanságot.
+- **Kombinált bontás:** szín- és geometriai jelöltek közös optimalizálása.
+- **Meglévő komponensek bontása:** már külön objektumok/héjak felismerése, újravágás nélkül.
+- **Manuális bontás:** sík, vonal, görbe, felületkövető vágás, ecsetes kijelölés.
+- **Intelligens ecset:** képernyőn kör alakú ecsettel festett kijelölés, amely a mesh szomszédsági gráfján régiónövesztéssel terjed; állítható szög-/görbület-/színküszöb és stop-határ. A kijelölés nem azonos a tényleges mesh-vágással.
+- **Korrekció:** alkatrészek összevonása, további bontása, határ kézi módosítása, alkatrész kizárása/visszaállítása.
+- Minden automatikus eredmény számozott, stabil ID-val és jól megkülönböztethető színnel jelenik meg; a felhasználó elfogadhatja vagy szerkesztheti.
+
+## 6. Illesztési és csapolási motor
+
+Külön alrendszer a vágástól függetlenül. Támogatandó illesztéscsaládok:
+
+- hengeres csap/furat;
+- téglalap, ovális és sokszögű kulcsolt csap;
+- kúp/csonkakúp;
+- nyelv-horony;
+- fecskefarkú / csúszó kötés;
+- pattintós/reteszelős kötés;
+- többpontos vezető- és pozicionálóelemek;
+- opcionális mágnesfészek vagy csavaros kötés későbbi bővítésként.
+
+A kötéstípus kiválasztása vegye figyelembe a csatlakozási felület méretét, falvastagságot, terhelési irányt, elfordulásgátlást, nyomtatási orientációt, anyagot, szerelési irányt és azt, hogy bontható vagy végleges kapcsolat szükséges.
+
+Az illesztőelem ne legyen automatikusan kör alakú: a kör alakú csap akkor megfelelő, ha az elfordulás megengedett vagy több csap/egyéb geometria biztosítja a pozicionálást. Aszimmetrikus kulcsolás szükséges, ha az alkatrész csak egy irányban szerelhető össze vagy elfordulást kell gátolni.
+
+## 7. Méretkompenzáció, zsugorodás és kalibráció
+
+Nem használunk univerzális, minden nyomtatóra érvényes hézagértéket. A rendszer gép-, anyag- és folyamatprofilhoz kötött kompenzációt alkalmaz.
+
+- Külön kezelendő az XY és Z méreteltérés, a külső méret és a furat eltérése, valamint az anyag zsugorodása.
+- Profilmezők: nyomtató/technológia, filament/anyag, fúvóka, rétegmagasság, orientáció, mért XY/Z skálaeltérés, furat- és csapkorrekció, ajánlott szerelési hézag, kalibráció dátuma és bizonyítéka.
+- A névleges zsugorodási százalék nem helyettesíti a tényleges próbamérést.
+- Kalibrációs tesztgenerátor több csap/furat méretpárt és hézagot állít elő; a felhasználó kiválasztja a megfelelő illeszkedést, a profil elmenthető.
+- Külön illesztési módok: szoros/préselt, csúszó, ragasztott, pattintós, szabadon szerelhető. A tényleges értékeket profilból és tesztből kell meghatározni.
+- A furat és csap kompenzációja külön paraméter, nem pusztán egyetlen közös „hézag” szám.
+- A ragasztóréteg helyigénye és a ragasztott kötésnél szükséges felület is figyelembe vehető.
+
+## 8. Exploded View és összeállítás
+
+- Globális széthúzási csúszka 0–100% között, animálható átmenettel.
+- Alkatrészenkénti eltolás, irányvektor, sorrend és távolság felülbírálható.
+- A széthúzás csak megjelenítési transzformáció; nem módosíthatja az eredeti gyártási geometriát.
+- Összeszerelési sorrend, alkatrészlista, számozás, csatlakozási párok és robbantott ábra exportálható.
+- Illesztések előnézete, metszetnézet és ütközésvizsgálat szükséges.
+
+## 9. Minőség- és gyárthatósági ellenőrzés
+
+Minden alkatrészt külön és az összeállítást együtt is vizsgálni kell: zárt/manifold háló, normálok, önmetszés, degenerált háromszögek, falvastagság, túl vékony részletek, munkatér, tájolás, illesztési hézag, csap/furat méretek, ütközések, összeszerelési hozzáférés. A rendszer különítse el a bizonyított hibát, a kockázati figyelmeztetést és a nem ellenőrzött tulajdonságot.
+
+## 10. Export
+
+- Külön alkatrészek STL exportja.
+- Szín- és anyagmegőrző 3MF export, komponens-/objektumstruktúrával.
+- Opcionális szerelési csomag: alkatrészfájlok, összeállítási metaadat, BOM/alkatrészlista és robbantott nézet.
+- Szeletelő-ellenőrzés: legalább Bambu Studio és egy másik célprogram valós megnyitási próbája; a sikerességet nem szabad pusztán fájlgenerálásból levezetni.
+
+## 11. AI-politika
+
+Alapértelmezésben nincs szükség AI-ra. Az elsődleges feldolgozás determinisztikus geometriai, topológiai, szín- és gyárthatósági algoritmusokkal történik. Később opcionális AI csak szemantikai bizonytalanság esetén adhat javaslatot; a geometriai vágást, illesztést, méretkompenzációt és validációt továbbra is ellenőrizhető algoritmusok végzik.
+
+## 12. Nem funkcionális követelmények
+
+- Moduláris, adapteralapú felépítés; a generikus asset-szerződéshez csatlakozzon.
+- A nehéz mesh-műveletek megszakíthatók és háttérszálon/Web Workerben futtathatók, ahol a könyvtár és a böngésző engedi.
+- Determinisztikus eredmény azonos bemenet és beállítás mellett.
+- Undo/Redo, tranzakciós műveletek, automatikus mentési pontok.
+- Mobilon használható felület, desktopon részletes vezérlés.
+- Nagy mesh-eknél LOD/előnézeti gyorsítás, de végleges export mindig teljes felbontásból.
+
+## 13. Tesztmodell-készlet
+
+A tesztkészlet nem egyetlen emberi figurára épül. Kötelező osztályok:
+1. egyetlen zárt, egyszerű primitív;
+2. több különálló komponens egy fájlban;
+3. összeérő, de topológiailag nem kapcsolt héjak;
+4. vékony, elágazó rovar/ág/szárny modell;
+5. szimmetrikus mechanikai alkatrész furatokkal;
+6. többszínű, egyetlen összefüggő mesh;
+7. anyag-ID-s és textúrázott modell;
+8. nagy, nyomtató munkateret meghaladó szobor;
+9. vékony falú/üreges modell;
+10. hibás, non-manifold és nyitott mesh;
+11. sok apró, egymáshoz közeli részlet;
+12. eltérő anyagú, ragasztott vagy pattintós összeállítás.
+
+Minden fixture-hez elvárt eredmény, hibakategória, teljesítménymérés és manuális javítási útvonal tartozik.
+
+## 14. Fájl- és modulhatárok
+
+A tervezett saját könyvtár: `model-splitting-studio/`. A tényleges forrásfájlok csak a megfelelő szakaszban jönnek létre. Tervezett határok:
+
+- `core/`: közös session, dokumentum, tranzakció, alkatrész- és bontási adatmodell.
+- `analysis/`: topológiai, görbület-, vastagság-, szimmetria- és gráfelemzés.
+- `segmentation/`: régiónövesztés, színrégió, ecset és manuális kijelölés.
+- `cutting/`: sík-, görbe- és felületkövető mesh-vágás.
+- `planning/`: jelöltgenerálás, pontozás és kombinált optimalizálás.
+- `joints/`: kötésgeometriák, csapok/furatok, pattintás és hézagkompenzáció.
+- `calibration/`: gép-/anyagprofilok és próbatestek.
+- `assembly/`: alkatrészgráf, BOM, szerelési sorrend és Exploded View.
+- `validation/`: mesh-, illesztés- és gyárthatósági validáció.
+- `io/`: import/export adapterek.
+- `ui/`: viewer, ecset, vágásvezérlés, alkatrészlista és beállítások.
+- `tests/fixtures/`: licencelt és saját tesztmodellek, elvárt eredmények.
+
+A fenti útvonalak tervezett felelősségi határok, nem már létező forrásfájlok.
+
+## 15. Függőségek és újrafelhasználás
+
+- Bemeneti szerződés: a meglévő generikus asset core és adapterek; a pontos export/import API-kat implementáció előtt ellenőrizni kell.
+- Közös viewport: meglévő ThreeViewport/3D viewer adapter; a bontó UI ne készítsen második, párhuzamos viewer motort.
+- Mesh-diagnosztika és javítás: a meglévő Mesh Repair és Quality Assessment képességek szerződéseit újra kell használni, nem lemásolni.
+- Export: meglévő STL/3MF export adapterek, új alkatrész- és assembly metaadat adapterrel.
+- Manufacturing Job / gép- és anyagprofil: a meglévő gyártási pipeline szerződésével összehangolandó.
+- A tényleges fájlszintű import- és reuse-kapcsolatokat a központi projekt-nyilvántartásban csak forrásvizsgálat után szabad verified státuszra emelni.
+
+## 16. Navigációs és modulazonosítási szerződés
+
+- Fő kategória: `mesh_print_prep` / felhasználói címke: **Háló és nyomtatás-előkészítés** (a tényleges katalógus-ID-t a meglévő katalógusból kell megerősíteni).
+- Eszköz ID javaslat: `model-splitting-studio`.
+- Modulazonosító: `MOD-STLG-MODEL-SPLITTING`.
+- A menübe kerülés nem jelenti azt, hogy a funkció implementált; csak az UI-integrációs szakaszban jelenhet meg aktív eszközként.
+
+## 17. Készültségi szabály
+
+A modul csak akkor jelölhető késznek, ha a motor, UI, import/export, minőségellenőrzés, tesztmodell-mátrix, mobil/desktop ellenőrzés és valós szeletelő-/nyomtatási próba is dokumentált. A specifikáció elkészülte önmagában nem implementációs teljesítés.
