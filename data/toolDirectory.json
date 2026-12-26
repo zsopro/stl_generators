@@ -116,6 +116,12 @@
           "label": "QR-kód és Braille generátor",
           "desc": "Tapintható és géppel olvasható 3D jelölések.",
           "status": "planned"
+        },
+        {
+          "id": "origami-papercraft",
+          "label": "Origami és papermodellek",
+          "desc": "Későbbi fejlesztési terület: hajtogatható papírmodellek, sablonok és papercraft generátorok. Jelenleg csak előkészített menüpont.",
+          "status": "planned"
         }
       ]
     },
@@ -146,6 +152,18 @@
           "id": "engraving-patterns",
           "label": "Gravírozási minták",
           "desc": "Ismétlődő vektoros és raszteres gravírozási minták.",
+          "status": "planned"
+        },
+        {
+          "id": "baked-lighting",
+          "label": "Fény- és árnyéksütés",
+          "desc": "Előre számított megvilágítás és árnyékinformációk textúrába sütése, atlaszokkal és mobilbarát felbontáskezeléssel.",
+          "status": "planned"
+        },
+        {
+          "id": "texture-atlas-tools",
+          "label": "Textúra-atlasz készítő",
+          "desc": "UV-alapú atlaszok, mipmap-biztos szélső kitöltés, albedo-, normál- és mélységi térképek kezelése.",
           "status": "planned"
         }
       ]
@@ -275,6 +293,24 @@
           "label": "PDF és EPS eszközök",
           "desc": "Dokumentum- és vektorgrafikai import/export.",
           "status": "planned"
+        },
+        {
+          "id": "convert-image",
+          "label": "Képformátum-konvertáló",
+          "desc": "Raszteres képek átalakítása, méretezése, színprofil- és alfaellenőrzése.",
+          "status": "planned"
+        },
+        {
+          "id": "convert-cad",
+          "label": "CAD-formátum konvertáló",
+          "desc": "STEP, IGES és más CAD-formátumok adapteralapú beolvasása és exportja, a geometriai veszteségek jelzésével.",
+          "status": "planned"
+        },
+        {
+          "id": "convert-3d-batch",
+          "label": "Kötegelt 3D konvertáló",
+          "desc": "Több modell feldolgozása, formátumonkénti kompatibilitás-ellenőrzéssel és ZIP-kimenettel.",
+          "status": "planned"
         }
       ]
     },
@@ -398,6 +434,43 @@
           "id": "laser-generators",
           "label": "Lézervágási generátorok",
           "desc": "Ujjillesztéses dobozok, táblák, sablonok, díszek és kirakók.",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "optimization",
+      "label": "3D optimalizálás",
+      "icon": "⬡",
+      "items": [
+        {
+          "id": "impostor-generator",
+          "label": "Impostor generátor",
+          "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása.",
+          "status": "planned"
+        },
+        {
+          "id": "lod-generator",
+          "label": "LOD generátor",
+          "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése.",
+          "status": "planned"
+        },
+        {
+          "id": "mesh-decimator",
+          "label": "Poligonszám-optimalizáló",
+          "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
+          "status": "planned"
+        },
+        {
+          "id": "scene-profiler",
+          "label": "Jelenet- és teljesítménydiagnosztika",
+          "desc": "Háromszög-, draw call-, memória-, textúra- és renderelési költségek elemzése.",
+          "status": "planned"
+        },
+        {
+          "id": "asset-optimizer",
+          "label": "3D eszközoptimalizáló",
+          "desc": "GLB/ glTF optimalizálás, tömörítés, textúraméretezés és attribútum-ellenőrzés.",
           "status": "planned"
         }
       ]
