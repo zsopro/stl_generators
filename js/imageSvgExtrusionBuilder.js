@@ -31,8 +31,9 @@ function color(value){
 function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
  const rings=contours.map(ring=>flattenRing(ring.points,ring.tolerance??.15));
  if(rings.reduce((sum,ring)=>sum+ring.length,0)>200000)throw new RangeError("Flattened SVG extrusion exceeds the 200,000-point safety limit.");
- const outerIndex=contours.findIndex(r=>r.role!=="hole");
- if(outerIndex<0)throw new Error("SVG extrusion requires an outer contour.");
+ const outerRings=contours.map((ring,index)=>({ring,index})).filter(item=>item.ring.role!=="hole");
+ if(outerRings.length!==1)throw new Error("Each SVG extrusion solid must contain exactly one outer contour.");
+ const outerIndex=outerRings[0].index;
  const ordered=[outerIndex,...contours.map((_,i)=>i).filter(i=>i!==outerIndex)];
  const flat=[],holes=[];
  ordered.forEach((index,order)=>{if(order>0)holes.push(flat.length/2);for(const p of rings[index])flat.push(p.x,p.y);});
