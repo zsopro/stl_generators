@@ -245,4 +245,4 @@ Egy szakasz csak akkor jelölhető késznek, ha a kód, teszt, UI-integráció (
 - A központi `runAutomaticRestoration` eddig csak a javítás/színezés/részlet/védő- és színmaszk néhány mezőjét továbbította a változatkészítőnek. Ezért a `toneEnhance`, `repairStrategy`, `palette` és `colorStrength` beállítások egy része a UI/API és a planner között elveszhetett.
 - Javítva: a pipeline az összes explicit opciót továbbítja a plannernek, miközben a manifestben reprodukálhatóan rögzíti a fontos feldolgozási kapcsolókat, a stratégia nevét, a színezés erősségét, a védett pixelek számát és a színmaszk osztályait.
 - Új PHR-27 regressziós teszt ellenőrzi a stratégia és tónusopció átjutását, a manifestet és a három változatot.
-- A PHR-27 CI futása az új teszttel folyamatban van; csak a lezárt sikeres futás után tekinthető igazoltnak.
+- A PHR-27 opciótovábbítási regresszióval bővített Photo Restoration Studio CI sikeresen lefutott a `55dca9a6e6dfcbf807649596e04e2af5d849cdfb` commiton (szintaxisellenőrzés és teljes `test:photo-restoration`).
