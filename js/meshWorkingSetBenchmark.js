@@ -49,3 +49,41 @@ export function formatWorkingSetBytes(bytes){
  while(value>=1024&&index<units.length-1){value/=1024;index++;}
  return value.toFixed(2)+" "+units[index];
 }
+
+/** Measure real browser-side mesh scan throughput while yielding between chunks.
+ * Device memory fields are capability hints only; no private process/VRAM counter is assumed.
+ */
+export async function benchmarkMeshAsset(sourceAsset,{
+ iterations=2,chunkVertices=65536,signal=null,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),
+ now=()=>globalThis.performance?.now?.()??Date.now(),navigatorRef=globalThis.navigator,performanceRef=globalThis.performance
+}={}){
+ if(!sourceAsset?.meshes?.length)throw new TypeError("A source mesh asset is required for device benchmarking.");
+ if(!Number.isInteger(iterations)||iterations<1||iterations>10)throw new RangeError("iterations must be in [1,10].");
+ if(!Number.isInteger(chunkVertices)||chunkVertices<1024||chunkVertices>1048576)throw new RangeError("chunkVertices must be in [1024,1048576].");
+ const estimate=estimateMeshWorkingSet(sourceAsset),started=now();let scannedVertices=0,scannedIndices=0,checksum=0;
+ const buffers=sourceAsset.meshes.map(mesh=>({positions:mesh.positions,indices:mesh.indices}));
+ for(let pass=0;pass<iterations;pass++)for(const mesh of buffers){
+  for(let start=0;start<mesh.positions.length;start+=chunkVertices*3){
+   if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
+   const end=Math.min(mesh.positions.length,start+chunkVertices*3);
+   for(let i=start;i<end;i++)checksum+=(Number(mesh.positions[i])||0)*(1+(i%17));
+   scannedVertices+=(end-start)/3;
+   await yieldControl();
+  }
+  for(let start=0;start<mesh.indices.length;start+=chunkVertices*3){
+   if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
+   const end=Math.min(mesh.indices.length,start+chunkVertices*3);
+   for(let i=start;i<end;i++)checksum+=(Number(mesh.indices[i])||0)*.0001;
+   scannedIndices+=end-start;await yieldControl();
+  }
+ }
+ const elapsedMs=Math.max(.001,now()-started),memory=performanceRef?.memory||null;
+ return Object.freeze({measurement:"browser-runtime-mesh-scan",iterations,elapsedMs,
+  scannedVertices,scannedTriangles:Math.floor(scannedIndices/3),verticesPerSecond:Math.round(scannedVertices/(elapsedMs/1000)),
+  trianglesPerSecond:Math.round((scannedIndices/3)/(elapsedMs/1000)),checksum,
+  device:Object.freeze({hardwareConcurrency:Number.isFinite(navigatorRef?.hardwareConcurrency)?navigatorRef.hardwareConcurrency:null,
+   deviceMemoryGiB:Number.isFinite(navigatorRef?.deviceMemory)?navigatorRef.deviceMemory:null,
+   jsHeapUsedBytes:Number.isFinite(memory?.usedJSHeapSize)?memory.usedJSHeapSize:null,
+   jsHeapLimitBytes:Number.isFinite(memory?.jsHeapSizeLimit)?memory.jsHeapSizeLimit:null}),
+  estimatedWorkingSet:estimate,limitations:Object.freeze(["This measures JavaScript CPU scan throughput, not GPU rendering, slicing, browser peak RSS or thermal throttling.","deviceMemory and hardwareConcurrency are browser hints; JS heap metrics are optional and browser-specific.","Run more than once and compare on the target device under representative thermal and power conditions."])});
+}
