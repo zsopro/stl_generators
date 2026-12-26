@@ -452,7 +452,7 @@ test("D UV inspector imports OBJ UV0 data and reports its supported validation s
  const pageErrors=[];
  page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("/uv-inspector.html");
- const obj="o UV triangle\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n";
+ const obj=["o UV triangle","v 0 0 0","v 1 0 0","v 0 1 0","vt 0 0","vt 1 0","vt 0 1","f 1/1 2/2 3/3",""].join("\n");
  await page.locator("#uvFile").setInputFiles({name:"uv-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
  await expect(page.locator("#uvStatus")).toContainText("Import kész",{timeout:30000});
  await page.locator("#uvAnalyze").click();
