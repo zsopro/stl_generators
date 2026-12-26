@@ -301,13 +301,40 @@ function salvage3MFModel(xml, metadata, limits) {
   if (skippedVertices || skippedTriangles) warnings.push("Kihagyott elemek: " + skippedVertices + " hibás csúcs, " + skippedTriangles + " hibás vagy érvénytelen csúcsra hivatkozó háromszög.");
   return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true, importWarnings:warnings });
 }
+function parseXmlWithoutDom(xml) {
+  // Minimal namespace-aware XML tree for the 3MF worker. 3MF model parts use
+  // elements/attributes only; comments, declarations and CDATA are skipped.
+  const root={children:[],localName:"#document",getElementsByTagName(name){const out=[];const walk=node=>{for(const child of node.children||[]){if(name==="*"||child.localName===name)out.push(child);walk(child);}};walk(this);return out;}};
+  const stack=[root], token=/<!--[\\s\\S]*?-->|<\\?[\\s\\S]*?\\?>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>|<!DOCTYPE[^>]*>|<\\/[^>]+>|<[^>]+>/gi;
+  const decode=value=>value.replace(/&(?:amp|lt|gt|quot|apos);/g,entity=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'"}[entity]));
+  let match;
+  while((match=token.exec(xml))){
+    const raw=match[0];
+    if(raw.startsWith("<!--")||raw.startsWith("<?")||raw.startsWith("<!"))continue;
+    if(raw.startsWith("</")){if(stack.length>1)stack.pop();continue;}
+    const nameMatch=/^<\\s*([^\\s/>]+)/.exec(raw);if(!nameMatch)continue;
+    const qualified=nameMatch[1],localName=qualified.split(":").pop(),attributes={};
+    const attrText=raw.slice(nameMatch[0].length,raw.length-(raw.endsWith("/>")?2:1));
+    const attrRe=/([^\\s=]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;let attr;
+    while((attr=attrRe.exec(attrText)))attributes[attr[1].split(":").pop()]=decode(attr[2]??attr[3]??"");
+    const node={localName,children:[],getAttribute(key){return Object.prototype.hasOwnProperty.call(attributes,key)?attributes[key]:null;}};
+    stack[stack.length-1].children.push(node);
+    if(!raw.endsWith("/>"))stack.push(node);
+  }
+  if(root.children.length!==1)throw new Error("Hibás XML dokumentumstruktúra.");
+  const documentElement=root.children[0];
+  return {documentElement,getElementsByTagName:name=>{const out=[];const walk=node=>{if(name==="*"||node.localName===name)out.push(node);for(const child of node.children||[])walk(child);};walk(documentElement);return out;}};
+}
 function xmlDocument(entries, path) {
   const data = entries.get(path);
   if (!data) throw new Error("A 3MF csomagból hiányzik: " + path);
   const xml = textDecoder.decode(data);
-  const doc = new DOMParser().parseFromString(xml, "application/xml");
-  if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF csomagban: " + path);
-  return doc;
+  if (typeof DOMParser === "function") {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF csomagban: " + path);
+    return doc;
+  }
+  return parseXmlWithoutDom(xml);
 }
 function children(node, name) { return node?.children ? Array.from(node.children).filter(child => child.localName === name) : []; }
 function parseTransform(raw) {
@@ -385,6 +412,14 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     }
     const vertexNodes = children(children(mesh, "vertices")[0] || {}, "vertex");
     const triangleNodes = children(children(mesh, "triangles")[0] || {}, "triangle");
+    // 3MF object-level properties are defaults inherited by triangles that
+    // do not declare their own pid/p1 pair.
+    const objectPid = object.getAttribute("pid");
+    const objectPindexRaw = object.getAttribute("pindex");
+    const objectPindex = objectPindexRaw === null ? null : Number(objectPindexRaw);
+    const objectDefaultValid = objectPid && objectPindex !== null &&
+      Number.isInteger(objectPindex) && objectPindex >= 0 &&
+      materialGroups.has(objectPid) && objectPindex < materialGroups.get(objectPid).length;
     assertLimit(vertexNodes.length, limits.maxVertices, "A 3MF objektum csúcsszáma");
     assertLimit(triangleNodes.length, limits.maxTriangles, "A 3MF objektum háromszögszáma");
     const vertices = vertexNodes.map((node, index) => {
@@ -411,7 +446,11 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
         if (!tolerant) throw new Error(`Érvénytelen 3MF háromszögindex: objektum ${id}, háromszög ${index}.`);
         skippedTriangles++; continue;
       }
-      const pid = node.getAttribute("pid"), p1 = node.getAttribute("p1");
+      let pid = node.getAttribute("pid"), p1 = node.getAttribute("p1");
+      if (pid === null && p1 === null && objectDefaultValid) {
+        pid = objectPid;
+        p1 = String(objectPindex);
+      }
       if (pid && p1 !== null && materialGroups.has(pid)) {
         const materialIndex = Number(p1);
         if (!Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialGroups.get(pid).length) {
