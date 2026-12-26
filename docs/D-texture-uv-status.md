@@ -35,4 +35,4 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - `tests/export-manager.test.js`: UV2 capability planning
 - A `test:texture` script szintaxisellenőrzést és az UV, chart unwrap, atlasz, lightmap és AO regressziós teszteket futtatja.
 
-A D szakasz ezért részben implementált; UV unwrap, UV2/lightmap és textúra bake nem jelölhető késznek.
+A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor unit/regressziós tesztekkel rendelkezik; a tényleges GPU mip-level vizuális ellenőrzés, teljes bleeding audit és nagy hálós benchmark még hiányzik.
