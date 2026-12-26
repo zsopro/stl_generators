@@ -75,6 +75,7 @@ export function optimizeGenericAsset(asset, {
 
     const outIndices = [], outTriangleMaterials = mesh.triangleMaterials ? [] : null, seenFaces = new Set();
     for (let face = 0; face < triangleCount; face++) {
+      processedFaces++;if((processedFaces&4095)===0)progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
       const old = [sourceIndices[face*3],sourceIndices[face*3+1],sourceIndices[face*3+2]];
       const tri = old.map(index => remap[index]);
       const material = mesh.triangleMaterials?.[face] ?? null;
@@ -85,8 +86,8 @@ export function optimizeGenericAsset(asset, {
       if (removeDuplicateFaces && seenFaces.has(key)) { report.removedDuplicateFaces++; continue; }
       seenFaces.add(key); outIndices.push(...tri);
       if (outTriangleMaterials) outTriangleMaterials.push(material);
-      processedFaces++;if((processedFaces&4095)===0)progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
     }
+    progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
     progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
 
     // Drop vertices no longer referenced by any retained face.
@@ -174,13 +175,14 @@ export function decimateGenericAsset(asset, {
     progress("Térbeli csoportosítás",5,55,processedVertices,totalVertices);
     const outI=[],outTM=mesh.triangleMaterials?[]:null,seen=new Set();
     for(let f=0;f<indices.length/3;f++){
+      processedFaces++;if((processedFaces&4095)===0)progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
       const tri=[remap[indices[f*3]],remap[indices[f*3+1]],remap[indices[f*3+2]]],material=mesh.triangleMaterials?.[f]??null;
       if(new Set(tri).size!==3||crossLength(point(outP,tri[0]),point(outP,tri[1]),point(outP,tri[2]))<=1e-14){report.removedDegenerateFaces++;continue;}
       const key=faceKey(...tri,material);
       if(seen.has(key)){report.removedDuplicateFaces++;continue;}
       seen.add(key);outI.push(...tri);if(outTM)outTM.push(material);
-      processedFaces++;if((processedFaces&4095)===0)progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
     }
+    progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
     progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
     const used=[...new Set(outI)],compact=new Map(),cp=[],cn=outN?[]:null,cu=outUv?[]:null,cc=outColor?[]:null;
     for(const old of used){const next=cp.length/3;compact.set(old,next);cp.push(...outP.slice(old*3,old*3+3));if(cn)cn.push(...outN.slice(old*3,old*3+3));if(cu)cu.push(...outUv.slice(old*2,old*2+2));if(cc)cc.push(...outColor.slice(old*colorWidth,old*colorWidth+colorWidth));}
