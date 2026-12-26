@@ -2,7 +2,7 @@
  * The caller must complete the manufacturing preflight and operator safety confirmations first.
  */
 const finite=n=>Number.isFinite(Number(n));
-const clean=value=>String(value??"").replace(/[\r\n;()]/g," ").trim().slice(0,120);
+const clean=value=>String(value??"").replace(/[\r\n;()]/g," ").replace(/[^\x20-\x7E]/g," ").trim().slice(0,120);
 const fmt=value=>{if(!finite(value))throw new TypeError("G-code coordinate or setting is not finite.");return Number(Number(value).toFixed(4)).toString();};
 function validateInputs({job,document,toolpaths,machineProfile,sMax}){
  if(job?.process!=="laser")throw new TypeError("GRBL postprocessor accepts laser jobs only.");
