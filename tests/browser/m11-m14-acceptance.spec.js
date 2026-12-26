@@ -439,7 +439,7 @@ test("C mesh optimizer loads a model, runs conservative cleanup and exposes regi
  await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
  await expect(page.locator("#optimizeButton")).toBeEnabled();
  await page.locator("#optimizeButton").click();
- await expect(page.locator("#optimizerState")).not.toHaveText("–");
+ await expect(page.locator("#optimizationState")).not.toHaveText("–");
  await expect(page.locator("#openExportManagerBtn")).toBeEnabled();
  await page.locator("#openExportManagerBtn").click();
  await expect(page.locator("#exportManagerDialog")).toBeVisible();
