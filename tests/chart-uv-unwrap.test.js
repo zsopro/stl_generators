@@ -33,3 +33,14 @@ test("preserves material table and per-triangle assignments through UV chart unw
  assert.deepEqual(result.mesh.materials,mesh.materials);
  assert.deepEqual(Array.from(result.mesh.triangleMaterials),[0,1]);
 });
+
+test("UV distortion audit reports conformal and stretched triangle quality",async()=>{
+ const {auditUvDistortion}=await import("../js/texture/chartUvUnwrap.js");
+ const planar={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uvs:[0,0,1,0,0,1]};
+ const exact=auditUvDistortion(planar);
+ assert.equal(exact.degenerateUvTriangles,0);
+ assert.ok(exact.maxAngleErrorDegrees<1e-6);
+ const stretched=auditUvDistortion({...planar,uvs:[0,0,2,0,0,1]});
+ assert.ok(stretched.maxAngleErrorDegrees>1);
+ assert.ok(stretched.areaScaleRatio>=1);
+});
