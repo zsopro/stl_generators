@@ -25,6 +25,9 @@ jobs:
         run: npm run validate:exports
       - name: Check changed JavaScript modules
         run: |
+          node --check js/meshOptimization.js
+          node --check js/meshOptimizerStudio.js
+          node --check tests/mesh-optimization.test.js
           node --check js/exportManager.js
           node --check js/stlGenericExporter.js
           node --check js/threeMFGenericExporter.js
