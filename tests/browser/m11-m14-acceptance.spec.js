@@ -431,9 +431,9 @@ test("C mesh optimizer loads a model, runs conservative cleanup and exposes regi
  stl.write("browser optimizer fixture",0,"ascii");
  stl.writeUInt32LE(1,80);
  const vertices=[[0,0,0],[1,0,0],[0,1,0]];
- for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][0],84+i*12);
- for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][1],88+i*12);
- for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][2],92+i*12);
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][0],96+i*12);
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][1],100+i*12);
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][2],104+i*12);
  stl.writeUInt16LE(0,132);
  await page.locator("#optimizerFile").setInputFiles({name:"optimizer-fixture.stl",mimeType:"model/stl",buffer:stl});
  await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
