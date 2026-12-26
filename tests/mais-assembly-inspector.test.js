@@ -40,3 +40,19 @@ test("MAIS welds duplicated STL facet vertices before separating disconnected sh
   assert.deepEqual(result.assembly.components.map(x=>x.triangleCount),[2,1]);
   assert.ok(result.assembly.components.every(x=>x.metadata.splitMethod==="welded-vertex-connectivity"));
 });
+
+test("MAIS keeps a single-object PLY selectable and retains its geometry attributes",async()=>{
+  const ply=[
+    "ply","format ascii 1.0","element vertex 3",
+    "property float x","property float y","property float z",
+    "element face 1","property list uchar int vertex_indices","end_header",
+    "0 0 0","1 0 0","0 1 0","3 0 1 2"
+  ].join("\n");
+  const result=await inspectAssembly(namedBlob(ply,"single.ply"));
+  const component=result.assembly.components[0];
+  assert.equal(result.assembly.components.length,1);
+  assert.equal(component.kind,"mesh");
+  assert.equal(component.selectable,true);
+  assert.equal(component.triangleCount,1);
+  assert.deepEqual(Array.from(component.geometry.indices),[0,1,2]);
+});
