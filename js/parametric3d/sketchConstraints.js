@@ -42,17 +42,25 @@ const numericValues=new Set(["distance","horizontalDistance","verticalDistance",
 export function addSketchConstraint(sketch,constraint={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const type=constraint.type,keys=pointKeys[type],ids=new Set(sketch.points.map(point=>point.id));
- if(!keys&&type!=="circleRadius")throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
- if(type==="circleRadius"){
+ if(!keys&&type!=="circleRadius"&&type!=="circleDiameter")throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
+ if(type==="circleRadius"||type==="circleDiameter"){
   if(!ids.has(String(constraint.center)))throw new Error("M12: a kör középpontja nem található.");
-  if(!Array.isArray(constraint.pointIds)||constraint.pointIds.length<3||new Set(constraint.pointIds.map(String)).size!==constraint.pointIds.length)throw new Error("M12: a kör sugárkényszer legalább három egyedi kerületi pontot igényel.");
+  if(!Array.isArray(constraint.pointIds)||constraint.pointIds.length<3||new Set(constraint.pointIds.map(String)).size!==constraint.pointIds.length)throw new Error("M12: a kör méretkényszer legalább három egyedi kerületi pontot igényel.");
   for(const pointId of constraint.pointIds)if(!ids.has(String(pointId))||String(pointId)===String(constraint.center))throw new Error("M12: a kör kerületi pontja nem található vagy hibás.");
  }else for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
- if(type==="circleRadius"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
+ if(type==="circleRadius"||type==="circleDiameter"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
  else for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
+ if(type==="tangent"){
+  const pointById=id=>sketch.points.find(point=>point.id===id);
+  const a=pointById(normalized.a),b=pointById(normalized.b),center=pointById(normalized.center),radial=pointById(normalized.radiusPoint);
+  const dx=b.x-a.x,dy=b.y-a.y,signed=dx*(center.y-a.y)-dy*(center.x-a.x);
+  const lineLength=Math.hypot(dx,dy),radius=Math.hypot(radial.x-center.x,radial.y-center.y);
+  if(lineLength<1e-9||radius<1e-9)throw new RangeError("M12: az érintő kényszerhez nem degenerált egyenes és körsugár szükséges.");
+  normalized.side=constraint.side===-1?-1:constraint.side===1?1:(signed<0?-1:1);
+ }
  if((type==="distance"||type==="circleRadius"||type==="circleDiameter")&&normalized.value<=0)throw new RangeError("M12: a távolság, sugár és átmérő legyen pozitív.");
  if(sketch.constraints.some(item=>item.id===normalized.id))throw new Error("M12: duplikált kényszerazonosító.");
  sketch.constraints.push(normalized);return normalized.id;
