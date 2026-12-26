@@ -49,12 +49,12 @@
 
 ## C. 3D optimalizálás
 
-**Tervezett hely:** Műhely → 3D optimalizálás.
+**Tervezett hely:** Műhely → 3D optimalizálás. A `3D eszközoptimalizáló` első verziója már élő menüpont és böngészős oldal (`mesh-optimizer.html`); jelenleg attribútumkímélő hálótisztítást végez. A LOD, impostor és valódi polygon reduction ettől elkülönülő, még hiányzó fejlesztés.
 
 | Funkció | Forrás / bizonyíték | Állapot |
 |---|---|---|
-| Duplikált/degenerált háromszögek eltávolítása | `js/meshRepair.js` | Részleges optimalizációs alap |
-| Mesh decimation / polygon reduction | vizsgált forrásleltárban nincs igazolt decimator | Hiányzik |
+| Duplikált/degenerált háromszögek eltávolítása és attribútumkímélő csúcsösszevonás | `js/meshOptimization.js`, `mesh-optimizer.html`, `js/meshOptimizerStudio.js`, `tests/mesh-optimization.test.js` | Első, használható tisztítási workflow elkészült; nem végez élösszevonásos decimálást |
+| Mesh decimation / polygon reduction | a jelenlegi `meshOptimization.js` szándékosan nem végez geometriai élösszevonást | Hiányzik; külön, geometriai hibakorlátos decimator szükséges |
 | LOD generálás | nincs igazolt LOD pipeline | Hiányzik |
 | Impostor atlasz (albedo/normal/depth, 64–256 nézet) | nincs igazolt generátor/shader pipeline | Hiányzik |
 | Mesh merge, instancing, draw-call optimalizálás | nincs igazolt teljes eszköz | Hiányzik |
