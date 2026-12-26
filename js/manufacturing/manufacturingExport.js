@@ -8,6 +8,7 @@ import { validateManufacturingPackage } from "./manufacturingValidation.js";
 import { validateToolpathArtifact } from "./toolpathArtifactValidator.js";
 import { normalizeOperation } from "../vector/operationModel.js";
 import { postprocessGrblLaser } from "./postprocessors/grblLaserPostprocessor.js";
+import { validateGrblGcodeArtifact } from "./postprocessors/grblGcodeValidator.js";
 
 function safeName(value){return String(value||"manufacturing-job").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"manufacturing-job";}
 async function sha256(blob) {
@@ -41,8 +42,10 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
       result=textArtifact(content,`${base}.svg`,"image/svg+xml");
     } else if(format==="grbl.gcode") {
       const generated=postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="grbl-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base});
+      const readback=validateGrblGcodeArtifact(generated.content,{machineProfile,sMax:generated.metadata.sMax});
+      if(!readback.valid)throw new Error("GRBL G-code read-back validation failed: "+readback.errors.map(item=>item.message).join(" "));
       result=textArtifact(generated.content,generated.filename,"text/x.gcode");
-      result.metadata=generated.metadata;
+      result.metadata={...generated.metadata,readbackValidation:readback};
     } else throw new TypeError("M09: laser export supports svg, toolpath.json and grbl.gcode.");
   } else {
     validateGenericAsset(payload.asset);
