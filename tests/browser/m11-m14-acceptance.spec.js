@@ -137,7 +137,7 @@ const profileHandoff=()=>({
 
 test("M13 visual Sweep path and Loft station editors build valid solids",async({page})=>{
  let stage="initial";const pageErrors=[];page.on("pageerror",error=>pageErrors.push(stage+": "+error.message));
- await page.addInitScript(handoff=>sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff)),profileHandoff());
+ await page.addInitScript(handoff=>{if(!sessionStorage.getItem("stlGenerators.vectorStudioHandoff.v1"))sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff));},profileHandoff());
  await page.goto("/parametric-3d-studio.html");
  await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
  expect(await page.locator("#vectorSweepBtn").isEnabled()).toBe(true);
