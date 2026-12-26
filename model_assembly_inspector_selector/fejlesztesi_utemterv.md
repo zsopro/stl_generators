@@ -1,6 +1,6 @@
 # MAIS – M0–M9 fejlesztési terv és megvalósítási napló
 
-Utolsó frissítés: 2026-12-19
+Utolsó frissítés: 2026-12-26
 Repository: `zsopro/stl_generators`
 Branch: `feature/multicolor-3mf`
 
@@ -94,14 +94,18 @@ Branch: `feature/multicolor-3mf`
 ## M9 – Tesztelés és stabilizálás
 - [x] Contract v2 egységtesztek hozzáadva.
 - [x] Contract, formátumfelismerés, kiválasztás, routing, reassembly és OBJ inspector tesztek hozzáadva.
-- [x] GitHub Actions MAIS validation sikeres: 34 teszt, 0 hiba (2026-12-19, commit 8f0a547).
-- [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése CI-ben.
+- [x] Korábbi GitHub Actions MAIS baseline sikeres: 34 teszt, 0 hiba (2026-12-19, commit 8f0a547).
+- [x] STL és PLY regressziós esetek hozzáadva; a MAIS tesztcsomag jelenlegi célmérete 36 teszt.
+- [ ] Az új importfelület-integráció, workeres héjfelismerés és export-validátor javítás CI-futtatása még nem igazolt.
+- [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése a MAIS CI-parancsba felvéve.
+- [ ] A legfrissebb változtatások tényleges GitHub Actions futásának ellenőrzése.
 - [ ] Valós 3MF/GLB fixture tesztek és böngészős/WebGL/mobil/Bambu Studio ellenőrzés.
+- [ ] A 3MF assembly-export azonosítóinak és validátorral való kompatibilitásának teljes, valós fájlos próbája.
 - [x] Rövid felhasználói átvételi teszt elkészítve: `MAIS_ATVETELI_TESZT.md`.
 - [x] STL facet-vertex duplikációs regressziós teszt hozzáadva.
 
 ## Külső regressziós megfigyelés
-- A MAIS saját CI-csomagja zöld (34/34).
+- A MAIS saját CI-csomagjának korábbi verziója zöld volt (34/34); a mostani integrációs módosítások újrafuttatása szükséges.
 - A M09 Manufacturing Pipeline és a QAE Mesh Quality futás zöld.
 - A M07/3D generátor regressziós csomagokban két SVG path parser teszt továbbra is hibázik; ezek a MAIS modulon kívüli lézeres/vector útvonalhoz tartoznak.
 - [x] OBJ object/group integrációs teszt.
