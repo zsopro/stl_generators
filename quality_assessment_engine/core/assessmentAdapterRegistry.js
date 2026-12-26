@@ -15,6 +15,10 @@ export function validateAssessmentAdapter(adapter) {
 
 export function createAssessmentAdapterRegistry() {
   const adapters = new Map();
+  const get = (id, version) => {
+    if (version !== undefined) return adapters.get(`${id}@${version}`) ?? null;
+    return [...adapters.values()].filter(item => item.id === id).sort((a,b)=>b.version-a.version)[0] ?? null;
+  };
   return Object.freeze({
     register(adapter) {
       const validation = validateAssessmentAdapter(adapter);
@@ -29,16 +33,13 @@ export function createAssessmentAdapterRegistry() {
       adapters.set(key, stored);
       return stored;
     },
-    get(id, version) {
-      if (version !== undefined) return adapters.get(`${id}@${version}`) ?? null;
-      return [...adapters.values()].filter(item => item.id === id).sort((a,b)=>b.version-a.version)[0] ?? null;
-    },
+    get,
     list({ domain } = {}) {
       return [...adapters.values()].filter(item => domain === undefined || item.domain === domain)
         .sort((a,b)=>a.id.localeCompare(b.id)||a.version-b.version);
     },
     async run(id, request, version) {
-      const adapter = this.get(id, version);
+      const adapter = get(id, version);
       if (!adapter) throw new Error("A kért QAE adapter nincs regisztrálva.");
       const result = await adapter.run(request);
       if (!result || result.domain !== adapter.domain) throw new TypeError("A QAE adapter eredményének domainje nem egyezik a szerződéssel.");
