@@ -108,3 +108,48 @@ test("Generic Asset import adapter preserves byte vertex colors without rescalin
   });
   assert.deepEqual(Array.from(asset.meshes[0].vertexColors), [255,128,0, 0,128,255, 20,30,40]);
 });
+
+
+test("Three.js adapter preserves vertex colors, UVs, normals and material groups", async () => {
+  const { createAssetFromThreeObject } = await import("../js/studioAssetAdapters.js");
+  const attribute = (values, itemSize) => ({
+    count: values.length / itemSize,
+    itemSize,
+    getX: index => values[index * itemSize],
+    getY: index => values[index * itemSize + 1],
+    getZ: index => values[index * itemSize + 2],
+    getW: index => values[index * itemSize + 3]
+  });
+  const attributes = {
+    position: attribute([0,0,0, 1,0,0, 0,1,0, 1,1,0], 3),
+    color: attribute([1,0,0, 0,1,0, 0,0,1, 1,1,1], 3),
+    uv: attribute([0,0, 1,0, 0,1, 1,1], 2),
+    normal: attribute([0,0,1, 0,0,1, 0,0,1, 0,0,1], 3)
+  };
+  const geometry = {
+    getAttribute: name => attributes[name] || null,
+    getIndex: () => ({ array: new Uint16Array([0,1,2, 1,3,2]) }),
+    groups: [
+      { start: 0, count: 3, materialIndex: 0 },
+      { start: 3, count: 3, materialIndex: 1 }
+    ]
+  };
+  const object = {
+    isMesh: true,
+    name: "two-material-mesh",
+    geometry,
+    material: [
+      { name: "Red", color: { getHexString: () => "ff0000" } },
+      { name: "Blue", color: { getHexString: () => "0000ff" } }
+    ],
+    matrixWorld: { elements: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] }
+  };
+  const root = { name: "fixture", updateMatrixWorld() {}, traverse(callback) { callback(object); } };
+  const asset = createAssetFromThreeObject(root);
+  const mesh = asset.meshes[0];
+  assert.deepEqual(Array.from(mesh.vertexColors), [255,0,0, 0,255,0, 0,0,255, 255,255,255]);
+  assert.deepEqual(Array.from(mesh.uvs), [0,0, 1,0, 0,1, 1,1]);
+  assert.deepEqual(Array.from(mesh.normals), [0,0,1, 0,0,1, 0,0,1, 0,0,1]);
+  assert.deepEqual(Array.from(mesh.triangleMaterials), [0,1]);
+  assert.deepEqual(mesh.materials.map(item => item.name), ["Red", "Blue"]);
+});
