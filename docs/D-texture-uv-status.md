@@ -46,6 +46,7 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - Regresszió: `tests/chart-uv-unwrap.test.js` lefedi az ideális síkbeli és szándékosan nyújtott UV-háromszöget.
 ## LSCM conformal unwrap
 - `js/texture/lscmUvUnwrap.js` LSCM least-squares conformal map solvert ad egy összefüggő, manifold, egyetlen peremhurokkal rendelkező topológiai diskhez.
+- `js/texture/lscmChartUnwrap.js` normálfolytonosság alapján chartokra bont, minden egyperemű disk charton LSCM-et futtat, a többperemű vagy nem támogatott chartokat jelentett planar fallbackkal kezeli, majd az összes szigetet 0–1 UV atlaszba csomagolja.
 - Háromszögönkénti Cauchy–Riemann energiát épít fel, két távoli peremcsúcsot rögzít, majd mátrixmentes diagonális előkondicionált conjugate-gradient megoldást futtat.
 - A UV 0–1 tartományba normalizálódik; a jelentés tartalmazza a reziduumot, iterációkat, megfordult és degenerált UV háromszögeket.
 - Zárt felületet, több peremhurkot, nem-manifold vagy többkomponensű bemenetet a solver elutasít; ezeket előbb chartokra kell bontani.
