@@ -117,6 +117,7 @@ function normalizeMesh(mesh, meshIndex) {
     indices,
     normals,
     uvs,
+    uv2,
     vertexColors,
     materials,
     triangleMaterials,
