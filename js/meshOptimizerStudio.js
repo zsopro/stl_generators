@@ -69,7 +69,7 @@ function fitModelCamera(bounds){
 }
 function renderAsset(asset,{fitCamera=true}={}){
   disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
-  runtimeLod=null;runtimeLodPixelThresholds=null;runtimeLodRadius=0;viewport.dataset.runtimeLod="false";
+  runtimeLod=null;runtimeLodPixelThresholds=null;runtimeLodRadius=0;runtimeImpostorLevelIndex=-1;viewport.dataset.runtimeLod="false";viewport.dataset.runtimeImpostor="false";
   modelRoot=buildAssetGroup(asset);scene.add(modelRoot);
   const box=new THREE.Box3().setFromObject(modelRoot),center=box.getCenter(new THREE.Vector3());
   modelRoot.position.sub(center);
@@ -124,13 +124,14 @@ function updateRuntimeImpostorFrame(){
   if(selected===runtimeImpostor.activeFrame)return;
   runtimeImpostor.activeFrame=selected;
   const column=selected%runtimeImpostor.columns,row=Math.floor(selected/runtimeImpostor.columns);
-  runtimeImpostor.texture.offset.set(column/runtimeImpostor.columns,1-(row+1)/runtimeImpostor.rows);
+  const yOffset=runtimeImpostor.bitmap?row/runtimeImpostor.rows:1-(row+1)/runtimeImpostor.rows;
+  runtimeImpostor.texture.offset.set(column/runtimeImpostor.columns,yOffset);
 }
 async function createImpostorTexture(blob){
   let image=null,bitmap=null;
   if(typeof globalThis.createImageBitmap==="function"){try{bitmap=await globalThis.createImageBitmap(blob);image=bitmap;}catch(_){}}
   if(!image){const url=URL.createObjectURL(blob);try{image=await new Promise((resolve,reject)=>{const element=new Image();element.onload=()=>resolve(element);element.onerror=()=>reject(new Error("Impostor atlas image could not be decoded."));element.src=url;});}finally{URL.revokeObjectURL(url);}}
-  const texture=new THREE.Texture(image);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
+  const texture=new THREE.Texture(image);texture.flipY=!bitmap;texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
   texture.needsUpdate=true;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
   return {texture,bitmap};
 }
