@@ -1,5 +1,5 @@
 /** Shared Export Manager UI. Legacy manufacturing exporters remain available on the classic studio. */
-import { listExportFormats, planExport, exportGenericAsset } from "./exportManager.js";
+import { listExportFormats, planExport, exportGenericAsset, registerThreeGltfExporters } from "./exportManager.js";
 import { startOperation } from "./operationFeedback.js";
 import { packageFilesAsZip } from "./zipPackager.js";
 
@@ -50,6 +50,7 @@ export function mountExportManagerDialog() {
 export class ExportManagerUI {
   constructor(app, options = {}) {
     this.app = app;
+    if (options.gltfDependencies) registerThreeGltfExporters(options.gltfDependencies, { replace: true });
     this.getAsset = options.getAsset || null;
     this.genericOnly = options.genericOnly === true;
     this.dialog = null; this.formatSelect = null; this.warningHost = null;
