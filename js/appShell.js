@@ -511,6 +511,7 @@ class StudioAppShell {
     document.getElementById("navEmbossBtn")?.classList.toggle("is-active", this.state.mode === "emboss");
     const editorSelect = document.getElementById("studioEditorSelect");
     if (editorSelect) editorSelect.value = this.state.mode;
+    window.activateStudioProgram?.(this.state.mode);
 
     const modeBadge = document.getElementById("activeModeBadge");
     if (modeBadge) {
