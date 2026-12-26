@@ -1,0 +1,35 @@
+name: Model splitting F0 module load checks
+
+on:
+  push:
+    branches: ["feature/multicolor-3mf"]
+  pull_request:
+
+jobs:
+  module-checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - "syntax-adapter"
+          - "syntax-test"
+          - "import-adapter"
+          - "import-test-file"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check module
+        run: |
+          case "${{ matrix.check }}" in
+            syntax-adapter) node --check js/studioAssetAdapters.js ;;
+            syntax-test) node --check tests/mesh-import-adapters.test.js ;;
+            import-adapter) node -e "import('./js/studioAssetAdapters.js').then(() => console.log('adapter import ok'))" ;;
+            import-test-file) node --test --test-name-pattern="^$" tests/mesh-import-adapters.test.js ;;
+          esac
