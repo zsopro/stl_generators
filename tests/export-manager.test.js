@@ -111,7 +111,7 @@ test("PLY adapter writes valid binary little-endian records", async () => {
 test("Three.js glTF and GLB adapters register in the shared Export Manager", async () => {
   class Scene { constructor(){this.children=[];} add(item){this.children.push(item);} }
   class Group extends Scene { constructor(){super();this.scale={setScalar:value=>{this.scaleValue=value;}};} }
-  class BufferGeometry { setAttribute(){} setIndex(){} addGroup(){} }
+  class BufferGeometry { setAttribute(){} setIndex(){} addGroup(){} computeVertexNormals(){} }
   class Mesh { constructor(geometry,material){this.geometry=geometry;this.material=material;this.matrix={fromArray(){}};} }
   class Material { constructor(options){Object.assign(this,options);} }
   class Color { constructor(value){this.value=value;} }
