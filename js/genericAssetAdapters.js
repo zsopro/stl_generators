@@ -102,7 +102,10 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     indices: mesh.indices,
     ...copyOptionalMeshAttributes(mesh),
     materials: Array.isArray(mesh.materials) ? mesh.materials.map(normalizeMaterialColor) : [],
-    triangleMaterials: mesh.triangleMaterials || null,
+    // A few importers emit an all-zero triangle-material channel even when the file has no material table.
+    // Generic Asset requires every material index to resolve, so discard that synthetic channel
+    // when no material records were imported; the renderer/exporter will use the default material.
+    triangleMaterials: Array.isArray(mesh.materials) && mesh.materials.length ? (mesh.triangleMaterials || null) : null,
     metadata: {
       format: mesh.format || "unknown",
       sourceName: mesh.sourceName || "",
