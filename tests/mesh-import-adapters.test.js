@@ -205,7 +205,7 @@ test("Generic Asset import adapter normalizes glTF PBR base colors for 3MF expor
 
 
 test("3D import routing uses content signature when the filename extension disagrees", async () => {
-  const ply=["ply","format ascii 1.0","element vertex 3","property float x","property float y","property float z","element face 1","property list uchar int vertex_indices","end_header","0 0 0","1 0 0","0 1 0","3 0 1 2"].join("\\n");
+  const ply=["ply","format ascii 1.0","element vertex 3","property float x","property float y","property float z","element face 1","property list uchar int vertex_indices","end_header","0 0 0","1 0 0","0 1 0","3 0 1 2"].join("\n");
   const result=await importAny3DModel(namedBlob(ply,"misnamed.stl"));
   assert.equal(result.mesh.format,"ply");
   assert.equal(result.mesh.triangleCount,1);
