@@ -58,3 +58,62 @@ export function buildTextReliefAsset(text,options={}){
  return buildImageReliefAsset(raster,{...options,id:options.id||"text-relief",name:options.name||"Text relief",
   invertRelief:true,backgroundMode:"transparent"});
 }
+
+
+/** Safely rasterize self-contained SVG geometry; external resources and active content are rejected. */
+export async function rasterizeSvgToRgba(svgText,{maxSide=2048,documentRef=globalThis.document}={}){
+ if(typeof svgText!=="string"||!svgText.trim()||svgText.length>5*1024*1024)throw new TypeError("SVG relief requires a non-empty SVG under 5 MB.");
+ if(/<!DOCTYPE|<!ENTITY/i.test(svgText))throw new Error("SVG DTD and entity declarations are not allowed.");
+ const Parser=documentRef?.defaultView?.DOMParser||globalThis.DOMParser;
+ if(!Parser)throw new Error("SVG parsing is unavailable in this browser.");
+ const parsed=new Parser().parseFromString(svgText,"image/svg+xml"),root=parsed.documentElement;
+ if(root?.localName!=="svg"||parsed.querySelector("parsererror"))throw new TypeError("The source is not a valid SVG document.");
+ const forbidden=parsed.querySelector("script,foreignObject,iframe,object,embed,video,audio");
+ if(forbidden)throw new Error("SVG relief does not allow scripts, embedded documents or active media.");
+ for(const element of parsed.querySelectorAll("*")){
+  for(const attribute of [...element.attributes]){
+   const name=attribute.name.toLowerCase(),value=attribute.value.trim();
+   if(name.startsWith("on"))throw new Error("SVG event-handler attributes are not allowed.");
+   if(name==="href"||name==="xlink:href"){
+    if(value&&!value.startsWith("#"))throw new Error("SVG external image and resource references are not allowed.");
+   }
+   if((name==="style"||name==="fill"||name==="stroke"||name==="filter"||name==="clip-path"||name==="mask")&&/(url\s*\(|@import|javascript:)/i.test(value))
+    throw new Error("SVG external CSS and URL references are not allowed.");
+  }
+ }
+ const parseLength=value=>{const match=String(value||"").trim().match(/^([0-9]+(?:\.[0-9]+)?)(?:px)?$/i);return match?Number(match[1]):null;};
+ const viewBox=String(root.getAttribute("viewBox")||"").trim().split(/[ ,]+/).map(Number);
+ const vbValid=viewBox.length===4&&viewBox.every(Number.isFinite)&&viewBox[2]>0&&viewBox[3]>0;
+ const sourceWidth=parseLength(root.getAttribute("width"))||(vbValid?viewBox[2]:null);
+ const sourceHeight=parseLength(root.getAttribute("height"))||(vbValid?viewBox[3]:null);
+ if(!sourceWidth||!sourceHeight||sourceWidth<=0||sourceHeight<=0)throw new Error("SVG must provide positive width/height or a valid viewBox.");
+ if(!Number.isInteger(maxSide)||maxSide<16||maxSide>4096)throw new RangeError("maxSide must be an integer in [16,4096].");
+ const scale=Math.min(1,maxSide/Math.max(sourceWidth,sourceHeight));
+ const width=Math.max(2,Math.round(sourceWidth*scale)),height=Math.max(2,Math.round(sourceHeight*scale));
+ root.setAttribute("width",String(width));root.setAttribute("height",String(height));
+ if(!vbValid)root.setAttribute("viewBox",`0 0 ${sourceWidth} ${sourceHeight}`);
+ root.setAttribute("xmlns","http://www.w3.org/2000/svg");
+ const serialized=new (documentRef?.defaultView?.XMLSerializer||globalThis.XMLSerializer)().serializeToString(root);
+ const blob=new Blob([serialized],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);
+ let image=null,bitmap=null;
+ try{
+  if(typeof globalThis.createImageBitmap==="function")bitmap=await globalThis.createImageBitmap(blob);
+  else{
+   const ImageCtor=documentRef?.defaultView?.Image||globalThis.Image;
+   if(!ImageCtor)throw new Error("SVG image decoding is unavailable.");
+   image=new ImageCtor();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("SVG rasterization failed."));image.src=url;});
+  }
+  const canvas=typeof OffscreenCanvas!=="undefined"?new OffscreenCanvas(width,height):documentRef?.createElement?.("canvas");
+  if(!canvas)throw new Error("Canvas is unavailable for SVG rasterization.");
+  canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d",{willReadFrequently:true});if(!context)throw new Error("2D canvas context is unavailable.");
+  context.clearRect(0,0,width,height);context.drawImage(bitmap||image,0,0,width,height);
+  const rgba=context.getImageData(0,0,width,height).data;
+  return Object.freeze({width,height,rgba:new Uint8ClampedArray(rgba),sourceWidth,sourceHeight,format:"svg"});
+ }finally{bitmap?.close?.();URL.revokeObjectURL(url);}
+}
+export async function buildSvgReliefAsset(svgText,options={}){
+ const raster=await rasterizeSvgToRgba(svgText,options);
+ return buildImageReliefAsset(raster,{...options,id:options.id||"svg-relief",name:options.name||"SVG relief",
+  backgroundMode:"transparent",alphaThreshold:options.alphaThreshold??16});
+}
