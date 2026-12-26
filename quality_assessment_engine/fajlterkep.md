@@ -227,3 +227,12 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `api/qualityAssessmentApi.js` – publikus QAE API: profilregisztráció, profillekérdezés, értékelésindítás és eredményvalidáció.
 - `core/assessmentFinding.js` – egységes finding/kockázati mezők validációja és normalizálása.
 - `tests/quality-assessment-api.test.js` és `tests/quality-assessment-finding.test.js` – API- és finding-szerződés regressziós tesztek.
+
+## 2026-12-26 – S0–S3/S9 adapterbővítés
+
+- `s0_m06_m09_audit.md`: M06–M09 tényleges API- és adatmodell-audit.
+- `adapters/imageQualityAssessmentAdapter.js`: M06 tónus/alfa/felbontás/szegmentáció QAE adapter.
+- `adapters/vectorGeometryAssessmentAdapter.js`: M07 compound path + M08 profilhíd QAE adapter.
+- `adapters/parametricSceneAssessmentAdapter.js`: M08 Parametric Scene → Generic Asset → közös Geometry QA adapter.
+- Tesztek: `quality-assessment-image.test.js`, `quality-assessment-vector.test.js`, `quality-assessment-parametric-scene.test.js`.
+- `assessmentOrchestrator.js`: részvizsgálati findingok normalizálása az orchestrációs határon.
