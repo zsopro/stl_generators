@@ -667,3 +667,5 @@ test("M10 feature protection map preserves high-contrast eye-like lines during d
 test("M10 feature protection map rejects invalid image input",()=>{
   assert.throws(()=>buildPortraitFeatureProtectionMap({width:2,height:2,data:new Uint8Array(3)}),/RGBA/);
 });
+
+// M10.2 feature-protection integration regression marker.
