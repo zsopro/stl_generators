@@ -57,31 +57,49 @@ function simplifyRing(points){
 function normalizeSection(section,label) {
   const rings=section?.rings;
   if(!Array.isArray(rings)||!rings.length)throw new TypeError(`M13: ${label} must contain rings.`);
-  const outer=rings.filter(r=>r.role==="outer"),holes=rings.filter(r=>r.role==="hole");
-  if(outer.length!==1||outer.length+holes.length!==rings.length)throw new Error("M13: each section requires exactly one outer ring and zero or more holes.");
-  const ordered=[outer[0],...holes];
-  const normalized=ordered.map((ring,index)=>{
-    if(!Array.isArray(ring.points)||ring.points.length<3)throw new Error(`M13: ring ${index+1} requires at least three points.`);
-    let points=ring.points.map((p,i)=>Array.isArray(p)?[finite(p[0],`ring ${index+1} x`),finite(p[1],`ring ${index+1} y`)]:[finite(p.x,`ring ${index+1} x`),finite(p.y,`ring ${index+1} y`)]);
-    if(points.length>3&&norm(sub(points[0],points.at(-1)))<EPS)points.pop();
-    points=points.filter((point,i)=>norm(sub(point,points[(i+points.length-1)%points.length]))>=EPS);
-    points=simplifyRing(points);
-    if(new Set(points.map(p=>p.join(","))).size<3)throw new Error("M13: ring has fewer than three unique points.");
-    if(ringSelfIntersects(points))throw new Error("M13: ring self-intersects.");
-    const a=area(points);if(Math.abs(a)<EPS)throw new Error("M13: ring area must be non-zero.");
-    const shouldPositive=ring.role==="outer";if((a>0)!==shouldPositive)points.reverse();
-    return {role:ring.role,points};
-  });
-  const outerRing=normalized[0].points;
-  for(let i=1;i<normalized.length;i++){
-    const hole=normalized[i].points;
-    if(ringsIntersect(outerRing,hole)||!pointInRing(hole[0],outerRing))throw new Error("M13: every hole must be strictly inside the outer contour.");
-    for(let j=1;j<i;j++)if(ringsIntersect(normalized[j].points,hole)||pointInRing(hole[0],normalized[j].points)||pointInRing(normalized[j].points[0],hole))throw new Error("M13: holes may not intersect or contain one another.");
+  const outers=rings.filter(r=>r.role==="outer"),holes=rings.filter(r=>r.role==="hole");
+  if(!outers.length||outers.length+holes.length!==rings.length)throw new Error("M13: every section requires at least one outer ring and zero or more assigned holes.");
+  const outerIds=new Set(),normalized=[];
+  for(let i=0;i<outers.length;i++){
+    const ring=outers[i],id=String(ring.id??ring.ringId??`outer-${i+1}`);
+    if(outerIds.has(id))throw new Error("M13: duplicate outer ring identifier.");
+    outerIds.add(id);
+    normalized.push({id,role:"outer",parentRingId:null,groupId:id,points:normalizeRingPoints(ring,i+1)});
+  }
+  for(let i=0;i<holes.length;i++){
+    const ring=holes[i],parent=ring.parentRingId==null?(outers.length===1?normalized[0].id:null):String(ring.parentRingId);
+    if(!parent||!outerIds.has(parent))throw new Error("M13: every hole must reference an existing outer ring through parentRingId.");
+    normalized.push({id:String(ring.id??ring.ringId??`hole-${parent}-${i+1}`),role:"hole",parentRingId:parent,groupId:parent,points:normalizeRingPoints(ring,outers.length+i+1)});
+  }
+  const groups=normalized.filter(r=>r.role==="outer").map(outer=>({
+    id:outer.id,ringIds:[outer.id,...normalized.filter(r=>r.role==="hole"&&r.parentRingId===outer.id).map(r=>r.id)]
+  }));
+  for(const group of groups){
+    const outer=normalized.find(r=>r.id===group.ringIds[0]).points;
+    const groupHoles=group.ringIds.slice(1).map(id=>normalized.find(r=>r.id===id).points);
+    for(const hole of groupHoles){
+      if(ringsIntersect(outer,hole)||!pointInRing(hole[0],outer))throw new Error("M13: every hole must be strictly inside its parent outer contour.");
+    }
+    for(let i=0;i<groupHoles.length;i++)for(let j=0;j<i;j++)
+      if(ringsIntersect(groupHoles[i],groupHoles[j])||pointInRing(groupHoles[i][0],groupHoles[j])||pointInRing(groupHoles[j][0],groupHoles[i]))
+        throw new Error("M13: holes may not intersect or contain one another.");
   }
   const position=(section.position||[0,0,0]).map((v,i)=>finite(v,`${label} position ${i}`));
   if(position.length!==3)throw new TypeError("M13: section position must be XYZ.");
   const rotation=finite(section.rotationDeg??0,`${label} rotationDeg`);
-  return {rings:normalized,position,rotation};
+  return {rings:normalized,groups,position,rotation};
+}
+function normalizeRingPoints(ring,index){
+  if(!Array.isArray(ring.points)||ring.points.length<3)throw new Error(`M13: ring ${index} requires at least three points.`);
+  let points=ring.points.map((p,i)=>Array.isArray(p)?[finite(p[0],`ring ${index} x`),finite(p[1],`ring ${index} y`)]:[finite(p.x,`ring ${index} x`),finite(p.y,`ring ${index} y`)]);
+  if(points.length>3&&norm(sub(points[0],points.at(-1)))<EPS)points.pop();
+  points=points.filter((point,i)=>norm(sub(point,points[(i+points.length-1)%points.length]))>=EPS);
+  points=simplifyRing(points);
+  if(new Set(points.map(p=>p.join(","))).size<3)throw new Error("M13: ring has fewer than three unique points.");
+  if(ringSelfIntersects(points))throw new Error("M13: ring self-intersects.");
+  const a=area(points);if(Math.abs(a)<EPS)throw new Error("M13: ring area must be non-zero.");
+  const shouldPositive=ring.role==="outer";if((a>0)!==shouldPositive)points.reverse();
+  return points;
 }
 function resample(points,count) {
   const lengths=points.map((p,i)=>norm(sub(points[(i+1)%points.length],p))),total=lengths.reduce((a,b)=>a+b,0);
@@ -97,11 +115,15 @@ function resample(points,count) {
 }
 function matchSections(sections) {
   const normalized=sections.map((s,i)=>normalizeSection(s,`section ${i+1}`));
-  const ringCount=normalized[0].rings.length;
-  if(normalized.some(s=>s.rings.length!==ringCount))throw new Error("M13: every station must have the same number of contours.");
-  for(let r=0;r<ringCount;r++)if(normalized.some(s=>s.rings[r].role!==normalized[0].rings[r].role))
-    throw new Error("M13: contour order and outer/hole roles must match at every station.");
-  const counts=Array.from({length:ringCount},(_,r)=>Math.max(...normalized.map(s=>s.rings[r].points.length)));
+  const reference=normalized[0].rings.map(r=>({id:r.id,role:r.role,parentRingId:r.parentRingId}));
+  for(const section of normalized){
+    const map=new Map(section.rings.map(r=>[r.id,r]));
+    if(map.size!==reference.length||reference.some(r=>!map.has(r.id)))throw new Error("M13: every station must contain the same stable contour identifiers.");
+    for(const expected of reference){const actual=map.get(expected.id);if(actual.role!==expected.role||actual.parentRingId!==expected.parentRingId)throw new Error("M13: contour roles and parent-ring assignments must match at every station.");}
+    section.rings=reference.map(r=>map.get(r.id));
+    section.groups=normalized[0].groups.map(group=>({id:group.id,ringIds:group.ringIds.slice()}));
+  }
+  const counts=reference.map(r=>Math.max(...normalized.map(s=>s.rings.find(item=>item.id===r.id).points.length)));
   if(counts.some(n=>n>2048))throw new RangeError("M13: contour resampling is limited to 2048 points per ring.");
   return normalized.map(section=>({...section,rings:section.rings.map((ring,r)=>({...ring,points:resample(ring.points,counts[r])}))}));
 }
@@ -130,13 +152,23 @@ function buildSolid(layers,metadata={}) {
     for(let r=0;r<ringCount;r++){
       const start=counts.slice(0,r).reduce((a,b)=>a+b,0),count=counts[r];
       for(let i=0;i<count;i++){
-        const a=layer*layerSize+start+i,b=layer*layerSize+start+(i+1)%count,c=b+layerSize,d=a+layerSize;
+        const a=layer*layerSize+start+i,b=layer*layerSize+(start+(i+1)%count),c=b+layerSize,d=a+layerSize;
         indices.push(a,b,c,a,c,d);
       }
     }
   }
-  indices.push(...capTriangles(layers[0].rings,0,true));
-  indices.push(...capTriangles(layers.at(-1).rings,(layers.length-1)*layerSize,false));
+  const groups=layers[0].groups||[{ringIds:layers[0].rings.map((_,i)=>String(i))}];
+  const ringIndex=new Map(layers[0].rings.map((ring,index)=>[ring.id??String(index),index]));
+  for(const [layerIndex,reverse] of [[0,true],[layers.length-1,false]]){
+    const base=layerIndex*layerSize;
+    for(const group of groups){
+      const ringIndices=group.ringIds.map(id=>ringIndex.get(id));
+      if(ringIndices.some(index=>index===undefined))throw new Error("M13: cap group references a missing ring.");
+      const capRings=ringIndices.map(index=>layers[layerIndex].rings[index]);
+      const offset=base+ringIndices.reduce((sum,index)=>sum+counts.slice(0,index).reduce((a,b)=>a+b,0),0);
+      indices.push(...capTriangles(capRings,offset,reverse));
+    }
+  }
   const geometry={positions,indices};
   const validation=validateClosedTriangleMesh(geometry);
   return {...geometry,validation,triangleCount:validation.triangleCount,volumeMm3:validation.volumeMm3,...metadata};
@@ -150,7 +182,7 @@ export function buildLoftMesh(sourceSections) {
   const sections=matchSections(sourceSections);
   for(let i=1;i<sections.length;i++)if(norm(sub(sections[i].position,sections[i-1].position))<EPS&&sections[i].rotation===sections[i-1].rotation)
     throw new Error("M13: consecutive loft stations must differ in position or rotation.");
-  const layers=sections.map(section=>({rings:section.rings.map(ring=>ring.points.map(point=>transformSectionPoint(point,section)))}));
+  const layers=sections.map(section=>({rings:section.rings.map(ring=>({...ring,points:ring.points.map(point=>transformSectionPoint(point,section))})),groups:section.groups}));
   return buildSolid(layers,{operation:"loft",stationCount:sections.length});
 }
 function rotateAround(vector,axis,angle) {
@@ -182,6 +214,6 @@ export function buildSweepMesh(sourceProfile,pathPoints) {
   });
   for(let i=1;i<path.length;i++)if(norm(sub(path[i],path[i-1]))<EPS)throw new Error("M13: path contains a zero-length segment.");
   const section=matchSections([sourceProfile,sourceProfile])[0],frames=pathFrames(path);
-  const layers=path.map((origin,i)=>({rings:section.rings.map(ring=>ring.points.map(([x,y])=>add(origin,add(mul(frames[i].normal,x),mul(frames[i].binormal,y)))))}));
+  const layers=path.map((origin,i)=>({rings:section.rings.map(ring=>({...ring,points:ring.points.map(([x,y])=>add(origin,add(mul(frames[i].normal,x),mul(frames[i].binormal,y))))})),groups:section.groups}));
   return buildSolid(layers,{operation:"sweep",pathPointCount:path.length});
 }
