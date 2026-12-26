@@ -1,0 +1,93 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { importAny3DModel } from "./meshImportAdapters.js";
+import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
+import { optimizeGenericAsset } from "./meshOptimization.js";
+import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
+import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
+
+const $=id=>document.getElementById(id);
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false;
+const viewport=$("optimizerViewport");
+
+function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
+function disposeObject(root){root?.traverse?.(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose?.());else object.material?.dispose?.();});}
+function initViewer(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111d);
+  camera=new THREE.PerspectiveCamera(42,1,.01,1e7);camera.position.set(100,-130,100);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));viewport.replaceChildren(renderer.domElement);
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x26354a,2));
+  const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(80,-100,130);scene.add(key);
+  const grid=new THREE.GridHelper(200,20,0x40516a,0x26364b);grid.rotation.x=0;scene.add(grid);
+  const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+  new ResizeObserver(resize).observe(viewport);resize();
+  const animate=()=>{requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+}
+function renderAsset(asset){
+  disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
+  modelRoot=new THREE.Group();
+  for(const mesh of asset.meshes){
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(mesh.positions,3));
+    geometry.setIndex(Array.from(mesh.indices));
+    if(mesh.normals)geometry.setAttribute("normal",new THREE.Float32BufferAttribute(mesh.normals,3));else geometry.computeVertexNormals();
+    let vertexColors=false;
+    if(mesh.vertexColors){
+      const count=mesh.positions.length/3,width=mesh.vertexColors.length/count,rgb=new Uint8Array(count*3);
+      for(let i=0;i<count;i++){rgb[i*3]=mesh.vertexColors[i*width];rgb[i*3+1]=mesh.vertexColors[i*width+1];rgb[i*3+2]=mesh.vertexColors[i*width+2];}
+      geometry.setAttribute("color",new THREE.Uint8BufferAttribute(rgb,3,true));vertexColors=true;
+    }
+    const material=new THREE.MeshStandardMaterial({color:0xb8c5d6,vertexColors,roughness:.72,metalness:.05,side:THREE.DoubleSide});
+    modelRoot.add(new THREE.Mesh(geometry,material));
+  }
+  scene.add(modelRoot);
+  const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
+  modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
+}
+function updateCounts(asset,state){
+  const vertices=asset.meshes.reduce((sum,m)=>sum+m.positions.length/3,0),triangles=asset.meshes.reduce((sum,m)=>sum+m.indices.length/3,0);
+  $("vertexCount").textContent=vertices.toLocaleString("hu-HU");$("triangleCount").textContent=triangles.toLocaleString("hu-HU");
+  $("modelFormat").textContent=importedMesh?.format?.toUpperCase()||"–";$("optimizationState").textContent=state;
+}
+function renderReport(report){
+  const values=[
+    ["Csúcsok összevonva",report.weldedVertices],["Degenerált lapok törölve",report.removedDegenerateFaces],
+    ["Duplikált lapok törölve",report.removedDuplicateFaces],["Nem használt csúcsok",report.removedUnusedVertices],
+    ["Csúcsok · előtte / utána",report.beforeVertices.toLocaleString("hu-HU")+" / "+report.afterVertices.toLocaleString("hu-HU")],
+    ["Háromszögek · előtte / utána",report.beforeTriangles.toLocaleString("hu-HU")+" / "+report.afterTriangles.toLocaleString("hu-HU")],
+    ["Megmaradt mesh-ek",report.meshCount],["Változás","Attribútumkímélő tisztítás"]
+  ];
+  const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
+}
+async function loadFile(file){
+  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("exportButton").disabled=true;optimizedAsset=null;sourceAsset=null;
+  setStatus("Fájl betöltése és formátumvizsgálat…");
+  try{
+    const imported=await importAny3DModel(file);importedMesh=imported.mesh;
+    sourceAsset=createAssetFromImportedMesh(importedMesh,{id:"optimizer-source",name:file.name});
+    renderAsset(sourceAsset);updateCounts(sourceAsset,"Betöltve");
+    const notes=imported.warnings?.length?" Figyelmeztetés: "+imported.warnings.join(" "):"";
+    setStatus("Sikeres import: "+file.name+"."+notes);
+    $("optimizeButton").disabled=false;
+  }catch(error){setStatus("Import hiba: "+(error.message||String(error)),true);$("vertexCount").textContent="–";$("triangleCount").textContent="–";$("modelFormat").textContent="–";}
+  finally{busy=false;}
+}
+async function optimize(){
+  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("exportButton").disabled=true;setStatus("Attribútumok és topológia ellenőrzése, majd hálótisztítás…");
+  try{
+    await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+    const result=optimizeGenericAsset(sourceAsset);
+    optimizedAsset=result.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
+    $("exportButton").disabled=false;
+    setStatus(result.changed?"Optimalizálás kész. Az eredeti modell változatlan maradt.":"Nem találtam biztonságosan eltávolítható ismétlődést vagy hibás lapot.");
+  }catch(error){setStatus("Optimalizálási hiba: "+(error.message||String(error)),true);}
+  finally{busy=false;$("optimizeButton").disabled=!sourceAsset;}
+}
+$("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)void loadFile(file);});
+$("optimizeButton").addEventListener("click",()=>void optimize());
+registerThreeGltfExporters();mountExportManagerDialog();
+const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
+exportUI.bind();
+$("exportButton").addEventListener("click",()=>document.getElementById("openExportManagerBtn")?.click());
+initViewer();
