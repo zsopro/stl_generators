@@ -210,3 +210,17 @@ test("3D import routing uses content signature when the filename extension disag
   assert.equal(result.mesh.format,"ply");
   assert.equal(result.mesh.triangleCount,1);
 });
+
+
+test("Generic Asset import adapter drops synthetic material indices when no material table exists", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: [0,0,0, 1,0,0, 0,1,0],
+    indices: [0,1,2],
+    triangleMaterials: [0],
+    materials: [],
+    format: "obj"
+  });
+  assert.equal(asset.meshes[0].triangleMaterials, null);
+  assert.deepEqual(asset.meshes[0].materials, []);
+});
