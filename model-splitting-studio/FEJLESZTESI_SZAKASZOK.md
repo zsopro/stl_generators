@@ -185,8 +185,8 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - **F8:** 0–100%-os Exploded View transzformáció és munkafelületi geometriai széthúzás implementálva; az assembly manifest validálása is elérhető. Kötések tényleges geometriai beültetése, összeszerelési sorrend és ütközésvizsgálat még hiányzik.
 - **F9:** topológiai előellenőrzés implementálva; lokális falvastagság, támasz, orientáció, anyagfelhasználás és valós gyárthatósági pontozás még hiányzik.
 - **F10:** két külön Háló-kategóriás menübejegyzés aktív, közös munkafelületre vezetnek külön geometry/color móddal; import, viewer picking, overlay, régiólista, brush, vágás, kalibráció és minőségpanel bekötve. Folyamatos ecsetgesztus és mobil interakciós elfogadási teszt még hiányzik.
-- **F11:** Generic Asset részmesh kinyerés és különálló STL/3MF alkatrészletöltés bekötve, nyitott/non-manifold alkatrészek exportja blokkolva. A teljes round-trip külső szeletelővel és zárt síkvágás még hiányzik.
-- **F12:** dedikált CI workflow és regressziós tesztek létrehozva; a CI zöld eredmény, nagy mesh/performance, böngészős és nyomtatási elfogadási tesztek még hiányoznak.
+- **F11:** Generic Asset részmesh kinyerés és különálló STL/3MF alkatrészletöltés bekötve, nyitott/non-manifold alkatrészek exportja blokkolva. A síkvágás mindkét fele lezárt és topológiailag validált; integrált round_pin csap/vakfurat STL/3MF exportálható. A szín-/textúrarégiók általános térfogati lezárása és a teljes külső szeletelő round-trip még hiányzik.
+- **F12:** dedikált core CI 29/29 teszttel zöld, a modellbontó browser acceptance 2/2 teszttel zöld. A 3D generátor regresszió a mértékegység-assumption metaadat javítása után zöld. Nagy mesh/performance, mobil és külső nyomtatási elfogadási tesztek még hiányoznak.
 
 A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a még csak tervezett integrációktól. Egyik fázis sem jelölhető teljesnek pusztán dokumentáció vagy stub alapján.
 
@@ -215,3 +215,8 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - A round_pin kötés a vágófelület triangulációjába integrált kör alakú nyílást, csappalástot és csapvéget, illetve vakfurat-palástot és vakfurat-fenéket generál. Külön csap- és furatkompenzációt használ.
 - A UI a kötéstervet eltárolja, és a következő síkvágáskor tényleges geometriaként generálja. A vágott felek külön STL/3MF exportja engedélyezett, ha a topológiai ellenőrzés sikeres.
 - Dedikált core CI: 29/29 sikeres, 0 hiba a 81bc1c57 commiton. A dedikált browser acceptance: 2/2 sikeres a d451bbf3 commiton (import/régiójavaslat/kijelölés, illetve geometry/color módváltás). A legújabb UI/browser workflow még fut; a teljes gyártási elfogadás nem zárható le addig, amíg a textúraalapú régiók, falvastagság, további kötéstípusok, kalibrációs profilok és külső szeletelő round-trip tesztjei nem készülnek el.
+
+
+## Kapcsolódó regressziós javítás – M13 Loft állomás forrásprofilja
+
+2026-12-26: az M13 loft szerkesztő új állomás hozzáadásakor eddig az előző állomás forrásprofilját másolta, ezért a második állomás nem választotta ki automatikusan a következő elérhető profilt. Javítás: az új állomás alapértelmezett profilja a `profiles[stations.length]`, ha létezik; csak ezután esik vissza az előző vagy az első profilra. Ezzel az új állomás felvétele kiszámítható és a többforrású Loft munkafolyamat tesztelhető. A módosítás CI-ellenőrzése a commit után futtatandó.
