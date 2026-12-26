@@ -119,3 +119,43 @@ Minden tesztesetnél jelöld: **Sikeres / Hibás / Nem tesztelhető**.
 - Egyéb észrevétel:
 
 **Kérlek, a tesztfájlokat és képernyőképeket úgy válaszd meg, hogy ne tartalmazzanak személyes vagy bizalmas adatot.**
+
+ 
+## 2026-12-26 – S0–S12 kiegészítő elfogadási ellenőrzések
+
+### S2 – Image QA
+1. Adj át egy nem átlátszó, kis felbontású, homogén szürke tesztképet.
+2. Profilküszöb nélkül az eredmény `incomplete` legyen, ne `pass`; a mért tónusadatok látszódjanak.
+3. Adj meg `minWidthPx` és `minContrastStdDev` küszöböt; a küszöb alatti értékek külön findingként jelenjenek meg.
+4. Teljesen átlátszó képnél ne legyen pozitív minősítés.
+
+### S3 – Vector Geometry QA
+1. Adj át egy külső kontúrt és belső lyukat tartalmazó Vector Document v9 dokumentumot.
+2. Ellenőrizd az outer/hole gyűrűszámot és a parent kapcsolat megőrzését.
+3. Próbálj önmetsző vagy hiányos compound path profilt; az eredmény nem lehet `pass`.
+4. A forrás Vector Document JSON-ja az értékelés után maradjon változatlan.
+
+### S9 – Parametric Scene QA
+1. Adj át egy zárt tetraéder mesh-t Parametric Scene v1 jelenetben; a közös Geometry QA adaptert használja.
+2. Adj át üres jelenetet; az eredmény `incomplete` legyen.
+3. Ellenőrizd, hogy a forrásjelenet az értékelés alatt nem módosul.
+
+### S5/S8 – Pontozási kapu
+1. Kalibrálatlan profillal a score `null`, `scoreStatus=not-calculated`.
+2. Candidate-pass riport önmagában nem engedélyez pontozást.
+3. Jóváhagyott tanúsítványhoz reviewer azonosító, jóváhagyási idő és a referencia-adathalmaz SHA-256 lenyomata szükséges.
+4. Validált profillal, teljes értékelésen fut a pontozás; critical finding esetén a pontszám 0.
+5. Unknown severity vagy null count mellett a pontszám maradjon nem számított.
+
+### S6–S7 – Értelmezés és visszajelzés
+1. Az értelmezés minden állítása hivatkozzon létező finding ID-ra.
+2. Inference állítás tartalmazzon bizonytalansági megjegyzést.
+3. A visszajelzés csak explicit accepted/rejected/modified döntést fogadjon el.
+4. A persistence adapter csak injektált adattárral működjön; rejtett külső adatküldés nincs.
+
+### S10–S12 – Dashboard, monitoring és bővítés
+1. A dashboard külön mutassa a státuszt, lefedettséget, findingokat és pontozási állapotot.
+2. A monitoring eseménylistája maradjon a beállított korláton belül.
+3. Az adapterregiszter utasítsa el a duplikált verziót és a hibás domainű eredményt.
+
+**Fontos:** ezek a kézi elfogadási lépések nem helyettesítik a GitHub Actions célzott QAE és teljes projekt-regressziós futását. A ténylegesen lefutott CI eredményt külön kell ellenőrizni.
