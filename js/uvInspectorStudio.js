@@ -3,6 +3,7 @@ import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { analyzeUvLayout } from "./texture/uvToolkit.js";
 import { packUvIslands } from "./texture/uvIslandPacker.js";
 import { unwrapPlanarFaces } from "./texture/planarUvUnwrap.js";
+import { unwrapUvLscm } from "./texture/lscmUvUnwrap.js";
 import { generateUv2Atlas } from "./texture/uv2Atlas.js";
 import { bakeDirectionalLightmap } from "./texture/lightmapBaker.js";
 import { bakeAmbientOcclusionLightmap } from "./texture/ambientOcclusionBaker.js";
@@ -30,10 +31,10 @@ function renderResult(results){
  $("uvResult").hidden=false;
 }
 $("uvFile").addEventListener("change",async event=>{
- const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvBake").disabled=true;$("uvAoBake").disabled=true;$("uvExport").disabled=true;asset=null;bakedLightmap=null;$("uvResult").hidden=true;
+ const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uvLscm").disabled=true;$("uv2Generate").disabled=true;$("uvBake").disabled=true;$("uvAoBake").disabled=true;$("uvExport").disabled=true;asset=null;bakedLightmap=null;$("uvResult").hidden=true;
  if(!file){status("Válassz egy 3D modellt.");return;}
  if(busy)return;busy=true;status("Modell importálása…");
- try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;$("uvUnwrap").disabled=false;$("uv2Generate").disabled=false;$("uvBake").disabled=false;$("uvAoBake").disabled=false;$("uvExport").disabled=true;}
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;$("uvUnwrap").disabled=false;$("uvLscm").disabled=false;$("uv2Generate").disabled=false;$("uvBake").disabled=false;$("uvAoBake").disabled=false;$("uvExport").disabled=true;}
  catch(error){status("Import hiba: "+(error.message||String(error)),true);}
  finally{busy=false;}
 });
@@ -41,7 +42,7 @@ $("uvAnalyze").addEventListener("click",()=>{
  if(!asset||busy)return;busy=true;$("uvAnalyze").disabled=true;status("UV0 adatok vizsgálata…");
  try{const results=asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)}));renderResult(results);status("UV vizsgálat befejeződött. A modell nem módosult.");}
  catch(error){status("UV vizsgálati hiba: "+(error.message||String(error)),true);}
- finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uv2Generate").disabled=!asset;$("uvBake").disabled=!asset;$("uvAoBake").disabled=!asset;}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uvLscm").disabled=!asset;$("uv2Generate").disabled=!asset;$("uvBake").disabled=!asset;$("uvAoBake").disabled=!asset;}
 });
 
 $("uvPack").addEventListener("click",()=>{
@@ -97,6 +98,22 @@ $("uvUnwrap").addEventListener("click",()=>{
  finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;}
 });
 
+$("uvLscm").addEventListener("click",()=>{
+ if(!asset||busy)return;
+ busy=true;for(const id of ["uvAnalyze","uvPack","uvUnwrap","uvLscm","uv2Generate","uvBake","uvAoBake","uvExport"])$(id).disabled=true;
+ status("LSCM konformális UV paraméterezés – egyetlen összefüggő, nyitott disk chart…");
+ try{
+  const results=asset.meshes.map(mesh=>unwrapUvLscm(mesh,{padding:.02}));
+  const meshes=results.map((result,index)=>({...asset.meshes[index],uvs:result.mesh.uvs}));
+  asset=createGenericAsset({id:asset.id+"-lscm",name:asset.name+" – LSCM UV",source:{...asset.source,type:"uv-lscm",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uvLscm:results.map(result=>result.report)}});
+  renderResult(asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)})));
+  const iterations=results.reduce((sum,result)=>sum+result.report.iterations,0);
+  status("LSCM kész: "+results.length+" mesh, "+iterations+" összes solver iteráció. A jelentés jelzi a degenerált vagy megfordult UV-háromszögeket.");
+  $("uvResultStatus").textContent="LSCM konformális unwrap";
+  $("uvExport").disabled=false;
+ }catch(error){status("LSCM unwrap nem alkalmazható erre a mesh-re: "+(error.message||String(error))+". Használd a chart/per-face unwrap módot, vagy bontsd a modellt külön disk chartokra.",true);}
+ finally{busy=false;for(const id of ["uvAnalyze","uvPack","uvUnwrap","uvLscm","uv2Generate","uvBake","uvAoBake"])$(id).disabled=!asset;$("uvExport").disabled=!asset;}
+});
 $("uv2Generate").addEventListener("click",()=>{
  if(!asset||busy)return;
  busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;status("UV2 lightmap atlasz generálása…");
