@@ -40,3 +40,11 @@ test("AO budget exhaustion leaves unprocessed vertices neutral and validates ind
  assert.throws(()=>bakeAmbientOcclusionLightmap({...mesh,indices:[0,1,9]}),/invalid triangle index/);
  assert.throws(()=>bakeAmbientOcclusionLightmap({...mesh,positions:[0,0,0,NaN,0,0,0,1,0,0,0,1]}),/positions must be finite/);
 });
+
+test("AO dilation expands the gutter to the requested mip level",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uv2:[0,0,1,0,0,1],normals:[0,0,1,0,0,1,0,0,1]};
+ const result=bakeAmbientOcclusionLightmap(mesh,{resolution:64,samples:4,maxRayTriangleTests:1000,paddingPixels:1,mipLevels:3});
+ assert.equal(result.report.effectivePaddingPixels,8);
+ assert.equal(result.report.mipLevels,3);
+ assert.throws(()=>bakeAmbientOcclusionLightmap(mesh,{resolution:32,paddingPixels:4,mipLevels:4}),/padding/);
+});
