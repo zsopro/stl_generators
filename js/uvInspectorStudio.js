@@ -110,7 +110,7 @@ $("uvLscm").addEventListener("click",()=>{
   renderResult(asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)})));
   const charts=results.flatMap(result=>result.report.charts),iterations=charts.reduce((sum,chart)=>sum+(chart.solver?.iterations||0),0),distortion=asset.meshes.map(mesh=>auditUvDistortion(mesh));
   const maxAngle=Math.max(0,...distortion.map(item=>item.maxAngleErrorDegrees)),fallback=charts.filter(chart=>chart.method!=="lscm").length;
-  const incomplete=results.some(result=>result.report.status!=="pass")||fallback>0;
+  const incomplete=fallback>0||charts.some(chart=>chart.solver&&chart.solver.status!=="pass");
   status((incomplete?"LSCM részleges":"LSCM kész")+": "+charts.length+" chart, "+charts.filter(chart=>chart.method==="lscm").length+" konformális, "+fallback+" planar fallback, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. "+(fallback?"A többperemű vagy nem disk chartok planar fallbackot kaptak; ellenőrizd a riportot.":"Minden chart konformális megoldást kapott."));
   $("uvResultStatus").textContent="LSCM konformális unwrap";
   $("uvExport").disabled=false;
