@@ -116,3 +116,5 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - `model-splitting-studio.html`: közös, két módból megnyitható felhasználói munkafelület.
 - `model-splitting-studio.js`: import, ThreeViewport face-picking/overlay, brush, régiókezelés, síkvágás, STL/3MF export, illesztés, kalibráció és előellenőrzés UI-kötése.
 - `js/threeViewport.js`: Generic Asset face-picking és nem exportálható kijelölési overlay.
+
+- Topológiai szomszédság geometriai élkoordinátákból, vertex color határ és mm-alapú ecsetsugár: `core/modelSplittingCore.js`.
