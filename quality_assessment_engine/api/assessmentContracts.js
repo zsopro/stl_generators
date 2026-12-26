@@ -41,10 +41,10 @@ export function validateAssessmentResult(result) {
   if (!isRecord(result.profile) || !nonEmpty(result.profile.id) || !Number.isSafeInteger(result.profile.version) || result.profile.version < 1)
     errors.push("Érvénytelen vagy hiányos profilazonosító/verzió.");
   if (!QAE_ASSESSMENT_STATUSES.includes(result.status)) errors.push("Érvénytelen státusz.");
-  if (result.scoreStatus === "not-calculated" && result.score !== null)
-    errors.push("Nem számított QAE eredményben a score kizárólag null lehet.");
-  if (result.scoreStatus === "calculated" && (!Number.isFinite(result.score) || result.score < 0 || result.score > 100 || !isRecord(result.scoring)))
-    errors.push("Számított QAE pontszámhoz 0–100 közötti érték és scoring breakdown szükséges.");
+  if (result.scoreStatus === "not-calculated" && (result.score !== null || result.scoring !== undefined))
+    errors.push("Nem számított QAE eredményben score és scoring breakdown nem szerepelhet.");
+  if (result.scoreStatus === "calculated" && (!Number.isFinite(result.score) || result.score < 0 || result.score > 100 || !isRecord(result.scoring) || result.scoring.score !== result.score || result.scoring.profileId !== result.profile?.id || result.scoring.profileVersion !== result.profile?.version || !nonEmpty(result.scoring.calibrationCertificateId)))
+    errors.push("Számított QAE pontszámhoz egyező profilú, tanúsítványhoz kötött scoring breakdown szükséges.");
   if (!["not-calculated", "calculated"].includes(result.scoreStatus)) errors.push("Érvénytelen scoreStatus.");
   if (!isRecord(result.metrics)) errors.push("A metrics mezőnek objektumnak kell lennie.");
   if (!Array.isArray(result.findings)) errors.push("A findings mezőnek tömbnek kell lennie.");
