@@ -20,7 +20,7 @@ import { VerifiedRepairKnowledgeBase, createIndexedDBRepairRecipeStore, createMe
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
-import { createAssetFromImportedMesh } from "./studioAssetAdapters.js";
+import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
