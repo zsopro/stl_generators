@@ -200,7 +200,8 @@ export function planJoint(type,options={}) {
   if(!allowed.includes(type))throw new Error("Unsupported joint type.");
   const diameter=Number(options.diameter??4),clearance=Number(options.clearance??0.2),depth=Number(options.depth??6);
   if(!(diameter>0&&clearance>=0&&clearance<diameter/2&&depth>0))throw new RangeError("Joint dimensions must be positive; clearance must be non-negative and smaller than half the diameter.");
-  const maleCompensation=Number(options.maleCompensation??0),femaleCompensation=Number(options.femaleCompensation??0);\n  const maleDiameter=diameter-2*clearance-maleCompensation,femaleDiameter=diameter+2*clearance+femaleCompensation;\n  if(!(maleDiameter>0&&femaleDiameter>0))throw new RangeError("Pin and hole compensation produce an invalid diameter.");\n  return {type,nominal:{diameter,depth},male:{diameter:maleDiameter,compensation:maleCompensation},female:{diameter:femaleDiameter,compensation:femaleCompensation},clearance,fit:options.fit||"sliding",units:"mm",requiresCalibration:options.calibrated!==true};
+  const maleCompensation=Number(options.maleCompensation??0),femaleCompensation=Number(options.femaleCompensation??0);
+  const maleDiameter=diameter-2*clearance-maleCompensation,femaleDiameter=diameter+2*clearance+femaleCompensation;\n  if(!(maleDiameter>0&&femaleDiameter>0))throw new RangeError("Pin and hole compensation produce an invalid diameter.");\n  return {type,nominal:{diameter,depth},male:{diameter:maleDiameter,compensation:maleCompensation},female:{diameter:femaleDiameter,compensation:femaleCompensation},clearance,fit:options.fit||"sliding",units:"mm",requiresCalibration:options.calibrated!==true};
 }
 
 export function calibrateFit(samples,options={}) {
