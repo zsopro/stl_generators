@@ -629,3 +629,24 @@ test("C mesh optimizer exports a transparent multi-view impostor atlas",async({p
  await expect(page.locator("#optimizerStatus")).toContainText("Impostor atlas elkészült");
  expect(pageErrors).toEqual([]);
 });
+
+test("M14 import workspace uses a real background worker and stays responsive on desktop, tablet and mobile",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ const binary=Buffer.alloc(134);binary.write("M14 worker import fixture",0,"ascii");binary.writeUInt32LE(1,80);
+ const values=[0,0,1, 0,0,0, 10,0,0, 0,10,0];
+ values.forEach((value,index)=>binary.writeFloatLE(value,84+index*4));
+ binary.writeUInt16LE(0,132);
+ await page.goto("/import.html");
+ for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  await expect(page.locator("#dropZone")).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ }
+ await page.locator("#modelFile").setInputFiles({name:"m14-worker-fixture.stl",mimeType:"model/stl",buffer:binary});
+ await expect(page.locator("#status")).toContainText("Sikeres import",{timeout:30000});
+ await expect(page.locator("#runDiagnostics")).toBeEnabled();
+ await expect(page.locator("#importProgressWrap")).toBeHidden();
+ await page.locator("#runDiagnostics").click();
+ await expect(page.locator("#diagnosticSummary")).not.toContainText("Még nem futott");
+ expect(pageErrors).toEqual([]);
+});
