@@ -1,0 +1,43 @@
+/** Independent structural and machine-bound read-back validation for GRBL laser G-code. */
+const issue=(code,message,line=null)=>({code,message,line});
+export function validateGrblGcodeArtifact(content,{machineProfile,sMax,maxBytes=10*1024*1024}={}){
+ const errors=[],text=typeof content==="string"?content:String(content??"");
+ if(new TextEncoder().encode(text).byteLength>maxBytes)return{valid:false,errors:[issue("gcode.too-large","G-code exceeds the configured read-back size limit.")],commandCount:0};
+ if(machineProfile?.type!=="laser")return{valid:false,errors:[issue("gcode.machine-profile","A laser machine profile is required.")],commandCount:0};
+ if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)return{valid:false,errors:[issue("gcode.s-range","An explicit controller S maximum is required.")],commandCount:0};
+ const lines=text.split(/\r?\n/),commands=lines.map((raw,index)=>({raw:raw.trim(),line:index+1})).filter(item=>item.raw&&!item.raw.startsWith(";"));
+ const expected=["G21","G90","G17","G94","M5"];
+ if(expected.some((value,index)=>commands[index]?.raw!==value))errors.push(issue("gcode.modal-header","G-code must begin with G21 G90 G17 G94 M5 in that order."));
+ let laserOn=false,positioned=false,ended=false,commandCount=0,rapidCount=0,linearCount=0;
+ const parseWords=(raw)=>Object.fromEntries([...raw.matchAll(/([XYZFS])\s*(-?(?:\d+\.?\d*|\.\d+))/gi)].map(m=>[m[1].toUpperCase(),Number(m[2])]));
+ const checkXY=(words,line)=>{if(!Number.isFinite(words.X)||!Number.isFinite(words.Y)){errors.push(issue("gcode.xy-missing","Motion command requires finite X and Y coordinates.",line));return;}
+  if(words.X<0||words.Y<0||words.X>machineProfile.workAreaMm.width||words.Y>machineProfile.workAreaMm.height)errors.push(issue("gcode.out-of-bounds","Motion command exceeds the machine work area.",line));};
+ for(const item of commands){
+  const raw=item.raw.toUpperCase();commandCount++;
+  if(ended){errors.push(issue("gcode.after-end","Commands are not allowed after M30.",item.line));continue;}
+  if(["G21","G90","G17","G94"].includes(raw))continue;
+  if(raw==="M5"){laserOn=false;continue;}
+  if(raw==="M3"||raw.startsWith("M3 ")){
+   const words=parseWords(raw);
+   if(laserOn)errors.push(issue("gcode.double-laser-on","M3 was issued while the laser was already on.",item.line));
+   if(!positioned)errors.push(issue("gcode.laser-before-position","Laser enable must follow a positioning move.",item.line));
+   if(!Number.isFinite(words.S)||words.S<0||words.S>sMax)errors.push(issue("gcode.power-range","M3 power is outside the configured S range.",item.line));
+   laserOn=true;continue;
+  }
+  if(raw.startsWith("G0 ")){
+   if(laserOn)errors.push(issue("gcode.rapid-with-laser","Rapid move is not allowed while the laser is on.",item.line));
+   const words=parseWords(raw);checkXY(words,item.line);positioned=true;rapidCount++;continue;
+  }
+  if(raw.startsWith("G1 ")){
+   const words=parseWords(raw);checkXY(words,item.line);
+   if(!Number.isFinite(words.F)||words.F<1||words.F>machineProfile.maxSpeedMmPerMin)errors.push(issue("gcode.feed-range","Feed rate exceeds the machine profile.",item.line));
+   linearCount++;continue;
+  }
+  if(raw==="M30"){if(laserOn)errors.push(issue("gcode.laser-on-at-end","Program ended while the laser was on.",item.line));ended=true;continue;}
+  errors.push(issue("gcode.command-unsupported","Unsupported or malformed command: "+raw,item.line));
+ }
+ if(!ended)errors.push(issue("gcode.end-missing","G-code is missing M30."));
+ if(laserOn)errors.push(issue("gcode.laser-state","Laser state remains on at end of file."));
+ if(commands.at(-3)?.raw!=="M5"||commands.at(-2)?.raw!=="G0 X0 Y0"||commands.at(-1)?.raw!=="M30")errors.push(issue("gcode.safe-shutdown","G-code must end with M5, G0 X0 Y0, M30."));
+ return Object.freeze({valid:errors.length===0,errors:Object.freeze(errors),commandCount,rapidCount,linearCount,laserOffAtEnd:!laserOn&&ended,postprocessor:"grbl-laser-v1"});
+}
