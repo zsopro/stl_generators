@@ -82,7 +82,9 @@ export function assessMeshWallThickness(mesh,{
   thickness.sort((a,b)=>a-b);
   const quantile=q=>thickness.length?thickness[Math.floor((thickness.length-1)*q)]:null;
   const below=thickness.filter(value=>value<minThickness).length;
-  const allVerticesSampled=sampledIndices.length===vertexCount;\n  const allSamplesHit=thickness.length===sampledIndices.length;\n  const complete=!truncated&&allVerticesSampled&&allSamplesHit;
+  const allVerticesSampled=sampledIndices.length===vertexCount;
+  const allSamplesHit=thickness.length===sampledIndices.length;
+  const complete=!truncated&&allVerticesSampled&&allSamplesHit;
   const findings=below?[{
     id:"manufacturing.thin-wall-samples",category:"manufacturing",severity:"high",
     count:below,message:"A mintavételezett falvastagság a megadott küszöb alá esik.",
