@@ -4,7 +4,7 @@ import {unwrapPlanarFaces} from "../js/texture/planarUvUnwrap.js";
 test("planar unwrap creates independent valid UV islands and preserves per-corner attributes",()=>{
  const source={positions:[0,0,0,2,0,0,0,2,0,2,2,0],indices:[0,1,2,1,3,2],
   normals:[0,0,1,0,0,1,0,0,1,0,0,1],uvs:null,
-  vertexColors:[1,0,0,1,0,1,0,1,0,0,1,1,1,1,0,1],triangleMaterials:[0,1],materials:[{name:"A"},{name:"B"}]};
+  vertexColors:[255,0,0,255,0,255,0,255,0,0,255,255,255,255,0,255],triangleMaterials:[0,1],materials:[{name:"A"},{name:"B"}]};
  const result=unwrapPlanarFaces(source,{padding:.02}),mesh=result.mesh;
  assert.equal(result.report.method,"per-face-planar");
  assert.equal(result.report.uvIslandCount,2);
