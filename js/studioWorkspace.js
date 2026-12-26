@@ -120,6 +120,7 @@ export function bindUniversalStudioWorkspace(app) {
   const toolbar = document.querySelector(".studio-category-tools");
   const editorSelect = document.getElementById("studioEditorSelect");
   let activeProgram = getStudioProgramProfile(editorSelect?.value)?.id || root?.dataset.activeStudioProgram || "lithophane";
+  let hasInitializedProgram = false;
 
   const renderProgramToolbar = () => renderStudioCategoryToolbar(toolbar, getStudioCategoriesForProgram(activeProgram));
   renderProgramToolbar();
@@ -153,11 +154,15 @@ export function bindUniversalStudioWorkspace(app) {
   const setProgram = (programId) => {
     const profile = getStudioProgramProfile(programId);
     if (!profile) return false;
+    const changed = !hasInitializedProgram || activeProgram !== profile.id;
     activeProgram = profile.id;
     root?.setAttribute("data-active-studio-program", activeProgram);
     renderProgramToolbar();
     const current = root?.dataset.activeStudioCategory;
-    setCategory(profile.categories.includes(current) ? current : profile.categories[0]);
+    const preferred = Object.keys(profile.settingModules)[0] || profile.categories[0];
+    const category = changed ? preferred : profileCategoryOrFallback(activeProgram, current, preferred);
+    setCategory(category);
+    hasInitializedProgram = true;
     return true;
   };
 
