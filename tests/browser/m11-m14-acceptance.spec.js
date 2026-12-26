@@ -557,7 +557,7 @@ test("C optimizer installs the captured impostor atlas as a directional runtime 
  const downloadPromise=page.waitForEvent("download");
  await page.locator("#impostorButton").click();
  const download=await downloadPromise;
- expect(download.suggestedFilename()).toMatch(/impostor-atlas\\.png$/i);
+ expect(download.suggestedFilename()).toMatch(/mesh-impostor-atlas\.png$/i);
  await expect(page.locator("#optimizerViewport")).toHaveAttribute("data-runtime-impostor","true",{timeout:30000});
  await expect(page.locator("#optimizerStatus")).toContainText("runtime billboard");
  expect(pageErrors).toEqual([]);
