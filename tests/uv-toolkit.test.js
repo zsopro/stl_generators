@@ -47,7 +47,7 @@ test("UV audit detects positive-area overlap between separate triangles but igno
  assert.equal(analyzeUvLayout(adjacent).metrics.overlapPairCount,0);
 });
 test("UV overlap audit is bounded and marks capped results incomplete",()=>{
- const mesh={positions:[0,0,0,1,0,0,0,1,0, 0,0,1,1,0,1,0,1,1],indices:[0,1,2,3,4,5,6,7,8],uvs:[0,0,1,0,0,1,.1,.1,.9,.1,.1,.9,.2,.2,.8,.2,.2,.8]};
+ const mesh={positions:[0,0,0,1,0,0,0,1,0, 0,0,1,1,0,1,0,1,1, 0,0,2,1,0,2,0,1,2],indices:[0,1,2,3,4,5,6,7,8],uvs:[0,0,1,0,0,1,.1,.1,.9,.1,.1,.9,.2,.2,.8,.2,.2,.8]};
  const result=analyzeUvLayout(mesh,{maxCandidatePairs:1});
  assert.equal(result.status,"incomplete");
  assert.equal(result.coverage.complete,false);
