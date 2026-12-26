@@ -99,3 +99,8 @@ A célzott tesztmátrix és a teljes 3D regressziós futás a GitHub Actions ala
 ### F0 – adapterfüggőségek szétválasztása
 
 A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön `js/genericAssetAdapters.js` modulba kerültek. Ez a fájl kizárólag a Generic Asset Core-tól függ, nem tölti be a Generator Studio Core-t vagy annak Three.js buildláncát. A `js/studioAssetAdapters.js` megtartja a generátor-specifikus `createAssetFromStudioModel()` funkciót, és kompatibilitási re-exportot ad a generikus adapterekhez. Az import/javító munkaterület közvetlenül a független adaptert használja. Ez csökkenti a modulcsatolást és lehetővé teszi a mesh import/adapter tesztek futtatását a generátor Three.js függősége nélkül.
+
+
+## F0 – kijelölési szerződés
+
+- `model-splitting-studio/MODELL_KIJELOLESI_ES_ECSET_SZERZODES.md`: a ThreeViewport fölé tervezett közös picking/selection adapter és intelligens ecset/régiónövesztés adat- és működési szerződése. F3 megvalósítási alap, nem kész implementáció.
