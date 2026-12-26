@@ -26,7 +26,7 @@ function storedZip(entries) {
 }
 function mixedMaterial3mf() {
   const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
-  const model='<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="1"><base name="Blue" displaycolor="#0000FF"/></basematerials><object id="2" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/><vertex x="0" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="1" v3="2" pid="1" p1="0"/><triangle v1="0" v2="3" v3="1"/></triangles></mesh></object></resources><build><item objectid="2"/></build></model>';
+  const model='<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="1"><base name="Blue" displaycolor="#0000FF"/></basematerials><object id="2" type="model" pid="1" pindex="0"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/><vertex x="0" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="1" v3="2" pid="1" p1="0"/><triangle v1="0" v2="3" v3="1"/></triangles></mesh></object></resources><build><item objectid="2"/></build></model>';
   return storedZip({"_rels/.rels":rels,"3D/3dmodel.model":model});
 }
 
@@ -90,4 +90,6 @@ test("3MF import accepts mixed explicit and default face materials", async ({ pa
   });
   await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
   await expect(page.locator("#modelInfo")).toContainText("mixed-materials.3mf");
+  await expect(page.locator("#status")).toContainText("Import sikeres");
+  await expect(page.locator("#viewer canvas")).toBeAttached();
 });
