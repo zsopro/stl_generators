@@ -182,3 +182,22 @@ test("Generic Asset import adapter warns when source units are unknown", async (
   assert.equal(asset.meshes[0].metadata.unitAssumed, true);
   assert.match(asset.meshes[0].metadata.importWarnings.join(" "), /mértékegysége ismeretlen/);
 });
+
+
+test("Generic Asset import adapter normalizes glTF PBR base colors for 3MF export", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: [0,0,0, 1,0,0, 0,1,0],
+    indices: [0,1,2],
+    unit: "mm",
+    materials: [
+      { id: "red", name: "Red", baseColor: [1, 0, 0, 1], metallicFactor: 0.2, roughnessFactor: 0.7 },
+      { id: "blue", name: "Blue", baseColor: [0, 0, 1, 0.5] }
+    ],
+    triangleMaterials: [0]
+  });
+  assert.equal(asset.meshes[0].materials[0].color, "#FF0000");
+  assert.equal(asset.meshes[0].materials[1].color, "#0000FF");
+  assert.equal(asset.meshes[0].materials[1].opacity, 0.5);
+  assert.equal(asset.meshes[0].materials[0].metallicFactor, 0.2);
+});
