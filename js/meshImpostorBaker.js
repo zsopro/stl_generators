@@ -1,4 +1,3 @@
-import * as THREE from "three";
 export function createImpostorViewDirections(views=8){
  if(!Number.isInteger(views)||views<4||views>32)throw new RangeError("Impostor views must be an integer in [4, 32].");
  return Object.freeze(Array.from({length:views},(_,index)=>{
@@ -14,6 +13,7 @@ export async function captureMeshImpostorAtlas(renderer,object3D,{resolution=256
  if(!Number.isInteger(resolution)||resolution<32||resolution>2048)throw new RangeError("Resolution must be in [32, 2048].");
  if(!Number.isInteger(columns)||columns<1||columns>views)throw new RangeError("Columns must be between 1 and views.");
  if(!Number.isFinite(backgroundAlpha)||backgroundAlpha<0||backgroundAlpha>1)throw new RangeError("backgroundAlpha must be in [0,1].");
+ const THREE=await import("three");
  const directions=createImpostorViewDirections(views),rows=Math.ceil(views/columns);
  const scene=new THREE.Scene();scene.background=null;
  const root=object3D.clone(true);scene.add(root);
