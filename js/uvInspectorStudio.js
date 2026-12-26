@@ -3,7 +3,7 @@ import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { analyzeUvLayout } from "./texture/uvToolkit.js";
 import { packUvIslands } from "./texture/uvIslandPacker.js";
 import { unwrapPlanarFaces } from "./texture/planarUvUnwrap.js";
-import { unwrapUvLscm } from "./texture/lscmUvUnwrap.js";
+import { unwrapUvLscmCharts } from "./texture/lscmChartUnwrap.js";
 import { auditUvDistortion } from "./texture/chartUvUnwrap.js";
 import { generateUv2Atlas } from "./texture/uv2Atlas.js";
 import { bakeDirectionalLightmap } from "./texture/lightmapBaker.js";
@@ -104,14 +104,14 @@ $("uvLscm").addEventListener("click",()=>{
  busy=true;for(const id of ["uvAnalyze","uvPack","uvUnwrap","uvLscm","uv2Generate","uvBake","uvAoBake","uvExport"])$(id).disabled=true;
  status("LSCM konformális UV paraméterezés – egyetlen összefüggő, nyitott disk chart…");
  try{
-  const results=asset.meshes.map(mesh=>unwrapUvLscm(mesh,{padding:.02}));
+  const results=asset.meshes.map(mesh=>unwrapUvLscmCharts(mesh,{padding:.02}));
   const meshes=results.map((result,index)=>({...asset.meshes[index],uvs:result.mesh.uvs}));
-  asset=createGenericAsset({id:asset.id+"-lscm",name:asset.name+" – LSCM UV",source:{...asset.source,type:"uv-lscm",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uvLscm:results.map(result=>result.report)}});
+  asset=createGenericAsset({id:asset.id+"-lscm",name:asset.name+" – LSCM UV",source:{...asset.source,type:"uv-lscm",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uvLscmCharts:results.map(result=>result.report)}});
   renderResult(asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)})));
-  const iterations=results.reduce((sum,result)=>sum+result.report.iterations,0),distortion=asset.meshes.map(mesh=>auditUvDistortion(mesh));
-  const maxAngle=Math.max(0,...distortion.map(item=>item.maxAngleErrorDegrees));
-  const incomplete=results.some(result=>result.report.status!=="pass");
-  status((incomplete?"LSCM részleges":"LSCM kész")+": "+results.length+" mesh, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. "+(incomplete?"Ellenőrizd a solver reziduumát és a megfordult/degenerált háromszögeket.":"A solver minden vizsgált charton sikeres."));
+  const charts=results.flatMap(result=>result.report.charts),iterations=charts.reduce((sum,chart)=>sum+(chart.solver?.iterations||0),0),distortion=asset.meshes.map(mesh=>auditUvDistortion(mesh));
+  const maxAngle=Math.max(0,...distortion.map(item=>item.maxAngleErrorDegrees)),fallback=charts.filter(chart=>chart.method!=="lscm").length;
+  const incomplete=results.some(result=>result.report.status!=="pass")||fallback>0;
+  status((incomplete?"LSCM részleges":"LSCM kész")+": "+charts.length+" chart, "+charts.filter(chart=>chart.method==="lscm").length+" konformális, "+fallback+" planar fallback, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. "+(fallback?"A többperemű vagy nem disk chartok planar fallbackot kaptak; ellenőrizd a riportot.":"Minden chart konformális megoldást kapott."));
   $("uvResultStatus").textContent="LSCM konformális unwrap";
   $("uvExport").disabled=false;
  }catch(error){status("LSCM unwrap nem alkalmazható erre a mesh-re: "+(error.message||String(error))+". Használd a chart/per-face unwrap módot, vagy bontsd a modellt külön disk chartokra.",true);}
