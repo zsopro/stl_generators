@@ -62,3 +62,13 @@ test("model splitting is a single live tool with two in-workspace modes", () => 
   assert.equal(matches[0].href, "model-splitting-studio.html");
   assert.equal(allItems.some((item) => ["ai-model-splitting", "ai-color-separation"].includes(item.id)), false);
 });
+
+test("long tool categories are grouped into readable submenus and duplicate mesh repair entry is removed", () => {
+  for (const id of ["generators", "textures", "optimization", "mesh", "printing", "convert", "viewers", "laser"]) {
+    const category = categories.get(id);
+    assert.ok(category?.items.some((item) => item.group), `missing submenu grouping for ${id}`);
+  }
+  assert.equal(allItems.filter((item) => item.id === "mesh-repair").length, 0);
+  assert.equal(allItems.filter((item) => item.id === "mesh-import").length, 1);
+  assert.match(read("../js/categoryPage.js"), /class="tool-group"/);
+});
