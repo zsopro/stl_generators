@@ -78,7 +78,9 @@ function residuals(sketch,vector) {
   else if(c.type==="horizontal")output.push(xy(c.a)[1]-xy(c.b)[1]);
   else if(c.type==="vertical")output.push(xy(c.a)[0]-xy(c.b)[0]);
   else if(c.type==="distance")output.push(length(segment(c.a,c.b))-c.value);
-  else if(c.type==="circleRadius"||c.type==="circleDiameter"){const center=xy(c.center),factor=c.type==="circleDiameter"?2:1;for(const pointId of c.pointIds){const point=xy(pointId);output.push(factor*Math.hypot(point[0]-center[0],point[1]-center[1])-c.value);}}\n  else if(c.type==="concentric"){const a=xy(c.centerA),b=xy(c.centerB);output.push(a[0]-b[0],a[1]-b[1]);}\n  else if(c.type==="tangent"){const a=xy(c.a),line=segment(c.a,c.b),center=xy(c.center),radial=xy(c.radiusPoint),lineLength=length(line);if(lineLength<1e-9)throw new Error("M12: érintő kényszerben az egyenes hossza nulla.");const signed=(line[0]*(center[1]-a[1])-line[1]*(center[0]-a[0]))/lineLength;output.push(signed-c.side*length([radial[0]-center[0],radial[1]-center[1]]));}
+  else if(c.type==="circleRadius"||c.type==="circleDiameter"){const center=xy(c.center),factor=c.type==="circleDiameter"?2:1;for(const pointId of c.pointIds){const point=xy(pointId);output.push(factor*Math.hypot(point[0]-center[0],point[1]-center[1])-c.value);}}
+  else if(c.type==="concentric"){const a=xy(c.centerA),b=xy(c.centerB);output.push(a[0]-b[0],a[1]-b[1]);}
+  else if(c.type==="tangent"){const a=xy(c.a),line=segment(c.a,c.b),center=xy(c.center),radial=xy(c.radiusPoint),lineLength=length(line);if(lineLength<1e-9)throw new Error("M12: érintő kényszerben az egyenes hossza nulla.");const signed=(line[0]*(center[1]-a[1])-line[1]*(center[0]-a[0]))/lineLength;output.push(signed-c.side*length([radial[0]-center[0],radial[1]-center[1]]));}
   else if(c.type==="fixed"){const p=xy(c.point);output.push(p[0]-c.x,p[1]-c.y);}
   else if(c.type==="midpoint"){const a=xy(c.a),b=xy(c.b),p=xy(c.point);output.push(p[0]-(a[0]+b[0])/2,p[1]-(a[1]+b[1])/2);}
   else if(c.type==="horizontalDistance")output.push(segment(c.a,c.b)[0]-c.value);
