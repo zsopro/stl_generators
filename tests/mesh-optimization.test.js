@@ -86,3 +86,15 @@ test("bounded decimation refuses invalid error bounds and does not mutate source
  assert.deepEqual(Array.from(asset.meshes[0].positions),before);
  assert.equal(result.report.errorBoundVerified,true);
 });
+
+test("cleanup and decimation report incremental progress for large meshes",()=>{
+ const asset=sampleAsset(),cleanup=[],decimation=[];
+ optimizeGenericAsset(asset,{onProgress:message=>cleanup.push(message)});
+ decimateGenericAsset(asset,{maxErrorMm:.01,onProgress:message=>decimation.push(message)});
+ for(const reports of [cleanup,decimation]){
+  assert.ok(reports.length>=2);
+  assert.ok(reports.some(item=>item.progress>=5&&item.progress<=60));
+  assert.ok(reports.some(item=>item.progress>=60&&item.progress<=90));
+  assert.ok(reports.every(item=>Number.isFinite(item.progress)&&item.progress>=0&&item.progress<=99));
+ }
+});
