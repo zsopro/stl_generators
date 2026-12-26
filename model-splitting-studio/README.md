@@ -255,3 +255,5 @@ Gyártási biztonság: a munkafelület export előtt ellenőrzi az alkatrész ha
 ### Ecset- és színhatár-kezelés
 
 A topológiai szomszédság a geometriai élkoordinátákból is felépül, ezért az eltérő vertex indexű, de azonos térbeli él mentén csatlakozó háromszögek is szomszédok maradnak. Ez fontos a vertex color seam-ek és importált, duplikált csúcsú modellek esetén. Színmódban az intelligens ecset a face vertex-színeinek átlagát is összeveti, és a színváltásnál meg tud állni. Az ecset geodetikus sugara mm-ben állítható; a kijelölési művelet hozzáadás, kivonás, csere vagy metszet lehet.
+
+A kötéstervben a névleges hézag mellett külön állítható a csap méretkorrekciója és a furat méretkorrekciója; a két kompenzáció külön mezőben jelenik meg, és a rendszer elutasítja a nem pozitív eredő átmérőt.
