@@ -219,7 +219,7 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();runtimeImpostor?.sprite?.material?.dispose?.();runtimeImpostor=null;runtimeImpostorLevelIndex=-1;viewport.dataset.runtimeImpostor="false";importController=new AbortController();$("cancelImportButton").disabled=false;$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Fájl ellenőrzése";$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("deviceBenchmarkButton").disabled=true;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
+  if(busy)return;deviceBenchmarkController?.abort();busy=true;runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();runtimeImpostor?.sprite?.material?.dispose?.();runtimeImpostor=null;runtimeImpostorLevelIndex=-1;viewport.dataset.runtimeImpostor="false";importController=new AbortController();$("cancelImportButton").disabled=false;$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Fájl ellenőrzése";$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("deviceBenchmarkButton").disabled=true;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
   setStatus("Háttérszálas fájlbetöltés és formátumvizsgálat…");
   try{
     const imported=await importMeshInWorker(file,{}, {signal:importController.signal,onProgress:message=>{$("optimizerProgress").value=message.progress??0;$("optimizerProgressLabel").textContent=[message.stage,message.detail].filter(Boolean).join(" · ");setStatus((message.stage||"Importálás")+" · "+(message.progress??0)+"%");}});importedMesh=imported.mesh;
@@ -302,7 +302,8 @@ $("impostorButton").addEventListener("click",async()=>{
 
 $("deviceBenchmarkButton").addEventListener("click",async()=>{
  if(!sourceAsset||busy||deviceBenchmarkController)return;
- const button=$("deviceBenchmarkButton");button.disabled=true;$("cancelDeviceBenchmarkButton").disabled=false;
+ const button=$("deviceBenchmarkButton");button.disabled=true;$("cancelDeviceBenchmarkButton").disabled=false;busy=true;
+ for(const id of ["optimizeButton","decimateButton","lodButton","impostorButton","openExportManagerBtn"])$(id).disabled=true;
  deviceBenchmarkController=new AbortController();setStatus("Valós eszközteszt: CPU mesh-pufferek mérése, megszakítható részletekben…");
  try{
   const result=await benchmarkMeshAsset(sourceAsset,{iterations:2,signal:deviceBenchmarkController.signal});
@@ -311,6 +312,8 @@ $("deviceBenchmarkButton").addEventListener("click",async()=>{
   for(const [label,value] of values){const item=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value;item.append(small,strong);panel.append(item);}
   host.append(panel);setStatus("Eszközteszt kész. "+result.scannedVertices.toLocaleString("hu-HU")+" csúcs és "+result.scannedTriangles.toLocaleString("hu-HU")+" háromszögindex feldolgozva. Ez CPU-terhelési mérés, nem GPU/VRAM teszt.");
  }catch(error){setStatus(error.name==="AbortError"?"Az eszközteszt megszakítva.":"Eszközteszt hiba: "+(error.message||String(error)),error.name!=="AbortError");}
- finally{deviceBenchmarkController=null;button.disabled=!sourceAsset;$("cancelDeviceBenchmarkButton").disabled=true;}
+ finally{deviceBenchmarkController=null;busy=false;button.disabled=!sourceAsset;$("cancelDeviceBenchmarkButton").disabled=true;
+  $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;$("impostorButton").disabled=!sourceAsset;$("openExportManagerBtn").disabled=!optimizedAsset;
+ }
 });
 $("cancelDeviceBenchmarkButton").addEventListener("click",()=>deviceBenchmarkController?.abort());
