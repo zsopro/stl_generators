@@ -3,14 +3,41 @@
 Kapcsolódó specifikáció: `model-splitting-studio/README.md`  
 Modulazonosító: `MOD-STLG-MODEL-SPLITTING`  
 Branch: `feature/multicolor-3mf`  
-Állapot: terv; egyik szakasz sem tekinthető megvalósítottnak.
+Állapot: F0 feltárás folyamatban; az elsődleges forrásaudit és a termékdöntés rögzítve. A futtatható tesztkörnyezet és a videóforrások teljes ellenőrzése még hátravan.
 
 ## F0 – Feltárás és szerződések
-- Generikus asset, viewport, import/export, mesh repair, QAE és Manufacturing Job API-k élő kódauditja.
-- Referenciavideók funkcióinak és kötéstípusainak követelményjegyzéke.
-- Tesztmodellek jogtiszta fixture készlete.
-- Pontos menüazonosító, katalógus és HU/EN lokalizáció feltérképezése.
-- Elfogadás: fájlszintű függőségi térkép, ADR-ek, kockázati jegyzék.
+
+**Állapot: részben teljesített – statikus forrásaudit elvégezve; F0 még nincs lezárva.**
+
+### Ellenőrzött meglévő alapok
+- `js/genericAssetCore.js`: verziózott Generic Asset v1, mm egység, több mesh, indexelt háromszögek, material lista, triangle material indexek, vertex color, UV, normál, transzform és bounds validáció.
+- `js/studioAssetAdapters.js`: generátor-, import- és Three.js Object3D-adapterek. A jelenlegi import adapter a Generic Asset felé nem továbbítja a vertex color, UV és normál mezőket; a Three.js adapter csak az első anyagot kezeli, a vertex color/UV/texture megőrzés nem igazolt. Ez F1 előtti kötelező adapterjavítás.
+- `js/meshImport.js` és `js/meshImportAdapters.js`: STL/3MF/OBJ/PLY/GLTF/GLB elérhetőként jelölt; AMF, STEP és IGES tervezett. A tényleges támogatás formátumonkénti round-trip tesztet igényel.
+- `js/threeViewport.js`: létezik Three.js-alapú viewer, és van `updateGenericAsset()` útvonal; a bontó UI ezt adapterrel használja, nem készít második renderert. A viewer általános interakciós/pick/brush API-ja külön auditálandó.
+- `js/intelligentMeshRepair/` és `quality_assessment_engine/adapters/meshGeometryAdapter.js`: a QAE meglévő IMR `analyzeMeshPatterns()` elemzőt használ. A baseline topológiai diagnosztika többek között határéleket, non-manifold éleket, winding konfliktust, degenerált/duplikált lapokat és komponenseket jelez. Önmetszés, vékonyfal, falvastagság, túlnyúlás és nyomtató-kompatibilitás jelenleg explicit nem támogatott baseline területek.
+- `js/manufacturing/manufacturingWorkflow.js`: létezik preflight/estimate/export workflow, QAE gyártási értékelési adapterrel; a bontó modul ezt hívja, nem épít új gyártási pipeline-t.
+- `js/stlGenericExporter.js`, `js/threeMFGenericExporter.js`, `js/threeMFValidator.js`: meglévő generikus export- és 3MF-validációs belépési pontok. A bontási alkatrész/assembly round-trip és anyagmegőrzés még nem bizonyított.
+- `model_assembly_inspector_selector/core/assemblyDataContract.js`: létezik verziózott Assembly Contract v2. A dokumentált koordinátaegysége forrás-egység, míg Generic Asset mm-t követel; ezért adapter és explicit egységkonverziós szerződés szükséges. Nem vezetünk be párhuzamos Assembly modellt.
+- `js/undoManager.js`, `js/editorHistory.js`, `js/projectRepository.js`: meglévő history és projektmentési alapok; a bontási műveletek tranzakciós illesztése még szerződéses feladat.
+- `data/toolDirectory.json`: a tényleges navigációs katalógus; a két külön munkamódot itt kell elhelyezni a meglévő kategóriarendszerben. A `catalog.json` ettől külön, a generátor/alakzat oldali katalógus, nem a teljes eszközmenü.
+- `locales/hu.json`, `locales/en.json`: HU/EN lokalizációs állományok megvannak; az új kulcsok az F10-ben kerülnek be.
+
+### F0-ben rögzített termék- és architektúradöntések
+- Két külön felhasználói munkamód: geometriai modellbontás és színalapú modellbontás (AMS / No AMS).
+- Közös Model Splitting Core és közös szerkesztőeszközök; nincs külön, előzetes bontástípus-beállítás.
+- Kombinált bontás mindkét munkamódból elérhető.
+- AI opcionális szemantikai segéd; a geometriai/színrégió-elemzés, vágás, illesztés és validáció determinisztikus alapfolyamat.
+
+### Nyitott F0-feladatok / blokkolók
+- A korábban hivatkozott referenciavideók tartalma nem része ennek a forrásauditnak; a követelményjegyzéket a videók ténylegesen hozzáférhető fájljaiból kell véglegesíteni.
+- Futtatható helyi/CI környezetben a meglévő tesztek és releváns tesztparancsok végrehajtása, eredményük rögzítése.
+- `data/toolDirectory.json` pontos kategória- és item-ID-k, HU/EN címek és státuszok végleges ellenőrzése; jelenleg a katalógus a tényleges forrás, a régi `catalog.json` nem alkalmas a főmenü meghatározására.
+- Import/export adapterek szín-, UV-, normál-, textúra- és transform-megőrzésének célzott vizsgálata és tesztelése.
+- Assembly Contract v2 és Generic Asset mm egység közötti konverziós és hierarchia-adapter szerződés.
+- Jogtiszta fixture-készlet és reprodukálható referencia-eredmények létrehozása.
+
+### F0 elfogadási kapu
+F0 csak akkor zárható le, ha a fenti nyitott feladatokhoz bizonyíték (futtatott teszt, kódhivatkozás, fixture vagy elfogadott ADR) tartozik, és a fájlszintű függőségi térkép, kockázati jegyzék és adat-/műveleti szerződés egymással konzisztens.
 
 ## F1 – Mesh és szín import, diagnosztika
 - STL/3MF/OBJ/GLB import adapterek; anyag-, vertex color-, textúra- és objektumadat megőrzése.
