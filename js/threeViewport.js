@@ -368,40 +368,54 @@ export class ThreeViewport {
       throw new RangeError("LOD distance thresholds must be positive, finite and strictly increasing.");
     }
     const lod = new THREE.LOD();
+    const generatedGeometries = new Set();
     lod.name = "generic-asset-runtime-lod";
-    lod.addLevel(sourceGroup, 0);
-    const sourceMeshes = new Map(sourceGroup.children.map(object => [object.userData.assetMeshId, object]));
-    for (let levelIndex = 0; levelIndex < lodSet.levels.length; levelIndex++) {
-      const level = lodSet.levels[levelIndex];
-      const group = new THREE.Group();
-      group.name = String(level.id || "lod-" + (levelIndex + 1));
-      for (const assetMesh of level.asset.meshes) {
-        const sourceObject = sourceMeshes.get(assetMesh.id);
-        if (!sourceObject) throw new Error("LOD mesh id does not match source asset: " + assetMesh.id);
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(assetMesh.positions), 3));
-        geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(assetMesh.indices), 1));
-        if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(assetMesh.normals), 3));
-        else geometry.computeVertexNormals();
-        if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(assetMesh.uvs), 2));
-        if (assetMesh.transform) { geometry.applyMatrix4(new THREE.Matrix4().fromArray(assetMesh.transform)); geometry.computeVertexNormals(); }
-        if (assetMesh.triangleMaterials?.length) {
-          let active = Number(assetMesh.triangleMaterials[0]), start = 0;
-          for (let triangle = 1; triangle <= assetMesh.triangleMaterials.length; triangle++) {
-            const next = triangle < assetMesh.triangleMaterials.length ? Number(assetMesh.triangleMaterials[triangle]) : -1;
-            if (next !== active) { geometry.addGroup(start * 3, (triangle - start) * 3, active); start = triangle; active = next; }
-          }
-        } else geometry.addGroup(0, assetMesh.indices.length, 0);
-        const object = new THREE.Mesh(geometry, sourceObject.material);
-        object.name = sourceObject.name;
-        object.userData.assetMeshId = assetMesh.id;
-        object.castShadow = true;
-        object.receiveShadow = true;
-        group.add(object);
+    try {
+      lod.addLevel(sourceGroup, 0);
+      const sourceMeshes = new Map(sourceGroup.children.map(object => [object.userData.assetMeshId, object]));
+      for (let levelIndex = 0; levelIndex < lodSet.levels.length; levelIndex++) {
+        const level = lodSet.levels[levelIndex];
+        const group = new THREE.Group();
+        group.name = String(level.id || "lod-" + (levelIndex + 1));
+        for (const assetMesh of level.asset.meshes) {
+          const sourceObject = sourceMeshes.get(assetMesh.id);
+          if (!sourceObject) throw new Error("LOD mesh id does not match source asset: " + assetMesh.id);
+          const geometry = new THREE.BufferGeometry();
+          generatedGeometries.add(geometry);
+          geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(assetMesh.positions), 3));
+          geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(assetMesh.indices), 1));
+          if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(assetMesh.normals), 3));
+          else geometry.computeVertexNormals();
+          if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(assetMesh.uvs), 2));
+          if (assetMesh.transform) { geometry.applyMatrix4(new THREE.Matrix4().fromArray(assetMesh.transform)); geometry.computeVertexNormals(); }
+          if (assetMesh.triangleMaterials?.length) {
+            let active = Number(assetMesh.triangleMaterials[0]), start = 0;
+            for (let triangle = 1; triangle <= assetMesh.triangleMaterials.length; triangle++) {
+              const next = triangle < assetMesh.triangleMaterials.length ? Number(assetMesh.triangleMaterials[triangle]) : -1;
+              if (next !== active) { geometry.addGroup(start * 3, (triangle - start) * 3, active); start = triangle; active = next; }
+            }
+          } else geometry.addGroup(0, assetMesh.indices.length, 0);
+          const object = new THREE.Mesh(geometry, sourceObject.material);
+          object.name = sourceObject.name;
+          object.userData.assetMeshId = assetMesh.id;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          group.add(object);
+        }
+        lod.addLevel(group, thresholds[levelIndex]);
       }
-      lod.addLevel(group, thresholds[levelIndex]);
+      this.meshGroup.add(lod);
+    } catch (error) {
+      // A malformed LOD must never leave the viewer without its original mesh.
+      this.meshGroup.remove(lod);
+      for (const geometry of generatedGeometries) geometry.dispose();
+      while (sourceGroup.children.length) this.meshGroup.add(sourceGroup.children[0]);
+      this._activeLod = null;
+      this._lodSourceGroup = null;
+      this._lodRadius = null;
+      this._lodPixelThresholds = null;
+      throw error;
     }
-    this.meshGroup.add(lod);
     this._activeLod = lod;
     this._lodSourceGroup = sourceGroup;
     this._lodRadius = radius;
