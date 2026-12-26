@@ -33,7 +33,7 @@
 
 ## Parametrikus primitív generátorcsaládok (2026-12-26)
 - A közös registry négy új, verziózott schema-alapú generátort tartalmaz: `parametric-box`, `parametric-cylinder`, `parametric-sphere`, `parametric-cone`.
-- Mindegyik validált paramétereket fogad, mm-alapú Generic Assetet ad vissza, és metaadatban megőrzi a generátorazonosítót és a bemeneti paramétereket.
+- Mindegyik validált paramétereket fogad, mm-alapú Generic Assetet ad vissza, és metaadatban megőrzi a generátorazonosítót és a bemeneti paramétereket. Az asset builder a primitív csúcsokat összehegeszti, így a doboz, henger, gömb és kúp manifold ellenőrzésre alkalmas indexelt hálóként kerül ki.
 - Új API: `buildRegisteredGeneratorAsset(id, values)`; az Inspectorok számára a meglévő `mountRegisteredGeneratorParameterForm` közös formot biztosít.
 - A körfelbontás integer és tartományellenőrzött; a geometriai primitívek a meglévő `primitiveGeometry.js` motorral készülnek.
 - Regresszió: `tests/generator-modules.test.js` ellenőrzi a box/cylinder/sphere assetet, a paraméter-metaadatot és az érvénytelen méretek visszautasítását.
