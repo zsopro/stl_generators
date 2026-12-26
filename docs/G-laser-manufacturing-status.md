@@ -31,3 +31,13 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 - A visszaolvasás a gép és az anyag közül a szigorúbb teljesítménykorlátot alkalmazza, és külön ellenőrzi a raszteres útvonal tényleges sebességét/teljesítményét.
 - Regressziós teszt: `tests/toolpath-artifact-validator.test.js`, a `test:manufacturing` futtatási lánc része.
 - Ez szoftveres artifact-validáció; nem kapcsolódik géphez, nem ellenőrzi a fizikai burkolatot, elszívást vagy tűzvédelmi állapotot.
+
+## GRBL lézer postprocessor – első integráció
+- `js/manufacturing/postprocessors/grblLaserPostprocessor.js`: validált Manufacturing Job + Vector Document + Toolpath eredményből GRBL-kompatibilis XY G-code-ot állít elő.
+- Biztonságos modal kezdőállapot: `G21 G90 G17 G94 M5`; minden útvonal gyorsmenete előtt `M5`, vágás/gravírozás után lézer kikapcsolás; program végén `M5`, parkolás és `M30`.
+- A teljesítmény skálázásához kötelező explicit `sMax` érték; a postprocessor nem feltételezi a vezérlő `$30` beállítását.
+- Ellenőrzi a forrásobjektum- és művelethivatkozásokat, a sebesség/teljesítmény/menetszám gépprofil-korlátait, az XY koordináták és a munkaterület határait.
+- A raszter payloadot szándékosan blokkolja: raszter G-code-ot csak külön, pixeladatot és lézer-dinamikát kezelő, célvezérlőhöz tesztelt adapter adhat ki.
+- A `manufacturingExport.js` a szokásos gyártási preflight után `grbl.gcode` formátumban hívja. A négy operátori biztonsági visszaigazolás továbbra is kötelező.
+- Regresszió: `tests/grbl-laser-postprocessor.test.js`, a `test:manufacturing` script része.
+- Korlát: ez nem gépvezérlés és nem bizonyít GRBL firmware-/hardver-kompatibilitást. A tengelyirány, origin, homing, fókusz, air-assist, S-range és M-kódok tényleges gépen, felügyelet mellett validálandók. A postprocessor nem állítja, hogy a fizikai biztonsági reteszek működnek.
