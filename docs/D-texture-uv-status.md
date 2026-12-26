@@ -5,6 +5,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 ## Elkészült első implementációk
 
 - `js/texture/uvToolkit.js`: UV0 adatellenőrzés, tartomány, degenerált háromszögek, bounded háromszög-overlap audit.
+- `js/texture/uv2Atlas.js`: külön UV2/TEXCOORD_1 lightmap atlasz koordinátákat generál; a meglévő UV0-t megőrzi, és az eredmény glTF/GLB exporton átmegy. A jelenlegi per-face chart módszer sok seamet eredményez.
 - `js/texture/planarUvUnwrap.js`: hiányzó UV0 esetén determinisztikus, háromszögönkénti planar unwrap, majd atlaszcsomagolás. Ez biztonságos fallback, de minden háromszög külön sziget, így a textúra-folytonosságot nem őrzi meg.
 - `js/texture/uvIslandPacker.js`: UV-sziget felismerés a geometriai közös élek és folytonos UV-koordináták alapján; determinisztikus, paddinget tartó, tengelypárhuzamos befoglaló téglalapokon alapuló shelf packing.
 - A packer az island határokon csúcsokat duplikál, hogy az egymástól független szigetek UV-transzformációja ne írja felül a közös forráscsúcsot. A pozíciók, normálok, vertex színek, háromszögindexek és triangle material hivatkozások megmaradnak.
@@ -15,7 +16,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - Az automatikus unwrap jelenlegi fallbackje per-face planar: nem angle-based chart unwrap, minden háromszög külön sziget és seam. Nem alkalmas automatikusan folytonos, organikus textúrázásra.
 - A packing axis-aligned bounding rectangle shelf algoritmus, nem polygon packing; a helykihasználás nem optimális, a forgatás nincs bekapcsolva.
 - A padding UV atlasz koordinátaegységben értendő. Nem számol texel alapú paddinget vagy texture bleedinget.
-- Nem készít UV2/lightmap atlaszt, AO bake-et, irányított fény bake-et vagy környezeti megvilágítás bake-et.
+- Az UV2 koordináta-atlasz már generálható, de AO bake-et, irányított fény bake-et vagy környezeti megvilágítás bake-et még nem készít. A texel-szintű padding és bleeding-ellenőrzés továbbra hiányzik.
 - Az export OBJ + MTL ZIP-csomag; az OBJ a geometria, normál, UV és anyag-hozzárendelések megőrzésére szolgál. Textúrafájlok automatikus csomagolása továbbra nincs teljesen kezelve.
 - Nagy hálókra vonatkozó memória- és browser benchmark még szükséges.
 
@@ -23,7 +24,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 
 - `tests/uv-toolkit.test.js`
 - `tests/uv-island-packer.test.js`
-- `tests/planar-uv-unwrap.test.js`
+- `tests/planar-uv-unwrap.test.js`\n- `tests/uv2-atlas.test.js`
 - A `test:texture` script szintaxisellenőrzést és mindkét UV tesztcsomagot futtatja.
 
 A D szakasz ezért részben implementált; UV unwrap, UV2/lightmap és textúra bake nem jelölhető késznek.
