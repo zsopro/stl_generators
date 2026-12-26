@@ -106,3 +106,41 @@ test("PLY adapter writes valid binary little-endian records", async () => {
   assert.match(header, /element vertex 3/);
   assert.equal(result.metadata.faceCount, 1);
 });
+
+
+test("Three.js glTF and GLB adapters register in the shared Export Manager", async () => {
+  class Scene { constructor(){this.children=[];} add(item){this.children.push(item);} }
+  class Group extends Scene { constructor(){super();this.scale={setScalar:value=>{this.scaleValue=value;}};} }
+  class BufferGeometry { setAttribute(){} setIndex(){} addGroup(){} }
+  class Mesh { constructor(geometry,material){this.geometry=geometry;this.material=material;this.matrix={fromArray(){}};} }
+  class Material { constructor(options){Object.assign(this,options);} }
+  class Color { constructor(value){this.value=value;} }
+  class BufferAttribute { constructor(array,itemSize,normalized){Object.assign(this,{array,itemSize,normalized});} }
+  class Float32BufferAttribute extends BufferAttribute {}
+  class Uint8BufferAttribute extends BufferAttribute {}
+  class GLTFExporter {
+    parse(scene,onDone,onError,options){
+      try { onDone(options.binary ? new Uint8Array([1,2,3]).buffer : { asset:{version:"2.0"}, scenes:[{}] }); }
+      catch(error){onError(error);}
+    }
+  }
+  const { registerThreeGltfExporters } = await import("../js/exportManager.js");
+  const THREE={Scene,Group,BufferGeometry,Mesh,MeshStandardMaterial:Material,Color,Float32BufferAttribute,Uint8BufferAttribute};
+  const registered=registerThreeGltfExporters({THREE,GLTFExporter});
+  try {
+    assert.deepEqual(registered.map(item=>item.id),["gltf","glb"]);
+    assert.equal(getExportFormat("gltf").status,"available");
+    assert.equal(getExportFormat("glb").status,"available");
+    const asset=sampleAsset();
+    const gltf=await exportGenericAsset(asset,"gltf",{filename:"cube.gltf"});
+    const glb=await exportGenericAsset(asset,"glb",{filename:"cube.glb"});
+    assert.equal(gltf.filename,"cube.gltf");
+    assert.equal(glb.filename,"cube.glb");
+    assert.match(await gltf.blob.text(),/"version": "2.0"/);
+    assert.deepEqual([...new Uint8Array(await glb.blob.arrayBuffer())],[1,2,3]);
+    assert.equal(gltf.metadata.unitScale,0.001);
+  } finally {
+    unregisterExporter("gltf");
+    unregisterExporter("glb");
+  }
+});
