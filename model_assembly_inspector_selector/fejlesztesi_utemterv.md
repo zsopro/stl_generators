@@ -116,3 +116,13 @@ Branch: `feature/multicolor-3mf`
 
 ## Készültségi szabály
 Egy szakasz csak akkor jelölhető késznek, ha az implementáció, integráció, automatizált teszt és valós fájlos ellenőrzés is sikeres. A specifikáció vagy tesztfájl megléte önmagában nem jelent kész funkciót.
+
+
+## 2026-12-26 CI-visszajelzés és javítások
+
+- A MAIS validation futásban 44 tesztből 43 sikeres volt. Az egyetlen hiba a hibás kiterjesztésű OBJ tesztje volt: a parser a formátum-aláírás ellenőrzése előtt futott le, ezért parser-specifikus hiba jelent meg. Javítás: az `inspectAssembly` először ellenőrzi a fájl tartalmi aláírását és a kiterjesztést, és csak utána indítja az import adaptert.
+- A 3MF validátor numerikus erőforrásazonosító-ellenőrzésében talált hibás regex javítva.
+- A 3MF manifold ellenőrzés most az export 5 tizedesjegyű pontosságán koordináta szerint összehegeszti a duplikált facet-csúcsokat, így a triangle-soup STL eredetű hálók topológiája is ellenőrizhető.
+- A `test:mais` szintaxisellenőrzése kiterjed a `threeMFValidator.js` fájlra is.
+- A javításokat követő MAIS GitHub Actions futás (run 207) és az M09 Manufacturing Pipeline futás (run 1689) a legutóbbi ellenőrzéskor még sorban állt; sikeres eredményük még nem igazolt.
+- A külön 3D generator regression futásban M13 loft több külső kontúros tesztje továbbra is hibás (degenerált háromszög). Ez M0–M9 MAIS hatókörén kívüli, külön M13 javítási tétel; nem lett elrejtve vagy a teszt kikapcsolásával megkerülve.
