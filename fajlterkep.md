@@ -806,3 +806,14 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `model-splitting-studio/FAJLMAP_ES_KAPCSOLATOK.md` – Tervezett könyvtárstruktúra, meglévő modulfüggőségek és fájlbesorolási szabályok.
 
 **Státusz:** specifikációs; a fenti három dokumentum létezik, a tervezett forráskönyvtárak és algoritmusimplementációk még nem. A közös generikus asset, viewport, import/export, Mesh Repair, QAE és Manufacturing Pipeline szolgáltatásokat újra kell használni; duplikált Core nem készülhet.
+
+
+## Modellbontó és összeállító
+
+- `model-splitting-studio.html` / `model-splitting-studio.js`: két külön Háló-kategóriás belépési mód közös munkafelülettel.
+- `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus topológia, régiónövesztés, geometriai/szín szerinti régiók, manuális kijelölés, vágásisík-klippelés, kötésterv, kalibráció, exploded transzform, alkatrészkinyerés és assembly manifest.
+- `model-splitting-studio/core/ModelSplittingController.js`: közös módvezérlés, brush, Undo/Redo, alkatrész- és összeállítási műveletek.
+- `js/genericAssetAdapters.js`: importált hálók generikus adatmodellre alakítása.
+- `js/threeViewport.js`: Generic Asset face-picking és nem destruktív kijelölési overlay.
+- `tests/model-splitting-core.test.js`, `tests/model-splitting-controller.test.js`, `tests/browser/model-splitting-acceptance.spec.js`: algoritmus-, vezérlő- és böngészős tesztek.
+- `.github/workflows/model-splitting-core.yml`: célzott algoritmusmag-CI.
