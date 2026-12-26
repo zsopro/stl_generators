@@ -9,6 +9,7 @@ import { assessPortraitRelief } from "../../portrait-relief-studio/adapters/port
 
 export function registerBuiltInAssessmentAdapters(registry) {
   if (!registry || typeof registry.register !== "function") throw new TypeError("Érvényes QAE adapter-regiszter szükséges.");
+  if (typeof registry.list !== "function") throw new TypeError("A QAE adapter-regiszter list() függvénye szükséges.");
   const definitions = [
     { id: "m06.image-quality", version: 1, domain: "image.raster", description: "M06 raster metrics and profile thresholds",
       run: ({ image, options = {}, source = {}, context = {} }) => assessImageQuality(image, { ...options, ...context, source }) },
@@ -23,6 +24,9 @@ export function registerBuiltInAssessmentAdapters(registry) {
     { id: "portrait-relief.geometry", version: 1, domain: "geometry.portrait-relief", description: "Portrait Relief Studio mesh validation",
       run: ({ context = {}, ...input }) => assessPortraitRelief({ ...input, generatedAt: context.generatedAt }) }
   ];
+  const existing = new Set(registry.list().map(item => `${item.id}@${item.version}`));
+  const conflicts = definitions.map(item => `${item.id}@${item.version}`).filter(key => existing.has(key));
+  if (conflicts.length) throw new Error(`A beépített QAE adapterek regisztrációja nem atomi; ütköző verziók: ${conflicts.join(", ")}`);
   for (const definition of definitions) registry.register(definition);
   return registry;
 }
