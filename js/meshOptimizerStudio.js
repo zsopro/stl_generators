@@ -8,7 +8,7 @@ import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js"
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[];
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -94,10 +94,14 @@ async function optimize(action="cleanup"){
     const options=action==="decimate"?{targetRatio:.5,maxErrorMm:.05}:action==="generate-lods"?{levels:[{id:"lod1",targetRatio:.75,maxErrorMm:.025},{id:"lod2",targetRatio:.5,maxErrorMm:.05},{id:"lod3",targetRatio:.25,maxErrorMm:.1}]}:{};
     const result=await optimizeInWorker(sourceAsset,action,options);
     if(action==="generate-lods"){
-      optimizedAsset=result.levels[0].asset;
-      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");renderReport(result.levels[0].report);
-      setStatus("LOD elkészült: "+result.levels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
+      lodLevels=result.levels;
+      const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}));
+      selector.hidden=false;selector.disabled=false;selector.value=lodLevels[0].id;
+      optimizedAsset=lodLevels[0].asset;
+      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");renderReport(lodLevels[0].report);
+      setStatus("LOD szintek elkészültek. Válaszd ki, melyik szintet szeretnéd előnézetben megjeleníteni és exportálni: "+lodLevels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
     }else{
+      lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").value="";
       optimizedAsset=result.asset;renderAsset(optimizedAsset);
       updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
       setStatus(action==="decimate"?"Decimálás kész. A jelentés mutatja a tényleges csökkentést és mért csúcselmozdulást.":"Hálótisztítás kész. Az eredeti modell változatlan maradt.");
@@ -113,6 +117,7 @@ $("optimizerFile").addEventListener("change",event=>{const file=event.target.fil
 $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
 $("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
+$("lodLevelSelect").addEventListener("change",event=>{const level=lodLevels.find(item=>item.id===event.target.value);if(!level)return;optimizedAsset=level.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD: "+level.id);renderReport(level.report);setStatus("Kiválasztott LOD: "+level.id+". Ez a szint kerül exportálásra.");});
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
