@@ -77,3 +77,13 @@ test("brush geodesic radius bounds the selected region",()=>{
  const topology=core.buildMeshTopology(quadMesh());
  assert.deepEqual(core.growFaceRegion(topology,[0],{maxAngleDegrees:180,materialAware:false,maxGeodesicDistance:0.1}).faces,[0]);
 });
+
+test("heap-based region growing handles a larger connected grid deterministically",()=>{
+ const positions=[],indices=[],n=18;
+ for(let y=0;y<=n;y++)for(let x=0;x<=n;x++)positions.push(x,y,0);
+ const stride=n+1;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=y*stride+x,b=a+1,c=a+stride,d=c+1;indices.push(a,b,d,a,d,c);}
+ const topology=core.buildMeshTopology({positions,indices});
+ const result=core.growFaceRegion(topology,[0],{maxAngleDegrees:1,materialAware:false});
+ assert.equal(result.faces.length,n*n*2);
+});
