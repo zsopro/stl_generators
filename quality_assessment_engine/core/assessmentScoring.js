@@ -34,16 +34,19 @@ export function validateAssessmentCalibrationCertificate(certificate, profile) {
     certificate.profile?.version === profile?.version &&
     certificate.certificateId === expectedId &&
     nonEmpty(dataset?.id) && nonEmpty(dataset?.version) && sha256(dataset?.sha256) &&
-    Number.isSafeInteger(certificate.sampleCount) && Number.isSafeInteger(thresholds?.minSamples) &&
+    Number.isSafeInteger(certificate.sampleCount) && Number.isSafeInteger(thresholds?.minSamples) && thresholds.minSamples >= 1 &&
     certificate.sampleCount >= thresholds.minSamples &&
-    Number.isFinite(metrics?.accuracy) && Number.isFinite(metrics?.criticalRecall) &&
-    Number.isFinite(metrics?.criticalPrecision) && Number.isFinite(thresholds?.minAccuracy) &&
-    Number.isFinite(thresholds?.minCriticalRecall) && Number.isFinite(thresholds?.minCriticalPrecision) &&
-    metrics.accuracy >= thresholds.minAccuracy &&
-    metrics.criticalRecall >= thresholds.minCriticalRecall &&
+    Number.isFinite(metrics?.accuracy) && metrics.accuracy >= 0 && metrics.accuracy <= 1 &&
+    Number.isFinite(metrics?.criticalRecall) && metrics.criticalRecall >= 0 && metrics.criticalRecall <= 1 &&
+    Number.isFinite(metrics?.criticalPrecision) && metrics.criticalPrecision >= 0 && metrics.criticalPrecision <= 1 &&
+    Number.isFinite(thresholds?.minAccuracy) && thresholds.minAccuracy >= 0 && thresholds.minAccuracy <= 1 &&
+    Number.isFinite(thresholds?.minCriticalRecall) && thresholds.minCriticalRecall >= 0 && thresholds.minCriticalRecall <= 1 &&
+    Number.isFinite(thresholds?.minCriticalPrecision) && thresholds.minCriticalPrecision >= 0 && thresholds.minCriticalPrecision <= 1 &&
+    metrics.accuracy >= thresholds.minAccuracy && metrics.criticalRecall >= thresholds.minCriticalRecall &&
     metrics.criticalPrecision >= thresholds.minCriticalPrecision &&
-    metrics.criticalGroundTruthCount > 0 && Number.isFinite(metrics.scoreMae) &&
-    Number.isFinite(thresholds.maxScoreMae) && metrics.scoreMae <= thresholds.maxScoreMae &&
+    Number.isSafeInteger(metrics.criticalGroundTruthCount) && metrics.criticalGroundTruthCount > 0 &&
+    Number.isFinite(metrics.scoreMae) && metrics.scoreMae >= 0 &&
+    Number.isFinite(thresholds.maxScoreMae) && thresholds.maxScoreMae >= 0 && metrics.scoreMae <= thresholds.maxScoreMae &&
     nonEmpty(certificate.reviewerId) && Number.isFinite(Date.parse(certificate.approvedAt));
 }
 
