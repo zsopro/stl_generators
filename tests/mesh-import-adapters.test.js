@@ -153,3 +153,32 @@ test("Three.js adapter preserves vertex colors, UVs, normals and material groups
   assert.deepEqual(Array.from(mesh.triangleMaterials), [0,1]);
   assert.deepEqual(mesh.materials.map(item => item.name), ["Red", "Blue"]);
 });
+
+
+test("Generic Asset import adapter converts known source units to millimeters and retains assembly metadata", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: [0,0,0, 1,0,0, 0,1,0],
+    indices: [0,1,2],
+    unit: "meter",
+    assemblyParts: [{ id: "part-1", name: "Part 1", kind: "mesh" }],
+    coordinateSystem: "right-handed",
+    upAxis: "Y",
+    handedness: "right"
+  });
+  assert.deepEqual(Array.from(asset.meshes[0].positions), [0,0,0, 1000,0,0, 0,1000,0]);
+  assert.equal(asset.meshes[0].metadata.unitScaleToMm, 1000);
+  assert.deepEqual(asset.meshes[0].metadata.assemblyParts, [{ id: "part-1", name: "Part 1", kind: "mesh" }]);
+  assert.equal(asset.meshes[0].metadata.upAxis, "Y");
+});
+
+test("Generic Asset import adapter warns when source units are unknown", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: [0,0,0, 1,0,0, 0,1,0],
+    indices: [0,1,2],
+    unit: "unknown"
+  });
+  assert.equal(asset.meshes[0].metadata.unitAssumed, true);
+  assert.match(asset.meshes[0].metadata.importWarnings.join(" "), /mértékegysége ismeretlen/);
+});
