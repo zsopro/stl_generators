@@ -53,9 +53,14 @@ export function addSketchConstraint(sketch,constraint={}) {
  else for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
+ if(type==="concentric"){
+  const a=sketch.points.find(point=>point.id===normalized.centerA),b=sketch.points.find(point=>point.id===normalized.centerB);
+  if(!a.construction||!b.construction)throw new TypeError("M12: koncentrikus kényszerhez két konstrukciós körközéppont szükséges.");
+ }
  if(type==="tangent"){
   const pointById=id=>sketch.points.find(point=>point.id===id);
   const a=pointById(normalized.a),b=pointById(normalized.b),center=pointById(normalized.center),radial=pointById(normalized.radiusPoint);
+  if(!center.construction||!radial.contourId)throw new TypeError("M12: érintő kényszerhez konstrukciós körközéppont és kerületi pont szükséges.");
   const dx=b.x-a.x,dy=b.y-a.y,signed=dx*(center.y-a.y)-dy*(center.x-a.x);
   const lineLength=Math.hypot(dx,dy),radius=Math.hypot(radial.x-center.x,radial.y-center.y);
   if(lineLength<1e-9||radius<1e-9)throw new RangeError("M12: az érintő kényszerhez nem degenerált egyenes és körsugár szükséges.");
