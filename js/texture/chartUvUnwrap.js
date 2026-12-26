@@ -95,8 +95,8 @@ export function auditUvDistortion(mesh,{degenerateEpsilon=1e-12}={}){
   const area2=Math.abs((u[1][0]-u[0][0])*(u[2][1]-u[0][1])-(u[1][1]-u[0][1])*(u[2][0]-u[0][0]))/2;
   if(area3<=degenerateEpsilon)throw new Error("UV distortion audit cannot measure a degenerate source triangle.");
   if(area2<=degenerateEpsilon)degenerateUv++;
-  const angles3=[angle(l3[0],l3[2],l3[1]),angle(l3[1],l3[0],l3[2]),angle(l3[2],l3[1],l3[0])];
-  const angles2=[angle(l2[0],l2[2],l2[1]),angle(l2[1],l2[0],l2[2]),angle(l2[2],l2[1],l2[0])];
+  const angles3=[angle(l3[1],l3[0],l3[2]),angle(l3[2],l3[0],l3[1]),angle(l3[0],l3[1],l3[2])];
+  const angles2=[angle(l2[1],l2[0],l2[2]),angle(l2[2],l2[0],l2[1]),angle(l2[0],l2[1],l2[2])];
   const errors=angles3.map((value,i)=>Math.abs(value-angles2[i])*180/Math.PI);
   const localMax=Math.max(...errors);maxAngleError=Math.max(maxAngleError,localMax);totalAngleError+=errors.reduce((a,b)=>a+b,0);angleSamples+=3;
   triangles.push({triangle:f,areaScale:area2/area3,maxAngleErrorDegrees:localMax,degenerateUv:area2<=degenerateEpsilon});
