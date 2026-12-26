@@ -485,3 +485,16 @@ test("C optimizer generates selectable LOD levels and exports the selected level
  expect(download.suggestedFilename()).toMatch(/\.stl$/i);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C optimizer remains usable without horizontal overflow on phone and tablet viewports",async({page})=>{
+ for(const width of [360,768]){
+  await page.setViewportSize({width,height:900});
+  await page.goto("/mesh-optimizer.html");
+  await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
+  const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport);
+  await expect(page.locator("#optimizeButton")).toBeVisible();
+  await expect(page.locator("#lodButton")).toBeVisible();
+ }
+});
