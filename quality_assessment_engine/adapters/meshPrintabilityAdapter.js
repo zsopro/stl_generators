@@ -18,7 +18,7 @@ export function assessMeshPrintability(mesh,{
  const findings=checks.flatMap((check,index)=>check.findings.map(item=>({...item,sourceAssessment:check.domain,checkIndex:index})));
  const unitKnown=unit==="mm";
  if(!unitKnown)findings.push({id:"printability.unit-unconfirmed",category:"manufacturing",severity:"high",count:1,message:"A fizikai mértékegység nincs megerősítve; a falvastagsági küszöb nem értelmezhető megbízhatóan."});
- const incomplete=checks.some(x=>x.status==="incomplete"||!x.coverage.complete);
+ const incomplete=!unitKnown||checks.some(x=>x.status==="incomplete"||!x.coverage.complete);
  const blocked=checks.some(x=>x.status==="blocked");
  const warning=checks.some(x=>x.status==="warning")||!unitKnown;
  const status=blocked?"blocked":incomplete?"incomplete":warning?"warning":"pass";
