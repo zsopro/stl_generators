@@ -130,9 +130,10 @@ test("M13 loft supports multiple independent outer contours and parented holes",
     {id:"hole-left",role:"hole",parentRingId:"outer-left",points:[[-5*scale,-1*scale],[-5*scale,1*scale],[-3*scale,1*scale],[-3*scale,-1*scale]]},
     {id:"hole-right",role:"hole",parentRingId:"outer-right",points:[[3*scale,-1*scale],[3*scale,1*scale],[5*scale,1*scale],[5*scale,-1*scale]]}
   ]});
-  const mesh=buildLoftMesh([section(0),section(8,1.25)]);
+  const mesh=buildLoftMesh([section(0),{...section(8,1.25),rings:section(8,1.25).rings.slice().reverse()}]);
   assert.equal(mesh.validation.valid,true);
   assert.ok(mesh.volumeMm3>0);
+  assert.ok(Math.abs(mesh.volumeMm3-192)<1e-4,"both outer regions and both holes must be capped in their own ring groups");
   assert.equal(validateClosedTriangleMesh(mesh).valid,true);
 });
 
