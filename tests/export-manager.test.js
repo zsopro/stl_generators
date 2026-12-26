@@ -144,3 +144,12 @@ test("Three.js glTF and GLB adapters register in the shared Export Manager", asy
     unregisterExporter("glb");
   }
 });
+
+
+test("glTF export plan reports UV2 as a separate required capability",()=>{
+ const asset=createGenericAsset({id:"uv2-capability",meshes:[{positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uvs:[0,0,1,0,0,1],uv2:[0.1,0.1,0.9,0.1,0.1,0.9]}]});
+ const caps=getExportCapabilities(asset);
+ assert.equal(caps.hasUv2,true);
+ const plan=planExport(asset,"glb");
+ assert.ok(!plan.warnings.some(item=>item.includes("TEXCOORD_1")));
+});
