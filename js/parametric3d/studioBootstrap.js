@@ -21,6 +21,7 @@ import { createDefaultAssessmentAdapterRegistry } from "../../quality_assessment
 import { createAssessmentMonitor } from "../../quality_assessment_engine/core/assessmentMonitor.js";
 import { createIndexedDbAssessmentPersistence, createPersistentAssessmentMonitor } from "../../quality_assessment_engine/core/assessmentPersistence.js";
 import { renderAssessmentDashboard } from "../../quality_assessment_engine/ui/assessmentDashboardModel.js";
+import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../../quality_assessment_engine/core/assessmentFeedback.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -389,7 +390,14 @@ void offerRecovery();
 registerThreeGltfExporters();
 const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 exportManager.bind();
-window.parametric3DStudio=Object.freeze({getScene:()=>state.scene,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
+window.parametric3DStudio=Object.freeze({
+  getScene:()=>state.scene,
+  getAsset:()=>createGenericAssetFromParametricScene(state.scene),
+  recordAssessmentFeedback:feedback=>{
+    if(!qaeFeedbackStore)throw new Error("A tartós QAE visszajelzés-mentés nem érhető el ebben a böngészőben.");
+    return qaeFeedbackStore.record(createAssessmentFeedback(feedback));
+  }
+});
 
 const qaeProfileRegistry=createAssessmentProfileRegistry();
 qaeProfileRegistry.register({
@@ -411,6 +419,7 @@ try{
 const qaeApi=createQualityAssessmentApi({
   profileRegistry:qaeProfileRegistry,adapterRegistry:createDefaultAssessmentAdapterRegistry(),monitor:qaeMonitor
 });
+const qaeFeedbackStore=qaePersistence?createAssessmentFeedbackStore({append:qaePersistence.appendFeedback}):null;
 const qaeDialog=$("qaeAssessmentDialog"),qaeDashboard=$("qaeAssessmentDashboard");
 $("qaeAssessBtn")?.addEventListener("click",async()=>{
   if(!qaeDialog||!qaeDashboard)return;
