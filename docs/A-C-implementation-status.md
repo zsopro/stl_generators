@@ -50,7 +50,7 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - A decimálás nem QEM edge-collapse és nem curvature-aware remeshing. Nem ígér topológiai vagy manifold megőrzést olyan összevonásoknál, amelyek eltávolítanak háromszögeket.
 - A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
 - A közös ThreeViewport képernyőtér-alapú LOD-váltása implementált; az instancing és draw-call optimalizáció még nincs integrálva. A 3D Optimalizáló saját nézetében szintén van automatikus képernyőméret-alapú választás.
-- `meshImpostorBaker.js`: 4–32 nézetes átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít. Runtime billboard/depth/normal impostor és automatikus LOD-impostor csere még nincs.
+- `meshImpostorBaker.js`: 4–32 nézetes, Fibonacci-gömb mintavételezésű átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből; az azimutális és elevációs irányok a teljes gömböt lefedik. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít. Runtime billboard/depth/normal impostor és automatikus LOD-impostor csere még nincs.
 - Nagy hálókra vonatkozó memória- és teljesítménybenchmark még szükséges.
 
 ## Tesztelés és T14
