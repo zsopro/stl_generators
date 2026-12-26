@@ -56,7 +56,7 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
  let low=0,high=Math.min(1/(Math.max(...islands.map(x=>x.width))),1/(Math.max(...islands.map(x=>x.height)))),best=null;
  for(let i=0;i<maxBinaryIterations;i++){const mid=(low+high)/2,layout=packRectangles(islands,mid,padding);if(layout){low=mid;best=layout;}else high=mid;}
  if(!best)throw new Error("UV islands cannot be packed with the requested padding.");
- const positions=[],indices=[],uvs=[],uv2=mesh.uv2?[]:null,normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
+ const positions=[],indices=[],uvs=[],sourceVertexIndices=[],uv2=mesh.uv2?[]:null,normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
  const colorWidth=vertexColors?mesh.vertexColors.length/vertexCount:0,triangleMaterials=mesh.triangleMaterials?Array.from(mesh.triangleMaterials):null;
  const faceToIsland=new Map();for(const island of islands)for(const face of island.faces)faceToIsland.set(face,island);
  const vertexMap=new Map();
@@ -68,6 +68,7 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
    if(target===undefined){
     target=positions.length/3;vertexMap.set(key,target);
     positions.push(...mesh.positions.slice(source*3,source*3+3));
+    sourceVertexIndices.push(mesh.sourceVertexIndices?.[source]??source);
     if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));
     if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
     if(vertexColors)vertexColors.push(...mesh.vertexColors.slice(source*colorWidth,source*colorWidth+colorWidth));
@@ -77,7 +78,7 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
    indices.push(target);
   }
  }
- return Object.freeze({mesh:Object.freeze({...mesh,positions,indices,uvs,uv2,normals,vertexColors}),report:Object.freeze({
+ return Object.freeze({mesh:Object.freeze({...mesh,positions,indices,uvs,sourceVertexIndices,uv2,normals,vertexColors}),report:Object.freeze({
   islandCount:islands.length,sourceVertexCount:vertexCount,outputVertexCount:positions.length/3,triangleCount:indices.length/3,
   padding,scale:low,packed:true,atlasBounds:{minU:Math.min(...uvs.filter((_,i)=>i%2===0)),minV:Math.min(...uvs.filter((_,i)=>i%2===1)),maxU:Math.max(...uvs.filter((_,i)=>i%2===0)),maxV:Math.max(...uvs.filter((_,i)=>i%2===1))},
   limitations:["Existing UV islands are packed; this function does not generate UVs for meshes without UV0.","Axis-aligned bounding rectangles are used, so packing efficiency may be lower than rotated polygon packing.","Disconnected islands are vertex-split; vertex/normal/color attributes are duplicated at island boundaries."]
