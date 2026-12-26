@@ -26,7 +26,8 @@ export function unwrapPlanarFaces(mesh,{padding=.01,epsilon=1e-7}={}){
   for(let corner=0;corner<3;corner++){
    const source=ids[corner];positions.push(...p[corner]);indices.push(indices.length);
    uvs.push(...projected[corner]);
-   if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));\n   if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
+   if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));
+   if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
    if(vertexColors)vertexColors.push(...mesh.vertexColors.slice(source*colorWidth,source*colorWidth+colorWidth));
   }
  }
