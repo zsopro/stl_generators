@@ -650,3 +650,19 @@ test("M14 import workspace uses a real background worker and stays responsive on
  await expect(page.locator("#diagnosticSummary")).not.toContainText("Még nem futott");
  expect(pageErrors).toEqual([]);
 });
+
+test("F image, logo and text relief share the validated Generic Asset builder",async({page})=>{
+ await page.goto("/import.html");
+ const result=await page.evaluate(async()=>{
+  const {buildTextReliefAsset,buildImageReliefAsset}=await import("/js/imageReliefAssetBuilder.js");
+  const text=buildTextReliefAsset("M14",{fontSizePx:96,maxSide:256,widthMm:55,baseThicknessMm:2,reliefDepthMm:2,maxGridSize:64});
+  const canvas=document.createElement("canvas");canvas.width=32;canvas.height=32;
+  const context=canvas.getContext("2d");context.fillStyle="transparent";context.clearRect(0,0,32,32);
+  context.fillStyle="#111";context.fillRect(8,8,16,16);
+  const frame=context.getImageData(0,0,32,32);
+  const logo=buildImageReliefAsset({width:32,height:32,rgba:frame.data},{backgroundMode:"transparent",widthMm:40,maxGridSize:64});
+  return {textValid:text.report.status,textUnit:text.asset.unit,textTriangles:text.report.triangleCount,logoValid:logo.report.status,logoCutout:logo.report.cutoutDiagnostics.cutoutCellCount};
+ });
+ expect(result.textValid).toBe("pass");expect(result.textUnit).toBe("mm");expect(result.textTriangles).toBeGreaterThan(0);
+ expect(result.logoValid).toBe("pass");expect(result.logoCutout).toBeGreaterThan(0);
+});
