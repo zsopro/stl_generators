@@ -17,6 +17,8 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - Textúrák, assembly és anyagok tényleges megőrzésének exportált fájlokból történő visszaolvasásos ellenőrzése.
 - STEP/IGES natív B-rep konverzióhoz továbbra is valódi CAD kernel szükséges; mesh export nem nevezhető natív CAD-konverziónak.
 - Az adapter nélküli formátumok nem jelenhetnek meg támogatottként.
+- OBJ és PLY export/import round-trip tesztek futnak. A PLY importer most már az opcionális alfa-csatornát is visszaadja RGBA vertex színként; az importált PLY színkomponensek normalizált 0–1 tartományban vannak.
+- 3MF export/import round-trip teszt ellenőrzi a milliméteres geometriát és a háromszögönkénti anyagszínek megőrzését. A vertex színek 3MF Core kimenetben háromszög-anyag színekké átlagolódnak, tehát ez nem veszteségmentes vertex-color round-trip.
 
 ## B – 3D diagnosztika és minőségellenőrzés
 
