@@ -28,3 +28,7 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A tisztítás/decimálás közben a worker csúcs- és lapfeldolgozási progress eseményeket küld; LOD-nál a szintek progress értéke összeadódik.
 - A Playwright teszt egy STL fixture-t importál a 3D Optimalizálóba, majd a háttérszálas hálótisztítást is lefuttatja.
 - A teljesítmény/memória benchmark és a fizikai mobil eszközök maximális modellméret tesztje még nyitott.
+
+## 2026-12-26 – Generátor Inspector integráció
+- A M14 Playwright teszt a tényleges Studio oldalon ellenőrzi a Litofán minimális/maximális vastagság keresztmezős validációját, majd az érvényes módosítás újragenerálását.
+- A Dombormű Studio oldalon ellenőrzi, hogy az egyoldalas módra váltáskor a mirrorBack mező eltűnik.
