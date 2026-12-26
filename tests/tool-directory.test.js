@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const directory = JSON.parse(read("../data/toolDirectory.json"));
+const categories = new Map(directory.categories.map((category) => [category.id, category]));
+const allItems = directory.categories.flatMap((category) => category.items.map((item) => ({ ...item, categoryId: category.id })));
+
+test("tool directory has unique category and tool identifiers", () => {
+  assert.equal(categories.size, directory.categories.length, "duplicate category id");
+  const ids = allItems.map((item) => item.id);
+  assert.equal(new Set(ids).size, ids.length, "duplicate tool id");
+});
+
+test("3D optimization category is discoverable and its tools remain planned", () => {
+  const category = categories.get("optimization");
+  assert.ok(category, "missing 3D optimization category");
+  for (const id of ["impostor-generator", "lod-generator", "mesh-decimator", "scene-profiler", "asset-optimizer"]) {
+    const item = category.items.find((entry) => entry.id === id);
+    assert.ok(item, `missing optimization tool: ${id}`);
+    assert.equal(item.status, "planned", `${id} must not be advertised as live before implementation`);
+  }
+});
+
+test("origami is only a planned generator entry", () => {
+  const item = allItems.find((entry) => entry.id === "origami-papercraft");
+  assert.ok(item);
+  assert.equal(item.categoryId, "generators");
+  assert.equal(item.status, "planned");
+  assert.equal(item.href, undefined);
+});
+
+test("texture and conversion additions are catalogued under the correct categories", () => {
+  for (const id of ["baked-lighting", "texture-atlas-tools"]) {
+    assert.equal(allItems.find((item) => item.id === id)?.categoryId, "textures");
+  }
+  for (const id of ["convert-image", "convert-cad", "convert-3d-batch"]) {
+    assert.equal(allItems.find((item) => item.id === id)?.categoryId, "convert");
+  }
+});
+
+test("new categories and tools have English labels in all catalog-driven views", () => {
+  const sources = [
+    read("../js/toolDirectory.js"),
+    read("../js/workshopNavigation.js"),
+    read("../js/categoryPage.js"),
+    read("../js/toolPage.js")
+  ];
+  for (const source of sources) {
+    assert.match(source, /optimization\s*:\s*["']3D [Oo]ptimization["']/);
+    assert.match(source, /"impostor-generator"\s*:\s*"Impostor generator"/);
+    assert.match(source, /"origami-papercraft"\s*:\s*"Origami and papercraft"/);
+  }
+});
