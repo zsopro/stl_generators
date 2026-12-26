@@ -57,71 +57,82 @@
           "label": "Parametrikus 3D Studio",
           "desc": "Önálló 3D tervező munkatér alapprimitívekkel, pontos méretekkel és közvetlen objektumtranszformációval.",
           "status": "live",
-          "href": "parametric-3d-studio.html"
+          "href": "parametric-3d-studio.html",
+          "group": "Parametrikus tervezés"
         },
         {
           "id": "emboss",
           "label": "Dombormű",
           "desc": "Kép alapján kiemelt vagy süllyesztett dombormű készítése.",
           "status": "live",
-          "href": "studio.html?open=emboss"
+          "href": "studio.html?open=emboss",
+          "group": "Kép alapú 3D"
         },
         {
           "id": "lithophane",
           "label": "Litofán készítő",
           "desc": "Átvilágítható 3D kép készítése.",
           "status": "live",
-          "href": "studio.html?open=lithophane"
+          "href": "studio.html?open=lithophane",
+          "group": "Kép alapú 3D"
         },
         {
           "id": "portrait-relief-studio",
           "label": "Portré dombormű készítő",
           "desc": "Portréfotóból JavaScript-alapú mélységtérkép és réteges dombormű előkészítése, parametrikus kerettel és nyomtatható 3D kimenettel. AI nélkül működik; későbbi AI-bővítésre előkészítve.",
           "status": "live",
-          "href": "portrait-relief-studio/index.html"
+          "href": "portrait-relief-studio/index.html",
+          "group": "Kép alapú 3D"
         },
         {
           "id": "3d-text",
           "label": "3D szöveg és felirat",
           "desc": "Domború, vésett és ívelt 3D feliratok.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Feliratok és személyre szabás"
         },
         {
           "id": "keychains-nameplates",
           "label": "Kulcstartók és névtáblák",
           "desc": "Személyre szabható 3D kulcstartók és névtáblák több betűtípussal, méretezéssel és STL/3MF exporttal.",
           "status": "live",
-          "href": "keychain.html"
+          "href": "keychain.html",
+          "group": "Feliratok és személyre szabás"
         },
         {
           "id": "cutters-stamps",
           "label": "Kiszúrók és pecsétek",
           "desc": "Kép- és SVG-kontúrból készülő kiszúrók és nyomópecsétek.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Mintázás és formázás"
         },
         {
           "id": "texture-rollers",
           "label": "Mintázó hengerek",
           "desc": "Ismétlődő minták hengeres felületre tekerése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Mintázás és formázás"
         },
         {
           "id": "boxes-gears",
           "label": "Dobozok, fogaskerekek és mechanikák",
           "desc": "Parametrikus tárgyak, illesztések és mechanikai elemek.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Parametrikus tervezés"
         },
         {
           "id": "qr-braille",
           "label": "QR-kód és Braille generátor",
           "desc": "Tapintható és géppel olvasható 3D jelölések.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Jelölések"
         },
         {
           "id": "origami-papercraft",
           "label": "Origami és papermodellek",
           "desc": "Későbbi fejlesztési terület: hajtogatható papírmodellek, sablonok és papercraft generátorok. Jelenleg csak előkészített menüpont.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Papírmodellek – később"
         }
       ]
     },
@@ -134,37 +145,43 @@
           "id": "materials-library",
           "label": "Anyagkönyvtár és felületek",
           "desc": "Előnézeti anyagok, filament- és felületi megjelenések.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Anyagok és színezés"
         },
         {
           "id": "color-painting",
           "label": "Modell színezése",
           "desc": "Felületek és alkatrészek színezése, színcsoportok kezelése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Anyagok és színezés"
         },
         {
           "id": "uv-tools",
           "label": "UV és textúra-kezelés",
           "desc": "UV-koordináták és textúrák vizsgálata, szerkesztése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "UV és textúrák"
         },
         {
           "id": "engraving-patterns",
           "label": "Gravírozási minták",
           "desc": "Ismétlődő vektoros és raszteres gravírozási minták.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gravírozási minták"
         },
         {
           "id": "baked-lighting",
           "label": "Fény- és árnyéksütés",
           "desc": "Előre számított megvilágítás és árnyékinformációk textúrába sütése, atlaszokkal és mobilbarát felbontáskezeléssel.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Fény és árnyék"
         },
         {
           "id": "texture-atlas-tools",
           "label": "Textúra-atlasz készítő",
           "desc": "UV-alapú atlaszok, mipmap-biztos szélső kitöltés, albedo-, normál- és mélységi térképek kezelése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "UV és textúrák"
         }
       ]
     },
@@ -177,31 +194,36 @@
           "id": "impostor-generator",
           "label": "Impostor generátor",
           "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Megjelenítés-optimalizálás"
         },
         {
           "id": "lod-generator",
           "label": "LOD generátor",
           "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Geometriaoptimalizálás"
         },
         {
           "id": "mesh-decimator",
           "label": "Poligonszám-optimalizáló",
           "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Geometriaoptimalizálás"
         },
         {
           "id": "scene-profiler",
           "label": "Jelenet- és teljesítménydiagnosztika",
           "desc": "Háromszög-, draw call-, memória-, textúra- és renderelési költségek elemzése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Teljesítményvizsgálat"
         },
         {
           "id": "asset-optimizer",
           "label": "3D eszközoptimalizáló",
           "desc": "GLB/ glTF optimalizálás, tömörítés, textúraméretezés és attribútum-ellenőrzés.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Eszközoptimalizálás"
         }
       ]
     },
@@ -215,39 +237,37 @@
           "label": "Modell importálása és javítása",
           "desc": "STL és 3MF modellek importálása, diagnosztikája, konzervatív javítása és visszaellenőrzése.",
           "status": "live",
-          "href": "import.html"
-        },
-        {
-          "id": "mesh-repair",
-          "label": "3D Model Repair – hálójavítás",
-          "desc": "Diagnosztika, konzervatív javítás és visszaellenőrzés.",
-          "status": "live",
-          "href": "import.html"
+          "href": "import.html",
+          "group": "Import és javítás"
         },
         {
           "id": "mesh-convert",
           "label": "Hálóformátum-konverzió",
           "desc": "3D hálók átalakítása támogatott formátumok között.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Konverzió és ellenőrzés"
         },
         {
           "id": "mesh-thickness",
           "label": "Falvastagság és üregesítés",
           "desc": "Falvastagság-vizsgálat, üregesítés és vízelvezető nyílások.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Geometriai vizsgálat"
         },
         {
           "id": "mesh-section-layout",
           "label": "Metszetek és lapra fektetés",
           "desc": "Sík metszetek és 3D alkatrészek lézeres előkészítése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási előkészítés"
         },
         {
           "id": "model-splitting-studio",
           "label": "Modellbontó és összeállító",
           "desc": "Egy közös munkafelület geometriai és színalapú bontással, intelligens kijelöléssel, illesztéstervezéssel és gyártási ellenőrzéssel.",
           "status": "live",
-          "href": "model-splitting-studio.html"
+          "href": "model-splitting-studio.html",
+          "group": "Gyártási előkészítés"
         }
       ]
     },
@@ -260,37 +280,43 @@
           "id": "print-slicer",
           "label": "Saját 3D szeletelő és G-code generátor",
           "desc": "Saját FDM szeletelő rétegezéssel, falakkal, kitöltéssel, támaszokkal, gépprofilokkal és ellenőrzött G-code exporttal.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Szeletelés és G-code"
         },
         {
           "id": "print-preparation",
           "label": "Nyomtatási előkészítés",
           "desc": "Modellméretek, orientáció és gyártási ellenőrzések.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Nyomtatás előkészítése"
         },
         {
           "id": "print-calibration",
           "label": "Kalibrációs tesztek",
           "desc": "Hőmérséklet-, túlnyúlás-, tolerancia- és visszahúzási tesztek.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Kalibrációs tesztek"
         },
         {
           "id": "print-materials",
           "label": "Anyag- és filamentprofilok",
           "desc": "Filamentek és nyomtatási paraméterek rendszerezése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Anyagok és profilok"
         },
         {
           "id": "print-multicolor",
           "label": "Többszínű nyomtatás előkészítése",
           "desc": "AMS és szín szerinti gyártási munkafolyamatok.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Anyagok és profilok"
         },
         {
           "id": "print-fit-tests",
           "label": "Illesztési és mérettesztek",
           "desc": "Hézagok, tűrések és szerelhető kapcsolatok ellenőrzése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Kalibrációs tesztek"
         }
       ]
     },
@@ -303,44 +329,51 @@
           "id": "convert-3d",
           "label": "3D fájlkonverter",
           "desc": "STL, OBJ, 3MF, GLB/glTF és PLY formátumok.",
-          "status": "planned"
+          "status": "planned",
+          "group": "3D fájlkonverzió"
         },
         {
           "id": "convert-svg-dxf",
           "label": "SVG → DXF konverter",
           "desc": "SVG rajzok elemzése, geometriai előnézete és DXF R2000 exportja, részletes hibadiagnosztikával.",
           "status": "live",
-          "href": "svg-to-dxf.html"
+          "href": "svg-to-dxf.html",
+          "group": "2D és vektoros konverzió"
         },
         {
           "id": "convert-raster-vector",
           "label": "Raszter ↔ vektor",
           "desc": "PNG/JPG képek vektorizálása és raszterizálása.",
-          "status": "planned"
+          "status": "planned",
+          "group": "2D és vektoros konverzió"
         },
         {
           "id": "convert-pdf-eps",
           "label": "PDF és EPS eszközök",
           "desc": "Dokumentum- és vektorgrafikai import/export.",
-          "status": "planned"
+          "status": "planned",
+          "group": "2D és vektoros konverzió"
         },
         {
           "id": "convert-image",
           "label": "Képformátum-konvertáló",
           "desc": "Raszteres képek átalakítása, méretezése, színprofil- és alfaellenőrzése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "2D és vektoros konverzió"
         },
         {
           "id": "convert-cad",
           "label": "CAD-formátum konvertáló",
           "desc": "STEP, IGES és más CAD-formátumok adapteralapú beolvasása és exportja, a geometriai veszteségek jelzésével.",
-          "status": "planned"
+          "status": "planned",
+          "group": "CAD konverzió"
         },
         {
           "id": "convert-3d-batch",
           "label": "Kötegelt 3D konvertáló",
           "desc": "Több modell feldolgozása, formátumonkénti kompatibilitás-ellenőrzéssel és ZIP-kimenettel.",
-          "status": "planned"
+          "status": "planned",
+          "group": "3D fájlkonverzió"
         }
       ]
     },
@@ -353,25 +386,29 @@
           "id": "viewer-3d",
           "label": "3D modellnézegető",
           "desc": "3D fájlok megnyitása, forgatása, nagyítása és adatainak megtekintése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "3D modellek"
         },
         {
           "id": "viewer-svg-dxf",
           "label": "SVG / DXF nézegető",
           "desc": "Vektoros rajzok és rétegek áttekintése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "2D és vektoros fájlok"
         },
         {
           "id": "viewer-toolpaths",
           "label": "Útvonal- és sorrendnézegető",
           "desc": "Gyártási útvonalak és műveleti sorrend vizualizálása.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási adatok"
         },
         {
           "id": "viewer-gcode",
           "label": "G-code vizualizáló",
           "desc": "Gépi mozgások és munkaterület megjelenítése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási adatok"
         }
       ]
     },
@@ -384,87 +421,101 @@
           "id": "laser-studio",
           "label": "Lézer Studio – munkatér",
           "desc": "Gépágy-méret, mm-es koordináták, rács, vonalzók és objektumkezelés.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Munkatér és tervezés"
         },
         {
           "id": "laser-vector",
           "label": "Vektoros rajzoló és szerkesztő",
           "desc": "Milliméteres 2D vászon, alakzatok, görbék, csomópontok, rétegek, SVG import/export és szerkeszthető projektmentés.",
           "status": "live",
-          "href": "laser-vector.html"
+          "href": "laser-vector.html",
+          "group": "Munkatér és tervezés"
         },
         {
           "id": "laser-text",
           "label": "Lézeres szöveg és felirat",
           "desc": "Betűtípusok, körív menti szöveg és vektoros útvonalak.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Munkatér és tervezés"
         },
         {
           "id": "laser-raster",
           "label": "Gyors képelőkészítés – varázsló",
           "desc": "Egyszerű, lépésenkénti képelőkészítés automatikus és kézi finomhangolással, élő előnézettel és PNG-exporttal.",
           "status": "live",
-          "href": "laser-image-wizard.html"
+          "href": "laser-image-wizard.html",
+          "group": "Képelőkészítés"
         },
         {
           "id": "laser-vectorize",
           "label": "Kontúrkövetés és vektorizálás",
           "desc": "Képekből szerkeszthető kontúrok és útvonalak kinyerése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Képelőkészítés"
         },
         {
           "id": "laser-layers",
           "label": "Réteg- és műveletkezelő",
           "desc": "Gravírozás, jelölés és vágás rétegek szerinti kezelése.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási beállítások"
         },
         {
           "id": "laser-parameters",
           "label": "Lézerparaméterek",
           "desc": "Sebesség, teljesítmény, menetszám, DPI és vezérlőfüggő beállítások.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási beállítások"
         },
         {
           "id": "laser-materials",
           "label": "Anyagkönyvtár és tesztmátrix",
           "desc": "Anyagprofilok és összehasonlítható sebesség/teljesítmény tesztek.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási beállítások"
         },
         {
           "id": "laser-layout",
           "label": "Elrendezés és anyagkihasználás",
           "desc": "Kiosztás, forgatás, nesting és maradékanyag-kezelés.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási előkészítés"
         },
         {
           "id": "laser-kerf",
           "label": "Kerf és illesztés kompenzáció",
           "desc": "Kontúreltolás, mikrohidak, fülek és illesztési hézagok.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási előkészítés"
         },
         {
           "id": "laser-machine",
           "label": "Gép- és munkadarab-profilok",
           "desc": "Gépágy, origó, fókusz, munkadarab és forgótengely paraméterek.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Gyártási beállítások"
         },
         {
           "id": "laser-simulation",
           "label": "Útvonal-előnézet és szimuláció",
           "desc": "Műveleti sorrend, keretezés és becsült feldolgozási idő.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Kimenet és ellenőrzés"
         },
         {
           "id": "laser-export",
           "label": "Gépkimenet és G-code export",
           "desc": "Saját lézeres útvonal- és G-code generátor, vezérlőprofilok, szimuláció és független kimenetellenőrzés.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Kimenet és ellenőrzés"
         },
         {
           "id": "laser-generators",
           "label": "Lézervágási generátorok",
           "desc": "Ujjillesztéses dobozok, táblák, sablonok, díszek és kirakók.",
-          "status": "planned"
+          "status": "planned",
+          "group": "Generátorok"
         }
       ]
     }
