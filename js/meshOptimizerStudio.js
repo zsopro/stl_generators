@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { importAny3DModel } from "./meshImportAdapters.js";
+import { importMeshInWorker } from "./meshImportWorkerClient.js";
 import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.js";
 import { generateMeshLods } from "./meshLodGenerator.js";
@@ -9,7 +9,7 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,currentModelBounds=null,activeLodId=null,autoLod=false;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -105,17 +105,17 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
-  setStatus("Fájl betöltése és formátumvizsgálat…");
+  if(busy)return;busy=true;importController=new AbortController();$("cancelImportButton").disabled=false;$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Fájl ellenőrzése";$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
+  setStatus("Háttérszálas fájlbetöltés és formátumvizsgálat…");
   try{
-    const imported=await importAny3DModel(file);importedMesh=imported.mesh;
+    const imported=await importMeshInWorker(file,{}, {signal:importController.signal,onProgress:message=>{$("optimizerProgress").value=message.progress??0;$("optimizerProgressLabel").textContent=[message.stage,message.detail].filter(Boolean).join(" · ");setStatus((message.stage||"Importálás")+" · "+(message.progress??0)+"%");}});importedMesh=imported.mesh;
     sourceAsset=createAssetFromImportedMesh(importedMesh,{id:"optimizer-source",name:file.name});
     renderAsset(sourceAsset);updateCounts(sourceAsset,"Betöltve");
     const notes=imported.warnings?.length?" Figyelmeztetés: "+imported.warnings.join(" "):"";
     setStatus("Sikeres import: "+file.name+"."+notes);
     $("optimizeButton").disabled=false;$("decimateButton").disabled=false;$("lodButton").disabled=false;
-  }catch(error){setStatus("Import hiba: "+(error.message||String(error)),true);$("vertexCount").textContent="–";$("triangleCount").textContent="–";$("modelFormat").textContent="–";}
-  finally{busy=false;}
+  }catch(error){setStatus(error.name==="AbortError"?"Az importálás megszakítva.":"Import hiba: "+(error.message||String(error)),error.name!=="AbortError");$("vertexCount").textContent="–";$("triangleCount").textContent="–";$("modelFormat").textContent="–";}
+  finally{busy=false;importController=null;$("cancelImportButton").disabled=true;$("optimizerProgressWrap").hidden=true;}
 }
 async function optimize(action="cleanup"){
   if(!sourceAsset||busy)return;
@@ -152,6 +152,7 @@ $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
 $("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
 $("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
+$("cancelImportButton").addEventListener("click",()=>importController?.abort());
 
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
