@@ -37,6 +37,30 @@ function normalizeVertexColors(colors) {
   return max <= 1 ? values.map(value => value * 255) : values;
 }
 
+
+function transformNormals(normals, matrix) {
+  if (!normals || matrix?.length !== 16) return normals;
+  const a=matrix[0], b=matrix[4], c=matrix[8];
+  const d=matrix[1], e=matrix[5], f=matrix[9];
+  const g=matrix[2], h=matrix[6], i=matrix[10];
+  const A=e*i-f*h, B=f*g-d*i, C=d*h-e*g;
+  const D=c*h-b*i, E=a*i-c*g, F=b*g-a*h;
+  const G=b*f-c*e, H=c*d-a*f, I=a*e-b*d;
+  const determinant=a*A+b*B+c*C;
+  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) {
+    throw new Error("Three.js adapter: cannot transform normals through a singular world matrix.");
+  }
+  const inverseDeterminant=1/determinant, output=new Float32Array(normals.length);
+  for(let offset=0;offset<normals.length;offset+=3){
+    let x=(A*normals[offset]+B*normals[offset+1]+C*normals[offset+2])*inverseDeterminant;
+    let y=(D*normals[offset]+E*normals[offset+1]+F*normals[offset+2])*inverseDeterminant;
+    let z=(G*normals[offset]+H*normals[offset+1]+I*normals[offset+2])*inverseDeterminant;
+    const length=Math.hypot(x,y,z)||1;
+    output[offset]=x/length;output[offset+1]=y/length;output[offset+2]=z/length;
+  }
+  return output;
+}
+
 function copyOptionalMeshAttributes(mesh) {
   return {
     normals: mesh.normals || null,
@@ -111,13 +135,13 @@ export function createAssetFromThreeObject(root, options = {}) {
       throw new Error("Three.js adapter: mesh index count must contain complete triangles.");
     }
     const materialList = Array.isArray(object.material) ? object.material : [object.material];
-    const materials = materialList.filter(Boolean).map(material => {
-      const color = material.color?.getHexString?.();
+    const materials = materialList.map(material => {
+      const color = material?.color?.getHexString?.();
       return {
-        name: material.name || "Material",
+        name: material?.name || "Material",
         color: color ? "#" + color : "#B8C0CC",
-        opacity: Number.isFinite(material.opacity) ? material.opacity : 1,
-        transparent: material.transparent === true
+        opacity: Number.isFinite(material?.opacity) ? material.opacity : 1,
+        transparent: material?.transparent === true
       };
     });
     const triangleMaterials = new Uint32Array(indices.length / 3);
@@ -143,9 +167,9 @@ export function createAssetFromThreeObject(root, options = {}) {
       : null;
     const normalAttribute = geometry.getAttribute("normal");
     const normals = normalAttribute
-      ? Float32Array.from(Array.from({ length: normalAttribute.count }, (_, index) => [
+      ? transformNormals(Float32Array.from(Array.from({ length: normalAttribute.count }, (_, index) => [
           normalAttribute.getX(index), normalAttribute.getY(index), normalAttribute.getZ(index)
-        ]).flat())
+        ]).flat()), matrix)
       : null;
     meshes.push({
       id: object.name || `three-mesh-${meshes.length + 1}`,
