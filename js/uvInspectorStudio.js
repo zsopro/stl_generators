@@ -4,6 +4,7 @@ import { analyzeUvLayout } from "./texture/uvToolkit.js";
 import { packUvIslands } from "./texture/uvIslandPacker.js";
 import { unwrapPlanarFaces } from "./texture/planarUvUnwrap.js";
 import { unwrapUvLscm } from "./texture/lscmUvUnwrap.js";
+import { auditUvDistortion } from "./texture/chartUvUnwrap.js";
 import { generateUv2Atlas } from "./texture/uv2Atlas.js";
 import { bakeDirectionalLightmap } from "./texture/lightmapBaker.js";
 import { bakeAmbientOcclusionLightmap } from "./texture/ambientOcclusionBaker.js";
@@ -107,8 +108,9 @@ $("uvLscm").addEventListener("click",()=>{
   const meshes=results.map((result,index)=>({...asset.meshes[index],uvs:result.mesh.uvs}));
   asset=createGenericAsset({id:asset.id+"-lscm",name:asset.name+" – LSCM UV",source:{...asset.source,type:"uv-lscm",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uvLscm:results.map(result=>result.report)}});
   renderResult(asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)})));
-  const iterations=results.reduce((sum,result)=>sum+result.report.iterations,0);
-  status("LSCM kész: "+results.length+" mesh, "+iterations+" összes solver iteráció. A jelentés jelzi a degenerált vagy megfordult UV-háromszögeket.");
+  const iterations=results.reduce((sum,result)=>sum+result.report.iterations,0),distortion=asset.meshes.map(mesh=>auditUvDistortion(mesh));
+  const maxAngle=Math.max(0,...distortion.map(item=>item.maxAngleErrorDegrees));
+  status("LSCM kész: "+results.length+" mesh, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. A jelentés jelzi a degenerált vagy megfordult UV-háromszögeket.");
   $("uvResultStatus").textContent="LSCM konformális unwrap";
   $("uvExport").disabled=false;
  }catch(error){status("LSCM unwrap nem alkalmazható erre a mesh-re: "+(error.message||String(error))+". Használd a chart/per-face unwrap módot, vagy bontsd a modellt külön disk chartokra.",true);}
