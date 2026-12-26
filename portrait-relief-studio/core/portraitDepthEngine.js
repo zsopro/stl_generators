@@ -77,7 +77,9 @@ function edgeAwareSmooth(values, width, height, amount, radius = 2, featureProte
       sum += neighbor * weight; weights += weight;
     }
     const filtered = weights ? sum / weights : center;
-    const protection = featureProtection?.[index] ?? 0;\n    const localStrength = strength * (1 - protection / 255 * clamp(protectionStrength, 0, 100) / 100);\n    output[index] = center * (1 - localStrength) + filtered * localStrength;
+    const protection = featureProtection?.[index] ?? 0;
+    const localStrength = strength * (1 - protection / 255 * clamp(protectionStrength, 0, 100) / 100);
+    output[index] = center * (1 - localStrength) + filtered * localStrength;
   }
   return output;
 }
