@@ -67,6 +67,8 @@ test("S12 adapter registry versions extensions and enforces domain contracts",as
  registry.register({id:"mesh.adapter",version:1,domain:"geometry.mesh",run:async()=>assessment()});
  assert.equal(registry.get("mesh.adapter").version,1);
  assert.equal((await registry.run("mesh.adapter",{})).domain,"geometry.mesh");
+ const detachedRun=registry.run;
+ assert.equal((await detachedRun("mesh.adapter",{})).domain,"geometry.mesh");
  assert.throws(()=>registry.register({id:"mesh.adapter",version:1,domain:"geometry.mesh",run:()=>assessment()}),/már regisztrálva/);
  registry.register({id:"bad.adapter",version:1,domain:"image.raster",run:async()=>assessment()});
  await assert.rejects(registry.run("bad.adapter",{}),/domainje/);
