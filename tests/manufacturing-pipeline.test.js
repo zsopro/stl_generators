@@ -169,6 +169,8 @@ test("M09 GRBL G-code export runs only after laser preflight and records control
  assert.match(result.content,/M3 S400/);
  assert.equal(result.metadata.postprocessor,"grbl-laser-v1");
  assert.equal(result.metadata.sMax,1000);
+ assert.equal(result.metadata.readbackValidation.valid,true);
+ assert.equal(result.metadata.readbackValidation.laserOffAtEnd,true);
  await assert.rejects(()=>exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
   payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"grbl.gcode",postprocessorOptions:{sMax:1000}}),/nem exportálható/);
 });
