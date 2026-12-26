@@ -526,8 +526,39 @@ export class ThreeViewport {
       const message = this.containerEl.querySelector("div");
       if (message) {
         const detail = document.createElement("div");
-        detail.textContent = `${String(this.lastGenericAsset.name || "3D modell")} – ${this.lastGenericAsset.meshes.length} háló`;
+        detail.textContent = `${String(this.lastGenericAsset.name || "3D modell")} – ${this.lastGenericAsset.meshes.length} háló · 2D vetített előnézet`;
         message.appendChild(detail);
+      }
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const vertices = [], faces = [];
+      for (const mesh of this.lastGenericAsset.meshes) {
+        const base = vertices.length;
+        for (let i=0;i<mesh.positions.length;i+=3) vertices.push([mesh.positions[i],mesh.positions[i+1],mesh.positions[i+2]]);
+        for (let i=0;i<mesh.indices.length;i+=3) faces.push([base+mesh.indices[i],base+mesh.indices[i+1],base+mesh.indices[i+2]]);
+      }
+      if (!vertices.length || !faces.length) return;
+      const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+      for(const p of vertices)for(let a=0;a<3;a++){min[a]=Math.min(min[a],p[a]);max[a]=Math.max(max[a],p[a]);}
+      const span=max.map((v,i)=>Math.max(v-min[i],1e-6));
+      const project=p=>[
+        (p[0]-min[0])/span[0] - (p[2]-min[2])/span[2]*0.42,
+        (p[1]-min[1])/span[1] + (p[2]-min[2])/span[2]*0.28
+      ];
+      const projected=vertices.map(project);
+      const px=projected.map(p=>p[0]),py=projected.map(p=>p[1]);
+      const bounds={minX:Math.min(...px),maxX:Math.max(...px),minY:Math.min(...py),maxY:Math.max(...py)};
+      const scale=Math.min((canvas.width-36)/Math.max(bounds.maxX-bounds.minX,1e-6),(canvas.height-36)/Math.max(bounds.maxY-bounds.minY,1e-6));
+      const offsetX=(canvas.width-(bounds.maxX-bounds.minX)*scale)/2,offsetY=(canvas.height-(bounds.maxY-bounds.minY)*scale)/2;
+      const screen=p=>[offsetX+(p[0]-bounds.minX)*scale,canvas.height-offsetY-(p[1]-bounds.minY)*scale];
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle="#101827";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.lineWidth=Math.max(0.45,Math.min(1.2,canvas.width/300));
+      for(const face of faces){
+        const points=face.map(i=>screen(projected[i]));
+        ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);ctx.lineTo(points[1][0],points[1][1]);ctx.lineTo(points[2][0],points[2][1]);ctx.closePath();
+        ctx.fillStyle="rgba(148,163,184,0.12)";ctx.fill();ctx.strokeStyle="rgba(147,197,253,0.38)";ctx.stroke();
       }
       return;
     }
