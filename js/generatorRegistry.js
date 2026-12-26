@@ -50,7 +50,7 @@ addBuiltIn({
     {key:"reliefDepthMm",label:"Domborítás mélysége",type:"number",min:0,max:10,default:2.2,unit:"mm"},
     {key:"twoSided",label:"Kétoldalas dombormű",type:"boolean",default:true},
     {key:"mirrorBack",label:"Hátoldal tükrözése",type:"boolean",default:true,visibleWhen:{twoSided:true}},
-    {key:"invertRelief",type:"boolean",default:false}
+    {key:"invertRelief",label:"Domborítás invertálása",type:"boolean",default:false}
   ]},
   engine: "legacy-studio", assetAdapter: "studio-model-v1",
   buildHeightData: buildEmbossHeightData, renderInspector: renderEmbossInspector
