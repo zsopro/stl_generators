@@ -3,7 +3,7 @@ import {unwrapPlanarFaces} from "./planarUvUnwrap.js";
  * Current deterministic fallback uses one planar chart per triangle; it avoids UV0 edits
  * and documents the seam-heavy tradeoff. This creates coordinates only, not baked lighting.
  */
-export function generateUv2Atlas(mesh,{padding=.01}={}){
+export function generateUv2Atlas(mesh,{padding=.04}={}){
  const unwrapped=unwrapPlanarFaces(mesh,{padding});
  const uv0=mesh.uvs?[]:null;
  if(uv0)for(let face=0;face<mesh.indices.length/3;face++)for(let corner=0;corner<3;corner++){
