@@ -4,10 +4,10 @@ import {validateOperation} from "../vector/operationModel.js";
 
 const MAX_ARTIFACT_BYTES=25*1024*1024;
 const issue=(code,message)=>({code,message,severity:"error"});
-async function readInput(input){
+async function readInput(input,maxBytes){
  if(typeof input==="string")return input;
  if(input&&typeof input.text==="function"){
-  if(Number.isFinite(input.size)&&input.size>MAX_ARTIFACT_BYTES)throw new RangeError("Toolpath artifact exceeds the 25 MiB validation limit.");
+  if(Number.isFinite(input.size)&&input.size>maxBytes)throw new RangeError("Toolpath artifact exceeds the configured byte limit.");
   return input.text();
  }
  if(input&&typeof input==="object")return input;
@@ -18,12 +18,16 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
  const errors=[],warnings=[];
  let artifact;
  try{
-  const raw=await readInput(input);
+  const raw=await readInput(input,maxBytes);
   if(typeof raw==="string"){
    const bytes=new TextEncoder().encode(raw).byteLength;
    if(!Number.isInteger(maxBytes)||maxBytes<1||bytes>maxBytes)throw new RangeError("Toolpath artifact exceeds the configured byte limit.");
    artifact=JSON.parse(raw);
-  }else artifact=raw;
+  }else {
+   const bytes=new TextEncoder().encode(JSON.stringify(raw)).byteLength;
+   if(!Number.isInteger(maxBytes)||maxBytes<1||bytes>maxBytes)throw new RangeError("Toolpath artifact exceeds the configured byte limit.");
+   artifact=raw;
+  }
  }catch(error){return {valid:false,errors:[issue("artifact.read-failed",error.message||String(error))],warnings};}
  if(!artifact||typeof artifact!=="object"||Array.isArray(artifact))errors.push(issue("artifact.invalid","A toolpath artifact must be a JSON object."));
  if(artifact?.schemaVersion!==1)errors.push(issue("artifact.version","Unsupported toolpath artifact schema version."));
