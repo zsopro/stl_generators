@@ -831,3 +831,4 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/toolPage.js` – [MÓDOSÍTOTT] Új kategória és modulok angol nevei az eszköz-előnézeti oldalon.
 - Meglévő újrahasználandó modulok: `js/keychain.js`, `js/generatorRegistry.js`, `js/generators/emboss/*`, `js/generators/lithophane/*`, `portrait-relief-studio/*`, `parametric-3d-studio/*`, `js/meshImportAdapters.js`, `js/meshRepair.js`, `js/threeMFExporter.js`, `js/threeMFValidator.js`, `js/threeViewport.js`.
 - Új célmodulok csak az architektúra- és fájltérkép-dokumentum szerinti audit után hozhatók létre; a célútvonalak még nem létező fájlokat jelölnek.
+\n- `tests/tool-directory.test.js` – [ÚJ] A 3D eszközkatalógus kategória-, egyediség-, státusz- és lokalizációs regressziós tesztje.\n- `package.json` – [MÓDOSÍTOTT] A `test:tool-directory` futtatása a platform UI tesztcsomag részeként.\n
