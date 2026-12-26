@@ -9,7 +9,7 @@ import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
-let asset=null,controller=null,cutResult=null,sourceName="modell";
+let asset=null,controller=null,cutResult=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")||"geometry";
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function active(){return !!controller;}
@@ -34,13 +34,14 @@ function showPlan(){
 $("modelFile").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;status("Modell importálása…");
  try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{name:file.name,meshId:"imported-mesh"});sourceName=file.name.replace(/\.[^.]+$/,"");
- controller=new ModelSplittingController(asset);cutResult=null;viewer.updateGenericAsset(asset);refresh();
+ controller=new ModelSplittingController(asset);controller.setMode(selectedMode);cutResult=null;viewer.updateGenericAsset(asset);const bounds=controller.activeMesh.bounds;if(bounds)$("cutOffset").value=((bounds.min[0]+bounds.max[0])/2).toFixed(3);if(selectedMode!=="manual")showPlan();else refresh();
  status("Import sikeres. "+(imported.warnings||[]).join(" "),"ms-good");
  }catch(error){status("Importhiba: "+error.message,"ms-warning");}
 });
 document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
- if(!controller)return;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
- controller.setMode(button.dataset.mode);if(button.dataset.mode!=="manual")showPlan();else status("Manuális mód: kattints a felületre az intelligens ecset használatához.");
+ selectedMode=button.dataset.mode;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
+ if(!controller){status("A kiválasztott munkamód: "+selectedMode+". Tölts be egy modellt.");return;}
+ controller.setMode(selectedMode);if(selectedMode!=="manual")showPlan();else status("Manuális mód: kattints a felületre az intelligens ecset használatához.");
 }));
 $("suggest").addEventListener("click",showPlan);
 $("makeRegion").addEventListener("click",()=>{try{controller.createRegionFromSelection();viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);refresh();status("A kijelölt felületekből új alkatrész készült.");}catch(e){status(e.message,"ms-warning");}});
