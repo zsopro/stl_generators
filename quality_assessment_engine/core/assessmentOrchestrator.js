@@ -1,0 +1,69 @@
+/** Magyar fejlesztési megjegyzés: determinisztikus ellenőrzések futtatása egységes QAE borítékba.
+ * Az ellenőrzések sorrendje a regisztráció sorrendje. Hiba esetén nincs hamis PASS.
+ */
+import { createAssessmentResult } from "./assessmentResult.js";
+import { createAssessmentContext } from "./assessmentContext.js";
+import { validateAssessmentRequest, assertAssessmentResult } from "../api/assessmentContracts.js";
+
+function statusFor(results, failed) {
+  if (failed || results.some(result => result.status === "incomplete")) return "incomplete";
+  if (results.some(result => result.status === "blocked")) return "blocked";
+  if (results.some(result => result.status === "warning")) return "warning";
+  return "pass";
+}
+
+export async function runAssessment(request = {}) {
+  const validation = validateAssessmentRequest(request);
+  if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
+  const context = createAssessmentContext(request);
+  const checks = request.checks || [];
+  const results = [];
+  const failures = [];
+  for (const check of checks) {
+    try {
+      const result = assertAssessmentResult(await check.run(Object.freeze({ ...context, checkId: check.id })));
+      results.push(result);
+    } catch (error) {
+      failures.push({ id: check.id, message: error instanceof Error ? error.message : "Ismeretlen ellenőrzési hiba." });
+    }
+  }
+  const findings = results.flatMap(result => result.findings.map(finding => ({
+    ...finding, sourceDomain: result.domain, sourceAssessmentId: result.assessmentId
+  })));
+  for (const failure of failures) findings.push({
+    id: `qae-check-failed:${failure.id}`, category: "system", severity: "high", count: 1,
+    message: `Az ellenőrzés nem fejeződött be: ${failure.id}`,
+    evidence: { reason: failure.message }
+  });
+  const expected = checks.length;
+  const completed = results.length;
+  const complete = failures.length === 0 && results.every(result => result.coverage.complete);
+  const status = statusFor(results, failures.length > 0);
+  return createAssessmentResult({
+    assessmentId: context.assessmentId,
+    generatedAt: context.generatedAt,
+    domain: context.domain,
+    profileId: context.profile.id,
+    profileVersion: context.profile.version,
+    source: { ...context.source, engineVersion: context.engineVersion, checkIds: checks.map(check => check.id) },
+    status,
+    metrics: {
+      expectedChecks: expected,
+      completedChecks: completed,
+      failedChecks: failures.length,
+      checks: results.map(result => ({ assessmentId: result.assessmentId, domain: result.domain, status: result.status, complete: result.coverage.complete }))
+    },
+    findings,
+    coverage: {
+      complete,
+      performed: results.map(result => result.domain),
+      skipped: failures.map(failure => failure.id),
+      unsupported: [...new Set(results.flatMap(result => result.coverage.unsupported))]
+    },
+    limitations: [
+      "Az összesítő státusz kizárólag a regisztrált ellenőrzések eredményeit foglalja össze.",
+      "A részellenőrzések korlátai és nem támogatott vizsgálatai változatlanul érvényesek.",
+      "Pontszám nem készül; ehhez külön kalibrált, verziózott profil szükséges."
+    ]
+  });
+}
