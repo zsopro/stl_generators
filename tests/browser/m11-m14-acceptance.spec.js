@@ -512,5 +512,10 @@ test("D UV inspector audits and packs UV islands in the browser",async({page})=>
  await page.locator("#uvPack").click();
  await expect(page.locator("#uvStatus")).toContainText("UV csomagolás elkészült");
  await expect(page.locator("#uvResultStatus")).toContainText("UV szigetek csomagolva");
+ await expect(page.locator("#uvExport")).toBeEnabled();
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#uvExport").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/\\.zip$/i);
  expect(pageErrors).toEqual([]);
 });
