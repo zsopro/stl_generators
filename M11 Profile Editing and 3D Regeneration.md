@@ -25,7 +25,7 @@ A Vector Document 2D forrásprofilja és a belőle származtatott 3D mesh közö
 - Külső kontúr és furat szerkeszthető, a furat nem lapul össze külső gyűrűvé.
 - Érvénytelen, önmetsző vagy a külső kontúron kívüli furat mentése blokkolt és konkrét hibát ad.
 - A forrásmódosítás elavulttá teszi a mesh-t; a regenerálás friss mesh-revíziót és egyetlen jelenetobjektumot eredményez.
-- A többkontúros forrás a Manifold WASM exportfolyamatban is megőrzi a furatokat.
+- A többkontúros forrás minden külső gyűrűjét és saját furatait a forrásprofilban megőrzi; a Manifold WASM extrudálási/exportfolyamat több régióra kiterjedő elfogadási tesztje külön ellenőrzendő.
 
 ## Fájlok
 - `js/parametric3d/profileMeshRegenerator.js`
