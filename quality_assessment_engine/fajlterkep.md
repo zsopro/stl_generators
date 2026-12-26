@@ -246,3 +246,11 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `core/assessmentMonitor.js`: korlátos, memóriabeli monitoring; külső telemetria nincs.
 - `core/assessmentAdapterRegistry.js`: verziózott adapterregiszter domain-szerződéssel.
 - Teszt: `tests/quality-assessment-lifecycle.test.js`, `tests/quality-assessment-calibration.test.js`.
+
+## 2026-12-26 – S5 pontozás és S8 jóváhagyási kapu
+
+- `core/assessmentScoring.js`: severity-penalty alapú determinisztikus pontozás, csak profilhoz kötött és emberileg jóváhagyott kalibrációs tanúsítvánnyal.
+- `core/assessmentCalibration.js`: candidate-pass riport és kritikus precision/recall ellenőrzés.
+- `core/assessmentProfileRegistry.js`: validált profil csak megfelelő tanúsítvánnyal, scoring paraméterekkel és scoreEnabled=true állapottal regisztrálható.
+- `core/assessmentOrchestrator.js`: pontszámot csak a regisztrált, tanúsítványos profil alapján számít; hiányos vagy ismeretlen finding esetén score=null marad.
+- Teszt: `tests/quality-assessment-scoring.test.js`.
