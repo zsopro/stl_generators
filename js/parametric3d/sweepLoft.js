@@ -144,12 +144,14 @@ function capTriangles(rings,ringOffsets,reverse=false) {
     if(!Array.isArray(ringPoints))throw new TypeError("M13: cap ring points are required.");
     for(const point of ringPoints){flat.push(point[0],point[1]);points.push(point);}
   }
+  const ringStarts=[];let cursor=0;
+  for(const ring of rings){ringStarts.push(cursor);cursor+=(Array.isArray(ring)?ring:ring.points).length;}
+  const locate=index=>{for(let i=0;i<ringStarts.length;i++){const count=(Array.isArray(rings[i])?rings[i]:rings[i].points).length;if(index<ringStarts[i]+count)return ringOffsets[i]+index-ringStarts[i];}throw new RangeError("M13: cap triangulator returned an out-of-range vertex.");};
   const triangles=earcut(flat,holeIndices,2),result=[];
   for(let i=0;i<triangles.length;i+=3){
     let a=triangles[i],b=triangles[i+1],c=triangles[i+2];
     const p=points[a],q=points[b],r=points[c],sign=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
     if((sign>0)===reverse)[b,c]=[c,b];
-    const locate=index=>{let cursor=0;for(let i=0;i<rings.length;i++){const count=(Array.isArray(rings[i])?rings[i]:rings[i].points).length;if(index<cursor+count)return ringOffsets[i]+index-cursor;cursor+=count;}throw new RangeError("M13: cap triangulator returned an out-of-range vertex.");};
     result.push(locate(a),locate(b),locate(c));
   }
   return result;
