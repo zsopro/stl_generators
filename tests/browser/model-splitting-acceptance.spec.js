@@ -1,5 +1,35 @@
 import { test, expect } from "@playwright/test";
 
+
+function crc32(bytes) {
+  let crc=0xffffffff;
+  for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc&1)?(crc>>>1)^0xedb88320:crc>>>1;}
+  return (crc^0xffffffff)>>>0;
+}
+function storedZip(entries) {
+  const encoder=new TextEncoder(),locals=[],centrals=[];let offset=0;
+  for(const [name,value] of Object.entries(entries)){
+    const nameBytes=encoder.encode(name),data=encoder.encode(value),crc=crc32(data);
+    const local=new Uint8Array(30+nameBytes.length+data.length),lv=new DataView(local.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(8,0,true);lv.setUint32(14,crc,true);
+    lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,nameBytes.length,true);
+    local.set(nameBytes,30);local.set(data,30+nameBytes.length);locals.push(local);
+    const central=new Uint8Array(46+nameBytes.length),cv=new DataView(central.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);
+    cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,nameBytes.length,true);cv.setUint32(42,offset,true);
+    central.set(nameBytes,46);centrals.push(central);offset+=local.length;
+  }
+  const centralSize=centrals.reduce((sum,item)=>sum+item.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,centrals.length,true);ev.setUint16(10,centrals.length,true);
+  ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+  return Buffer.concat([...locals,...centrals,end].map(item=>Buffer.from(item)));
+}
+function mixedMaterial3mf() {
+  const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+  const model='<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="1"><base name="Blue" displaycolor="#0000FF"/></basematerials><object id="2" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/><vertex x="0" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="1" v3="2" pid="1" p1="0"/><triangle v1="0" v2="3" v3="1"/></triangles></mesh></object></resources><build><item objectid="2"/></build></model>';
+  return storedZip({"_rels/.rels":rels,"3D/3dmodel.model":model});
+}
+
 function tetrahedronStl() {
   const triangles = [
     [[0,0,0],[10,0,0],[0,10,0]],
@@ -51,4 +81,13 @@ test("one workspace exposes geometry and color modes without duplicate menu entr
   await page.setViewportSize({width:360,height:800});
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
+});
+
+test("3MF import accepts mixed explicit and default face materials", async ({ page }) => {
+  await page.goto("/model-splitting-studio.html");
+  await page.locator("#modelFile").setInputFiles({
+    name:"mixed-materials.3mf",mimeType:"model/3mf",buffer:mixedMaterial3mf()
+  });
+  await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
+  await expect(page.locator("#modelInfo")).toContainText("mixed-materials.3mf");
 });
