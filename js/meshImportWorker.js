@@ -1,5 +1,6 @@
 import {importAny3DModel} from "./meshImportAdapters.js";
 import {computeVertexNormalsChunked} from "./meshNormals.js";
+import {splitMeshConnectedComponents} from "../model_assembly_inspector_selector/core/assemblyInspector.js";
 const cancelled=new Set();
 self.onmessage=async event=>{
  const data=event.data||{},id=data.id;
@@ -23,9 +24,16 @@ self.onmessage=async event=>{
    });
   }
   if(isCancelled())throw Object.assign(new Error("A modellimport megszakadt."),{name:"AbortError"});
+  if(mesh.format==="stl"){
+   report("STL alkatrészek és különálló héjak felismerése",98,"Kapcsolódó facetek összerendezése háttérszálon");
+   const parts=splitMeshConnectedComponents(mesh);
+   mesh.assemblySplitProcessed=true;
+   if(parts.length>1)mesh.assemblyParts=parts;
+   else if(parts.length===1)mesh.singleComponentName=file.name.replace(/\\.stl$/i,"")||"STL model";
+  }
   const buffers=new Set();
   for(const key of ["positions","indices","triangleMaterials","vertexColors","uvs","uv2","normals"])if(mesh[key]?.buffer)buffers.add(mesh[key].buffer);
-  for(const part of mesh.assemblyParts||[])for(const key of ["positions","indices","uvs","uv2","normals"])if(part.geometry?.[key]?.buffer)buffers.add(part.geometry[key].buffer);
+  for(const part of mesh.assemblyParts||[])for(const key of ["positions","indices","uvs","uv2","normals","colors"])if(part.geometry?.[key]?.buffer)buffers.add(part.geometry[key].buffer);
   report("Adatok átadása a megjelenítőnek",99,"A nagy tömbök másolás nélkül kerülnek átadásra.");
   self.postMessage({id,type:"result",result},[...buffers]);
  }catch(error){
