@@ -3,7 +3,7 @@ import { importAny3DModel } from "./js/meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "./js/genericAssetAdapters.js";
 import { createGenericAsset } from "./js/genericAssetCore.js";
 import { ModelSplittingController } from "./model-splitting-studio/core/ModelSplittingController.js";
-import { planJoint, calibrateFit, extractSplitPlanParts, buildSplitPlan } from "./model-splitting-studio/core/modelSplittingCore.js";
+import { planJoint, calibrateFit, extractSplitPlanParts, assessPartManufacturability } from "./model-splitting-studio/core/modelSplittingCore.js";
 import { exportGenericAssetToSTL } from "./js/stlGenericExporter.js";
 import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 
@@ -13,7 +13,7 @@ let asset=null,controller=null,cutResult=null,sourceName="modell",selectedMode=n
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function active(){return !!controller;}
-function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
+function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("exportAllStl").disabled=!active()||!controller.regions.length||!!cutResult;$("exportAll3mf").disabled=!active()||!controller.regions.length||!!cutResult;$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
 function refresh(){
  if(!controller)return;const mesh=controller.activeMesh;
  $("modelInfo").textContent=asset.name+" · "+mesh.positions.length/3+" csúcs · "+mesh.indices.length/3+" háromszög";
@@ -73,10 +73,10 @@ $("cutModel").addEventListener("click",()=>{
  }catch(error){status("Vágási hiba: "+error.message,"ms-warning");}
 });
 $("exportAllStl").addEventListener("click",()=>{
- if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const out=exportGenericAssetToSTL(p.asset,{filename:sourceName+"_"+p.number+".stl"});download(out.blob,out.filename);}status("Az alkatrészek külön STL-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
+ if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount)throw Error(p.label+" nem zárt háló (határélek: "+quality.boundaryEdgeCount+"). A vágófelületeket le kell zárni export előtt.");}for(const p of parts){const out=exportGenericAssetToSTL(p.asset,{filename:sourceName+"_"+p.number+".stl"});download(out.blob,out.filename);}status("Az alkatrészek külön STL-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
 });
 $("exportAll3mf").addEventListener("click",async()=>{
- if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az alkatrészek külön 3MF-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
+ if(!controller||cutResult)return;try{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};const parts=extractSplitPlanParts(asset,plan);for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount)throw Error(p.label+" nem zárt háló (határélek: "+quality.boundaryEdgeCount+"). A vágófelületeket le kell zárni export előtt.");}for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az alkatrészek külön 3MF-fájlként letöltődnek.");}catch(e){status(e.message,"ms-warning");}
 });
 $("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),depth:Number($("jointDepth").value)});$("jointResult").textContent=JSON.stringify(result,null,2);}catch(e){$("jointResult").textContent=e.message;}});
 $("calibrate").addEventListener("click",()=>{try{const nominal=$("nominalSamples").value.split(",").map(Number),measured=$("measuredSamples").value.split(",").map(Number);if(nominal.length!==measured.length)throw Error("A névleges és mért minták száma eltér.");const samples=nominal.map((n,i)=>({nominal:n,measured:measured[i]}));$("calibrationResult").textContent=JSON.stringify(calibrateFit(samples,{printer:$("printerProfile").value,material:$("materialProfile").value}),null,2);}catch(e){$("calibrationResult").textContent=e.message;}});
