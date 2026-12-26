@@ -48,7 +48,8 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
   for(const id of ids){if(typeof id!=="string"||!id)errors.push(issue("artifact.object-id","Invalid object id in operation "+(index+1)+"."));else{allowedObjects.add(id);operations.set(id,checked.valid?checked.operation:null);}}
   if(checked.valid&&machine?.supportedModes&&!machine.supportedModes.includes(checked.operation.mode))errors.push(issue("artifact.mode-unsupported","Operation mode is not supported by the machine profile."));
   if(checked.valid&&Number.isFinite(machine?.maxSpeedMmPerMin)&&checked.operation.speed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.speed-limit","Operation speed exceeds the machine profile."));
-  if(checked.valid&&Number.isFinite(machine?.maxPowerPercent)&&checked.operation.power>machine.maxPowerPercent)errors.push(issue("artifact.power-limit","Operation power exceeds the machine profile."));
+  const allowedPower=Math.min(Number.isFinite(machine?.maxPowerPercent)?machine.maxPowerPercent:100,Number.isFinite(material?.maxPowerPercent)?material.maxPowerPercent:100);
+  if(checked.valid&&checked.operation.power>allowedPower)errors.push(issue("artifact.power-limit","Operation power exceeds the machine or material profile."));
   if(checked.valid&&Number.isInteger(machine?.maxPasses)&&checked.operation.passes>machine.maxPasses)errors.push(issue("artifact.pass-limit","Operation pass count exceeds the machine profile."));
  }
  const toolpaths=artifact?.toolpaths;
@@ -65,7 +66,9 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
   if(!allowedObjects.has(raster.objectId))errors.push(issue("artifact.raster-object-missing","Raster references an object not declared by any operation."));
   const operation=operations.get(raster.objectId);
   if(operation&&Number.isFinite(machine?.maxSpeedMmPerMin)&&operation.speed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.raster-speed-limit","Raster speed exceeds the machine profile."));
-  if(operation&&Number.isFinite(machine?.maxPowerPercent)&&operation.power>machine.maxPowerPercent)errors.push(issue("artifact.raster-power-limit","Raster power exceeds the machine profile."));
+  const rasterPowerLimit=Math.min(Number.isFinite(machine?.maxPowerPercent)?machine.maxPowerPercent:100,Number.isFinite(material?.maxPowerPercent)?material.maxPowerPercent:100);
+  if(operation&&Number.isFinite(raster.speed)&&Number.isFinite(machine?.maxSpeedMmPerMin)&&raster.speed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.raster-speed-limit","Raster speed exceeds the machine profile."));
+  if(operation&&Number.isFinite(raster.power)&&raster.power>rasterPowerLimit)errors.push(issue("artifact.raster-power-limit","Raster power exceeds the machine or material profile."));
  }
  const metrics=toolpaths?measureToolpathResult(toolpaths):null,bounds=metrics?.bounds,area=machine?.workAreaMm;
  if(bounds&&area&&Number.isFinite(area.width)&&Number.isFinite(area.height)&&
