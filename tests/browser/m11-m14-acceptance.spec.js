@@ -580,6 +580,21 @@ test("F SVG filled contours extrude to a closed colored Generic Asset",async({pa
  expect(result.closed).toBe(true);
  expect(result.triangles).toBeGreaterThan(10);
 });
+test("C mesh optimizer runs and reports a cancellable device benchmark",async({page})=>{
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
+ const binary=Buffer.alloc(134);binary.writeUInt32LE(1,80);
+ const values=[0,0,1, 0,0,0, 20,0,0, 0,20,0];
+ values.forEach((value,index)=>binary.writeFloatLE(value,84+index*4));
+ await page.locator("#optimizerFile").setInputFiles({name:"device-benchmark.stl",mimeType:"model/stl",buffer:binary});
+ await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
+ await expect(page.locator("#deviceBenchmarkButton")).toBeEnabled();
+ await page.locator("#deviceBenchmarkButton").click();
+ await expect(page.locator("#optimizerStatus")).toContainText("Eszközteszt kész",{timeout:30000});
+ await expect(page.locator("#cancelDeviceBenchmarkButton")).toBeDisabled();
+ expect(errors).toEqual([]);
+});
 test("C optimizer remains usable without horizontal overflow on phone and tablet viewports",async({page})=>{
  for(const width of [360,768]){
   await page.setViewportSize({width,height:900});
