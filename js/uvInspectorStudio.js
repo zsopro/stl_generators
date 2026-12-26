@@ -1,0 +1,37 @@
+import { importAny3DModel } from "./meshImportAdapters.js";
+import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
+import { analyzeUvLayout } from "./texture/uvToolkit.js";
+const $=id=>document.getElementById(id);
+let asset=null,busy=false;
+function status(message,error=false){$("uvStatus").textContent=message;$("uvStatus").classList.toggle("error",error);}
+function renderResult(results){
+ const host=$("uvMetrics"),findings=$("uvFindings"),limitations=$("uvLimitations");
+ host.replaceChildren();findings.replaceChildren();limitations.replaceChildren();
+ const summary=results.map(({mesh,result})=>({name:mesh.name,result}));
+ const total={meshes:summary.length,vertices:0,triangles:0,missing:0,outOfRange:0,nonFinite:0,degenerate:0};
+ for(const item of summary){const m=item.result.metrics;total.vertices+=m.vertexCount;total.triangles+=m.triangleCount;total.missing+=m.missingUv?1:0;total.outOfRange+=m.outOfRangeVertexCount||0;total.nonFinite+=m.nonFiniteVertexCount||0;total.degenerate+=m.degenerateUvTriangleCount||0;}
+ const values=[["Mesh-ek",total.meshes],["Csúcsok",total.vertices],["Háromszögek",total.triangles],["UV nélküli mesh-ek",total.missing],["Tartományon kívüli csúcsok",total.outOfRange],["Degenerált UV-lapok",total.degenerate]];
+ for(const [label,value] of values){const card=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");card.className="uv-metric";small.textContent=label;strong.textContent=Number(value).toLocaleString("hu-HU");card.append(small,strong);host.append(card);}
+ const blocked=summary.some(x=>x.result.status==="blocked"),incomplete=summary.some(x=>x.result.status==="incomplete"),warning=summary.some(x=>x.result.status==="warning");
+ $("uvResultStatus").textContent=blocked?"Blokkoló UV hiba":incomplete?"Nem teljes UV értékelés":warning?"Figyelmeztetés":"UV0 alapellenőrzés rendben";
+ $("uvResultStatus").style.color=blocked?"#ff9292":warning||incomplete?"#f5c46b":"#78d8aa";
+ for(const item of summary){for(const finding of item.result.findings){const li=document.createElement("li"),strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=item.name+" · "+finding.severity;p.textContent=finding.message+" Érintett elemek: "+finding.count;li.append(strong,p);findings.append(li);}}
+ if(!findings.children.length){const li=document.createElement("li");li.textContent="A vizsgált UV0 adatok között a támogatott ellenőrzések nem találtak hibát.";findings.append(li);}
+ const unsupported=[...new Set(summary.flatMap(x=>x.result.coverage.unsupported||[]))];
+ for(const item of unsupported){const li=document.createElement("li");li.textContent=item;limitations.append(li);}
+ $("uvResult").hidden=false;
+}
+$("uvFile").addEventListener("change",async event=>{
+ const file=event.target.files?.[0];$("uvAnalyze").disabled=true;asset=null;$("uvResult").hidden=true;
+ if(!file){status("Válassz egy 3D modellt.");return;}
+ if(busy)return;busy=true;status("Modell importálása…");
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;}
+ catch(error){status("Import hiba: "+(error.message||String(error)),true);}
+ finally{busy=false;}
+});
+$("uvAnalyze").addEventListener("click",()=>{
+ if(!asset||busy)return;busy=true;$("uvAnalyze").disabled=true;status("UV0 adatok vizsgálata…");
+ try{const results=asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)}));renderResult(results);status("UV vizsgálat befejeződött. A modell nem módosult.");}
+ catch(error){status("UV vizsgálati hiba: "+(error.message||String(error)),true);}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;}
+});
