@@ -121,7 +121,7 @@ async function readPLY(file) {
   const bytes=new Uint8Array(await file.arrayBuffer()),header=parsePLYHeader(bytes),vertex=header.elements.find(e=>e.name==="vertex"),faces=header.elements.find(e=>e.name==="face");
   if(!vertex||!faces)throw new Error("A PLY-hez vertex és face elem szükséges.");
   if(vertex.count>5_000_000||faces.count>5_000_000)throw new Error("A PLY túllépi a biztonsági elemszámkorlátot.");
-  const positions=[],colors=[],indices=[];let offset=header.dataOffset;
+  const positions=[],colors=[],indices=[];const hasAlpha=vertex.properties.some(property=>property[property.length-1]==="alpha");let offset=header.dataOffset;
   const ascii=header.format==="ascii",view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const readScalar=(type)=>{
     const def=PLY_TYPES[type];if(!def)throw new Error("Nem támogatott PLY adattípus: "+type);
@@ -131,13 +131,13 @@ async function readPLY(file) {
   };
   if(ascii){
     const body=new TextDecoder("utf-8",{fatal:true}).decode(bytes.slice(offset)).split(/\r?\n/);let cursor=0;
-    for(let i=0;i<vertex.count;i++){const p=(body[cursor++]||"").trim().split(/\s+/).map(Number);const names=vertex.properties.map(x=>x[x.length-1]);for(const axis of ["x","y","z"]){const v=p[names.indexOf(axis)];if(!Number.isFinite(v))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(v);}const rgb=["red","green","blue"].map(k=>p[names.indexOf(k)]);if(rgb.every(Number.isFinite))colors.push(...rgb.map(v=>v/255));}
+    for(let i=0;i<vertex.count;i++){const p=(body[cursor++]||"").trim().split(/\s+/).map(Number);const names=vertex.properties.map(x=>x[x.length-1]);for(const axis of ["x","y","z"]){const v=p[names.indexOf(axis)];if(!Number.isFinite(v))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(v);}const rgba=["red","green","blue",...(hasAlpha?["alpha"]:[])].map(k=>p[names.indexOf(k)]);if(rgba.slice(0,3).every(Number.isFinite)&&(!hasAlpha||Number.isFinite(rgba[3])))colors.push(...rgba.map(v=>v/255));}
     for(let i=0;i<faces.count;i++){const p=(body[cursor++]||"").trim().split(/\s+/).map(Number),list=p.slice(1,1+p[0]);if(!Number.isInteger(p[0])||p[0]<3||list.length!==p[0]||list.some(v=>!Number.isInteger(v)||v<0||v>=vertex.count))throw new Error("A PLY hibás lapindexet tartalmaz.");for(let j=1;j<list.length-1;j++)indices.push(list[0],list[j],list[j+1]);}
   }else{
-    for(let i=0;i<vertex.count;i++){const row={};for(const prop of vertex.properties){if(prop[0]==="list")throw new Error("PLY vertex list property nem támogatott.");row[prop[1]]=readScalar(prop[0]);}for(const axis of ["x","y","z"]){if(!Number.isFinite(row[axis]))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(row[axis]);}if(["red","green","blue"].every(k=>Number.isFinite(row[k])))colors.push(row.red/255,row.green/255,row.blue/255);}
+    for(let i=0;i<vertex.count;i++){const row={};for(const prop of vertex.properties){if(prop[0]==="list")throw new Error("PLY vertex list property nem támogatott.");row[prop[1]]=readScalar(prop[0]);}for(const axis of ["x","y","z"]){if(!Number.isFinite(row[axis]))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(row[axis]);}if(["red","green","blue"].every(k=>Number.isFinite(row[k]))&&(!hasAlpha||Number.isFinite(row.alpha)))colors.push(row.red/255,row.green/255,row.blue/255,...(hasAlpha?[row.alpha/255]:[]));}
     for(let i=0;i<faces.count;i++){let list=null;for(const prop of faces.properties){if(prop[0]==="list"){const count=readScalar(prop[1]);if(count<3||count>100000)throw new Error("Hibás PLY lapméret.");const values=[];for(let j=0;j<count;j++)values.push(readScalar(prop[2]));if(prop[3]==="vertex_indices"||prop[3]==="vertex_index")list=values;}else readScalar(prop[0]);}if(!list||list.some(v=>!Number.isInteger(v)||v<0||v>=vertex.count))throw new Error("A PLY hibás vagy hiányzó lapindexet tartalmaz.");for(let j=1;j<list.length-1;j++)indices.push(list[0],list[j],list[j+1]);}
   }
-  return makeMesh(positions,indices,{format:"ply",sourceName:file.name,vertexColors:colors.length===vertex.count*3?colors:null});
+  return makeMesh(positions,indices,{format:"ply",sourceName:file.name,vertexColors:colors.length===vertex.count*(hasAlpha?4:3)?colors:null});
 }
 
 async function readGLTF(file) {
