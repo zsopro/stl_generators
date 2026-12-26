@@ -66,12 +66,12 @@ $("uvExport").addEventListener("click",async()=>{
  busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvBake").disabled=true;$("uvExport").disabled=true;status("OBJ és MTL exportcsomag készítése…");
  try{
   const result=exportGenericAssetToOBJ(asset,{filename:"uv-packed-model.obj"});
-  const files=[{filename:result.filename,blob:result.blob},...(result.companionFiles||[])];
+  const files=[{filename:result.filename,blob:result.blob},...(result.companionFiles||[])];\n  if(bakedLightmap){\n   const png=await new Promise((resolve,reject)=>$("uvLightmap").toBlob(blob=>blob?resolve(blob):reject(new Error("Lightmap PNG export failed.")),"image/png"));\n   files.push({filename:"lightmap.png",blob:png});\n   files.push({filename:"lightmap-report.json",content:JSON.stringify({report:bakedLightmap.report,note:"The OBJ file does not encode UV2/TEXCOORD_1; use the Generic Asset glTF/GLB export path to retain the UV2 channel."},null,2)});\n  }
   const archive=await packageFilesAsZip(files,{filename:"uv-packed-model.zip"});
   const url=URL.createObjectURL(archive.blob),anchor=document.createElement("a");
   anchor.href=url;anchor.download=archive.filename;document.body.append(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  status("UV-eredmény exportálva OBJ + MTL ZIP-csomagként.");
+  status(bakedLightmap?"UV-eredmény exportálva OBJ + MTL + lightmap PNG + JSON ZIP-csomagként. Az OBJ nem tárolja az UV2 csatornát.":"UV-eredmény exportálva OBJ + MTL ZIP-csomagként.");
  }catch(error){status("Export hiba: "+(error.message||String(error)),true);}
  finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uv2Generate").disabled=!asset;$("uvBake").disabled=!asset;$("uvExport").disabled=!asset;}
 });
