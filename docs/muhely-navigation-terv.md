@@ -239,3 +239,12 @@ A projektkezelő, a Studio dashboard és a kategóriaoldalak meglévő üzleti/l
 - A DOM-lekérdező helper most célzott hibaüzenetet ad a hibás query root típusával.
 - A Projektkezelő fejlécében a desktop fiókmenü explicit „Profil” feliratot kapott; a mobil alsó navigáció külön Profil pontja változatlan marad.
 - Kötelező ellenőrzés: új naplóban `workshop-host-mounted` esemény desktop és mobil hostra; kategóriaválasztás után `workshop-category-select` és `workshop-submenu-render`; desktopon a Profil menü lenyitása.
+
+
+## 2026-12-26 – 3D eszköztár kategóriabővítés
+
+A közös Műhely katalógus új **3D optimalizálás** fő kategóriával bővült. Ide kerül az Impostor generátor, LOD, hálóegyszerűsítés, jelenetprofilozás és 3D eszközoptimalizálás. A Textúrák kategóriába kerül a baked lighting és a textúra-atlasz készítés; a Konvertálás kategória képi, CAD és kötegelt 3D konverzióval bővül.
+
+A Generátorok alatt megjelent az **Origami és papermodellek** tervezett menüpont. Ez egyelőre csak katalógusbejegyzés, nem működő eszköz.
+
+A menübejegyzések `planned` állapotúak mindaddig, amíg nincs kész feldolgozó modul, validált kimenet és elfogadási teszt. Részletes műszaki keret: `docs/3d-tools-platform-architecture.md`; végrehajtási sorrend: `docs/3d-tools-roadmap.md`.
