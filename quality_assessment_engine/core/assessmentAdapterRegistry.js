@@ -48,3 +48,21 @@ export function createAssessmentAdapterRegistry() {
     get size() { return adapters.size; }
   });
 }
+
+
+/** Converts declarative adapter selections into checks accepted by the orchestrator. */
+export function createAssessmentChecksFromAdapters(registry, adapters, defaultInput = {}) {
+  if (!registry || typeof registry.run !== "function") throw new TypeError("Érvényes QAE adapter-regiszter szükséges.");
+  if (!Array.isArray(adapters) || !adapters.length) throw new TypeError("Legalább egy QAE adapter kiválasztása szükséges.");
+  return adapters.map((spec, index) => {
+    if (!spec || typeof spec.id !== "string" || !spec.id.trim()) throw new TypeError(`Az adapters[${index}].id kötelező.`);
+    const id = spec.id.trim();
+    const version = spec.version;
+    const input = spec.input ?? {};
+    if (!isRecord(input)) throw new TypeError(`Az adapters[${index}].input objektum legyen.`);
+    return Object.freeze({
+      id: spec.checkId ?? id,
+      run: context => registry.run(id, { ...defaultInput, ...input, context }, version)
+    });
+  });
+}
