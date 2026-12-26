@@ -1,0 +1,67 @@
+# A–C fejlesztési állapot és műszaki szerződések
+
+Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
+
+Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkció csak a kapcsolódó tesztek, integráció és gyártási ellenőrzés után jelölhető késznek.
+
+## A – Konvertálás
+
+### Meglévő és ellenőrzött
+- `importAny3DModel()` a `detectMeshImportFormatFromFile()` aszinkron, fájltartalom-alapú felismerőt hívja.
+- A felismerő legfeljebb az első 64 KiB-ot olvassa be, és a teljes fájlméretet is figyelembe veszi a bináris STL ellenőrzésénél.
+- A közvetlen importadapterek: STL/3MF a közös importútvonalon; OBJ, PLY, glTF és GLB dedikált parseren keresztül.
+- A batch konvertáló létező API-ja fájlonként izolált hibakezelést, progress callbacket és abort támogatást ad.
+
+### Nyitott elfogadási pontok
+- Az import/export útvonalak teljes attribútum round-trip tesztje minden támogatott formátum-párra.
+- Textúrák, assembly és anyagok tényleges megőrzésének exportált fájlokból történő visszaolvasásos ellenőrzése.
+- STEP/IGES natív B-rep konverzióhoz továbbra is valódi CAD kernel szükséges; mesh export nem nevezhető natív CAD-konverziónak.
+- Az adapter nélküli formátumok nem jelenhetnek meg támogatottként.
+
+## B – 3D diagnosztika és minőségellenőrzés
+
+### Meglévő és bővített
+- Alap topológia: nyitott határélek, nem-manifold élek, winding konfliktusok, degenerált és duplikált lapok, komponensek.
+- Felületi normál és előjeles térfogat diagnosztika.
+- Korlátozott 3D önmetszés-keresés. Koplanáris eset vagy erőforráskorlát esetén az eredmény `incomplete`, nem pozitív.
+- Falvastagság: kétirányú vertex-normal ray mintavétel, bounded mintaszám és háromszögteszt-keret.
+- A falvastagság `pass` állapotához minden csúcs mintavétele és minden mintához találat szükséges. A hiányzó találat vagy a korlátozás túllépése `incomplete`.
+- `js/meshUnitInference.js`: koordinátamódosítás nélküli mértékegység-javaslat, bizonytalansági értékkel. Alacsony bizonyosságnál nincs javasolt egység; mindig felhasználói megerősítés kell.
+
+### Nyitott elfogadási pontok
+- A mértékegység-inferencia csak heurisztikus jelzés; a modell kiterjedése önmagában nem bizonyítja az egységet.
+- A falvastagság nem folytonos vastagságtérkép, nem kezeli bizonyítottan a nested shell-eket és nem helyettesíti a slicer falútvonalait.
+- A teljes, robusztus koplanáris önmetszésvizsgálat nincs implementálva.
+- Nyomtathatóság csak a printer/material profilhoz és gyártási folyamatra kalibrált ellenőrzések után igazolható.
+
+## C – 3D optimalizálás
+
+### Meglévő és bővített
+- `optimizeGenericAsset()`: attribútumkímélő hálótisztítás; duplikált csúcsok, degenerált/duplikált lapok és nem használt csúcsok eltávolítása.
+- `decimateGenericAsset()`: bounded-error térbeli csúcs-klaszterezés. Csak azonos normál/UV/szín attribútumú csúcsok vonhatók össze; anyag-hozzárendelés lap szinten megmarad. A tényleges csúcselmozdulást méri.
+- A cél háromszögarány célérték, nem garantált eredmény. A geometriai csökkentés hiányát a jelentés jelzi.
+- `generateMeshLods()`: egymástól független LOD asseteket állít elő a forrásból; a váltási távolságot a megjelenítőnek kell meghatároznia.
+- A worker üzenet API támogatja a cleanup, decimate és generate-lods műveleteket.
+- A 3D Optimalizáló felület külön hálótisztítás, decimálás és LOD gombokat tartalmaz.
+
+### Korlátozások
+- A decimálás nem QEM edge-collapse és nem curvature-aware remeshing. Nem ígér topológiai vagy manifold megőrzést olyan összevonásoknál, amelyek eltávolítanak háromszögeket.
+- A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
+- LOD szintek automatikus runtime kiválasztása és draw-call/instancing optimalizáció még nincs integrálva.
+- Impostor-generátor nincs implementálva.
+- Nagy hálókra vonatkozó memória- és teljesítménybenchmark még szükséges.
+
+## Tesztelés és T14
+
+A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
+
+A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott teszteket igazolja. A Bambu Studio kompatibilitás, a fizikai nyomtatás, a valós lézergép és a nagy modellre vonatkozó eszközprofilos teljesítményteszt külön elfogadási környezetet igényel.
+
+## Következő végrehajtási sorrend
+
+1. A–C új CI futások hibáinak javítása, tesztlogokkal.
+2. A attribútum round-trip és export-visszaolvasás automatizálása.
+3. B nyomtathatósági és shell-szintű validáció, korlátozásokkal.
+4. C decimálás további geometriai hibamérése és UI-szintű LOD-eredményválasztás.
+5. A–C browser acceptance, mobil/érintés és nagy háló tesztek.
+6. T14 teljes regresszió, Bambu Studio és gyártási elfogadás.
