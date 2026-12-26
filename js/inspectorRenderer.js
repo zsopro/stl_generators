@@ -5,8 +5,21 @@
  */
 import { Preview2DPanel } from "./preview2D.js";
 import { t } from "./i18n.js";
-import { getGeneratorDefinition } from "./generatorRegistry.js";
+import { getGeneratorDefinition, mountRegisteredGeneratorParameterForm } from "./generatorRegistry.js";
 import { bindStudioInspectorEvents } from "./inspectorController.js?v=studio-inspector-controller-20261214-1";
+
+
+function mountGeneratorSchemaForm(app,id,container,values,validateValues){
+  if(!container)return null;
+  return mountRegisteredGeneratorParameterForm(id,container,{
+    values,validateValues,
+    onChange:next=>{
+      Object.assign(app.state,next);
+      app.rebuildAndRender();
+      app.undoManager?.record("Generátor paraméterek módosítása");
+    }
+  });
+}
 
 function makeSection(id, html, className = "control-group") {
   const section = document.createElement("section");
@@ -87,9 +100,7 @@ function renderLithophaneSections(app, container, existing2D, existingM06) {
 
   const polarity = makeSection("polarity", `
     <h4>Polaritás és magasságképzés</h4>
-    ${app.renderPairedParam({ idBase: "minThick", label: t("param.minThick"), unit: "mm", min: 0.4, max: 2.5, step: 0.1, value: app.state.minThicknessMm, decimals: 1 })}
-    ${app.renderPairedParam({ idBase: "maxThick", label: t("param.maxThick"), unit: "mm", min: 1.2, max: 6.0, step: 0.1, value: app.state.maxThicknessMm, decimals: 1 })}
-    <label class="checkbox-row"><input id="ctrlInvertRelief" type="checkbox" ${app.state.invertRelief ? "checked" : ""} /><span>${t("param.invertRelief")}</span></label>
+    <div data-generator-parameter-form="lithophane"></div>
     <p class="studio-section-hint">Alapértelmezés: a sötét képrészek vastagabbak, ezért jobban kiemelkednek.</p>
   `);
 
@@ -121,6 +132,9 @@ export function renderStudioInspector(app) {
 
   if (app.state.mode === "lithophane") {
     renderLithophaneSections(app, container, existing2D, existingM06);
+    mountGeneratorSchemaForm(app,"lithophane",container.querySelector('[data-generator-parameter-form="lithophane"]'),{
+      minThicknessMm:app.state.minThicknessMm,maxThicknessMm:app.state.maxThicknessMm,invertRelief:app.state.invertRelief
+    },values=>{if(values.maxThicknessMm<=values.minThicknessMm)throw new RangeError("A maximális vastagságnak nagyobbnak kell lennie a minimálisnál.");});
   } else {
     if (existing2D) container.appendChild(existing2D);
     else {
@@ -145,7 +159,17 @@ export function renderStudioInspector(app) {
       ${app.renderPairedParam({ idBase: "frameInnerCorner", label: t("param.frameInnerCorner"), unit: "%", min: 0, max: 100, step: 1, value: app.state.frameInnerCornerRadiusPct })}
       ${app.renderPairedParam({ idBase: "frameEdgeBow", label: t("param.frameEdgeBow"), unit: "%", min: -100, max: 100, step: 1, value: app.state.frameEdgeBowPct })}
     `);
-    const specific = makeSection("mode material", getGeneratorDefinition(app.state.mode)?.renderInspector?.(app) || "");
+    const specific = makeSection("mode material", `
+      <h4>${t("group.emboss")}</h4>
+      <div data-generator-parameter-form="emboss"></div>
+      <label class="param-field"><span>${t("param.material")}</span><select id="ctrlMaterial">
+        <option value="pla_white" ${app.state.materialPreset === "pla_white" ? "selected" : ""}>${t("mat.pla_white")}</option>
+        <option value="silk_white" ${app.state.materialPreset === "silk_white" ? "selected" : ""}>${t("mat.silk_white")}</option>
+        <option value="gold" ${app.state.materialPreset === "gold" ? "selected" : ""}>${t("mat.gold")}</option>
+        <option value="bronze" ${app.state.materialPreset === "bronze" ? "selected" : ""}>${t("mat.bronze")}</option>
+        <option value="marble" ${app.state.materialPreset === "marble" ? "selected" : ""}>${t("mat.marble")}</option>
+      </select></label>
+    `);
     const extra = makeSection("image material check", `
       <h4>${t("group.extra")}</h4>
       ${app.renderPairedParam({ idBase: "zoomPct", label: t("param.zoomPct"), unit: "%", min: 50, max: 300, step: 5, value: app.state.zoomPct })}
@@ -158,6 +182,10 @@ export function renderStudioInspector(app) {
       <button type="button" id="ctrlExportStlBtn" class="btn-export-stl">${t("btn.exportStl")}</button><label class="param-field"><span>3MF célprogram</span><select id="ctrl3mfTarget"><option value="bambu">Bambu Studio</option><option value="orca">OrcaSlicer</option><option value="prusa">PrusaSlicer</option></select></label><button type="button" id="ctrlExport3mfBtn" class="btn-export-stl">Színes 3MF export</button>
     `);
     container.append(modeCard, frameCard, specific, extra);
+    mountGeneratorSchemaForm(app,"emboss",container.querySelector('[data-generator-parameter-form="emboss"]'),{
+      baseThicknessMm:app.state.baseThicknessMm,reliefDepthMm:app.state.reliefDepthMm,
+      twoSided:app.state.twoSided,mirrorBack:app.state.mirrorBack,invertRelief:app.state.invertRelief
+    });
     if (existingM06) { existingM06.dataset.studioSection = "check"; container.appendChild(existingM06); }
     container.querySelectorAll("#restored2dPreviews, .preview-2d-panel, .image-preview-panel").forEach(el => { el.dataset.studioSection = "image"; });
   }
