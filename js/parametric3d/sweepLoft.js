@@ -118,7 +118,7 @@ function matchSections(sections) {
   const reference=normalized[0].rings.map(r=>({id:r.id,role:r.role,parentRingId:r.parentRingId}));
   for(const section of normalized){
     const map=new Map(section.rings.map(r=>[r.id,r]));
-    if(map.size!==reference.length||reference.some(r=>!map.has(r.id)))throw new Error("M13: every station must contain the same stable contour identifiers.");
+    if(map.size!==reference.length||reference.some(r=>!map.has(r.id)))throw new Error("M13: every station must contain the same number of contours and stable contour identifiers.");
     for(const expected of reference){const actual=map.get(expected.id);if(actual.role!==expected.role||actual.parentRingId!==expected.parentRingId)throw new Error("M13: contour roles and parent-ring assignments must match at every station.");}
     section.rings=reference.map(r=>map.get(r.id));
     section.groups=normalized[0].groups.map(group=>({id:group.id,ringIds:group.ringIds.slice()}));
