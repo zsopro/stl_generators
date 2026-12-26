@@ -9,7 +9,7 @@ export function validateAssessmentInterpretation(interpretation, assessment) {
   if (!isRecord(interpretation)) return { valid: false, errors: [...errors, "Az értelmezés objektum legyen."] };
   if (!nonEmpty(interpretation.summary)) errors.push("Az összefoglaló kötelező.");
   if (!Array.isArray(interpretation.claims)) errors.push("A claims mező tömb legyen.");
-  const findings = new Set((assessment?.findings ?? []).map(item => item.id));
+  const findings = new Set((Array.isArray(assessment?.findings) ? assessment.findings : []).map(item => item.id));
   for (const [index, claim] of (Array.isArray(interpretation.claims) ? interpretation.claims : []).entries()) {
     if (!isRecord(claim) || !nonEmpty(claim.text)) { errors.push(`A claims[${index}] szövege kötelező.`); continue; }
     if (!["fact", "inference", "recommendation"].includes(claim.type)) errors.push(`A claims[${index}] típusa érvénytelen.`);
