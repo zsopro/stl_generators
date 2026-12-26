@@ -63,14 +63,14 @@
 
 ## D. Textúra- és anyagfeldolgozás
 
-**Tervezett hely:** Műhely → Textúrák. Ezt a kategóriát nem szabad más főmenübe szétszórni. Az UV0 alapdiagnosztika algoritmusa már megvan a `js/texture/uvToolkit.js` modulban, de még nincs felhasználói felületre kötve; az UV unwrap/atlasz/UV2 és baked lighting nem kész.
+**Tervezett hely:** Műhely → Textúrák. Ezt a kategóriát nem szabad más főmenübe szétszórni. Az UV0 alapdiagnosztika algoritmusa és böngészős oldala élő a Textúrák menüben (`uv-inspector.html`). Az UV unwrap/atlasz/UV2 és baked lighting nem kész.
 
 | Funkció | Forrás / bizonyíték | Állapot |
 |---|---|---|
 | Anyag- és színadatok kezelése | Generic Asset / glTF adapterek és viewer oldali anyagok | Részleges |
 | Raszterképek feldolgozása | `js/image/imagePipeline.js` | Működő alap, képelőkészítésre |
 | Textúra-atlasz, UV island packing | nincs igazolt komplett atlasz/packing modul | Hiányzik |
-| UV0 buffer, tartomány és degenerált UV-háromszög vizsgálat | `js/texture/uvToolkit.js`, `tests/uv-toolkit.test.js` | Első diagnosztikai alap elkészült; szigetátfedés, padding és bleeding továbbra sem támogatott |
+| UV0 buffer, tartomány és degenerált UV-háromszög vizsgálat | `js/texture/uvToolkit.js`, `uv-inspector.html`, `js/uvInspectorStudio.js`, `tests/uv-toolkit.test.js` | Első böngészős UV diagnosztika élő menüpontként elérhető; szigetátfedés, padding és bleeding továbbra sem támogatott |
 | Normal map, AO textúra | nincs igazolt komplett textúrageneráló workflow | Hiányzik |
 | Baked Lighting / Lightmap Baker, UV2, GLB + PNG | nincs igazolt teljes implementáció | Hiányzik |
 | Anyagkönyvtár és textúra-optimalizáló UI | katalógusban tervezett, önálló működő eszköz nincs igazolva | Hiányzik |
