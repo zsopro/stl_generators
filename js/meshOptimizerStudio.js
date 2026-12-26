@@ -124,15 +124,16 @@ function updateRuntimeImpostorFrame(){
   if(selected===runtimeImpostor.activeFrame)return;
   runtimeImpostor.activeFrame=selected;
   const column=selected%runtimeImpostor.columns,row=Math.floor(selected/runtimeImpostor.columns);
-  const yOffset=runtimeImpostor.bitmap?row/runtimeImpostor.rows:1-(row+1)/runtimeImpostor.rows;
-  runtimeImpostor.texture.offset.set(column/runtimeImpostor.columns,yOffset);
+  const xOffset=(column*runtimeImpostor.frameWidth+1)/runtimeImpostor.width;
+  const yOffset=runtimeImpostor.bitmap?(row*runtimeImpostor.frameHeight+1)/runtimeImpostor.height:1-((row+1)*runtimeImpostor.frameHeight-1)/runtimeImpostor.height;
+  runtimeImpostor.texture.offset.set(xOffset,yOffset);
 }
 async function createImpostorTexture(blob){
   let image=null,bitmap=null;
   if(typeof globalThis.createImageBitmap==="function"){try{bitmap=await globalThis.createImageBitmap(blob);image=bitmap;}catch(_){}}
   if(!image){const url=URL.createObjectURL(blob);try{image=await new Promise((resolve,reject)=>{const element=new Image();element.onload=()=>resolve(element);element.onerror=()=>reject(new Error("Impostor atlas image could not be decoded."));element.src=url;});}finally{URL.revokeObjectURL(url);}}
   const texture=new THREE.Texture(image);texture.flipY=!bitmap;texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
-  texture.needsUpdate=true;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+  texture.needsUpdate=true;texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;
   return {texture,bitmap};
 }
 function selectAutomaticLod(){
@@ -289,8 +290,8 @@ $("impostorButton").addEventListener("click",async()=>{
   finally{disposeObject(captureRoot);}
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mesh-impostor-atlas.png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   const loaded=await createImpostorTexture(result.blob);runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();
-  loaded.texture.repeat.set(1/result.columns,1/result.rows);
-  runtimeImpostor={...loaded,sprite:new THREE.Sprite(new THREE.SpriteMaterial({map:loaded.texture,transparent:true,alphaTest:.015,depthWrite:false})),directions:result.directions,columns:result.columns,rows:result.rows,pixelThreshold:24,activeFrame:-1};
+  loaded.texture.repeat.set((result.frameWidth-2)/result.width,(result.frameHeight-2)/result.height);
+  runtimeImpostor={...loaded,width:result.width,height:result.height,frameWidth:result.frameWidth,frameHeight:result.frameHeight,sprite:new THREE.Sprite(new THREE.SpriteMaterial({map:loaded.texture,transparent:true,alphaTest:.015,depthWrite:false})),directions:result.directions,columns:result.columns,rows:result.rows,pixelThreshold:24,activeFrame:-1};
   runtimeImpostor.sprite.name="optimizer-runtime-impostor";
   if(sourceAsset)renderRuntimeLods(sourceAsset,lodLevels,{fitCamera:false});updateRuntimeImpostorFrame();
   const report=document.createElement("pre");report.className="optimizer-report";report.textContent=JSON.stringify({...result.report,runtimeBillboard:!!runtimeLod,selection:"nearest captured view by camera direction"},null,2);$("optimizerReport").append(report);
