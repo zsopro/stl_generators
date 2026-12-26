@@ -4,7 +4,7 @@ import {assessMeshPrintability} from "../quality_assessment_engine/adapters/mesh
 const tetra={positions:new Float64Array([0,0,0,10,0,0,0,10,0,0,0,10]),indices:new Uint32Array([0,2,1,0,1,3,0,3,2,1,2,3]),vertexCount:4,triangleCount:4};
 test("printability preflight never passes with an unconfirmed unit",()=>{
  const result=assessMeshPrintability(tetra);
- assert.notEqual(result.status,"pass");
+ assert.equal(result.status,"incomplete");
  assert.equal(result.metrics.unitConfirmed,false);
  assert.ok(result.findings.some(x=>x.id==="printability.unit-unconfirmed"));
 });
