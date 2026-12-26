@@ -14,7 +14,12 @@ export function listMeshImportFormats() {
 export function detectMeshImportFormat(file) {
   const name = String(file?.name || "").toLowerCase();
   const ext = name.includes(".") ? name.split(".").pop() : "";
-  return FORMAT_INFO[ext] ? ext : null;
+  return FORMAT_INFO[ext]?.readStatus === "available" ? ext : null;
+}
+export async function detectMeshImportFormatFromFile(file) {
+  if (!(file instanceof Blob)) throw new TypeError("A formátumfelismeréshez File vagy Blob szükséges.");
+  const bytes = new Uint8Array(await file.slice(0, Math.min(file.size, 65536)).arrayBuffer());
+  return detectMeshFormatFromContent(bytes, file.name || "", file.size);
 }
 
 function makeMesh(positions, indices, metadata = {}) {
