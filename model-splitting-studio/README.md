@@ -240,7 +240,7 @@ Jelenleg implementált API-k:
 - alap gyárthatósági/topológiai előellenőrzés;
 - közös Controller módváltással, ecsettel, kijelöléssel, Undo/Redo-val és alkatrészkinyeréssel.
 
-Fontos korlát: ez az első algoritmikus motor, nem teljes késztermék. A síkvágás jelenleg jelöltgenerálás, nem zárt mesh-szétvágás; a falvastagság csak célértékként szerepel, tényleges lokális mérés még nincs. A csap-/furat és exploded transzform jelenleg tervadatot ad, nem kész vágott geometriát vagy viewer-megjelenítést. A szöveges UI-kártyák még planned állapotúak.
+Fontos korlát: ez az első algoritmikus motor, nem teljes késztermék. A síkvágás a háromszögeket ténylegesen kettévágja, a vágási kontúrokat követi, majd az earcut triangulátorral lezárja a vágófelületeket. Az eredmény csak akkor fogadható el, ha mindkét fél határél-, non-manifold- és degenerált-háromszög ellenőrzésen átmegy. A round_pin kötés a vágási síkba integrált csapot és vakfuratot generál, külön csap-/furatkompenzációval. A többi kötéstípus egyelőre csak méretezési tervként érhető el. A falvastagság tényleges lokális mérése még nincs. A szöveges UI-kártyák még planned állapotúak.
 
 ## Kipróbálható munkafelület
 
@@ -250,10 +250,19 @@ A két katalógusbejegyzés külön módban ugyanazt a munkafelületet nyitja:
 
 A munkafelület az import adaptert, a közös ThreeViewportot és a ModelSplittingControllert használja. A támogatott importok: STL, 3MF, OBJ, PLY, glTF és GLB (az import adapter által jelzett korlátozásokkal). A nézetben a raycast face-picking és a nem destruktív kijelölési overlay aktív. Az automatikus javaslat, manuális ecset, add/subtract/intersect/replace API, Undo/Redo, sík menti háromszög-klippelés, alkatrész STL/3MF export, illesztésszámítás, kalibráció és topológiai előellenőrzés elérhető.
 
-Gyártási biztonság: a munkafelület export előtt ellenőrzi az alkatrész határ- és nem-manifold éleit. Nyitott alkatrész nem exportálható a jelenlegi UI-ból. A síkvágás eredménye szándékosan nyitottként van megjelölve, és nem exportálható, amíg a vágófelület-zárás nem készül el. A lokális falvastagság-mérés, automatikus cap triangulation, ütközésvizsgálat és valós printer-profile persistence még nincs implementálva.
+Gyártási biztonság: a munkafelület export előtt ellenőrzi az alkatrész határ- és nem-manifold éleit. Nyitott alkatrész nem exportálható a jelenlegi UI-ból. A síkvágás két lezárt, topológiailag ellenőrzött alkatrészt állít elő; ezek külön STL/3MF fájlként exportálhatók. A generált kör csap/furat szintén része a hálónak. A lokális falvastagság-mérés, ütközésvizsgálat és valós printer-profile persistence még nincs implementálva.
 
 ### Ecset- és színhatár-kezelés
 
 A topológiai szomszédság a geometriai élkoordinátákból is felépül, ezért az eltérő vertex indexű, de azonos térbeli él mentén csatlakozó háromszögek is szomszédok maradnak. Ez fontos a vertex color seam-ek és importált, duplikált csúcsú modellek esetén. Színmódban az intelligens ecset a face vertex-színeinek átlagát is összeveti, és a színváltásnál meg tud állni. Az ecset geodetikus sugara mm-ben állítható; a kijelölési művelet hozzáadás, kivonás, csere vagy metszet lehet.
 
 A kötéstervben a névleges hézag mellett külön állítható a csap méretkorrekciója és a furat méretkorrekciója; a két kompenzáció külön mezőben jelenik meg, és a rendszer elutasítja a nem pozitív eredő átmérőt.
+
+
+### Zárt síkvágás és integrált kör csap/furat – 2026-12-26
+
+A síkvágás a két félhálót levágja, a vágási szegmensekből zárt kontúrhurkokat épít, a kontúrok esetleges belső hurkait felismeri, majd az earcut triangulátorral mindkét oldalon zárófelületet készít. A nem zárt vagy elágazó kontúr esetén a művelet hibával leáll; nem állít elő gyárthatónak látszó nyitott alkatrészt. A normálvektor nem egységnyi hossza esetén az offset is normalizálódik.
+
+A vágás opcionális joint paraméterrel integrált round_pin csap/vakfurat párt generál. A csap és a furat külön méretű, a csap a pozitív félből, a vakfurat a negatív félbe nyúlik. A kör alakú kivágás a zárófelület triangulációjában belső hurokként jelenik meg, a palást és a zárófenék pedig tényleges háromszöghálóként épül be. A rendszer ellenőrzi, hogy a kötés elfér-e a vágófelületen; ha nem, a vágást visszautasítja.
+
+Korlátozás: a jelenlegi integrált geometriai kötés a kör csap/furat. A keyed/dovetail/tongue-groove/snap/sliding típusok méretezési szerződése megvan, de a tényleges geometriai beültetésük még fejlesztendő. A síkvágás és a round-pin illesztés 28/28 core teszttel igazolt.
