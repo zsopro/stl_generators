@@ -157,3 +157,15 @@
 - A profilregiszter csak ilyen tanúsítvánnyal engedi a `scoreEnabled=true` profilt; az alapértelmezett profilok továbbra is `uncalibrated` állapotúak.
 - Az orchestrator a pontozást a publikus API-n keresztül is végrehajtja. Hiányos vagy unknown finding esetén nem ad pontszámot, és a mérési státuszt nem hamisítja meg.
 - Új teszt a kalibrált pontozásról és publikus API-integrációról; a GitHub Actions eredménye még queued.
+
+## 2026-12-26 – S5–S12 integrációs záró kör
+
+- S5/S8 pontozás: a kalibráció már nem csak a státusz- és critical finding felismerést ellenőrzi, hanem az összes severity-szintre a pontformula MAE hibáját is méri az emberileg címkézett expectedScore értékekhez képest. Tanúsítvány csak a score-MAE küszöb teljesülésével validálható.
+- S6: provider-injektált Interpreter szolgáltatás készült; a provider azonosítója a konfigurált providerből származik, a kimenet finding-hivatkozásait validálja. Valós AI provider nincs automatikusan konfigurálva.
+- S7: feedback rekordot a tárolási határ is újravalidálja.
+- S9/S12: beépített adaptercsomag és adapter-alapú orchestrator kérés készült; a M06/M07/M08/M09, mesh és portré adapterek közös registry-n keresztül futtathatók.
+- S10: általános, akadálymentes dashboard DOM-renderer készült; kizárólag textContent-et használ, a finding/coverage/score/korlátozás részeket külön jeleníti meg.
+- S11: a monitor opcionálisan közvetlenül az orchestrator futásához kapcsolható; monitoring hiba nem változtatja meg az értékelési eredményt.
+- S12: az API adapter-regiszterből deklaratív adapterlistát is futtathat.
+- A vector QA már nem hagyja ki csendben a nem támogatott dokumentumobjektumokat: a teljes dokumentum kiválasztása esetén konverziós hiba incomplete eredményt ad.
+- A GitHub Actions QAE futások továbbra is queued állapotúak; zöld teszteredmény még nem igazolt.
