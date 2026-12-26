@@ -99,8 +99,10 @@ export async function rasterizeSvgToRgba(svgText,{maxSide=2048,documentRef=globa
  const blob=new Blob([serialized],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);
  let image=null,bitmap=null;
  try{
-  if(typeof globalThis.createImageBitmap==="function")bitmap=await globalThis.createImageBitmap(blob);
-  else{
+  if(typeof globalThis.createImageBitmap==="function"){
+   try{bitmap=await globalThis.createImageBitmap(blob);}catch(_){bitmap=null;}
+  }
+  if(!bitmap){
    const ImageCtor=documentRef?.defaultView?.Image||globalThis.Image;
    if(!ImageCtor)throw new Error("SVG image decoding is unavailable.");
    image=new ImageCtor();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("SVG rasterization failed."));image.src=url;});
