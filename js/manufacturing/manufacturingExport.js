@@ -5,6 +5,8 @@ import { exportGenericAssetTo3MF } from "../threeMFGenericExporter.js";
 import { exportSvg } from "../vector/renderer.js";
 import { createManufacturingJob } from "./manufacturingJob.js";
 import { validateManufacturingPackage } from "./manufacturingValidation.js";
+import { validateToolpathArtifact } from "./toolpathArtifactValidator.js";
+import { normalizeOperation } from "../vector/operationModel.js";
 
 function safeName(value){return String(value||"manufacturing-job").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"manufacturing-job";}
 async function sha256(blob) {
@@ -27,7 +29,10 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
   if(job.process==="laser") {
     if(format==="toolpath.json") {
       const content=JSON.stringify({schemaVersion:1,jobId:job.id,source:job.source,machineProfile,
-        materialProfile,operations:job.operations,toolpaths:payload.toolpaths,
+        materialProfile,operations:job.operations.flatMap(operation=>operation.objectIds.map(objectId=>{
+        const sourceObject=payload.document.objects.find(item=>item.id===objectId);
+        return {...operation,objectIds:[objectId],settings:normalizeOperation({...sourceObject.operation,...operation.settings})};
+      })),toolpaths:payload.toolpaths,
         validation:{valid:true,warnings:validation.warnings}},null,2);
       result=textArtifact(content,`${base}.toolpath.json`,"application/json");
     } else if(format==="svg") {
@@ -40,8 +45,16 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
     else if(format==="3mf")result=await exportGenericAssetTo3MF(payload.asset,{filename:`${base}.3mf`});
     else throw new TypeError("M09: 3D export supports stl and 3mf.");
   }
+  let readbackValidation=null;
+  if(job.process==="laser"&&format==="toolpath.json"){
+    readbackValidation=await validateToolpathArtifact(result.blob);
+    if(!readbackValidation.valid){
+      const error=new Error("A visszaolvasott toolpath artifact nem érvényes: "+readbackValidation.errors.map(item=>item.message).join(" "));
+      error.validation=readbackValidation;throw error;
+    }
+  }
   const artifact={format,filename:result.filename,sha256:await sha256(result.blob)};
   const recordedJob=createManufacturingJob({...job,artifacts:[...(job.artifacts||[]),artifact]});
   return {...result,artifact,job:recordedJob,metadata:{...(result.metadata||{}),process:job.process,format,jobId:job.id,
-    sha256:artifact.sha256,validation:{valid:true,warnings:validation.warnings}}};
+    sha256:artifact.sha256,validation:{valid:true,warnings:validation.warnings},readbackValidation}};
 }
