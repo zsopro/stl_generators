@@ -93,6 +93,8 @@ test("M09 export adapter refuses invalid jobs and exports validated laser/3D art
   assert.ok(laser.blob.size>0);
   assert.match(laser.artifact.sha256,/^[a-f0-9]{64}$/);
   assert.equal(laser.job.artifacts.length,1);
+  assert.equal(laser.metadata.readbackValidation.valid,true);
+  assert.equal(laser.metadata.readbackValidation.pathCount,1);
   const print=await exportManufacturingArtifact({job:printJob(),machineProfile:printer(),materialProfile:filament(),
     payload:{asset:printAsset(),sourceHash:hashB},format:"stl"});
   assert.equal(print.filename,"Tetra-print.stl");
