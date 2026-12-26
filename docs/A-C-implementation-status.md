@@ -113,7 +113,7 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 
 ## F – SVG kontúr-extrudálás
 - `js/imageSvgExtrusionBuilder.js`: önálló, aktív tartalomtól és külső erőforrásoktól megtisztított SVG-ből zárt, mm-alapú Generic Asset szilárdtestet készít.
-- A zárt kitöltött kontúrokat Earcut triangulációval sapkázza, a külső és belső kontúrok falait külön kezeli, a kitöltőszínt 3MF-kompatibilis anyagként és háromszög-hozzárendelésként megőrzi.
+- A zárt kitöltött kontúrokat Earcut triangulációval sapkázza, a külső és belső kontúrok falait külön kezeli, a kitöltőszínt 3MF-kompatibilis anyagként és háromszög-hozzárendelésként megőrzi. A triangulátor Earcut 3.0.2 helyben vendorizált, ISC licenccel, így a böngészős SVG/loft útvonal nem függ külső CDN-modultól.
 - Bézier szakaszok korlátos toleranciával lapulnak polivonallá; a Generic Asset csak sikeres zárt-manifold és térfogatellenőrzés után jön létre. Stroke, gradient, filter, raszterkép és SVG `<text>` elem nem kerül csendben geometriai extrudálásra; a szöveget előbb vektor-kontúrrá kell alakítani.
 - A kimenet a közös Generic Asset exportútvonalon STL/3MF formátumban továbbítható.
 - Regresszió: `tests/svg-contour-extrusion.test.js` zárt külső kontúrt, lyukas kontúrt, színt és vastagsághibát vizsgál; `test:svg-extrusion` bekerült a fő `npm test` láncba.
