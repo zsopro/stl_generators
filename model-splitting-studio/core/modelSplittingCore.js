@@ -512,5 +512,5 @@ export function splitMeshByPlane(mesh,plane) {
   const watertight=qa.every(q=>q.boundaryEdgeCount===0&&q.nonManifoldEdgeCount===0&&q.degenerateFaceCount===0);
   if(!watertight)throw new Error("The generated caps did not produce watertight parts. The cut is rejected; adjust the plane or repair the source mesh.");
   for(const part of [positive,negative])part.meshes[0].metadata={...part.meshes[0].metadata,watertight:true,capRequired:false};
-  return {positive,negative,cutSegments:segments.length,capRequired:false,watertight:true,capTriangleCount,quality:qa,warning:"Both cut parts were capped and passed closed-manifold edge validation."};
+  return {positive,negative,cutSegments:segments.length,capRequired:false,watertight:true,capTriangleCount,jointGeometry:jointHoleRadii?{type:joint.type,center:jointWorldCenter,...jointHoleRadii}:null,quality:qa,warning:"Both cut parts were capped and passed closed-manifold edge validation."};
 }
