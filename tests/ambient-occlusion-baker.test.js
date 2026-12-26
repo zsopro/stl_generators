@@ -16,7 +16,7 @@ test("AO bake detects an occluding triangle and returns incomplete on ray budget
  const result=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:10000,paddingPixels:0});
  assert.equal(result.report.status,"complete");
  assert.ok(result.report.rayTriangleTests>0);
- assert.ok(result.data.some((value,index)=>index%4===0&&value<255));
+ assert.ok(Array.from(result.coverage).some((covered,index)=>covered===1&&result.data[index*4]<255));
  const limited=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:1,paddingPixels:0});
  assert.equal(limited.report.status,"incomplete");
  assert.equal(limited.report.complete,false);
