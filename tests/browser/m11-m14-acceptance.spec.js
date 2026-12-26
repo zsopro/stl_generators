@@ -285,7 +285,10 @@ test("M12 CAD Sketch builds a compound solid with a circular hole and dimension 
  await page.locator("#sketchConstraintType").selectOption("horizontalDistance");
  await page.locator("#sketchDistance").fill("50");
  await page.locator("#sketchAddConstraint").click();
- await expect(page.locator("#sketchConstraintList .sketch-constraint-row")).toHaveCount(5);
+ await expect(page.locator("#sketchConstraintList .sketch-constraint-row")).toHaveCount(6);
+ await expect(page.locator("#sketchConstraintList input")).toHaveCount(2);
+ await page.locator("#sketchConstraintList input").first().fill("15.5");
+ await page.locator("#sketchConstraintList input").first().press("Tab");
  await page.locator("#sketchSolve").click();
  await expect(page.locator("#sketchExtrude")).toBeEnabled();
  await page.locator("#sketchExtrudeDepth").fill("8");
