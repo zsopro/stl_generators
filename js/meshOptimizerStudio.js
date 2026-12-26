@@ -68,7 +68,7 @@ function fitModelCamera(bounds){
 }
 function renderAsset(asset,{fitCamera=true}={}){
   disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
-  runtimeLod=null;runtimeLodPixelThresholds=null;runtimeLodRadius=0;
+  runtimeLod=null;runtimeLodPixelThresholds=null;runtimeLodRadius=0;viewport.dataset.runtimeLod="false";
   modelRoot=buildAssetGroup(asset);scene.add(modelRoot);
   const box=new THREE.Box3().setFromObject(modelRoot),center=box.getCenter(new THREE.Vector3());
   modelRoot.position.sub(center);
@@ -97,7 +97,7 @@ function renderRuntimeLods(source,levels,{fitCamera=true}={}){
     group.position.copy(sourceGroup.position);group.name=levels[index].id;
     lod.addLevel(group,1+index);
   }
-  modelRoot=lod;runtimeLod=lod;runtimeLodRadius=radius;
+  modelRoot=lod;runtimeLod=lod;runtimeLodRadius=radius;viewport.dataset.runtimeLod="true";
   runtimeLodPixelThresholds=levels.map((_,index)=>Math.max(48,265-index*65));
   scene.add(modelRoot);
   const centeredBounds=new THREE.Box3().setFromObject(modelRoot);
@@ -110,13 +110,18 @@ function selectAutomaticLod(){
  const distance=Math.max(camera.position.distanceTo(controls.target),1e-6);
  const fov=camera.fov*Math.PI/180;
  const projectedRadius=(currentModelBounds.radius/(2*distance*Math.tan(fov/2)))*viewport.clientHeight;
- const ordered=[...lodLevels].sort((a,b)=>a.report.afterTriangles-b.report.afterTriangles);
- let selected=ordered[0];
- for(const level of ordered){const ratio=level.report.actualTriangleRatio;if(projectedRadius>70+ratio*260)selected=level;}
+ let selectedAsset=sourceAsset,selectedId="source",selectedReport=null;
+ for(let index=0;index<lodLevels.length;index++){
+   const threshold=Math.max(48,265-index*65);
+   if(projectedRadius<=threshold){
+     const level=lodLevels[index];selectedAsset=level.asset;selectedId=level.id;selectedReport=level.report;
+   }
+ }
  updateRuntimeLodDistances();runtimeLod?.update(camera);
- if(selected.id!==activeLodId){
-   activeLodId=selected.id;optimizedAsset=selected.asset;
-   updateCounts(optimizedAsset,"Automatikus LOD: "+selected.id);renderReport(selected.report);
+ if(selectedId!==activeLodId){
+   activeLodId=selectedId;optimizedAsset=selectedAsset;
+   updateCounts(optimizedAsset,selectedId==="source"?"Automatikus LOD: eredeti":"Automatikus LOD: "+selectedId);
+   if(selectedReport)renderReport(selectedReport);
  }
 }
 function optimizeInWorker(asset,action="cleanup",options={}, {signal,onProgress=()=>{}}={}){
@@ -191,7 +196,7 @@ async function optimize(action="cleanup"){
       lodLevels=result.levels;
       const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}),new Option("Automatikus (képernyőméret alapján)","auto"));
       selector.hidden=false;selector.disabled=false;selector.value="auto";autoLod=true;activeLodId=null;
-      optimizedAsset=lodLevels[0].asset;activeLodId=null;
+      optimizedAsset=sourceAsset;activeLodId=null;
       renderRuntimeLods(sourceAsset,lodLevels);updateCounts(optimizedAsset,"Runtime LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);
       setStatus("LOD szintek elkészültek. Válaszd ki, melyik szintet szeretnéd előnézetben megjeleníteni és exportálni: "+lodLevels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
     }else{
