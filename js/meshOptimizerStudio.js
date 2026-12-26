@@ -72,7 +72,7 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;
+  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
   setStatus("Fájl betöltése és formátumvizsgálat…");
   try{
     const imported=await importAny3DModel(file);importedMesh=imported.mesh;
