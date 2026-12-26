@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {bakeAmbientOcclusionLightmap} from "../js/texture/ambientOcclusionBaker.js";
+test("AO bake returns bright unoccluded surface and reports complete bounded sampling",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uv2:[0,0,1,0,0,1],normals:[0,0,1,0,0,1,0,0,1]};
+ const result=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:1000,paddingPixels:1});
+ assert.equal(result.report.status,"complete");
+ assert.equal(result.report.rayCount,24);
+ assert.ok(result.report.coveredTexels>0);
+ for(let i=0;i<result.coverage.length;i++)if(result.coverage[i]===1)assert.equal(result.data[i*4],255);
+});
+test("AO bake detects an occluding triangle and returns incomplete on ray budget exhaustion",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0, 0,0,.1,0,1,.1,1,0,.1],
+  indices:[0,1,2,3,4,5],uv2:[0,0,.4,0,0,.4, .6,.6,1,.6,.6,1],
+  normals:[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1]};
+ const result=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:10000,paddingPixels:0});
+ assert.equal(result.report.status,"complete");
+ assert.ok(result.report.rayTriangleTests>0);
+ assert.ok(result.data.some((value,index)=>index%4===0&&value<255));
+ const limited=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:1,paddingPixels:0});
+ assert.equal(limited.report.status,"incomplete");
+ assert.equal(limited.report.complete,false);
+});
+test("AO baker validates UV2, samples and ray budget",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uv2:[0,0,1,0,0,1]};
+ assert.throws(()=>bakeAmbientOcclusionLightmap({...mesh,uv2:null}),/UV2/);
+ assert.throws(()=>bakeAmbientOcclusionLightmap(mesh,{samples:2}),/samples/);
+ assert.throws(()=>bakeAmbientOcclusionLightmap(mesh,{maxRayTriangleTests:0}),/maxRayTriangleTests/);
+});
