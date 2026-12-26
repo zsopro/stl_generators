@@ -193,6 +193,7 @@ export function calibrateFit(samples,options={}) {
   const mean=x=>x.reduce((a,b)=>a+b,0)/x.length,mx=mean(xs),my=mean(ys);
   const slope=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0)/xs.reduce((s,x)=>s+(x-mx)**2,0);
   const intercept=my-slope*mx;
+  if(!Number.isFinite(slope)||Math.abs(slope)<EPS)throw new Error("Calibration samples do not define a usable dimensional response.");
   return {slope,intercept,axis:options.axis||"xy",printer:options.printer||"unspecified",material:options.material||"unspecified",sampleCount:samples.length,correctionFor:(nominal,target=nominal)=>Math.max(0,(target-intercept)/slope-nominal)};
 }
 
