@@ -24,8 +24,11 @@ export function evaluateAssessmentCalibration({
     throw new RangeError("A kalibrációs küszöbök érvénytelenek.");
   }
   for (const [index, item] of cases.entries()) {
-    if (!Array.isArray(item.expectedCriticalFindingIds ?? []) || !Array.isArray(item.actualCriticalFindingIds ?? [])) {
-      throw new TypeError(`A referenciaeset ${index} kritikus finding ID mezői tömbök legyenek.`);
+    const expectedIds = item.expectedCriticalFindingIds ?? [];
+    const actualIds = item.actualCriticalFindingIds ?? [];
+    if (!Array.isArray(expectedIds) || !Array.isArray(actualIds) ||
+        expectedIds.some(id => !nonEmpty(id)) || actualIds.some(id => !nonEmpty(id))) {
+      throw new TypeError(`A referenciaeset ${index} kritikus finding ID mezői nem üres szöveges azonosítók tömbjei legyenek.`);
     }
   }
   let correct = 0, criticalTp = 0, criticalFp = 0, criticalFn = 0;
