@@ -55,7 +55,7 @@ test("Manufacturing Job v1 round-trips and rejects missing source hashes",()=>{
 
 test("laser validation enforces machine limits and validates the toolpath",()=>{
   const job=laserJob(),document=laserDocument(),profiles={machineProfile:laserMachine(),materialProfile:laserMaterial()};
-  const good=validateManufacturingPackage({job,...profiles,payload:{document,toolpaths:laserToolpaths,sourceHash:hashA}});
+  const good=validateManufacturingPackage({job,...profiles,payload:{document,toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}}});
   assert.equal(good.valid,true,good.errors.map(item=>item.message).join("; "));
   const limited=normalizeLaserMachineProfile({...profiles.machineProfile,maxSpeedMmPerMin:300});
   const bad=validateManufacturingPackage({job,machineProfile:limited,materialProfile:profiles.materialProfile,
@@ -143,4 +143,14 @@ test("M04 is integrated into the laser preflight path as well",async()=>{
   assert.equal(prepared.assessment.metrics.validationValid,true);
   assert.equal(prepared.assessment.metrics.estimateConfidence,"approximate");
   assert.equal(prepared.assessment.coverage.complete,true);
+});
+
+test("laser manufacturing validation fails closed without all operator safety confirmations",()=>{
+ const job=laserJob(),document=laserDocument(),profiles={machineProfile:laserMachine(),materialProfile:laserMaterial()};
+ const base={document,toolpaths:laserToolpaths,sourceHash:hashA};
+ const missing=validateManufacturingPackage({job,...profiles,payload:base});
+ assert.equal(missing.valid,false);
+ assert.equal(missing.errors.filter(item=>item.code==="laser.safety-confirmation-required").length,4);
+ const partial=validateManufacturingPackage({job,...profiles,payload:{...base,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:false}}});
+ assert.equal(partial.errors.filter(item=>item.code==="laser.safety-confirmation-required").length,1);
 });
