@@ -1,0 +1,49 @@
+/** S12 – bővíthető, verziózott QAE adapter-regiszter. */
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
+
+export function validateAssessmentAdapter(adapter) {
+  const errors = [];
+  if (!isRecord(adapter)) return { valid: false, errors: ["Az adapter objektum legyen."] };
+  if (!nonEmpty(adapter.id)) errors.push("Az adapter id kötelező.");
+  if (!Number.isSafeInteger(adapter.version) || adapter.version < 1) errors.push("Az adapter version pozitív egész legyen.");
+  if (!nonEmpty(adapter.domain)) errors.push("Az adapter domain kötelező.");
+  if (typeof adapter.run !== "function") errors.push("Az adapter run függvénye kötelező.");
+  if (adapter.description !== undefined && !nonEmpty(adapter.description)) errors.push("Az adapter description nem lehet üres.");
+  return { valid: errors.length === 0, errors };
+}
+
+export function createAssessmentAdapterRegistry() {
+  const adapters = new Map();
+  return Object.freeze({
+    register(adapter) {
+      const validation = validateAssessmentAdapter(adapter);
+      if (!validation.valid) throw new TypeError(`Érvénytelen QAE adapter: ${validation.errors.join(" ")}`);
+      const key = `${adapter.id.trim()}@${adapter.version}`;
+      if (adapters.has(key)) throw new Error(`A QAE adapterverzió már regisztrálva van: ${key}`);
+      const stored = Object.freeze({
+        id: adapter.id.trim(), version: adapter.version, domain: adapter.domain.trim(),
+        ...(adapter.description ? { description: adapter.description.trim() } : {}),
+        run: adapter.run
+      });
+      adapters.set(key, stored);
+      return stored;
+    },
+    get(id, version) {
+      if (version !== undefined) return adapters.get(`${id}@${version}`) ?? null;
+      return [...adapters.values()].filter(item => item.id === id).sort((a,b)=>b.version-a.version)[0] ?? null;
+    },
+    list({ domain } = {}) {
+      return [...adapters.values()].filter(item => domain === undefined || item.domain === domain)
+        .sort((a,b)=>a.id.localeCompare(b.id)||a.version-b.version);
+    },
+    async run(id, request, version) {
+      const adapter = this.get(id, version);
+      if (!adapter) throw new Error("A kért QAE adapter nincs regisztrálva.");
+      const result = await adapter.run(request);
+      if (!result || result.domain !== adapter.domain) throw new TypeError("A QAE adapter eredményének domainje nem egyezik a szerződéssel.");
+      return result;
+    },
+    get size() { return adapters.size; }
+  });
+}
