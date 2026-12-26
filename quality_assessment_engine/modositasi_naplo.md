@@ -109,3 +109,12 @@
 - Az `assessmentOrchestrator` opcionális regiszterrel pontos profilverziót old fel, és elutasítja a domain-eltérést.
 - Új `quality-assessment-profile-registry.test.js`; az orchestrator teszt bővült verziófeloldással és domain-eltérés ellenőrzéssel. A `test:qae` és a QAE workflow path trigger is tartalmazza az új tesztet.
 - A legutóbbi CI futás a `package.json` JSON parse hibája miatt még a tesztfuttatás előtt leállt. A javított aktuális fájlállapot teljes CI-ellenőrzése folyamatban; S1 nem tekinthető elfogadottnak.
+
+
+## 2026-12-26 – S1 egységes finding és kockázati szerződés
+
+- Létrejött a `core/assessmentFinding.js`: egységes finding-azonosító, kategória, súlyosság, darabszám, üzenet, JSON-kompatibilis bizonyíték és opcionális kockázati szint/likelihood/impact ellenőrzése.
+- A hiányzó mérési darabszám `null` marad, a hiányzó súlyosság `unknown`; a normalizáló nem talál ki mért adatot.
+- Új `tests/quality-assessment-finding.test.js`, bekötve a `test:qae` parancsba és a QAE workflow path triggerbe.
+- A finding-szerződés jelenleg külön használható core komponens; a meglévő adapterek teljes mezőkompatibilitási auditja után köthető be globálisan.
+- A teljes projektregresszió legutóbbi futása 3 M13 Loft tesztnél állt meg; ezért a QAE fókusztesztet a workflow elejére helyeztük, hogy a következő futásban külön látszódjon az eredménye.
