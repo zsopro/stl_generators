@@ -17,7 +17,7 @@ export function validateGeneratorParameters(schema,input={}, {allowUnknown=false
  const values={};
  for(const parameter of schema.parameters){
   const supplied=Object.hasOwn(input,parameter.key),raw=supplied?input[parameter.key]:parameter.default;
-  if(!visible(parameter,{...values,...input})){if(supplied)values[parameter.key]=raw;continue;}
+  if(!visible(parameter,{...values,...input})){if(supplied)throw new Error(parameter.key+" is not available for the selected parameter state.");continue;}
   if(raw===undefined||raw===null){if(parameter.required)throw new TypeError("Missing required generator parameter: "+parameter.key);continue;}
   let value=raw;
   if(parameter.type==="number"||parameter.type==="integer"){
