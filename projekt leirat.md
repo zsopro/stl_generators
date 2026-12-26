@@ -411,3 +411,14 @@ A cél, hogy a felhasználó egy képernyőképről vagy megosztott képről is 
 - A jelszó és az azonosító SHA-256 lenyomata szerepel a kliensoldali kódban, a nyers értékek nem kerültek a repóba. Ez csak a véletlen közvetlen belépést akadályozó fejlesztői kényelmi kapu: a hash, a vezérlés és a munkamenet-jelölés a böngészőből megvizsgálható és megkerülhető.
 - Ez nem hitelesítés, nem hozzáférés-védelem, és nem alkalmas bizalmas adatok védelmére. Később valódi szerveroldali hitelesítésre kell cserélni.
 - A jelszómező `autocomplete="current-password"`, az azonosítómező `autocomplete="username"` értéket használ, hogy a böngésző jelszókezelője felajánlhassa a mentést.
+
+---
+
+
+## 16. Modellbontó és összeállító – kapcsolódó modul
+
+A `model-splitting-studio/` önálló, a `PRJ-STLG` projekten belüli modul. A részletes termékcél, algoritmusok, kötéstípusok, kalibráció, színalapú bontás, tesztstratégia és függőségek a modul saját README-jében vannak. A modul a generikus asset, közös viewer, import workspace, mesh repair, quality assessment, manufacturing pipeline és export szolgáltatásokra épül. Nem másolja le ezeket.
+
+A menüelhelyezés: **Háló és nyomtatás-előkészítés → Modellbontó és összeállító**. A navigációs almenük: Automatikus bontás, Színalapú bontás, Kombinált bontás, Manuális bontás, Alkatrészek kezelése, Illesztések és csapolások, Széthúzott nézet, Nyomtatási/összeszerelési ellenőrzés, Export.
+
+A modul fejlesztési státusza: specifikációs/tervezési. A leírt forráskönyvtárak tervezettek, nem létező implementációk.
