@@ -11,7 +11,7 @@ export function unwrapPlanarFaces(mesh,{padding=.01,epsilon=1e-7}={}){
  if(!mesh||!(Array.isArray(mesh.positions)||ArrayBuffer.isView(mesh.positions))||!(Array.isArray(mesh.indices)||ArrayBuffer.isView(mesh.indices))||mesh.positions.length%3||mesh.indices.length%3||!mesh.indices.length)throw new TypeError("Planar UV unwrap requires non-empty indexed triangle geometry.");
  const count=mesh.positions.length/3,faceCount=mesh.indices.length/3;
  for(const i of mesh.indices)if(!Number.isInteger(i)||i<0||i>=count)throw new RangeError("UV unwrap found invalid vertex index.");
- const positions=[],indices=[],uvs=[],normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
+ const positions=[],indices=[],uvs=[],uv2=mesh.uv2?[]:null,normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
  const colorWidth=vertexColors?mesh.vertexColors.length/count:0;
  if(normals&&mesh.normals.length!==count*3)throw new TypeError("UV unwrap received invalid normal buffer.");
  if(vertexColors&&(!Number.isInteger(colorWidth)||colorWidth<3||colorWidth>4))throw new TypeError("UV unwrap received invalid vertex color buffer.");
@@ -26,11 +26,11 @@ export function unwrapPlanarFaces(mesh,{padding=.01,epsilon=1e-7}={}){
   for(let corner=0;corner<3;corner++){
    const source=ids[corner];positions.push(...p[corner]);indices.push(indices.length);
    uvs.push(...projected[corner]);
-   if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));
+   if(normals)normals.push(...mesh.normals.slice(source*3,source*3+3));\n   if(uv2)uv2.push(...mesh.uv2.slice(source*2,source*2+2));
    if(vertexColors)vertexColors.push(...mesh.vertexColors.slice(source*colorWidth,source*colorWidth+colorWidth));
   }
  }
- const expanded={...mesh,positions,indices,uvs,normals,vertexColors,triangleMaterials:mesh.triangleMaterials?Array.from(mesh.triangleMaterials):null};
+ const expanded={...mesh,positions,indices,uvs,uv2,normals,vertexColors,triangleMaterials:mesh.triangleMaterials?Array.from(mesh.triangleMaterials):null};
  const packed=packUvIslands(expanded,{padding,epsilon});
  return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"per-face-planar",sourceTriangleCount:faceCount,uvIslandCount:faceCount,sourceSurfaceArea:totalArea,limitations:[
   "Each triangle is an independent UV island; seams are introduced on every triangle edge.",
