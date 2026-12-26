@@ -613,17 +613,24 @@ test("E Parametric 3D Studio uses the shared schema form for primitive geometry"
  await expect(height).toHaveValue("20");
  expect(errors).toEqual([]);
 });
-test("D UV Inspector exposes LSCM unwrap for a single-disk mesh",async({page})=>{
+test("D UV Inspector runs multi-chart LSCM and packs disconnected disk charts",async({page})=>{
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("/uv-inspector.html");
- const binary=Buffer.alloc(134);binary.writeUInt32LE(1,80);
- [0,0,1, 0,0,0, 20,0,0, 0,20,0].forEach((value,index)=>binary.writeFloatLE(value,84+index*4));
- await page.locator("#uvFile").setInputFiles({name:"lscm-disk.stl",mimeType:"model/stl",buffer:binary});
+ const binary=Buffer.alloc(184);binary.writeUInt32LE(2,80);
+ const triangles=[
+  [0,0,1, 0,0,0, 20,0,0, 0,20,0],
+  [0,0,1, 30,0,0, 50,0,0, 30,20,0]
+ ];
+ triangles.forEach((values,triangle)=>values.forEach((value,index)=>binary.writeFloatLE(value,84+triangle*50+index*4)));
+ await page.locator("#uvFile").setInputFiles({name:"lscm-multi-chart.stl",mimeType:"model/stl",buffer:binary});
  await expect(page.locator("#uvLscm")).toBeEnabled({timeout:30000});
  await page.locator("#uvLscm").click();
  await expect(page.locator("#uvStatus")).toContainText("LSCM kész",{timeout:30000});
+ await expect(page.locator("#uvStatus")).toContainText("2 chart");
+ await expect(page.locator("#uvStatus")).toContainText("2 konformális");
  expect(errors).toEqual([]);
 });
+
 test("C optimizer remains usable without horizontal overflow on phone and tablet viewports",async({page})=>{
  for(const width of [360,768]){
   await page.setViewportSize({width,height:900});
