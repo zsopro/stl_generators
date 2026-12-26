@@ -6,7 +6,8 @@ const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directional= .75,lightDirection=[-1,-1,-2],background=0,paddingPixels=4}={}){
  if(!mesh||!mesh.positions||!mesh.indices||!mesh.uv2)throw new TypeError("Lightmap bake requires positions, indices and UV2.");
  if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("Lightmap resolution must be an integer in [16, 2048].");
- if(!Number.isInteger(paddingPixels)||paddingPixels<0||paddingPixels>32)throw new RangeError("paddingPixels must be an integer in [0, 32].");\n for(const [name,value] of Object.entries({ambient,directional,background}))if(!Number.isFinite(value)||value<0||value>1)throw new RangeError(name+" must be within 0..1.");
+ if(!Number.isInteger(paddingPixels)||paddingPixels<0||paddingPixels>32)throw new RangeError("paddingPixels must be an integer in [0, 32].");
+ for(const [name,value] of Object.entries({ambient,directional,background}))if(!Number.isFinite(value)||value<0||value>1)throw new RangeError(name+" must be within 0..1.");
  const vertices=mesh.positions.length/3,triangles=mesh.indices.length/3;
  if(mesh.uv2.length!==vertices*2||mesh.indices.length%3)throw new TypeError("Lightmap UV2/index buffer cardinality is invalid.");
  for(const index of mesh.indices)if(!Number.isInteger(index)||index<0||index>=vertices)throw new RangeError("Lightmap found invalid triangle index.");
@@ -34,7 +35,15 @@ export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directi
   }
   rasterized++;
  }
- const coveredTexels=coverage.reduce((sum,value)=>sum+(value===1?1:0),0);\n let dilatedTexels=0;\n if(paddingPixels>0&&coveredTexels){\n  const distance=new Int16Array(resolution*resolution);distance.fill(-1);const queue=new Int32Array(resolution*resolution);let head=0,tail=0;\n  for(let i=0;i<coverage.length;i++)if(coverage[i]===1){distance[i]=0;queue[tail++]=i;}\n  while(head<tail){const index=queue[head++],d=distance[index];if(d>=paddingPixels)continue;const x=index%resolution,y=Math.floor(index/resolution);\n   for(const next of [x>0?index-1:-1,x+1<resolution?index+1:-1,y>0?index-resolution:-1,y+1<resolution?index+resolution:-1]){if(next<0||distance[next]!==-1)continue;distance[next]=d+1;queue[tail++]=next;if(coverage[next]===0){const from=index*4,to=next*4;pixels[to]=pixels[from];pixels[to+1]=pixels[from+1];pixels[to+2]=pixels[from+2];pixels[to+3]=255;coverage[next]=2;dilatedTexels++;}}\n  }\n }
+ const coveredTexels=coverage.reduce((sum,value)=>sum+(value===1?1:0),0);
+ let dilatedTexels=0;
+ if(paddingPixels>0&&coveredTexels){
+  const distance=new Int16Array(resolution*resolution);distance.fill(-1);const queue=new Int32Array(resolution*resolution);let head=0,tail=0;
+  for(let i=0;i<coverage.length;i++)if(coverage[i]===1){distance[i]=0;queue[tail++]=i;}
+  while(head<tail){const index=queue[head++],d=distance[index];if(d>=paddingPixels)continue;const x=index%resolution,y=Math.floor(index/resolution);
+   for(const next of [x>0?index-1:-1,x+1<resolution?index+1:-1,y>0?index-resolution:-1,y+1<resolution?index+resolution:-1]){if(next<0||distance[next]!==-1)continue;distance[next]=d+1;queue[tail++]=next;if(coverage[next]===0){const from=index*4,to=next*4;pixels[to]=pixels[from];pixels[to+1]=pixels[from+1];pixels[to+2]=pixels[from+2];pixels[to+3]=255;coverage[next]=2;dilatedTexels++;}}
+  }
+ }
  return Object.freeze({width:resolution,height:resolution,data:pixels,coverage,report:Object.freeze({
   resolution,triangleCount:triangles,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),
   lighting:{model:"ambient+single-directional-lambert",ambient,directional,lightDirection:direction},
