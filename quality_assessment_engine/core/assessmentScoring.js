@@ -42,23 +42,14 @@ export function validateAssessmentCalibrationCertificate(certificate, profile) {
     metrics.accuracy >= thresholds.minAccuracy &&
     metrics.criticalRecall >= thresholds.minCriticalRecall &&
     metrics.criticalPrecision >= thresholds.minCriticalPrecision &&
-    metrics.criticalGroundTruthCount > 0 &&
+    metrics.criticalGroundTruthCount > 0 && Number.isFinite(metrics.scoreMae) &&
+    Number.isFinite(thresholds.maxScoreMae) && metrics.scoreMae <= thresholds.maxScoreMae &&
     nonEmpty(certificate.reviewerId) && Number.isFinite(Date.parse(certificate.approvedAt));
 }
 
-/** Deterministic severity-penalty score. Requires a reviewed, profile-bound certificate. */
-export function calculateAssessmentScore(assessment, profile) {
-  if (!profile || profile.scoreEnabled !== true || profile.calibration?.status !== "validated" ||
-      !validateAssessmentCalibrationCertificate(profile.calibration.certificate, profile)) {
-    throw new Error("A pontozás csak emberileg jóváhagyott, profilhoz kötött kalibrációs tanúsítvánnyal engedélyezett.");
-  }
-  if (assessment?.domain !== profile.domain || assessment?.profile?.id !== profile.id || assessment?.profile?.version !== profile.version) {
-    throw new Error("Az értékelés és a kalibrált pontozási profil verziója nem egyezik.");
-  }
-  if (assessment.coverage?.complete !== true || assessment.status === "incomplete") {
-    throw new Error("Hiányos értékelés nem pontozható.");
-  }
-  const scoring = profile.parameters?.scoring;
+/** Candidate score calculation used during calibration; does not require a certificate. */
+export function calculateRawAssessmentScore(findings, scoring) {
+  if (!Array.isArray(findings)) throw new TypeError("A score-értékelés findings tömböt igényel.");
   if (!isRecord(scoring) || scoring.baseScore !== 100 || !isRecord(scoring.severityPenalties)) {
     throw new TypeError("A pontozási profilnak 100 pontos alapot és severityPenalties táblát kell tartalmaznia.");
   }
@@ -71,7 +62,7 @@ export function calculateAssessmentScore(assessment, profile) {
   if (penalties.critical !== 100) throw new TypeError("A critical finding pontlevonása kötelezően 100 pont.");
   let totalPenalty = 0;
   const breakdown = [];
-  for (const finding of assessment.findings ?? []) {
+  for (const finding of findings) {
     if (!["critical", "high", "medium", "low", "info"].includes(finding.severity) ||
         !Number.isSafeInteger(finding.count) || finding.count < 0) {
       throw new Error("Ismeretlen súlyosságú vagy nem mért finding mellett a pontszám nem számítható ki.");
@@ -80,10 +71,24 @@ export function calculateAssessmentScore(assessment, profile) {
     totalPenalty += penalty;
     breakdown.push(Object.freeze({ findingId: finding.id, severity: finding.severity, count: finding.count, penalty }));
   }
-  const score = Math.max(0, Math.min(100, 100 - totalPenalty));
+  return Object.freeze({ score: Math.max(0, Math.min(100, 100 - totalPenalty)), totalPenalty, breakdown: Object.freeze(breakdown) });
+}
+
+/** Deterministic score. Requires a reviewed, profile-bound certificate that validated this score formula. */
+export function calculateAssessmentScore(assessment, profile) {
+  if (!profile || profile.scoreEnabled !== true || profile.calibration?.status !== "validated" ||
+      !validateAssessmentCalibrationCertificate(profile.calibration.certificate, profile)) {
+    throw new Error("A pontozás csak emberileg jóváhagyott, profilhoz kötött kalibrációs tanúsítvánnyal engedélyezett.");
+  }
+  if (assessment?.domain !== profile.domain || assessment?.profile?.id !== profile.id || assessment?.profile?.version !== profile.version) {
+    throw new Error("Az értékelés és a kalibrált pontozási profil verziója/domainje nem egyezik.");
+  }
+  if (assessment.coverage?.complete !== true || assessment.status === "incomplete") {
+    throw new Error("Hiányos értékelés nem pontozható.");
+  }
+  const calculated = calculateRawAssessmentScore(assessment.findings ?? [], profile.parameters?.scoring);
   return Object.freeze({
-    score, scoreStatus: "calculated", profileId: profile.id, profileVersion: profile.version,
-    calibrationCertificateId: profile.calibration.certificate.certificateId,
-    totalPenalty, breakdown: Object.freeze(breakdown)
+    ...calculated, scoreStatus: "calculated", profileId: profile.id, profileVersion: profile.version,
+    calibrationCertificateId: profile.calibration.certificate.certificateId
   });
 }
