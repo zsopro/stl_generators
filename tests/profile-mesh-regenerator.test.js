@@ -144,14 +144,23 @@ test("M11 invalid source edits invalidate export and cannot regenerate the previ
   await assert.rejects(controller.regenerate(), /source profile is invalid/);
 });
 
-test("M11 keeps multiple outer rings and internal holes through regeneration",async()=>{
- const source={...document(),objects:[{id:"profile-1",type:"compoundPath",name:"Hollow profile",layerId:"layer-1",closed:true,
+test("M11 keeps multiple outer rings and their independently assigned holes through regeneration",async()=>{
+ const source={...document(),objects:[{id:"profile-1",type:"compoundPath",name:"Two-region hollow profile",layerId:"layer-1",closed:true,
   rings:[
-   {id:"outer",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]},
-   {id:"hole",role:"hole",parentRingId:"outer",points:[{x:5,y:5},{x:5,y:10},{x:10,y:10},{x:10,y:5}]}
+   {id:"outer-left",role:"outer",parentRingId:null,points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]},
+   {id:"hole-left",role:"hole",parentRingId:"outer-left",points:[{x:5,y:5},{x:5,y:10},{x:10,y:10},{x:10,y:5}]},
+   {id:"outer-right",role:"outer",parentRingId:null,points:[{x:30,y:0},{x:50,y:0},{x:50,y:20},{x:30,y:20}]},
+   {id:"hole-right",role:"hole",parentRingId:"outer-right",points:[{x:35,y:5},{x:35,y:10},{x:40,y:10},{x:40,y:5}]}
   ]}]};
- const controller=new ProfileMeshRegenerator({document:source,objectId:"profile-1",buildMesh:async(profile)=>{assert.equal(profile.rings.length,2);assert.equal(profile.rings[1].role,"hole");return meshBuilder(profile,{heightMm:10});}});
+ const controller=new ProfileMeshRegenerator({document:source,objectId:"profile-1",buildMesh:async(profile)=>{
+  assert.equal(profile.rings.length,4);
+  assert.deepEqual(profile.rings.map(ring=>ring.id),["outer-left","hole-left","outer-right","hole-right"]);
+  assert.deepEqual(profile.rings.filter(ring=>ring.role==="hole").map(ring=>ring.parentRingId),["outer-left","outer-right"]);
+  return meshBuilder(profile,{heightMm:10});
+ }});
  await controller.regenerate();
- assert.equal(controller.getState().sourceProfile.rings.length,2);
+ assert.equal(controller.getState().sourceProfile.rings.length,4);
+ assert.equal(controller.getState().sourceProfile.rings.filter(ring=>ring.role==="outer").length,2);
+ assert.equal(controller.getState().sourceProfile.rings.filter(ring=>ring.role==="hole").length,2);
  assert.equal(controller.isOutOfDate,false);
 });
