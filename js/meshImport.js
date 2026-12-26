@@ -428,6 +428,12 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   for (const [groupId, group] of materialGroups) for (const item of group) {
     const key = groupId + ":" + item.id; materialLookup.set(key, materials.length); materials.push({ ...item, groupId });
   }
+  // 3MF permits triangles without a pid/p1 material assignment even when
+  // other triangles in the same model use base/color groups. Generic Asset
+  // requires every triangle material index to reference a real material.
+  // Add a neutral fallback entry instead of leaking the 0xFFFFFFFF sentinel.
+  const defaultMaterialIndex = materials.length;
+  if (materials.length) materials.push({ id: "default", type: "default", name: "Default", color: "#E2E8F0" });
   const assemblyParts = [];
   let instanceSequence = 0;
   const toMatrix4 = matrix => [
@@ -495,7 +501,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       if (reverse) indices.push(a, cc, b);
       else indices.push(a, b, cc);
       const materialKey = face.pid && face.p1 !== null ? face.pid + ":" + face.p1 : null;
-      triangleMaterials.push(materialKey && materialLookup.has(materialKey) ? materialLookup.get(materialKey) : 0xffffffff);
+      triangleMaterials.push(materialKey && materialLookup.has(materialKey) ? materialLookup.get(materialKey) : defaultMaterialIndex);
     }
     assertLimit(positions.length / 3, limits.maxVertices, "A 3MF összesített csúcsszáma");
     assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF összesített háromszögszáma");
