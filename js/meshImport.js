@@ -388,13 +388,17 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   if (!resources || !build) throw new Error("A 3MF modellből hiányzik a resources vagy build elem.");
   const objects = new Map();
   const materialGroups = new Map();
+  const normalize3MFColor = raw => {
+    const value=String(raw||"");
+    return /^#?[0-9a-f]{8}$/i.test(value)&&value.slice(-2).toUpperCase()==="FF"?value.slice(0,-2):value||null;
+  };
   for (const group of children(resources, "basematerials")) {
     const id = group.getAttribute("id");
-    materialGroups.set(id, children(group, "base").map((base, index) => ({ id: index, type: "base", name: base.getAttribute("name") || "", color: base.getAttribute("displaycolor") || null })));
+    materialGroups.set(id, children(group, "base").map((base, index) => ({ id: index, type: "base", name: base.getAttribute("name") || "", color: normalize3MFColor(base.getAttribute("displaycolor")) })));
   }
   for (const group of children(resources, "colorgroup")) {
     const id = group.getAttribute("id");
-    materialGroups.set(id, children(group, "color").map((color, index) => ({ id: index, type: "color", name: "", color: color.getAttribute("color") || null })));
+    materialGroups.set(id, children(group, "color").map((color, index) => ({ id: index, type: "color", name: "", color: normalize3MFColor(color.getAttribute("color")) })));
   }
   for (const object of children(resources, "object")) {
     const id = object.getAttribute("id"), mesh = children(object, "mesh")[0], componentsNode = children(object, "components")[0];
