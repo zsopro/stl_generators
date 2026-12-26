@@ -30,3 +30,11 @@
 - A `keychain.html` a közös `generatorParameterForm` vezérlőt jeleníti meg; a régi DOM inputok rejtett kompatibilitási adapterként maradtak meg, hogy a meglévő preview, undo és export útvonal változatlanul működjön.
 - Keresztmezős szabály: a furat átmérője kisebb kell legyen a kulcstartó legkisebb oldalméretének felénél, hogy maradjon peremanyag.
 - M14 Playwright elfogadási teszt ellenőrzi a sémaűrlapot, az értékek továbbítását, az előnézeti méret frissülését és az érvénytelen furatméret visszautasítását.
+
+## Parametrikus primitív generátorcsaládok (2026-12-26)
+- A közös registry négy új, verziózott schema-alapú generátort tartalmaz: `parametric-box`, `parametric-cylinder`, `parametric-sphere`, `parametric-cone`.
+- Mindegyik validált paramétereket fogad, mm-alapú Generic Assetet ad vissza, és metaadatban megőrzi a generátorazonosítót és a bemeneti paramétereket.
+- Új API: `buildRegisteredGeneratorAsset(id, values)`; az Inspectorok számára a meglévő `mountRegisteredGeneratorParameterForm` közös formot biztosít.
+- A körfelbontás integer és tartományellenőrzött; a geometriai primitívek a meglévő `primitiveGeometry.js` motorral készülnek.
+- Regresszió: `tests/generator-modules.test.js` ellenőrzi a box/cylinder/sphere assetet, a paraméter-metaadatot és az érvénytelen méretek visszautasítását.
+- Korlát: ezek a generátorok registry/API szinten és közös form-rendererrel elérhetők; a különálló, dedikált Generator menüpontok és a teljes 3D Studio szerkesztési workflow még külön UI-integrációs feladat.
