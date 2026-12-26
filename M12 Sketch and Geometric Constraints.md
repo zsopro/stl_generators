@@ -13,7 +13,7 @@ A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kény
 
 ## Támogatott geometriai kényszerek
 - Egybeeső, vízszintes, függőleges, rögzített pont.
-- Távolság, körsugár (az összes körív-ponton), vízszintes méret (ΔX), függőleges méret (ΔY), szög.
+- Távolság, körsugár és körátmérő (az összes körív-ponton), vízszintes méret (ΔX), függőleges méret (ΔY), szög.
 - Felezőpont, egyenesre illesztés, kollinearitás, koncentrikus körközéppontok és egyenes–kör érintő kapcsolat.
 - Egyenlő hossz, párhuzamos, merőleges, tengelyre szimmetrikus szakaszpár.
 - A kényszerek listázhatók és egyenként törölhetők; a numerikus méretek és szögek szerkeszthetők.
@@ -29,4 +29,4 @@ A determinisztikus, csillapított Gauss–Newton megoldó numerikus Jacobi-mátr
 - `tests/browser/m11-m14-acceptance.spec.js`: valós böngészős CAD Sketch és lyukas test elfogadás.
 
 ## Tudatos geometriai korlátok
-A kör továbbra is 48 szegmenses, zárt poligon a Vector Documentben, nem analitikus kör- vagy ív entitás. A sugárkényszer az összes kerületi pontra hat, de a kör/ív analitikus topológiája, az analitikus kör/ív entitás és az általános konstrukciós geometriai eszköztár további CAD-bővítést igényel.
+A kör továbbra is 48 szegmenses, zárt poligon a Vector Documentben, nem analitikus kör- vagy ív entitás. A sugár- és átmérőkényszer az összes kerületi pontra hat, a koncentrikus és érintő kényszer konstrukciós körközéppontokkal működik. A kör/ív analitikus topológiája (az entitás jelenleg 48 szegmenses poligon), valamint az általános konstrukciós geometriai eszköztár további CAD-bővítést igényel.
