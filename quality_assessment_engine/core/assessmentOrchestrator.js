@@ -15,7 +15,14 @@ function statusFor(results, failed) {
 export async function runAssessment(request = {}, { profileRegistry } = {}) {
   const validation = validateAssessmentRequest(request);
   if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
-  let profileVersion = request.profileVersion || 1;\n  if (profileRegistry) {\n    const profile = profileRegistry.get(request.profileId, request.profileVersion);\n    if (!profile) throw new Error("A kért QAE profilverzió nincs regisztrálva.");\n    if (profile.domain !== request.domain) throw new Error("A QAE profil domainje nem egyezik a kért értékelési domainnel.");\n    profileVersion = profile.version;\n  }\n  const context = createAssessmentContext({ ...request, profileVersion });
+  let profileVersion = request.profileVersion || 1;
+  if (profileRegistry) {
+    const profile = profileRegistry.get(request.profileId, request.profileVersion);
+    if (!profile) throw new Error("A kért QAE profilverzió nincs regisztrálva.");
+    if (profile.domain !== request.domain) throw new Error("A QAE profil domainje nem egyezik a kért értékelési domainnel.");
+    profileVersion = profile.version;
+  }
+  const context = createAssessmentContext({ ...request, profileVersion });
   const checks = request.checks || [];
   const results = [];
   const failures = [];
