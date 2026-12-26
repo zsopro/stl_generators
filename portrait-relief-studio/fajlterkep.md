@@ -124,4 +124,4 @@ portrait-relief-studio/
 - M10 nem a Portré Relief Studio saját modulja: a Vector Engine profilkonverziója a `js/vector/vectorToCompoundProfile.js` és a publikus `VectorEngine.convertToCompoundProfiles()` API útvonalon érhető el.
 - M10 tesztek: `tests/vector-to-compound-profile.test.js`; a részletes mérföldkőleírás a `M07 Vector Engine.md` végén található.
 
-| `core/portraitReferenceOptimizer.js` | M10 referenciaalapú automatikus portréminőség-elemzés és beállításajánló |
+| `core/portraitReferenceOptimizer.js` | M10 referenciaalapú automatikus portréminőség-elemzés, részletvédő térkép és beállításajánló |
