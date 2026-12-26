@@ -11,7 +11,7 @@ function intersectRayTriangle(origin,direction,a,b,c,epsilon){
 /** Bounded deterministic hemisphere-ray ambient occlusion baker.
  * It returns incomplete when its ray/triangle budget is reached; no false pass.
  */
-export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,maxDistance=Infinity,epsilon=1e-5,paddingPixels=4}={}){
+export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,epsilon=1e-5,paddingPixels=4}={}){
  if(!mesh?.positions||!mesh?.indices||!mesh?.uv2)throw new TypeError("AO bake requires positions, indices and UV2.");
  if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("resolution must be in [16, 2048].");
  if(!Number.isInteger(samples)||samples<4||samples>128)throw new RangeError("samples must be in [4, 128].");
