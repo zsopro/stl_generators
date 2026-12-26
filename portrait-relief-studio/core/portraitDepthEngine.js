@@ -111,6 +111,7 @@ function suppressIsolatedOutliers(values, width, height, amount, featureProtecti
   const neighbors = new Array(8);
   for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
     const index = y * width + x;
+    if ((featureProtection?.[index] ?? 0) >= 96 && protectionStrength > 0) continue;
     let n = 0, min = 255, max = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dy) continue;
