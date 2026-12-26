@@ -86,7 +86,8 @@ export function growFaceRegion(topology, seedFaces, options={}) {
       if(selected.has(ni))continue;
       const next=topology.faces[ni],angle=Math.acos(Math.max(-1,Math.min(1,dot(face.normal,next.normal))));
       if(angle>maxAngle){stopReasons.curvature=(stopReasons.curvature||0)+1;continue;}
-      if(materialAware&&face.material!==next.material){stopReasons.materialBoundary=(stopReasons.materialBoundary||0)+1;continue;}\n      if(colorAware&&face.color!==next.color){stopReasons.colorBoundary=(stopReasons.colorBoundary||0)+1;continue;}
+      if(materialAware&&face.material!==next.material){stopReasons.materialBoundary=(stopReasons.materialBoundary||0)+1;continue;}
+      if(colorAware&&face.color!==next.color){stopReasons.colorBoundary=(stopReasons.colorBoundary||0)+1;continue;}
       if(allowedMaterials&&!allowedMaterials.has(next.material)){stopReasons.materialFilter=(stopReasons.materialFilter||0)+1;continue;}
       const d=current.d+norm(sub(face.centroid,next.centroid));
       if(d>maxDistance){stopReasons.distance=(stopReasons.distance||0)+1;continue;}
