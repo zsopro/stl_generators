@@ -62,3 +62,16 @@ A célútvonalak architekturális javaslatok, nem állítások arról, hogy ezek
 ## Fájltérkép karbantartása
 
 Minden új modulnál frissíteni kell ezt a fájlt, a tesztleírást és a fejlesztési ütemtervet. A státusz csak a kód és a teszteredmény alapján változhat.
+
+
+## T00 – Kategória-almenük
+
+| Fájl | Jelölés | Feladat |
+|---|---|---|
+| data/toolDirectory.json | [MÓDOSÍTOTT] | A hosszabb kategóriák eszközei group mezővel almenücsoportokba rendezve; a katalógus marad az egyetlen adatforrás. |
+| js/categoryPage.js | [MÓDOSÍTOTT] | Kategóriaoldali összecsukható almenücsoportok renderelése. |
+| css/categoryPage.css | [MÓDOSÍTOTT] | Mobilbarát, tömör almenücsoport-megjelenítés. |
+| tests/tool-directory.test.js | [MÓDOSÍTOTT] | Egyedi azonosítók, csoportosítás, duplikált hálójavítási bejegyzés hiányának ellenőrzése. |
+| docs/muhely-navigation-terv.md | [MÓDOSÍTOTT] | A kétlépcsős navigáció és almenücsoportok működésének dokumentálása. |
+
+A kategóriacsoportok nem hoznak létre új főmenüpontokat. A főmenü továbbra is a központi katalógus fő kategóriáit jeleníti meg; a csoportok csak a kiválasztott kategóriaoldalon láthatók.
