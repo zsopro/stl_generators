@@ -41,19 +41,19 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - `decimateGenericAsset()`: bounded-error térbeli csúcs-klaszterezés. Csak azonos normál/UV/szín attribútumú csúcsok vonhatók össze; anyag-hozzárendelés lap szinten megmarad. A tényleges csúcselmozdulást méri.
 - A cél háromszögarány célérték, nem garantált eredmény. A geometriai csökkentés hiányát a jelentés jelzi.
 - `generateMeshLods()`: egymástól független LOD asseteket állít elő a forrásból; a váltási távolságot a megjelenítőnek kell meghatároznia.
-- A worker üzenet API támogatja a cleanup, decimate és generate-lods műveleteket.
-- A 3D Optimalizáló felület külön hálótisztítás, decimálás és LOD gombokat tartalmaz.
+- A worker üzenet API támogatja a cleanup, decimate és generate-lods műveleteket. A megszakítás és részletes feldolgozási progress még nincs implementálva.
+- A 3D Optimalizáló felület külön hálótisztítás, decimálás és LOD gombokat tartalmaz. LOD-generálás után a három szint külön kiválasztható előnézetre és exportálásra.
 
 ### Korlátozások
 - A decimálás nem QEM edge-collapse és nem curvature-aware remeshing. Nem ígér topológiai vagy manifold megőrzést olyan összevonásoknál, amelyek eltávolítanak háromszögeket.
 - A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
-- LOD szintek automatikus runtime kiválasztása és draw-call/instancing optimalizáció még nincs integrálva.
+- LOD szintek automatikus runtime kiválasztása és draw-call/instancing optimalizáció még nincs integrálva; jelenleg a felhasználó választ szintet.
 - Impostor-generátor nincs implementálva.
 - Nagy hálókra vonatkozó memória- és teljesítménybenchmark még szükséges.
 
 ## Tesztelés és T14
 
-A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
+A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A QAE Mesh Repair v5 már a nyomtathatósági elővizsgálat előtte/utána eredményét is összekapcsolja és megjeleníti a diagnosztikai panelen. Ismeretlen egység esetén a nyomtathatósági státusz `incomplete`. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
 
 A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott teszteket igazolja. A Bambu Studio kompatibilitás, a fizikai nyomtatás, a valós lézergép és a nagy modellre vonatkozó eszközprofilos teljesítményteszt külön elfogadási környezetet igényel.
 
@@ -61,7 +61,7 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 
 1. A–C új CI futások hibáinak javítása, tesztlogokkal.
 2. A attribútum round-trip és export-visszaolvasás automatizálása.
-3. B nyomtathatósági és shell-szintű validáció, korlátozásokkal.
+3. B shell-szintű validáció, robusztus koplanáris vizsgálat és printer/material profilhoz kötött elfogadás.
 4. C decimálás további geometriai hibamérése és UI-szintű LOD-eredményválasztás.
 5. A–C browser acceptance, mobil/érintés és nagy háló tesztek.
 6. T14 teljes regresszió, Bambu Studio és gyártási elfogadás.
