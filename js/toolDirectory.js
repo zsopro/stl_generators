@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const english = {
- categories:{ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"},
+ categories:{ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser",optimization:"3D Optimization"},
  labels:{
  "photo-restoration-studio":"Photo Restoration Studio",
  "ai-studio":"AI 3D Studio","ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
@@ -12,7 +12,11 @@ const english = {
  "print-slicer":"Native 3D slicer and G-code generator","print-preparation":"Print preparation","print-calibration":"Calibration tests","print-materials":"Material and filament profiles","print-multicolor":"Multicolor print preparation","print-fit-tests":"Fit and dimension tests",
  "convert-3d":"3D file converter","convert-svg-dxf":"SVG ↔ DXF converter","convert-raster-vector":"Raster ↔ vector","convert-pdf-eps":"PDF and EPS tools",
  "viewer-3d":"3D model viewer","viewer-svg-dxf":"SVG / DXF viewer","viewer-toolpaths":"Toolpath and order viewer","viewer-gcode":"G-code viewer",
- "laser-studio":"Laser Studio workspace","laser-vector":"Vector drawing and editing","laser-text":"Laser text and lettering","laser-raster":"Raster image preparation","laser-vectorize":"Contour tracing and vectorization","laser-layers":"Layer and operation manager","laser-parameters":"Laser parameters","laser-materials":"Material library and test matrix","laser-layout":"Layout and material utilization","laser-kerf":"Kerf and fit compensation","laser-machine":"Machine and workpiece profiles","laser-simulation":"Toolpath preview and simulation","laser-export":"Machine output and G-code export","laser-generators":"Laser cutting generators"
+ "laser-studio":"Laser Studio workspace","laser-vector":"Vector drawing and editing","laser-text":"Laser text and lettering","laser-raster":"Raster image preparation","laser-vectorize":"Contour tracing and vectorization","laser-layers":"Layer and operation manager","laser-parameters":"Laser parameters","laser-materials":"Material library and test matrix","laser-layout":"Layout and material utilization","laser-kerf":"Kerf and fit compensation","laser-machine":"Machine and workpiece profiles","laser-simulation":"Toolpath preview and simulation","laser-export":"Machine output and G-code export","laser-generators":"Laser cutting generators",
+ "origami-papercraft":"Origami and papercraft", "baked-lighting":"Baked lighting", "texture-atlas-tools":"Texture atlas tools",
+ "convert-image":"Image converter", "convert-cad":"CAD converter", "convert-3d-batch":"Batch 3D converter",
+ "impostor-generator":"Impostor generator", "lod-generator":"LOD generator", "mesh-decimator":"Mesh decimator",
+ "scene-profiler":"Scene and performance profiler", "asset-optimizer":"3D asset optimizer"
  },
  status:"Coming soon", live:"Open tool", soonNote:"This tool is part of the platform roadmap. Its dedicated workspace is being prepared; the feature is not available yet."
 };
