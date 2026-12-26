@@ -241,3 +241,13 @@ Jelenleg implementált API-k:
 - közös Controller módváltással, ecsettel, kijelöléssel, Undo/Redo-val és alkatrészkinyeréssel.
 
 Fontos korlát: ez az első algoritmikus motor, nem teljes késztermék. A síkvágás jelenleg jelöltgenerálás, nem zárt mesh-szétvágás; a falvastagság csak célértékként szerepel, tényleges lokális mérés még nincs. A csap-/furat és exploded transzform jelenleg tervadatot ad, nem kész vágott geometriát vagy viewer-megjelenítést. A szöveges UI-kártyák még planned állapotúak.
+
+## Kipróbálható munkafelület
+
+A két katalógusbejegyzés külön módban ugyanazt a munkafelületet nyitja:
+- Geometriai mód: `model-splitting-studio.html?mode=geometry`
+- Színalapú mód: `model-splitting-studio.html?mode=color`
+
+A munkafelület az import adaptert, a közös ThreeViewportot és a ModelSplittingControllert használja. A támogatott importok: STL, 3MF, OBJ, PLY, glTF és GLB (az import adapter által jelzett korlátozásokkal). A nézetben a raycast face-picking és a nem destruktív kijelölési overlay aktív. Az automatikus javaslat, manuális ecset, add/subtract/intersect/replace API, Undo/Redo, sík menti háromszög-klippelés, alkatrész STL/3MF export, illesztésszámítás, kalibráció és topológiai előellenőrzés elérhető.
+
+Gyártási biztonság: a munkafelület export előtt ellenőrzi az alkatrész határ- és nem-manifold éleit. Nyitott alkatrész nem exportálható a jelenlegi UI-ból. A síkvágás eredménye szándékosan nyitottként van megjelölve, és nem exportálható, amíg a vágófelület-zárás nem készül el. A lokális falvastagság-mérés, automatikus cap triangulation, ütközésvizsgálat és valós printer-profile persistence még nincs implementálva.
