@@ -44,6 +44,14 @@ initializePlatformHeader("photoRestoration");
       <button id="clearProtection" class="prs-secondary" type="button" disabled>Védett területek törlése</button>
       <p id="protectionStatus" class="prs-statusline">Nincs kijelölt védett terület.</p>
       <div class="prs-divider"></div>
+      <h2>4. Kézi színmaszk</h2>
+      <p class="prs-help">Ecsettel jelöld ki, melyik képrészlet kapjon becsült színt. A maszk nem ismer fel objektumokat; a kijelölés a te döntésed.</p>
+      <label class="prs-mask-control">Színcsoport <select id="colorClass"><option value="skin">Bőr</option><option value="hair">Haj</option><option value="clothing">Ruházat</option><option value="background">Háttér</option></select></label>
+      <label class="prs-mask-control">Ecsetméret <input id="colorBrushSize" type="range" min="3" max="80" value="18"><span id="colorBrushValue">18 px</span></label>
+      <button id="colorMaskMode" class="prs-secondary" type="button" disabled>Színmaszk festése</button>
+      <button id="clearColorMasks" class="prs-secondary" type="button" disabled>Színmaszkok törlése</button>
+      <p id="colorMaskStatus" class="prs-statusline">Nincs festett színmaszk.</p>
+      <div class="prs-divider"></div>
       <button id="startRepair" class="prs-primary" type="button" disabled>Automatikus javítás indítása</button>
       <p id="processingStatus" class="prs-statusline" role="status">AI nélküli klasszikus automatikus motor · három összehasonlítható változat.</p>
       <button id="clearPhoto" class="prs-secondary" type="button" disabled>Kép eltávolítása</button>
@@ -51,7 +59,7 @@ initializePlatformHeader("photoRestoration");
     <section class="prs-results">
       <article class="prs-preview-card">
         <header><h2>Eredeti fénykép</h2><span>Változatlan forrás</span></header>
-        <div class="prs-canvas-wrap" id="sourcePreview"><div class="prs-empty"><span>▧</span><b>Itt jelenik meg a feltöltött fénykép</b><small>Az eredeti fájl nem módosul.</small></div><img id="sourceImage" alt="Feltöltött eredeti fénykép" hidden><canvas id="protectionOverlay" aria-label="Védett területek kijelölése"></canvas></div>
+        <div class="prs-canvas-wrap" id="sourcePreview"><div class="prs-empty"><span>▧</span><b>Itt jelenik meg a feltöltött fénykép</b><small>Az eredeti fájl nem módosul.</small></div><img id="sourceImage" alt="Feltöltött eredeti fénykép" hidden><canvas id="protectionOverlay" aria-label="Védett területek kijelölése"></canvas><canvas id="colorMaskOverlay" aria-label="Kézi színmaszk festése"></canvas></div>
       </article>
       <section class="prs-variants">
         <div class="prs-section-heading"><div><h2>Automatikus eredmények</h2><p>Három összehasonlítható változat készül majd.</p></div><span class="prs-phase">A / B / C</span></div>
