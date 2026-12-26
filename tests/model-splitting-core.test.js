@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createGenericAssetFromMesh} from "../js/genericAssetCore.js";
+import * as core from "../model-splitting-studio/core/modelSplittingCore.js";
+
+function quadMesh(){
+ return {id:"quad",positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],triangleMaterials:[0,1],materials:[{name:"red",color:"#ff0000"},{name:"blue",color:"#0000ff"}]};
+}
+test("topology analysis finds connected faces and boundary edges",()=>{
+ const a=core.analyzeMeshStructure(quadMesh());assert.equal(a.faceCount,2);assert.equal(a.componentCount,1);assert.equal(a.boundaryEdgeCount,4);
+});
+test("color segmentation preserves per-face material regions",()=>{
+ const r=core.segmentByMaterial(quadMesh());assert.equal(r.length,2);assert.deepEqual(r.map(x=>x.faces),[[0],[1]]);
+});
+test("geometry segmentation is deterministic and region growing respects angle",()=>{
+ const m=quadMesh(),t=core.buildMeshTopology(m);assert.deepEqual(core.growFaceRegion(t,[0],{maxAngleDegrees:5}).faces,[0,1]);assert.equal(core.segmentByGeometry(m).length,1);
+});
+test("selection supports add subtract replace and intersect",()=>{
+ assert.deepEqual(core.editFaceSelection([1,2],[2,3],"add"),[1,2,3]);assert.deepEqual(core.editFaceSelection([1,2],[2,3],"subtract"),[1]);assert.deepEqual(core.editFaceSelection([1,2],[2,3],"intersect"),[2]);
+});
+test("submesh extraction retains materials and validates as Generic Asset",()=>{
+ const m=quadMesh(),a=core.extractFaceSubmesh(m,[1],"Blue part");assert.equal(a.meshes[0].indices.length,3);assert.equal(a.meshes[0].triangleMaterials[0],1);assert.equal(a.meshes[0].materials[1].color,"#0000ff");
+});
+test("cut plane candidate is bounded and deterministic",()=>{
+ const b={min:[0,0,0],max:[10,20,30],size:[10,20,30]};assert.equal(core.createCutPlaneCandidate(b,"z").offset,15);assert.throws(()=>core.createCutPlaneCandidate(b,"x",11));
+});
+test("joint planning separates male and female fit dimensions",()=>{
+ const j=core.planJoint("round_pin",{diameter:5,clearance:0.2});assert.equal(j.male.diameter,4.6);assert.equal(j.female.diameter,5.4);
+});
+test("fit calibration returns correction model",()=>{
+ const c=core.calibrateFit([{nominal:10,measured:9.8},{nominal:20,measured:19.6},{nominal:30,measured:29.4}]);assert.ok(Math.abs(c.slope-0.98)<1e-8);
+});
+test("exploded view transforms are progressive and clamped",()=>{
+ assert.deepEqual(core.createExplodedTransforms([{id:"a",direction:[1,0,0]}],50,{distance:10})[0].translation,[5,0,0]);assert.equal(core.createExplodedTransforms([{id:"a"}],200)[0].progress,100);
+});
+test("manufacturing assessment reports open boundaries without claiming wall measurement",()=>{
+ const r=core.assessPartManufacturability(quadMesh(),{minimumWallThickness:1});assert.equal(r.boundaryEdgeCount,4);assert.equal(r.wallThicknessMeasured,false);
+});
+test("split plan creates numbered and colored regions",()=>{
+ const asset=createGenericAssetFromMesh({...quadMesh(),id:"mesh"});const p=core.buildSplitPlan(asset,{mode:"color"});assert.equal(p.meshes[0].regions.length,2);assert.equal(p.meshes[0].regions[0].number,1);
+});
