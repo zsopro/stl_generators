@@ -25,6 +25,8 @@ jobs:
         run: npm run validate:exports
       - name: Check changed JavaScript modules
         run: |
+          node --check js/texture/uvToolkit.js
+          node --check tests/uv-toolkit.test.js
           node --check js/meshOptimization.js
           node --check js/meshOptimizerStudio.js
           node --check tests/mesh-optimization.test.js
