@@ -56,5 +56,6 @@ body{background:var(--ms-bg);color:#edf2fa}.ms-shell{max-width:1500px;margin:aut
 </section>
 <section class="ms-panel"><h2>Gyárthatósági előellenőrzés</h2><button id="assess" class="ms-btn" disabled>Háló ellenőrzése</button><ul id="assessment" class="ms-list"><li>Még nincs vizsgált modell.</li></ul></section>
 </main>
+<script>const initialMode=new URLSearchParams(location.search).get("mode")||"geometry";document.querySelectorAll("[data-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mode===initialMode));</script>
 <script type="module" src="./model-splitting-studio.js?v=f0-f12-core-1"></script>
 </body></html>
