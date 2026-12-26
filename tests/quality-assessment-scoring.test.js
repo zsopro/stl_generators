@@ -9,9 +9,10 @@ import { createQualityAssessmentApi } from "../quality_assessment_engine/api/qua
 const hash="a".repeat(64);
 function approvedProfile(){
  const cases=Array.from({length:30},(_,i)=>({expectedStatus:i===0?"blocked":"pass",actualStatus:i===0?"blocked":"pass",expectedCriticalFindingIds:i===0?["critical"]:[],actualCriticalFindingIds:i===0?["critical"]:[]}));
- const report=evaluateAssessmentCalibration({profileId:"mesh.score",profileVersion:1,datasetId:"mesh-ref",datasetVersion:"1",cases});
+ const scoring={baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}};
+ const report=evaluateAssessmentCalibration({profileId:"mesh.score",profileVersion:1,datasetId:"mesh-ref",datasetVersion:"1",cases,scoring});
  const certificate=approveAssessmentCalibration(report,{reviewerId:"qa-reviewer",datasetSha256:hash});
- return {id:"mesh.score",version:1,domain:"geometry.mesh",label:"Validated mesh scoring",scoreEnabled:true,calibration:{status:"validated",certificate},parameters:{scoring:{baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}}}};
+ return {id:"mesh.score",version:1,domain:"geometry.mesh",label:"Validated mesh scoring",scoreEnabled:true,calibration:{status:"validated",certificate},parameters:{scoring}};
 }
 
 test("S5 score engine requires a reviewed profile-bound calibration certificate",()=>{
