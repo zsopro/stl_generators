@@ -17,7 +17,7 @@ test("built-in generators expose independent model and Inspector modules", () =>
   assert.equal(keychain.engine, "threejs-keychain");
   assert.ok(keychain.parameterSchema.parameters.some(parameter => parameter.key === "holeDiameter"));
   assert.equal(unregisterGeneratorDefinition("keychain"), false);
-  assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "keychain", "lithophane"]);
+  assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "keychain", "lithophane", "parametric-box", "parametric-cone", "parametric-cylinder", "parametric-sphere"]);
 });
 
 test("lithophane maps luminance to thickness and supports inversion", () => {
@@ -76,4 +76,17 @@ test("built-in generators expose versioned parameter schemas through the shared 
  const definitions=listGeneratorDefinitions();
  assert.ok(definitions.length>=2);
  for(const definition of definitions){assert.equal(definition.parameterSchema.version,1);assert.ok(definition.parameterSchema.parameters.length>0);}
+});
+
+
+test("schema-driven primitive generators build validated Generic Assets",async()=>{
+ const {buildRegisteredGeneratorAsset}=await import("../js/generatorRegistry.js");
+ const box=buildRegisteredGeneratorAsset("parametric-box",{widthMm:30,depthMm:20,heightMm:10});
+ assert.equal(box.meshes[0].positions.length/3,24);
+ assert.equal(box.metadata.parameters.widthMm,30);
+ const cylinder=buildRegisteredGeneratorAsset("parametric-cylinder",{radiusBottomMm:8,radiusTopMm:4,heightMm:25,radialSegments:24});
+ assert.equal(cylinder.meshes[0].triangleCount,96);
+ const sphere=buildRegisteredGeneratorAsset("parametric-sphere",{radiusMm:5,widthSegments:16,heightSegments:8});
+ assert.ok(sphere.meshes[0].triangleCount>100);
+ assert.throws(()=>buildRegisteredGeneratorAsset("parametric-box",{widthMm:0}),/range/);
 });
