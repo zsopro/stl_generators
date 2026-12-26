@@ -230,3 +230,12 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - Mobilos túlcsordulás ellen globális border-box méretezés, min-width:0, rugalmas egyrácsos elrendezés és vezérlőszélesség-korlátozás került a stúdióra.
 - A böngészős elfogadási teszt ellenőrzi a két módot, az egységes fejlécet és a 360 px-es nézet vízszintes túlcsordulásának hiányát.
 - A tesztek CI-eredményét csak a GitHub Actions futás lezárulta után szabad sikeresnek tekinteni.
+
+
+### F5 – színrégiók topológiai szétválasztása (2026-12-26)
+
+- A `segmentByMaterial()` most már nem egyetlen régióba gyűjti az azonos anyag-/színcímkéjű, de egymástól topológiailag elszigetelt felületeket.
+- A felületek címkézése után a háló szomszédsági gráfján összefüggő komponenseket képez; azonos színű, de különálló szigetek külön régióazonosítót kapnak.
+- A `colorTolerance` továbbra is determinisztikus színkvantálást vezérel.
+- Új regressziós teszt ellenőrzi, hogy két térben és topológiában különálló, azonos piros színű háromszög két régió marad.
+- **Korlát:** ez felületi régiószegmentálás, nem térfogati szétvágás. A kapott felületcsoport önmagában nem tekinthető zárt, nyomtatható alkatrésznek. A zárt színalkatrészekhez a színhatár mentén tényleges határfelület-generálás, peremzárás és watertight validáció szükséges; addig ilyen exportot nem szabad nyomtatható szilárdtestként ígérni.
