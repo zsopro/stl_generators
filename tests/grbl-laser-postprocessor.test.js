@@ -16,6 +16,7 @@ test("GRBL adapter emits safe modal setup, bounded power and laser-off moves",()
 test("GRBL adapter requires explicit controller S range and blocks raster payloads",()=>{
  assert.throws(()=>postprocessGrblLaser({job,document,toolpaths,machineProfile:machine}),/explicit GRBL S maximum/);
  assert.throws(()=>postprocessGrblLaser({job,document,toolpaths:{...toolpaths,rasters:[{objectId:"img"}]},machineProfile:machine,sMax:1000}),/raster image payloads/);
+ assert.throws(()=>postprocessGrblLaser({job,document,toolpaths:{paths:[],rasters:[]},machineProfile:machine,sMax:1000}),/empty toolpath/);
 });
 test("GRBL adapter blocks out-of-bounds paths and unsafe machine settings",()=>{
  const outside={...toolpaths,paths:[{...toolpaths.paths[0],points:[{x:101,y:2},{x:3,y:4}]}]};
