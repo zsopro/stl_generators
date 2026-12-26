@@ -103,6 +103,14 @@ export function renderStudioCategoryToolbar(container, definitions = STUDIO_CATE
   });
 }
 
+function profileCategoryOrFallback(programId, requested, preferred) {
+  const profile = getStudioProgramProfile(programId);
+  if (!profile) return requested || "mode";
+  if (requested && profile.categories.includes(requested)) return requested;
+  if (preferred && profile.categories.includes(preferred)) return preferred;
+  return profile.categories[0];
+}
+
 export function bindUniversalStudioWorkspace(app) {
   const root = document.getElementById("workspaceRoot");
   const legacySidebar = document.getElementById("catalogSidebar");
@@ -176,7 +184,9 @@ export function bindUniversalStudioWorkspace(app) {
     const target = programId === "lithophane" ? "navLithophaneBtnGenerator" : "navEmbossBtnPrint";
     document.getElementById(target)?.click();
   });
-  const initialCategory = root?.dataset.activeStudioCategory || "mode";
+  const configuredInitialCategory = root?.dataset.activeStudioCategory;
+  const firstSettingsCategory = Object.keys(getStudioProgramProfile(activeProgram)?.settingModules || {})[0];
+  const initialCategory = profileCategoryOrFallback(activeProgram, configuredInitialCategory, firstSettingsCategory);
   setCategory(initialCategory);
   return { setCategory, setProgram, get activeProgram() { return activeProgram; } };
 }
