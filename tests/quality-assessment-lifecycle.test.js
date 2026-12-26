@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createAssessmentResult } from "../quality_assessment_engine/core/assessmentResult.js";
+import { createAssessmentInterpretation } from "../quality_assessment_engine/core/assessmentInterpretation.js";
+import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../quality_assessment_engine/core/assessmentFeedback.js";
+import { buildAssessmentDashboardModel } from "../quality_assessment_engine/ui/assessmentDashboardModel.js";
+import { createAssessmentMonitor } from "../quality_assessment_engine/core/assessmentMonitor.js";
+import { createAssessmentAdapterRegistry } from "../quality_assessment_engine/core/assessmentAdapterRegistry.js";
+
+const assessment=()=>createAssessmentResult({
+ domain:"geometry.mesh",profileId:"mesh.v1",assessmentId:"assessment-1",status:"warning",
+ findings:[{id:"mesh.open",category:"topology",severity:"high",count:2,message:"Open edges."}],
+ coverage:{complete:true,performed:["topology"]}
+});
+
+test("S6 interpretation requires evidence references and labels inference uncertainty",()=>{
+ const a=assessment();
+ const valid=createAssessmentInterpretation({
+  provider:"test-provider",model:"test-model",summary:"Two open edges were found.",
+  claims:[{type:"fact",text:"The mesh has two open edges.",evidenceFindingIds:["mesh.open"]},
+   {type:"inference",text:"The shell may be incomplete.",evidenceFindingIds:["mesh.open"],confidence:.7,uncertainty:"The cause is not established."}]
+ },a);
+ assert.equal(valid.assessmentId,a.assessmentId);
+ assert.ok(Object.isFrozen(valid.claims));
+ assert.throws(()=>createAssessmentInterpretation({
+  provider:"x",model:"y",summary:"Unsupported claim.",
+  claims:[{type:"fact",text:"No evidence.",evidenceFindingIds:["missing"]}]
+ },a),/ismeretlen findingra/);
+ assert.throws(()=>createAssessmentInterpretation({
+  provider:"x",model:"y",summary:"Guess.",
+  claims:[{type:"inference",text:"Guess.",evidenceFindingIds:["mesh.open"]}]
+ },a),/bizonytalansági/);
+});
+
+test("S7 feedback records explicit decisions and injected persistence",async()=>{
+ const record=createAssessmentFeedback({assessmentId:"a1",suggestionId:"fix-1",sourceFindingIds:["mesh.open"],decision:"accepted"});
+ let stored=null;
+ const store=createAssessmentFeedbackStore({append:async value=>{stored=value;return "saved";}});
+ assert.equal(await store.record(record),"saved");
+ assert.equal(stored.decision,"accepted");
+ assert.throws(()=>createAssessmentFeedback({assessmentId:"a1",suggestionId:"fix-1",decision:"auto-applied"}),/döntése/);
+});
+
+test("S10 dashboard distinguishes status, findings, coverage and uncalculated score",()=>{
+ const model=buildAssessmentDashboardModel(assessment());
+ assert.equal(model.findingCounts.high,1);
+ assert.equal(model.score,null);
+ assert.equal(model.scoreStatus,"not-calculated");
+ assert.equal(model.coverage.complete,true);
+});
+
+test("S11 monitor aggregates bounded events without external telemetry",()=>{
+ const monitor=createAssessmentMonitor({maxEvents:2});
+ monitor.record(assessment());
+ monitor.record(createAssessmentResult({domain:"image.raster",profileId:"image.v1",status:"pass",metrics:{durationMs:20}}));
+ monitor.record(createAssessmentResult({domain:"geometry.mesh",profileId:"mesh.v1",status:"blocked"}));
+ const snapshot=monitor.snapshot();
+ assert.equal(snapshot.eventCount,2);
+ assert.equal(snapshot.byStatus.blocked,1);
+ assert.equal(snapshot.meanDurationMs,20);
+ monitor.clear();
+ assert.equal(monitor.snapshot().eventCount,0);
+});
+
+test("S12 adapter registry versions extensions and enforces domain contracts",async()=>{
+ const registry=createAssessmentAdapterRegistry();
+ registry.register({id:"mesh.adapter",version:1,domain:"geometry.mesh",run:async()=>assessment()});
+ assert.equal(registry.get("mesh.adapter").version,1);
+ assert.equal((await registry.run("mesh.adapter",{})).domain,"geometry.mesh");
+ assert.throws(()=>registry.register({id:"mesh.adapter",version:1,domain:"geometry.mesh",run:()=>assessment()}),/már regisztrálva/);
+ registry.register({id:"bad.adapter",version:1,domain:"image.raster",run:async()=>assessment()});
+ await assert.rejects(registry.run("bad.adapter",{}),/domainje/);
+});
