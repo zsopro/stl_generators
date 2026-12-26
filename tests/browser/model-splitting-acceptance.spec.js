@@ -19,7 +19,7 @@ function tetrahedronStl() {
   return buffer;
 }
 
-test("model splitting workspace imports a mesh and produces editable color regions", async ({ page }) => {
+test.beforeEach(async ({ page }) => {\n  await page.addInitScript(() => localStorage.setItem("stlGeneratorsDevSession", "active"));\n});\n\ntest("model splitting workspace imports a mesh and produces editable color regions", async ({ page }) => {
   await page.goto("/model-splitting-studio.html?mode=color");
   await expect(page.getByRole("heading",{name:"Modellbontó és összeállító"})).toBeVisible();
   await expect(page.locator('[data-mode="color"]')).toHaveClass(/active/);
