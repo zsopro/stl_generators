@@ -15,6 +15,12 @@ import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompou
 import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
 import { ProfileMeshBinding } from "./profileMeshBinding.js";
 import { getGeneratorDefinition, mountRegisteredGeneratorParameterForm } from "../generatorRegistry.js";
+import { createQualityAssessmentApi } from "../../quality_assessment_engine/api/qualityAssessmentApi.js";
+import { createAssessmentProfileRegistry } from "../../quality_assessment_engine/core/assessmentProfileRegistry.js";
+import { createDefaultAssessmentAdapterRegistry } from "../../quality_assessment_engine/core/builtInAssessmentAdapters.js";
+import { createAssessmentMonitor } from "../../quality_assessment_engine/core/assessmentMonitor.js";
+import { createIndexedDbAssessmentPersistence, createPersistentAssessmentMonitor } from "../../quality_assessment_engine/core/assessmentPersistence.js";
+import { renderAssessmentDashboard } from "../../quality_assessment_engine/ui/assessmentDashboardModel.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -384,6 +390,46 @@ registerThreeGltfExporters();
 const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 exportManager.bind();
 window.parametric3DStudio=Object.freeze({getScene:()=>state.scene,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
+
+const qaeProfileRegistry=createAssessmentProfileRegistry();
+qaeProfileRegistry.register({
+  id:"parametric-scene.baseline",version:1,domain:"geometry.parametric-scene",
+  label:"Parametric Scene alap geometriai vizsgálat",parameters:{},
+  calibration:{status:"uncalibrated"},scoreEnabled:false
+});
+let qaeMonitor=createAssessmentMonitor({maxEvents:500});
+let qaePersistence=null;
+try{
+  qaePersistence=createIndexedDbAssessmentPersistence();
+  qaeMonitor=createPersistentAssessmentMonitor({
+    persistence:qaePersistence,maxEvents:500,alertStatuses:["blocked","incomplete"],
+    onAlert:event=>toast("QAE figyelmeztetés: "+event.status+" · "+event.assessmentId)
+  });
+}catch(error){
+  console.warn("QAE IndexedDB persistence unavailable; using session-only monitoring:",error);
+}
+const qaeApi=createQualityAssessmentApi({
+  profileRegistry:qaeProfileRegistry,adapterRegistry:createDefaultAssessmentAdapterRegistry(),monitor:qaeMonitor
+});
+const qaeDialog=$("qaeAssessmentDialog"),qaeDashboard=$("qaeAssessmentDashboard");
+$("qaeAssessBtn")?.addEventListener("click",async()=>{
+  if(!qaeDialog||!qaeDashboard)return;
+  if(!qaeDialog.open)qaeDialog.showModal();
+  const status=$("qaeAssessmentStatus"),button=$("qaeAssessBtn");
+  button.disabled=true;status.textContent="A Parametric Scene vizsgálata folyamatban…";
+  try{
+    const assessment=await qaeApi.assess({
+      domain:"geometry.parametric-scene",profileId:"parametric-scene.baseline",
+      adapters:[{id:"m08.parametric-scene",input:{scene:state.scene}}]
+    });
+    renderAssessmentDashboard(qaeDashboard,assessment);
+    status.textContent="Vizsgálat kész · "+assessment.status+" · "+assessment.findings.length+" megállapítás.";
+  }catch(error){
+    status.textContent="A QAE vizsgálat nem fejeződött be: "+(error?.message||String(error));
+  }finally{button.disabled=false;}
+});
+$("qaeAssessmentClose")?.addEventListener("click",()=>qaeDialog?.close());
+
 
 document.addEventListener("keydown",event=>{if(event.ctrlKey||event.metaKey){if(event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?controller.redo():controller.undo();}if(event.key.toLowerCase()==="y"){event.preventDefault();controller.redo();}return;}if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const key=event.key.toLowerCase();const tool={q:"select",w:"translate",e:"rotate",r:"scale"}[key];if(tool)document.querySelector(`[data-tool="${tool}"]`)?.click();if(key==="delete"||key==="backspace")controller.removeSelected();if(key==="escape")controller.select(null);});
 window.addEventListener("beforeunload",()=>{activeProfileBinding?.dispose();viewport?.dispose();});
