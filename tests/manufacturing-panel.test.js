@@ -22,5 +22,8 @@ test("laser Studio includes the M09 manufacturing panel and its profile/prefligh
  assert.ok(css.includes("grid-column:1/-1"));
  assert.ok(css.includes("manufacturing-panel.is-targeted"));
  assert.match(panel,/isManufacturingPreflightFresh/);
+ assert.match(panel,/operatorSafetyConfirmation:readSafetyChecklist\(\)/);
+ for(const id of ["mfgSafetyEnclosure","mfgSafetyExhaust","mfgSafetyMaterial","mfgSafetyFireWatch"])assert.match(html,new RegExp(`id="${id}"`));
+ assert.match(panel,/mfgSafetyEnclosure.*change|addEventListener\("change"/s);
  assert.match(panel,/inspector\.classList\.add\("is-open"\)/);
 });
