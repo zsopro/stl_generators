@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { evaluateAssessmentCalibration } from "../quality_assessment_engine/core/assessmentCalibration.js";
 import { approveAssessmentCalibration, calculateAssessmentScore } from "../quality_assessment_engine/core/assessmentScoring.js";
 import { createAssessmentResult } from "../quality_assessment_engine/core/assessmentResult.js";
+import { createAssessmentProfileRegistry } from "../quality_assessment_engine/core/assessmentProfileRegistry.js";
+import { createQualityAssessmentApi } from "../quality_assessment_engine/api/qualityAssessmentApi.js";
 
 const hash="a".repeat(64);
 function approvedProfile(){
@@ -28,4 +30,21 @@ test("S5 refuses uncalibrated, incomplete and unknown finding scores",()=>{
  assert.throws(()=>calculateAssessmentScore(incomplete,profile),/Hiányos/);
  const unknown=createAssessmentResult({domain:"geometry.mesh",profileId:"mesh.score",status:"warning",coverage:{complete:true,performed:["fixture"]},findings:[{id:"unknown",category:"quality",severity:"unknown",count:null,message:"Unknown."}]});
  assert.throws(()=>calculateAssessmentScore(unknown,profile),/Ismeretlen súlyosságú/);
+});
+
+test("S5 scoring is wired through the public API only for a registered approved profile",async()=>{
+ const profile=approvedProfile(),registry=createAssessmentProfileRegistry();
+ registry.register(profile);
+ const api=createQualityAssessmentApi({profileRegistry:registry});
+ const result=await api.assess({
+  domain:"geometry.mesh",profileId:"mesh.score",
+  checks:[{id:"fixture",run:async()=>createAssessmentResult({
+   domain:"geometry.mesh",profileId:"mesh.check",status:"warning",
+   findings:[{id:"edge",category:"topology",severity:"high",count:2,message:"Open edges."}],
+   coverage:{complete:true,performed:["fixture"]}
+  })}]
+ });
+ assert.equal(result.score,50);
+ assert.equal(result.scoreStatus,"calculated");
+ assert.equal(result.scoring.calibrationCertificateId,profile.calibration.certificate.certificateId);
 });
