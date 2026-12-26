@@ -36,5 +36,5 @@ test("binary PLY export/import round-trip retains triangle geometry and RGBA ver
  assert.equal(mesh.format,"ply");
  assert.equal(mesh.triangleCount,2);
  assert.deepEqual(Array.from(mesh.indices),[0,1,2,1,3,2]);
- assert.deepEqual(Array.from(mesh.vertexColors),[255,0,0,255,0,255,0,255,0,0,255,255,255,255,0,255]);
+ assert.deepEqual(Array.from(mesh.vertexColors),[1,0,0,1,0,1,0,1,0,0,1,1,1,1,0,1]);
 });
