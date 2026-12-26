@@ -46,6 +46,7 @@ function traceBvh(root,origin,direction,vertex,faces,points,epsilon,budget){
  return{hit:false,tests,exhausted:false};
 }
 
+// BVH-accelerated ray queries with explicit work-budget accounting.
 /** Bounded deterministic hemisphere-ray ambient occlusion baker.
  * It returns incomplete when its ray/triangle budget is reached; no false pass.
  */
