@@ -1,7 +1,7 @@
 /** SVG filled-contour extrusion into a watertight, material-colored Generic Asset.
  * Curves are flattened with a bounded tolerance; strokes, gradients, filters and raster images are not extruded.
  */
-import earcut from "earcut";
+import earcut from "./vendor/earcut.js";
 import {parseSvgToVectorObjects} from "../vector/svgImport.js";
 import {flattenCubicBezier} from "../vector/geometry.js";
 import {createGenericAsset} from "../genericAssetCore.js";
