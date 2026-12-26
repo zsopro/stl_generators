@@ -50,12 +50,31 @@ export function formatWorkingSetBytes(bytes){
  return value.toFixed(2)+" "+units[index];
 }
 
+/** Read actual WebGL limits and renderer allocation counts without claiming VRAM bytes. */
+export function inspectWebGLCapabilities(renderer){
+ const gl=renderer?.getContext?.();
+ if(!gl||typeof gl.getParameter!=="function")return Object.freeze({available:false,reason:"WebGL context unavailable."});
+ const read=parameter=>{try{return gl.getParameter(parameter);}catch(_){return null;}};
+ const memory=renderer.info?.memory||{};
+ const render=renderer.info?.render||{};
+ return Object.freeze({available:true,version:read(gl.VERSION),shadingLanguageVersion:read(gl.SHADING_LANGUAGE_VERSION),
+  maxTextureSize:read(gl.MAX_TEXTURE_SIZE),maxCubeMapTextureSize:read(gl.MAX_CUBE_MAP_TEXTURE_SIZE),
+  maxRenderbufferSize:read(gl.MAX_RENDERBUFFER_SIZE),maxVertexAttributes:read(gl.MAX_VERTEX_ATTRIBS),
+  maxCombinedTextureUnits:read(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS),maxVertexTextureUnits:read(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS),
+  maxFragmentTextureUnits:read(gl.MAX_TEXTURE_IMAGE_UNITS),
+  allocatedGeometryCount:Number.isFinite(memory.geometries)?memory.geometries:null,
+  allocatedTextureCount:Number.isFinite(memory.textures)?memory.textures:null,
+  drawCalls:Number.isFinite(render.calls)?render.calls:null,
+  triangles:Number.isFinite(render.triangles)?render.triangles:null,
+  measurement:"webgl-capabilities-and-renderer-allocation-counts",
+  limitations:["WebGL does not expose a portable GPU VRAM byte counter.","Allocation counts describe renderer-tracked resources, not total driver memory or other tabs."]});
+}
 /** Measure real browser-side mesh scan throughput while yielding between chunks.
  * Device memory fields are capability hints only; no private process/VRAM counter is assumed.
  */
 export async function benchmarkMeshAsset(sourceAsset,{
  iterations=2,chunkVertices=65536,signal=null,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),
- now=()=>globalThis.performance?.now?.()??Date.now(),navigatorRef=globalThis.navigator,performanceRef=globalThis.performance
+ now=()=>globalThis.performance?.now?.()??Date.now(),navigatorRef=globalThis.navigator,performanceRef=globalThis.performance,rendererRef=null
 }={}){
  if(!sourceAsset?.meshes?.length)throw new TypeError("A source mesh asset is required for device benchmarking.");
  if(!Number.isInteger(iterations)||iterations<1||iterations>10)throw new RangeError("iterations must be in [1,10].");
@@ -85,5 +104,5 @@ export async function benchmarkMeshAsset(sourceAsset,{
    deviceMemoryGiB:Number.isFinite(navigatorRef?.deviceMemory)?navigatorRef.deviceMemory:null,
    jsHeapUsedBytes:Number.isFinite(memory?.usedJSHeapSize)?memory.usedJSHeapSize:null,
    jsHeapLimitBytes:Number.isFinite(memory?.jsHeapSizeLimit)?memory.jsHeapSizeLimit:null}),
-  estimatedWorkingSet:estimate,limitations:Object.freeze(["This measures JavaScript CPU scan throughput, not GPU rendering, slicing, browser peak RSS or thermal throttling.","deviceMemory and hardwareConcurrency are browser hints; JS heap metrics are optional and browser-specific.","Run more than once and compare on the target device under representative thermal and power conditions."])});
+  estimatedWorkingSet:estimate,gpu:inspectWebGLCapabilities(rendererRef),limitations:Object.freeze(["This measures JavaScript CPU scan throughput, not GPU rendering, slicing, browser peak RSS or thermal throttling.","GPU limits and renderer allocation counts are real WebGL observations; VRAM byte usage remains unavailable through standard browser APIs.","deviceMemory and hardwareConcurrency are browser hints; JS heap metrics are optional and browser-specific.","Run more than once and compare on the target device under representative thermal and power conditions."])});
 }
