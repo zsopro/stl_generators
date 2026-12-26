@@ -196,9 +196,9 @@ $("editLinkedProfileBtn").addEventListener("click",()=>{
    activeProfileEngine.updateObject(sourceId,{type:"compoundPath",rings,closed:true,rotation:0,...bounds});
    toast("A teljes forrásprofil frissült. A 3D mesh elavult; indítsd el az újragenerálást.");
   },{
-   canUndo:()=>activeProfileEngine.canUndo,canRedo:()=>activeProfileEngine.canRedo,
-   undo:()=>{if(!activeProfileEngine.undo())return null;return readProfile();},
-   redo:()=>{if(!activeProfileEngine.redo())return null;return readProfile();}
+   canUndo:()=>activeProfileEngine.canUndoObject(sourceId),canRedo:()=>activeProfileEngine.canRedoObject(sourceId),
+   undo:()=>{if(!activeProfileEngine.canUndoObject(sourceId)||!activeProfileEngine.undo())return null;return readProfile();},
+   redo:()=>{if(!activeProfileEngine.canRedoObject(sourceId)||!activeProfileEngine.redo())return null;return readProfile();}
   });
  }catch(error){toast(error.message||"A forrásprofil szerkesztése nem sikerült.");}
 });
