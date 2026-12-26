@@ -199,10 +199,19 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 
 ## Kötelező további kiadási blokkolók
 
-1. Zárt, térfogati bontás és a vágófelületek robusztus lezárása; szín-/textúrarégióból valódi nyomtatható alkatrészek képzése.
+1. A síkvágás zárt térfogati felei már elkészülnek; a szín-/textúrarégióból történő általános, automatikus zárás és alkatrészképzés még hátravan.
 2. UV-textúra mintavételezés, anyag-ID és vertex-color egységes régiógráfja.
 3. Lokális falvastagság, vékony fal és gyárthatósági orientáció/támasz elemzés.
-4. Valós csap/furat, kulcsolt, fecskefarkú, nyelv-horony és pattintós kötésgeometria generálása, majd Boolean/mesh integráció.
+4. A kör csap/furat geometriája már integrált; a kulcsolt, fecskefarkú, nyelv-horony és pattintós kötésgeometria és mesh-integráció még hátravan.
 5. XY/Z, nyomtató- és anyagspecifikus kalibrációs profilok mentése és alkalmazása.
 6. Assembly ütközésvizsgálat, összeállítási sorrend és illeszkedési ellenőrzés.
 7. Nagy hálók worker-alapú feldolgozása, teljes fixture-mátrix és Bambu Studio / külső szeletelő round-trip elfogadás.
+
+
+## Zárt síkvágás és round-pin geometria – 2026-12-26
+
+- A síkvágás mindkét oldalán zárófelület készül earcut triangulációval. A kontúrhurkok és beágyazott belső hurkok kezelése bekerült; nyitott/elágazó kontúr esetén a művelet fail-closed módon leáll.
+- A két alkatrész csak akkor fogadható el, ha nincs határél, non-manifold él vagy degenerált háromszög.
+- A round_pin kötés a vágófelület triangulációjába integrált kör alakú nyílást, csappalástot és csapvéget, illetve vakfurat-palástot és vakfurat-fenéket generál. Külön csap- és furatkompenzációt használ.
+- A UI a kötéstervet eltárolja, és a következő síkvágáskor tényleges geometriaként generálja. A vágott felek külön STL/3MF exportja engedélyezett, ha a topológiai ellenőrzés sikeres.
+- Dedikált core CI: 28/28 sikeres, 0 hiba a 2d5a3c87 commiton. A legújabb UI/browser workflow még fut; a teljes gyártási elfogadás nem zárható le addig, amíg a textúraalapú régiók, falvastagság, további kötéstípusok, kalibrációs profilok és külső szeletelő round-trip tesztjei nem készülnek el.
