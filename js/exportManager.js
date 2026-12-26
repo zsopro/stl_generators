@@ -10,6 +10,7 @@ import { exportGenericAssetToOBJ } from "./objExporter.js";
 import { exportGenericAssetToPLY } from "./plyExporter.js";
 import { exportGenericAssetToSTL } from "./stlGenericExporter.js";
 import { exportGenericAssetTo3MF } from "./threeMFGenericExporter.js";
+import { createThreeGltfExporters } from "./gltfExporter.js";
 
 const FORMAT_DEFINITIONS = [
   { id: "stl", label: "STL", family: "mesh", extensions: ["stl"], capabilities: ["geometry"], status: "planned", limitations: ["No color, material, or scene hierarchy support."] },
@@ -68,6 +69,22 @@ export function registerExporter(id, exporter, { replace = false } = {}) {
 
 export function unregisterExporter(id) {
   return exporters.delete(normalizeFormatId(id));
+}
+
+/** Register the dependency-injected Three.js glTF/GLB adapters in the shared manager. */
+export function registerThreeGltfExporters(dependencies, { replace = false } = {}) {
+  const adapters = createThreeGltfExporters(dependencies);
+  const registered = [];
+  try {
+    for (const id of ["gltf", "glb"]) {
+      const format = registerExporter(id, ({ asset, options }) => adapters[id](asset, options), { replace });
+      registered.push(format);
+    }
+  } catch (error) {
+    if (!replace) for (const format of registered) unregisterExporter(format.id);
+    throw error;
+  }
+  return registered;
 }
 
 export function getExportCapabilities(asset) {
