@@ -612,6 +612,7 @@ test("C mesh optimizer generates selectable LODs and automatic screen-size mode"
  await expect(selector).toBeVisible({timeout:30000});
  await expect(selector.locator('option[value="auto"]')).toHaveCount(1);
  await expect(selector).toHaveValue("auto");
+ await expect(page.locator("#optimizerViewport")).toHaveAttribute("data-runtime-lod","true");
  await selector.selectOption("lod2");
  await expect(selector).toHaveValue("lod2");
  await selector.selectOption("auto");
