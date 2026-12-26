@@ -44,3 +44,9 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - Jelenti a legnagyobb és átlagos szöghibát, a min/max terület-skálát, az area-scale arányt és a degenerált UV háromszögeket.
 - A mérés nem minősíti automatikusan gyártásra alkalmasnak az UV-kat; a küszöböket a textúrafelbontás és a célanyag alapján kell meghatározni.
 - Regresszió: `tests/chart-uv-unwrap.test.js` lefedi az ideális síkbeli és szándékosan nyújtott UV-háromszöget.
+## LSCM conformal unwrap
+- `js/texture/lscmUvUnwrap.js` LSCM least-squares conformal map solvert ad egy összefüggő, manifold, egyetlen peremhurokkal rendelkező topológiai diskhez.
+- Háromszögönkénti Cauchy–Riemann energiát épít fel, két távoli peremcsúcsot rögzít, majd mátrixmentes diagonális előkondicionált conjugate-gradient megoldást futtat.
+- A UV 0–1 tartományba normalizálódik; a jelentés tartalmazza a reziduumot, iterációkat, megfordult és degenerált UV háromszögeket.
+- Zárt felületet, több peremhurkot, nem-manifold vagy többkomponensű bemenetet a solver elutasít; ezeket előbb chartokra kell bontani.
+- Regresszió: `tests/lscm-uv-unwrap.test.js`, a `test:texture` része.

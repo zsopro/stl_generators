@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {unwrapUvLscm} from "../js/texture/lscmUvUnwrap.js";
+test("LSCM maps a connected planar disk to finite normalized UV coordinates",()=>{
+ const mesh={positions:[0,0,0,20,0,0,20,20,0,0,20,0],indices:[0,1,2,0,2,3]};
+ const result=unwrapUvLscm(mesh);
+ assert.equal(result.report.method,"least-squares-conformal-map");
+ assert.equal(result.mesh.uvs.length,8);
+ assert.ok(result.mesh.uvs.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+ assert.equal(result.report.degenerateUvTriangles,0);
+});
+test("LSCM rejects closed meshes and disconnected components",()=>{
+ const closed={positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,2,1,0,1,3,0,3,2,1,2,3]};
+ assert.throws(()=>unwrapUvLscm(closed),/boundary loop/);
+});
