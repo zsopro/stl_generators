@@ -25,7 +25,7 @@
     "test:photo-restoration-engine": "node --test tests/photo-restoration-phr01-11.test.js",
     "test:photo-restoration-advanced": "node --test tests/photo-restoration-advanced.test.js",
     "test:conversion": "node --check js/conversion/svgToDxf.js && node --check js/conversion/svgDxfConverter.js && node --test tests/svg-to-dxf.test.js",
-    "test:model-splitting": "node --check model-splitting-studio/core/modelSplittingCore.js && node --test tests/model-splitting-core.test.js"
+    "test:model-splitting": "node --check model-splitting-studio/core/modelSplittingCore.js && node --check model-splitting-studio/core/ModelSplittingController.js && node --test tests/model-splitting-core.test.js tests/model-splitting-controller.test.js"
   },
   "dependencies": {
     "polygon-clipping": "0.15.7",
