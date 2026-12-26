@@ -31,9 +31,7 @@ export function evaluateAssessmentCalibration({
       throw new TypeError(`A referenciaeset ${index} eleméhez findings tömb és 0–100 közötti expectedScore szükséges.`);
     }
     const expectedIds = item.expectedCriticalFindingIds ?? [];
-    const actualIds = item.actualCriticalFindingIds ?? [];
-    if (!Array.isArray(expectedIds) || !Array.isArray(actualIds) ||
-        expectedIds.some(id => !nonEmpty(id)) || actualIds.some(id => !nonEmpty(id))) {
+    if (!Array.isArray(expectedIds) || expectedIds.some(id => !nonEmpty(id))) {
       throw new TypeError(`A referenciaeset ${index} kritikus finding ID mezői nem üres szöveges azonosítók tömbjei legyenek.`);
     }
   }
