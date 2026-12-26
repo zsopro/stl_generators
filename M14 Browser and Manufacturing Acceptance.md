@@ -22,3 +22,9 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - Kép/szöveg/SVG: háromféle relief asset létrehozása, mm egység és validált mesh ellenőrzése; script és külső SVG-képforrás elutasítása.
 - Lézer: hiányzó kezelői biztonsági visszaigazolásnál export blokkolása, mind a négy visszaigazolás után sikeres preflight és fájlexport.
 - A CI futások az aktuális fejlesztési commitokra elindultak, de a jelen dokumentum frissítésekor még várakozó állapotúak. A fizikai géppróba, Bambu Studio próbaszeletelés és Android érintéses teszt továbbra is manuális elfogadási kapu.
+
+## 2026-12-26 – C szakasz nagy modell tesztjei
+- A 3D Optimalizáló modellbetöltése a közös Web Worker importkliensen keresztül történik; progress régió és külön import megszakítási vezérlő jelenik meg.
+- A tisztítás/decimálás közben a worker csúcs- és lapfeldolgozási progress eseményeket küld; LOD-nál a szintek progress értéke összeadódik.
+- A Playwright teszt egy STL fixture-t importál a 3D Optimalizálóba, majd a háttérszálas hálótisztítást is lefuttatja.
+- A teljesítmény/memória benchmark és a fizikai mobil eszközök maximális modellméret tesztje még nyitott.

@@ -95,3 +95,10 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - Kép/szöveg/SVG relief generálás és SVG aktív tartalom szűrés.
 - Lézeres gyártás: hiányzó kezelői biztonsági visszaigazolások blokkolják az exportot; a négy visszaigazolás után preflight és SVG/toolpath export.
 - A CI futások az aktuális fejlesztési commitokra várakozó állapotban vannak; zöld eredményt csak ténylegesen befejezett workflow után lehet kijelenteni.
+
+## C – nagy modell feldolgozás és progress (2026-12-26)
+- A 3D Optimalizáló (mesh-optimizer.html) modellimportja a közös importMeshInWorker() háttérszálas útvonalat használja; progress és megszakítási kontroll került a felületre.
+- A hálótisztítás és a korlátozott decimálás 4096 csúcsonként/laponként ad előrehaladási eseményt; a worker továbbítja a UI-nak.
+- A több szintű LOD-generálás összesített, szintenkénti progress értéket küld.
+- A M14 Chromium teszt ellenőrzi a worker importot és a worker optimalizálás befejezését.
+- Korlát: a tisztítás/decimálás továbbra is szinkron algoritmus a Web Workerben; a felhasználói megszakítás a workert terminálja, nem a core algoritmuson belüli kooperatív abort. A memóriahasználatot és a különböző mobil hardvereken elérhető maximális modellméretet még mérni kell.
