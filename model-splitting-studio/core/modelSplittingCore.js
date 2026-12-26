@@ -433,7 +433,7 @@ export function splitMeshByPlane(mesh,plane) {
   if(mesh.materials?.length&& (capMaterial<0||capMaterial>=mesh.materials.length))throw new RangeError("Cap material index is outside the material table.");
   const joint=plane.joint||null;
   if(joint&&joint.type!=="round_pin")throw new Error("A vágási síkba integrált geometriai kötés jelenleg a kör csap/furat típust támogatja; a többi kötéstípus még csak méretezési terv.");
-  if(joint&&(!(Number(joint.male?.diameter)>0)||!(Number(joint.female?.diameter)>0)||!(Number(joint.depth)>0)))throw new RangeError("A kör csap/furat kötéshez érvényes csap-, furatátmérő és mélység szükséges.");
+  if(joint&&(!(Number(joint.male?.diameter)>0)||!(Number(joint.female?.diameter)>0)||!(Number(joint.depth??joint.nominal?.depth)>0)))throw new RangeError("A kör csap/furat kötéshez érvényes csap-, furatátmérő és mélység szükséges.");
   let capTriangleCount=0,jointWorldCenter=null,jointHoleRadii=null;
   const polygonCentroid=poly=>{
     let area=0,cx=0,cy=0;
@@ -454,7 +454,7 @@ export function splitMeshByPlane(mesh,plane) {
   };
   const addJointSolid=()=>{
     if(!joint)return;
-    const depth=Number(joint.depth),axis=normal.map(x=>-x),segmentsCount=32;
+    const depth=Number(joint.depth??joint.nominal?.depth),axis=normal.map(x=>-x),segmentsCount=32;
     const maleRadius=Number(joint.male.diameter)/2,femaleRadius=Number(joint.female.diameter)/2;
     const makeRing=radius=>Array.from({length:segmentsCount},(_,i)=>jointWorldCenter.map((x,k)=>x+u[k]*Math.cos(i*2*Math.PI/segmentsCount)*radius+v[k]*Math.sin(i*2*Math.PI/segmentsCount)*radius));
     const maleBase=makeRing(maleRadius),maleTip=maleBase.map(p=>p.map((x,k)=>x+axis[k]*depth)),femaleMouth=makeRing(femaleRadius),femaleBottom=femaleMouth.map(p=>p.map((x,k)=>x+axis[k]*depth));
