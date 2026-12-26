@@ -2,7 +2,7 @@
 
 ## Közös paraméterkontraktus
 - `js/generatorParameterEngine.js`: verziózott schema, number/integer/boolean/string/enum típusok, min/max/step korlát, required, conditional visibility és explicit függőségek.
-- `js/generatorRegistry.js`: a litofán és dombormű built-in definíciók verziózott paramétersémát adnak; `buildRegisteredGeneratorHeightData` a registry-n keresztül validál és futtat. `mountRegisteredGeneratorParameterForm` közös, schema-alapú UI-t is biztosít.
+- `js/generatorRegistry.js`: a litofán, dombormű és kulcstartó built-in definíciók verziózott paramétersémát adnak; `buildRegisteredGeneratorHeightData` a registry-n keresztül validál és futtat. `mountRegisteredGeneratorParameterForm` közös, schema-alapú UI-t is biztosít.
 - Az eredeti generátor modellek megmaradtak, nem lettek újraírva.
 
 ## Teszt
@@ -10,7 +10,8 @@
 
 ## Nyitott elfogadási pontok
 - A közös dinamikus form-renderer már elkészült (`js/generatorParameterForm.js`), a feltételes mezőket elrejti, és csak validált értékeket továbbít. A közös form-renderer a Litofán és Dombormű Studio Inspectorokba is be van kötve; a Litofán vastagságok közötti keresztmezős feltételt külön validálja. A régi képfeldolgozási és anyagválasztó vezérlők továbbra is a saját meglévő kezelőjükön maradnak.
-- A parametrikus komponenskönyvtár primitíveket kezel; generátor-családonkénti bővítés, valós idejű előnézeti újragenerálás és a közös 3D szerkesztőbe történő átadás további integrációt igényel.
+- A kulcstartó generátor közös schema formot használ az alak, méret, alapvastagság, relief és furat paramétereihez; az érvényesített értékek a meglévő 3D újragenerálási útvonalra kerülnek. A feliratok külön, több soros szerkesztője megmaradt.
+- A parametrikus komponenskönyvtár primitíveket kezel; a további generátorcsaládok és a közös 3D szerkesztőbe történő teljes átadás további integrációt igényel.
 - A schema validáció nem helyettesíti a geometriai/manifold és gyártási QAE ellenőrzést.
 
 ## M14 böngészős elfogadási bővítés
@@ -22,3 +23,10 @@
 - Dombormű: baseThicknessMm, reliefDepthMm, twoSided, feltételes mirrorBack és invertRelief; a materialPreset választó megmaradt.
 - A sémaűrlap validál, a state-et frissíti, majd a meglévő Studio újragenerálási útvonalát hívja. Az eredeti mesh-modellek nem lettek lecserélve.
 - A css/studioTheme.css a közös vezérlőkhöz reszponzív stílusokat biztosít.
+
+
+## Kulcstartó generátor integráció
+- A `keychain` regisztrált, verziózott schema-val: forma, szélesség, magasság, alapvastagság, felirat Z-magasság, furat kapcsoló, X/Y pozíció és átmérő.
+- A `keychain.html` a közös `generatorParameterForm` vezérlőt jeleníti meg; a régi DOM inputok rejtett kompatibilitási adapterként maradtak meg, hogy a meglévő preview, undo és export útvonal változatlanul működjön.
+- Keresztmezős szabály: a furat átmérője kisebb kell legyen a kulcstartó legkisebb befoglaló méreténél.
+- M14 Playwright elfogadási teszt ellenőrzi a sémaűrlapot, az értékek továbbítását, az előnézeti méret frissülését és az érvénytelen furatméret visszautasítását.
