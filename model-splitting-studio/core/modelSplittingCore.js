@@ -148,10 +148,10 @@ export function combineRegions(geometryRegions,colorRegions,options={}) {
 export function editFaceSelection(selection,faces,operation="add") {
   const a=new Set(selection||[]),b=new Set(faces||[]);
   if(operation==="replace")return [...b].sort((x,y)=>x-y);
-  if(operation==="add")for(const x of b)a.add(x);
-  else if(operation==="subtract")for(const x of b)a.delete(x);
-  else if(operation==="intersect")for(const x of a)if(!b.has(x))a.delete(x);
-  else throw new Error("Unknown selection operation.");
+  if(operation==="add"){for(const x of b)a.add(x);}
+  else if(operation==="subtract"){for(const x of b)a.delete(x);}
+  else if(operation==="intersect"){for(const x of a){if(!b.has(x))a.delete(x);}}
+  else if(operation!=="replace")throw new Error("Unknown selection operation.");
   return [...a].sort((x,y)=>x-y);
 }
 
