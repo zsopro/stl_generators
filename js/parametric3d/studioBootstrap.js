@@ -1,3 +1,5 @@
+import * as THREE from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { ParametricSceneController } from "./sceneController.js";
 import { ParametricViewportAdapter } from "./viewportAdapter.js";
 import { createGenericAssetFromParametricScene } from "./assetAdapter.js";
@@ -373,7 +375,7 @@ $("deleteProjectBtn").addEventListener("click",async()=>{try{const id=$("project
 $("projectDialog").addEventListener("click",event=>{if(event.target===$("projectDialog"))$("projectDialog").close();});
 mountExportManagerDialog();
 void offerRecovery();
-const exportManager=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
+const exportManager=new ExportManagerUI({}, {genericOnly:true,gltfDependencies:{THREE,GLTFExporter},getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 exportManager.bind();
 window.parametric3DStudio=Object.freeze({getScene:()=>state.scene,getAsset:()=>createGenericAssetFromParametricScene(state.scene)});
 
