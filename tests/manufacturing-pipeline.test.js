@@ -156,3 +156,16 @@ test("laser manufacturing validation fails closed without all operator safety co
  const partial=validateManufacturingPackage({job,...profiles,payload:{...base,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:false}}});
  assert.equal(partial.errors.filter(item=>item.code==="laser.safety-confirmation-required").length,1);
 });
+
+test("M09 GRBL G-code export runs only after laser preflight and records controller scaling",async()=>{
+ const result=await exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
+  payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},
+  format:"grbl.gcode",postprocessorOptions:{sMax:1000}});
+ assert.equal(result.filename,"Plywood-panel.gcode");
+ assert.match(result.content,/G21\\nG90\\nG17\\nG94\\nM5/);
+ assert.match(result.content,/M3 S400/);
+ assert.equal(result.metadata.postprocessor,"grbl-laser-v1");
+ assert.equal(result.metadata.sMax,1000);
+ await assert.rejects(()=>exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
+  payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"grbl.gcode",postprocessorOptions:{sMax:1000}}),/nem exportálható/);
+});
