@@ -5,6 +5,7 @@ import earcut from "earcut";
 import {parseSvgToVectorObjects} from "../vector/svgImport.js";
 import {flattenCubicBezier} from "../vector/geometry.js";
 import {createGenericAsset} from "../genericAssetCore.js";
+import {validateClosedTriangleMesh} from "./parametric3d/geometryValidation.js";
 const finite=Number.isFinite;
 function flattenRing(points,tolerance){
  const out=[];
@@ -67,9 +68,10 @@ export function buildSvgContourExtrusionAsset(contours,{id="svg-extrusion",name=
   if(!Array.isArray(group.rings)||!group.rings.length)throw new TypeError("Each extrusion group needs rings.");
   appendSolid(meshes,group.rings,{id:"svg-solid-"+(index+1),name:group.name||("SVG solid "+(index+1)),thicknessMm,colorHex:group.color||colorHex});
  });
+ const validations=meshes.map(mesh=>validateClosedTriangleMesh(mesh));
  const asset=createGenericAsset({id,name,source:{type:"svg-contour-extrusion",version:1},unit:"mm",meshes,
-  metadata:{generator:"svg-contour-extrusion-v1",thicknessMm,colorHex:color(colorHex),solidCount:meshes.length,curveFlatteningToleranceMm:.15}});
- return Object.freeze({asset,report:Object.freeze({status:"pass",solidCount:meshes.length,meshCount:meshes.length,vertexCount:meshes.reduce((n,m)=>n+m.positions.length/3,0),triangleCount:meshes.reduce((n,m)=>n+m.indices.length/3,0),thicknessMm})});
+  metadata:{generator:"svg-contour-extrusion-v1",thicknessMm,colorHex:color(colorHex),solidCount:meshes.length,curveFlatteningToleranceMm:.15,meshValidation:validations}});
+ return Object.freeze({asset,report:Object.freeze({status:"pass",solidCount:meshes.length,meshCount:meshes.length,vertexCount:meshes.reduce((n,m)=>n+m.positions.length/3,0),triangleCount:meshes.reduce((n,m)=>n+m.indices.length/3,0),thicknessMm,meshValidation:validations})});
 }
 export function buildSvgExtrusionAsset(svgText,{thicknessMm=2,id="svg-extrusion",name="SVG contour extrusion",curveToleranceMm=.15,maxBytes=5*1024*1024}={}){
  if(typeof svgText!=="string"||!svgText.trim()||svgText.length>maxBytes)throw new TypeError("SVG extrusion source must be non-empty and within the configured size limit.");
