@@ -40,7 +40,7 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
       const content=exportSvg(payload.document);
       result=textArtifact(content,`${base}.svg`,"image/svg+xml");
     } else if(format==="grbl.gcode") {
-      const generated=postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax,programName:job.name||base});
+      const generated=postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="grbl-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base});
       result=textArtifact(generated.content,generated.filename,"text/x.gcode");
       result.metadata=generated.metadata;
     } else throw new TypeError("M09: laser export supports svg, toolpath.json and grbl.gcode.");
