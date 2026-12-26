@@ -4,7 +4,7 @@
  * STL/3MF esetén a meglévő szigorú importert használja.
  */
 import { import3DModel as importCoreModel, MESH_IMPORT_LIMITS } from "./meshImport.js";
-import { MESH_FORMAT_INFO } from "./conversion/formatRegistry.js";
+import { MESH_FORMAT_INFO, detectMeshFormatFromContent } from "./conversion/formatRegistry.js";
 
 const FORMAT_INFO = MESH_FORMAT_INFO;
 
@@ -238,7 +238,7 @@ async function readGLTF(file) {
 export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
   if(file.size>MESH_IMPORT_LIMITS.maxFileBytes)throw new Error("A fájlméret túllépi a biztonsági korlátot ("+MESH_IMPORT_LIMITS.maxFileBytes.toLocaleString("hu-HU")+" bájt).");
-  const format=detectMeshImportFormat(file);
+  const format=await detectMeshImportFormatFromFile(file);
   if(!format)throw new Error("Nem támogatott fájlkiterjesztés. Támogatott: STL, 3MF, OBJ, PLY, glTF és GLB.");
   if(format==="stl"||format==="3mf")return importCoreModel(file,options);
   let mesh;
