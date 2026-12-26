@@ -113,3 +113,23 @@ test("plane split generates a real round pin and blind female socket as watertig
  assert.equal(core.assessPartManufacturability(result.positive.meshes[0]).boundaryEdgeCount,0);
  assert.equal(core.assessPartManufacturability(result.negative.meshes[0]).boundaryEdgeCount,0);
 });
+
+function hollowBoxMesh(){
+ const outer=[[-2,-2],[2,-2],[2,2],[-2,2]],inner=[[-1,-1],[1,-1],[1,1],[-1,1]],positions=[];
+ for(const x of [0,10])for(const ring of [outer,inner])for(const [y,z] of ring)positions.push(x,y,z);
+ const indices=[];
+ const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+ for(let i=0;i<4;i++){const n=(i+1)%4;
+  quad(i,n,4+n,4+i);
+  quad(8+i,12+i,12+n,8+n);
+  quad(i,8+i,8+n,n);
+  quad(4+i,4+n,12+n,12+i);
+ }
+ return {id:"hollow-box",positions,indices};
+}
+test("plane cap triangulation preserves an inner void contour",()=>{
+ const r=core.splitMeshByPlane(hollowBoxMesh(),{normal:[1,0,0],offset:5});
+ assert.equal(r.watertight,true);
+ assert.equal(core.assessPartManufacturability(r.positive.meshes[0]).boundaryEdgeCount,0);
+ assert.equal(core.assessPartManufacturability(r.negative.meshes[0]).boundaryEdgeCount,0);
+});
