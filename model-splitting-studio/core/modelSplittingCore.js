@@ -262,3 +262,68 @@ export function validateAssemblyManifest(manifest) {
   for(const joint of manifest.joints){if(!ids.has(joint.partA)||!ids.has(joint.partB)||joint.partA===joint.partB)throw new Error("Assembly manifest contains an invalid joint reference.");}
   return {valid:true,partCount:manifest.parts.length,jointCount:manifest.joints.length};
 }
+
+
+function interpolateAttribute(a,b,t) {
+  if(!a||!b)return null;
+  return Array.from(a,(value,i)=>Number(value)+(Number(b[i])-Number(value))*t);
+}
+function clipPolygonByPlane(vertices,normal,offset,keepPositive) {
+  const out=[];
+  for(let i=0;i<vertices.length;i++){
+    const current=vertices[i],next=vertices[(i+1)%vertices.length];
+    const dc=dot(current.position,normal)-offset,dn=dot(next.position,normal)-offset;
+    const insideC=keepPositive?dc>=-EPS:dc<=EPS,insideN=keepPositive?dn>=-EPS:dn<=EPS;
+    if(insideC)out.push(current);
+    if(insideC!==insideN){
+      const t=dc/(dc-dn);
+      out.push({position:current.position.map((v,k)=>v+(next.position[k]-v)*t),
+        normal:interpolateAttribute(current.normal,next.normal,t),
+        uv:interpolateAttribute(current.uv,next.uv,t),
+        color:interpolateAttribute(current.color,next.color,t),
+        material:current.material});
+    }
+  }
+  return out;
+}
+
+/**
+ * Clips triangles into the two half-spaces of a plane.
+ * The result is deliberately marked open: cap triangulation is a separate,
+ * explicit manufacturing step and must not be silently implied.
+ */
+export function splitMeshByPlane(mesh,plane) {
+  validateSplitMesh(mesh);
+  if(!plane?.normal||plane.normal.length!==3||!plane.normal.every(Number.isFinite)||!Number.isFinite(plane.offset))throw new Error("A finite plane normal and offset are required.");
+  const normal=unit(plane.normal),sides=[{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]},{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]}];
+  const vertexCount=mesh.positions.length/3,colorStride=mesh.vertexColors?mesh.vertexColors.length/vertexCount:0;
+  let cutSegments=0;
+  for(let face=0;face<mesh.indices.length/3;face++){
+    const poly=[];
+    for(let corner=0;corner<3;corner++){
+      const id=mesh.indices[face*3+corner];
+      poly.push({position:vec(mesh.positions,id),normal:mesh.normals?Array.from(mesh.normals.slice(id*3,id*3+3)):null,uv:mesh.uvs?Array.from(mesh.uvs.slice(id*2,id*2+2)):null,color:mesh.vertexColors?Array.from(mesh.vertexColors.slice(id*colorStride,id*colorStride+colorStride)):null,material:mesh.triangleMaterials?.[face]??0});
+    }
+    const ds=poly.map(v=>dot(v.position,normal)-plane.offset);
+    if(Math.min(...ds)<-EPS&&Math.max(...ds)>EPS)cutSegments++;
+    for(let side=0;side<2;side++){
+      const clipped=clipPolygonByPlane(poly,normal,plane.offset,side===0);
+      if(clipped.length<3)continue;
+      for(let tri=1;tri<clipped.length-1;tri++){
+        for(const v of [clipped[0],clipped[tri],clipped[tri+1]]){
+          const index=sides[side].positions.length/3;
+          sides[side].indices.push(index);sides[side].positions.push(...v.position);
+          if(mesh.normals)sides[side].normals.push(...(v.normal||[0,0,1]));
+          if(mesh.uvs)sides[side].uvs.push(...(v.uv||[0,0]));
+          if(mesh.vertexColors)sides[side].colors.push(...(v.color||Array(colorStride).fill(255)));
+        }
+        sides[side].triangleMaterials.push(poly[0].material);
+      }
+    }
+  }
+  const build=(data,name)=>createGenericAsset({name,source:{type:"model-splitting-cut",sourceMeshId:mesh.id||null},unit:"mm",meshes:[{id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name,positions:data.positions,indices:data.indices,normals:mesh.normals?data.normals:null,uvs:mesh.uvs?data.uvs:null,vertexColors:mesh.vertexColors?data.colors:null,materials:mesh.materials||[],triangleMaterials:mesh.materials?.length?data.triangleMaterials:null,metadata:{cutPlane:{normal,offset:plane.offset},capRequired:true,watertight:false}}]});
+  const positive=sides[0].indices.length?build(sides[0],"Positive cut part"):null;
+  const negative=sides[1].indices.length?build(sides[1],"Negative cut part"):null;
+  if(!positive||!negative)throw new Error("The plane does not divide the mesh into two non-empty parts.");
+  return {positive,negative,cutSegments,capRequired:true,watertight:false,warning:"The cut surfaces are open. Cap generation and watertight validation are required before manufacturing."};
+}
