@@ -9,7 +9,7 @@ import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
-let asset=null,controller=null,cutResult=null,jointPlan=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")||"geometry";
+let asset=null,controller=null,cutResult=null,jointPlan=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")==="color"?"color":"geometry";
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function active(){return !!controller;}
@@ -41,7 +41,7 @@ $("modelFile").addEventListener("change",async e=>{
 });
 document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
  selectedMode=button.dataset.mode;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
- if(!controller){status("A kiválasztott munkamód: "+(selectedMode==="color"?"színalapú":selectedMode==="combined"?"kombinált":selectedMode==="manual"?"manuális":"geometriai")+". Tölts be egy modellt.");return;}
+ if(!controller){status("A kiválasztott munkamód: "+(selectedMode==="color"?"színalapú":"geometriai")+". Tölts be egy modellt.");return;}
  controller.setMode(selectedMode);if(selectedMode!=="manual")showPlan();else status("Manuális mód: kattints a felületre az intelligens ecset használatához.");
 }));
 $("suggest").addEventListener("click",showPlan);
