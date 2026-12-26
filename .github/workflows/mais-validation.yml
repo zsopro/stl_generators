@@ -25,9 +25,19 @@ on:
       - "model_assembly_inspector_selector/**"
       - "tests/model-assembly-inspector.test.js"
       - "tests/mais-format-detection.test.js"
+      - "tests/mais-selection-routing.test.js"
+      - "tests/mais-assembly-inspector.test.js"
+      - "tests/mais-3mf-export.test.js"
+      - "tests/mesh-import-adapters.test.js"
+      - "js/importWorkspace.js"
+      - "js/threeMFExporter.js"
+      - "js/threeMFValidator.js"
       - "js/meshImport.js"
       - "js/meshImportAdapters.js"
+      - "js/meshImportWorker.js"
+      - "js/meshImportWorkerClient.js"
       - "package.json"
+      - ".github/workflows/mais-validation.yml"
   workflow_dispatch:
 
 permissions:
