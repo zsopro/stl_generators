@@ -26,6 +26,9 @@ test("assembly 3MF package keeps selected parts as separate objects and build it
  assert.equal(result.objectCount,2);assert.equal(result.triangleCount,2);
  assert.match(raw,/<object id="1" name="Part &lt;one&gt;"/);
  assert.match(raw,/<object id="3" name="Part two"/);
+ assert.doesNotMatch(raw,/<object id="\\d+"[^>]*\\spid="1"/);
+ assert.equal((raw.match(/<triangle /g)||[]).length,2);
+ assert.equal((raw.match(/pid="2"/g)||[]).length,2);
  assert.match(raw,/<item objectid="1"\/><item objectid="3"\/>/);
  assert.match(raw,/<basematerials id="2">/);
  assert.match(raw,/<base name="Red &amp; bright" displaycolor="#FF0000FF"\/>/);
