@@ -8,12 +8,12 @@ function renderResult(results){
  const host=$("uvMetrics"),findings=$("uvFindings"),limitations=$("uvLimitations");
  host.replaceChildren();findings.replaceChildren();limitations.replaceChildren();
  const summary=results.map(({mesh,result})=>({name:mesh.name,result}));
- const total={meshes:summary.length,vertices:0,triangles:0,missing:0,outOfRange:0,nonFinite:0,degenerate:0};
- for(const item of summary){const m=item.result.metrics;total.vertices+=m.vertexCount;total.triangles+=m.triangleCount;total.missing+=m.missingUv?1:0;total.outOfRange+=m.outOfRangeVertexCount||0;total.nonFinite+=m.nonFiniteVertexCount||0;total.degenerate+=m.degenerateUvTriangleCount||0;}
- const values=[["Mesh-ek",total.meshes],["Csúcsok",total.vertices],["Háromszögek",total.triangles],["UV nélküli mesh-ek",total.missing],["Tartományon kívüli csúcsok",total.outOfRange],["Degenerált UV-lapok",total.degenerate]];
+ const total={meshes:summary.length,vertices:0,triangles:0,missing:0,outOfRange:0,nonFinite:0,degenerate:0,overlapPairs:0,overlapTriangles:0,overlapAnalysisLimited:false};
+ for(const item of summary){const m=item.result.metrics;total.vertices+=m.vertexCount;total.triangles+=m.triangleCount;total.missing+=m.missingUv?1:0;total.outOfRange+=m.outOfRangeVertexCount||0;total.nonFinite+=m.nonFiniteVertexCount||0;total.degenerate+=m.degenerateUvTriangleCount||0;total.overlapPairs+=m.overlapPairCount||0;total.overlapTriangles+=m.overlapTriangleCount||0;total.overlapAnalysisLimited=total.overlapAnalysisLimited||Boolean(m.truncated);}
+ const values=[["Mesh-ek",total.meshes],["Csúcsok",total.vertices],["Háromszögek",total.triangles],["UV nélküli mesh-ek",total.missing],["Tartományon kívüli csúcsok",total.outOfRange],["Degenerált UV-lapok",total.degenerate],["UV-átfedő háromszögpárok",total.overlapPairs],["Érintett háromszögek",total.overlapTriangles]];
  for(const [label,value] of values){const card=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");card.className="uv-metric";small.textContent=label;strong.textContent=Number(value).toLocaleString("hu-HU");card.append(small,strong);host.append(card);}
  const blocked=summary.some(x=>x.result.status==="blocked"),incomplete=summary.some(x=>x.result.status==="incomplete"),warning=summary.some(x=>x.result.status==="warning");
- $("uvResultStatus").textContent=blocked?"Blokkoló UV hiba":incomplete?"Nem teljes UV értékelés":warning?"Figyelmeztetés":"UV0 alapellenőrzés rendben";
+ $("uvResultStatus").textContent=blocked?"Blokkoló UV hiba":incomplete?"Nem teljes UV értékelés":warning?"UV figyelmeztetés":"UV0 alapellenőrzés rendben";
  $("uvResultStatus").style.color=blocked?"#ff9292":warning||incomplete?"#f5c46b":"#78d8aa";
  for(const item of summary){for(const finding of item.result.findings){const li=document.createElement("li"),strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=item.name+" · "+finding.severity;p.textContent=finding.message+" Érintett elemek: "+finding.count;li.append(strong,p);findings.append(li);}}
  if(!findings.children.length){const li=document.createElement("li");li.textContent="A vizsgált UV0 adatok között a támogatott ellenőrzések nem találtak hibát.";findings.append(li);}
