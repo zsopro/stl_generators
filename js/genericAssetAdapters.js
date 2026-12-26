@@ -195,6 +195,9 @@ export function createAssetFromThreeObject(root, options = {}) {
     const uvs = uvAttribute
       ? Float32Array.from(Array.from({ length: uvAttribute.count }, (_, index) => [uvAttribute.getX(index), uvAttribute.getY(index)]).flat())
       : null;
+    const uv2 = uv2Attribute
+      ? Float32Array.from(Array.from({ length: uv2Attribute.count }, (_, index) => [uv2Attribute.getX(index), uv2Attribute.getY(index)]).flat())
+      : null;
     const normalAttribute = geometry.getAttribute("normal");
     const normals = normalAttribute
       ? transformNormals(Float32Array.from(Array.from({ length: normalAttribute.count }, (_, index) => [
@@ -208,6 +211,7 @@ export function createAssetFromThreeObject(root, options = {}) {
       indices,
       normals,
       uvs,
+      uv2,
       vertexColors,
       materials,
       triangleMaterials: materials.length ? triangleMaterials : null,
