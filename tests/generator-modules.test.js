@@ -66,3 +66,10 @@ test("generator-specific Inspector renderers keep their own controls", () => {
   assert.match(emboss, /ctrlMaterial/);
   assert.doesNotMatch(emboss, /ctrlBacklit/);
 });
+
+test("built-in generators expose versioned parameter schemas through the shared form API",async()=>{
+ const {listGeneratorDefinitions}=await import("../js/generatorRegistry.js");
+ const definitions=listGeneratorDefinitions();
+ assert.ok(definitions.length>=2);
+ for(const definition of definitions){assert.equal(definition.parameterSchema.version,1);assert.ok(definition.parameterSchema.parameters.length>0);}
+});
