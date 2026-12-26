@@ -6,7 +6,7 @@ const base={
  schemaVersion:1,jobId:"job-1",source:{id:"source-1",hash:"a".repeat(64)},
  machineProfile:{type:"laser",supportedModes:["cut","line","fill","image"],maxSpeedMmPerMin:12000,maxPowerPercent:100,maxPasses:10,workAreaMm:{width:100,height:100}},
  materialProfile:{type:"laser-material"},
- operations:[{objectIds:["shape-1"],settings:{mode:"cut",speed:1000,power:30,passes:1}}],
+ operations:[{objectIds:["shape-1"],settings:{mode:"cut",speed:1000,power:30,passes:1,frequency:20000,lineInterval:.1}}],
  toolpaths:{paths:[{objectId:"shape-1",mode:"cut",pass:1,points:[{x:5,y:5},{x:20,y:5}],closed:false}],rasters:[]}
 };
 test("read-back validator accepts a valid exported toolpath JSON document",async()=>{
