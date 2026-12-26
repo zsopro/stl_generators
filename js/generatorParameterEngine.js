@@ -42,6 +42,6 @@ export function validateGeneratorParameters(schema,input={}, {allowUnknown=false
 }
 export function buildGeneratorHeightData(definition,input={}){
  if(!definition||typeof definition.buildHeightData!=="function")throw new TypeError("A generator with buildHeightData is required.");
- const values=definition.parameterSchema?validateGeneratorParameters(definition.parameterSchema,input):input;
+ const values=definition.parameterSchema?validateGeneratorParameters(definition.parameterSchema,input,{allowUnknown:true}):input;
  return definition.buildHeightData({...input,...values});
 }
