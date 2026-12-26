@@ -87,3 +87,9 @@ test("heap-based region growing handles a larger connected grid deterministicall
  const result=core.growFaceRegion(topology,[0],{maxAngleDegrees:1,materialAware:false});
  assert.equal(result.faces.length,n*n*2);
 });
+
+test("joint planner applies independent pin and hole compensation",()=>{
+ const j=core.planJoint("round_pin",{diameter:6,clearance:0.2,maleCompensation:0.1,femaleCompensation:0.25});
+ assert.ok(Math.abs(j.male.diameter-5.5)<1e-9);assert.ok(Math.abs(j.female.diameter-6.65)<1e-9);
+ assert.throws(()=>core.planJoint("round_pin",{diameter:2,clearance:0.2,maleCompensation:1.7}));
+});
