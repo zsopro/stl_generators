@@ -54,7 +54,7 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
  for(const chartFaces of groups.values()){
   const weighted=[0,0,0],unique=new Set();
   for(const face of chartFaces){const f=faces[face];for(let k=0;k<3;k++)weighted[k]+=f.normal[k]*f.area;for(const id of f.ids)unique.add(id);}
-  const normal=normalize(weighted),axis=Math.abs(normal[0])<.8?[1,0,0]:[0,1,0],u=normalize(cross(axis,normal)),v=cross(normal,u);
+  const normal=length(weighted)>epsilon?normalize(weighted):faces[chartFaces[0]].normal,axis=Math.abs(normal[0])<.8?[1,0,0]:[0,1,0],u=normalize(cross(axis,normal)),v=cross(normal,u);
   const center=[0,0,0];for(const id of unique)for(let k=0;k<3;k++)center[k]+=points[id][k]/unique.size;
   const localMap=new Map(),offset=chartId*100;
   for(const face of chartFaces){
