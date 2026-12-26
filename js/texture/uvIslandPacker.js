@@ -40,7 +40,7 @@ function packRectangles(islands,scale,padding){
 }
 export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIterations=36}={}){
  if(!mesh||!mesh.positions||!mesh.indices||!mesh.uvs)throw new TypeError("UV packing requires positions, indices and UV0 buffers.");
- if(mesh.positions.length%3||mesh.indices.length%3||mesh.uvs.length!==mesh.positions.length/3*2)throw new TypeError("UV packing received inconsistent geometry/UV buffers.");
+ if(!mesh.indices.length||mesh.positions.length%3||mesh.indices.length%3||mesh.uvs.length!==mesh.positions.length/3*2)throw new TypeError("UV packing received inconsistent geometry/UV buffers.");
  if(!Number.isFinite(padding)||padding<0||padding>=0.25)throw new RangeError("UV padding must be finite and in [0, 0.25).");
  if(!Number.isFinite(epsilon)||epsilon<=0)throw new RangeError("UV epsilon must be positive and finite.");
  const vertexCount=mesh.positions.length/3;
