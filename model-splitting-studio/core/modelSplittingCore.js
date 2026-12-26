@@ -11,7 +11,8 @@ const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm = a => Math.hypot(...a);
 const unit = a => { const n=norm(a)||1; return a.map(x=>x/n); };
-const pointKey = p => p.map(v=>Math.round(Number(v)*1e6)).join(",");\nconst keyEdge = (a,b) => a<b ? a+":"+b : b+":"+a;\nconst keyGeometricEdge = (a,b) => {const x=pointKey(a),y=pointKey(b);return x<y?x+"|"+y:y+"|"+x;};
+const pointKey = p => p.map(v=>Math.round(Number(v)*1e6)).join(",");
+const keyGeometricEdge = (a,b) => {const x=pointKey(a),y=pointKey(b);return x<y?x+"|"+y:y+"|"+x;};
 
 export function validateSplitMesh(mesh) {
   if (!mesh || !mesh.positions || !mesh.indices) throw new TypeError("Mesh positions and indices are required.");
