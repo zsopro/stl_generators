@@ -8,7 +8,7 @@ const open=()=>({positions:new Float32Array([0,0,0,1,0,0,0,1,0]),indices:new Uin
 test("repair assessment compares source and candidate with shared Geometry QA",()=>{
  const source=open(),candidate=tetra(),p=Array.from(source.positions),i=Array.from(source.indices);
  const result=assessMeshRepairRun({sourceMesh:source,candidateMesh:candidate});
- assert.equal(result.schemaVersion,"qae-mesh-repair-assessment-v3");
+ assert.equal(result.schemaVersion,"qae-mesh-repair-assessment-v4");
  assert.equal(result.comparison.status,"improved");
  assert.ok(result.comparison.changes.resolved.some(x=>x.id==="mesh.boundary-edges"));
  assert.equal(result.authoritativeRepairVerification,false);
@@ -16,6 +16,8 @@ test("repair assessment compares source and candidate with shared Geometry QA",(
  assert.equal(result.orientationAfter.domain,"geometry.mesh.orientation");
  assert.equal(result.selfIntersectionBefore.domain,"geometry.mesh.self-intersection");
  assert.equal(result.selfIntersectionAfter.domain,"geometry.mesh.self-intersection");
+ assert.equal(result.wallThicknessBefore.domain,"manufacturing.mesh.wall-thickness");
+ assert.equal(result.wallThicknessAfter.domain,"manufacturing.mesh.wall-thickness");
  assert.ok(["unchanged","improved"].includes(result.selfIntersectionComparison.status));
  assert.deepEqual(Array.from(source.positions),p);assert.deepEqual(Array.from(source.indices),i);
 });
