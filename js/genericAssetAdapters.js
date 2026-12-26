@@ -109,6 +109,7 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
       importWarnings,
       sourceUnit: unit.unit,
       unitScaleToMm: unit.scale,
+      unitAssumed: unit.assumed,
       assemblyParts: Array.isArray(mesh.assemblyParts) ? mesh.assemblyParts : [],
       coordinateSystem: mesh.coordinateSystem || "unknown",
       upAxis: mesh.upAxis || "unknown",
