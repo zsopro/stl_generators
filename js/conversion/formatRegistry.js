@@ -79,3 +79,47 @@ export function listMeshFormatInfo() {
 export function listAvailableMeshImportFormats() {
   return listMeshFormatInfo().filter((format) => format.readStatus === "available");
 }
+
+/** Detect supported mesh formats from file bytes; extension is only a fallback hint. */
+export function detectMeshFormatFromContent(input, fileName = "") {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || []);
+  if (!bytes.length) return null;
+  const ascii = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, Math.min(bytes.length, 8192))).replace(/^\\uFEFF/, "");
+  const lower = ascii.toLowerCase();
+  if (bytes.length >= 4 && bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46) return "glb";
+  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    return lower.includes("3d/3dmodel.model") || lower.includes("[content_types].xml") ? "3mf" : null;
+  }
+  if (/^\\s*ply\\s*(?:\\r?\\n)/i.test(ascii)) return "ply";
+  if (/^\\s*\\{/.test(ascii)) {
+    try {
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (parsed?.asset?.version && (parsed.scene != null || Array.isArray(parsed.scenes) || Array.isArray(parsed.meshes))) return "gltf";
+    } catch { /* not a complete glTF JSON document */ }
+  }
+  if (/^\\s*(?:#.*\\r?\\n\\s*)*(?:mtllib\\s|o\\s|g\\s|v\\s+-?[\\d.]+\\s+-?[\\d.]+\\s+-?[\\d.]+\\s|vn\\s|vt\\s|f\\s)/m.test(ascii)) return "obj";
+  if (/^\\s*solid(?:\\s|$)/i.test(ascii) && /\\bfacet\\s+normal\\b/i.test(ascii) && /\\bvertex\\s+/i.test(ascii)) return "stl";
+  if (bytes.length >= 84) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const triangleCount = view.getUint32(80, true);
+    if (84 + triangleCount * 50 === bytes.length) return "stl";
+  }
+  const extension = String(fileName).toLowerCase().split(".").pop();
+  return MESH_FORMAT_INFO[extension]?.readStatus === "available" ? extension : null;
+}
+
+/** Plan a direct conversion only when the source reader and target writer are verified. */
+export function planMeshConversion(sourceFormat, targetFormat) {
+  const sourceId = String(sourceFormat || "").toLowerCase().replace(/^\\./, "");
+  const targetId = String(targetFormat || "").toLowerCase().replace(/^\\./, "");
+  const source = getMeshFormatInfo(sourceId), target = getMeshFormatInfo(targetId);
+  if (!source || !target) return { available: false, reason: "unknown-format", warnings: [] };
+  if (source.readStatus !== "available" || target.writeStatus === "planned") {
+    return { available: false, reason: "adapter-unavailable", warnings: [...source.limitations, ...target.limitations] };
+  }
+  if (target.family === "cad") return { available: false, reason: "native-cad-kernel-required", warnings: ["Triangle mesh data cannot be exported as native CAD B-rep without a CAD kernel."] };
+  const warnings = [...source.limitations, ...target.limitations];
+  const lost = source.preserves.filter(key => !target.preserves.includes(key));
+  if (lost.length) warnings.push("Potential attribute loss: " + lost.join(", ") + ".");
+  return { available: true, source: sourceId, target: targetId, loss: lost.length ? "possible" : warnings.length ? "format-limitations" : "none", warnings };
+}
