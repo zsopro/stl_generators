@@ -126,3 +126,23 @@ test("M12 commits outer and hole Sketch contours as one validated compound profi
  assert.equal(result.object.rings.length,2);
  assert.equal(engine.validate().valid,true);
 });
+
+
+test("M12 circle primitive stores a parametric radius across every polygon vertex",()=>{
+ const points=[{id:"center",x:0,y:0,construction:true}];
+ for(let i=0;i<48;i++){const angle=i*Math.PI*2/48;points.push({id:"v"+i,x:12*Math.cos(angle),y:12*Math.sin(angle)});}
+ const sketch=createSketch({points});
+ addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:points.slice(1).map(point=>point.id),value:12});
+ const result=solveSketch(sketch);
+ assert.equal(result.solved,true);
+ assert.ok(result.maxResidual<1e-5);
+ assert.equal(result.sketch.constraints[0].pointIds.length,48);
+ assert.equal(result.sketch.points[0].construction,true);
+});
+
+test("M12 circle radius constraint rejects incomplete or invalid circle references",()=>{
+ const sketch=createSketch({points:[{id:"center",x:0,y:0,construction:true},{id:"a",x:1,y:0},{id:"b",x:0,y:1}]});
+ assert.throws(()=>addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:["a","b"],value:2}),/legalább három/);
+ assert.throws(()=>addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:["a","b","missing"],value:2}),/nem található/);
+ assert.throws(()=>addSketchConstraint(sketch,{type:"circleRadius",center:"center",pointIds:["a","b","a"],value:2}),/egyedi/);
+});
