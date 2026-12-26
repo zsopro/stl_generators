@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {createGoldenFixture,scoreRestoration} from "../photo-restoration-studio/testing/goldenCorpus.js";
+test("synthetic golden corpus is deterministic and exposes ground-truth masks",()=>{const a=createGoldenFixture({width:64,height:48,seed:9,damage:"scratch"}),b=createGoldenFixture({width:64,height:48,seed:9,damage:"scratch"});assert.deepEqual(a.clean.data,b.clean.data);assert.deepEqual(a.damageMask.data,b.damageMask.data);assert.ok(a.damageMask.data.some(Boolean));assert.equal(a.metadata.synthetic,true);});
+test("golden scoring distinguishes damage recovery from clean-region drift",()=>{const f=createGoldenFixture({width:64,height:48,damage:"dust"});const m=scoreRestoration(f.clean,f.damaged,f.clean,f.damageMask);assert.ok(m.damageImprovement>0);assert.equal(m.cleanRegionMae,0);assert.ok(m.damageMaeAfter<m.damageMaeBefore);});
