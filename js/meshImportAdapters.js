@@ -4,18 +4,9 @@
  * STL/3MF esetén a meglévő szigorú importert használja.
  */
 import { import3DModel as importCoreModel, MESH_IMPORT_LIMITS } from "./meshImport.js";
+import { MESH_FORMAT_INFO } from "./conversion/formatRegistry.js";
 
-const FORMAT_INFO = Object.freeze({
-  stl: { label: "STL", status: "available", family: "mesh" },
-  "3mf": { label: "3MF", status: "available", family: "manufacturing" },
-  obj: { label: "OBJ", status: "available", family: "mesh" },
-  ply: { label: "PLY", status: "available", family: "mesh" },
-  gltf: { label: "glTF", status: "available", family: "scene", notes: "A beágyazott és külső erőforrások elérhetősége a fájltól függ." },
-  glb: { label: "GLB", status: "available", family: "scene" },
-  amf: { label: "AMF", status: "planned", family: "manufacturing" },
-  step: { label: "STEP", status: "planned", family: "cad", notes: "CAD B-rep tesszellátor szükséges." },
-  iges: { label: "IGES", status: "planned", family: "cad", notes: "CAD B-rep tesszellátor szükséges." }
-});
+const FORMAT_INFO = MESH_FORMAT_INFO;
 
 export function listMeshImportFormats() {
   return Object.entries(FORMAT_INFO).map(([id, value]) => ({ id, ...value }));
