@@ -78,7 +78,7 @@ function normalizeMaterialColor(material) {
 function copyOptionalMeshAttributes(mesh) {
   return {
     normals: mesh.normals || null,
-    uvs: mesh.uvs || null,
+    uvs: mesh.uvs || null,\n    uv2: mesh.uv2 || null,
     vertexColors: normalizeVertexColors(mesh.vertexColors)
   };
 }
@@ -189,7 +189,7 @@ export function createAssetFromThreeObject(root, options = {}) {
           colorAttribute.itemSize > 3 ? colorAttribute.getW(index) : null
         ]).flat().filter(value => value !== null))
       : null;
-    const uvAttribute = geometry.getAttribute("uv");
+    const uvAttribute = geometry.getAttribute("uv");\n    const uv2Attribute = geometry.getAttribute("uv1");
     const uvs = uvAttribute
       ? Float32Array.from(Array.from({ length: uvAttribute.count }, (_, index) => [uvAttribute.getX(index), uvAttribute.getY(index)]).flat())
       : null;
