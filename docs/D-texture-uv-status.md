@@ -8,7 +8,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - `js/texture/uv2Atlas.js`: külön UV2/TEXCOORD_1 lightmap atlasz koordinátákat generál; a mip-safe gutter a célzott mip-szinthez skálázódik (`effectivePaddingPixels = paddingPixels × 2^mipLevels`), a renderer mip-láncát ehhez a szinthez kell korlátozni. Az UV2 átfedés- és degeneráció-audit hibánál blokkol; a meglévő UV0-t megőrzi. A Generic Asset, Three.js adapter és glTF/GLB exporter továbbviszi az UV2-t.
 - `js/texture/ambientOcclusionBaker.js`: determinisztikus BVH-val gyorsított, bounded hemisphere-ray AO bake. A bemeneti geometria, indexek, normálok és UV2 csatorna validált; a BVH csomópontszáma és a ray/triangle tesztek száma jelentésbe kerül. Ray-budget kimerüléskor `incomplete`, `processedVertices` és `unprocessedVertices` készül; a nem feldolgozott csúcsok semleges AO=1 értéket kapnak. A texel-dilatáció a megadott mip-szinthez méretezett.
 - `js/texture/ambientOcclusionBaker.js`: bounded, determinisztikus hemisphere-ray mintavételezésből AO lightmapet raszterizál UV2-re. Ray/triangle tesztlimitet használ, kimerüléskor `incomplete` státuszt ad; ez nem path tracer.
-- `js/texture/lightmapBaker.js`: UV2 koordinátákon CPU raszterizálással ambient + egy irányított Lambert-fény lightmapet készít; az UV Inspector előnézetet és PNG/JSON ZIP mellékletet ad. A directional bake nem ray-traced. Külön AO baker már van, bounded hemisphere-ray mintavételezéssel. Nincs több-bounce GI, material albedo vagy normálmap-integráció. A bake után bounded texel-dilatációt alkalmaz; az AO baker a beállított mip-szinthez skálázott guttert ad.
+- `js/texture/lightmapBaker.js`: UV2 koordinátákon CPU raszterizálással ambient + egy irányított Lambert-fény lightmapet készít; az UV Inspector előnézetet és PNG/JSON ZIP mellékletet ad. A padding `mipLevels` szerint `paddingPixels × 2^mipLevels` méretűre nő; a renderer mip-láncát a megadott szintre kell korlátozni. A directional bake nem ray-traced, nincs több-bounce GI, material albedo vagy normálmap-integráció. Külön AO baker is van bounded hemisphere-ray mintavételezéssel.
 - `js/texture/chartUvUnwrap.js`: szomszédos háromszögek normálszög-alapú chartokra bontása, chartonkénti determinisztikus síkbeli vetítés, majd paddingelt atlaszcsomagolás. A chartméret és szögküszöb paraméterezhető. Ez nem conformal/LSCM unwrap; erősen görbült chartokon torzulás maradhat.
 - `js/texture/planarUvUnwrap.js`: megmaradt konzervatív, háromszögönkénti fallback.
 - `js/texture/uvIslandPacker.js`: UV-sziget felismerés a geometriai közös élek és folytonos UV-koordináták alapján; determinisztikus, paddinget tartó, tengelypárhuzamos befoglaló téglalapokon alapuló shelf packing.
@@ -28,7 +28,9 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 
 - `tests/uv-toolkit.test.js`
 - `tests/uv-island-packer.test.js`
-- `tests/planar-uv-unwrap.test.js`\n- `tests/chart-uv-unwrap.test.js`\n- `tests/uv2-atlas.test.js`
+- `tests/planar-uv-unwrap.test.js`
+- `tests/chart-uv-unwrap.test.js`
+- `tests/uv2-atlas.test.js`
 - `tests/lightmap-baker.test.js`
 - `tests/ambient-occlusion-baker.test.js`
 - `tests/gltf-exporter.test.js`: TEXCOORD_1 exportellenőrzés
