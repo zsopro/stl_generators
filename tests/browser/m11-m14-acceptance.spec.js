@@ -519,3 +519,20 @@ test("D UV inspector audits and packs UV islands in the browser",async({page})=>
  expect(download.suggestedFilename()).toMatch(/\\.zip$/i);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("D UV inspector creates and exports planar UV unwrap for a mesh without UV0",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/uv-inspector.html");
+ const obj="o no-uv-fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+ await page.locator("#uvFile").setInputFiles({name:"no-uv-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#uvUnwrap")).toBeEnabled({timeout:30000});
+ await page.locator("#uvUnwrap").click();
+ await expect(page.locator("#uvStatus")).toContainText("UV unwrap és csomagolás kész");
+ await expect(page.locator("#uvExport")).toBeEnabled();
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#uvExport").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toBe("uv-packed-model.zip");
+ expect(pageErrors).toEqual([]);
+});
