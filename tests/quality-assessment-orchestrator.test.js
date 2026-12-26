@@ -20,8 +20,8 @@ test("assessment context is versioned, immutable and validates its inputs", () =
 });
 
 test("request and result contracts reject incomplete structures", () => {
-  assert.equal(validateAssessmentRequest({ domain: "x", profileId: "p", checks: [] }).valid, true);
-  assert.equal(validateAssessmentRequest({ domain: "x", profileId: "p", checks: [{ id: "a" }] }).valid, false);
+  assert.equal(validateAssessmentRequest({ domain: "x", profileId: "p", checks: [{ id: "fixture", run: async () => passing() }] }).valid, true);
+  assert.equal(validateAssessmentRequest({ domain: "x", profileId: "p", checks: [] }).valid, false);
   assert.equal(validateAssessmentResult(passing()).valid, true);
   assert.equal(validateAssessmentResult({ status: "pass" }).valid, false);
 });
