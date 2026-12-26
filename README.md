@@ -21,3 +21,10 @@ The active `feature/multicolor-3mf` branch now includes multi-contour linked pro
 - `npm run validate:exports` – independent manufacturing export validation.
 
 See the M10–M14 stage notes for supported geometry and acceptance boundaries.
+
+---
+
+
+## Modellbontó és összeállító
+
+Új, specifikációs állapotú modul a `model-splitting-studio/` könyvtárban. A részletes architektúrát, F0–F12 fejlesztési szakaszokat és fájlkapcsolatokat lásd a modul dokumentumaiban. A menü célhelye: Háló és nyomtatás-előkészítés → Modellbontó és összeállító. Még nem implementált funkció.
