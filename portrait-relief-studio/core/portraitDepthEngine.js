@@ -148,8 +148,11 @@ export function buildAdvancedDepthMap(image, settings = {}) {
   const width = image.width, height = image.height;
   const mask = settings.backgroundMask;
   if (mask && mask.length !== width * height) throw new TypeError("A háttérmaszk mérete nem egyezik a képpel.");
+  const featureProtection = settings.featureProtectionMap;
+  if (featureProtection && featureProtection.length !== width * height) throw new TypeError("A részletvédő térkép mérete nem egyezik a képpel.");
+  const protectionStrength = settings.detailProtection ?? 0;
   let values = grayscale(image);
-  values = edgeAwareSmooth(values, width, height, settings.edgePreserve ?? 0, 2);
+  values = edgeAwareSmooth(values, width, height, settings.edgePreserve ?? 0, 2, featureProtection, protectionStrength);
   values = enhanceDetails(values, width, height, settings.detailEnhance ?? 0, 2);
   values = mapTone(values, settings.depthMapping || "linear", settings.depthGamma ?? 1, settings.mappingStrength ?? 100);
   values = suppressIsolatedOutliers(values, width, height, settings.spikeSuppression ?? 0, featureProtection, protectionStrength);
