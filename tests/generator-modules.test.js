@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getGeneratorDefinition, listGeneratorDefinitions } from "../js/generatorRegistry.js";
+import { getGeneratorDefinition, listGeneratorDefinitions, unregisterGeneratorDefinition } from "../js/generatorRegistry.js";
 import { buildLithophaneHeightData } from "../js/generators/lithophane/model.js";
 import { buildEmbossHeightData } from "../js/generators/emboss/model.js";
 import { renderLithophaneInspector } from "../js/generators/lithophane/inspector.js";
@@ -16,7 +16,6 @@ test("built-in generators expose independent model and Inspector modules", () =>
   const keychain = getGeneratorDefinition("keychain");
   assert.equal(keychain.engine, "threejs-keychain");
   assert.ok(keychain.parameterSchema.parameters.some(parameter => parameter.key === "holeDiameter"));
-  const { unregisterGeneratorDefinition } = await import("../js/generatorRegistry.js");
   assert.equal(unregisterGeneratorDefinition("keychain"), false);
   assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "keychain", "lithophane"]);
 });
