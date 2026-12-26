@@ -28,6 +28,23 @@ export function createAssetFromStudioModel(modelData, options = {}) {
   });
 }
 
+function normalizeVertexColors(colors) {
+  if (colors == null) return null;
+  const values = Array.from(colors, Number);
+  const max = values.reduce((current, value) => Math.max(current, value), 0);
+  // Import adapters commonly expose normalized float colors (0..1), while
+  // Generic Asset v1 stores byte channels (0..255).
+  return max <= 1 ? values.map(value => value * 255) : values;
+}
+
+function copyOptionalMeshAttributes(mesh) {
+  return {
+    normals: mesh.normals || null,
+    uvs: mesh.uvs || null,
+    vertexColors: normalizeVertexColors(mesh.vertexColors)
+  };
+}
+
 export function createAssetFromImportedMesh(mesh, options = {}) {
   if (!mesh || !mesh.positions || !mesh.indices) {
     throw new TypeError("Import adapter: a positions/indices mesh is required.");
@@ -37,12 +54,15 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     name: options.meshName || mesh.sourceName || "Imported mesh",
     positions: mesh.positions,
     indices: mesh.indices,
+    ...copyOptionalMeshAttributes(mesh),
     materials: mesh.materials || [],
     triangleMaterials: mesh.triangleMaterials || null,
     metadata: {
       format: mesh.format || "unknown",
       sourceName: mesh.sourceName || "",
-      partial: mesh.partial === true
+      partial: mesh.partial === true,
+      importWarnings: Array.isArray(mesh.importWarnings) ? [...mesh.importWarnings] : [],
+      textures: Array.isArray(mesh.textures) ? mesh.textures.map(texture => ({ ...texture })) : []
     }
   }, {
     id: options.id,
