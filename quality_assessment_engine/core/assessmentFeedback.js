@@ -2,6 +2,16 @@
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 
+export function validateAssessmentFeedback(feedback) {
+  return isRecord(feedback) && feedback.schemaVersion === "qae-feedback-v1" &&
+    nonEmpty(feedback.assessmentId) && nonEmpty(feedback.suggestionId) &&
+    Array.isArray(feedback.sourceFindingIds) && feedback.sourceFindingIds.every(nonEmpty) &&
+    ["accepted", "rejected", "modified"].includes(feedback.decision) &&
+    typeof feedback.note === "string" && Number.isFinite(Date.parse(feedback.createdAt)) &&
+    (feedback.beforeArtifactHash === null || /^[a-f0-9]{64}$/i.test(feedback.beforeArtifactHash)) &&
+    (feedback.afterArtifactHash === null || /^[a-f0-9]{64}$/i.test(feedback.afterArtifactHash));
+}
+
 export function createAssessmentFeedback({
   assessmentId, suggestionId, sourceFindingIds = [], decision, note = "",
   beforeArtifactHash = null, afterArtifactHash = null, createdAt = new Date().toISOString()
@@ -23,7 +33,7 @@ export function createAssessmentFeedbackStore({ append } = {}) {
   if (typeof append !== "function") throw new TypeError("Explicit append persistence adapter szükséges.");
   return Object.freeze({
     async record(feedback) {
-      if (!isRecord(feedback) || feedback.schemaVersion !== "qae-feedback-v1") throw new TypeError("Érvényes QAE feedback rekord szükséges.");
+      if (!validateAssessmentFeedback(feedback)) throw new TypeError("Érvényes QAE feedback rekord szükséges.");
       return append(feedback);
     }
   });
