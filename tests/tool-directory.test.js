@@ -72,6 +72,14 @@ test("new categories and tools have English labels in catalog-driven views", () 
   }
 });
 
+test("live UV and mesh optimizer tools have English labels in catalog-driven views", () => {
+  for (const path of ["../js/toolDirectory.js", "../js/categoryPage.js", "../js/toolPage.js"]) {
+    const source = read(path);
+    assert.match(source, /"uv-tools"\s*:\s*"UV diagnostics"/);
+    assert.match(source, /"mesh-optimizer"\s*:\s*"3D asset optimizer"/);
+  }
+});
+
 test("model splitting is a single live tool with two in-workspace modes", () => {
   const matches = allItems.filter((item) => item.id === "model-splitting-studio");
   assert.equal(matches.length, 1, "model splitting must have exactly one menu entry");
