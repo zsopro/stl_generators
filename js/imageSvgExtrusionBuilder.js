@@ -10,7 +10,7 @@ function flattenRing(points,tolerance){
  const out=[];
  for(let i=0;i<points.length;i++){
   const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};
-  if(a.out||b.in){const segment=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{tolerance});out.push(...segment.slice(0,-1));}
+  if(a.out||b.in){const segment=flattenCubicBezier(p0,a.out||p0,b.in||p3,p3,{linear:tolerance});out.push(...segment.slice(0,-1));}
   else out.push(p0);
  }
  const clean=[];
