@@ -92,3 +92,29 @@ test("orchestrator resolves exact versions from the profile registry", async () 
     checks: [{ id: "topology", run: async () => passing() }]
   }, { profileRegistry: registry }), /domainje/);
 });
+
+test("orchestrator normalizes findings and fails closed on malformed finding data", async () => {
+  const normalized = await runAssessment({
+    domain: "geometry.mesh", profileId: "mesh.basic.v1",
+    checks: [{ id: "legacy-finding", run: async () => createAssessmentResult({
+      domain: "test.geometry", profileId: "test.profile", status: "warning",
+      findings: [{ id: "legacy", message: "Severity and count were not supplied." }],
+      coverage: { complete: true, performed: ["fixture"] }
+    }) }]
+  });
+  assert.equal(normalized.findings[0].severity, "unknown");
+  assert.equal(normalized.findings[0].count, null);
+  assert.equal(normalized.findings[0].category, "quality");
+
+  const rejected = await runAssessment({
+    domain: "geometry.mesh", profileId: "mesh.basic.v1",
+    checks: [{ id: "malformed-finding", run: async () => createAssessmentResult({
+      domain: "test.geometry", profileId: "test.profile", status: "pass",
+      findings: [{ message: "Missing finding ID." }],
+      coverage: { complete: true, performed: ["fixture"] }
+    }) }]
+  });
+  assert.equal(rejected.status, "incomplete");
+  assert.equal(rejected.coverage.complete, false);
+  assert.equal(rejected.metrics.failedChecks, 1);
+});
