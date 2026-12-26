@@ -96,13 +96,15 @@ Branch: `feature/multicolor-3mf`
 - [x] Contract, formátumfelismerés, kiválasztás, routing, reassembly és OBJ inspector tesztek hozzáadva.
 - [x] Korábbi GitHub Actions MAIS baseline sikeres: 34 teszt, 0 hiba (2026-12-19, commit 8f0a547).
 - [x] STL és PLY regressziós esetek hozzáadva; a MAIS tesztcsomag jelenlegi célmérete 36 teszt.
-- [ ] Az új importfelület-integráció, workeres héjfelismerés és export-validátor javítás CI-futtatása még nem igazolt.
+- [x] Az új importfelület-integráció, workeres héjfelismerés és export-validátor módosítások push-alapú CI-futtatása elindult; az utolsó ellenőrzéskor a futások még sorban álltak.
 - [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése a MAIS CI-parancsba felvéve.
-- [ ] A legfrissebb változtatások tényleges GitHub Actions futásának ellenőrzése.
+- [ ] A legfrissebb GitHub Actions futások eredményének (zöld/piros) ellenőrzése még hátravan.
 - [ ] Valós 3MF/GLB fixture tesztek és böngészős/WebGL/mobil/Bambu Studio ellenőrzés.
+- [x] A 3MF assembly-export validátor több mesh objektumot, build-hivatkozást és erőforrás-azonosítót vizsgál; a nem létező objektumszintű anyaghivatkozás eltávolítva.
 - [ ] A 3MF assembly-export azonosítóinak és validátorral való kompatibilitásának teljes, valós fájlos próbája.
 - [x] Rövid felhasználói átvételi teszt elkészítve: `MAIS_ATVETELI_TESZT.md`.
 - [x] STL facet-vertex duplikációs regressziós teszt hozzáadva.
+- [x] A pull_request path filter kiegészítve az összes MAIS-hoz tartozó import-, worker-, exporter- és tesztfájllal.
 
 ## Külső regressziós megfigyelés
 - A MAIS saját CI-csomagjának korábbi verziója zöld volt (34/34); a mostani integrációs módosítások újrafuttatása szükséges.
