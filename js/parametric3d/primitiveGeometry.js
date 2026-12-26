@@ -74,8 +74,21 @@ export function buildSphereGeometry({ radiusMm = 10, widthSegments = 32, heightS
   return mesh(positions, indices);
 }
 export function buildConeGeometry({ radiusMm = 10, heightMm = 20, radialSegments = 32 } = {}) {
-  if (!Number.isFinite(radiusMm) || radiusMm <= 0) throw new RangeError("Cone radiusMm must be positive.");
-  return buildCylinderGeometry({ radiusTopMm: 0, radiusBottomMm: radiusMm, heightMm, radialSegments });
+  if (!Number.isFinite(radiusMm) || radiusMm <= 0 || !Number.isFinite(heightMm) || heightMm <= 0) throw new RangeError("Cone radius and height must be positive.");
+  if (!Number.isInteger(radialSegments) || radialSegments < 3 || radialSegments > 256) throw new RangeError("Cone radialSegments must be 3..256.");
+  const positions=[],indices=[],half=heightMm/2;
+  for(let i=0;i<radialSegments;i++){
+    const angle=i/radialSegments*Math.PI*2;
+    positions.push(radiusMm*Math.cos(angle),radiusMm*Math.sin(angle),-half);
+  }
+  const tip=positions.length/3;positions.push(0,0,half);
+  const center=positions.length/3;positions.push(0,0,-half);
+  for(let i=0;i<radialSegments;i++){
+    const next=(i+1)%radialSegments;
+    indices.push(i,next,tip);
+    indices.push(center,next,i);
+  }
+  return mesh(positions,indices);
 }
 export function buildMeshGeometry({ positions = [], indices = [] } = {}) {
   if ((!Array.isArray(positions) && !ArrayBuffer.isView(positions)) || (!Array.isArray(indices) && !ArrayBuffer.isView(indices))) throw new TypeError("Mesh buffers must be arrays.");
