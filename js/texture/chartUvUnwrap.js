@@ -34,14 +34,14 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
   faces.push({ids,normal:raw.map(v=>v/area),area});
   for(let e=0;e<3;e++){
    const a=positionKey(p[e],epsilon),b=positionKey(p[(e+1)%3],epsilon),key=a<b?a+"|"+b:b+"|"+a;
-   const list=edgeFaces.get(key)||[];for(const other of list)other.neighbors.push(face);
-   list.push(faces[face]||{neighbors:[]});edgeFaces.set(key,list);
+   const list=edgeFaces.get(key)||[];
+   list.push(face);edgeFaces.set(key,list);
   }
  }
  // Rebuild adjacency by geometric edge; non-manifold edges may connect several faces.
  const adjacency=Array.from({length:faceCount},()=>new Set());
  for(const list of edgeFaces.values()){
-  const faceIds=list.map(item=>faces.indexOf(item));
+  const faceIds=list;
   for(let i=0;i<faceIds.length;i++)for(let j=i+1;j<faceIds.length;j++)if(faceIds[i]>=0&&faceIds[j]>=0){adjacency[faceIds[i]].add(faceIds[j]);adjacency[faceIds[j]].add(faceIds[i]);}
  }
  const uf=unionFind(faceCount),cosLimit=Math.cos(angleThresholdDegrees*Math.PI/180);
@@ -76,5 +76,5 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
  }
  const expanded={positions,indices,uvs,normals,vertexColors,triangleMaterials,sourceVertexIndices};
  const packed=packUvIslands(expanded,{padding,epsilon});
- return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"angle-based-planar-charts",chartCount:groups.size,sourceTriangleCount:faceCount,angleThresholdDegrees,maxChartFaces,sourceVertexIndices:packed.mesh.sourceVertexIndices,limitations:["Charts are segmented by shared geometric edges and face-normal angle; this is not a conformal or distortion-minimizing solver.","Highly curved charts may exhibit projection stretch; reduce angleThresholdDegrees to create smaller charts.","Packing uses axis-aligned bounding rectangles; rotate/polygon-pack optimization is not included."]})});
+ return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"angle-based-planar-charts",chartCount:groups.size,sourceTriangleCount:faceCount,angleThresholdDegrees,maxChartFaces,limitations:["Charts are segmented by shared geometric edges and face-normal angle; this is not a conformal or distortion-minimizing solver.","Highly curved charts may exhibit projection stretch; reduce angleThresholdDegrees to create smaller charts.","Packing uses axis-aligned bounding rectangles; rotate/polygon-pack optimization is not included."]})});
 }
