@@ -54,3 +54,12 @@ test("M05 strategy comparison is wired into the live repair candidate UI", async
   assert.match(html, /id="repairStrategyAssessment"/);
   assert.match(css, /\.iw-strategy-assessment/);
 });
+
+
+test("initial mesh inspection renders detailed QAE baseline results without mutating the source", async () => {
+  const source = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
+  assert.match(source, /const baseline=assessMeshRepairRun\(\{sourceMesh:imported\.mesh,candidateMesh:imported\.mesh/);
+  assert.match(source, /renderMeshQualityDiagnosticPanel\(qaePanel,baseline\)/);
+  assert.match(source, /A részletes QAE vizsgálat nem fejeződött be/);
+  assert.match(source, /qaePanel\.hidden=false/);
+});
