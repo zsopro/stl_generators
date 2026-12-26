@@ -28,5 +28,5 @@
 ## Kulcstartó generátor integráció
 - A `keychain` regisztrált, verziózott schema-val: forma, szélesség, magasság, alapvastagság, felirat Z-magasság, furat kapcsoló, X/Y pozíció és átmérő.
 - A `keychain.html` a közös `generatorParameterForm` vezérlőt jeleníti meg; a régi DOM inputok rejtett kompatibilitási adapterként maradtak meg, hogy a meglévő preview, undo és export útvonal változatlanul működjön.
-- Keresztmezős szabály: a furat átmérője kisebb kell legyen a kulcstartó legkisebb befoglaló méreténél.
+- Keresztmezős szabály: a furat átmérője kisebb kell legyen a kulcstartó legkisebb oldalméretének felénél, hogy maradjon peremanyag.
 - M14 Playwright elfogadási teszt ellenőrzi a sémaűrlapot, az értékek továbbítását, az előnézeti méret frissülését és az érvénytelen furatméret visszautasítását.
