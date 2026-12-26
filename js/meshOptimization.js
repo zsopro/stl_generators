@@ -115,3 +115,71 @@ export function optimizeGenericAsset(asset, {
   });
   return Object.freeze({ asset: result, report: Object.freeze({ ...report }), changed: report.weldedVertices + report.removedDegenerateFaces + report.removedDuplicateFaces + report.removedUnusedVertices > 0 });
 }
+
+
+/**
+ * Bounded-error spatial vertex clustering decimator.
+ * This is intentionally not advertised as QEM: it merges only vertices that
+ * share a spatial cell AND identical shading/UV/color attributes. A vertex is
+ * merged only when its distance to the retained representative <= maxError.
+ * Material boundaries remain protected by per-face material IDs.
+ */
+export function decimateGenericAsset(asset, {
+  targetRatio = 0.5,
+  maxErrorMm = 0.05,
+  preserveAttributes = true,
+  assetId = null
+} = {}) {
+  validateGenericAsset(asset);
+  if (!Number.isFinite(targetRatio) || targetRatio <= 0 || targetRatio >= 1)
+    throw new RangeError("A targetRatio 0 és 1 közötti szám legyen.");
+  if (!Number.isFinite(maxErrorMm) || maxErrorMm <= 0)
+    throw new RangeError("A maxErrorMm pozitív, véges érték legyen.");
+
+  const report={algorithm:"bounded-spatial-clustering-v1",beforeVertices:0,afterVertices:0,beforeTriangles:0,afterTriangles:0,collapsedVertices:0,removedDegenerateFaces:0,removedDuplicateFaces:0,maxObservedVertexDisplacementMm:0,targetRatio,requestedMaxErrorMm:maxErrorMm,attributeBoundariesPreserved:Boolean(preserveAttributes)};
+  const meshes=asset.meshes.map((mesh,meshIndex)=>{
+    const positions=asArray(mesh.positions),indices=asArray(mesh.indices),count=positions.length/3;
+    report.beforeVertices+=count;report.beforeTriangles+=indices.length/3;
+    const remap=new Uint32Array(count),outP=[],outN=mesh.normals?[]:null,outUv=mesh.uvs?[]:null,outColor=mesh.vertexColors?[]:null;
+    const colorWidth=outColor?mesh.vertexColors.length/count:0;
+    const buckets=new Map(),representatives=[];
+    const attr=(i)=>{const a=[];if(preserveAttributes){for(const [field,width] of [["normals",3],["uvs",2],["vertexColors",colorWidth]]){const values=mesh[field];a.push(values?Array.from(values.slice(i*width,i*width+width)).join(","):"-");}}return a.join("|");};
+    for(let i=0;i<count;i++){
+      const p=point(positions,i),cell=p.map(v=>Math.floor(v/maxErrorMm)).join(","),key=cell+"#"+attr(i);
+      const candidates=buckets.get(key)||[];
+      let target=candidates.find(j=>dist3(p,representatives[j])<=maxErrorMm);
+      if(target===undefined){
+        target=representatives.length;representatives.push(p);outP.push(...p);
+        if(outN)outN.push(...mesh.normals.slice(i*3,i*3+3));
+        if(outUv)outUv.push(...mesh.uvs.slice(i*2,i*2+2));
+        if(outColor)outColor.push(...mesh.vertexColors.slice(i*colorWidth,i*colorWidth+colorWidth));
+        candidates.push(target);buckets.set(key,candidates);
+      }else{
+        report.collapsedVertices++;
+        report.maxObservedVertexDisplacementMm=Math.max(report.maxObservedVertexDisplacementMm,dist3(p,representatives[target]));
+      }
+      remap[i]=target;
+    }
+    const outI=[],outTM=mesh.triangleMaterials?[]:null,seen=new Set();
+    for(let f=0;f<indices.length/3;f++){
+      const tri=[remap[indices[f*3]],remap[indices[f*3+1]],remap[indices[f*3+2]]],material=mesh.triangleMaterials?.[f]??null;
+      if(new Set(tri).size!==3||crossLength(point(outP,tri[0]),point(outP,tri[1]),point(outP,tri[2]))<=1e-14){report.removedDegenerateFaces++;continue;}
+      const key=faceKey(...tri,material);
+      if(seen.has(key)){report.removedDuplicateFaces++;continue;}
+      seen.add(key);outI.push(...tri);if(outTM)outTM.push(material);
+    }
+    const used=[...new Set(outI)],compact=new Map(),cp=[],cn=outN?[]:null,cu=outUv?[]:null,cc=outColor?[]:null;
+    for(const old of used){const next=cp.length/3;compact.set(old,next);cp.push(...outP.slice(old*3,old*3+3));if(cn)cn.push(...outN.slice(old*3,old*3+3));if(cu)cu.push(...outUv.slice(old*2,old*2+2));if(cc)cc.push(...outColor.slice(old*colorWidth,old*colorWidth+colorWidth));}
+    const compactI=outI.map(i=>compact.get(i));
+    report.afterVertices+=cp.length/3;report.afterTriangles+=compactI.length/3;
+    return {id:mesh.id,name:mesh.name,positions:cp,indices:compactI,normals:cn,uvs:cu,vertexColors:cc,materials:mesh.materials,triangleMaterials:outTM,transform:mesh.transform,metadata:{...(mesh.metadata||{}),decimatedBy:report.algorithm,sourceMeshIndex:meshIndex}};
+  });
+  const nonEmpty=meshes.filter(m=>m.indices.length>=3);
+  if(!nonEmpty.length)throw new Error("A decimálás minden háromszöget eltávolítana; az eredeti modell változatlan maradt.");
+  report.actualTriangleRatio=report.beforeTriangles?report.afterTriangles/report.beforeTriangles:1;
+  report.targetReached=report.actualTriangleRatio<=targetRatio;
+  report.errorBoundVerified=report.maxObservedVertexDisplacementMm<=maxErrorMm;
+  const result=createGenericAsset({id:assetId||asset.id+"-decimated",name:(asset.name||"3D modell")+" – decimált",source:{...(asset.source||{}),type:"decimated",sourceAssetId:asset.id},unit:asset.unit,meshes:nonEmpty,metadata:{...(asset.metadata||{}),decimationReport:report}});
+  return Object.freeze({asset:result,report:Object.freeze({...report}),changed:report.collapsedVertices+report.removedDegenerateFaces+report.removedDuplicateFaces>0});
+}
+function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
