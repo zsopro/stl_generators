@@ -283,7 +283,9 @@ $("impostorButton").addEventListener("click",async()=>{
  const button=$("impostorButton");button.disabled=true;setStatus("Többnézetes impostor sprite-atlasz renderelése…");
  try{
   const captureRoot=buildAssetGroup(sourceAsset||optimizedAsset);
-  const result=await captureMeshImpostorAtlas(renderer,captureRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});
+  let result;
+  try{result=await captureMeshImpostorAtlas(renderer,captureRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});}
+  finally{disposeObject(captureRoot);}
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mesh-impostor-atlas.png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   const loaded=await createImpostorTexture(result.blob);runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();
   loaded.texture.repeat.set(1/result.columns,1/result.rows);
