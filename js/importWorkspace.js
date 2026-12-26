@@ -187,7 +187,20 @@ function runDiagnostics(){
   if(!imported||busy)return;
   repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
-  setStatus("Ellenőrzés kész. A háló nem módosult; a javítási javaslatok megtekintéséhez használd a Javítási lehetőségek keresése gombot.");
+  const qaePanel=$("meshQualityAssessmentPanel");
+  if(qaePanel){
+    try{
+      const baseline=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:imported.mesh,options:{subjectId:imported.mesh.sourceName||null,sourceFormat:imported.mesh.format||null}});
+      renderMeshQualityDiagnosticPanel(qaePanel,baseline);
+    }catch(error){
+      qaePanel.replaceChildren();
+      const note=document.createElement("p");note.className="iw-muted";
+      note.textContent="A részletes QAE vizsgálat nem fejeződött be; az eredmény nem teljes, ezért pozitív minősítés nem adható. "+(error.message||String(error));
+      qaePanel.append(note);
+    }
+    qaePanel.hidden=false;
+  }
+  setStatus("Ellenőrzés kész. Az alapdiagnosztika és a részletes QAE lefutott; a háló nem módosult. A javítási javaslatokhoz használd a Javítási lehetőségek keresése gombot.");
 }
 
 async function initializeKnowledgeBase(){
