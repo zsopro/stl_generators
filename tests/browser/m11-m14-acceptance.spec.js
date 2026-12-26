@@ -420,3 +420,29 @@ test("M12 interactive Sketch editor creates a constrained 3D profile without pro
  await expect(page.locator("#objectCount")).toHaveText("1");
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C mesh optimizer loads a model, runs conservative cleanup and exposes registered GLB export",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
+ const stl=Buffer.alloc(134);
+ stl.write("browser optimizer fixture",0,"ascii");
+ stl.writeUInt32LE(1,80);
+ const vertices=[[0,0,0],[1,0,0],[0,1,0]];
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][0],84+i*12);
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][1],88+i*12);
+ for(let i=0;i<3;i++)stl.writeFloatLE(vertices[i][2],92+i*12);
+ stl.writeUInt16LE(0,132);
+ await page.locator("#optimizerFile").setInputFiles({name:"optimizer-fixture.stl",mimeType:"model/stl",buffer:stl});
+ await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
+ await expect(page.locator("#optimizeButton")).toBeEnabled();
+ await page.locator("#optimizeButton").click();
+ await expect(page.locator("#optimizerState")).not.toHaveText("–");
+ await expect(page.locator("#openExportManagerBtn")).toBeEnabled();
+ await page.locator("#openExportManagerBtn").click();
+ await expect(page.locator("#exportManagerDialog")).toBeVisible();
+ await expect(page.locator("#exportFormatSelect option[value='glb']")).toHaveCount(1);
+ expect(pageErrors).toEqual([]);
+});
