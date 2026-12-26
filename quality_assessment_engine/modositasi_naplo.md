@@ -118,3 +118,12 @@
 - Új `tests/quality-assessment-finding.test.js`, bekötve a `test:qae` parancsba és a QAE workflow path triggerbe.
 - A finding-szerződés jelenleg külön használható core komponens; a meglévő adapterek teljes mezőkompatibilitási auditja után köthető be globálisan.
 - A teljes projektregresszió legutóbbi futása 3 M13 Loft tesztnél állt meg; ezért a QAE fókusztesztet a workflow elejére helyeztük, hogy a következő futásban külön látszódjon az eredménye.
+
+
+## 2026-12-26 – S1 publikus Quality Assessment API
+
+- Létrejött az `api/qualityAssessmentApi.js`: verziózott API-felület profilregisztrációhoz, lekérdezéshez és értékelésfuttatáshoz.
+- Az API minden értékelést a profilregiszteren és az orchestratoron keresztül indít; a kimenetet az eredményszerződés ismételten ellenőrzi.
+- Új `tests/quality-assessment-api.test.js`, bekerült a `test:qae` parancsba és a CI path triggerbe.
+- A QAE workflow sorrendje módosult: először a célzott `npm run test:qae`, utána a teljes `npm test`, végül az exportvalidáció. Így a QAE saját eredménye akkor is elkülöníthető, ha más projektmodul tesztje bukik.
+- A teljes projektregresszió legutóbbi ismert futása M13 Loft 3 teszthibával állt meg; a QAE fókusztesztek az akkori futásban nem indultak el. Az új API- és finding-tesztek CI-elfogadása még nem igazolt.
