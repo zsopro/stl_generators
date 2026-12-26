@@ -64,5 +64,5 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
   const artifact={format,filename:result.filename,sha256:await sha256(result.blob)};
   const recordedJob=createManufacturingJob({...job,artifacts:[...(job.artifacts||[]),artifact]});
   return {...result,artifact,job:recordedJob,metadata:{...(result.metadata||{}),process:job.process,format,jobId:job.id,
-    sha256:artifact.sha256,validation:{valid:true,warnings:validation.warnings},readbackValidation}};
+    sha256:artifact.sha256,validation:{valid:true,warnings:validation.warnings},readbackValidation:result.metadata?.readbackValidation??readbackValidation}};
 }
