@@ -47,8 +47,8 @@ function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
   indices.push(a,b,c,count+c,count+b,count+a);triangleMaterials.push(0,0);
  }
  let offset=0;
- for(let ringIndex=0;ringIndex<rings.length;ringIndex++){
-  const ring=rings[ringIndex],isHole=contours[ordered[ringIndex]]?.role==="hole";
+ for(let orderedIndex=0;orderedIndex<ordered.length;orderedIndex++){
+  const sourceRingIndex=ordered[orderedIndex],ring=rings[sourceRingIndex],isHole=contours[sourceRingIndex]?.role==="hole";
   for(let i=0;i<ring.length;i++){
    const a=offset+i,b=offset+(i+1)%ring.length;
    if(isHole)indices.push(a,b,count+a,b,count+b,count+a);
