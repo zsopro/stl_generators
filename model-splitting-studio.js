@@ -70,7 +70,7 @@ $("explode").addEventListener("input",()=>{
 $("cutModel").addEventListener("click",()=>{
  if(!controller)return;try{const axis=$("cutAxis").value,offset=Number($("cutOffset").value);cutResult=controller.cutActiveMesh({normal:axis==="x"?[1,0,0]:axis==="y"?[0,1,0]:[0,0,1],offset});
  const combined=createGenericAsset({name:asset.name+" – vágott modell",source:{type:"plane-cut"},unit:"mm",meshes:[...cutResult.positive.meshes,...cutResult.negative.meshes].map((m,i)=>({...m,id:"cut-"+i}))});
- viewer.updateGenericAsset(combined);$("cutWarning").textContent=cutResult.warning;status("A vágás elkészült, de a két vágott felület nyitott. Lezárás nélkül nem gyártható.","ms-warning");
+ viewer.updateGenericAsset(combined);$("cutWarning").textContent=cutResult.warning;setEnabled();status("A vágás elkészült, de a két vágott felület nyitott. Lezárás nélkül nem gyártható.","ms-warning");
  }catch(error){status("Vágási hiba: "+error.message,"ms-warning");}
 });
 $("exportAllStl").addEventListener("click",()=>{
