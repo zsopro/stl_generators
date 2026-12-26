@@ -390,7 +390,8 @@ export function splitMeshByPlane(mesh,plane) {
   const extent=Math.max(...boundsOf(mesh.positions).size,1),tolerance=Math.max(1e-8,extent*1e-8);
   const sides=[{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]},{positions:[],indices:[],normals:[],uvs:[],colors:[],triangleMaterials:[]}];
   const vertexCount=mesh.positions.length/3,colorStride=mesh.vertexColors?mesh.vertexColors.length/vertexCount:0,segments=[],segmentKeys=new Set();
-  const addSegment=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);if(ka===kb)return;const key=ka<kb?ka+"|"+kb:kb+"|"+ka;if(!segmentKeys.has(key)){segmentKeys.add(key);segments.push([a,b]);}};
+  const cutKey=p=>p.map(v=>Math.round(v/tolerance)).join(",");
+  const addSegment=(a,b)=>{const ka=cutKey(a),kb=cutKey(b);if(ka===kb)return;const key=ka<kb?ka+"|"+kb:kb+"|"+ka;if(!segmentKeys.has(key)){segmentKeys.add(key);segments.push([a,b]);}};
   for(let face=0;face<mesh.indices.length/3;face++){
     const poly=[];
     for(let corner=0;corner<3;corner++){
@@ -406,7 +407,7 @@ export function splitMeshByPlane(mesh,plane) {
         const t=da/(da-db);crossings.push(a.position.map((x,k)=>x+(b.position[k]-x)*t));
       }
     }
-    const unique=new Map(crossings.map(p=>[pointKey(p),p]));
+    const unique=new Map(crossings.map(p=>[cutKey(p),p]));
     if(unique.size===2){const [a,b]=[...unique.values()];addSegment(a,b);}
     for(let side=0;side<2;side++){
       const clipped=clipPolygonByPlane(poly,normal,offset,side===0);
@@ -430,6 +431,7 @@ export function splitMeshByPlane(mesh,plane) {
   if(!groups.length)throw new Error("No valid cap contour could be classified.");
   const capMaterial=Number.isInteger(plane.capMaterial)?plane.capMaterial:0;
   if(mesh.materials?.length&& (capMaterial<0||capMaterial>=mesh.materials.length))throw new RangeError("Cap material index is outside the material table.");
+  let capTriangleCount=0;
   const addCaps=(sideIndex,normalSign)=>{
     const side=sides[sideIndex];
     for(const group of groups){
@@ -441,6 +443,7 @@ export function splitMeshByPlane(mesh,plane) {
       }
       const triangles=earcut(flat,holeIndices,2);
       if(!triangles.length)throw new Error("Cap triangulation failed for a cut contour.");
+      capTriangleCount+=triangles.length/3;
       for(let t=0;t<triangles.length;t+=3){
         let ids=[triangles[t],triangles[t+1],triangles[t+2]];
         const p0=contourPoints[ids[0]],p1=contourPoints[ids[1]],p2=contourPoints[ids[2]];
@@ -465,5 +468,5 @@ export function splitMeshByPlane(mesh,plane) {
   const watertight=qa.every(q=>q.boundaryEdgeCount===0&&q.nonManifoldEdgeCount===0&&q.degenerateFaceCount===0);
   if(!watertight)throw new Error("The generated caps did not produce watertight parts. The cut is rejected; adjust the plane or repair the source mesh.");
   for(const part of [positive,negative])part.meshes[0].metadata={...part.meshes[0].metadata,watertight:true,capRequired:false};
-  return {positive,negative,cutSegments:segments.length,capRequired:false,watertight:true,capTriangleCount:qa.map((_,i)=>i===0?0:0),quality:qa,warning:"Both cut parts were capped and passed closed-manifold edge validation."};
+  return {positive,negative,cutSegments:segments.length,capRequired:false,watertight:true,capTriangleCount,quality:qa,warning:"Both cut parts were capped and passed closed-manifold edge validation."};
 }
