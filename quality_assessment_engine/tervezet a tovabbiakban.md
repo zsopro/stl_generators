@@ -257,3 +257,18 @@ Ez a kódregressziós elfogadási kapu zöld. A felhasználói böngészős tesz
 - Elkészült az egységes finding/kockázati szerződés validátora; a meglévő adapterekre történő globális rákapcsolás előtt adapter-kompatibilitási audit szükséges.
 - A QAE workflow a célzott QAE tesztet a teljes projektregresszió elé helyezi.
 - **Elfogadási állapot:** implementáció megvalósítva, de az új kód automatizált tesztelfogadása még nem igazolt. A korábbi teljes projektregresszió M13 Loft hibák miatt megállt.
+
+ 
+## 11. 2026-12-26 – S0 audit és S2/S3/S9 adapterbővítés
+
+A tényleges M06–M09 interfészeket külön audit dokumentum rögzíti: `s0_m06_m09_audit.md`.
+
+**[MEGVALÓSÍTOTT – adapterek]**
+- S2 Image QA: `adapters/imageQualityAssessmentAdapter.js`, M06 `analyzeImage()` újrafelhasználásával.
+- S3 Vector Geometry QA: `adapters/vectorGeometryAssessmentAdapter.js`, M07 compound path validáció és M08 profilhíd újrafelhasználásával.
+- S9 Parametric Scene QA: `adapters/parametricSceneAssessmentAdapter.js`, M08 Parametric Scene → Generic Asset → Geometry QA útvonalon.
+- S1 orchestrator finding normalizáció: egységes finding modell, fail-closed hiányos adatok esetén.
+
+**[TESZTBE KÖTVE – CI EREDMÉNYRE VÁR]** A három adapter új tesztje és a finding normalizáció regressziós tesztje bekerült a `test:qae` láncba. A célzott QAE workflow friss eredményét még ellenőrizni kell.
+
+**Továbbra sem elfogadott:** S5 pontozás és S8 kalibráció reprezentatív referencia-adatok nélkül nem kapcsolható be; S6 AI Interpreter csak bizonyíték-alapú provider-szerződéssel készülhet el; S7 tartós visszacsatolás, S10 általános dashboard, S11 monitoring és S12 bővítési regiszter külön implementációs és tesztkapu.
