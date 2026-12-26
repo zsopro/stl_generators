@@ -156,86 +156,119 @@ export async function validateThreeMFBlob(blob) {
   const resources = localChildren(model, "resources")[0];
   const build = localChildren(model, "build")[0];
   if (!resources || !build) throw new Error("A 3MF modellből hiányzik a resources vagy build elem.");
-  const object = localChildren(resources, "object").find(node => node.getAttribute("id") === "1");
-  if (!object) throw new Error("A 3MF modellből hiányzik az 1-es azonosítójú objektum.");
-  const mesh = localChildren(object, "mesh")[0];
-  if (!mesh) throw new Error("A 3MF objektum nem tartalmaz mesh elemet.");
-
-  const vertexContainer = localChildren(mesh, "vertices")[0];
-  const triangleContainer = localChildren(mesh, "triangles")[0];
-  const vertices = vertexContainer ? localChildren(vertexContainer, "vertex") : [];
-  const triangles = triangleContainer ? localChildren(triangleContainer, "triangle") : [];
-  if (vertices.length === 0 || triangles.length === 0) throw new Error("A 3MF háló üres.");
-
-  const materials = localChildren(resources, "basematerials").find(node => node.getAttribute("id") === "2");
-  const materialCount = materials ? localChildren(materials, "base").length : 0;
-  if (materialCount === 0) throw new Error("A 3MF anyagpaletta hiányzik vagy üres.");
-
-  const vertexPositions = [];
-  for (const [index, vertex] of vertices.entries()) {
-    const point = [];
-    for (const axis of ["x", "y", "z"]) {
-      const rawValue = vertex.getAttribute(axis);
-      if (rawValue === null || rawValue.trim() === "" || !Number.isFinite(Number(rawValue))) {
-        throw new Error("Érvénytelen csúcskoordináta a(z) " + index + ". csúcsnál.");
-      }
-      point.push(Number(rawValue));
-    }
-    vertexPositions.push(point);
-  }
-
-  const edgeUse = new Map();
-  for (const [index, triangle] of triangles.entries()) {
-    for (const key of ["v1", "v2", "v3"]) {
-      const rawIndex = triangle.getAttribute(key);
-      const vertexIndex = Number(rawIndex);
-      if (rawIndex === null || rawIndex.trim() === "" || !Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= vertices.length) {
-        throw new Error("Érvénytelen " + key + " csúcsindex a(z) " + index + ". háromszögnél.");
-      }
-    }
-    const ids = ["v1", "v2", "v3"].map(key => Number(triangle.getAttribute(key)));
-    const [a, b, c] = ids.map(id => vertexPositions[id]);
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
-    const area2 = cx * cx + cy * cy + cz * cz;
-    if (!Number.isFinite(area2) || area2 <= 1e-16) {
-      throw new Error("Degenerált háromszög a(z) " + index + ". háromszögnél.");
-    }
-    for (let e = 0; e < 3; e++) {
-      const from = ids[e], to = ids[(e + 1) % 3];
-      const key = from < to ? from + ":" + to : to + ":" + from;
-      const direction = from < to ? 1 : -1;
-      const use = edgeUse.get(key) || { count: 0, direction: 0 };
-      use.count++;
-      use.direction += direction;
-      edgeUse.set(key, use);
-    }
-    if (triangle.getAttribute("pid") !== "2") throw new Error("A háromszög nem a várt 2-es anyagpalettára hivatkozik.");
-    const rawMaterialIndex = triangle.getAttribute("p1");
-    const materialIndex = Number(rawMaterialIndex);
-    if (rawMaterialIndex === null || rawMaterialIndex.trim() === "" || !Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
-      throw new Error("Érvénytelen anyagindex a(z) " + index + ". háromszögnél.");
-    }
-  }
-
-  for (const [edge, use] of edgeUse) {
-    if (use.count !== 2 || use.direction !== 0) {
-      throw new Error("A 3MF háló nem zárt vagy nem konzisztens élirányú; érintett él: " + edge);
-    }
-  }
-
+  const resourceNodes = Array.from(resources.children);
+  const objects = localChildren(resources, "object");
   const buildItems = localChildren(build, "item");
-  if (!buildItems.some(item => item.getAttribute("objectid") === "1")) {
-    throw new Error("A 3MF build elem nem hivatkozik az 1-es objektumra.");
+  if (!objects.length) throw new Error("A 3MF resources nem tartalmaz objektumot.");
+  if (!buildItems.length) throw new Error("A 3MF build nem tartalmaz elhelyezett objektumot.");
+
+  const resourceIds = new Set();
+  for (const resource of resourceNodes) {
+    const id = resource.getAttribute("id");
+    if (id !== null) {
+      if (!/^\\d+$/.test(id) || Number(id) <= 0 || resourceIds.has(id)) {
+        throw new Error("Érvénytelen vagy duplikált 3MF erőforrás-azonosító: " + id);
+      }
+      resourceIds.add(id);
+    }
   }
+  const objectById = new Map();
+  for (const object of objects) {
+    const id = object.getAttribute("id");
+    if (!id || objectById.has(id)) throw new Error("Hiányzó vagy duplikált 3MF objektumazonosító: " + id);
+    objectById.set(id, object);
+  }
+  for (const item of buildItems) {
+    const objectId = item.getAttribute("objectid");
+    if (!objectById.has(objectId)) throw new Error("A build egy nem létező objektumra hivatkozik: " + objectId);
+  }
+  const materialResources = new Map();
+  for (const palette of localChildren(resources, "basematerials")) {
+    const id = palette.getAttribute("id");
+    materialResources.set(id, localChildren(palette, "base").length);
+  }
+
+  let totalVertices = 0, totalTriangles = 0, totalMaterials = 0;
+  for (const object of objects) {
+    const objectId = object.getAttribute("id");
+    const mesh = localChildren(object, "mesh")[0];
+    if (!mesh) continue;
+    const vertexContainer = localChildren(mesh, "vertices")[0];
+    const triangleContainer = localChildren(mesh, "triangles")[0];
+    const vertices = vertexContainer ? localChildren(vertexContainer, "vertex") : [];
+    const triangles = triangleContainer ? localChildren(triangleContainer, "triangle") : [];
+    if (!vertices.length || !triangles.length) throw new Error("Üres 3MF háló az objektumban: " + objectId);
+
+    const vertexPositions = [];
+    for (const [index, vertex] of vertices.entries()) {
+      const point = [];
+      for (const axis of ["x", "y", "z"]) {
+        const rawValue = vertex.getAttribute(axis);
+        if (rawValue === null || rawValue.trim() === "" || !Number.isFinite(Number(rawValue))) {
+          throw new Error("Érvénytelen csúcskoordináta a(z) " + index + ". csúcsnál, objektum: " + objectId);
+        }
+        point.push(Number(rawValue));
+      }
+      vertexPositions.push(point);
+    }
+
+    const edgeUse = new Map();
+    for (const [index, triangle] of triangles.entries()) {
+      const ids = ["v1", "v2", "v3"].map(key => {
+        const rawIndex = triangle.getAttribute(key);
+        const vertexIndex = Number(rawIndex);
+        if (rawIndex === null || rawIndex.trim() === "" || !Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= vertices.length) {
+          throw new Error("Érvénytelen " + key + " csúcsindex a(z) " + index + ". háromszögnél, objektum: " + objectId);
+        }
+        return vertexIndex;
+      });
+      const [a, b, c] = ids.map(id => vertexPositions[id]);
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+      const area2 = cx * cx + cy * cy + cz * cz;
+      if (!Number.isFinite(area2) || area2 <= 1e-16) {
+        throw new Error("Degenerált háromszög a(z) " + index + ". háromszögnél, objektum: " + objectId);
+      }
+      for (let edge = 0; edge < 3; edge++) {
+        const from = ids[edge], to = ids[(edge + 1) % 3];
+        const key = from < to ? from + ":" + to : to + ":" + from;
+        const direction = from < to ? 1 : -1;
+        const use = edgeUse.get(key) || { count: 0, direction: 0 };
+        use.count++;
+        use.direction += direction;
+        edgeUse.set(key, use);
+      }
+      const pid = triangle.getAttribute("pid");
+      const materialIndexRaw = triangle.getAttribute("p1");
+      if (pid !== null || materialIndexRaw !== null) {
+        const materialCount = materialResources.get(pid);
+        const materialIndex = Number(materialIndexRaw);
+        if (!materialCount || materialIndexRaw === null || materialIndexRaw.trim() === "" ||
+            !Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
+          throw new Error("Érvénytelen háromszög-anyaghivatkozás a(z) " + index + ". háromszögnél, objektum: " + objectId);
+        }
+      }
+    }
+    for (const [edge, use] of edgeUse) {
+      if (use.count !== 2 || use.direction !== 0) {
+        throw new Error("A 3MF háló nem zárt vagy nem konzisztens élirányú; objektum: " + objectId + ", él: " + edge);
+      }
+    }
+    totalVertices += vertices.length;
+    totalTriangles += triangles.length;
+  }
+  if (!totalTriangles) throw new Error("A 3MF csomag nem tartalmaz exportálható mesh háromszögeket.");
+  totalMaterials = [...materialResources.values()].reduce((sum, count) => sum + count, 0);
 
   return {
     valid: true,
     entryCount: entries.size,
-    vertexCount: vertices.length,
-    triangleCount: triangles.length,
-    materialCount,
+    objectCount: objects.length,
+    buildItemCount: buildItems.length,
+    vertexCount: totalVertices,
+    triangleCount: totalTriangles,
+    materialCount: totalMaterials,
     manifold: true,
     degenerateTriangleCount: 0
   };
