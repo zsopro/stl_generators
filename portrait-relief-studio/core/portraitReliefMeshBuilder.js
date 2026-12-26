@@ -75,11 +75,41 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     componentCells.push(members);
   }
   const meshPositions=[],meshUvs=[],componentVertexMaps=componentCells.map(()=>new Map());
-  const vertexFor=(component,sourceIndex)=>{
-    const map=componentVertexMaps[component];
-    let target=map.get(sourceIndex);
+  // A single edge-connected component can still touch itself diagonally at a grid
+  // vertex (for example around the counters and joins of rasterized glyphs). Such
+  // diagonal contacts must not share the vertical top-to-bottom edge: doing so
+  // creates a four-face non-manifold edge. Build a local fan id for each
+  // (grid vertex, adjacent solid cell) pair and share vertices only inside that fan.
+  const localFanByVertexCell=new Map();
+  for(let vy=0;vy<h;vy++)for(let vx=0;vx<w;vx++){
+    const sourceIndex=vy*w+vx,around=[
+      vx>0&&vy>0?cellIndex(vx-1,vy-1):-1,
+      vx<w-1&&vy>0?cellIndex(vx,vy-1):-1,
+      vx>0&&vy<h-1?cellIndex(vx-1,vy):-1,
+      vx<w-1&&vy<h-1?cellIndex(vx,vy):-1
+    ].filter(index=>index>=0&&validCells[index]);
+    const remaining=new Set(around);
+    while(remaining.size){
+      const seed=Math.min(...remaining),queue=[seed],fan=[seed];remaining.delete(seed);
+      for(let head=0;head<queue.length;head++){
+        const current=queue[head],cx=current%(w-1),cy=Math.floor(current/(w-1));
+        for(const candidate of [...remaining]){
+          const nx=candidate%(w-1),ny=Math.floor(candidate/(w-1));
+          if(Math.abs(cx-nx)+Math.abs(cy-ny)===1){
+            remaining.delete(candidate);queue.push(candidate);fan.push(candidate);
+          }
+        }
+      }
+      for(const cell of fan)localFanByVertexCell.set(sourceIndex+":"+cell,seed);
+    }
+  }
+  const vertexFor=(component,sourceIndex,cell)=>{
+    const sourceVertex=sourceIndex%count;
+    const fan=localFanByVertexCell.get(sourceVertex+":"+cell)??cell;
+    const map=componentVertexMaps[component],key=sourceIndex+":"+fan;
+    let target=map.get(key);
     if(target===undefined){
-      target=meshPositions.length/3;map.set(sourceIndex,target);
+      target=meshPositions.length/3;map.set(key,target);
       meshPositions.push(positions[sourceIndex*3],positions[sourceIndex*3+1],positions[sourceIndex*3+2]);
       meshUvs.push(uvs[sourceIndex*2],uvs[sourceIndex*2+1]);
     }
@@ -102,10 +132,10 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     const cell=cellIndex(x,y),component=cellComponents[cell];
     if(component<0)continue;
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    if(y===0||!validCells[cellIndex(x,y-1)])addWall(component,a,b);
-    if(x===w-2||!validCells[cellIndex(x+1,y)])addWall(component,b,d);
-    if(y===h-2||!validCells[cellIndex(x,y+1)])addWall(component,d,c);
-    if(x===0||!validCells[cellIndex(x-1,y)])addWall(component,c,a);
+    if(y===0||!validCells[cellIndex(x,y-1)])addWall(component,a,b,cell);
+    if(x===w-2||!validCells[cellIndex(x+1,y)])addWall(component,b,d,cell);
+    if(y===h-2||!validCells[cellIndex(x,y+1)])addWall(component,d,c,cell);
+    if(x===0||!validCells[cellIndex(x-1,y)])addWall(component,c,a,cell);
   }
   if(solidCellCount===0)throw new RangeError("A kivágómaszk az egész domborművet eltávolítaná.");
   // A képtérkép sorindexe felülről lefelé nő, a 3D Y tengelye viszont felfelé.
