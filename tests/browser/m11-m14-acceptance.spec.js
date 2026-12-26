@@ -459,6 +459,6 @@ test("D UV inspector imports OBJ UV0 data and reports its supported validation s
  await expect(page.locator("#uvResult")).toBeVisible();
  await expect(page.locator("#uvResultStatus")).toContainText("UV0 alapellenőrzés rendben");
  await expect(page.locator("#uvMetrics")).toContainText("UV nélküli mesh-ek");
- await expect(page.locator("#uvLimitations")).toContainText("uv-island-overlap");
+ await expect(page.locator("#uvLimitations")).toContainText("uv-island-packing");
  expect(pageErrors).toEqual([]);
 });
