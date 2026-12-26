@@ -13,7 +13,10 @@ test("built-in generators expose independent model and Inspector modules", () =>
   assert.equal(typeof litho.renderInspector, "function");
   assert.equal(typeof emboss.buildHeightData, "function");
   assert.equal(typeof emboss.renderInspector, "function");
-  assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "lithophane"]);
+  const keychain = getGeneratorDefinition("keychain");
+  assert.equal(keychain.engine, "threejs-keychain");
+  assert.ok(keychain.parameterSchema.parameters.some(parameter => parameter.key === "holeDiameter"));
+  assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "keychain", "lithophane"]);
 });
 
 test("lithophane maps luminance to thickness and supports inversion", () => {
