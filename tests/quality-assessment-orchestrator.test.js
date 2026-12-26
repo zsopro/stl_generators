@@ -87,7 +87,7 @@ test("orchestrator resolves exact versions from the profile registry", async () 
     checks: [{ id: "topology", run: async () => passing() }]
   }, { profileRegistry: registry });
   assert.equal(result.profile.version, 3);
-  assert.throws(() => runAssessment({
+  await assert.rejects(runAssessment({
     domain: "image.raster", profileId: "mesh.basic",
     checks: [{ id: "topology", run: async () => passing() }]
   }, { profileRegistry: registry }), /domainje/);
