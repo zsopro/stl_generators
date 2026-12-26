@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const english = {
- categories:{ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser",optimization:"3D Optimization"},
+ categories:{ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Model preparation",printing:"3D Printing",convert:"Conversion",viewers:"Viewers",laser:"Laser",optimization:"3D Optimization"},
  labels:{
  "photo-restoration-studio":"Photo Restoration Studio",
  "ai-studio":"AI 3D Studio","ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
