@@ -3,16 +3,16 @@ export function getVisibleGeneratorParameters(schema,values={}){
  if(!schema||schema.version!==1||!Array.isArray(schema.parameters))throw new TypeError("Generator parameter schema v1 is required.");
  return schema.parameters.filter(parameter=>!parameter.visibleWhen||Object.entries(parameter.visibleWhen).every(([key,expected])=>Array.isArray(expected)?expected.includes(values[key]):values[key]===expected));
 }
-function normalizeVisibleInput(schema,values){
+function normalizeVisibleInput(schema,values,validateValues){
  const visible=getVisibleGeneratorParameters(schema,values),input={};
  for(const parameter of visible)if(Object.hasOwn(values,parameter.key))input[parameter.key]=values[parameter.key];
- return validateGeneratorParameters(schema,input);
+ const normalized=validateGeneratorParameters(schema,input);\n if(typeof validateValues==="function")validateValues(normalized);\n return normalized;
 }
 /** Mounts accessible schema-driven controls; values are validated before onChange is called. */
-export function mountGeneratorParameterForm(container,{schema,values={},onChange=()=>{},documentRef=globalThis.document}={}){
+export function mountGeneratorParameterForm(container,{schema,values={},onChange=()=>{},validateValues,documentRef=globalThis.document}={}){
  if(!container||typeof container.replaceChildren!=="function")throw new TypeError("A parameter form container is required.");
  if(!documentRef?.createElement)throw new TypeError("A DOM document is required to render generator parameters.");
- let current={...normalizeVisibleInput(schema,values)};
+ let current={...normalizeVisibleInput(schema,values,validateValues)};
  const form=documentRef.createElement("div");form.className="generator-parameter-form";
  const status=documentRef.createElement("p");status.className="generator-parameter-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const controls=new Map();
@@ -47,7 +47,7 @@ export function mountGeneratorParameterForm(container,{schema,values={},onChange
   }
   for(const key of Object.keys(candidate))if(!getVisibleGeneratorParameters(schema,candidate).some(p=>p.key===key))delete candidate[key];
   try{
-   const next=normalizeVisibleInput(schema,candidate);
+   const next=normalizeVisibleInput(schema,candidate,validateValues);
    current={...next};status.textContent="";status.dataset.error="false";syncVisibility();onChange(Object.freeze({...current}));return true;
   }catch(error){status.textContent=error.message||String(error);status.dataset.error="true";return false;}
  };
@@ -55,7 +55,7 @@ export function mountGeneratorParameterForm(container,{schema,values={},onChange
  syncVisibility();
  return Object.freeze({
   getValues:()=>Object.freeze({...current}),
-  setValues(nextValues={}){current={...normalizeVisibleInput(schema,nextValues)};for(const [key,{parameter,input}] of controls){if(parameter.type==="boolean")input.checked=Boolean(current[key]??parameter.default);else input.value=String(current[key]??parameter.default??"");}syncVisibility();status.textContent="";},
+  setValues(nextValues={}){current={...normalizeVisibleInput(schema,nextValues,validateValues)};for(const [key,{parameter,input}] of controls){if(parameter.type==="boolean")input.checked=Boolean(current[key]??parameter.default);else input.value=String(current[key]??parameter.default??"");}syncVisibility();status.textContent="";},
   validate:()=>normalizeVisibleInput(schema,current),
   destroy(){container.replaceChildren();}
  });
