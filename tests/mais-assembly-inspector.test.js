@@ -27,3 +27,16 @@ test("MAIS keeps OBJ object and group boundaries as separate selectable componen
 test("MAIS rejects file content that does not match the supported extension",async()=>{
   await assert.rejects(()=>inspectAssembly(namedBlob("not a mesh","fake.obj")),/does not match/);
 });
+
+test("MAIS welds duplicated STL facet vertices before separating disconnected shells",async()=>{
+  const facet=(a,b,c)=>`facet normal 0 0 1\nouter loop\nvertex ${a.join(" ")}\nvertex ${b.join(" ")}\nvertex ${c.join(" ")}\nendloop\nendfacet`;
+  const stl=["solid shells",
+    facet([0,0,0],[1,0,0],[0,1,0]),
+    facet([0,0,0],[-1,0,0],[0,-1,0]),
+    facet([10,0,0],[11,0,0],[10,1,0]),
+    "endsolid shells"].join("\n");
+  const result=await inspectAssembly(namedBlob(stl,"shells.stl"));
+  assert.equal(result.assembly.components.length,2);
+  assert.deepEqual(result.assembly.components.map(x=>x.triangleCount),[2,1]);
+  assert.ok(result.assembly.components.every(x=>x.metadata.splitMethod==="welded-vertex-connectivity"));
+});
