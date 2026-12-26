@@ -50,7 +50,7 @@ function traceBvh(root,origin,direction,vertex,faces,points,epsilon,budget){
 /** Bounded deterministic hemisphere-ray ambient occlusion baker.
  * It returns incomplete when its ray/triangle budget is reached; no false pass.
  */
-export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,epsilon=1e-5,paddingPixels=4,bvhLeafSize=8}={}){
+export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,epsilon=1e-5,paddingPixels=4,mipLevels=4,bvhLeafSize=8}={}){
  if(!mesh?.positions||!mesh?.indices||!mesh?.uv2)throw new TypeError("AO bake requires positions, indices and UV2.");
  if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("resolution must be in [16, 2048].");
  if(!Number.isInteger(samples)||samples<4||samples>128)throw new RangeError("samples must be in [4, 128].");
@@ -60,6 +60,9 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
  if(!Number.isInteger(count)||mesh.positions.length%3||mesh.indices.length%3||mesh.uv2.length!==count*2)throw new TypeError("AO geometry/UV2/index cardinality mismatch.");
  if(!Number.isFinite(epsilon)||epsilon<=0)throw new RangeError("epsilon must be finite and positive.");
  if(!Number.isInteger(paddingPixels)||paddingPixels<0||paddingPixels>32)throw new RangeError("paddingPixels must be an integer in [0, 32].");
+ if(!Number.isInteger(mipLevels)||mipLevels<0||mipLevels>8)throw new RangeError("mipLevels must be an integer in [0, 8].");
+ const effectivePaddingPixels=paddingPixels*(2**mipLevels);
+ if(effectivePaddingPixels>Math.floor(resolution/2))throw new RangeError("Mip-safe AO padding exceeds half the texture resolution.");
  for(const value of mesh.positions)if(!Number.isFinite(value))throw new TypeError("AO positions must be finite.");
  for(const value of mesh.uv2)if(!Number.isFinite(value))throw new TypeError("AO UV2 coordinates must be finite.");
  for(const index of mesh.indices)if(!Number.isInteger(index)||index<0||index>=count)throw new RangeError("AO found invalid triangle index.");
@@ -100,8 +103,9 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
  }
  let dilatedTexels=0;
  if(paddingPixels>0){const distance=new Int16Array(coverage.length);distance.fill(-1);const queue=new Int32Array(coverage.length);let head=0,tail=0;for(let i=0;i<coverage.length;i++)if(coverage[i]){distance[i]=0;queue[tail++]=i;}
-  while(head<tail){const i=queue[head++],d=distance[i];if(d>=paddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;dilatedTexels++;}}}
+  while(head<tail){const i=queue[head++],d=distance[i];if(d>=effectivePaddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;dilatedTexels++;}}}
  }
  const coveredTexels=coverage.reduce((sum,v)=>sum+(v===1?1:0),0);
- return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,processedVertices,unprocessedVertices:count-processedVertices,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,bvhNodeCount:bvh.nodeCount,bvhLeafSize,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling accelerated by a deterministic triangle BVH; not a physically complete path tracer.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; unprocessed vertices retain neutral AO=1 and are explicitly counted.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
+ return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,processedVertices,unprocessedVertices:count-processedVertices,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,bvhNodeCount:bvh.nodeCount,bvhLeafSize,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,mipLevels,effectivePaddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling accelerated by a deterministic triangle BVH; not a physically complete path tracer.",
+ "AO dilation is sized for the requested mipLevels; clamp the renderer mip chain to this maximum level.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; unprocessed vertices retain neutral AO=1 and are explicitly counted.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
 }
