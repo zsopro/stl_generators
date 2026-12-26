@@ -27,7 +27,7 @@ Az ellentétes irányítású háromszögek külön maradnak; eltérő anyaghoz 
 - A művelet nem változtatja meg az élhosszt, a felület alakját vagy a háromszögek számát decimálás útján.
 - Ha minden lap eltávolításra kerülne, a művelet hibával leáll; üres modellt nem exportál.
 - A tisztítás nem bizonyít manifold geometriát vagy nyomtathatóságot. Export előtt a QAE/IMR diagnosztika továbbra is szükséges.
-- Nagy hálókhoz a Web Worker-alapú feldolgozás és a memória-/időkorlát külön következő fejlesztés.
+- Az optimalizálás a `js/meshOptimizationWorker.js` modulmunkásban fut, ha a böngésző támogatja a Web Worker API-t; támogatás hiányában szinkron fallback működik. A bemeneti Generic Asset strukturált klónozása miatt nagy hálóknál többletmemória kell.
 
 ## Ami még nincs kész a C területből
 
