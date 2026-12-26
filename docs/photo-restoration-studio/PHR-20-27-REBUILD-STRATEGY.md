@@ -239,3 +239,10 @@ Egy szakasz csak akkor jelölhető késznek, ha a kód, teszt, UI-integráció (
 - A külön Photo Restoration Studio GitHub Actions workflow a `5fd27aeb99e6d5d78cd8bb38dad91cc9d5727065` commiton sikeres: szintaxisellenőrzés és a teljes `test:photo-restoration` script zöld.
 
 **Elfogadási korlát:** a sikeres automatizált teszt nem helyettesíti a valós böngészős, mobilos és valós fényképes vizuális elfogadást. Automatikus arc- és objektumfelismerés nincs; a védelmet a felhasználó jelöli ki. A szemantikus színezőmotor API-szinten rendelkezésre áll, de a kézi színmaszk-festő UI még nem készült el. A patch javító kísérleti és külön bekapcsolandó.
+
+
+### Utóellenőrzés – PHR-27 pipeline opciók (2026-12-26)
+- A központi `runAutomaticRestoration` eddig csak a javítás/színezés/részlet/védő- és színmaszk néhány mezőjét továbbította a változatkészítőnek. Ezért a `toneEnhance`, `repairStrategy`, `palette` és `colorStrength` beállítások egy része a UI/API és a planner között elveszhetett.
+- Javítva: a pipeline az összes explicit opciót továbbítja a plannernek, miközben a manifestben reprodukálhatóan rögzíti a fontos feldolgozási kapcsolókat, a stratégia nevét, a színezés erősségét, a védett pixelek számát és a színmaszk osztályait.
+- Új PHR-27 regressziós teszt ellenőrzi a stratégia és tónusopció átjutását, a manifestet és a három változatot.
+- A PHR-27 CI futása az új teszttel folyamatban van; csak a lezárt sikeres futás után tekinthető igazoltnak.
