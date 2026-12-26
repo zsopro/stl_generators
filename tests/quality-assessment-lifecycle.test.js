@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAssessmentResult } from "../quality_assessment_engine/core/assessmentResult.js";
-import { createAssessmentInterpretation } from "../quality_assessment_engine/core/assessmentInterpretation.js";
+import { createAssessmentInterpretation, createAssessmentInterpreter } from "../quality_assessment_engine/core/assessmentInterpretation.js";
 import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../quality_assessment_engine/core/assessmentFeedback.js";
 import { buildAssessmentDashboardModel } from "../quality_assessment_engine/ui/assessmentDashboardModel.js";
 import { createAssessmentMonitor } from "../quality_assessment_engine/core/assessmentMonitor.js";
@@ -72,4 +72,18 @@ test("S12 adapter registry versions extensions and enforces domain contracts",as
  assert.throws(()=>registry.register({id:"mesh.adapter",version:1,domain:"geometry.mesh",run:()=>assessment()}),/már regisztrálva/);
  registry.register({id:"bad.adapter",version:1,domain:"image.raster",run:async()=>assessment()});
  await assert.rejects(registry.run("bad.adapter",{}),/domainje/);
+});
+
+test("S6 interpreter calls only an explicitly injected provider and validates its response",async()=>{
+ const a=assessment();
+ const interpreter=createAssessmentInterpreter({provider:{id:"mock-ai",async interpret(input){
+  assert.equal(input.assessmentId,a.assessmentId);
+  return {model:"mock-v1",summary:"One finding was detected.",claims:[
+   {type:"fact",text:"The mesh has two open edges.",evidenceFindingIds:["mesh.open"]}
+  ]};
+ }}});
+ const result=await interpreter.interpret(a);
+ assert.equal(result.provider,"mock-ai");
+ assert.equal(result.model,"mock-v1");
+ assert.throws(()=>createAssessmentInterpreter(),/explicit provider/);
 });
