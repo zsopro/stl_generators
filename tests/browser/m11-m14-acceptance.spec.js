@@ -266,6 +266,10 @@ test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles,
  await page.locator("#mfgNewMachineProfileBtn").click();
  await expect(page.locator("#mfgMachineProfileSelect option")).toHaveCount(2);
  await page.locator("#mfgPreflightBtn").click();
+ await expect(page.locator("#mfgExportBtn")).toBeDisabled();
+ await expect(page.locator("#mfgIssues")).toContainText("burkolat");
+ for(const id of ["mfgSafetyEnclosure","mfgSafetyExhaust","mfgSafetyMaterial","mfgSafetyFireWatch"])await page.locator("#"+id).check();
+ await page.locator("#mfgPreflightBtn").click();
  await expect(page.locator("#mfgStatus")).toContainText("sikeres",{timeout:30000});
  await expect(page.locator("#mfgExportBtn")).toBeEnabled();
  const downloadPromise=page.waitForEvent("download");
