@@ -462,3 +462,26 @@ test("D UV inspector imports OBJ UV0 data and reports its supported validation s
  await expect(page.locator("#uvLimitations")).toContainText("uv-island-packing");
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C optimizer generates selectable LOD levels and exports the selected level",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
+ const stl="solid lod-fixture\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 20 0 0\nvertex 0 20 0\nendloop\nendfacet\nendsolid lod-fixture\n";
+ await page.locator("#optimizerFile").setInputFiles({name:"lod-fixture.stl",mimeType:"model/stl",buffer:Buffer.from(stl)});
+ await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
+ await page.locator("#lodButton").click();
+ await expect(page.locator("#lodLevelSelect")).toBeVisible({timeout:60000});
+ await expect(page.locator("#lodLevelSelect option")).toHaveCount(3);
+ await page.locator("#lodLevelSelect").selectOption("lod2");
+ await expect(page.locator("#optimizerStatus")).toContainText("Kiválasztott LOD: lod2");
+ await page.locator("#openExportManagerBtn").click();
+ await expect(page.locator("#exportManagerDialog")).toBeVisible();
+ await page.locator("#exportFormatSelect").selectOption("stl");
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#runExportButton").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/\.stl$/i);
+ expect(pageErrors).toEqual([]);
+});
