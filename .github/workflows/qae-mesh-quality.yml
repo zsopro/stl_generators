@@ -18,6 +18,7 @@ on:
       - "tests/quality-assessment-wall-thickness.test.js"
       - "tests/quality-assessment-engine.test.js"
       - "tests/quality-assessment-orchestrator.test.js"
+      - "tests/quality-assessment-profile-registry.test.js"
       - "tests/quality-assessment-comparison.test.js"
       - "tests/quality-assessment-diagnostic-panel.test.js"
       - "tests/quality-assessment-advanced.test.js"
