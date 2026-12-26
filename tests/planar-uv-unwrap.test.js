@@ -11,7 +11,8 @@ test("planar unwrap creates independent valid UV islands and preserves per-corne
  assert.equal(mesh.positions.length,18);
  assert.equal(mesh.indices.length,6);
  assert.equal(mesh.uvs.length,12);
- assert.deepEqual(mesh.triangleMaterials,[0,1]);\n assert.equal(mesh.uv2.length,12);
+ assert.deepEqual(mesh.triangleMaterials,[0,1]);
+ assert.equal(mesh.uv2.length,12);
  assert.deepEqual(mesh.vertexColors,[255,0,0,255,0,255,0,255,0,0,255,255,0,255,0,255,255,255,0,255,0,0,255,255]);
  for(const uv of mesh.uvs)assert.ok(Number.isFinite(uv)&&uv>=0&&uv<=1);
 });
