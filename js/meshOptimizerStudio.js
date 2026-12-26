@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { importAny3DModel } from "./meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
-import { optimizeGenericAsset } from "./meshOptimization.js";
+import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.js";\nimport { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 
@@ -45,14 +45,14 @@ function renderAsset(asset){
   const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
   modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
 }
-function optimizeInWorker(asset){
+function optimizeInWorker(asset,action="cleanup",options={}){
  if(typeof Worker==="undefined")return Promise.resolve(optimizeGenericAsset(asset));
  return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL("./meshOptimizationWorker.js",import.meta.url),{type:"module"});
   const finish=()=>worker.terminate();
   worker.addEventListener("message",event=>{finish();if(event.data?.ok)resolve(event.data.result);else reject(new Error(event.data?.error?.message||"A háttérfeldolgozás nem sikerült."));},{once:true});
   worker.addEventListener("error",event=>{finish();reject(new Error(event.message||"A háttérfeldolgozó hibát jelzett."));},{once:true});
-  worker.postMessage({asset});
+  worker.postMessage({asset,action,options});
  });
 }
 function updateCounts(asset,state){
@@ -83,8 +83,8 @@ async function loadFile(file){
   }catch(error){setStatus("Import hiba: "+(error.message||String(error)),true);$("vertexCount").textContent="–";$("triangleCount").textContent="–";$("modelFormat").textContent="–";}
   finally{busy=false;}
 }
-async function optimize(){
-  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus("Háttérszál: attribútumok és topológia ellenőrzése, majd hálótisztítás…");
+async function optimize(action="cleanup"){
+  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus(action==="decimate"?"Háttérszál: korlátozott geometriai decimálás…":action==="generate-lods"?"Háttérszál: három LOD-szint generálása…":"Háttérszál: attribútumok és topológia ellenőrzése, majd hálótisztítás…");
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
     const result=await optimizeInWorker(sourceAsset);
