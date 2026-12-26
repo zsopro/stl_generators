@@ -162,7 +162,7 @@ test("M09 GRBL G-code export runs only after laser preflight and records control
   payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},
   format:"grbl.gcode",postprocessorOptions:{sMax:1000}});
  assert.equal(result.filename,"Plywood-panel.gcode");
- assert.match(result.content,/G21\\nG90\\nG17\\nG94\\nM5/);
+ assert.match(result.content,/G21\nG90\nG17\nG94\nM5/);
  assert.match(result.content,/M3 S400/);
  assert.equal(result.metadata.postprocessor,"grbl-laser-v1");
  assert.equal(result.metadata.sMax,1000);
