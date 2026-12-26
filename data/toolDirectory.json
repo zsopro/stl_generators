@@ -205,6 +205,14 @@
           "group": "Geometriaoptimalizálás"
         },
         {
+          "id": "mesh-optimizer",
+          "label": "3D eszközoptimalizáló",
+          "desc": "Attribútumkímélő hálótisztítás: duplikált csúcsok és háromszögek, degenerált lapok és nem használt csúcsok kezelése. A geometriai decimálás és LOD külön fejlesztés.",
+          "status": "live",
+          "href": "mesh-optimizer.html",
+          "group": "Geometriaoptimalizálás"
+        },
+        {
           "id": "mesh-decimator",
           "label": "Poligonszám-optimalizáló",
           "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
