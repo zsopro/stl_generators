@@ -11,7 +11,7 @@ const TARGET_PRESERVATION = Object.freeze({
   gltf: ["geometry","normals","uv","materials","scene"],
   glb: ["geometry","normals","uv","materials","scene"]
 });
-function baseName(name){return String(name||"model").replace(/\.[^.]*$/,"").replace(/[^a-zA-Z0-9._-]+/g,"_")||"model";}
+function baseName(name){const value=String(name||"model");const dot=value.lastIndexOf(".");return (dot>0?value.slice(0,dot):value).replace(/[^a-zA-Z0-9._-]+/g,"_")||"model";}
 function sourceFeatures(asset){
  const meshes=asset.meshes;
  return {normals:meshes.every(m=>!!m.normals),uv:meshes.every(m=>!!m.uvs),materials:meshes.some(m=>m.materials?.length),colors:meshes.some(m=>m.vertexColors||m.triangleMaterials),assembly:meshes.length>1,scene:meshes.length>1,textures:meshes.some(m=>m.metadata?.textures?.length)};
@@ -45,7 +45,7 @@ export async function convertFilesBatch(files,targetFormat,{signal,onProgress,on
    if(signal?.aborted)throw new DOMException("A kötegelt konvertálás megszakítva.","AbortError");
    const exported=await exportGenericAsset(asset,targetFormat,exportOptions);
    item.status="success";item.blob=exported.blob||null;item.url=exported.url||null;
-   item.filename=exported.filename||baseName(file.name)+"."+String(targetFormat).replace(/^\./,"");
+   item.filename=baseName(file.name)+"."+String(targetFormat).replace(/^\\./,"");
    item.lossReport=report;item.warnings=[...(imported.warnings||[]),...(exported.warnings||[])];
    item.assetSummary={meshCount:asset.meshes.length,vertexCount:asset.meshes.reduce((n,m)=>n+m.vertexCount,0),triangleCount:asset.meshes.reduce((n,m)=>n+m.triangleCount,0)};
   }catch(error){if(error?.name==="AbortError")throw error;item.status="failed";item.error=error instanceof Error?error.message:String(error);}
