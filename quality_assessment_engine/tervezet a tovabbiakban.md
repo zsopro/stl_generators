@@ -301,3 +301,20 @@ A tényleges M06–M09 interfészeket külön audit dokumentum rögzíti: `s0_m0
 **[BEKÖTVE]** Az orchestrator a pontozást kizárólag regisztrált, tanúsítvánnyal jóváhagyott profil esetén végzi. Alapértelmezett és kalibrálatlan profiloknál a score továbbra is null.
 
 **[NYITOTT]** Valós, reprezentatív M06–M09 referencia-adathalmaz, független reviewer jóváhagyása és valós profilkalibráció nem áll rendelkezésre; ezért jelenleg a projektben nincs engedélyezett, ténylegesen kalibrált pontozási profil.
+
+ 
+## 14. 2026-12-26 – S5–S12 integrációs bővítés
+
+**[MEGVALÓSÍTOTT – S5/S8]** A pontformula már referencia-adathalmazhoz kalibrálható: az expectedScore címkéket a tényleges severity-penalty formulával hasonlítja össze, score-MAE küszöböt számít, és csak candidate-pass riportból, explicit reviewer jóváhagyással, dataset SHA-256 lenyomattal készülhet tanúsítvány. A pontozó csak ilyen profil mellett fut.
+
+**[MEGVALÓSÍTOTT – S6]** Provider-injektált Interpreter szolgáltatás; a válasz finding ID-kra hivatkozik, a következtetések bizonytalanságot jelölnek. A valós AI provider/model bekötése továbbra is környezeti konfigurációt igényel.
+
+**[MEGVALÓSÍTOTT – S9/S12]** Beépített adapterek és adapteralapú orchestrator kérés: M06 Image, M07 Vector, M08 Parametric Scene, M09 Manufacturing, mesh Geometry és Portrait Relief. Az API a regisztrált adapterekből értékelést futtat.
+
+**[MEGVALÓSÍTOTT – S10]** Általános dashboard view-model és biztonságos DOM-renderer. A teljes alkalmazásoldalra történő bekötés és vizuális elfogadási teszt még külön UI-integrációs feladat.
+
+**[MEGVALÓSÍTOTT – S11]** Korlátos in-memory monitoring, az orchestratorból opcionálisan hívható. Tartós adattár, riasztás és ütemezett regressziófigyelés nincs bekötve.
+
+**[MEGVALÓSÍTOTT – S7]** Feedback rekord és explicit persistence injekció, a mentési határon újravalidálva. A platform tényleges adattárához való csatlakoztatás még környezeti integráció.
+
+**[CI]** Az új célzott QAE tesztek és a teljes regressziós lánc futása elindult, de a legutóbbi ellenőrzéskor a GitHub Actions feladatok queued állapotban voltak. A végleges elfogadás ezért továbbra is CI-függő.
