@@ -93,6 +93,28 @@ export const platformHeaderConfigs = Object.freeze({
     backClass: "parametric-header-back",
     wrapperClass: "topbar-left"
   },
+  meshOptimizer: {
+    headerClass: "topbar studio-site-header",
+    brandClass: "brand-lockup studio-brand",
+    markClass: "brand-mark studio-brand-mark",
+    titleClass: "brand-title studio-brand-title",
+    brandTitle: "3D és Lézer Stúdió",
+    brandLabel: "Vissza a Műhelyhez",
+    backLabel: "3D optimalizálás",
+    backHref: "./category.html?category=optimization",
+    backClass: "studio-parent-back"
+  },
+  uvInspector: {
+    headerClass: "topbar studio-site-header",
+    brandClass: "brand-lockup studio-brand",
+    markClass: "brand-mark studio-brand-mark",
+    titleClass: "brand-title studio-brand-title",
+    brandTitle: "3D és Lézer Stúdió",
+    brandLabel: "Vissza a Műhelyhez",
+    backLabel: "Textúrák",
+    backHref: "./category.html?category=textures",
+    backClass: "studio-parent-back"
+  },
   testlab: {
     headerClass: "tl-topbar studio-site-header",
     brandClass: "tl-brand studio-brand",
