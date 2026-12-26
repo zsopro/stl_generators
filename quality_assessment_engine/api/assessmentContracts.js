@@ -20,6 +20,7 @@ export function validateAssessmentRequest(request) {
   const hasChecks = Array.isArray(request.checks) && request.checks.length > 0;
   const hasAdapters = Array.isArray(request.adapters) && request.adapters.length > 0;
   if (!hasChecks && !hasAdapters) errors.push("Legalább egy ellenőrzés vagy regisztrált adapter szükséges a minősítéshez.");
+  if (hasChecks && hasAdapters) errors.push("Egy értékelési kérésben vagy checks, vagy adapters bemenet használható, egyszerre a kettő nem.");
   if (hasAdapters) request.adapters.forEach((adapter, index) => {
     if (!isRecord(adapter) || !nonEmpty(adapter.id)) errors.push(`Az adapters[${index}] elemhez id szükséges.`);
     if (adapter?.version !== undefined && (!Number.isSafeInteger(adapter.version) || adapter.version < 1)) errors.push(`Az adapters[${index}].version pozitív egész legyen.`);
