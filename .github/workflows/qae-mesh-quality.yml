@@ -5,6 +5,16 @@ on:
       - feature/multicolor-3mf
     paths:
       - "quality_assessment_engine/**"
+      - "js/meshUnitInference.js"
+      - "js/meshOptimization.js"
+      - "js/meshLodGenerator.js"
+      - "js/meshOptimizationWorker.js"
+      - "js/meshOptimizerStudio.js"
+      - "mesh-optimizer.html"
+      - "tests/mesh-unit-inference.test.js"
+      - "tests/mesh-optimization.test.js"
+      - "tests/mesh-lod-generator.test.js"
+      - "tests/quality-assessment-wall-thickness.test.js"
       - "tests/quality-assessment-engine.test.js"
       - "tests/quality-assessment-comparison.test.js"
       - "tests/quality-assessment-diagnostic-panel.test.js"
