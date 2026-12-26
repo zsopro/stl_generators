@@ -782,12 +782,12 @@ test("Keychain generator uses the shared parameter schema and rebuilds from vali
   await hole.fill("10");
   await hole.dispatchEvent("change");
   await expect(page.locator(".generator-parameter-status")).toContainText("furat átmérője");
+  await hole.fill("6.5");
+  await hole.dispatchEvent("change");
   await width.fill("72");
   await width.dispatchEvent("change");
   await height.fill("28");
   await height.dispatchEvent("change");
-  await hole.fill("6.5");
-  await hole.dispatchEvent("change");
   await expect(page.locator(".generator-parameter-status")).toHaveText("");
   await expect(page.locator("#width")).toHaveValue("72");
   expect(pageErrors).toEqual([]);
