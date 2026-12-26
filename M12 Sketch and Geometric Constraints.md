@@ -6,13 +6,14 @@ A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kény
 ## CAD geometriai eszközök
 - Interaktív pontfelvétel, pontkijelölés, húzás, törlés.
 - Paraméterezett téglalap-generálás szerkeszthető szélesség- és magasságértékkel, automatikus vízszintes/függőleges kényszerekkel.
-- Körprofil létrehozása szerkeszthető sugárral, 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként.
+- Körprofil létrehozása 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként; a középpont konstrukciós pontként tárolódik.
+- A kör minden kerületi csúcsa egyetlen `circleRadius` méretkényszerhez kapcsolódik, így a sugár a megoldóban paraméterként megmarad, nem csak kezdeti generálási érték.
 - Több külső kontúr és belső furat; minden furat explicit külső szülőkontúrhoz kötött.
 - A zárt Sketch Manifold WASM extrudálása egyetlen polygon vagy compoundPath profilként történik. Nyitott polivonal külön VectorEngine objektumként commitolható a motorból, de 3D tömörtestként nem extrudálható.
 
 ## Támogatott geometriai kényszerek
 - Egybeeső, vízszintes, függőleges, rögzített pont.
-- Távolság, vízszintes méret (ΔX), függőleges méret (ΔY), szög.
+- Távolság, körsugár (az összes körív-ponton), vízszintes méret (ΔX), függőleges méret (ΔY), szög.
 - Felezőpont, egyenesre illesztés, kollinearitás.
 - Egyenlő hossz, párhuzamos, merőleges, tengelyre szimmetrikus szakaszpár.
 - A kényszerek listázhatók és egyenként törölhetők; a numerikus méretek és szögek szerkeszthetők.
@@ -28,4 +29,4 @@ A determinisztikus, csillapított Gauss–Newton megoldó numerikus Jacobi-mátr
 - `tests/browser/m11-m14-acceptance.spec.js`: valós böngészős CAD Sketch és lyukas test elfogadás.
 
 ## Tudatos geometriai korlátok
-A kör 48 szegmenses, zárt poligonként kerül a vektordokumentumba, nem analitikus kör- vagy ív entitásként. A teljes paraméteres CAD rendszerhez később külön kör/ív entitás, sugár/átmérő, érintő- és koncentrikus kényszer, valamint konstrukciós geometria adható hozzá. Ezeket a jelenlegi kiadás nem állítja elkészültnek.
+A kör továbbra is 48 szegmenses, zárt poligon a Vector Documentben, nem analitikus kör- vagy ív entitás. A sugárkényszer az összes kerületi pontra hat, de a kör/ív analitikus topológiája, az átmérő külön méretezése, az érintő- és koncentrikus kényszer, valamint az általános konstrukciós geometriai eszköztár további CAD-bővítést igényel.
