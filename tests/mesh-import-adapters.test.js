@@ -72,3 +72,39 @@ test("3MF importer recursively resolves component objects and composes transform
   assert.match(source,/assemblyParts,/);
   assert.doesNotMatch(source,/komponens-alapú objektumok jelenleg nem támogatottak/);
 });
+
+
+test("Generic Asset import adapter preserves normals, UVs, colors and texture metadata", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: new Float32Array([0,0,0, 1,0,0, 0,1,0]),
+    indices: new Uint32Array([0,1,2]),
+    normals: new Float32Array([0,0,1, 0,0,1, 0,0,1]),
+    uvs: new Float32Array([0,0, 1,0, 0,1]),
+    vertexColors: new Float32Array([1,0,0, 0,1,0, 0,0,1]),
+    materials: [{ name: "Blue", color: "#0000FF" }],
+    triangleMaterials: new Uint32Array([0]),
+    textures: [{ id: "tex-1", name: "albedo" }],
+    importWarnings: ["fixture warning"],
+    format: "gltf",
+    unit: "mm"
+  });
+  const mesh = asset.meshes[0];
+  assert.deepEqual(Array.from(mesh.normals), [0,0,1, 0,0,1, 0,0,1]);
+  assert.deepEqual(Array.from(mesh.uvs), [0,0, 1,0, 0,1]);
+  assert.deepEqual(Array.from(mesh.vertexColors), [255,0,0, 0,255,0, 0,0,255]);
+  assert.deepEqual(Array.from(mesh.triangleMaterials), [0]);
+  assert.equal(mesh.materials[0].name, "Blue");
+  assert.deepEqual(mesh.metadata.textures, [{ id: "tex-1", name: "albedo" }]);
+  assert.deepEqual(mesh.metadata.importWarnings, ["fixture warning"]);
+});
+
+test("Generic Asset import adapter preserves byte vertex colors without rescaling", async () => {
+  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const asset = createAssetFromImportedMesh({
+    positions: [0,0,0, 1,0,0, 0,1,0],
+    indices: [0,1,2],
+    vertexColors: [255,128,0, 0,128,255, 20,30,40]
+  });
+  assert.deepEqual(Array.from(asset.meshes[0].vertexColors), [255,128,0, 0,128,255, 20,30,40]);
+});
