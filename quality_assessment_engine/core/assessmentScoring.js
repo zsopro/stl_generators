@@ -52,7 +52,7 @@ export function calculateAssessmentScore(assessment, profile) {
       !validateAssessmentCalibrationCertificate(profile.calibration.certificate, profile)) {
     throw new Error("A pontozás csak emberileg jóváhagyott, profilhoz kötött kalibrációs tanúsítvánnyal engedélyezett.");
   }
-  if (assessment?.profile?.id !== profile.id || assessment?.profile?.version !== profile.version) {
+  if (assessment?.domain !== profile.domain || assessment?.profile?.id !== profile.id || assessment?.profile?.version !== profile.version) {
     throw new Error("Az értékelés és a kalibrált pontozási profil verziója nem egyezik.");
   }
   if (assessment.coverage?.complete !== true || assessment.status === "incomplete") {
