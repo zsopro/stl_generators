@@ -8,6 +8,7 @@ import { getFontDefinition } from "./fonts/fontCatalog.js";
 import { renderFontPicker, updateFontPickerSamples, closeFontPickers } from "./fonts/fontPicker.js";
 import { createOpenTypeTextGeometry, createOpenTypeTextShapes } from "./fonts/fontGeometry.js?v=font-geometry-3";
 import { createAssetFromThreeObject } from "./studioAssetAdapters.js";
+import { mountRegisteredGeneratorParameterForm } from "./generatorRegistry.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
@@ -61,6 +62,24 @@ function crc32(bytes){let c=-1;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=
 function zip(files){const enc=new TextEncoder(),locals=[],centrals=[];let off=0;for(const f of files){const name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);const h=new Uint8Array([80,75,3,4,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0,...name]);locals.push(h,data);centrals.push(new Uint8Array([80,75,1,2,20,0,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0,0,0,0,0,0,0,...u32(0),...u32(off),...name]));off+=h.length+data.length;}const cs=centrals.reduce((a,b)=>a+b.length,0);return new Blob([...locals,...centrals,new Uint8Array([80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0])],{type:"model/3mf"});}
 function export3mf(){const vertices=[],triangles=[],materials=[$("baseColor").value,...rows.filter(r=>r.text.trim()).map(r=>r.color)];for(let mi=0;mi<model.children.length;mi++){const obj=model.children[mi];if(!obj.isMesh)continue;const g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);const p=g.getAttribute("position"),base=vertices.length;for(let i=0;i<p.count;i++)vertices.push('<vertex x="'+p.getX(i).toFixed(5)+'" y="'+p.getY(i).toFixed(5)+'" z="'+p.getZ(i).toFixed(5)+'"/>');const idx=g.index?g.index.array:null;if(idx){for(let i=0;i<idx.length;i+=3)triangles.push('<triangle v1="'+(base+idx[i])+'" v2="'+(base+idx[i+1])+'" v3="'+(base+idx[i+2])+'" pid="2" p1="'+Math.min(mi,materials.length-1)+'"/>');}else for(let i=0;i<p.count;i+=3)triangles.push('<triangle v1="'+(base+i)+'" v2="'+(base+i+1)+'" v3="'+(base+i+2)+'" pid="2" p1="'+Math.min(mi,materials.length-1)+'"/>');g.dispose();}
 const colorXml=materials.map((c,i)=>'<base name="Material '+i+'" displaycolor="'+c.toUpperCase()+'FF"/>').join("");const xml='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="2">'+colorXml+'</basematerials><object id="1" type="model"><mesh><vertices>'+vertices.join("")+'</vertices><triangles>'+triangles.join("")+'</triangles></mesh></object></resources><build><item objectid="1"/></build></model>';const types='<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';download(zip([{name:"[Content_Types].xml",data:types},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:xml}]),"kulcstarto.3mf");}
+function applyKeychainParameters(values){
+ const controls={shape:values.shape,width:values.width,height:values.height,thickness:values.thickness,relief:values.relief,
+  showHole:values.showHole,holeX:values.holeX,holeXNumber:values.holeX,holeY:values.holeY,holeYNumber:values.holeY,holeDiameter:values.holeDiameter};
+ for(const [id,value] of Object.entries(controls)){
+  const element=$(id);if(!element)continue;
+  if(element.type==="checkbox")element.checked=Boolean(value);else element.value=String(value);
+  element.dispatchEvent(new Event("input",{bubbles:true}));
+  element.dispatchEvent(new Event("change",{bubbles:true}));
+ }
+}
+const keychainParameterForm=mountRegisteredGeneratorParameterForm("keychain",$("generatorParameters"),{
+ values:{shape:"rounded",width:60,height:28,thickness:3,relief:1,showHole:true,holeX:-60,holeY:0,holeDiameter:6.5},
+ validateValues(values){
+  if(values.holeDiameter>=Math.min(values.width,values.height))throw new RangeError("A furat átmérője kisebb kell legyen a kulcstartó méreténél.");
+ },
+ onChange:applyKeychainParameters
+});
+applyKeychainParameters(keychainParameterForm.getValues());
 $("downloadStl").addEventListener("click",()=>exportScene("stl"));$("download3mf").addEventListener("click",()=>exportScene("3mf"));renderRows();rebuild();updateHolePreview();
 registerThreeGltfExporters();
 mountExportManagerDialog();
