@@ -29,6 +29,7 @@ jobs:
           node --check tests/uv-toolkit.test.js
           node --check js/meshOptimization.js
           node --check js/meshOptimizerStudio.js
+          node --check js/meshOptimizationWorker.js
           node --check tests/mesh-optimization.test.js
           node --check js/exportManager.js
           node --check js/stlGenericExporter.js
