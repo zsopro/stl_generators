@@ -3,6 +3,8 @@ import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { analyzeUvLayout } from "./texture/uvToolkit.js";
 import { packUvIslands } from "./texture/uvIslandPacker.js";
 import { createGenericAsset } from "./genericAssetCore.js";
+import { exportGenericAssetToOBJ } from "./objExporter.js";
+import { packageFilesAsZip } from "./zipPackager.js";
 const $=id=>document.getElementById(id);
 let asset=null,busy=false;
 function status(message,error=false){$("uvStatus").textContent=message;$("uvStatus").classList.toggle("error",error);}
@@ -24,10 +26,10 @@ function renderResult(results){
  $("uvResult").hidden=false;
 }
 $("uvFile").addEventListener("change",async event=>{
- const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;asset=null;$("uvResult").hidden=true;
+ const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvExport").disabled=true;asset=null;$("uvResult").hidden=true;
  if(!file){status("Válassz egy 3D modellt.");return;}
  if(busy)return;busy=true;status("Modell importálása…");
- try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;}
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;$("uvExport").disabled=true;}
  catch(error){status("Import hiba: "+(error.message||String(error)),true);}
  finally{busy=false;}
 });
@@ -51,6 +53,22 @@ $("uvPack").addEventListener("click",()=>{
   card.className="uv-metric";small.textContent="Csomagolt UV-szigetek";strong.textContent=islands.toLocaleString("hu-HU");card.append(small,strong);host.prepend(card);
   status("UV csomagolás elkészült: "+islands+" sziget, "+duplicated+" határvertex-duplikáció. A módosított mesh az aktuális munkamenetben van; az UV packing nem unwrap és nem textúra export.");
   $("uvResultStatus").textContent="UV szigetek csomagolva";
+  $("uvExport").disabled=false;
  }catch(error){status("UV csomagolási hiba: "+(error.message||String(error)),true);}
  finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;}
+});
+
+$("uvExport").addEventListener("click",async()=>{
+ if(!asset||busy)return;
+ busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvExport").disabled=true;status("OBJ és MTL exportcsomag készítése…");
+ try{
+  const result=exportGenericAssetToOBJ(asset,{filename:"uv-packed-model.obj"});
+  const files=[{filename:result.filename,blob:result.blob},...(result.companionFiles||[])];
+  const archive=await packageFilesAsZip(files,{filename:"uv-packed-model.zip"});
+  const url=URL.createObjectURL(archive.blob),anchor=document.createElement("a");
+  anchor.href=url;anchor.download=archive.filename;document.body.append(anchor);anchor.click();anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status("UV-eredmény exportálva OBJ + MTL ZIP-csomagként.");
+ }catch(error){status("Export hiba: "+(error.message||String(error)),true);}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvExport").disabled=!asset;}
 });
