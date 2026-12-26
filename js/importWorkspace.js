@@ -183,7 +183,7 @@ async function loadFile(file){
     setGuidanceButtonsEnabled(!!viewerTools);renderGuidanceStatus(viewerTools?.getState());
     $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setImportProgress(100,"Import kész",file.name);setStatus((result.mesh.partial?"Részleges helyreállítás":"Sikeres import")+": "+file.name+" · indítsd el az ellenőrzést.",!!result.mesh.partial);
   }catch(error){resetResults();$("formatChip").textContent=error?.name==="AbortError"?"Megszakítva":"Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
-  finally{busy=false;$("modelFile").disabled=false;}
+  finally{busy=false;setImportProgress(null);$("modelFile").disabled=false;}
 }
 function runDiagnostics(){
   if(!imported||busy)return;
