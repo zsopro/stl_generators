@@ -44,7 +44,7 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
    }
    if(!complete)break;cast++;rayCount++;if(hit)blocked++;
   }
-  ao[vertex]=cast?1-blocked/cast:1;
+  if(complete){ao[vertex]=cast?1-blocked/cast:1;processedVertices++;}
   if(!complete)break;
  }
  const data=new Uint8ClampedArray(resolution*resolution*4),coverage=new Uint8Array(resolution*resolution);
