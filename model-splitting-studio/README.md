@@ -267,3 +267,8 @@ A síkvágás a két félhálót levágja, a vágási szegmensekből zárt kont�
 A vágás opcionális joint paraméterrel integrált round_pin csap/vakfurat párt generál. A csap és a furat külön méretű, a csap a pozitív félből, a vakfurat a negatív félbe nyúlik. A kör alakú kivágás a zárófelület triangulációjában belső hurokként jelenik meg, a palást és a zárófenék pedig tényleges háromszöghálóként épül be. A rendszer ellenőrzi, hogy a kötés elfér-e a vágófelületen; ha nem, a vágást visszautasítja.
 
 Korlátozás: a jelenlegi integrált geometriai kötés a kör csap/furat. A keyed/dovetail/tongue-groove/snap/sliding típusok méretezési szerződése megvan, de a tényleges geometriai beültetésük még fejlesztendő. A síkvágás és a round-pin illesztés 29/29 core teszttel igazolt, és a dedikált böngészős elfogadási teszt 2/2 sikeres.
+
+
+## Színalapú alkatrészek – exportbiztonság
+
+A színrégiók felületi osztályozása nem egyenértékű a zárt térfogati alkatrészekkel. A modellbontó ezért színmódban export előtt ellenőrzi a határéleket, non-manifold éleket és degenerált háromszögeket. Csak zárt, érvényes héj exportálható; nyitott régió esetén a művelet blokkolt. A különálló, már zárt, egyszínű héjak támogatottak. Egyetlen több színű, összefüggő héj belső színhatár-felületeinek automatikus létrehozása még fejlesztendő.
