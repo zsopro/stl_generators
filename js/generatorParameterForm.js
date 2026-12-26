@@ -6,7 +6,9 @@ export function getVisibleGeneratorParameters(schema,values={}){
 function normalizeVisibleInput(schema,values,validateValues){
  const visible=getVisibleGeneratorParameters(schema,values),input={};
  for(const parameter of visible)if(Object.hasOwn(values,parameter.key))input[parameter.key]=values[parameter.key];
- const normalized=validateGeneratorParameters(schema,input);\n if(typeof validateValues==="function")validateValues(normalized);\n return normalized;
+ const normalized=validateGeneratorParameters(schema,input);
+ if(typeof validateValues==="function")validateValues(normalized);
+ return normalized;
 }
 /** Mounts accessible schema-driven controls; values are validated before onChange is called. */
 export function mountGeneratorParameterForm(container,{schema,values={},onChange=()=>{},validateValues,documentRef=globalThis.document}={}){
