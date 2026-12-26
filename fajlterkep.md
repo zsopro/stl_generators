@@ -798,3 +798,11 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `tests/profile-mesh-regenerator.test.js`, `tests/sketch-constraints.test.js`, `tests/sweep-loft.test.js` – M11–M13 regressziók.
 - `tests/browser/m11-m14-acceptance.html/js/spec.js` – valós böngészős Manifold WASM és alkalmazás E2E elfogadás.
 - `M10 Vector Profile Conversion.md` … `M14 Browser and Manufacturing Acceptance.md` – szakaszleírások és elfogadási kritériumok.
+
+
+## Modellbontó és összeállító stúdió (specifikáció)
+- `model-splitting-studio/README.md` – A `MOD-STLG-MODEL-SPLITTING` termék- és architektúraspecifikációja; algoritmuscsaládok, színalapú/geometriai bontás, illesztések, kalibráció, menühely.
+- `model-splitting-studio/FEJLESZTESI_SZAKASZOK.md` – F0–F12 fejlesztési terv és elfogadási kapuk.
+- `model-splitting-studio/FAJLMAP_ES_KAPCSOLATOK.md` – Tervezett könyvtárstruktúra, meglévő modulfüggőségek és fájlbesorolási szabályok.
+
+**Státusz:** specifikációs; a fenti három dokumentum létezik, a tervezett forráskönyvtárak és algoritmusimplementációk még nem. A közös generikus asset, viewport, import/export, Mesh Repair, QAE és Manufacturing Pipeline szolgáltatásokat újra kell használni; duplikált Core nem készülhet.
