@@ -578,3 +578,18 @@ test("D UV inspector bakes ambient occlusion and reports bounded result",async({
  await expect(page.locator("#uvExport")).toBeEnabled();
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C mesh optimizer exposes worker cancellation and handles an early cancel",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ const obj="o optimizer-fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+ await page.locator("#optimizerFile").setInputFiles({name:"optimizer-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#optimizeButton")).toBeEnabled({timeout:30000});
+ await page.locator("#optimizeButton").click();
+ await expect(page.locator("#cancelOptimizationButton")).toBeEnabled();
+ await page.locator("#cancelOptimizationButton").click();
+ await expect(page.locator("#optimizerStatus")).toContainText("megszakítva");
+ await expect(page.locator("#cancelOptimizationButton")).toBeDisabled();
+ expect(pageErrors).toEqual([]);
+});
