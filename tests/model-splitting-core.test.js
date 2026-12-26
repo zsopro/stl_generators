@@ -66,3 +66,14 @@ test("plane split clips triangles into two validated open submeshes",()=>{
  const r=core.splitMeshByPlane(m,{normal:[1,0,0],offset:0.5});assert.ok(r.positive);assert.ok(r.negative);assert.equal(r.capRequired,true);assert.equal(r.watertight,false);
  assert.equal(r.positive.meshes[0].indices.length,3);assert.equal(r.negative.meshes[0].indices.length,6);
 });
+
+test("vertex-color boundary stops intelligent growth across duplicated seam vertices",()=>{
+ const m={positions:[0,0,0,1,0,0,0,1,0, 1,0,0,1,1,0,0,1,0],indices:[0,1,2,3,4,5],vertexColors:[255,0,0,255,0,0,255,0,0, 0,0,255,0,0,255,0,0,255]};
+ const topology=core.buildMeshTopology(m);assert.deepEqual(topology.neighbors,[[1],[0]]);
+ const result=core.growFaceRegion(topology,[0],{maxAngleDegrees:180,materialAware:false,colorAware:true});
+ assert.deepEqual(result.faces,[0]);assert.ok(result.stopReasons.colorBoundary>0);
+});
+test("brush geodesic radius bounds the selected region",()=>{
+ const topology=core.buildMeshTopology(quadMesh());
+ assert.deepEqual(core.growFaceRegion(topology,[0],{maxAngleDegrees:180,materialAware:false,maxGeodesicDistance:0.1}).faces,[0]);
+});
