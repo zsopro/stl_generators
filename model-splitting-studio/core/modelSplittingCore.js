@@ -25,14 +25,14 @@ export function validateSplitMesh(mesh) {
 
 export function buildMeshTopology(mesh) {
   validateSplitMesh(mesh);
-  const faces=[], edgeFaces=new Map(), neighbors=Array.from({length:mesh.indices.length/3},()=>new Set());
+  const faces=[], edgeFaces=new Map(), neighbors=Array.from({length:mesh.indices.length/3},()=>new Set());\n  const vertexCount=mesh.positions.length/3,colorStride=mesh.vertexColors?mesh.vertexColors.length/vertexCount:0;
   for(let f=0;f<mesh.indices.length/3;f++){
     const ids=[mesh.indices[f*3],mesh.indices[f*3+1],mesh.indices[f*3+2]];
     const a=vec(mesh.positions,ids[0]),b=vec(mesh.positions,ids[1]),c=vec(mesh.positions,ids[2]);
     const n=unit(cross(sub(b,a),sub(c,a)));
     const centroid=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];
     const area=norm(cross(sub(b,a),sub(c,a)))/2;
-    faces.push({index:f,ids,normal:n,centroid,area,material:mesh.triangleMaterials?.[f]??0});
+    const color=mesh.vertexColors?Array.from({length:3},(_,k)=>Math.round(ids.reduce((sum,id)=>sum+Number(mesh.vertexColors[id*colorStride+k]||0),0)/3)).join(","):null;\n    faces.push({index:f,ids,normal:n,centroid,area,material:mesh.triangleMaterials?.[f]??0,color});
     for(const [x,y] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
       const k=keyEdge(x,y); if(!edgeFaces.has(k))edgeFaces.set(k,[]); edgeFaces.get(k).push(f);
     }
@@ -83,7 +83,7 @@ export function growFaceRegion(topology, seedFaces, options={}) {
       if(selected.has(ni))continue;
       const next=topology.faces[ni],angle=Math.acos(Math.max(-1,Math.min(1,dot(face.normal,next.normal))));
       if(angle>maxAngle){stopReasons.curvature=(stopReasons.curvature||0)+1;continue;}
-      if(materialAware&&face.material!==next.material){stopReasons.materialBoundary=(stopReasons.materialBoundary||0)+1;continue;}
+      if(materialAware&&face.material!==next.material){stopReasons.materialBoundary=(stopReasons.materialBoundary||0)+1;continue;}\n      if(colorAware&&face.color!==next.color){stopReasons.colorBoundary=(stopReasons.colorBoundary||0)+1;continue;}
       if(allowedMaterials&&!allowedMaterials.has(next.material)){stopReasons.materialFilter=(stopReasons.materialFilter||0)+1;continue;}
       const d=current.d+norm(sub(face.centroid,next.centroid));
       if(d>maxDistance){stopReasons.distance=(stopReasons.distance||0)+1;continue;}
