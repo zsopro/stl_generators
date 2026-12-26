@@ -58,9 +58,11 @@ test("model splitting workspace imports a mesh and produces editable color regio
   await expect(page.getByRole("heading",{name:"Modellbontó és összeállító"})).toBeVisible();
   await expect(page.locator(".ms-import-icon")).toBeVisible();
   await expect(page.locator('[data-mode="color"]')).toHaveClass(/active/);
+  const workerStarted=page.waitForEvent("worker");
   await page.locator("#modelFile").setInputFiles({
     name:"tetrahedron.stl",mimeType:"model/stl",buffer:Buffer.from(tetrahedronStl())
   });
+  await workerStarted;
   await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
   await expect(page.locator("#suggest")).toBeEnabled();
   await page.locator("#suggest").click();
@@ -91,5 +93,6 @@ test("3MF import accepts mixed explicit and default face materials", async ({ pa
   await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
   await expect(page.locator("#modelInfo")).toContainText("mixed-materials.3mf");
   await expect(page.locator("#status")).toContainText("Import sikeres");
+  await expect(page.locator("#status")).toContainText("1 anyag/szín");
   await expect(page.locator("#viewer canvas")).toBeAttached();
 });
