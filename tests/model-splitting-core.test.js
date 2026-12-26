@@ -44,6 +44,13 @@ test("color segmentation falls back to vertex colors when material IDs are absen
  const m={positions:[0,0,0,1,0,0,0,1,0, 2,0,0,3,0,0,2,1,0],indices:[0,1,2,3,4,5],vertexColors:[255,0,0,255,0,0,255,0,0, 0,0,255,0,0,255,0,0,255]};
  const r=core.segmentByMaterial(m);assert.equal(r.length,2);assert.deepEqual(r.map(x=>x.faces),[[0],[1]]);
 });
+test("color segmentation keeps disconnected islands as separate regions even with identical colors",()=>{
+ const m={positions:[0,0,0,1,0,0,0,1,0, 3,0,0,4,0,0,3,1,0],indices:[0,1,2,3,4,5],
+  vertexColors:[255,0,0,255,0,0,255,0,0,255,0,0,255,0,0,255,0,0]};
+ const regions=core.segmentByMaterial(m);
+ assert.equal(regions.length,2);
+ assert.deepEqual(regions.map(region=>region.faces),[[0],[1]]);
+});
 test("joint planning rejects impossible clearance",()=>{
  assert.throws(()=>core.planJoint("round_pin",{diameter:2,clearance:1.1}));
 });
