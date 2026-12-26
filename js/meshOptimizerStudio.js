@@ -6,11 +6,11 @@ import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.j
 import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
-import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
+import { captureMeshImpostorAtlas, createImpostorViewDirections } from "./meshImpostorBaker.js";
 import { estimateMeshWorkingSet, formatWorkingSetBytes } from "./meshWorkingSetBenchmark.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0,runtimeImpostor=null,runtimeImpostorLevelIndex=-1;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -19,13 +19,13 @@ function initViewer(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111d);
   camera=new THREE.PerspectiveCamera(42,1,.01,1e7);camera.position.set(100,-130,100);
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));viewport.replaceChildren(renderer.domElement);
-  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.addEventListener("change",selectAutomaticLod);
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.addEventListener("change",()=>{selectAutomaticLod();runtimeLod?.update(camera);updateRuntimeImpostorFrame();});
   scene.add(new THREE.HemisphereLight(0xffffff,0x26354a,2));
   const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(80,-100,130);scene.add(key);
   const grid=new THREE.GridHelper(200,20,0x40516a,0x26364b);grid.rotation.x=0;scene.add(grid);
   const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   new ResizeObserver(resize).observe(viewport);resize();
-  const animate=()=>{requestAnimationFrame(animate);controls.update();if(autoLod)selectAutomaticLod();renderer.render(scene,camera);};animate();
+  const animate=()=>{requestAnimationFrame(animate);controls.update();if(autoLod)selectAutomaticLod();runtimeLod?.update(camera);updateRuntimeImpostorFrame();renderer.render(scene,camera);};animate();
 }
 function buildAssetGroup(asset){
   const root=new THREE.Group();
@@ -78,14 +78,17 @@ function renderAsset(asset,{fitCamera=true}={}){
   currentModelBounds=centeredBox.getBoundingSphere(new THREE.Sphere());
 }
 function updateRuntimeLodDistances(){
-  if(!runtimeLod||!runtimeLodPixelThresholds?.length||!camera.isPerspectiveCamera)return;
+  if(!runtimeLod||!camera.isPerspectiveCamera)return;
   const height=Math.max(1,viewport.clientHeight),tan=Math.tan(camera.fov*Math.PI/360);
   for(let i=0;i<runtimeLodPixelThresholds.length;i++){
     runtimeLod.levels[i+1].distance=runtimeLodRadius*height/(2*Math.max(tan,1e-6)*runtimeLodPixelThresholds[i]);
   }
+  if(runtimeImpostor&&runtimeImpostorLevelIndex>=0){
+    runtimeLod.levels[runtimeImpostorLevelIndex].distance=runtimeLodRadius*height/(2*Math.max(tan,1e-6)*runtimeImpostor.pixelThreshold);
+  }
 }
-function renderRuntimeLods(source,levels,{fitCamera=true}={}){
-  if(!Array.isArray(levels)||!levels.length)throw new TypeError("Runtime LOD rendering requires generated levels.");
+function renderRuntimeLods(source,levels=[],{fitCamera=true}={}){
+  if(!source?.meshes?.length||!Array.isArray(levels))throw new TypeError("Runtime LOD rendering requires a source asset and level array.");
   const sourceIds=new Set(source.meshes.map(mesh=>mesh.id));
   for(const level of levels)for(const mesh of level.asset.meshes)if(!sourceIds.has(mesh.id))throw new Error("LOD mesh id does not match source asset: "+mesh.id);
   disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
@@ -100,11 +103,36 @@ function renderRuntimeLods(source,levels,{fitCamera=true}={}){
   }
   modelRoot=lod;runtimeLod=lod;runtimeLodRadius=radius;viewport.dataset.runtimeLod="true";
   runtimeLodPixelThresholds=levels.map((_,index)=>Math.max(48,265-index*65));
+  runtimeImpostorLevelIndex=-1;
+  if(runtimeImpostor?.sprite){
+    runtimeImpostor.sprite.removeFromParent();runtimeImpostor.sprite.position.set(0,0,0);
+    runtimeImpostor.sprite.scale.set(radius*2.24,radius*2.24,1);
+    const height=Math.max(1,viewport.clientHeight),tan=Math.tan(camera.fov*Math.PI/360);
+    lod.addLevel(runtimeImpostor.sprite,radius*height/(2*Math.max(tan,1e-6)*runtimeImpostor.pixelThreshold));
+    runtimeImpostorLevelIndex=lod.levels.length-1;viewport.dataset.runtimeImpostor="true";
+  }else viewport.dataset.runtimeImpostor="false";
   scene.add(modelRoot);
   const centeredBounds=new THREE.Box3().setFromObject(modelRoot);
   currentModelBounds=new THREE.Sphere(new THREE.Vector3(0,0,0),radius);
   if(fitCamera)fitModelCamera(centeredBounds);
-  updateRuntimeLodDistances();runtimeLod.update(camera);
+  updateRuntimeLodDistances();runtimeLod.update(camera);updateRuntimeImpostorFrame();
+}
+function updateRuntimeImpostorFrame(){
+  if(!runtimeImpostor||!camera||!controls)return;
+  const view=camera.position.clone().sub(controls.target).normalize();let selected=0,best=-Infinity;
+  for(const item of runtimeImpostor.directions){const score=view.x*item.direction[0]+view.y*item.direction[1]+view.z*item.direction[2];if(score>best){best=score;selected=item.index;}}
+  if(selected===runtimeImpostor.activeFrame)return;
+  runtimeImpostor.activeFrame=selected;
+  const column=selected%runtimeImpostor.columns,row=Math.floor(selected/runtimeImpostor.columns);
+  runtimeImpostor.texture.offset.set(column/runtimeImpostor.columns,1-(row+1)/runtimeImpostor.rows);
+}
+async function createImpostorTexture(blob){
+  let image=null,bitmap=null;
+  if(typeof globalThis.createImageBitmap==="function"){try{bitmap=await globalThis.createImageBitmap(blob);image=bitmap;}catch(_){}}
+  if(!image){const url=URL.createObjectURL(blob);try{image=await new Promise((resolve,reject)=>{const element=new Image();element.onload=()=>resolve(element);element.onerror=()=>reject(new Error("Impostor atlas image could not be decoded."));element.src=url;});}finally{URL.revokeObjectURL(url);}}
+  const texture=new THREE.Texture(image);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
+  texture.needsUpdate=true;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+  return {texture,bitmap};
 }
 function selectAutomaticLod(){
  if(!autoLod||!lodLevels.length||!currentModelBounds)return;
@@ -254,10 +282,15 @@ $("impostorButton").addEventListener("click",async()=>{
  if(!modelRoot||busy)return;
  const button=$("impostorButton");button.disabled=true;setStatus("Többnézetes impostor sprite-atlasz renderelése…");
  try{
-  const result=await captureMeshImpostorAtlas(renderer,modelRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});
+  const captureRoot=buildAssetGroup(sourceAsset||optimizedAsset);
+  const result=await captureMeshImpostorAtlas(renderer,captureRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mesh-impostor-atlas.png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  const report=document.createElement("pre");report.className="optimizer-report";report.textContent=JSON.stringify(result.report,null,2);$("optimizerReport").append(report);
-  setStatus("Impostor atlas elkészült: "+result.views+" nézet, "+result.width+"×"+result.height+" PNG. Ez offline sprite atlasz, nem runtime billboard.");
+  const loaded=await createImpostorTexture(result.blob);runtimeImpostor?.texture?.dispose?.();runtimeImpostor?.bitmap?.close?.();
+  runtimeImpostor={...loaded,sprite:new THREE.Sprite(new THREE.SpriteMaterial({map:loaded.texture,transparent:true,alphaTest:.015,depthWrite:false})),directions:result.directions,columns:result.columns,rows:result.rows,pixelThreshold:24,activeFrame:-1};
+  runtimeImpostor.sprite.name="optimizer-runtime-impostor";
+  if(sourceAsset)renderRuntimeLods(sourceAsset,lodLevels,{fitCamera:false});updateRuntimeImpostorFrame();
+  const report=document.createElement("pre");report.className="optimizer-report";report.textContent=JSON.stringify({...result.report,runtimeBillboard:!!runtimeLod,selection:"nearest captured view by camera direction"},null,2);$("optimizerReport").append(report);
+  setStatus("Impostor atlas elkészült és runtime billboard bekapcsolva: "+result.views+" nézet, "+result.width+"×"+result.height+" PNG. A kamera irányához legközelebbi nézet automatikusan vált.");
  }catch(error){setStatus("Impostor atlas hiba: "+(error.message||String(error)),true);}
  finally{button.disabled=!sourceAsset;}
 });
