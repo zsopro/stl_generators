@@ -457,15 +457,15 @@ export function splitMeshByPlane(mesh,plane) {
     const depth=Number(joint.depth??joint.nominal?.depth),axis=normal.map(x=>-x),segmentsCount=32;
     const maleRadius=Number(joint.male.diameter)/2,femaleRadius=Number(joint.female.diameter)/2;
     const makeRing=radius=>Array.from({length:segmentsCount},(_,i)=>jointWorldCenter.map((x,k)=>x+u[k]*Math.cos(i*2*Math.PI/segmentsCount)*radius+v[k]*Math.sin(i*2*Math.PI/segmentsCount)*radius));
-    const maleBase=makeRing(maleRadius),maleTip=maleBase.map(p=>p.map((x,k)=>x+axis[k]*depth)),femaleMouth=makeRing(femaleRadius),femaleBottom=femaleMouth.map(p=>p.map((x,k)=>x+axis[k]*depth));
+    const maleBase=makeRing(maleRadius),maleTip=maleBase.map(p=>p.map((x,k)=>x+axis[k]*depth)),femaleMouth=makeRing(femaleRadius),femaleBottom=femaleMouth.map(p=>p.map((x,k)=>x+axis[k]*depth)),maleTipCenter=jointWorldCenter.map((x,k)=>x+axis[k]*depth),femaleBottomCenter=jointWorldCenter.map((x,k)=>x+axis[k]*depth);
     const maleSide=sides[0],femaleSide=sides[1];
     for(let i=0;i<segmentsCount;i++){
       const n=(i+1)%segmentsCount,mid=unit(u.map((x,k)=>x*Math.cos((i+.5)*2*Math.PI/segmentsCount)+v[k]*Math.sin((i+.5)*2*Math.PI/segmentsCount)));
       appendTriangle(maleSide,[maleBase[i],maleBase[n],maleTip[n]],mid);appendTriangle(maleSide,[maleBase[i],maleTip[n],maleTip[i]],mid);
       const inward=mid.map(x=>-x);
       appendTriangle(femaleSide,[femaleMouth[i],femaleBottom[n],femaleMouth[n]],inward);appendTriangle(femaleSide,[femaleMouth[i],femaleBottom[i],femaleBottom[n]],inward);
-      appendTriangle(maleSide,[maleTip.map((x,k)=>x),maleTip[n],maleTip[i]],axis);
-      appendTriangle(femaleSide,[femaleBottom.map((x,k)=>x),femaleBottom[i],femaleBottom[n]],normal);
+      appendTriangle(maleSide,[maleTipCenter,maleTip[n],maleTip[i]],axis);
+      appendTriangle(femaleSide,[femaleBottomCenter,femaleBottom[i],femaleBottom[n]],normal);
     }
     jointHoleRadii={male:maleRadius,female:femaleRadius,depth,segments:segmentsCount};
   };
