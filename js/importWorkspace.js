@@ -25,7 +25,7 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $ = id => document.getElementById(id);
-let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[];
+let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[], importController=null;
 let repairSession=null, repairPreview=null, repairGuidance=null, viewerTools=null, knowledgeBase=null, knowledgePersistence="memory", currentPatternAnalysis=null, repairDeltaGroup=null;
 const preview=$("preview");
 async function initViewer(){
@@ -117,7 +117,7 @@ function showMesh(mesh){
 }
 function showEmptyPreview(){clearRepairDeltaOverlay();if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
-function setImportProgress(progress,stage="",detail=""){const wrap=$("importProgressWrap");if(!wrap)return;wrap.hidden=progress===null;if(progress!==null){$("importProgress").value=Math.max(0,Math.min(100,progress));$("importProgressLabel").textContent=[stage,detail].filter(Boolean).join(" · ");}}
+function setImportProgress(progress,stage="",detail=""){const wrap=$("importProgressWrap");if(!wrap)return;wrap.hidden=progress===null;const cancel=$("cancelImport");if(cancel)cancel.hidden=progress===null||!busy;if(progress!==null){$("importProgress").value=Math.max(0,Math.min(100,progress));$("importProgressLabel").textContent=[stage,detail].filter(Boolean).join(" · ");}}
 function setGuidanceButtonsEnabled(enabled){
   for(const id of ["guidancePoint","guidancePath","guidanceContour","guidanceFinish","guidanceUndo","guidanceClear"])$(id).disabled=!enabled;
   $("guidanceGenerate").disabled=!enabled||!repairSession||!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
@@ -177,9 +177,9 @@ function renderChecks(checks,summary){
 }
 async function loadFile(file){
   if(!file||busy)return;
-  resetResults();busy=true;$("modelFile").disabled=true;setStatus("Háttérszálas fájlbeolvasás előkészítése…");setImportProgress(0,"Fájl ellenőrzése",file.name);
+  resetResults();busy=true;importController=new AbortController();$("modelFile").disabled=true;setStatus("Háttérszálas fájlbeolvasás előkészítése…");setImportProgress(0,"Fájl ellenőrzése",file.name);
   try{
-    const result=await importMeshInWorker(file,{tolerant:true},{onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
+    const result=await importMeshInWorker(file,{tolerant:true},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
     setGuidanceButtonsEnabled(!!viewerTools);renderGuidanceStatus(viewerTools?.getState());
     $("runDiagnostics").disabled=false;$("repairMesh").disabled=true;setImportProgress(100,"Import kész",file.name);setStatus((result.mesh.partial?"Részleges helyreállítás":"Sikeres import")+": "+file.name+" · indítsd el az ellenőrzést.",!!result.mesh.partial);
   }catch(error){resetResults();$("formatChip").textContent=error?.name==="AbortError"?"Megszakítva":"Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
@@ -465,6 +465,7 @@ $("exportStl").addEventListener("click",async()=>{
     setStatus("A javított "+extension.toUpperCase()+" letöltése elindult.");
   }catch(error){setStatus("Export hiba: "+error.message,true);$("exportStl").disabled=false;}
 });
+$("cancelImport").addEventListener("click",()=>{if(importController&&!importController.signal.aborted){$("cancelImport").disabled=true;setStatus("Import megszakítása folyamatban…");importController.abort();}});
 const modelFileInput=$("modelFile");
 modelFileInput.addEventListener("change",()=>{
   const file=modelFileInput.files?.[0]||null;
