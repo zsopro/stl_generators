@@ -5,7 +5,7 @@
  * the shape by collapsing edges and never merges vertices with different
  * normals, UVs, colors, or material semantics.
  */
-import { createGenericAsset } from "./genericAssetCore.js";
+import { createGenericAsset, validateGenericAsset } from "./genericAssetCore.js";
 
 const asArray = value => value == null ? null : Array.from(value);
 const point = (positions, index) => [positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]];
@@ -26,7 +26,9 @@ function attributeKey(mesh, vertex, tolerance) {
   return parts.join("|");
 }
 function faceKey(a,b,c,material) {
-  return [a,b,c].sort((x,y)=>x-y).join(",")+"|"+(material == null ? "" : material);
+  const rotations = [[a,b,c],[b,c,a],[c,a,b]].map(face=>face.join(","));
+  rotations.sort();
+  return rotations[0]+"|"+(material == null ? "" : material);
 }
 
 /**
@@ -42,7 +44,7 @@ export function optimizeGenericAsset(asset, {
   minimumDoubleAreaMm2 = 0,
   assetId = null
 } = {}) {
-  if (!asset || !Array.isArray(asset.meshes) || !asset.meshes.length) throw new TypeError("Érvényes Generic Asset szükséges.");
+  validateGenericAsset(asset);
   if (!Number.isFinite(weldToleranceMm) || weldToleranceMm < 0) throw new RangeError("A csúcsösszevonási tűrés nemnegatív, véges érték legyen.");
   if (!Number.isFinite(minimumDoubleAreaMm2) || minimumDoubleAreaMm2 < 0) throw new RangeError("A minimális kétszeres háromszögterület nemnegatív, véges érték legyen.");
 
@@ -101,12 +103,14 @@ export function optimizeGenericAsset(asset, {
     };
   });
 
+  const nonEmptyMeshes = meshes.filter(mesh => mesh.indices.length >= 3);
+  if (!nonEmptyMeshes.length) throw new Error("Az optimalizálás minden háromszöget eltávolítana; az eredeti modell változatlan maradt.");
   const result = createGenericAsset({
     id: assetId || `${asset.id}-optimized`,
     name: `${asset.name || "3D modell"} – optimalizált`,
     source: { ...(asset.source||{}), type: "optimized", sourceAssetId: asset.id },
     unit: asset.unit,
-    meshes,
+    meshes: nonEmptyMeshes,
     metadata: { ...(asset.metadata||{}), optimizationReport: report }
   });
   return Object.freeze({ asset: result, report: Object.freeze({ ...report }), changed: report.weldedVertices + report.removedDegenerateFaces + report.removedDuplicateFaces + report.removedUnusedVertices > 0 });
