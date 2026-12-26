@@ -12,7 +12,7 @@ function boundsFor(positions) {
   for(let i=0;i<positions.length;i+=3) for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
   return {min,max,size:max.map((v,i)=>v-min[i])};
 }
-function splitConnectedComponents(mesh) {
+export function splitMeshConnectedComponents(mesh) {
   const count=mesh.vertexCount,positions=mesh.positions;
   if(!Number.isInteger(count)||count<1||!positions||positions.length!==count*3)throw new Error("Invalid STL vertex buffer.");
   const parent=Array.from({length:count},(_,i)=>i);
@@ -80,9 +80,13 @@ export async function inspectImportedAssembly(file, imported, options={}) {
   if(signature.note)warnings.push(signature.note);
   let components=[];
   if(format==="stl") {
-    components=splitConnectedComponents(mesh);
-    if(components.length===1) components[0].name=file.name.replace(/\\.stl$/i,"")||"STL model";
-    if(components.length>1) warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
+    if(mesh.assemblySplitProcessed){
+      components=mesh.assemblyParts?.length?mesh.assemblyParts:[meshComponent(mesh,"model-1",file.name.replace(/\\.stl$/i,"")||"STL model")];
+    }else{
+      components=splitMeshConnectedComponents(mesh);
+      if(components.length===1)components[0].name=file.name.replace(/\\.stl$/i,"")||"STL model";
+    }
+    if(components.length>1)warnings.push(`STL connected-component separation found ${components.length} independent shells. STL itself does not store assembly hierarchy or part names.`);
   } else if((format==="3mf"||format==="gltf"||format==="glb"||format==="obj") && Array.isArray(mesh.assemblyParts) && mesh.assemblyParts.length) {
     components=mesh.assemblyParts;
   } else {
