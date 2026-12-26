@@ -246,3 +246,13 @@ Egy szakasz csak akkor jelölhető késznek, ha a kód, teszt, UI-integráció (
 - Javítva: a pipeline az összes explicit opciót továbbítja a plannernek, miközben a manifestben reprodukálhatóan rögzíti a fontos feldolgozási kapcsolókat, a stratégia nevét, a színezés erősségét, a védett pixelek számát és a színmaszk osztályait.
 - Új PHR-27 regressziós teszt ellenőrzi a stratégia és tónusopció átjutását, a manifestet és a három változatot.
 - A PHR-27 opciótovábbítási regresszióval bővített Photo Restoration Studio CI sikeresen lefutott a `55dca9a6e6dfcbf807649596e04e2af5d849cdfb` commiton (szintaxisellenőrzés és teljes `test:photo-restoration`).
+
+
+### 2026-12-26 – PHR-25 kézi színmaszk UI
+- Az eredeti kép előnézetén ecsetes kijelölés készült négy explicit osztályhoz: bőr, haj, ruházat, háttér.
+- Az ecsetméret állítható; a maszkok külön Uint8 maszkpufferekben tárolódnak, és a Worker üzenetben a teljes pipeline-hoz kerülnek.
+- A kézi maszk jelenléte automatikusan bekapcsolja a maszkalapú színezést, a globális heurisztikus színező helyett.
+- A felület egyértelműen jelzi, hogy a színezés becslés, és az objektumosztály kijelölését a felhasználó végzi.
+- Új regressziós teszt ellenőrzi a mask forwardingot, a manifest osztálylistáját és az A/B/C eredmények explicit becslés-státuszát.
+
+**Korlát:** az ecsetes UI első változata kör alakú festést támogat; radír, visszavonás, maszkfinomítás és színválasztó későbbi iteráció. A böngészős vizuális és mobil elfogadási teszt ettől még nem igazolt.
