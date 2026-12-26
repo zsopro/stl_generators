@@ -27,7 +27,8 @@ test("assembly 3MF package keeps selected parts as separate objects and build it
  assert.match(raw,/<object id="1" name="Part &lt;one&gt;"/);
  assert.match(raw,/<object id="3" name="Part two"/);
  assert.match(raw,/<item objectid="2"\/><item objectid="3"\/>/);
- assert.match(raw,/<basematerials id="2">/);\n assert.match(raw,/<base name="Red &amp; bright" displaycolor="#FF0000FF"\/>/);
+ assert.match(raw,/<basematerials id="2">/);
+ assert.match(raw,/<base name="Red &amp; bright" displaycolor="#FF0000FF"\/>/);
  assert.match(raw,/<vertex x="-1000\.00000" y="-3000\.00000" z="2000\.00000"\/>/);
  assert.match(raw,/<triangle v1="0" v2="2" v3="1" pid="2" p1="0"\/>/);
  assert.ok(result.warnings.some(x=>x.includes("csoportosítás")));
