@@ -23,6 +23,11 @@ export function evaluateAssessmentCalibration({
       ["minAccuracy", "minCriticalRecall", "minCriticalPrecision"].some(key => !Number.isFinite(limits[key]) || limits[key] < 0 || limits[key] > 1)) {
     throw new RangeError("A kalibrációs küszöbök érvénytelenek.");
   }
+  for (const [index, item] of cases.entries()) {
+    if (!Array.isArray(item.expectedCriticalFindingIds ?? []) || !Array.isArray(item.actualCriticalFindingIds ?? [])) {
+      throw new TypeError(`A referenciaeset ${index} kritikus finding ID mezői tömbök legyenek.`);
+    }
+  }
   let correct = 0, criticalTp = 0, criticalFp = 0, criticalFn = 0;
   for (const item of cases) {
     if (item.expectedStatus === item.actualStatus) correct++;
@@ -35,15 +40,16 @@ export function evaluateAssessmentCalibration({
   const criticalPrecision = criticalTp + criticalFp ? criticalTp / (criticalTp + criticalFp) : null;
   const criticalRecall = criticalTp + criticalFn ? criticalTp / (criticalTp + criticalFn) : null;
   const enoughSamples = cases.length >= limits.minSamples;
-  const qualityPass = accuracy !== null && accuracy >= limits.minAccuracy &&
-    (criticalRecall === null || criticalRecall >= limits.minCriticalRecall) &&
-    (criticalPrecision === null || criticalPrecision >= limits.minCriticalPrecision);
+  const hasCriticalGroundTruth = criticalTp + criticalFn > 0;
+  const qualityPass = accuracy !== null && accuracy >= limits.minAccuracy && hasCriticalGroundTruth &&
+    criticalRecall !== null && criticalRecall >= limits.minCriticalRecall &&
+    criticalPrecision !== null && criticalPrecision >= limits.minCriticalPrecision;
   return Object.freeze({
     schemaVersion: "qae-calibration-report-v1",
     profile: Object.freeze({ id: profileId, version: profileVersion }),
     dataset: Object.freeze({ id: datasetId, version: datasetVersion }),
     sampleCount: cases.length, correctCount: correct,
-    metrics: Object.freeze({ accuracy, criticalPrecision, criticalRecall, criticalTruePositive: criticalTp, criticalFalsePositive: criticalFp, criticalFalseNegative: criticalFn }),
+    metrics: Object.freeze({ accuracy, criticalPrecision, criticalRecall, criticalGroundTruthCount: criticalTp + criticalFn, criticalTruePositive: criticalTp, criticalFalsePositive: criticalFp, criticalFalseNegative: criticalFn }),
     thresholds: Object.freeze(limits),
     status: enoughSamples && qualityPass ? "candidate-pass" : "rejected",
     humanApprovalRequired: true,
