@@ -51,6 +51,11 @@ export function assessImageQuality(image, {
   const transparentRatio = total ? tone.transparentPixels / total : 0;
   const luminance = tone.luminance;
   const findings = [];
+  const profileConfigured = Object.keys(limits).length > 0;
+  if (!profileConfigured) findings.push({
+    id: "image.profile-thresholds-missing", category: "coverage", severity: "unknown", count: null,
+    message: "A mérési metrikák elkészültek, de profilküszöb nélkül nem adható képminőségi megfelelőségi státusz."
+  });
   if (!analyzed) findings.push({
     id: "image.no-visible-pixels", category: "coverage", severity: "high", count: null,
     message: "A képen nincs elemezhető, nem teljesen átlátszó pixel."
@@ -91,12 +96,12 @@ export function assessImageQuality(image, {
   return createAssessmentResult({
     assessmentId, generatedAt, domain: "image.raster", profileId: IMAGE_QUALITY_PROFILE_ID,
     source: { ...source, analyzer: "m06.image-analysis", analyzerVersion: analysis.version },
-    status: !analyzed ? "incomplete" : findings.length ? "warning" : "pass",
+    status: !analyzed || !profileConfigured ? "incomplete" : findings.some(item => item.severity !== "unknown") ? "warning" : "pass",
     metrics, findings,
     coverage: {
-      complete: analyzed > 0,
+      complete: analyzed > 0 && profileConfigured,
       performed: ["image.dimensions", "image.alpha-coverage", "image.luminance-distribution", "image.segmentation-statistics"],
-      skipped: analyzed ? [] : ["image.visible-pixel-analysis"],
+      skipped: [...(analyzed ? [] : ["image.visible-pixel-analysis"]), ...(profileConfigured ? [] : ["image.profile-threshold-evaluation"])],
       unsupported: ["image.sharpness", "image.blur", "image.noise", "image.local-contrast-map", "image.color-fidelity", "image.semantic-content"]
     },
     limitations: [
