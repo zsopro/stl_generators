@@ -70,6 +70,19 @@ function boundsOf(p){
   return {min,max,size:max.map((x,i)=>x-min[i])};
 }
 
+
+function heapPush(heap,item) {
+  let i=heap.length;heap.push(item);
+  while(i>0){const p=(i-1)>>1;if(heap[p].d<=item.d)break;heap[i]=heap[p];i=p;}
+  heap[i]=item;
+}
+function heapPop(heap) {
+  if(!heap.length)return null;
+  const root=heap[0],last=heap.pop();
+  if(heap.length){let i=0;while(true){let child=i*2+1;if(child>=heap.length)break;if(child+1<heap.length&&heap[child+1].d<heap[child].d)child++;if(heap[child].d>=last.d)break;heap[i]=heap[child];i=child;}heap[i]=last;}
+  return root;
+}
+
 export function growFaceRegion(topology, seedFaces, options={}) {
   const seeds=[...new Set(seedFaces.map(Number))].filter(i=>Number.isInteger(i)&&i>=0&&i<topology.faces.length);
   if(!seeds.length) return {faces:[],stopReasons:{},seedFaces:[]};
@@ -78,10 +91,10 @@ export function growFaceRegion(topology, seedFaces, options={}) {
   const materialAware=options.materialAware!==false, colorAware=options.colorAware===true;
   const allowedMaterials=options.allowedMaterials?new Set(options.allowedMaterials):null;
   const distance=new Float64Array(topology.faces.length);distance.fill(Infinity);
-  const queue=seeds.map(i=>({i,d:0}));for(const s of seeds)distance[s]=0;
+  const queue=[];for(const s of seeds){distance[s]=0;heapPush(queue,{i:s,d:0});}
   const selected=new Set(seeds),stopReasons={};
   while(queue.length){
-    queue.sort((a,b)=>a.d-b.d);const current=queue.shift(),face=topology.faces[current.i];
+    const current=heapPop(queue),face=topology.faces[current.i];
     for(const ni of topology.neighbors[current.i]){
       if(selected.has(ni))continue;
       const next=topology.faces[ni],angle=Math.acos(Math.max(-1,Math.min(1,dot(face.normal,next.normal))));
@@ -91,7 +104,7 @@ export function growFaceRegion(topology, seedFaces, options={}) {
       if(allowedMaterials&&!allowedMaterials.has(next.material)){stopReasons.materialFilter=(stopReasons.materialFilter||0)+1;continue;}
       const d=current.d+norm(sub(face.centroid,next.centroid));
       if(d>maxDistance){stopReasons.distance=(stopReasons.distance||0)+1;continue;}
-      distance[ni]=d;selected.add(ni);queue.push({i:ni,d});
+      distance[ni]=d;selected.add(ni);heapPush(queue,{i:ni,d});
     }
   }
   return {faces:[...selected].sort((a,b)=>a-b),seedFaces:seeds,stopReasons};
