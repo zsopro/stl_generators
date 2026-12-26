@@ -28,6 +28,25 @@ export function createAssetFromStudioModel(modelData, options = {}) {
   });
 }
 
+
+const UNIT_TO_MM = Object.freeze({
+  mm: 1, millimeter: 1, millimeters: 1,
+  cm: 10, centimeter: 10, centimeters: 10,
+  m: 1000, meter: 1000, meters: 1000,
+  in: 25.4, inch: 25.4, inches: 25.4,
+  ft: 304.8, foot: 304.8, feet: 304.8
+});
+
+function resolveMillimeterScale(sourceUnit, overrideUnit) {
+  const unit = String(overrideUnit || sourceUnit || "unknown").trim().toLowerCase();
+  if (unit === "unknown" || unit === "unspecified" || unit === "") {
+    return { unit: "unknown", scale: 1, assumed: true };
+  }
+  const scale = UNIT_TO_MM[unit];
+  if (!Number.isFinite(scale)) throw new Error(`Import adapter: unsupported source unit "${unit}".`);
+  return { unit, scale, assumed: false };
+}
+
 function normalizeVertexColors(colors) {
   if (colors == null) return null;
   const values = Array.from(colors, Number);
@@ -73,10 +92,17 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
   if (!mesh || !mesh.positions || !mesh.indices) {
     throw new TypeError("Import adapter: a positions/indices mesh is required.");
   }
+  const unit = resolveMillimeterScale(mesh.unit, options.unitOverride);
+  const positions = unit.scale === 1
+    ? mesh.positions
+    : Float32Array.from(mesh.positions, value => Number(value) * unit.scale);
+  const importWarnings = Array.isArray(mesh.importWarnings) ? [...mesh.importWarnings] : [];
+  if (unit.assumed) importWarnings.push("A forrás mértékegysége ismeretlen; a koordinátaértékeket mm-ként kezeltük. Gyártás előtt ellenőrizd a modell méretét.");
+  if (unit.scale !== 1) importWarnings.push(`A forrás koordinátái ${unit.unit} egységből milliméterre lettek konvertálva (${unit.scale}×).`);
   return createGenericAssetFromMesh({
     id: options.meshId || "imported-mesh",
     name: options.meshName || mesh.sourceName || "Imported mesh",
-    positions: mesh.positions,
+    positions,
     indices: mesh.indices,
     ...copyOptionalMeshAttributes(mesh),
     materials: mesh.materials || [],
@@ -85,7 +111,13 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
       format: mesh.format || "unknown",
       sourceName: mesh.sourceName || "",
       partial: mesh.partial === true,
-      importWarnings: Array.isArray(mesh.importWarnings) ? [...mesh.importWarnings] : [],
+      importWarnings,
+      sourceUnit: unit.unit,
+      unitScaleToMm: unit.scale,
+      assemblyParts: Array.isArray(mesh.assemblyParts) ? mesh.assemblyParts : [],
+      coordinateSystem: mesh.coordinateSystem || "unknown",
+      upAxis: mesh.upAxis || "unknown",
+      handedness: mesh.handedness || "unknown",
       textures: Array.isArray(mesh.textures) ? mesh.textures.map(texture => ({ ...texture })) : []
     }
   }, {
@@ -93,7 +125,7 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     name: options.name || mesh.sourceName || "Imported 3D asset",
     source: { type: "import", format: mesh.format || "unknown", sourceName: mesh.sourceName || "" },
     unit: "mm",
-    metadata: { adapter: "imported-mesh-v1", originalUnit: mesh.unit || "unknown", partial: mesh.partial === true }
+    metadata: { adapter: "imported-mesh-v1", originalUnit: unit.unit, unitScaleToMm: unit.scale, unitAssumed: unit.assumed, partial: mesh.partial === true }
   });
 }
 
