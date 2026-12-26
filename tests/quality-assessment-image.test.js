@@ -7,7 +7,9 @@ const image=(pixels,width=2,height=2)=>({width,height,data:new Uint8ClampedArray
 test("S2 Image QA reuses M06 tone and segmentation metrics without scoring",()=>{
  const result=assessImageQuality(image([[0,0,0],[255,255,255],[0,0,0],[255,255,255]]));
  assert.equal(result.domain,"image.raster");
- assert.equal(result.status,"pass");
+ assert.equal(result.status,"incomplete");
+ assert.equal(result.coverage.complete,false);
+ assert.ok(result.findings.some(x=>x.id==="image.profile-thresholds-missing"));
  assert.equal(result.metrics.widthPx,2);
  assert.equal(result.metrics.detectedRegions>=0,true);
  assert.equal(result.score,null);
