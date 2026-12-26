@@ -28,3 +28,14 @@ See the M10–M14 stage notes for supported geometry and acceptance boundaries.
 ## Modellbontó és összeállító
 
 Új, specifikációs állapotú modul a `model-splitting-studio/` könyvtárban. A részletes architektúrát, F0–F12 fejlesztési szakaszokat és fájlkapcsolatokat lásd a modul dokumentumaiban. A menü célhelye: Háló és nyomtatás-előkészítés → Modellbontó és összeállító. Még nem implementált funkció.
+
+
+## Modellbontó és összeállító
+
+- `model-splitting-studio.html` / `model-splitting-studio.js`: két külön Háló-kategóriás belépési mód közös munkafelülettel.
+- `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus topológia, régiónövesztés, geometriai/szín szerinti régiók, manuális kijelölés, vágásisík-klippelés, kötésterv, kalibráció, exploded transzform, alkatrészkinyerés és assembly manifest.
+- `model-splitting-studio/core/ModelSplittingController.js`: közös módvezérlés, brush, Undo/Redo, alkatrész- és összeállítási műveletek.
+- `js/genericAssetAdapters.js`: importált hálók generikus adatmodellre alakítása.
+- `js/threeViewport.js`: Generic Asset face-picking és nem destruktív kijelölési overlay.
+- `tests/model-splitting-core.test.js`, `tests/model-splitting-controller.test.js`, `tests/browser/model-splitting-acceptance.spec.js`: algoritmus-, vezérlő- és böngészős tesztek.
+- `.github/workflows/model-splitting-core.yml`: célzott algoritmusmag-CI.
