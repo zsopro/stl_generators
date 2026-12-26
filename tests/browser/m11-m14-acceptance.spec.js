@@ -614,3 +614,18 @@ test("C mesh optimizer generates selectable LODs and automatic screen-size mode"
  await expect(selector).toHaveValue("auto");
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C mesh optimizer exports a transparent multi-view impostor atlas",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ const obj="o impostor-fixture\nv 0 0 0\nv 10 0 0\nv 0 10 0\nf 1 2 3\n";
+ await page.locator("#optimizerFile").setInputFiles({name:"impostor-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#impostorButton")).toBeEnabled({timeout:30000});
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#impostorButton").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toBe("mesh-impostor-atlas.png");
+ await expect(page.locator("#optimizerStatus")).toContainText("Impostor atlas elkészült");
+ expect(pageErrors).toEqual([]);
+});
