@@ -564,6 +564,22 @@ test("C optimizer installs the captured impostor atlas as a directional runtime 
 });
 
 
+
+test("F SVG filled contours extrude to a closed colored Generic Asset",async({page})=>{
+ await page.goto("/mesh-optimizer.html");
+ const result=await page.evaluate(async()=>{
+  const {buildSvgExtrusionAsset}=await import("/js/imageSvgExtrusionBuilder.js");
+  const {validateClosedTriangleMesh}=await import("/js/parametric3d/geometryValidation.js");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20"><path d="M1 1H19V19H1Z" fill="#ff0000"/></svg>';
+  const built=buildSvgExtrusionAsset(svg,{thicknessMm:3});
+  const mesh=built.asset.meshes[0];
+  return {color:mesh.materials[0].color,thickness:built.report.thicknessMm,closed:validateClosedTriangleMesh(mesh).valid,triangles:mesh.indices.length/3};
+ });
+ expect(result.color).toBe("#FF0000");
+ expect(result.thickness).toBe(3);
+ expect(result.closed).toBe(true);
+ expect(result.triangles).toBeGreaterThan(10);
+});
 test("C optimizer remains usable without horizontal overflow on phone and tablet viewports",async({page})=>{
  for(const width of [360,768]){
   await page.setViewportSize({width,height:900});
