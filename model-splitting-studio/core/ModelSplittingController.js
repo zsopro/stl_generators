@@ -1,7 +1,8 @@
 import {
   analyzeMeshStructure, buildMeshTopology, growFaceRegion, segmentByGeometry,
   segmentByMaterial, combineRegions, editFaceSelection, extractFaceSubmesh,
-  buildSplitPlan, createExplodedTransforms, assessPartManufacturability
+  buildSplitPlan, createExplodedTransforms, assessPartManufacturability,
+  extractSplitPlanParts, createAssemblyManifest, validateAssemblyManifest
 } from "./modelSplittingCore.js";
 
 /** Shared controller for geometry and color splitting modes. */
@@ -27,6 +28,9 @@ export class ModelSplittingController {
   createRegionFromSelection(name){if(!this.selection.length)throw new Error("No faces selected.");this.commit();const r={id:"manual-region-"+(this.regions.length+1),label:name||"Manual part "+(this.regions.length+1),faces:[...this.selection]};this.regions.push(r);this.selection=[];return r;}
   extractRegion(regionId){const r=this.regions.find(x=>x.id===regionId);if(!r)throw new Error("Unknown region.");return extractFaceSubmesh(this.activeMesh,r.faces,r.label);}
   createPlan(options={}){this.commit();this.plan=buildSplitPlan(this.asset,{...options,mode:options.mode||this.mode,sourceRevision:this.revision});return this.plan;}
+  extractPlanParts(){if(!this.plan)throw new Error("Create a split plan before extracting parts.");return extractSplitPlanParts(this.asset,this.plan);}
+  createAssembly(joints=[]){const parts=this.extractPlanParts();return createAssemblyManifest(this.asset,parts,joints);}
+  validateAssembly(manifest){return validateAssemblyManifest(manifest);}
   setExplodedProgress(progress){this.explodedProgress=Math.max(0,Math.min(100,Number(progress)||0));return this.getExplodedTransforms();}
   getExplodedTransforms(options={}){return createExplodedTransforms(this.regions,this.explodedProgress,options);}
   assess(options={}){return assessPartManufacturability(this.activeMesh,options);}
