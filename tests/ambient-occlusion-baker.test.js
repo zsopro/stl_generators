@@ -27,3 +27,14 @@ test("AO baker validates UV2, samples and ray budget",()=>{
  assert.throws(()=>bakeAmbientOcclusionLightmap(mesh,{samples:2}),/samples/);
  assert.throws(()=>bakeAmbientOcclusionLightmap(mesh,{maxRayTriangleTests:0}),/maxRayTriangleTests/);
 });
+
+test("AO budget exhaustion leaves unprocessed vertices neutral and validates indices",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0, 0,0,1],indices:[0,1,2],uv2:[0,0,1,0,0,1,.5,.5]};
+ const result=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:1,paddingPixels:0});
+ assert.equal(result.report.complete,false);
+ assert.equal(result.report.processedVertices,0);
+ assert.equal(result.report.unprocessedVertices,4);
+ assert.ok(Array.from(result.data).length>0);
+ assert.throws(()=>bakeAmbientOcclusionLightmap({...mesh,indices:[0,1,9]}),/invalid triangle index/);
+ assert.throws(()=>bakeAmbientOcclusionLightmap({...mesh,positions:[0,0,0,NaN,0,0,0,1,0,0,0,1]}),/positions must be finite/);
+});
