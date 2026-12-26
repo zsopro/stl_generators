@@ -1,5 +1,5 @@
 /* Platform Shell – shared navigation geometry and interaction states. */
-.studio-site-header { position:sticky; top:0; z-index:var(--ds-z-header); }
+.studio-site-header { position:static; z-index:auto; }
 .studio-site-header .studio-brand:focus-visible,
 .studio-site-header button:focus-visible,
 .app-menu-drawer button:focus-visible { outline:2px solid var(--ds-brand-accent); outline-offset:3px; }
@@ -10,9 +10,16 @@
 .studio-nav { min-width:0; }
 .studio-nav a,.studio-nav button { white-space:nowrap; }
 @media (max-width:900px) {
-  .studio-site-header { position:sticky; top:0; }
+  .studio-site-header { position:static; }
   .app-menu-drawer { overscroll-behavior:contain; padding-bottom:max(18px,env(safe-area-inset-bottom)); }
 }
 @media (min-width:901px) {
   .app-menu-backdrop,.app-menu-drawer { display:none !important; }
+}
+
+
+/* Navigation headers participate in normal document flow: the header and
+   category/tool list scroll together instead of content sliding underneath. */
+.studio-site-header,.category-topbar,.pm-header,[data-platform-header]{
+ position:static!important;top:auto!important;z-index:auto!important;
 }
