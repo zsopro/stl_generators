@@ -63,14 +63,14 @@
 
 ## D. Textúra- és anyagfeldolgozás
 
-**Tervezett hely:** Műhely → Textúrák. Ezt a kategóriát nem szabad más főmenübe szétszórni.
+**Tervezett hely:** Műhely → Textúrák. Ezt a kategóriát nem szabad más főmenübe szétszórni. Az UV0 alapdiagnosztika algoritmusa már megvan a `js/texture/uvToolkit.js` modulban, de még nincs felhasználói felületre kötve; az UV unwrap/atlasz/UV2 és baked lighting nem kész.
 
 | Funkció | Forrás / bizonyíték | Állapot |
 |---|---|---|
 | Anyag- és színadatok kezelése | Generic Asset / glTF adapterek és viewer oldali anyagok | Részleges |
 | Raszterképek feldolgozása | `js/image/imagePipeline.js` | Működő alap, képelőkészítésre |
 | Textúra-atlasz, UV island packing | nincs igazolt komplett atlasz/packing modul | Hiányzik |
-| UV overlap, padding/bleeding vizsgálat | nincs igazolt UV audit pipeline | Hiányzik |
+| UV0 buffer, tartomány és degenerált UV-háromszög vizsgálat | `js/texture/uvToolkit.js`, `tests/uv-toolkit.test.js` | Első diagnosztikai alap elkészült; szigetátfedés, padding és bleeding továbbra sem támogatott |
 | Normal map, AO textúra | nincs igazolt komplett textúrageneráló workflow | Hiányzik |
 | Baked Lighting / Lightmap Baker, UV2, GLB + PNG | nincs igazolt teljes implementáció | Hiányzik |
 | Anyagkönyvtár és textúra-optimalizáló UI | katalógusban tervezett, önálló működő eszköz nincs igazolva | Hiányzik |
