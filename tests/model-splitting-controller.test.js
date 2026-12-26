@@ -6,7 +6,7 @@ const mesh={id:"m",positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],tri
 const asset=createGenericAssetFromMesh(mesh);
 test("controller shares geometry/color modes and manual tools",()=>{
  const c=new ModelSplittingController(asset);assert.equal(c.setMode("color"),"color");assert.equal(c.suggest().length,2);
- c.setMode("manual");const r=c.brush([0],{maxAngleDegrees:180});assert.deepEqual(r.selection,[0,1]);
+ c.setMode("manual");const r=c.brush([0],{maxAngleDegrees:180,materialAware:false});assert.deepEqual(r.selection,[0,1]);
  const region=c.createRegionFromSelection("whole");assert.equal(c.extractRegion(region.id).meshes[0].indices.length,6);
 });
 test("controller undo and redo restore selections",()=>{
