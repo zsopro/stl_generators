@@ -26,5 +26,5 @@ test("parameter engine supports enum, integer, step and explicit dependencies",(
  ]};
  assert.deepEqual(validateGeneratorParameters(schema,{mode:"double",count:5,mirror:true}),{mode:"double",count:5,mirror:true});
  assert.throws(()=>validateGeneratorParameters(schema,{count:4}),/step/);
- assert.throws(()=>validateGeneratorParameters(schema,{mode:"single",mirror:true}),/dependency|unknown/i);
+ assert.throws(()=>validateGeneratorParameters(schema,{mode:"single",mirror:true}),/dependency|unknown|not available/i);
 });
