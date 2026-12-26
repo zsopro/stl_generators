@@ -105,11 +105,11 @@ test("joint planner applies independent pin and hole compensation",()=>{
 });
 
 test("plane split generates a real round pin and blind female socket as watertight solids",()=>{
- const joint=core.planJoint("round_pin",{diameter:5,clearance:0.2,depth:3});
+ const joint=core.planJoint("round_pin",{diameter:0.5,clearance:0.02,depth:0.3});
  const result=core.splitMeshByPlane(cubeMesh(),{normal:[1,0,0],offset:0.5,joint});
  assert.equal(result.watertight,true);
  assert.equal(result.jointGeometry.type,"round_pin");
- assert.equal(result.jointGeometry.depth,3);
+ assert.equal(result.jointGeometry.depth,0.3);
  assert.equal(core.assessPartManufacturability(result.positive.meshes[0]).boundaryEdgeCount,0);
  assert.equal(core.assessPartManufacturability(result.negative.meshes[0]).boundaryEdgeCount,0);
 });
