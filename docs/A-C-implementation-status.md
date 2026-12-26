@@ -51,11 +51,11 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
 - A közös ThreeViewport képernyőtér-alapú LOD-váltása implementált; az instancing és draw-call optimalizáció még nincs integrálva. A 3D Optimalizáló saját nézetében szintén van automatikus képernyőméret-alapú választás.
 - `meshImpostorBaker.js`: 4–32 nézetes, Fibonacci-gömb mintavételezésű átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből; az azimutális és elevációs irányok a teljes gömböt lefedik. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít. Runtime billboard/depth/normal impostor és automatikus LOD-impostor csere még nincs.
-- Nagy hálókra vonatkozó memória- és teljesítménybenchmark még szükséges.
+- `js/meshWorkingSetBenchmark.js`: a forrás és a generált LOD assetek CPU pufferigényét pontosan (typed array esetén), a GPU feltöltési és ideiglenes másolatokat becsléssel összesíti. A Mesh Optimizer LOD-generálás után megjeleníti a becsült csúcsterhelést. Ez determinisztikus pufferbecslés, nem valós eszköz-RAM/VRAM mérés; böngészőfolyamat- és driver-szintű memória benchmark továbbra is szükséges.
 
 ## Tesztelés és T14
 
-A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A `mesh-lod-runtime.test.js` a world-distance és képernyőtér-alapú távolságküszöböket is ellenőrzi. A QAE Mesh Repair v5 már a nyomtathatósági elővizsgálat előtte/utána eredményét is összekapcsolja és megjeleníti a diagnosztikai panelen. Ismeretlen egység esetén a nyomtathatósági státusz `incomplete`. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
+A `tests/mesh-working-set-benchmark.test.js` ellenőrzi a CPU/GPU pufferbecslést és a méretformázást. A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A `mesh-lod-runtime.test.js` a world-distance és képernyőtér-alapú távolságküszöböket is ellenőrzi. A QAE Mesh Repair v5 már a nyomtathatósági elővizsgálat előtte/utána eredményét is összekapcsolja és megjeleníti a diagnosztikai panelen. Ismeretlen egység esetén a nyomtathatósági státusz `incomplete`. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
 
 A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott teszteket igazolja. A Bambu Studio kompatibilitás, a fizikai nyomtatás, a valós lézergép és a nagy modellre vonatkozó eszközprofilos teljesítményteszt külön elfogadási környezetet igényel.
 
