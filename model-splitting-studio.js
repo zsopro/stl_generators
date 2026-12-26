@@ -54,7 +54,7 @@ $("viewer").addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};})
 $("viewer").addEventListener("pointerup",e=>{
  if(!controller||cutResult||Number($("explode").value)>0||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}down=null;
  const hit=viewer.pickFaceFromClientPoint(e.clientX,e.clientY);if(!hit)return;
- try{const result=controller.brush([hit.faceIndex],{maxAngleDegrees:Number($("angle").value),maxGeodesicDistance:Number($("distance").value)||Infinity,materialAware:$("materialAware").checked,operation:$("selectionOperation").value});
+ try{const result=controller.brush([hit.faceIndex],{maxAngleDegrees:Number($("angle").value),maxGeodesicDistance:Number($("distance").value)||Infinity,materialAware:$("materialAware").checked,colorAware:controller.mode==="color"||controller.mode==="combined",operation:$("selectionOperation").value});
  viewer.setFaceSelectionOverlay(hit.meshId,result.selection);setEnabled();status("Ecsetkijelölés: "+result.selection.length+" háromszög. Megállási okok: "+JSON.stringify(result.stopReasons));
  }catch(error){status("Kijelölési hiba: "+error.message,"ms-warning");}
 });
