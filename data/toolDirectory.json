@@ -243,18 +243,11 @@
           "status": "planned"
         },
         {
-          "id": "ai-model-splitting",
-          "label": "Geometriai modellbontás",
-          "desc": "Forma, topológia és szerkezet szerinti algoritmikus bontás; közös intelligens ecsettel és manuális javítással.",
+          "id": "model-splitting-studio",
+          "label": "Modellbontó és összeállító",
+          "desc": "Egy közös munkafelület geometriai és színalapú bontással, intelligens kijelöléssel, illesztéstervezéssel és gyártási ellenőrzéssel.",
           "status": "live",
-          "href": "model-splitting-studio.html?mode=geometry"
-        },
-        {
-          "id": "ai-color-separation",
-          "label": "Színalapú modellbontás (AMS / No AMS)",
-          "desc": "Szín- és anyagrégiók szerinti bontás és egyfejes nyomtatásra előkészítés; közös intelligens ecsettel és manuális javítással.",
-          "status": "live",
-          "href": "model-splitting-studio.html?mode=color"
+          "href": "model-splitting-studio.html"
         }
       ]
     },
