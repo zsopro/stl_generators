@@ -76,6 +76,17 @@ addBuiltIn({
   engine: "threejs-keychain", assetAdapter: "three-object-v1"
 });
 
+function weldPrimitiveGeometry(geometry){
+ const positions=[],indices=[],lookup=new Map();
+ for(const sourceIndex of geometry.indices){
+  const point=[geometry.positions[sourceIndex*3],geometry.positions[sourceIndex*3+1],geometry.positions[sourceIndex*3+2]];
+  const key=point.map(value=>Math.round(Number(value)*1e6)).join(":");
+  let target=lookup.get(key);
+  if(target===undefined){target=positions.length/3;lookup.set(key,target);positions.push(...point);}
+  indices.push(target);
+ }
+ return {positions:Float32Array.from(positions),indices:Uint32Array.from(indices)};
+}
 const primitiveSchemas={
  "parametric-box":{version:1,parameters:[
   {key:"widthMm",label:"Szélesség",type:"number",min:1,max:1000,default:20,unit:"mm"},
@@ -103,7 +114,7 @@ for(const [id,parameterSchema] of Object.entries(primitiveSchemas)){
  const type=id.slice("parametric-".length);
  addBuiltIn({id,labelKey:"generator."+type,settingsTitleKey:"generator."+type,
   capabilities:["parametric-geometry","mesh","stl","3mf"],parameterSchema,engine:"primitive-geometry-v1",assetAdapter:"generic-asset-v1",
-  buildAsset(input={}){const values=validateGeneratorParameters(parameterSchema,input);const geometry=buildPrimitiveGeometry(type,values);
+  buildAsset(input={}){const values=validateGeneratorParameters(parameterSchema,input);const geometry=weldPrimitiveGeometry(buildPrimitiveGeometry(type,values));
    return createGenericAsset({id:"generated-"+type,name:type[0].toUpperCase()+type.slice(1),source:{type:"parametric-generator",generatorId:id,contractVersion:1},unit:"mm",
     meshes:[{id:type,name:type,positions:geometry.positions,indices:geometry.indices,metadata:{generatorId:id,parameters:values}}],metadata:{generatorId:id,parameters:values}});
   }
