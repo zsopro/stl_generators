@@ -240,3 +240,12 @@ Ez a kódregressziós elfogadási kapu zöld. A felhasználói böngészős tesz
 **[TESZT BEKÖTVE]** Új `quality-assessment-orchestrator` teszt a `test:qae` futás része. A GitHub Actions teljes projektregresszióját még ellenőrizni kell.
 
 **Státuszkorrekció:** S0 audit/elfogadás továbbra sincs teljesítve, S1 csak részben valósult meg. Következő kapu: M06–M09 tényleges API-audit, majd a profilregiszter, teljes szerződéses hibamodell és Core elfogadási tesztek. A pontozás és kalibráció addig nem kapcsolható be.
+
+
+## 11. 2026-12-26 – S1 profilregiszter (megvalósított, CI-függő)
+
+- Verziózott profilregiszter készült explicit regisztrációval és immutable profilobjektumokkal.
+- A profilregiszter kizárólag `uncalibrated` profilokat enged, `scoreEnabled` mindig false; a pontozási funkció nem aktiválható ezen a rétegen.
+- Az orchestrator a megadott profilregiszterből oldja fel a verziót, és domain-eltérésnél elutasítja a futást.
+- Új profilregiszter teszt bekerült a QAE tesztparancsba és a CI path triggerbe.
+- **Elfogadási állapot:** kód megvalósítva, automatizált CI elfogadás még nincs igazolva. Az S1 további részei – egységes bizonyíték-/kockázatmodell, futásazonosító tartós tárolása, API kompatibilitási szerződések – hátravannak.
