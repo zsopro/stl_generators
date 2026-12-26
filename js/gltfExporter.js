@@ -36,7 +36,7 @@ function buildScene(THREE, asset) {
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(source.positions, 3));
     if (source.normals) geometry.setAttribute("normal", new THREE.Float32BufferAttribute(source.normals, 3));
     else geometry.computeVertexNormals();
-    if (source.uvs) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(source.uvs, 2));
+    if (source.uvs) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(source.uvs, 2));\n    if (source.uv2) geometry.setAttribute("uv1", new THREE.Float32BufferAttribute(source.uv2, 2));
     if (source.vertexColors) {
       const rgb = new Uint8Array((source.positions.length / 3) * 3);
       const channels = source.vertexColors.length / (source.positions.length / 3);
