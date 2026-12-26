@@ -18,6 +18,8 @@ test("Parametric 3D Studio supports viewport, editing, history and real STL expo
   page.on("pageerror",error=>pageErrors.push(error.message));
   await page.goto("/parametric-3d-studio.html");
   await expect(page.locator("#parametricViewport canvas")).toBeVisible({ timeout: 60000 });
+  // Canvas visibility precedes the end of bootstrap; wait until event handlers and export UI are bound.
+  await page.waitForFunction(() => typeof window.parametric3DStudio?.getScene === "function", null, { timeout: 60000 });
   await expect(page.locator("#viewportLoading")).toHaveCount(0);
   await expect(page.locator("#viewHomeBtn")).toBeVisible();
   await page.locator('[data-add-shape="box"]').click();
