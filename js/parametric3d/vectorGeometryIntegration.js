@@ -119,11 +119,16 @@ export async function addParametricBooleanResult(scene,objectIds,operation,{id,n
 }
 
 import { buildLoftMesh, buildSweepMesh } from "./sweepLoft.js";
-function vectorProfileRings(profile) {
+function vectorProfileRings(profile,{stableAcrossStations=false}={}) {
+  const roleCounts=new Map(),ids=profile.ringMap.map(ring=>{
+    const count=(roleCounts.get(ring.role)||0)+1;roleCounts.set(ring.role,count);
+    return stableAcrossStations?`${ring.role}-${count}`:`${ring.objectId}:${ring.ringId}`;
+  });
+  const sourceToStableId=new Map(profile.ringMap.map((ring,index)=>[`${ring.objectId}:${ring.ringId}`,ids[index]]));
   return profile.ringMap.map((ring,index)=>({
-    id:`${ring.objectId}:${ring.ringId}`,
+    id:ids[index],
     role:ring.role,
-    parentRingId:ring.parentRingId==null?null:`${ring.objectId}:${ring.parentRingId}`,
+    parentRingId:ring.parentRingId==null?null:(stableAcrossStations?sourceToStableId.get(`${ring.objectId}:${ring.parentRingId}`):`${ring.objectId}:${ring.parentRingId}`),
     points:profile.contours[index].map(point=>[point[0],point[1]])
   }));
 }
@@ -132,7 +137,7 @@ export function loftVectorProfilesToScene(sectionSources,{scene=null,id,name="Ve
   if(!Array.isArray(sectionSources)||sectionSources.length<2)throw new Error("M13: a lofthoz legalább két vektorprofil-szakasz szükséges.");
   const sections=sectionSources.map((source,index)=>{
     const profile=createVectorProfile(source.documentOrEngine,{objectIds:source.objectIds,transform:source.transform,name:source.name||`Loft section ${index+1}`});
-    return {profile,rings:vectorProfileRings(profile),position:source.position||[0,0,index*10],rotationDeg:source.rotationDeg||0};
+    return {profile,rings:vectorProfileRings(profile,{stableAcrossStations:true}),position:source.position||[0,0,index*10],rotationDeg:source.rotationDeg||0};
   });
   const geometry=buildLoftMesh(sections);
   const sourceObjectIdsByStation=sections.map(section=>section.profile.provenance.sources.map(source=>source.objectId));
