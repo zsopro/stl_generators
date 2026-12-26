@@ -110,9 +110,9 @@ async function optimize(action="cleanup"){
   for(const id of ["optimizeButton","decimateButton","lodButton","openExportManagerBtn"])$(id).disabled=true;
   setStatus(action==="decimate"?"Háttérszál: korlátozott geometriai decimálás…":action==="generate-lods"?"Háttérszál: három LOD-szint generálása…":"Háttérszál: attribútumkímélő hálótisztítás…");
   try{
+    optimizationController=new AbortController();
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
     const options=action==="decimate"?{targetRatio:.5,maxErrorMm:.05}:action==="generate-lods"?{levels:[{id:"lod1",targetRatio:.75,maxErrorMm:.025},{id:"lod2",targetRatio:.5,maxErrorMm:.05},{id:"lod3",targetRatio:.25,maxErrorMm:.1}]}:{};
-    optimizationController=new AbortController();
     const result=await optimizeInWorker(sourceAsset,action,options,{signal:optimizationController.signal,onProgress:message=>setStatus(message.message||"Háttérfeldolgozás: "+message.progress+"%")});
     if(action==="generate-lods"){
       lodLevels=result.levels;
