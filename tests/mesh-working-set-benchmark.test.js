@@ -18,3 +18,23 @@ test("working-set estimator validates multipliers and formats readable byte unit
  assert.equal(formatWorkingSetBytes(1024),"1.00 KiB");
  assert.equal(formatWorkingSetBytes(1024*1024),"1.00 MiB");
 });
+
+test("browser device benchmark measures mesh throughput and reports optional capabilities",async()=>{
+ const {benchmarkMeshAsset}=await import("../js/meshWorkingSetBenchmark.js");
+ let clock=0,yields=0;
+ const result=await benchmarkMeshAsset(asset(),{iterations:1,chunkVertices:1024,now:()=>{clock+=2;return clock;},yieldControl:async()=>{yields++;},
+  navigatorRef:{hardwareConcurrency:8,deviceMemory:4},performanceRef:{memory:{usedJSHeapSize:1000,jsHeapSizeLimit:4000}}});
+ assert.equal(result.measurement,"browser-runtime-mesh-scan");
+ assert.equal(result.scannedVertices,3);
+ assert.equal(result.scannedTriangles,1);
+ assert.equal(result.device.hardwareConcurrency,8);
+ assert.equal(result.device.deviceMemoryGiB,4);
+ assert.equal(result.device.jsHeapUsedBytes,1000);
+ assert.ok(yields>=2);
+});
+test("browser device benchmark supports cancellation and validates settings",async()=>{
+ const {benchmarkMeshAsset}=await import("../js/meshWorkingSetBenchmark.js");
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(benchmarkMeshAsset(asset(),{signal:controller.signal,chunkVertices:1024}),{name:"AbortError"});
+ await assert.rejects(benchmarkMeshAsset(asset(),{iterations:0}),/iterations/);
+});
