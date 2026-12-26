@@ -67,3 +67,11 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 4. C decimálás további geometriai hibamérése és UI-szintű LOD-eredményválasztás.
 5. A–C browser acceptance, mobil/érintés és nagy háló tesztek.
 6. T14 teljes regresszió, Bambu Studio és gyártási elfogadás.
+
+
+## C – Impostor generálás kiegészítés
+
+- `js/meshImpostorBaker.js` determinisztikus, 4–32 nézetes, átlátszó PNG sprite-atlasz rögzítést kínál meglévő Three.js Object3D-ből.
+- Mesh Optimizer UI 8 nézetes atlaszt exportál letölthető PNG-ként, a jelentésben forrás bounding box és atlasz-paraméterek.
+- Tesztek: `tests/mesh-impostor-baker.test.js` (nézetirányok), valamint M14 browser exportteszt.
+- Korlát: ez offline atlasz-generálás; nincs depth/normal impostor, runtime billboard csere vagy automatikus távolság-alapú impostor kiválasztás.
