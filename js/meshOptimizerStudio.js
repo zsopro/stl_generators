@@ -247,7 +247,7 @@ $("lodLevelSelect").addEventListener("change",()=>{
  const value=$("lodLevelSelect").value;
  if(value==="auto"){autoLod=true;if(!runtimeLod)renderRuntimeLods(sourceAsset,lodLevels,{fitCamera:false});activeLodId=null;selectAutomaticLod();return;}
  autoLod=false;const level=lodLevels.find(item=>item.id===value);if(!level)return;
- activeLodId=level.id;optimizedAsset=level.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Kézi LOD: "+level.id);renderReport(level.report);
+ activeLodId=level.id;optimizedAsset=level.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Kézi LOD: "+level.id);renderReport(level.report);setStatus("Kiválasztott LOD: "+level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög. Ez a szint kerül exportálásra.");
 });
 
 $("impostorButton").addEventListener("click",async()=>{
