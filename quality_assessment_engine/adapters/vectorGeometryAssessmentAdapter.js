@@ -13,7 +13,9 @@ export function assessVectorGeometry(documentOrEngine, {
 } = {}) {
   let profile;
   try {
-    profile = createVectorProfile(documentOrEngine, { objectIds, name: "QAE vector geometry audit" });
+    const document = typeof documentOrEngine?.getDocument === "function" ? documentOrEngine.getDocument() : documentOrEngine;
+    const allObjectIds = objectIds ?? (Array.isArray(document?.objects) ? document.objects.map(object => object.id) : null);
+    profile = createVectorProfile(documentOrEngine, { objectIds: allObjectIds, name: "QAE vector geometry audit" });
   } catch (error) {
     return createAssessmentResult({
       assessmentId, generatedAt, domain: "geometry.vector", profileId: VECTOR_GEOMETRY_PROFILE_ID,
