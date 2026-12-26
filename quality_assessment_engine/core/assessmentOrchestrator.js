@@ -3,6 +3,7 @@
  */
 import { createAssessmentResult } from "./assessmentResult.js";
 import { createAssessmentContext } from "./assessmentContext.js";
+import { normalizeAssessmentFinding } from "./assessmentFinding.js";
 import { validateAssessmentRequest, assertAssessmentResult } from "../api/assessmentContracts.js";
 
 function statusFor(results, failed) {
@@ -29,7 +30,8 @@ export async function runAssessment(request = {}, { profileRegistry } = {}) {
   for (const check of checks) {
     try {
       const result = assertAssessmentResult(await check.run(Object.freeze({ ...context, checkId: check.id })));
-      results.push(result);
+      const normalizedFindings = result.findings.map(finding => normalizeAssessmentFinding(finding, { category: "quality" }));
+      results.push({ ...result, findings: normalizedFindings });
     } catch (error) {
       failures.push({ id: check.id, message: error instanceof Error ? error.message : "Ismeretlen ellenőrzési hiba." });
     }
