@@ -729,3 +729,16 @@ test("M14 generator parameter schema drives conditional controls and validated u
  expect(result.hasMirror).toBe(false);expect(result.twoSided).toBe(false);
  expect(result.valid).toBe(false);expect(result.changeCount).toBe(1);
 });
+
+test("M14 3D optimizer imports a large-model fixture in the shared background worker",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ const binary=Buffer.alloc(134);binary.write("M14 optimizer worker fixture",0,"ascii");binary.writeUInt32LE(1,80);
+ [0,0,1,0,0,0,10,0,0,0,10,0].forEach((value,index)=>binary.writeFloatLE(value,84+index*4));binary.writeUInt16LE(0,132);
+ await page.goto("/mesh-optimizer.html");
+ await page.locator("#optimizerFile").setInputFiles({name:"m14-optimizer-worker.stl",mimeType:"model/stl",buffer:binary});
+ await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
+ await expect(page.locator("#optimizerProgressWrap")).toBeHidden();
+ await expect(page.locator("#optimizeButton")).toBeEnabled();
+ await expect(page.locator("#vertexCount")).toHaveText("3");
+ expect(pageErrors).toEqual([]);
+});
