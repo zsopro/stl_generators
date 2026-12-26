@@ -74,3 +74,21 @@ test("blocking findings remain visible when another check is incomplete", async 
   assert.equal(result.coverage.complete, false);
   assert.ok(result.findings.some(item => item.severity === "critical"));
 });
+
+test("orchestrator resolves exact versions from the profile registry", async () => {
+  const { createAssessmentProfileRegistry } = await import("../quality_assessment_engine/core/assessmentProfileRegistry.js");
+  const registry = createAssessmentProfileRegistry();
+  registry.register({
+    id: "mesh.basic", version: 3, domain: "geometry.mesh", label: "Basic mesh",
+    supportedChecks: ["topology"]
+  });
+  const result = await runAssessment({
+    domain: "geometry.mesh", profileId: "mesh.basic",
+    checks: [{ id: "topology", run: async () => passing() }]
+  }, { profileRegistry: registry });
+  assert.equal(result.profile.version, 3);
+  assert.throws(() => runAssessment({
+    domain: "image.raster", profileId: "mesh.basic",
+    checks: [{ id: "topology", run: async () => passing() }]
+  }, { profileRegistry: registry }), /domainje/);
+});
