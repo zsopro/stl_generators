@@ -3,7 +3,7 @@
  * Cross-section topology is preserved between stations; earcut triangulates
  * end caps including holes. Every result is checked as a closed manifold mesh.
  */
-import earcut from "earcut";
+import earcut from "../vendor/earcut.js";
 import { validateClosedTriangleMesh } from "./geometryValidation.js";
 
 const EPS=1e-9,clone=value=>JSON.parse(JSON.stringify(value));
