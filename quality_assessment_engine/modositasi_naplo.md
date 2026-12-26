@@ -100,3 +100,12 @@
 - Ez környezeti/konfigurációs blokkoló hiba volt; a tesztfuttatás és az exportvalidáció el sem indult, ezért az eredmény nem minősíthető kódteszt-hibának vagy sikeres tesztnek.
 - A feature ág aktuálisan olvasható `package.json` tartalma JSON-ként parse-olható, és a `test:qae` script tartalmazza az új orchestrator tesztet.
 - Új CI futtatást indítunk a friss ági állapotra. A sikeres elfogadást csak a futás befejezése és logellenőrzése után lehet rögzíteni.
+
+
+## 2026-12-26 – S1 verziózott profilregiszter
+
+- Létrejött a `core/assessmentProfileRegistry.js`: explicit regisztráció, profilazonosító/verzió szerinti lekérés, domain szerinti listázás, duplikált verziók tiltása és immutable profiladat.
+- Az S1 profil kötelezően azonosítja a domaint és a verziót; a profilregiszter minden regisztrált profilt `uncalibrated` és `scoreEnabled: false` állapotban tart. A regisztráció nem engedélyez pontozást.
+- Az `assessmentOrchestrator` opcionális regiszterrel pontos profilverziót old fel, és elutasítja a domain-eltérést.
+- Új `quality-assessment-profile-registry.test.js`; az orchestrator teszt bővült verziófeloldással és domain-eltérés ellenőrzéssel. A `test:qae` és a QAE workflow path trigger is tartalmazza az új tesztet.
+- A legutóbbi CI futás a `package.json` JSON parse hibája miatt még a tesztfuttatás előtt leállt. A javított aktuális fájlállapot teljes CI-ellenőrzése folyamatban; S1 nem tekinthető elfogadottnak.
