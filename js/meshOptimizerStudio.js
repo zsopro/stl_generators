@@ -14,7 +14,7 @@ let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsse
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
-function disposeObject(root){root?.traverse?.(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose?.());else object.material?.dispose?.();});}
+function disposeObject(root){root?.traverse?.(object=>{object.geometry?.dispose?.();if(object===runtimeImpostor?.sprite)return;if(Array.isArray(object.material))object.material.forEach(m=>m.dispose?.());else object.material?.dispose?.();});}
 function initViewer(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111d);
   camera=new THREE.PerspectiveCamera(42,1,.01,1e7);camera.position.set(100,-130,100);
@@ -23,7 +23,7 @@ function initViewer(){
   scene.add(new THREE.HemisphereLight(0xffffff,0x26354a,2));
   const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(80,-100,130);scene.add(key);
   const grid=new THREE.GridHelper(200,20,0x40516a,0x26364b);grid.rotation.x=0;scene.add(grid);
-  const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+  const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);updateRuntimeLodDistances();};
   new ResizeObserver(resize).observe(viewport);resize();
   const animate=()=>{requestAnimationFrame(animate);controls.update();if(autoLod)selectAutomaticLod();runtimeLod?.update(camera);updateRuntimeImpostorFrame();renderer.render(scene,camera);};animate();
 }
