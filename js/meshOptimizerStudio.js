@@ -194,7 +194,7 @@ async function loadFile(file){
   try{
     const imported=await importMeshInWorker(file,{}, {signal:importController.signal,onProgress:message=>{$("optimizerProgress").value=message.progress??0;$("optimizerProgressLabel").textContent=[message.stage,message.detail].filter(Boolean).join(" · ");setStatus((message.stage||"Importálás")+" · "+(message.progress??0)+"%");}});importedMesh=imported.mesh;
     sourceAsset=createAssetFromImportedMesh(importedMesh,{id:"optimizer-source",name:file.name});
-    renderAsset(sourceAsset);updateCounts(sourceAsset,"Betöltve");
+    renderAsset(sourceAsset);updateCounts(sourceAsset,"Betöltve");$("optimizerReport").replaceChildren();renderWorkingSetEstimate();
     const notes=imported.warnings?.length?" Figyelmeztetés: "+imported.warnings.join(" "):"";
     setStatus("Sikeres import: "+file.name+"."+notes);
     $("optimizeButton").disabled=false;$("decimateButton").disabled=false;$("lodButton").disabled=false;
@@ -221,7 +221,7 @@ async function optimize(action="cleanup"){
     }else{
       lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").value="";
       optimizedAsset=result.asset;renderAsset(optimizedAsset);
-      updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
+      updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);renderWorkingSetEstimate();
       setStatus(action==="decimate"?"Decimálás kész. A jelentés mutatja a tényleges csökkentést és mért csúcselmozdulást.":"Hálótisztítás kész. Az eredeti modell változatlan maradt.");
     }
     $("openExportManagerBtn").disabled=false;$("impostorButton").disabled=false;
