@@ -27,5 +27,7 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 - Ellenőrzi a séma-verziót, jobazonosítót, SHA-256 forráshash-t, lézer gép-/anyagprofilt, műveleti hivatkozásokat, toolpath objektumazonosítókat és menetszámokat.
 - A gépprofilhoz méri a sebesség-, teljesítmény-, menetszám- és munkaterület-korlátokat.
 - A beolvasás alapértelmezett méretkorlátja 25 MiB; hibás JSON vagy túlméretes artifact nem fogadható el.
+- A `exportManufacturingArtifact()` a `toolpath.json` fájlt a tényleges Blob létrehozása után visszaolvassa, és csak sikeres read-back validáció után adja vissza az exportot. A forrásobjektumok effektív, normalizált műveleti beállításait írja az artifactba.
+- A visszaolvasás a gép és az anyag közül a szigorúbb teljesítménykorlátot alkalmazza, és külön ellenőrzi a raszteres útvonal tényleges sebességét/teljesítményét.
 - Regressziós teszt: `tests/toolpath-artifact-validator.test.js`, a `test:manufacturing` futtatási lánc része.
 - Ez szoftveres artifact-validáció; nem kapcsolódik géphez, nem ellenőrzi a fizikai burkolatot, elszívást vagy tűzvédelmi állapotot.
