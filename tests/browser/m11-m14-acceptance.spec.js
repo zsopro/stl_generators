@@ -744,3 +744,20 @@ test("M14 3D optimizer imports a large-model fixture in the shared background wo
  await expect(page.locator("#optimizerStatus")).toContainText("Hálótisztítás kész",{timeout:30000});
  expect(pageErrors).toEqual([]);
 });
+
+test("M14 Studio inspectors use the shared schema form for lithophane and emboss",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/studio.html?open=lithophane");
+ const min=page.locator("#generator-param-minThicknessMm"),max=page.locator("#generator-param-maxThicknessMm");
+ await expect(min).toBeVisible({timeout:30000});await expect(max).toBeVisible();
+ await max.fill("0.5");await max.dispatchEvent("change");
+ await expect(page.locator(".generator-parameter-status")).toContainText("nagyobbnak");
+ await max.fill("4");await max.dispatchEvent("change");
+ await expect(page.locator("#generator-param-maxThicknessMm")).toHaveValue("4");
+ await page.goto("/studio.html?open=emboss");
+ const twoSided=page.locator("#generator-param-twoSided"),mirror=page.locator("#generator-param-mirrorBack");
+ await expect(twoSided).toBeVisible({timeout:30000});await expect(mirror).toBeVisible();
+ await twoSided.uncheck();
+ await expect(mirror).toBeHidden();
+ expect(pageErrors).toEqual([]);
+});
