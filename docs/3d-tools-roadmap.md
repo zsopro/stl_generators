@@ -13,7 +13,7 @@
 - [x] Textúra- és konvertáló modulok előkészítő katalógusbejegyzései.
 - [x] Architektúra-, ütemterv- és fájltérkép-dokumentumok létrehozása.
 - [ ] A teljes meglévő kód útvonalankénti import-/hívásgráf auditja.
-- [ ] A menü- és kategóriaoldalak böngészős regressziós tesztje.
+- [x] Katalógus- és lokalizációs egységteszt létrehozása, bekötése a platform UI tesztcsomagba (CI fut).\n- [ ] A menü- és kategóriaoldalak böngészős regressziós tesztje.
 
 ### T01 – Konverziós alapmotor
 - [ ] Formátumfelismerés tartalom alapján, ne csak kiterjesztés szerint.
