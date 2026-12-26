@@ -55,7 +55,7 @@ function mapTone(values, mode, gamma, strength) {
 }
 
 /** Kicsi, lokális bilateral szűrő: a tónusugrásokon kevésbé kever át. */
-function edgeAwareSmooth(values, width, height, amount, radius = 2) {
+function edgeAwareSmooth(values, width, height, amount, radius = 2, featureProtection = null, protectionStrength = 0) {
   const strength = clamp(amount, 0, 100) / 100;
   if (!strength) return values;
   const output = new Float32Array(values.length);
@@ -77,7 +77,7 @@ function edgeAwareSmooth(values, width, height, amount, radius = 2) {
       sum += neighbor * weight; weights += weight;
     }
     const filtered = weights ? sum / weights : center;
-    output[index] = center * (1 - strength) + filtered * strength;
+    const protection = featureProtection?.[index] ?? 0;\n    const localStrength = strength * (1 - protection / 255 * clamp(protectionStrength, 0, 100) / 100);\n    output[index] = center * (1 - localStrength) + filtered * localStrength;
   }
   return output;
 }
@@ -101,7 +101,7 @@ function enhanceDetails(values, width, height, amount, radius = 2) {
 }
 
 /** Izolált mélységtüskék visszafogása; a szélesebb éleket és kontúrokat megőrzi. */
-function suppressIsolatedOutliers(values, width, height, amount) {
+function suppressIsolatedOutliers(values, width, height, amount, featureProtection = null, protectionStrength = 0) {
   const strength = clamp(amount, 0, 100) / 100;
   if (!strength || width < 3 || height < 3) return values;
   const output = new Float32Array(values);
@@ -149,7 +149,7 @@ export function buildAdvancedDepthMap(image, settings = {}) {
   values = edgeAwareSmooth(values, width, height, settings.edgePreserve ?? 0, 2);
   values = enhanceDetails(values, width, height, settings.detailEnhance ?? 0, 2);
   values = mapTone(values, settings.depthMapping || "linear", settings.depthGamma ?? 1, settings.mappingStrength ?? 100);
-  values = suppressIsolatedOutliers(values, width, height, settings.spikeSuppression ?? 0);
+  values = suppressIsolatedOutliers(values, width, height, settings.spikeSuppression ?? 0, featureProtection, protectionStrength);
   const mapped = rgbaFromGray(image, values);
   return buildDepthMap(mapped, {
     depthMm: settings.depthMm,
