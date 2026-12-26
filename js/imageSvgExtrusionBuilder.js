@@ -17,6 +17,7 @@ function flattenRing(points,tolerance){
  for(const p of out)if(finite(p.x)&&finite(p.y)&&(!clean.length||Math.hypot(p.x-clean.at(-1).x,p.y-clean.at(-1).y)>1e-8))clean.push(p);
  if(clean.length>2&&Math.hypot(clean[0].x-clean.at(-1).x,clean[0].y-clean.at(-1).y)<1e-8)clean.pop();
  if(clean.length<3)throw new Error("SVG extrusion contour needs at least three distinct points.");
+ if(clean.length>100000)throw new RangeError("SVG extrusion contour exceeds the 100,000-point safety limit.");
  return clean;
 }
 function color(value){
@@ -56,7 +57,9 @@ function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
  meshes.push({id,name,positions,indices,materials:[{name,color:colorHex}],triangleMaterials,metadata:{generator:"svg-contour-extrusion-v1",contourCount:contours.length,curveToleranceMm:.15}});
 }
 export function buildSvgContourExtrusionAsset(contours,{id="svg-extrusion",name="SVG contour extrusion",thicknessMm=2,colorHex="#B8C0CC"}={}){
- if(!Array.isArray(contours)||!contours.length)throw new TypeError("SVG extrusion requires at least one contour group.");
+ if(!Array.isArray(contours)||!contours.length||contours.length>1000)throw new TypeError("SVG extrusion requires 1..1000 contour groups.");
+ const inputPointCount=contours.reduce((sum,group)=>sum+(group.rings||[]).reduce((ringSum,ring)=>ringSum+(ring.points?.length||0),0),0);
+ if(inputPointCount>200000)throw new RangeError("SVG extrusion input exceeds the 200,000-point safety limit.");
  if(!finite(thicknessMm)||thicknessMm<=0||thicknessMm>100)throw new RangeError("Extrusion thickness must be in (0,100] mm.");
  const meshes=[];
  contours.forEach((group,index)=>{
@@ -69,9 +72,11 @@ export function buildSvgContourExtrusionAsset(contours,{id="svg-extrusion",name=
 }
 export function buildSvgExtrusionAsset(svgText,{thicknessMm=2,id="svg-extrusion",name="SVG contour extrusion",curveToleranceMm=.15,maxBytes=5*1024*1024}={}){
  if(typeof svgText!=="string"||!svgText.trim()||svgText.length>maxBytes)throw new TypeError("SVG extrusion source must be non-empty and within the configured size limit.");
+ if(!finite(curveToleranceMm)||curveToleranceMm<.01||curveToleranceMm>2)throw new RangeError("SVG curve tolerance must be between 0.01 and 2 mm.");
  if(/<!DOCTYPE|<!ENTITY|<\s*(script|foreignObject|iframe|object|embed|image)\b|\son[a-z]+\s*=|(?:href|xlink:href)\s*=\s*["'](?!#)/i.test(svgText))throw new Error("SVG extrusion rejected active content or external resources.");
  if(/url\s*\(|@import|javascript:/i.test(svgText))throw new Error("SVG extrusion does not accept external paint resources.");
  const parsed=parseSvgToVectorObjects(svgText,{layerId:"svg-extrusion"});
+ if(parsed.objects.length>5000)throw new RangeError("SVG extrusion contains too many vector objects.");
  const groups=[];
  for(const object of parsed.objects){
   if(object.fill==="none"||object.opacity===0||object.fillOpacity===0)continue;
