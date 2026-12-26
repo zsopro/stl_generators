@@ -493,6 +493,23 @@ test("C optimizer generates selectable LOD levels and exports the selected level
 });
 
 
+test("C optimizer installs the captured impostor atlas as a directional runtime LOD",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ await expect(page.locator("#optimizerViewport canvas")).toBeVisible({timeout:60000});
+ const stl="solid impostor-fixture\\nfacet normal 0 0 1\\nouter loop\\nvertex 0 0 0\\nvertex 20 0 0\\nvertex 0 20 0\\nendloop\\nendfacet\\nendsolid impostor-fixture\\n";
+ await page.locator("#optimizerFile").setInputFiles({name:"impostor-fixture.stl",mimeType:"model/stl",buffer:Buffer.from(stl)});
+ await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#impostorButton").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/impostor-atlas\\.png$/i);
+ await expect(page.locator("#optimizerViewport")).toHaveAttribute("data-runtime-impostor","true",{timeout:30000});
+ await expect(page.locator("#optimizerStatus")).toContainText("runtime billboard");
+ expect(pageErrors).toEqual([]);
+});
+
+
 test("C optimizer remains usable without horizontal overflow on phone and tablet viewports",async({page})=>{
  for(const width of [360,768]){
   await page.setViewportSize({width,height:900});
