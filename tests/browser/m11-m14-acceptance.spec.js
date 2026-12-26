@@ -761,3 +761,25 @@ test("M14 Studio inspectors use the shared schema form for lithophane and emboss
  await expect(mirror).toBeHidden();
  expect(pageErrors).toEqual([]);
 });
+
+
+test("Keychain generator uses the shared parameter schema and rebuilds from validated values", async ({ page }) => {
+  const pageErrors=[];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  await page.goto("/keychain.html");
+  const width=page.locator("#generator-param-width");
+  await expect(width).toBeVisible({timeout:30000});
+  await width.fill("72");
+  await width.dispatchEvent("change");
+  await expect(page.locator("#width")).toHaveValue("72");
+  await expect(page.locator("#dimensions")).toContainText("72", {timeout:30000});
+  const hole=page.locator("#generator-param-holeDiameter");
+  await hole.fill("100");
+  await hole.dispatchEvent("change");
+  await expect(page.locator(".generator-parameter-status")).toContainText("furat átmérője");
+  await hole.fill("6.5");
+  await hole.dispatchEvent("change");
+  await expect(page.locator(".generator-parameter-status")).toHaveText("");
+  await expect(page.locator("#width")).toHaveValue("72");
+  expect(pageErrors).toEqual([]);
+});
