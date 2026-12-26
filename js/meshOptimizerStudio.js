@@ -8,7 +8,7 @@ import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js"
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,currentModelBounds=null,activeLodId=null,autoLod=false;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -17,7 +17,7 @@ function initViewer(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111d);
   camera=new THREE.PerspectiveCamera(42,1,.01,1e7);camera.position.set(100,-130,100);
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));viewport.replaceChildren(renderer.domElement);
-  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.addEventListener("change",selectAutomaticLod);
   scene.add(new THREE.HemisphereLight(0xffffff,0x26354a,2));
   const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(80,-100,130);scene.add(key);
   const grid=new THREE.GridHelper(200,20,0x40516a,0x26364b);grid.rotation.x=0;scene.add(grid);
@@ -25,7 +25,7 @@ function initViewer(){
   new ResizeObserver(resize).observe(viewport);resize();
   const animate=()=>{requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
 }
-function renderAsset(asset){
+function renderAsset(asset,{fitCamera=true}={}){
   disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
   modelRoot=new THREE.Group();
   for(const mesh of asset.meshes){
@@ -44,7 +44,19 @@ function renderAsset(asset){
   }
   scene.add(modelRoot);
   const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
-  modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
+  modelRoot.position.sub(center);
+  if(fitCamera){camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();}
+  currentModelBounds=new THREE.Sphere(new THREE.Vector3(0,0,0),Math.max(size.length()*.5,1e-6));
+}
+function selectAutomaticLod(){
+ if(!autoLod||!lodLevels.length||!currentModelBounds)return;
+ const distance=Math.max(camera.position.distanceTo(controls.target),1e-6);
+ const fov=camera.fov*Math.PI/180;
+ const projectedRadius=(currentModelBounds.radius/ (2*distance*Math.tan(fov/2)))*viewport.clientHeight;
+ const ordered=[...lodLevels].sort((a,b)=>a.report.afterTriangles-b.report.afterTriangles);
+ let selected=ordered[0];
+ for(const level of ordered){const ratio=level.report.actualTriangleRatio;if(projectedRadius>70+ratio*260)selected=level;}
+ if(selected.id!==activeLodId){activeLodId=selected.id;optimizedAsset=selected.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Automatikus LOD: "+selected.id);renderReport(selected.report);}
 }
 function optimizeInWorker(asset,action="cleanup",options={}, {signal,onProgress=()=>{}}={}){
  if(typeof Worker==="undefined"){
@@ -92,7 +104,7 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
+  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;lodLevels=[];autoLod=false;activeLodId=null;$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").replaceChildren(new Option("Válassz LOD-szintet",""));
   setStatus("Fájl betöltése és formátumvizsgálat…");
   try{
     const imported=await importAny3DModel(file);importedMesh=imported.mesh;
@@ -116,10 +128,10 @@ async function optimize(action="cleanup"){
     const result=await optimizeInWorker(sourceAsset,action,options,{signal:optimizationController.signal,onProgress:message=>setStatus(message.message||"Háttérfeldolgozás: "+message.progress+"%")});
     if(action==="generate-lods"){
       lodLevels=result.levels;
-      const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}));
-      selector.hidden=false;selector.disabled=false;selector.value=lodLevels[0].id;
+      const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}),new Option("Automatikus (képernyőméret alapján)","auto"));
+      selector.hidden=false;selector.disabled=false;selector.value="auto";autoLod=true;activeLodId=null;
       optimizedAsset=lodLevels[0].asset;
-      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");renderReport(lodLevels[0].report);
+      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);
       setStatus("LOD szintek elkészültek. Válaszd ki, melyik szintet szeretnéd előnézetben megjeleníteni és exportálni: "+lodLevels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
     }else{
       lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").value="";
@@ -145,3 +157,10 @@ registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
 initViewer();
+
+$("lodLevelSelect").addEventListener("change",()=>{
+ const value=$("lodLevelSelect").value;
+ if(value==="auto"){autoLod=true;selectAutomaticLod();return;}
+ autoLod=false;const level=lodLevels.find(item=>item.id===value);if(!level)return;
+ activeLodId=level.id;optimizedAsset=level.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Kézi LOD: "+level.id);renderReport(level.report);
+});
