@@ -42,7 +42,7 @@ Branch: `feature/multicolor-3mf`
 
 ## M3 – Assembly és hierarchia
 - [x] Contract szintű parent/child és transzformációs mezők.
-- [x] STL vertex-kapcsolt komponensfelbontás alapja.
+- [x] STL koordináta-alapú vertex-hegesztés és kapcsolt héjak szétválasztása, ismételt facet-vertexek kezelésével.
 - [x] 3MF és glTF/GLB hierarchia/transzformáció adapter.
 - [ ] Geometry instancing közös erőforrásként való deduplikálása.
 - [x] 3MF transzformációkompozíció, ciklus- és mélységvédelem.
@@ -95,6 +95,7 @@ Branch: `feature/multicolor-3mf`
 - [x] Importáló, exporter, inspector, router és UI szintaxisellenőrzése CI-ben.
 - [ ] Valós 3MF/GLB fixture tesztek és böngészős/WebGL/mobil/Bambu Studio ellenőrzés.
 - [x] Rövid felhasználói átvételi teszt elkészítve: `MAIS_ATVETELI_TESZT.md`.
+- [x] STL facet-vertex duplikációs regressziós teszt hozzáadva.
 
 ## Külső regressziós megfigyelés
 - A MAIS saját CI-csomagja zöld (34/34).
