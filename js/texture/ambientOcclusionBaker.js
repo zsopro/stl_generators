@@ -1,0 +1,61 @@
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+function intersectRayTriangle(origin,direction,a,b,c,epsilon){
+ const e1=b.map((v,i)=>v-a[i]),e2=c.map((v,i)=>v-a[i]),p=cross(direction,e2),det=dot(e1,p);
+ if(Math.abs(det)<epsilon)return false;
+ const inv=1/det,tv=origin.map((v,i)=>v-a[i]),u=dot(tv,p)*inv;if(u<0||u>1)return false;
+ const q=cross(tv,e1),v=dot(direction,q)*inv;if(v<0||u+v>1)return false;
+ return dot(e2,q)*inv>epsilon;
+}
+/** Bounded deterministic hemisphere-ray ambient occlusion baker.
+ * It returns incomplete when its ray/triangle budget is reached; no false pass.
+ */
+export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,maxDistance=Infinity,epsilon=1e-5,paddingPixels=4}={}){
+ if(!mesh?.positions||!mesh?.indices||!mesh?.uv2)throw new TypeError("AO bake requires positions, indices and UV2.");
+ if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("resolution must be in [16, 2048].");
+ if(!Number.isInteger(samples)||samples<4||samples>128)throw new RangeError("samples must be in [4, 128].");
+ if(!Number.isInteger(maxRayTriangleTests)||maxRayTriangleTests<1)throw new RangeError("maxRayTriangleTests must be positive.");
+ const count=mesh.positions.length/3,faceCount=mesh.indices.length/3;
+ if(mesh.uv2.length!==count*2||mesh.indices.length%3)throw new TypeError("AO UV2/index cardinality mismatch.");
+ const faces=Array.from({length:faceCount},(_,face)=>[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]]);
+ const points=Array.from({length:count},(_,i)=>mesh.positions.slice(i*3,i*3+3));
+ const normals=Array.from({length:count},()=>[0,0,0]);
+ for(const ids of faces){const n=cross(ids[1]===undefined?[0,0,0]:points[ids[1]].map((v,i)=>v-points[ids[0]][i]),points[ids[2]].map((v,i)=>v-points[ids[0]][i]));for(const id of ids)for(let k=0;k<3;k++)normals[id][k]+=n[k];}
+ for(let i=0;i<count;i++)normals[i]=normalize(mesh.normals?.length===count*3?mesh.normals.slice(i*3,i*3+3):normals[i]);
+ const golden=Math.PI*(3-Math.sqrt(5)),ao=new Float32Array(count);let tests=0,complete=true,rayCount=0;
+ for(let vertex=0;vertex<count;vertex++){
+  const n=normals[vertex],helper=Math.abs(n[2])<.9?[0,0,1]:[0,1,0],t=normalize(cross(helper,n)),b=cross(n,t);let blocked=0,cast=0;
+  for(let sample=0;sample<samples;sample++){
+   const z=(sample+.5)/samples,r=Math.sqrt(Math.max(0,1-z*z)),phi=sample*golden;
+   const local=[r*Math.cos(phi),r*Math.sin(phi),z],dir=normalize(t.map((v,k)=>v*local[0]+b[k]*local[1]+n[k]*local[2]));
+   const origin=points[vertex].map((v,k)=>v+n[k]*epsilon);let hit=false;
+   for(let face=0;face<faceCount;face++){
+    const ids=faces[face];if(ids.includes(vertex))continue;
+    if(++tests>maxRayTriangleTests){complete=false;break;}
+    if(intersectRayTriangle(origin,dir,points[ids[0]],points[ids[1]],points[ids[2]],epsilon)){hit=true;break;}
+   }
+   if(!complete)break;cast++;rayCount++;if(hit)blocked++;
+  }
+  ao[vertex]=cast?1-blocked/cast:1;
+  if(!complete)break;
+ }
+ const data=new Uint8ClampedArray(resolution*resolution*4),coverage=new Uint8Array(resolution*resolution);
+ for(let i=0;i<resolution*resolution;i++)data[i*4+3]=255;
+ let rasterized=0;
+ for(let face=0;face<faceCount;face++){
+  const ids=faces[face],uv=ids.map(id=>[mesh.uv2[id*2]*(resolution-1),(1-mesh.uv2[id*2+1])*(resolution-1)]);
+  const minX=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[0])))),maxX=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[0]))));
+  const minY=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[1])))),maxY=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[1]))));
+  const edge=(a,b,p)=>(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]),area=edge(uv[0],uv[1],uv[2]);if(Math.abs(area)<1e-10)continue;
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const p=[x+.5,y+.5],w0=edge(uv[1],uv[2],p)/area,w1=edge(uv[2],uv[0],p)/area,w2=1-w0-w1;if(w0< -1e-7||w1< -1e-7||w2< -1e-7)continue;
+   const value=Math.round(Math.max(0,Math.min(1,ao[ids[0]]*w0+ao[ids[1]]*w1+ao[ids[2]]*w2))*255),at=(y*resolution+x)*4;data[at]=data[at+1]=data[at+2]=value;coverage[y*resolution+x]=1;
+  }rasterized++;
+ }
+ let dilatedTexels=0;
+ if(paddingPixels>0){const distance=new Int16Array(coverage.length);distance.fill(-1);const queue=new Int32Array(coverage.length);let head=0,tail=0;for(let i=0;i<coverage.length;i++)if(coverage[i]){distance[i]=0;queue[tail++]=i;}
+  while(head<tail){const i=queue[head++],d=distance[i];if(d>=paddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;dilatedTexels++;}}}
+ }
+ const coveredTexels=coverage.reduce((sum,v)=>sum+(v===1?1:0),0);
+ return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling; not a physically complete path tracer.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; inspect the report before using the bake.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
+}
