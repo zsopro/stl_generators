@@ -28,3 +28,11 @@ test("SVG contour solids retain distinct colors for multi-material 3MF export",a
  assert.equal(exported.metadata.meshCount,2);
  assert.ok(exported.blob.size>100);
 });
+
+test("SVG contour extrusion maps side walls correctly when holes precede their outer ring",()=>{
+ const result=buildSvgContourExtrusionAsset([{rings:[
+  {id:"hole-first",role:"hole",points:square(10,10,20,20)},
+  {id:"outer-second",role:"outer",points:square(0,0,30,30)}
+ ]}],{thicknessMm:2});
+ assert.equal(validateClosedTriangleMesh(result.asset.meshes[0]).valid,true);
+});
