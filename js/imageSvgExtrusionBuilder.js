@@ -2,8 +2,8 @@
  * Curves are flattened with a bounded tolerance; strokes, gradients, filters and raster images are not extruded.
  */
 import earcut from "./vendor/earcut.js";
-import {parseSvgToVectorObjects} from "../vector/svgImport.js";
-import {flattenCubicBezier} from "../vector/geometry.js";
+import {parseSvgToVectorObjects} from "./vector/svgImport.js";
+import {flattenCubicBezier} from "./vector/geometry.js";
 import {createGenericAsset} from "../genericAssetCore.js";
 import {validateClosedTriangleMesh} from "./parametric3d/geometryValidation.js";
 const finite=Number.isFinite;
