@@ -82,13 +82,13 @@ export function assessMeshWallThickness(mesh,{
   thickness.sort((a,b)=>a-b);
   const quantile=q=>thickness.length?thickness[Math.floor((thickness.length-1)*q)]:null;
   const below=thickness.filter(value=>value<minThickness).length;
-  const complete=!truncated&&sampledIndices.length===vertexCount;
+  const allVerticesSampled=sampledIndices.length===vertexCount;\n  const allSamplesHit=thickness.length===sampledIndices.length;\n  const complete=!truncated&&allVerticesSampled&&allSamplesHit;
   const findings=below?[{
     id:"manufacturing.thin-wall-samples",category:"manufacturing",severity:"high",
     count:below,message:"A mintavételezett falvastagság a megadott küszöb alá esik.",
     evidence:{minimumThickness:minThickness,sampleCount:thickness.length}
   }]:[];
-  const status=!complete?"incomplete":below?"warning":thickness.length?"pass":"incomplete";
+  const status=!complete?"incomplete":below?"warning":"pass";
   return createAssessmentResult({
     assessmentId,generatedAt,domain:"manufacturing.mesh.wall-thickness",
     profileId:"mesh.wall-thickness.sampled.v2",status,
@@ -101,7 +101,7 @@ export function assessMeshWallThickness(mesh,{
     findings,
     coverage:{
       complete,performed:["vertex-normal-bidirectional-ray-sampling"],
-      skipped:truncated?["remaining-rays"]:complete?[]:["unsampled-vertices"],
+      skipped:[...(truncated?["remaining-rays"]:[]),...(!allVerticesSampled?["unsampled-vertices"]:[]),...(!allSamplesHit?["vertices-without-opposite-surface-hit"]:[])],
       unsupported:["continuous-wall-thickness","curved-surface-exact-thickness","slicer-wall-path-analysis"]
     },
     limitations:[
