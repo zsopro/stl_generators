@@ -60,3 +60,9 @@ test("split plan extraction creates separately validated part assets",()=>{
 test("assembly manifest validates unique parts and joint references",()=>{
  const source=createGenericAssetFromMesh({...quadMesh(),id:"source"}),parts=[{id:"a"},{id:"b"}],joints=[{partA:"a",partB:"b",type:"round_pin"}];const manifest=core.createAssemblyManifest(source,parts,joints);assert.equal(core.validateAssemblyManifest(manifest).jointCount,1);assert.throws(()=>core.createAssemblyManifest(source,parts,[{partA:"a",partB:"x"}]));
 });
+
+test("plane split clips triangles into two validated open submeshes",()=>{
+ const m={id:"tri",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]};
+ const r=core.splitMeshByPlane(m,{normal:[1,0,0],offset:0.5});assert.ok(r.positive);assert.ok(r.negative);assert.equal(r.capRequired,true);assert.equal(r.watertight,false);
+ assert.equal(r.positive.meshes[0].indices.length,6);assert.equal(r.negative.meshes[0].indices.length,3);
+});
