@@ -63,6 +63,7 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
   if(operation&&path.mode!==operation.mode&&!(operation.mode==="line"&&path.mode==="image"))errors.push(issue("artifact.path-mode-mismatch","Toolpath mode differs from the declared operation."));
  }
  for(const raster of toolpaths?.rasters||[]){
+  if(![raster.x,raster.y,raster.w,raster.h].every(Number.isFinite)||raster.w<=0||raster.h<=0)errors.push(issue("artifact.raster-bounds-invalid","Raster must have finite position and positive physical dimensions."));
   if(!allowedObjects.has(raster.objectId))errors.push(issue("artifact.raster-object-missing","Raster references an object not declared by any operation."));
   const operation=operations.get(raster.objectId);
   if(operation&&Number.isFinite(machine?.maxSpeedMmPerMin)&&operation.speed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.raster-speed-limit","Raster speed exceeds the machine profile."));
@@ -71,8 +72,10 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
   if(operation&&Number.isFinite(raster.power)&&raster.power>rasterPowerLimit)errors.push(issue("artifact.raster-power-limit","Raster power exceeds the machine or material profile."));
  }
  const metrics=toolpaths?measureToolpathResult(toolpaths):null,bounds=metrics?.bounds,area=machine?.workAreaMm;
- if(bounds&&area&&Number.isFinite(area.width)&&Number.isFinite(area.height)&&
-  (bounds.x<0||bounds.y<0||bounds.x+bounds.w>area.width||bounds.y+bounds.h>area.height))
-  errors.push(issue("artifact.out-of-bounds","Read-back toolpath exceeds the machine work area."));
+ if(area&&Number.isFinite(area.width)&&Number.isFinite(area.height)){
+  if(bounds&&(bounds.x<0||bounds.y<0||bounds.x+bounds.w>area.width||bounds.y+bounds.h>area.height))errors.push(issue("artifact.out-of-bounds","Read-back toolpath exceeds the machine work area."));
+  for(const raster of toolpaths?.rasters||[])if([raster.x,raster.y,raster.w,raster.h].every(Number.isFinite)&&
+   (raster.x<0||raster.y<0||raster.x+raster.w>area.width||raster.y+raster.h>area.height))errors.push(issue("artifact.raster-out-of-bounds","Raster exceeds the machine work area."));
+ }
  return Object.freeze({valid:errors.length===0,errors:Object.freeze(errors),warnings:Object.freeze(warnings),metrics,jobId:artifact?.jobId||null,pathCount:pathCheck.pathCount||0,rasterCount:pathCheck.rasterCount||0});
 }
