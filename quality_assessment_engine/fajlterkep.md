@@ -254,3 +254,13 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `core/assessmentProfileRegistry.js`: validált profil csak megfelelő tanúsítvánnyal, scoring paraméterekkel és scoreEnabled=true állapottal regisztrálható.
 - `core/assessmentOrchestrator.js`: pontszámot csak a regisztrált, tanúsítványos profil alapján számít; hiányos vagy ismeretlen finding esetén score=null marad.
 - Teszt: `tests/quality-assessment-scoring.test.js`.
+
+## 2026-12-26 – S5/S6/S9/S10/S11/S12 integrációs bővítés
+
+- `core/assessmentScoring.js`: nyers pontformula és tanúsítványhoz kötött pontozás; a kalibráció a severity-súlyokat is összeveti a referencia expectedScore értékeivel.
+- `core/assessmentInterpretation.js`: explicit provider-injektált interpreter szolgáltatás.
+- `core/builtInAssessmentAdapters.js`: M06 image, M07 vector, M08 Parametric Scene, M09 manufacturing, mesh geometry és portrait relief beépített adapterek.
+- `core/assessmentAdapterRegistry.js`: adapterválasztásból orchestrator-checkek készítése.
+- `core/assessmentOrchestrator.js`: adapteralapú kérés, kalibrált pontozás és opcionális monitoring integrálva.
+- `ui/assessmentDashboardModel.js`: általános dashboard modell és biztonságos DOM-renderer.
+- `core/assessmentFeedback.js`: visszajelzési rekord ellenőrzése a persistence határán.
