@@ -5,6 +5,7 @@ import { createAssessmentResult } from "./assessmentResult.js";
 import { createAssessmentContext } from "./assessmentContext.js";
 import { normalizeAssessmentFinding } from "./assessmentFinding.js";
 import { calculateAssessmentScore } from "./assessmentScoring.js";
+import { createAssessmentChecksFromAdapters } from "./assessmentAdapterRegistry.js";
 import { validateAssessmentRequest, assertAssessmentResult } from "../api/assessmentContracts.js";
 
 function statusFor(results, failed) {
@@ -14,21 +15,26 @@ function statusFor(results, failed) {
   return "pass";
 }
 
-export async function runAssessment(request = {}, { profileRegistry, monitor } = {}) {
+export async function runAssessment(request = {}, { profileRegistry, monitor, adapterRegistry } = {}) {
   if (monitor !== undefined && typeof monitor?.record !== "function") throw new TypeError("A QAE monitor record() függvénye szükséges.");
   const finish = result => { if (monitor) { try { monitor.record(result); } catch { /* Monitoring failure must not change the assessment. */ } } return result; };
-  const validation = validateAssessmentRequest(request);
+  let effectiveRequest = request;
+  if ((!Array.isArray(request.checks) || request.checks.length === 0) && Array.isArray(request.adapters) && request.adapters.length) {
+    if (!adapterRegistry) throw new TypeError("Adapter-alapú értékeléshez QAE adapter-regiszter szükséges.");
+    effectiveRequest = { ...request, checks: createAssessmentChecksFromAdapters(adapterRegistry, request.adapters, request.adapterInput ?? {}) };
+  }
+  const validation = validateAssessmentRequest(effectiveRequest);
   if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
-  let profileVersion = request.profileVersion || 1;
+  let profileVersion = effectiveRequest.profileVersion || 1;
   let profile = null;
   if (profileRegistry) {
-    profile = profileRegistry.get(request.profileId, request.profileVersion);
+    profile = profileRegistry.get(effectiveRequest.profileId, effectiveRequest.profileVersion);
     if (!profile) throw new Error("A kért QAE profilverzió nincs regisztrálva.");
-    if (profile.domain !== request.domain) throw new Error("A QAE profil domainje nem egyezik a kért értékelési domainnel.");
+    if (profile.domain !== effectiveRequest.domain) throw new Error("A QAE profil domainje nem egyezik a kért értékelési domainnel.");
     profileVersion = profile.version;
   }
-  const context = createAssessmentContext({ ...request, profileVersion });
-  const checks = request.checks || [];
+  const context = createAssessmentContext({ ...effectiveRequest, profileVersion });
+  const checks = effectiveRequest.checks || [];
   const results = [];
   const failures = [];
   for (const check of checks) {
