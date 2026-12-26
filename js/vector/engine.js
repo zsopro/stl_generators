@@ -57,6 +57,20 @@ export class VectorEngine {
   getSelectedObjects() { return selectedObjects(this.document, this.selectedIds); }
   get canUndo() { return this.history.canUndo; }
   get canRedo() { return this.history.canRedo; }
+  canUndoObject(objectId) {
+    if(!this.history.canUndo)return false;
+    const previous=JSON.parse(this.history.past.at(-1));
+    const before=previous.objects.find(item=>item.id===objectId);
+    const current=this.document.objects.find(item=>item.id===objectId);
+    return JSON.stringify(before)!==JSON.stringify(current);
+  }
+  canRedoObject(objectId) {
+    if(!this.history.canRedo)return false;
+    const next=JSON.parse(this.history.future.at(-1));
+    const after=next.objects.find(item=>item.id===objectId);
+    const current=this.document.objects.find(item=>item.id===objectId);
+    return JSON.stringify(after)!==JSON.stringify(current);
+  }
 
   transact(mutator) {
     if (typeof mutator !== "function") throw new TypeError("A tranzakcióhoz függvény szükséges.");
