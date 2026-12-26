@@ -280,18 +280,37 @@ export class ThreeViewport {
     standingBounds.setFromObject(this.meshGroup);
     standingBounds.getSize(standingSize);
     standingBounds.getCenter(standingCenter);
+    const largestDimension = Math.max(standingSize.x, standingSize.y, standingSize.z, 1);
     const radius = Math.max(standingSize.length() / 2, 1);
-    if (!this._hasFramedModel && this.camera && this.controls) {
+    // Keep the build grid visually attached to the imported model's scale.
+    // The former fixed 180 mm grid looked detached for small parts and tiny
+    // beside large assemblies.
+    const gridSize = Math.max(40, Math.ceil(largestDimension * 1.5 / 10) * 10);
+    if (this.refGrid && Math.abs((this.refGrid.userData.gridSize || 180) - gridSize) > 0.5) {
+      this.scene.remove(this.refGrid);
+      this.refGrid.geometry?.dispose();
+      if (Array.isArray(this.refGrid.material)) this.refGrid.material.forEach(material => material.dispose());
+      else this.refGrid.material?.dispose();
+      this.refGrid = new THREE.GridHelper(gridSize, 20, 0x394761, 0x202c40);
+      this.refGrid.userData.gridSize = gridSize;
+      this.refGrid.position.y = 0;
+      this.scene.add(this.refGrid);
+    }
+    if (this.refGrid) this.refGrid.position.y = 0;
+    // Every newly imported model is framed again; do not inherit the previous
+    // file's camera target or zoom.
+    if (this.camera && this.controls) {
       this.controls.target.copy(standingCenter);
-      const distance = radius * 2.8;
+      const distance = Math.max(radius * 2.8, 24);
       this.camera.position.set(standingCenter.x + distance * 0.95, standingCenter.y + distance * 0.72, standingCenter.z + distance * 0.72);
-      this.camera.near = Math.max(0.1, radius / 100);
-      this.camera.far = Math.max(2000, radius * 12);
+      this.camera.near = Math.max(0.01, radius / 500);
+      this.camera.far = Math.max(5000, radius * 20);
+      this.controls.minDistance = Math.max(2, radius * 0.08);
+      this.controls.maxDistance = Math.max(550, radius * 20);
       this.camera.updateProjectionMatrix();
       this.controls.update();
       this._hasFramedModel = true;
     }
-    if (this.refGrid) this.refGrid.position.y = 0;
     this.containerEl?.querySelector(".model-error-overlay")?.remove();
   }
 
