@@ -13,3 +13,9 @@ test("LSCM rejects closed meshes and disconnected components",()=>{
  const closed={positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,2,1,0,1,3,0,3,2,1,2,3]};
  assert.throws(()=>unwrapUvLscm(closed),/boundary loop/);
 });
+
+test("LSCM validates solver iteration and tolerance limits",()=>{
+ const mesh={positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]};
+ assert.throws(()=>unwrapUvLscm(mesh,{maxIterations:0}),/maxIterations/);
+ assert.throws(()=>unwrapUvLscm(mesh,{tolerance:0}),/tolerance/);
+});
