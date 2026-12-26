@@ -272,3 +272,21 @@ A tényleges M06–M09 interfészeket külön audit dokumentum rögzíti: `s0_m0
 **[TESZTBE KÖTVE – CI EREDMÉNYRE VÁR]** A három adapter új tesztje és a finding normalizáció regressziós tesztje bekerült a `test:qae` láncba. A célzott QAE workflow friss eredményét még ellenőrizni kell.
 
 **Továbbra sem elfogadott:** S5 pontozás és S8 kalibráció reprezentatív referencia-adatok nélkül nem kapcsolható be; S6 AI Interpreter csak bizonyíték-alapú provider-szerződéssel készülhet el; S7 tartós visszacsatolás, S10 általános dashboard, S11 monitoring és S12 bővítési regiszter külön implementációs és tesztkapu.
+
+ 
+## 12. 2026-12-26 – S6–S8 és S10–S12 alap-szolgáltatások
+
+**[MEGVALÓSÍTOTT – szerződés / alapkomponens]**
+- S6: `core/assessmentInterpretation.js` – a külső AI provider válaszát finding-azonosítókhoz köti, következtetésnél bizonytalanságot követel. Ez még nem AI provider-integráció.
+- S7: `core/assessmentFeedback.js` – visszajelzési rekord és explicit persistence injekció. Tartós adattár és újraértékelési alkalmazásfolyamat még nincs bekötve.
+- S8: `core/assessmentCalibration.js` – referenciaesetek pontosságát és kritikus hibák precision/recall értékeit méri. Candidate-pass után is emberi felülvizsgálat szükséges.
+- S10: `ui/assessmentDashboardModel.js` – általános dashboard view-model. Teljes UI, bizonyítéknéző és mobil/asztali interakció még hiányzik.
+- S11: `core/assessmentMonitor.js` – korlátos, memóriabeli eseménygyűjtés. Tartós monitoring és riasztás még hiányzik.
+- S12: `core/assessmentAdapterRegistry.js` – verziózott, domain-ellenőrzött adapterregiszter. A teljes platformmodulok dinamikus regisztrációja még hiányzik.
+
+**[BLOKKOLT / SZÁNDÉKOSAN KIKAPCSOLVA]**
+- S5 pontozás: nincs validált kalibrációs tanúsítvány és reprezentatív referencia-készlet; pontszám nem kapcsolható be.
+- S8 végleges elfogadás: nincs valós, címkézett, reprezentatív M06–M09 referencia-adathalmaz és független felülvizsgálat.
+- S6 teljes AI funkció: nincs bekötött provider, modellverzió-kezelés és valós válaszok minőségi validációja.
+
+**[CI]** A célzott QAE workflow és a hozzá tartozó regressziós workflow-k elindultak, de az utolsó ellenőrzéskor queued állapotúak voltak. A végleges teszteredmény a workflow lezárása után rögzíthető.
