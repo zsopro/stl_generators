@@ -16,6 +16,7 @@ export function validateAssessmentRequest(request) {
   if (request.profileVersion !== undefined && (!Number.isSafeInteger(request.profileVersion) || request.profileVersion < 1))
     errors.push("A profileVersion pozitív egész szám legyen.");
   if (request.source !== undefined && !isRecord(request.source)) errors.push("A source objektum legyen.");
+  if (request.adapterInput !== undefined && !isRecord(request.adapterInput)) errors.push("Az adapterInput objektum legyen.");
   const hasChecks = Array.isArray(request.checks) && request.checks.length > 0;
   const hasAdapters = Array.isArray(request.adapters) && request.adapters.length > 0;
   if (!hasChecks && !hasAdapters) errors.push("Legalább egy ellenőrzés vagy regisztrált adapter szükséges a minősítéshez.");
