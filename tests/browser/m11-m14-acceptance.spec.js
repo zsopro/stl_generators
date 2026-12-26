@@ -477,7 +477,7 @@ test("C optimizer generates selectable LOD levels and exports the selected level
  await expect(page.locator("#optimizerStatus")).toContainText("Sikeres import",{timeout:30000});
  await page.locator("#lodButton").click();
  await expect(page.locator("#lodLevelSelect")).toBeVisible({timeout:60000});
- await expect(page.locator("#lodLevelSelect option")).toHaveCount(3);
+ await expect(page.locator("#lodLevelSelect option")).toHaveCount(4);
  await page.locator("#lodLevelSelect").selectOption("lod2");
  await expect(page.locator("#optimizerStatus")).toContainText("Kiválasztott LOD: lod2");
  await page.locator("#openExportManagerBtn").click();
