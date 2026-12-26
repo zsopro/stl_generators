@@ -14,6 +14,7 @@ import { mountCompoundProfileEditor } from "./compoundProfileEditor.js";
 import { convertVectorObjectsToCompoundProfiles } from "../vector/vectorToCompoundProfile.js";
 import { ProfileMeshRegenerator } from "./profileMeshRegenerator.js";
 import { ProfileMeshBinding } from "./profileMeshBinding.js";
+import { getGeneratorDefinition, mountRegisteredGeneratorParameterForm } from "../generatorRegistry.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -92,7 +93,12 @@ function renderInspector(){
   const isDerivedMesh=item.type==="mesh";
   $("meshGeometryNote").hidden=!isDerivedMesh;
   $("geometryFields").hidden=isDerivedMesh;
-  $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key==="heightSegments"?"2":key.toLowerCase().includes("segments")?"3":"0.001",max:key.toLowerCase().includes("segments")?"256":"200"})));
+  const generatorId="parametric-"+item.type,generator=getGeneratorDefinition(generatorId);
+  if(!isDerivedMesh&&generator?.parameterSchema){
+    mountRegisteredGeneratorParameterForm(generatorId,$("geometryFields"),{values:item.parameters,onChange:values=>controller.updateSelected({parameters:values})});
+  }else{
+    $("geometryFields").replaceChildren(...(geometryFields[item.type]||[]).map(([key,label])=>field(label,key,item.parameters[key],value=>controller.updateSelected({parameters:{[key]:value}}),{step:key.toLowerCase().includes("segments")?"1":"0.1",min:key==="heightSegments"?"2":key.toLowerCase().includes("segments")?"3":"0.001",max:key.toLowerCase().includes("segments")?"256":"200"})));
+  }
   vectorFields("positionFields",item.transform.position,"position");vectorFields("rotationFields",item.transform.rotationDeg,"rotationDeg");vectorFields("scaleFields",item.transform.scale,"scale");
   $("objectName").value=item.name;$("objectColor").value=/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:"#B7C94A";$("objectVisible").checked=item.visible;$("objectLocked").checked=item.locked;
   if(viewport?.transform){for(const axis of ["X","Y","Z"])viewport.transform["show"+axis]=!$("lockAxis"+axis).checked;}
