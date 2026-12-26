@@ -1,8 +1,10 @@
 export function createImpostorViewDirections(views=8){
  if(!Number.isInteger(views)||views<4||views>32)throw new RangeError("Impostor views must be an integer in [4, 32].");
+ const goldenAngle=Math.PI*(3-Math.sqrt(5));
  return Object.freeze(Array.from({length:views},(_,index)=>{
-  const angle=(Math.PI*2*index)/views;
-  return Object.freeze({index,azimuth:angle,direction:Object.freeze([Math.cos(angle),Math.sin(angle),0])});
+  const z=1-2*(index+.5)/views,radius=Math.sqrt(Math.max(0,1-z*z)),azimuth=index*goldenAngle;
+  const direction=Object.freeze([Math.cos(azimuth)*radius,Math.sin(azimuth)*radius,z]);
+  return Object.freeze({index,azimuth,elevation:Math.asin(z),direction});
  }));
 }
 /** Capture a transparent multi-view sprite atlas from an existing Three.js Object3D.
@@ -32,9 +34,9 @@ export async function captureMeshImpostorAtlas(renderer,object3D,{resolution=256
  try{
   renderer.autoClear=true;renderer.setClearColor(0x000000,backgroundAlpha);
   for(const view of directions){
-   const direction=new THREE.Vector3(...view.direction).add(new THREE.Vector3(0,0,.32)).normalize();
+   const direction=new THREE.Vector3(...view.direction).normalize();
    camera.position.copy(sphere.center).addScaledVector(direction,radius*4);
-   camera.up.set(0,0,1);camera.lookAt(sphere.center);camera.updateProjectionMatrix();
+   camera.up.set(Math.abs(direction.z)>.92?0:0,Math.abs(direction.z)>.92?1:0,Math.abs(direction.z)>.92?0:1);camera.lookAt(sphere.center);camera.updateProjectionMatrix();
    renderer.setRenderTarget(target);renderer.clear(true,true,true);renderer.render(scene,camera);
    renderer.readRenderTargetPixels(target,0,0,resolution,resolution,pixels);
    for(let y=0;y<resolution;y++)for(let x=0;x<resolution;x++){
