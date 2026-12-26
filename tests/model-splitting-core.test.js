@@ -39,3 +39,14 @@ test("manufacturing assessment reports open boundaries without claiming wall mea
 test("split plan creates numbered and colored regions",()=>{
  const asset=createGenericAssetFromMesh({...quadMesh(),id:"mesh"});const p=core.buildSplitPlan(asset,{mode:"color"});assert.equal(p.meshes[0].regions.length,2);assert.equal(p.meshes[0].regions[0].number,1);
 });
+
+test("color segmentation falls back to vertex colors when material IDs are absent",()=>{
+ const m={positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],vertexColors:[255,0,0,255,0,0,255,0,0,255,0,0]};
+ const r=core.segmentByMaterial(m);assert.equal(r.length,1);assert.deepEqual(r[0].faces,[0,1]);
+});
+test("joint planning rejects impossible clearance",()=>{
+ assert.throws(()=>core.planJoint("round_pin",{diameter:2,clearance:1.1}));
+});
+test("fit calibration rejects a zero-response sample set",()=>{
+ assert.throws(()=>core.calibrateFit([{nominal:10,measured:5},{nominal:20,measured:5}]));
+});
