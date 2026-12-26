@@ -45,14 +45,16 @@ function traceBvh(root,origin,direction,vertex,faces,points,epsilon,budget){
  }
  return{hit:false,tests,exhausted:false};
 }
-\n/** Bounded deterministic hemisphere-ray ambient occlusion baker.
+
+/** Bounded deterministic hemisphere-ray ambient occlusion baker.
  * It returns incomplete when its ray/triangle budget is reached; no false pass.
  */
 export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,maxRayTriangleTests=2_000_000,epsilon=1e-5,paddingPixels=4,bvhLeafSize=8}={}){
  if(!mesh?.positions||!mesh?.indices||!mesh?.uv2)throw new TypeError("AO bake requires positions, indices and UV2.");
  if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("resolution must be in [16, 2048].");
  if(!Number.isInteger(samples)||samples<4||samples>128)throw new RangeError("samples must be in [4, 128].");
- if(!Number.isInteger(maxRayTriangleTests)||maxRayTriangleTests<1)throw new RangeError("maxRayTriangleTests must be positive.");\n if(!Number.isInteger(bvhLeafSize)||bvhLeafSize<2||bvhLeafSize>64)throw new RangeError("bvhLeafSize must be in [2, 64].");
+ if(!Number.isInteger(maxRayTriangleTests)||maxRayTriangleTests<1)throw new RangeError("maxRayTriangleTests must be positive.");
+ if(!Number.isInteger(bvhLeafSize)||bvhLeafSize<2||bvhLeafSize>64)throw new RangeError("bvhLeafSize must be in [2, 64].");
  const count=mesh.positions.length/3,faceCount=mesh.indices.length/3;
  if(!Number.isInteger(count)||mesh.positions.length%3||mesh.indices.length%3||mesh.uv2.length!==count*2)throw new TypeError("AO geometry/UV2/index cardinality mismatch.");
  if(!Number.isFinite(epsilon)||epsilon<=0)throw new RangeError("epsilon must be finite and positive.");
@@ -67,7 +69,8 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
  const normals=Array.from({length:count},()=>[0,0,0]);
  for(const ids of faces){const n=cross(ids[1]===undefined?[0,0,0]:points[ids[1]].map((v,i)=>v-points[ids[0]][i]),points[ids[2]].map((v,i)=>v-points[ids[0]][i]));for(const id of ids)for(let k=0;k<3;k++)normals[id][k]+=n[k];}
  for(let i=0;i<count;i++)normals[i]=normalize(mesh.normals?.length===count*3?mesh.normals.slice(i*3,i*3+3):normals[i]);
- const bvh=buildTriangleBvh(faces,points,bvhLeafSize);\n const golden=Math.PI*(3-Math.sqrt(5)),ao=new Float32Array(count);ao.fill(1);let tests=0,complete=true,rayCount=0,processedVertices=0;
+ const bvh=buildTriangleBvh(faces,points,bvhLeafSize);
+ const golden=Math.PI*(3-Math.sqrt(5)),ao=new Float32Array(count);ao.fill(1);let tests=0,complete=true,rayCount=0,processedVertices=0;
  for(let vertex=0;vertex<count;vertex++){
   const n=normals[vertex],helper=Math.abs(n[2])<.9?[0,0,1]:[0,1,0],t=normalize(cross(helper,n)),b=cross(n,t);let blocked=0,cast=0;
   for(let sample=0;sample<samples;sample++){
