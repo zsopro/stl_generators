@@ -251,3 +251,7 @@ A két katalógusbejegyzés külön módban ugyanazt a munkafelületet nyitja:
 A munkafelület az import adaptert, a közös ThreeViewportot és a ModelSplittingControllert használja. A támogatott importok: STL, 3MF, OBJ, PLY, glTF és GLB (az import adapter által jelzett korlátozásokkal). A nézetben a raycast face-picking és a nem destruktív kijelölési overlay aktív. Az automatikus javaslat, manuális ecset, add/subtract/intersect/replace API, Undo/Redo, sík menti háromszög-klippelés, alkatrész STL/3MF export, illesztésszámítás, kalibráció és topológiai előellenőrzés elérhető.
 
 Gyártási biztonság: a munkafelület export előtt ellenőrzi az alkatrész határ- és nem-manifold éleit. Nyitott alkatrész nem exportálható a jelenlegi UI-ból. A síkvágás eredménye szándékosan nyitottként van megjelölve, és nem exportálható, amíg a vágófelület-zárás nem készül el. A lokális falvastagság-mérés, automatikus cap triangulation, ütközésvizsgálat és valós printer-profile persistence még nincs implementálva.
+
+### Ecset- és színhatár-kezelés
+
+A topológiai szomszédság a geometriai élkoordinátákból is felépül, ezért az eltérő vertex indexű, de azonos térbeli él mentén csatlakozó háromszögek is szomszédok maradnak. Ez fontos a vertex color seam-ek és importált, duplikált csúcsú modellek esetén. Színmódban az intelligens ecset a face vertex-színeinek átlagát is összeveti, és a színváltásnál meg tud állni. Az ecset geodetikus sugara mm-ben állítható; a kijelölési művelet hozzáadás, kivonás, csere vagy metszet lehet.
