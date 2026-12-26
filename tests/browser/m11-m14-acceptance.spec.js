@@ -516,7 +516,7 @@ test("D UV inspector audits and packs UV islands in the browser",async({page})=>
  const downloadPromise=page.waitForEvent("download");
  await page.locator("#uvExport").click();
  const download=await downloadPromise;
- expect(download.suggestedFilename()).toMatch(/\\.zip$/i);
+ expect(download.suggestedFilename()).toMatch(/\.zip$/i);
  expect(pageErrors).toEqual([]);
 });
 
@@ -583,7 +583,9 @@ test("D UV inspector bakes ambient occlusion and reports bounded result",async({
 test("C mesh optimizer exposes worker cancellation and handles an early cancel",async({page})=>{
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("/mesh-optimizer.html");
- const obj="o optimizer-fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+ let obj="o optimizer-fixture\\n";
+ for(let i=0;i<12000;i++){const base=i*3;obj+=`v ${base} 0 0\\nv ${base+1} 0 0\\nv ${base} 1 0\\nf ${base+1} ${base+2} ${base+3}\\n`;}
+
  await page.locator("#optimizerFile").setInputFiles({name:"optimizer-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
  await expect(page.locator("#optimizeButton")).toBeEnabled({timeout:30000});
  await page.locator("#optimizeButton").click();
