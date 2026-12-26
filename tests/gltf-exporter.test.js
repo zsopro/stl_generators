@@ -25,7 +25,7 @@ test("glTF and GLB adapters preserve geometry attributes, transforms and mm-to-m
   }
   const asset=createGenericAsset({id:"gltf-test",name:"Gltf Test",meshes:[{
     name:"Colored Part",positions:[0,0,0,10,0,0,0,10,0],indices:[0,1,2],
-    uvs:[0,0,1,0,0,1],vertexColors:[255,0,0,0,255,0,0,0,255],
+    uvs:[0,0,1,0,0,1],uv2:[0.1,0.1,0.9,0.1,0.1,0.9],vertexColors:[255,0,0,0,255,0,0,0,255],
     materials:[{name:"Red",color:"#ff0000"}],triangleMaterials:[0],
     transform:[1,0,0,0,0,1,0,0,0,0,1,0,5,0,0,1]
   }]});
@@ -36,7 +36,7 @@ test("glTF and GLB adapters preserve geometry attributes, transforms and mm-to-m
   assert.equal(parsedScene.children[0].unitScale,0.001);
   const mesh=parsedScene.children[0].children[0];
   assert.deepEqual(mesh.geometry.index,[0,1,2]);
-  assert.equal(mesh.geometry.attributes.color.normalized,true);
+  assert.equal(mesh.geometry.attributes.color.normalized,true);\n  assert.deepEqual(Array.from(mesh.geometry.attributes.uv1.array),[0.1,0.1,0.9,0.1,0.1,0.9]);
   assert.deepEqual(mesh.transform,asset.meshes[0].transform);
   const glb=await adapters.glb(asset);
   const bytes=new Uint8Array(await glb.blob.arrayBuffer());
