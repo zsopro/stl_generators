@@ -26,15 +26,23 @@ export function approveAssessmentCalibration(report, {
 
 export function validateAssessmentCalibrationCertificate(certificate, profile) {
   if (!isRecord(certificate) || certificate.schemaVersion !== "qae-calibration-certificate-v1") return false;
+  const dataset = certificate.dataset;
+  const metrics = certificate.metrics;
+  const thresholds = certificate.thresholds;
+  const expectedId = `${profile?.id}@${profile?.version}:${dataset?.id}@${dataset?.version}:${dataset?.sha256}`;
   return certificate.profile?.id === profile?.id &&
     certificate.profile?.version === profile?.version &&
-    nonEmpty(certificate.certificateId) &&
-    nonEmpty(certificate.dataset?.id) && nonEmpty(certificate.dataset?.version) &&
-    sha256(certificate.dataset?.sha256) &&
-    Number.isSafeInteger(certificate.sampleCount) && certificate.sampleCount > 0 &&
-    Number.isFinite(certificate.metrics?.accuracy) &&
-    Number.isFinite(certificate.metrics?.criticalRecall) &&
-    Number.isFinite(certificate.metrics?.criticalPrecision) &&
+    certificate.certificateId === expectedId &&
+    nonEmpty(dataset?.id) && nonEmpty(dataset?.version) && sha256(dataset?.sha256) &&
+    Number.isSafeInteger(certificate.sampleCount) && Number.isSafeInteger(thresholds?.minSamples) &&
+    certificate.sampleCount >= thresholds.minSamples &&
+    Number.isFinite(metrics?.accuracy) && Number.isFinite(metrics?.criticalRecall) &&
+    Number.isFinite(metrics?.criticalPrecision) && Number.isFinite(thresholds?.minAccuracy) &&
+    Number.isFinite(thresholds?.minCriticalRecall) && Number.isFinite(thresholds?.minCriticalPrecision) &&
+    metrics.accuracy >= thresholds.minAccuracy &&
+    metrics.criticalRecall >= thresholds.minCriticalRecall &&
+    metrics.criticalPrecision >= thresholds.minCriticalPrecision &&
+    metrics.criticalGroundTruthCount > 0 &&
     nonEmpty(certificate.reviewerId) && Number.isFinite(Date.parse(certificate.approvedAt));
 }
 
