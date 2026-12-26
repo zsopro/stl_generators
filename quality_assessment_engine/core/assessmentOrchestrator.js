@@ -10,7 +10,7 @@ import { validateAssessmentRequest, assertAssessmentResult } from "../api/assess
 
 function statusFor(results, failed) {
   if (results.some(result => result.status === "blocked")) return "blocked";
-  if (failed || results.some(result => result.status === "incomplete")) return "incomplete";
+  if (failed || results.some(result => result.status === "incomplete" || result.coverage?.complete !== true)) return "incomplete";
   if (results.some(result => result.status === "warning")) return "warning";
   return "pass";
 }
