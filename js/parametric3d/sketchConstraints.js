@@ -25,10 +25,11 @@ export function addSketchPoint(sketch,{id,x=0,y=0,contourId=null,construction=fa
  if(!sketch||![1,2].includes(sketch.schemaVersion)||sketch.unit!=="mm")throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const key=String(id??"").trim();if(!key||sketch.points.some(point=>point.id===key))throw new Error("M12: a pontazonosító legyen egyedi és nem üres.");
  if(!Array.isArray(sketch.contours))sketch.contours=[{id:"outer-1",role:"outer",parentContourId:null,pointIds:[]}];
- const contour=sketch.contours.find(item=>item.id===String(contourId||sketch.contours[0]?.id));
- if(!contour)throw new Error("M12: a célkontúr nem található.");
- sketch.points.push({id:key,x:finite(x,"x"),y:finite(y,"y"),contourId:contour.id});
- contour.pointIds.push(key);return key;
+ const contour=construction?null:sketch.contours.find(item=>item.id===String(contourId||sketch.contours[0]?.id));
+ if(!construction&&!contour)throw new Error("M12: a célkontúr nem található.");
+ sketch.points.push({id:key,x:finite(x,"x"),y:finite(y,"y"),contourId:contour?.id??null,construction:Boolean(construction)});
+ if(contour)contour.pointIds.push(key);
+ return key;
 }
 const pointKeys={
  coincident:["a","b"],horizontal:["a","b"],vertical:["a","b"],distance:["a","b"],fixed:["point"],
@@ -40,11 +41,16 @@ const pointKeys={
 const numericValues=new Set(["distance","horizontalDistance","verticalDistance","angle","circleRadius"]);
 export function addSketchConstraint(sketch,constraint={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
- const type=constraint.type,keys=pointKeys[type];if(!keys)throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
- const ids=new Set(sketch.points.map(point=>point.id));
- for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
+ const type=constraint.type,keys=pointKeys[type],ids=new Set(sketch.points.map(point=>point.id));
+ if(!keys&&type!=="circleRadius")throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
+ if(type==="circleRadius"){
+  if(!ids.has(String(constraint.center)))throw new Error("M12: a kör középpontja nem található.");
+  if(!Array.isArray(constraint.pointIds)||constraint.pointIds.length<3||new Set(constraint.pointIds.map(String)).size!==constraint.pointIds.length)throw new Error("M12: a kör sugárkényszer legalább három egyedi kerületi pontot igényel.");
+  for(const pointId of constraint.pointIds)if(!ids.has(String(pointId))||String(pointId)===String(constraint.center))throw new Error("M12: a kör kerületi pontja nem található vagy hibás.");
+ }else for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
- for(const key of keys)normalized[key]=String(constraint[key]);
+ if(type==="circleRadius"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
+ else for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
  if((type==="distance"||type==="circleRadius")&&normalized.value<=0)throw new RangeError("M12: a távolság és sugár legyen pozitív.");
