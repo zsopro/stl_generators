@@ -740,5 +740,7 @@ test("M14 3D optimizer imports a large-model fixture in the shared background wo
  await expect(page.locator("#optimizerProgressWrap")).toBeHidden();
  await expect(page.locator("#optimizeButton")).toBeEnabled();
  await expect(page.locator("#vertexCount")).toHaveText("3");
+ await page.locator("#optimizeButton").click();
+ await expect(page.locator("#optimizerStatus")).toContainText("Hálótisztítás kész",{timeout:30000});
  expect(pageErrors).toEqual([]);
 });
