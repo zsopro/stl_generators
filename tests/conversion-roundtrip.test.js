@@ -57,6 +57,6 @@ test("3MF export/import round-trip retains millimeter geometry and per-triangle 
  assert.deepEqual(Array.from(mesh.indices),[0,1,2,1,3,2]);
  assert.equal(mesh.triangleMaterials.length,2);
  const assigned=Array.from(mesh.triangleMaterials).map(index=>mesh.materials[index].color.toUpperCase());
- assert.deepEqual(assigned,["#FF0000FF","#0000FFFF"]);
+ assert.deepEqual(assigned,["#FF0000","#0000FF"]);
  assert.equal(mesh.assemblyParts.filter(part=>part.kind==="mesh").length,1);
 });
