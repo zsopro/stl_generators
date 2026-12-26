@@ -26,7 +26,7 @@ test("GRBL adapter blocks out-of-bounds paths and unsafe machine settings",()=>{
 });
 
 test("GRBL adapter merges source defaults and rejects a mismatched path mode",()=>{
- const partialJob={...job,operations:[{objectIds:["cut-1"],settings:{speed:600,power:40,passes:1}}]};
+ const partialJob={...job,operations:[{objectIds:["cut-1"],settings:{speed:600,passes:1}}]};
  const source={objects:[{id:"cut-1",name:"Contour",operation:{mode:"cut",speed:500,power:35,passes:1}}]};
  const valid=postprocessGrblLaser({job:partialJob,document:source,toolpaths,machineProfile:machine,sMax:1000});
  assert.match(valid.content,/M3 S350/);
