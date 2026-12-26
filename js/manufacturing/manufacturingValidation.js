@@ -26,6 +26,8 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
   if(payload.sourceId&&payload.sourceId!==normalizedJob.source.id)errors.push(issue("source.id-mismatch","A feldolgozott forrás azonosítója eltér a munkacsomagban rögzítettől."));
   if(normalizedJob.process==="laser") {
     if(machineProfile?.type!=="laser")errors.push(issue("profile.machine-type","Lézeres feladathoz lézer gépprofil szükséges."));
+    const safety=payload.operatorSafetyConfirmation;
+    for(const [key,label] of [["enclosureClosed","A burkolat és a védőajtó zártságának visszaigazolása hiányzik."],["exhaustActive","Az elszívás működésének visszaigazolása hiányzik."],["materialVerified","Az anyag lézeres megmunkálhatóságának visszaigazolása hiányzik."],["fireWatchReady","A folyamatos felügyelet és tűzvédelmi készenlét visszaigazolása hiányzik."]])if(safety?.[key]!==true)errors.push(issue("laser.safety-confirmation-required",label));
     if(materialProfile?.type!=="laser-material")errors.push(issue("profile.material-type","Lézeres feladathoz lézeres anyagprofil szükséges."));
     const document=payload.document,toolpaths=payload.toolpaths;
     if(!document||!Array.isArray(document.objects))errors.push(issue("source.vector-missing","A lézeres validációhoz Vector Document szükséges."));
