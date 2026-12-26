@@ -67,7 +67,7 @@ function renderReport(report){
     ["Duplikált lapok törölve",report.removedDuplicateFaces],["Nem használt csúcsok",report.removedUnusedVertices],
     ["Csúcsok · előtte / utána",report.beforeVertices.toLocaleString("hu-HU")+" / "+report.afterVertices.toLocaleString("hu-HU")],
     ["Háromszögek · előtte / utána",report.beforeTriangles.toLocaleString("hu-HU")+" / "+report.afterTriangles.toLocaleString("hu-HU")],
-    ["Megmaradt mesh-ek",report.meshCount],["Változás","Attribútumkímélő tisztítás"]
+    ["Megmaradt mesh-ek",report.meshCount??"–"],["Változás","Attribútumkímélő tisztítás"]
   ];
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
@@ -80,7 +80,7 @@ async function loadFile(file){
     renderAsset(sourceAsset);updateCounts(sourceAsset,"Betöltve");
     const notes=imported.warnings?.length?" Figyelmeztetés: "+imported.warnings.join(" "):"";
     setStatus("Sikeres import: "+file.name+"."+notes);
-    $("optimizeButton").disabled=false;
+    $("optimizeButton").disabled=false;$("decimateButton").disabled=false;$("lodButton").disabled=false;
   }catch(error){setStatus("Import hiba: "+(error.message||String(error)),true);$("vertexCount").textContent="–";$("triangleCount").textContent="–";$("modelFormat").textContent="–";}
   finally{busy=false;}
 }
