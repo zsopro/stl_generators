@@ -446,3 +446,19 @@ test("C mesh optimizer loads a model, runs conservative cleanup and exposes regi
  await expect(page.locator("#exportFormatSelect option[value='glb']")).toHaveCount(1);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("D UV inspector imports OBJ UV0 data and reports its supported validation scope",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/uv-inspector.html");
+ const obj="o UV triangle\\nv 0 0 0\\nv 1 0 0\\nv 0 1 0\\nvt 0 0\\nvt 1 0\\nvt 0 1\\nf 1/1 2/2 3/3\\n";
+ await page.locator("#uvFile").setInputFiles({name:"uv-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#uvStatus")).toContainText("Import kész",{timeout:30000});
+ await page.locator("#uvAnalyze").click();
+ await expect(page.locator("#uvResult")).toBeVisible();
+ await expect(page.locator("#uvResultStatus")).toContainText("UV0 alapellenőrzés rendben");
+ await expect(page.locator("#uvMetrics")).toContainText("UV nélküli mesh-ek");
+ await expect(page.locator("#uvLimitations")).toContainText("uv-island-overlap");
+ expect(pageErrors).toEqual([]);
+});
