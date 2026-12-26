@@ -16,7 +16,7 @@ export function validateAssessmentRequest(request) {
   if (request.profileVersion !== undefined && (!Number.isSafeInteger(request.profileVersion) || request.profileVersion < 1))
     errors.push("A profileVersion pozitív egész szám legyen.");
   if (request.source !== undefined && !isRecord(request.source)) errors.push("A source objektum legyen.");
-  if (request.checks !== undefined && !Array.isArray(request.checks)) errors.push("A checks tömb legyen.");
+  if (!Array.isArray(request.checks) || request.checks.length === 0) errors.push("Legalább egy ellenőrzés szükséges a minősítéshez.");
   if (Array.isArray(request.checks)) {
     const ids = new Set();
     request.checks.forEach((check, index) => {
