@@ -595,3 +595,22 @@ test("C mesh optimizer exposes worker cancellation and handles an early cancel",
  await expect(page.locator("#cancelOptimizationButton")).toBeDisabled();
  expect(pageErrors).toEqual([]);
 });
+
+
+test("C mesh optimizer generates selectable LODs and automatic screen-size mode",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/mesh-optimizer.html");
+ const obj="o lod-fixture\nv 0 0 0\nv 10 0 0\nv 0 10 0\nv 10 10 0\nf 1 2 3\nf 2 4 3\n";
+ await page.locator("#optimizerFile").setInputFiles({name:"lod-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#lodButton")).toBeEnabled({timeout:30000});
+ await page.locator("#lodButton").click();
+ const selector=page.locator("#lodLevelSelect");
+ await expect(selector).toBeVisible({timeout:30000});
+ await expect(selector.locator('option[value="auto"]')).toHaveCount(1);
+ await expect(selector).toHaveValue("auto");
+ await selector.selectOption("lod2");
+ await expect(selector).toHaveValue("lod2");
+ await selector.selectOption("auto");
+ await expect(selector).toHaveValue("auto");
+ expect(pageErrors).toEqual([]);
+});
