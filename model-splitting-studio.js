@@ -54,7 +54,7 @@ $("modelFile").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;status("Háttérimport előkészítése…","ms-progress");
  try{const imported=await importModelInBackground(file);asset=createAssetFromImportedMesh(imported.mesh,{name:file.name,meshId:"imported-mesh"});sourceName=file.name.replace(/\.[^.]+$/,"");
  controller=new ModelSplittingController(asset);controller.setMode(selectedMode);cutResult=null;viewer.updateGenericAsset(asset);const bounds=controller.activeMesh.bounds;if(bounds)$("cutOffset").value=((bounds.min[0]+bounds.max[0])/2).toFixed(3);if(selectedMode!=="manual")showPlan();else refresh();
- status("Import sikeres. "+(imported.warnings||[]).join(" ")+(viewer.webglAvailable?"":"  A WebGL nézet nem érhető el; 2D hálóelőnézet látható."),"ms-good");
+ status("Import sikeres · "+(imported.mesh.materials?.length||0)+" anyag/szín. "+(imported.warnings||[]).join(" ")+(viewer.webglAvailable?"":"  A WebGL nézet nem érhető el; 2D hálóelőnézet látható."),"ms-good");
  }catch(error){status("Importhiba ("+file.name+"): "+error.message,"ms-warning");}finally{e.target.value="";}
 });
 document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
