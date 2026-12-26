@@ -223,7 +223,10 @@ async function readZipStrict(blob, limits) {
           view.getUint32(descriptorOffset + 8, true) !== expanded) {
         throw new Error("A 3MF ZIP adatleíró rekordja hiányos vagy nem egyezik a központi könyvtárral: " + name);
       }
-    } else {
+    } else if (!(flags & 0x0008)) {
+      // ZIP data-descriptor mode (bit 3) legitimately leaves CRC and sizes
+      // zero in the local header; the central directory + descriptor are
+      // authoritative and have already been validated above.
       const localCrc = view.getUint32(localOffset + 14, true);
       const localCompressed = view.getUint32(localOffset + 18, true);
       const localExpanded = view.getUint32(localOffset + 22, true);
