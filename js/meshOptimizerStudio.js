@@ -6,6 +6,7 @@ import { optimizeGenericAsset, decimateGenericAsset } from "./meshOptimization.j
 import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
+import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
 
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,currentModelBounds=null,activeLodId=null,autoLod=false;
@@ -139,7 +140,7 @@ async function optimize(action="cleanup"){
       updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
       setStatus(action==="decimate"?"Decimálás kész. A jelentés mutatja a tényleges csökkentést és mért csúcselmozdulást.":"Hálótisztítás kész. Az eredeti modell változatlan maradt.");
     }
-    $("openExportManagerBtn").disabled=false;
+    $("openExportManagerBtn").disabled=false;$("impostorButton").disabled=false;
   }catch(error){setStatus(error.name==="AbortError"?"Az optimalizálás megszakítva.":"Optimalizálási hiba: "+(error.message||String(error)),error.name!=="AbortError");}
   finally{
     busy=false;optimizationController=null;$("cancelOptimizationButton").disabled=true;
@@ -162,4 +163,16 @@ $("lodLevelSelect").addEventListener("change",()=>{
  if(value==="auto"){autoLod=true;selectAutomaticLod();return;}
  autoLod=false;const level=lodLevels.find(item=>item.id===value);if(!level)return;
  activeLodId=level.id;optimizedAsset=level.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Kézi LOD: "+level.id);renderReport(level.report);
+});
+
+$("impostorButton").addEventListener("click",async()=>{
+ if(!modelRoot||busy)return;
+ const button=$("impostorButton");button.disabled=true;setStatus("Többnézetes impostor sprite-atlasz renderelése…");
+ try{
+  const result=await captureMeshImpostorAtlas(renderer,modelRoot,{resolution:256,views:8,columns:4,backgroundAlpha:0});
+  const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mesh-impostor-atlas.png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const report=document.createElement("pre");report.className="optimizer-report";report.textContent=JSON.stringify(result.report,null,2);$("optimizerReport").append(report);
+  setStatus("Impostor atlas elkészült: "+result.views+" nézet, "+result.width+"×"+result.height+" PNG. Ez offline sprite atlasz, nem runtime billboard.");
+ }catch(error){setStatus("Impostor atlas hiba: "+(error.message||String(error)),true);}
+ finally{button.disabled=!sourceAsset;}
 });
