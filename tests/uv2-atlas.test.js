@@ -37,7 +37,11 @@ test("UV2 atlas expands base gutter for the selected mip chain",()=>{
  assert.equal(result.report.effectivePaddingPixels,64);
  assert.equal(result.report.effectivePadding,64/1024);
  assert.equal(result.report.mipSafe,true);
- assert.throws(()=>generateUv2Atlas(mesh,{resolution:64,paddingPixels:8,mipLevels:4}),/padding|UV2 atlas/i);
+ const constrained=generateUv2Atlas(mesh,{resolution:64,paddingPixels:8,mipLevels:4});
+ assert.equal(constrained.report.requestedMipLevels,4);
+ assert.equal(constrained.report.mipLevels,0);
+ assert.equal(constrained.report.mipSafe,false);
+ assert.equal(constrained.report.effectivePaddingPixels,8);
 });
 
 test("UV2 atlas groups coplanar faces into charts and splits sharp edges",()=>{
