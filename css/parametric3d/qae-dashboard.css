@@ -1,0 +1,14 @@
+.qae-dashboard-shell{width:min(980px,calc(100vw - 32px));max-width:980px;max-height:90vh;overflow:auto}
+#qaeAssessmentDialog{border:1px solid rgba(148,163,184,.35);border-radius:18px;padding:0;background:#111827;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+#qaeAssessmentDialog::backdrop{background:rgba(3,7,18,.72);backdrop-filter:blur(4px)}
+.qae-dashboard-shell>header{position:sticky;top:0;z-index:2;background:#111827}
+.qae-assessment-dashboard-host{display:grid;gap:14px;padding:12px 0}
+.qae-assessment-dashboard{display:grid;gap:14px}
+.qae-assessment-dashboard section{border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:12px;background:rgba(30,41,59,.55)}
+.qae-assessment-dashboard h3,.qae-assessment-dashboard h4,.qae-assessment-dashboard h5{margin:0 0 8px}
+.qae-assessment-dashboard p{margin:5px 0}
+.qae-assessment-dashboard dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 16px}
+.qae-assessment-dashboard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.qae-assessment-dashboard ul{margin:6px 0 0;padding-left:22px}
+#qaeAssessmentStatus{padding:8px 0;color:#a5b4fc}
+@media(max-width:640px){.qae-dashboard-shell{width:calc(100vw - 16px);max-height:94vh}.qae-assessment-dashboard dl{grid-template-columns:1fr}.qae-assessment-dashboard dd{text-align:left}}
