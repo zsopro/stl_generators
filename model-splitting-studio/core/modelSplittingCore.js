@@ -219,3 +219,46 @@ export function buildSplitPlan(asset,options={}) {
   return {assetId:asset.id,sourceRevision:options.sourceRevision||0,mode:options.mode||"geometry",validation,meshes:plans,createdAt:new Date().toISOString()};
 }
 function palette(i){return ["#8B5CF6","#06B6D4","#22C55E","#F59E0B","#EF4444","#3B82F6","#EC4899","#84CC16"][i%8];}
+
+
+export function generateCutPlaneCandidates(mesh,options={}) {
+  const b=boundsOf(mesh.positions),axes=options.axes||["x","y","z"],fractions=options.fractions||[0.25,0.5,0.75];
+  const candidates=[];
+  for(const axis of axes){const ai=({x:0,y:1,z:2})[axis];if(ai===undefined)continue;
+    for(const fraction of fractions){if(!(fraction>0&&fraction<1))continue;const offset=b.min[ai]+b.size[ai]*fraction;
+      candidates.push({...createCutPlaneCandidate(b,axis,offset),fraction,source:"bounds-sampling"});
+    }
+  }
+  return candidates.sort((a,b)=>b.score-a.score);
+}
+
+export function extractSplitPlanParts(asset,plan) {
+  validateGenericAsset(asset);
+  if(plan.assetId!==asset.id)throw new Error("Split plan belongs to a different source asset.");
+  const parts=[];
+  for(const meshPlan of plan.meshes){
+    const mesh=asset.meshes.find(m=>m.id===meshPlan.meshId);if(!mesh)throw new Error("Split plan references a missing mesh.");
+    for(const region of meshPlan.regions){
+      const part=extractFaceSubmesh(mesh,region.faces,region.label||region.id);
+      part.metadata={...part.metadata,splitRegionId:region.id,splitNumber:region.number??parts.length+1,sourceAssetId:asset.id,sourceMeshId:mesh.id,sourceRevision:plan.sourceRevision};
+      parts.push({id:region.id,number:region.number??parts.length+1,label:region.label||region.id,color:region.color||null,asset:part,sourceFaces:[...region.faces]});
+    }
+  }
+  return parts;
+}
+
+export function createAssemblyManifest(sourceAsset,parts,joints=[]) {
+  validateGenericAsset(sourceAsset);
+  const ids=new Set();
+  for(const part of parts){if(!part.id||ids.has(part.id))throw new Error("Assembly part IDs must be unique and non-empty.");ids.add(part.id);}
+  for(const joint of joints){if(!ids.has(joint.partA)||!ids.has(joint.partB)||joint.partA===joint.partB)throw new Error("Assembly joint references invalid parts.");}
+  return {schemaVersion:1,sourceAssetId:sourceAsset.id,sourceRevision:sourceAsset.metadata?.revision??0,parts:parts.map(p=>({id:p.id,label:p.label||p.id,sourceFaces:[...(p.sourceFaces||[])]})),joints:joints.map(j=>({...j})),createdAt:new Date().toISOString()};
+}
+
+export function validateAssemblyManifest(manifest) {
+  if(!manifest||manifest.schemaVersion!==1||!Array.isArray(manifest.parts)||!Array.isArray(manifest.joints))throw new Error("Invalid assembly manifest.");
+  const ids=new Set();
+  for(const part of manifest.parts){if(!part.id||ids.has(part.id))throw new Error("Assembly manifest contains duplicate or missing part IDs.");ids.add(part.id);}
+  for(const joint of manifest.joints){if(!ids.has(joint.partA)||!ids.has(joint.partB)||joint.partA===joint.partB)throw new Error("Assembly manifest contains an invalid joint reference.");}
+  return {valid:true,partCount:manifest.parts.length,jointCount:manifest.joints.length};
+}
