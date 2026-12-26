@@ -118,3 +118,10 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - `js/threeViewport.js`: Generic Asset face-picking és nem exportálható kijelölési overlay.
 
 - Topológiai szomszédság geometriai élkoordinátákból, vertex color határ és mm-alapú ecsetsugár: `core/modelSplittingCore.js`.
+
+
+## Zárt vágás és csap/furat integráció
+
+- modelSplittingCore.js: vágási kontúrhurkok követése, belső hurkok kezelése, earcut trianguláció, zártság/non-manifold/degenerált ellenőrzés, integrált round-pin csap és vakfurat geometria.
+- model-splitting-studio.js: kötésterv tárolása és átadása a következő vágásnak; zárt vágott felek STL/3MF exportja csak sikeres topológiai ellenőrzés után.
+- tests/model-splitting-core.test.js: zárt kocka két félre vágása, nyitott forráskontúr elutasítása, tényleges csap/vakfurat és zárt topológia regressziós tesztje.
