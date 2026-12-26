@@ -8,7 +8,7 @@ import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js"
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[];
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -46,14 +46,34 @@ function renderAsset(asset){
   const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
   modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
 }
-function optimizeInWorker(asset,action="cleanup",options={}){
- if(typeof Worker==="undefined")return Promise.resolve(action==="decimate"?decimateGenericAsset(asset,options):action==="generate-lods"?generateMeshLods(asset,options):optimizeGenericAsset(asset,options));
+function optimizeInWorker(asset,action="cleanup",options={}, {signal,onProgress=()=>{}}={}){
+ if(typeof Worker==="undefined"){
+  if(signal?.aborted)return Promise.reject(new DOMException("A feldolgozás megszakítva.","AbortError"));
+  onProgress({progress:0,stage:"started",message:"Főszálas tartalékfeldolgozás."});
+  const result=action==="decimate"?decimateGenericAsset(asset,options):action==="generate-lods"?generateMeshLods(asset,options):optimizeGenericAsset(asset,options);
+  onProgress({progress:100,stage:"completed",message:"A feldolgozás befejeződött."});
+  return Promise.resolve(result);
+ }
  return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL("./meshOptimizationWorker.js",import.meta.url),{type:"module"});
-  const finish=()=>worker.terminate();
-  worker.addEventListener("message",event=>{finish();if(event.data?.ok)resolve(event.data.result);else reject(new Error(event.data?.error?.message||"A háttérfeldolgozás nem sikerült."));},{once:true});
-  worker.addEventListener("error",event=>{finish();reject(new Error(event.message||"A háttérfeldolgozó hibát jelzett."));},{once:true});
-  worker.postMessage({asset,action,options});
+  const requestId=globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random();
+  let settled=false;
+  const finish=()=>{worker.terminate();signal?.removeEventListener("abort",abort);};
+  const fail=(error)=>{if(settled)return;settled=true;finish();reject(error);};
+  const abort=()=>fail(new DOMException("A háttérfeldolgozás felhasználói kérésre megszakadt.","AbortError"));
+  if(signal?.aborted){abort();return;}
+  signal?.addEventListener("abort",abort,{once:true});
+  worker.addEventListener("message",event=>{
+   const message=event.data||{};
+   if(message.requestId!==requestId)return;
+   if(message.type==="progress"){onProgress(message);return;}
+   if(message.type!=="result")return;
+   if(settled)return;settled=true;finish();
+   if(message.ok)resolve(message.result);
+   else reject(new Error(message.error?.message||"A háttérfeldolgozás nem sikerült."));
+  });
+  worker.addEventListener("error",event=>fail(new Error(event.message||"A háttérfeldolgozó hibát jelzett.")),{once:true});
+  worker.postMessage({requestId,asset,action,options});
  });
 }
 function updateCounts(asset,state){
@@ -92,7 +112,7 @@ async function optimize(action="cleanup"){
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
     const options=action==="decimate"?{targetRatio:.5,maxErrorMm:.05}:action==="generate-lods"?{levels:[{id:"lod1",targetRatio:.75,maxErrorMm:.025},{id:"lod2",targetRatio:.5,maxErrorMm:.05},{id:"lod3",targetRatio:.25,maxErrorMm:.1}]}:{};
-    const result=await optimizeInWorker(sourceAsset,action,options);
+    optimizationController=new AbortController();\n    const result=await optimizeInWorker(sourceAsset,action,options,{signal:optimizationController.signal,onProgress:message=>setStatus(message.message||"Háttérfeldolgozás: "+message.progress+"%")});
     if(action==="generate-lods"){
       lodLevels=result.levels;
       const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}));
@@ -107,7 +127,7 @@ async function optimize(action="cleanup"){
       setStatus(action==="decimate"?"Decimálás kész. A jelentés mutatja a tényleges csökkentést és mért csúcselmozdulást.":"Hálótisztítás kész. Az eredeti modell változatlan maradt.");
     }
     $("openExportManagerBtn").disabled=false;
-  }catch(error){setStatus("Optimalizálási hiba: "+(error.message||String(error)),true);}
+  }catch(error){setStatus(error.name==="AbortError"?"Az optimalizálás megszakítva.":"Optimalizálási hiba: "+(error.message||String(error)),error.name!=="AbortError");}
   finally{
     busy=false;
     $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;
@@ -116,7 +136,7 @@ async function optimize(action="cleanup"){
 $("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)void loadFile(file);});
 $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
-$("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
+$("lodButton").addEventListener("click",()=>void optimize("generate-lods"));\n$("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
 $("lodLevelSelect").addEventListener("change",event=>{const level=lodLevels.find(item=>item.id===event.target.value);if(!level)return;optimizedAsset=level.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD: "+level.id);renderReport(level.report);setStatus("Kiválasztott LOD: "+level.id+". Ez a szint kerül exportálásra.");});
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
