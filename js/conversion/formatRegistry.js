@@ -81,7 +81,7 @@ export function listAvailableMeshImportFormats() {
 }
 
 /** Detect supported mesh formats from file bytes; extension is only a fallback hint. */
-export function detectMeshFormatFromContent(input, fileName = "") {
+export function detectMeshFormatFromContent(input, fileName = "", totalLength = null) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || []);
   if (!bytes.length) return null;
   const ascii = new TextDecoder("utf-8", { fatal: false }).decode(bytes).replace(/^\uFEFF/, "");
@@ -102,7 +102,7 @@ export function detectMeshFormatFromContent(input, fileName = "") {
   if (bytes.length >= 84) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const triangleCount = view.getUint32(80, true);
-    if (84 + triangleCount * 50 === bytes.length) return "stl";
+    if (84 + triangleCount * 50 === (Number.isSafeInteger(totalLength) ? totalLength : bytes.length)) return "stl";
   }
   const extension = String(fileName).toLowerCase().split(".").pop();
   return MESH_FORMAT_INFO[extension]?.readStatus === "available" ? extension : null;
