@@ -8,6 +8,9 @@ import { buildEmbossHeightData } from "./generators/emboss/model.js";
 import { renderEmbossInspector } from "./generators/emboss/inspector.js";
 import { buildGeneratorHeightData } from "./generatorParameterEngine.js";
 import { mountGeneratorParameterForm } from "./generatorParameterForm.js";
+import { buildPrimitiveGeometry } from "./parametric3d/primitiveGeometry.js";
+import { createGenericAsset } from "./genericAssetCore.js";
+import { validateGeneratorParameters } from "./generatorParameterEngine.js";
 
 const definitions = new Map();
 
@@ -25,6 +28,7 @@ function normalizeDefinition(definition) {
     engine: definition.engine || null,
     assetAdapter: definition.assetAdapter || null,
     buildHeightData: typeof definition.buildHeightData === "function" ? definition.buildHeightData : null,
+    buildAsset: typeof definition.buildAsset === "function" ? definition.buildAsset : null,
     renderInspector: typeof definition.renderInspector === "function" ? definition.renderInspector : null
   });
 }
@@ -72,6 +76,39 @@ addBuiltIn({
   engine: "threejs-keychain", assetAdapter: "three-object-v1"
 });
 
+const primitiveSchemas={
+ "parametric-box":{version:1,parameters:[
+  {key:"widthMm",label:"Szélesség",type:"number",min:1,max:1000,default:20,unit:"mm"},
+  {key:"depthMm",label:"Mélység",type:"number",min:1,max:1000,default:20,unit:"mm"},
+  {key:"heightMm",label:"Magasság",type:"number",min:1,max:1000,default:20,unit:"mm"}
+ ]},
+ "parametric-cylinder":{version:1,parameters:[
+  {key:"radiusBottomMm",label:"Alsó sugár",type:"number",min:.5,max:500,default:10,unit:"mm"},
+  {key:"radiusTopMm",label:"Felső sugár",type:"number",min:0,max:500,default:10,unit:"mm"},
+  {key:"heightMm",label:"Magasság",type:"number",min:1,max:1000,default:20,unit:"mm"},
+  {key:"radialSegments",label:"Körfelbontás",type:"integer",min:8,max:256,step:1,default:48}
+ ]},
+ "parametric-sphere":{version:1,parameters:[
+  {key:"radiusMm",label:"Sugár",type:"number",min:.5,max:500,default:10,unit:"mm"},
+  {key:"widthSegments",label:"Vízszintes felbontás",type:"integer",min:8,max:256,default:48},
+  {key:"heightSegments",label:"Függőleges felbontás",type:"integer",min:4,max:256,default:24}
+ ]},
+ "parametric-cone":{version:1,parameters:[
+  {key:"radiusMm",label:"Sugár",type:"number",min:.5,max:500,default:10,unit:"mm"},
+  {key:"heightMm",label:"Magasság",type:"number",min:1,max:1000,default:20,unit:"mm"},
+  {key:"radialSegments",label:"Körfelbontás",type:"integer",min:8,max:256,default:48}
+ ]}
+};
+for(const [id,parameterSchema] of Object.entries(primitiveSchemas)){
+ const type=id.slice("parametric-".length);
+ addBuiltIn({id,labelKey:"generator."+type,settingsTitleKey:"generator."+type,
+  capabilities:["parametric-geometry","mesh","stl","3mf"],parameterSchema,engine:"primitive-geometry-v1",assetAdapter:"generic-asset-v1",
+  buildAsset(input={}){const values=validateGeneratorParameters(parameterSchema,input);const geometry=buildPrimitiveGeometry(type,values);
+   return createGenericAsset({id:"generated-"+type,name:type[0].toUpperCase()+type.slice(1),source:{type:"parametric-generator",generatorId:id,contractVersion:1},unit:"mm",
+    meshes:[{id:type,name:type,positions:geometry.positions,indices:geometry.indices,metadata:{generatorId:id,parameters:values}}],metadata:{generatorId:id,parameters:values}});
+  }
+ });
+}
 export const GENERATOR_REGISTRY = new Proxy(Object.create(null), {
   get: (_, id) => definitions.get(String(id)),
   ownKeys: () => [...definitions.keys()],
@@ -88,10 +125,11 @@ export function registerGeneratorDefinition(definition, { replace = false } = {}
   return normalized;
 }
 export function unregisterGeneratorDefinition(id) {
-  if (id === "lithophane" || id === "emboss" || id === "keychain") return false;
+  if (id === "lithophane" || id === "emboss" || id === "keychain" || Object.hasOwn(primitiveSchemas,String(id))) return false;
   return definitions.delete(String(id));
 }
 export function getGeneratorDefinition(id) { return definitions.get(String(id)) || null; }
+export function buildRegisteredGeneratorAsset(id,input={}) { const definition=getGeneratorDefinition(id); if(!definition?.buildAsset)throw new Error("Generator Registry: "+id+" has no Generic Asset builder."); return definition.buildAsset(input); }
 export function isRegisteredGenerator(id) { return definitions.has(String(id)); }
 export function listGeneratorDefinitions() { return [...definitions.values()]; }
 export function buildRegisteredGeneratorHeightData(id,input={}) {
