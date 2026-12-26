@@ -24,7 +24,7 @@ test("model splitting workspace imports a mesh and produces editable color regio
   await expect(page.getByRole("heading",{name:"Modellbontó és összeállító"})).toBeVisible();
   await expect(page.locator('[data-mode="color"]')).toHaveClass(/active/);
   await page.locator("#modelFile").setInputFiles({
-    name:"tetrahedron.stl",mimeType:"model/stl",buffer:tetrahedronStl()
+    name:"tetrahedron.stl",mimeType:"model/stl",buffer:Buffer.from(tetrahedronStl())
   });
   await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
   await expect(page.locator("#suggest")).toBeEnabled();
