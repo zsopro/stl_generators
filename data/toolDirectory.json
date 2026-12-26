@@ -190,14 +190,16 @@
         {
           "id": "ai-model-splitting",
           "label": "Geometriai modellbontás",
-          "desc": "Forma, topológia és szerkezet alapján végzett modellbontás, algoritmikus javaslatokkal és opcionális AI-szemantikai segítséggel.",
-          "status": "planned"
+          "desc": "Forma, topológia és szerkezet szerinti algoritmikus bontás; közös intelligens ecsettel és manuális javítással.",
+          "status": "live",
+          "href": "model-splitting-studio.html?mode=geometry"
         },
         {
           "id": "ai-color-separation",
           "label": "Színalapú modellbontás (AMS / No AMS)",
-          "desc": "Szín- és anyagrégiók alapján végzett nyomtatási előkészítés, filamentstratégia és alkatrészbontás; opcionális AI-segítséggel.",
-          "status": "planned"
+          "desc": "Szín- és anyagrégiók szerinti bontás és egyfejes nyomtatásra előkészítés; közös intelligens ecsettel és manuális javítással.",
+          "status": "live",
+          "href": "model-splitting-studio.html?mode=color"
         }
       ]
     },
