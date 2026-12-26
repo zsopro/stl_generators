@@ -110,17 +110,54 @@ export function createAssetFromThreeObject(root, options = {}) {
     if (!indices.length || indices.length % 3 !== 0) {
       throw new Error("Three.js adapter: mesh index count must contain complete triangles.");
     }
-    const material = Array.isArray(object.material) ? object.material[0] : object.material;
-    const color = material?.color?.getHexString?.();
-    const materials = color ? [{ name: material.name || "Material", color: "#" + color }] : [];
+    const materialList = Array.isArray(object.material) ? object.material : [object.material];
+    const materials = materialList.filter(Boolean).map(material => {
+      const color = material.color?.getHexString?.();
+      return {
+        name: material.name || "Material",
+        color: color ? "#" + color : "#B8C0CC",
+        opacity: Number.isFinite(material.opacity) ? material.opacity : 1,
+        transparent: material.transparent === true
+      };
+    });
+    const triangleMaterials = new Uint32Array(indices.length / 3);
+    const groups = Array.isArray(geometry.groups) ? geometry.groups : [];
+    if (groups.length && materialList.length > 1) {
+      for (const group of groups) {
+        const firstTriangle = Math.max(0, Math.floor(group.start / 3));
+        const lastTriangle = Math.min(triangleMaterials.length, Math.ceil((group.start + group.count) / 3));
+        const materialIndex = Math.max(0, Math.min(materials.length - 1, Number(group.materialIndex) || 0));
+        for (let triangle = firstTriangle; triangle < lastTriangle; triangle++) triangleMaterials[triangle] = materialIndex;
+      }
+    }
+    const colorAttribute = geometry.getAttribute("color");
+    const vertexColors = colorAttribute
+      ? normalizeVertexColors(Array.from({ length: colorAttribute.count }, (_, index) => [
+          colorAttribute.getX(index), colorAttribute.getY(index), colorAttribute.getZ(index),
+          colorAttribute.itemSize > 3 ? colorAttribute.getW(index) : null
+        ]).flat().filter(value => value !== null))
+      : null;
+    const uvAttribute = geometry.getAttribute("uv");
+    const uvs = uvAttribute
+      ? Float32Array.from(Array.from({ length: uvAttribute.count }, (_, index) => [uvAttribute.getX(index), uvAttribute.getY(index)]).flat())
+      : null;
+    const normalAttribute = geometry.getAttribute("normal");
+    const normals = normalAttribute
+      ? Float32Array.from(Array.from({ length: normalAttribute.count }, (_, index) => [
+          normalAttribute.getX(index), normalAttribute.getY(index), normalAttribute.getZ(index)
+        ]).flat())
+      : null;
     meshes.push({
       id: object.name || `three-mesh-${meshes.length + 1}`,
       name: object.name || `Three.js mesh ${meshes.length + 1}`,
       positions,
       indices,
+      normals,
+      uvs,
+      vertexColors,
       materials,
-      triangleMaterials: materials.length ? new Uint32Array(indices.length / 3) : null,
-      metadata: { source: "three-object3d" }
+      triangleMaterials: materials.length ? triangleMaterials : null,
+      metadata: { source: "three-object3d", groups: groups.map(group => ({ ...group })) }
     });
   });
   if (!meshes.length) throw new Error("Three.js adapter: the object contains no exportable mesh.");
