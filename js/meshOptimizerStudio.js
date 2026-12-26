@@ -7,6 +7,7 @@ import { generateMeshLods } from "./meshLodGenerator.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
+import { estimateMeshWorkingSet, formatWorkingSetBytes } from "./meshWorkingSetBenchmark.js";
 
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0;
@@ -159,6 +160,24 @@ function updateCounts(asset,state){
   $("vertexCount").textContent=vertices.toLocaleString("hu-HU");$("triangleCount").textContent=triangles.toLocaleString("hu-HU");
   $("modelFormat").textContent=importedMesh?.format?.toUpperCase()||"–";$("optimizationState").textContent=state;
 }
+function renderWorkingSetEstimate(){
+ if(!sourceAsset)return null;
+ const estimate=estimateMeshWorkingSet(sourceAsset,{lodAssets:lodLevels.map(level=>level.asset),rendererCopies:1,temporaryCopies:1});
+ const host=$("optimizerReport");
+ const heading=document.createElement("h4");heading.textContent="Becsült memóriaigény";heading.className="optimizer-note";
+ const note=document.createElement("p");note.className="optimizer-note";note.textContent="Determinista pufferbecslés; nem eszköz által mért RAM/VRAM.";
+ const rows=[
+  ["Forrás CPU pufferek",estimate.sourceCpuBytes],
+  ["LOD CPU pufferek",estimate.lodCpuBytes],
+  ["GPU feltöltési becslés",estimate.gpuUploadBytes],
+  ["Ideiglenes másolatok",estimate.temporaryCpuBytes],
+  ["Becsült csúcsterhelés",estimate.estimatedPeakBytes]
+ ];
+ const panel=document.createElement("section");panel.className="optimizer-report";
+ for(const [label,bytes] of rows){const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=formatWorkingSetBytes(bytes);box.append(small,strong);panel.append(box);}
+ host.append(heading,note,panel);
+ return estimate;
+}
 function renderReport(report){
   const values=[
     ["Csúcsok összevonva",report.weldedVertices],["Degenerált lapok törölve",report.removedDegenerateFaces],
@@ -197,7 +216,7 @@ async function optimize(action="cleanup"){
       const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}),new Option("Automatikus (képernyőméret alapján)","auto"));
       selector.hidden=false;selector.disabled=false;selector.value="auto";autoLod=true;activeLodId=null;
       optimizedAsset=sourceAsset;activeLodId=null;
-      renderRuntimeLods(sourceAsset,lodLevels);updateCounts(optimizedAsset,"Runtime LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);
+      renderRuntimeLods(sourceAsset,lodLevels);updateCounts(optimizedAsset,"Runtime LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);renderWorkingSetEstimate();
       setStatus("LOD szintek elkészültek. Válaszd ki, melyik szintet szeretnéd előnézetben megjeleníteni és exportálni: "+lodLevels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
     }else{
       lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").value="";
