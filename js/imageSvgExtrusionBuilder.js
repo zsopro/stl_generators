@@ -57,7 +57,7 @@ function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
   }
   offset+=ring.length;
  }
- meshes.push({id,name,positions,indices,materials:[{name,color:colorHex}],triangleMaterials,metadata:{generator:"svg-contour-extrusion-v1",contourCount:contours.length,curveToleranceMm:.15}});
+ meshes.push({id,name,positions,indices,materials:[{name,color:color(colorHex)}],triangleMaterials,metadata:{generator:"svg-contour-extrusion-v1",contourCount:contours.length,curveToleranceMm:.15}});
 }
 export function buildSvgContourExtrusionAsset(contours,{id="svg-extrusion",name="SVG contour extrusion",thicknessMm=2,colorHex="#B8C0CC"}={}){
  if(!Array.isArray(contours)||!contours.length||contours.length>1000)throw new TypeError("SVG extrusion requires 1..1000 contour groups.");
