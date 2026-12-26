@@ -18,8 +18,8 @@ const FORMAT_DEFINITIONS = [
   { id: "ply", label: "PLY", family: "mesh", extensions: ["ply"], capabilities: ["geometry", "normals", "vertex-color"], status: "planned", limitations: ["Texture maps and scene hierarchy are not represented."] },
   { id: "3mf", label: "3MF", family: "manufacturing", extensions: ["3mf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
   { id: "amf", label: "AMF", family: "manufacturing", extensions: ["amf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
-  { id: "gltf", label: "glTF", family: "scene", extensions: ["gltf"], capabilities: ["geometry", "normals", "uv", "materials", "textures", "scene"], status: "planned", limitations: [] },
-  { id: "glb", label: "GLB", family: "scene", extensions: ["glb"], capabilities: ["geometry", "normals", "uv", "materials", "textures", "scene"], status: "planned", limitations: [] },
+  { id: "gltf", label: "glTF", family: "scene", extensions: ["gltf"], capabilities: ["geometry", "normals", "uv", "uv2", "materials", "textures", "scene"], status: "planned", limitations: [] },
+  { id: "glb", label: "GLB", family: "scene", extensions: ["glb"], capabilities: ["geometry", "normals", "uv", "uv2", "materials", "textures", "scene"], status: "planned", limitations: [] },
   { id: "fbx", label: "FBX", family: "scene", extensions: ["fbx"], capabilities: ["geometry", "normals", "uv", "materials", "textures", "scene"], status: "planned", limitations: ["Implementation may require an external or server-side conversion tool."] },
   { id: "usd", label: "USD", family: "scene", extensions: ["usd", "usda", "usdc"], capabilities: ["geometry", "materials", "scene"], status: "planned", limitations: [] },
   { id: "usdz", label: "USDZ", family: "scene", extensions: ["usdz"], capabilities: ["geometry", "materials", "textures", "scene"], status: "planned", limitations: ["Requires a valid packaged USDZ pipeline."] },
@@ -94,6 +94,7 @@ export function getExportCapabilities(asset) {
     ...validation,
     hasNormals: meshes.every(mesh => Boolean(mesh.normals)),
     hasUvs: meshes.every(mesh => Boolean(mesh.uvs)),
+    hasUv2: meshes.every(mesh => Boolean(mesh.uv2)),
     hasMaterials: meshes.some(mesh => mesh.materials?.length > 0),
     hasTriangleMaterials: meshes.some(mesh => mesh.triangleMaterials != null),
     hasVertexColors: meshes.some(mesh => mesh.vertexColors != null),
@@ -110,6 +111,7 @@ export function planExport(asset, formatId) {
   const missing = [];
   if (format.capabilities.includes("normals") && !capabilities.hasNormals) missing.push("Vertex normals are absent; the exporter must calculate them or report their omission.");
   if (format.capabilities.includes("uv") && !capabilities.hasUvs) missing.push("UV coordinates are absent.");
+  if (format.capabilities.includes("uv2") && !capabilities.hasUv2) missing.push("Secondary UV coordinates (TEXCOORD_1/lightmap UV2) are absent.");
   if (format.capabilities.includes("materials") && !capabilities.hasMaterials) missing.push("Material definitions are absent.");
   if (format.capabilities.includes("colors") && !capabilities.hasMaterials) missing.push("Color/material assignments are absent.");
   if (format.capabilities.includes("vertex-color") && !capabilities.hasVertexColors) missing.push("Per-vertex RGB/RGBA color data is absent.");
