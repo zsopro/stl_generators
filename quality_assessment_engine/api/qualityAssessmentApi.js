@@ -5,7 +5,7 @@ import { assertAssessmentResult } from "./assessmentContracts.js";
 
 export const QAE_API_VERSION="1.0.0";
 export function createQualityAssessmentApi({profileRegistry=createAssessmentProfileRegistry()}={}){
- if(!profileRegistry||typeof profileRegistry.register!=="function"||typeof profileRegistry.get!=="function")
+ if(!profileRegistry||typeof profileRegistry.register!=="function"||typeof profileRegistry.get!=="function"||typeof profileRegistry.list!=="function")
   throw new TypeError("Kompatibilis QAE profilregiszter szükséges.");
  return Object.freeze({
   version:QAE_API_VERSION,
