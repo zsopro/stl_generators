@@ -26,6 +26,7 @@ on:
       - "tests/quality-assessment-parametric-scene.test.js"
       - "tests/quality-assessment-lifecycle.test.js"
       - "tests/quality-assessment-calibration.test.js"
+      - "tests/quality-assessment-scoring.test.js"
       - "tests/quality-assessment-comparison.test.js"
       - "tests/quality-assessment-diagnostic-panel.test.js"
       - "tests/quality-assessment-advanced.test.js"
