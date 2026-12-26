@@ -36,7 +36,8 @@ test("glTF and GLB adapters preserve geometry attributes, transforms and mm-to-m
   assert.equal(parsedScene.children[0].unitScale,0.001);
   const mesh=parsedScene.children[0].children[0];
   assert.deepEqual(mesh.geometry.index,[0,1,2]);
-  assert.equal(mesh.geometry.attributes.color.normalized,true);\n  assert.deepEqual(Array.from(mesh.geometry.attributes.uv1.array),[0.1,0.1,0.9,0.1,0.1,0.9]);
+  assert.equal(mesh.geometry.attributes.color.normalized,true);
+  assert.deepEqual(Array.from(mesh.geometry.attributes.uv1.array),[0.1,0.1,0.9,0.1,0.1,0.9]);
   assert.deepEqual(mesh.transform,asset.meshes[0].transform);
   const glb=await adapters.glb(asset);
   const bytes=new Uint8Array(await glb.blob.arrayBuffer());
