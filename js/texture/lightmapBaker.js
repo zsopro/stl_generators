@@ -1,0 +1,43 @@
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+/** CPU lightmap baker: UV2 rasterization with ambient + one directional Lambert light.
+ * This is deterministic and deliberately does not claim shadow/AO baking.
+ */
+export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directional= .75,lightDirection=[-1,-1,-2],background=0}={}){
+ if(!mesh||!mesh.positions||!mesh.indices||!mesh.uv2)throw new TypeError("Lightmap bake requires positions, indices and UV2.");
+ if(!Number.isInteger(resolution)||resolution<16||resolution>2048)throw new RangeError("Lightmap resolution must be an integer in [16, 2048].");
+ for(const [name,value] of Object.entries({ambient,directional,background}))if(!Number.isFinite(value)||value<0||value>1)throw new RangeError(name+" must be within 0..1.");
+ const vertices=mesh.positions.length/3,triangles=mesh.indices.length/3;
+ if(mesh.uv2.length!==vertices*2||mesh.indices.length%3)throw new TypeError("Lightmap UV2/index buffer cardinality is invalid.");
+ for(const index of mesh.indices)if(!Number.isInteger(index)||index<0||index>=vertices)throw new RangeError("Lightmap found invalid triangle index.");
+ const direction=normalize(lightDirection),pixels=new Uint8ClampedArray(resolution*resolution*4),coverage=new Uint8Array(resolution*resolution);
+ for(let i=0;i<resolution*resolution;i++){const p=i*4;pixels[p]=pixels[p+1]=pixels[p+2]=Math.round(background*255);pixels[p+3]=255;}
+ let rasterized=0;
+ for(let face=0;face<triangles;face++){
+  const ids=[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]];
+  const uv=ids.map(id=>[mesh.uv2[id*2]*(resolution-1),(1-mesh.uv2[id*2+1])*(resolution-1)]);
+  if(!uv.flat().every(Number.isFinite))throw new TypeError("Lightmap UV2 contains non-finite values.");
+  const minX=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[0])))),maxX=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[0]))));
+  const minY=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[1])))),maxY=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[1]))));
+  const edge=(a,b,p)=>(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]);
+  const area=edge(uv[0],uv[1],uv[2]);if(Math.abs(area)<1e-10)continue;
+  const p=ids.map(id=>mesh.positions.slice(id*3,id*3+3));
+  const faceNormal=normalize([ (p[1][1]-p[0][1])*(p[2][2]-p[0][2])-(p[1][2]-p[0][2])*(p[2][1]-p[0][1]),(p[1][2]-p[0][2])*(p[2][0]-p[0][0])-(p[1][0]-p[0][0])*(p[2][2]-p[0][2]),(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]) ]);
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+   const point=[x+.5,y+.5],w0=edge(uv[1],uv[2],point)/area,w1=edge(uv[2],uv[0],point)/area,w2=1-w0-w1;
+   if(w0< -1e-7||w1< -1e-7||w2< -1e-7)continue;
+   let normal=faceNormal;
+   if(mesh.normals&&mesh.normals.length===vertices*3)normal=normalize([0,1,2].map(axis=>mesh.normals[ids[0]*3+axis]*w0+mesh.normals[ids[1]*3+axis]*w1+mesh.normals[ids[2]*3+axis]*w2));
+   const lambert=Math.max(0,dot(normal,direction.map(v=>-v))),light=Math.max(0,Math.min(1,ambient+directional*lambert));
+   const index=y*resolution+x,at=index*4,value=Math.round(light*255);
+   pixels[at]=pixels[at+1]=pixels[at+2]=value;pixels[at+3]=255;coverage[index]=1;
+  }
+  rasterized++;
+ }
+ const coveredTexels=coverage.reduce((sum,value)=>sum+value,0);
+ return Object.freeze({width:resolution,height:resolution,data:pixels,coverage,report:Object.freeze({
+  resolution,triangleCount:triangles,rasterizedTriangleCount:rasterized,coveredTexels,coverageRatio:coveredTexels/(resolution*resolution),
+  lighting:{model:"ambient+single-directional-lambert",ambient,directional,lightDirection:direction},
+  limitations:["No ray-traced shadows or ambient occlusion.","No multiple-bounce/global illumination.","No material albedo, texture, emission or normal-map integration.","UV2 overlaps cause last-triangle-wins texel writes; run UV2 overlap validation first.","Padding dilation and mip-safe gutter generation are not implemented."]
+ })});
+}
