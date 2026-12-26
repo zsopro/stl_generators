@@ -1,5 +1,4 @@
 import { ThreeViewport } from "./js/threeViewport.js";
-import { importAny3DModel } from "./js/meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "./js/genericAssetAdapters.js";
 import { createGenericAsset } from "./js/genericAssetCore.js";
 import { ModelSplittingController } from "./model-splitting-studio/core/ModelSplittingController.js";
@@ -10,6 +9,25 @@ import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
 let asset=null,controller=null,cutResult=null,jointPlan=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")==="color"?"color":"geometry";
+let importWorkerSequence=0;
+function importModelInBackground(file){
+ if(typeof Worker!=="function")return Promise.reject(new Error("Ez a böngésző nem támogatja a háttérszálas modellimportot. Frissítsd a böngészőt."));
+ const worker=new Worker(new URL("./js/meshImportWorker.js",import.meta.url),{type:"module"});
+ const id=++importWorkerSequence;
+ return new Promise((resolve,reject)=>{
+  const finish=()=>worker.terminate();
+  worker.onmessage=event=>{
+   const message=event.data||{};if(message.id!==id)return;
+   if(message.type==="progress"){
+    const detail=message.detail?" · "+message.detail:"";
+    status("Háttérimport · "+message.progress+"% · "+message.stage+detail,"ms-progress");
+   }else if(message.type==="result"){finish();resolve(message.result);}
+   else if(message.type==="error"){finish();reject(new Error(message.message));}
+  };
+  worker.onerror=event=>{finish();reject(new Error(event.message||"A háttérimport hibát jelzett."));};
+  worker.postMessage({id,file});
+ });
+}
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function active(){return !!controller;}
@@ -33,8 +51,8 @@ function showPlan(){
  controller.regions=regions;cutResult=null;viewer.setFaceSelectionOverlay(controller.activeMesh.id,[]);refresh();status(regions.length+" bontási régió készült. A javaslatok manuálisan módosíthatók.");
 }
 $("modelFile").addEventListener("change",async e=>{
- const file=e.target.files?.[0];if(!file)return;status("Modell importálása…");
- try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{name:file.name,meshId:"imported-mesh"});sourceName=file.name.replace(/\.[^.]+$/,"");
+ const file=e.target.files?.[0];if(!file)return;status("Háttérimport előkészítése…","ms-progress");
+ try{const imported=await importModelInBackground(file);asset=createAssetFromImportedMesh(imported.mesh,{name:file.name,meshId:"imported-mesh"});sourceName=file.name.replace(/\.[^.]+$/,"");
  controller=new ModelSplittingController(asset);controller.setMode(selectedMode);cutResult=null;viewer.updateGenericAsset(asset);const bounds=controller.activeMesh.bounds;if(bounds)$("cutOffset").value=((bounds.min[0]+bounds.max[0])/2).toFixed(3);if(selectedMode!=="manual")showPlan();else refresh();
  status("Import sikeres. "+(imported.warnings||[]).join(" ")+(viewer.webglAvailable?"":"  A WebGL nézet nem érhető el; 2D hálóelőnézet látható."),"ms-good");
  }catch(error){status("Importhiba ("+file.name+"): "+error.message,"ms-warning");}finally{e.target.value="";}
