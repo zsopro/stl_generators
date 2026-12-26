@@ -21,7 +21,8 @@ export function validateGrblGcodeArtifact(content,{machineProfile,sMax,maxBytes=
    const words=parseWords(raw);
    if(laserOn)errors.push(issue("gcode.double-laser-on","M3 was issued while the laser was already on.",item.line));
    if(!positioned)errors.push(issue("gcode.laser-before-position","Laser enable must follow a positioning move.",item.line));
-   if(!Number.isFinite(words.S)||words.S<0||words.S>sMax)errors.push(issue("gcode.power-range","M3 power is outside the configured S range.",item.line));
+   const maxMachineS=Math.round((Number(machineProfile.maxPowerPercent)||0)/100*sMax);
+   if(!Number.isFinite(words.S)||words.S<0||words.S>sMax||words.S>maxMachineS)errors.push(issue("gcode.power-range","M3 power is outside the configured controller or machine power range.",item.line));
    laserOn=true;continue;
   }
   if(raw.startsWith("G0 ")){
@@ -30,7 +31,7 @@ export function validateGrblGcodeArtifact(content,{machineProfile,sMax,maxBytes=
   }
   if(raw.startsWith("G1 ")){
    const words=parseWords(raw);checkXY(words,item.line);
-   if(!Number.isFinite(words.F)||words.F<1||words.F>machineProfile.maxSpeedMmPerMin)errors.push(issue("gcode.feed-range","Feed rate exceeds the machine profile.",item.line));
+   if(!Number.isFinite(words.F)||words.F<(machineProfile.minSpeedMmPerMin||1)||words.F>machineProfile.maxSpeedMmPerMin)errors.push(issue("gcode.feed-range","Feed rate exceeds the machine profile.",item.line));
    linearCount++;continue;
   }
   if(raw==="M30"){if(laserOn)errors.push(issue("gcode.laser-on-at-end","Program ended while the laser was on.",item.line));ended=true;continue;}
