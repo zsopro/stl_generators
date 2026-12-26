@@ -13,7 +13,7 @@ test("controller undo and redo restore selections",()=>{
  const c=new ModelSplittingController(asset);c.selectFaces([0]);c.selectFaces([1],"add");assert.deepEqual(c.selection,[0,1]);assert.equal(c.undo(),true);assert.deepEqual(c.selection,[0]);assert.equal(c.redo(),true);assert.deepEqual(c.selection,[0,1]);
 });
 test("controller exploded view returns per-part transforms",()=>{
- const c=new ModelSplittingController(asset);c.suggest();c.setExplodedProgress(50);assert.equal(c.getExplodedTransforms({distance:10}).length,2);
+ const c=new ModelSplittingController(asset);c.setMode("color");c.suggest();c.setExplodedProgress(50);assert.equal(c.getExplodedTransforms({distance:10}).length,2);
 });
 test("controller extracts split plan parts and creates assembly manifest",()=>{
  const c=new ModelSplittingController(asset);c.setMode("color");c.createPlan();const parts=c.extractPlanParts();assert.equal(parts.length,2);
