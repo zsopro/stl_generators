@@ -41,7 +41,7 @@ $("modelFile").addEventListener("change",async e=>{
 });
 document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
  selectedMode=button.dataset.mode;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
- if(!controller){status("A kiválasztott munkamód: "+selectedMode+". Tölts be egy modellt.");return;}
+ if(!controller){status("A kiválasztott munkamód: "+(selectedMode==="color"?"színalapú":selectedMode==="combined"?"kombinált":selectedMode==="manual"?"manuális":"geometriai")+". Tölts be egy modellt.");return;}
  controller.setMode(selectedMode);if(selectedMode!=="manual")showPlan();else status("Manuális mód: kattints a felületre az intelligens ecset használatához.");
 }));
 $("suggest").addEventListener("click",showPlan);
