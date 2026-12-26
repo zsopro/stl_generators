@@ -46,7 +46,7 @@
 
 | Célútvonal | Jelölés | Felelősség |
 |---|---|---|
-| `js/conversion/registry.js` | [ÚJ – T01] | Konverziós adapterek és képességjegyzék. |
+| `js/conversion/formatRegistry.js` | [ÚJ – T01] | Megvalósított közös hálóformátum-képességjegyzék; read/write státuszok és ismert korlátozások. |\n| `js/meshImportAdapters.js` | [MÓDOSÍTOTT] | A formátumjegyzékből olvassa az importformátumok képességeit. |\n| `tests/conversion-format-registry.test.js` | [ÚJ] | A formátumjegyzék státuszainak és a nem támogatott CAD irányoknak a regressziós tesztje. |
 | `js/conversion/graph.js` | [ÚJ – T01] | Támogatott átalakítási útvonalak és veszteségosztályozás. |
 | `js/conversion/jobs.js` | [ÚJ – T01] | Kötegelt feladat, progressz, megszakítás. |
 | `js/optimization/meshDecimator.js` | [ÚJ – T05] | Geometriai hibakorlátos hálóegyszerűsítés. |
