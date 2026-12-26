@@ -8,7 +8,7 @@ import { createQualityAssessmentApi } from "../quality_assessment_engine/api/qua
 
 const hash="a".repeat(64);
 function approvedProfile(){
- const cases=Array.from({length:30},(_,i)=>({expectedStatus:i===0?"blocked":"pass",actualStatus:i===0?"blocked":"pass",expectedCriticalFindingIds:i===0?["critical"]:[],actualCriticalFindingIds:i===0?["critical"]:[]}));
+ const cases=Array.from({length:30},(_,i)=>({expectedStatus:i===0?"blocked":"pass",actualStatus:i===0?"blocked":"pass",expectedCriticalFindingIds:i===0?["critical"]:[],findings:i===0?[{id:"critical",severity:"critical",count:1}]:[],expectedScore:i===0?0:100}));
  const scoring={baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}};
  const report=evaluateAssessmentCalibration({profileId:"mesh.score",profileVersion:1,datasetId:"mesh-ref",datasetVersion:"1",cases,scoring});
  const certificate=approveAssessmentCalibration(report,{reviewerId:"qa-reviewer",datasetSha256:hash});
