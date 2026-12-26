@@ -248,3 +248,12 @@ A közös Műhely katalógus új **3D optimalizálás** fő kategóriával bőv�
 A Generátorok alatt megjelent az **Origami és papermodellek** tervezett menüpont. Ez egyelőre csak katalógusbejegyzés, nem működő eszköz.
 
 A menübejegyzések `planned` állapotúak mindaddig, amíg nincs kész feldolgozó modul, validált kimenet és elfogadási teszt. Részletes műszaki keret: `docs/3d-tools-platform-architecture.md`; végrehajtási sorrend: `docs/3d-tools-roadmap.md`.
+
+
+## 2026-12-26 – Kategória-almenük és áttekinthetőség
+
+A Műhely főmenü továbbra is csak a fő kategóriákat mutatja. A kategóriaoldalakon a hosszabb eszközlisták a központi katalógus group mezői alapján összecsukható almenücsoportokra tagolódnak. Így a főmenü nem válik túlzsúfolttá, a részletes funkciók pedig témánként áttekinthetők. Az első csoport alapértelmezetten nyitva, a többi összecsukva jelenik meg.
+
+A csoportosítás a Generátorok, Textúrák, 3D optimalizálás, Modellek és előkészítés, Nyomtatás, Konvertálás, Nézegetők és Lézer kategóriákban készült el. A rövid AI és Kép kategória nem kapott szükségtelen almenüszintet.
+
+A korábban külön menüpontként szereplő 3D Model Repair – hálójavítás eltávolítva, mert ugyanarra az import.html munkafelületre vezetett, mint a Modell importálása és javítása. A javítási funkció a közös import/javítás munkafolyamat része marad, nem duplikált menüelem.
