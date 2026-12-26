@@ -5,6 +5,7 @@ import { buildLithophaneHeightData } from "../js/generators/lithophane/model.js"
 import { buildEmbossHeightData } from "../js/generators/emboss/model.js";
 import { renderLithophaneInspector } from "../js/generators/lithophane/inspector.js";
 import { renderEmbossInspector } from "../js/generators/emboss/inspector.js";
+import {validateClosedTriangleMesh} from "../js/parametric3d/geometryValidation.js";
 
 test("built-in generators expose independent model and Inspector modules", () => {
   const litho = getGeneratorDefinition("lithophane");
@@ -88,5 +89,7 @@ test("schema-driven primitive generators build validated Generic Assets",async()
  assert.equal(cylinder.meshes[0].triangleCount,96);
  const sphere=buildRegisteredGeneratorAsset("parametric-sphere",{radiusMm:5,widthSegments:16,heightSegments:8});
  assert.ok(sphere.meshes[0].triangleCount>100);
+ const cone=buildRegisteredGeneratorAsset("parametric-cone",{radiusMm:10,heightMm:20,radialSegments:32});
+ assert.equal(validateClosedTriangleMesh(cone.meshes[0]).valid,true);
  assert.throws(()=>buildRegisteredGeneratorAsset("parametric-box",{widthMm:0}),/range/);
 });
