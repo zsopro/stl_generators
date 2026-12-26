@@ -133,7 +133,7 @@ test("M13 loft supports multiple independent outer contours and parented holes",
   const mesh=buildLoftMesh([section(0),{...section(8,1.25),rings:section(8,1.25).rings.slice().reverse()}]);
   assert.equal(mesh.validation.valid,true);
   assert.ok(mesh.volumeMm3>0);
-  assert.ok(Math.abs(mesh.volumeMm3-192)<1e-4,"both outer regions and both holes must be capped in their own ring groups");
+  assert.ok(Math.abs(mesh.volumeMm3-192)<1e-4,`both outer regions and both holes must be capped in their own ring groups; got ${mesh.volumeMm3} mm3`);
   assert.equal(validateClosedTriangleMesh(mesh).valid,true);
 });
 
