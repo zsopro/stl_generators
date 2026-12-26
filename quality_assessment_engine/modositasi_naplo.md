@@ -147,3 +147,13 @@
 - S11: korlátos, memóriabeli monitor készült; tartós tárolás, riasztás és ütemezett regresszió-futtatás még nincs.
 - S12: verziózott adapterregiszter készült; dinamikus plugin-betöltés és platform-wide bekötés még nincs.
 - A lifecycle és calibration tesztek bekerültek a `test:qae` parancsba. GitHub Actions futások létrejöttek, de a jelen ellenőrzéskor még queued állapotúak.
+
+## 2026-12-26 – S5 pontozómotor és S8 kalibrációs tanúsítvány
+
+- Determinisztikus, súlyosság szerinti pontlevonásos pontozó készült; a critical finding kötelezően 100 pontos levonás.
+- A pontozó csak teljes értékelésen, egyező profil/domain/verzió mellett fut.
+- S8 candidate-pass riportból csak explicit reviewer azonosító, jóváhagyási idő és referencia-adathalmaz SHA-256 lenyomat megadásával hozható létre tanúsítvány.
+- A tanúsítvány validációja ellenőrzi a profilverziót, dataset hash-t, mintaszámot, accuracy/critical precision/recall küszöböket és jóváhagyói metaadatot.
+- A profilregiszter csak ilyen tanúsítvánnyal engedi a `scoreEnabled=true` profilt; az alapértelmezett profilok továbbra is `uncalibrated` állapotúak.
+- Az orchestrator a pontozást a publikus API-n keresztül is végrehajtja. Hiányos vagy unknown finding esetén nem ad pontszámot, és a mérési státuszt nem hamisítja meg.
+- Új teszt a kalibrált pontozásról és publikus API-integrációról; a GitHub Actions eredménye még queued.
