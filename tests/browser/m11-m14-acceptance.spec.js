@@ -666,3 +666,20 @@ test("F image, logo and text relief share the validated Generic Asset builder",a
  expect(result.textValid).toBe("pass");expect(result.textUnit).toBe("mm");expect(result.textTriangles).toBeGreaterThan(0);
  expect(result.logoValid).toBe("pass");expect(result.logoCutout).toBeGreaterThan(0);
 });
+
+test("E shared generator parameter editor enforces conditional controls in browser",async({page})=>{
+ await page.goto("/parametric-3d-studio.html");
+ const result=await page.evaluate(async()=>{
+  const {mountRegisteredGeneratorParameterForm}=await import("/js/generatorRegistry.js");
+  const host=document.createElement("div");document.body.append(host);let last=null;
+  const form=mountRegisteredGeneratorParameterForm("emboss",host,{onChange:values=>{last=values;}});
+  const mirror=host.querySelector('[data-parameter-key="mirrorBack"]');
+  const before=mirror.hidden;
+  const toggle=host.querySelector("#generator-param-twoSided");toggle.checked=false;toggle.dispatchEvent(new Event("change",{bubbles:true}));
+  const after=mirror.hidden,values=form.getValues();
+  form.destroy();host.remove();
+  return {before,after,twoSided:values.twoSided,mirrorBack:Object.hasOwn(values,"mirrorBack"),callback:last?.twoSided};
+ });
+ expect(result.before).toBe(false);expect(result.after).toBe(true);expect(result.twoSided).toBe(false);
+ expect(result.mirrorBack).toBe(false);expect(result.callback).toBe(false);
+});
