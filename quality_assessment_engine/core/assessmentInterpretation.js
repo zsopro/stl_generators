@@ -42,3 +42,32 @@ export function createAssessmentInterpretation(interpretation, assessment) {
     ])
   });
 }
+
+
+/** Explicit provider injection. The core never makes an implicit network/model call. */
+export function createAssessmentInterpreter({ provider } = {}) {
+  if (!provider || typeof provider.interpret !== "function" || !nonEmpty(provider.id)) {
+    throw new TypeError("Az AI Interpreterhez explicit provider és provider.id szükséges.");
+  }
+  return Object.freeze({
+    async interpret(assessment, options = {}) {
+      if (!assessment || !nonEmpty(assessment.assessmentId) || !Array.isArray(assessment.findings)) {
+        throw new TypeError("Érvényes QAE assessment szükséges az értelmezéshez.");
+      }
+      const response = await provider.interpret(Object.freeze({
+        assessmentId: assessment.assessmentId,
+        domain: assessment.domain,
+        profile: assessment.profile,
+        status: assessment.status,
+        metrics: assessment.metrics,
+        findings: assessment.findings,
+        coverage: assessment.coverage,
+        limitations: assessment.limitations
+      }), options);
+      return createAssessmentInterpretation({
+        ...response,
+        provider: response?.provider ?? provider.id
+      }, assessment);
+    }
+  });
+}
