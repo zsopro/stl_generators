@@ -28,7 +28,12 @@ export function assessParametricSceneGeometry(scene, { assessmentId, generatedAt
 
   const checks = asset.meshes.map((mesh, index) => ({
     objectId: mesh.id ?? scene.objects[index]?.id ?? null,
-    result: assessMeshGeometry({ positions: mesh.positions, indices: mesh.indices }, {
+    result: assessMeshGeometry({
+      positions: mesh.positions,
+      indices: mesh.indices,
+      vertexCount: mesh.positions.length / 3,
+      triangleCount: mesh.indices.length / 3
+    }, {
       subjectId: mesh.id ?? scene.objects[index]?.id ?? null,
       sourceFormat: "parametric-scene"
     })
