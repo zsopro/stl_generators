@@ -101,7 +101,7 @@ $("uv2Generate").addEventListener("click",()=>{
  if(!asset||busy)return;
  busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;status("UV2 lightmap atlasz generálása…");
  try{
-  const results=asset.meshes.map(mesh=>generateUv2Atlas(mesh,{padding:.04}));
+  const results=asset.meshes.map(mesh=>generateUv2Atlas(mesh,{resolution:256,paddingPixels:4,mipLevels:4}));
   const meshes=results.map(result=>result.mesh);
   asset=createGenericAsset({id:asset.id+"-uv2",name:asset.name+" – UV2 atlas",source:{...asset.source,type:"uv2-atlas",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uv2Atlas:results.map(result=>result.report)}});
   const charts=results.reduce((sum,result)=>sum+result.report.uvIslandCount,0);
@@ -116,7 +116,7 @@ $("uvBake").addEventListener("click",()=>{
  if(!asset||busy)return;
  busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvBake").disabled=true;status("UV2 atlasz és irányított fény bake készítése…");
  try{
-  const results=asset.meshes.map(mesh=>{const atlas=generateUv2Atlas(mesh,{padding:.04});return{atlas,bake:bakeDirectionalLightmap(atlas.mesh,{resolution:256,ambient:.25,directional:.75,lightDirection:[-1,-1,-2]})};});
+  const results=asset.meshes.map(mesh=>{const atlas=generateUv2Atlas(mesh,{resolution:256,paddingPixels:4,mipLevels:4});return{atlas,bake:bakeDirectionalLightmap(atlas.mesh,{resolution:256,ambient:.25,directional:.75,lightDirection:[-1,-1,-2]})};});
   const meshes=results.map(result=>result.atlas.mesh);
   asset=createGenericAsset({id:asset.id+"-lightmap",name:asset.name+" – lightmap",source:{...asset.source,type:"lightmap-bake",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uv2Atlas:results.map(result=>result.atlas.report),lightmapBake:results.map(result=>result.bake.report)}});
   bakedLightmap=results[0]?.bake||null;
@@ -136,7 +136,7 @@ $("uvAoBake").addEventListener("click",()=>{
  if(!asset||busy)return;
  busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvBake").disabled=true;$("uvAoBake").disabled=true;status("Ambient occlusion számítása bounded hemisphere-ray mintavételezéssel…");
  try{
-  const results=asset.meshes.map(mesh=>{const atlas=generateUv2Atlas(mesh,{padding:.04});return{atlas,bake:bakeAmbientOcclusionLightmap(atlas.mesh,{resolution:256,samples:16,maxRayTriangleTests:2000000,paddingPixels:4})};});
+  const results=asset.meshes.map(mesh=>{const atlas=generateUv2Atlas(mesh,{resolution:256,paddingPixels:4,mipLevels:4});return{atlas,bake:bakeAmbientOcclusionLightmap(atlas.mesh,{resolution:256,samples:16,maxRayTriangleTests:2000000,paddingPixels:4})};});
   const meshes=results.map(result=>result.atlas.mesh);
   asset=createGenericAsset({id:asset.id+"-ao",name:asset.name+" – AO lightmap",source:{...asset.source,type:"ao-lightmap",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uv2Atlas:results.map(result=>result.atlas.report),ambientOcclusionBake:results.map(result=>result.bake.report)}});
   bakedLightmap=results[0]?.bake||null;
