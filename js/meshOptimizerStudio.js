@@ -9,7 +9,7 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { captureMeshImpostorAtlas } from "./meshImpostorBaker.js";
 
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false;
+let renderer,scene,camera,controls,modelRoot=null,sourceAsset=null,optimizedAsset=null,importedMesh=null,busy=false,lodLevels=[],optimizationController=null,importController=null,currentModelBounds=null,activeLodId=null,autoLod=false,runtimeLod=null,runtimeLodPixelThresholds=null,runtimeLodRadius=0;
 const viewport=$("optimizerViewport");
 
 function setStatus(message,error=false){const node=$("optimizerStatus");node.textContent=message;node.style.color=error?"#ff9292":"#aab8ca";}
@@ -24,40 +24,100 @@ function initViewer(){
   const grid=new THREE.GridHelper(200,20,0x40516a,0x26364b);grid.rotation.x=0;scene.add(grid);
   const resize=()=>{const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   new ResizeObserver(resize).observe(viewport);resize();
-  const animate=()=>{requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+  const animate=()=>{requestAnimationFrame(animate);controls.update();if(autoLod)selectAutomaticLod();renderer.render(scene,camera);};animate();
 }
-function renderAsset(asset,{fitCamera=true}={}){
-  disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
-  modelRoot=new THREE.Group();
+function buildAssetGroup(asset){
+  const root=new THREE.Group();
   for(const mesh of asset.meshes){
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.Float32BufferAttribute(mesh.positions,3));
     geometry.setIndex(Array.from(mesh.indices));
     if(mesh.normals)geometry.setAttribute("normal",new THREE.Float32BufferAttribute(mesh.normals,3));else geometry.computeVertexNormals();
+    if(mesh.uvs)geometry.setAttribute("uv",new THREE.Float32BufferAttribute(mesh.uvs,2));
     let vertexColors=false;
     if(mesh.vertexColors){
       const count=mesh.positions.length/3,width=mesh.vertexColors.length/count,rgb=new Uint8Array(count*3);
       for(let i=0;i<count;i++){rgb[i*3]=mesh.vertexColors[i*width];rgb[i*3+1]=mesh.vertexColors[i*width+1];rgb[i*3+2]=mesh.vertexColors[i*width+2];}
       geometry.setAttribute("color",new THREE.Uint8BufferAttribute(rgb,3,true));vertexColors=true;
     }
-    const material=new THREE.MeshStandardMaterial({color:0xb8c5d6,vertexColors,roughness:.72,metalness:.05,side:THREE.DoubleSide});
-    modelRoot.add(new THREE.Mesh(geometry,material));
+    const sourceMaterials=mesh.materials?.length?mesh.materials:[{name:"Default",color:"#B8C5D6"}];
+    const materials=sourceMaterials.map(item=>new THREE.MeshStandardMaterial({
+      color:item.color||"#B8C5D6",vertexColors,roughness:Number.isFinite(item.roughnessFactor)?item.roughnessFactor:.72,
+      metalness:Number.isFinite(item.metallicFactor)?item.metallicFactor:.05,side:THREE.DoubleSide
+    }));
+    if(mesh.triangleMaterials?.length===mesh.indices.length/3){
+      let active=Number(mesh.triangleMaterials[0]),groupStart=0;
+      for(let triangle=1;triangle<=mesh.triangleMaterials.length;triangle++){
+        const next=triangle<mesh.triangleMaterials.length?Number(mesh.triangleMaterials[triangle]):-1;
+        if(next!==active){
+          geometry.addGroup(groupStart*3,(triangle-groupStart)*3,Number.isInteger(active)&&active>=0&&active<materials.length?active:0);
+          groupStart=triangle;active=next;
+        }
+      }
+    }else geometry.addGroup(0,mesh.indices.length,0);
+    const object=new THREE.Mesh(geometry,materials.length===1?materials[0]:materials);
+    object.name=mesh.name||mesh.id||"Mesh";object.userData.assetMeshId=mesh.id;
+    root.add(object);
   }
-  scene.add(modelRoot);
-  const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
+  return root;
+}
+function fitModelCamera(bounds){
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
+  camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.copy(center);
+  camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
+}
+function renderAsset(asset,{fitCamera=true}={}){
+  disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
+  runtimeLod=null;runtimeLodPixelThresholds=null;runtimeLodRadius=0;
+  modelRoot=buildAssetGroup(asset);scene.add(modelRoot);
+  const box=new THREE.Box3().setFromObject(modelRoot),center=box.getCenter(new THREE.Vector3());
   modelRoot.position.sub(center);
-  if(fitCamera){camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();}
-  currentModelBounds=new THREE.Sphere(new THREE.Vector3(0,0,0),Math.max(size.length()*.5,1e-6));
+  const centeredBox=new THREE.Box3().setFromObject(modelRoot);
+  if(fitCamera)fitModelCamera(centeredBox);
+  currentModelBounds=centeredBox.getBoundingSphere(new THREE.Sphere());
+}
+function updateRuntimeLodDistances(){
+  if(!runtimeLod||!runtimeLodPixelThresholds?.length||!camera.isPerspectiveCamera)return;
+  const height=Math.max(1,viewport.clientHeight),tan=Math.tan(camera.fov*Math.PI/360);
+  for(let i=0;i<runtimeLodPixelThresholds.length;i++){
+    runtimeLod.levels[i+1].distance=runtimeLodRadius*height/(2*Math.max(tan,1e-6)*runtimeLodPixelThresholds[i]);
+  }
+}
+function renderRuntimeLods(source,levels,{fitCamera=true}={}){
+  if(!Array.isArray(levels)||!levels.length)throw new TypeError("Runtime LOD rendering requires generated levels.");
+  const sourceIds=new Set(source.meshes.map(mesh=>mesh.id));
+  for(const level of levels)for(const mesh of level.asset.meshes)if(!sourceIds.has(mesh.id))throw new Error("LOD mesh id does not match source asset: "+mesh.id);
+  disposeObject(modelRoot);if(modelRoot)scene.remove(modelRoot);
+  const sourceGroup=buildAssetGroup(source),sourceBounds=new THREE.Box3().setFromObject(sourceGroup);
+  const center=sourceBounds.getCenter(new THREE.Vector3()),radius=Math.max(sourceBounds.getBoundingSphere(new THREE.Sphere()).radius,1e-6);
+  sourceGroup.position.sub(center);
+  const lod=new THREE.LOD();lod.name="optimizer-runtime-screen-space-lod";lod.addLevel(sourceGroup,0);
+  for(let index=0;index<levels.length;index++){
+    const group=buildAssetGroup(levels[index].asset);
+    group.position.copy(sourceGroup.position);group.name=levels[index].id;
+    lod.addLevel(group,1+index);
+  }
+  modelRoot=lod;runtimeLod=lod;runtimeLodRadius=radius;
+  runtimeLodPixelThresholds=levels.map((_,index)=>Math.max(48,265-index*65));
+  scene.add(modelRoot);
+  const centeredBounds=new THREE.Box3().setFromObject(modelRoot);
+  currentModelBounds=new THREE.Sphere(new THREE.Vector3(0,0,0),radius);
+  if(fitCamera)fitModelCamera(centeredBounds);
+  updateRuntimeLodDistances();runtimeLod.update(camera);
 }
 function selectAutomaticLod(){
  if(!autoLod||!lodLevels.length||!currentModelBounds)return;
  const distance=Math.max(camera.position.distanceTo(controls.target),1e-6);
  const fov=camera.fov*Math.PI/180;
- const projectedRadius=(currentModelBounds.radius/ (2*distance*Math.tan(fov/2)))*viewport.clientHeight;
+ const projectedRadius=(currentModelBounds.radius/(2*distance*Math.tan(fov/2)))*viewport.clientHeight;
  const ordered=[...lodLevels].sort((a,b)=>a.report.afterTriangles-b.report.afterTriangles);
  let selected=ordered[0];
  for(const level of ordered){const ratio=level.report.actualTriangleRatio;if(projectedRadius>70+ratio*260)selected=level;}
- if(selected.id!==activeLodId){activeLodId=selected.id;optimizedAsset=selected.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Automatikus LOD: "+selected.id);renderReport(selected.report);}
+ updateRuntimeLodDistances();runtimeLod?.update(camera);
+ if(selected.id!==activeLodId){
+   activeLodId=selected.id;optimizedAsset=selected.asset;
+   updateCounts(optimizedAsset,"Automatikus LOD: "+selected.id);renderReport(selected.report);
+ }
 }
 function optimizeInWorker(asset,action="cleanup",options={}, {signal,onProgress=()=>{}}={}){
  if(typeof Worker==="undefined"){
@@ -131,8 +191,8 @@ async function optimize(action="cleanup"){
       lodLevels=result.levels;
       const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}),new Option("Automatikus (képernyőméret alapján)","auto"));
       selector.hidden=false;selector.disabled=false;selector.value="auto";autoLod=true;activeLodId=null;
-      optimizedAsset=lodLevels[0].asset;
-      renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);
+      optimizedAsset=lodLevels[0].asset;activeLodId=null;
+      renderRuntimeLods(sourceAsset,lodLevels);updateCounts(optimizedAsset,"Runtime LOD generálva");selectAutomaticLod();renderReport(lodLevels[0].report);
       setStatus("LOD szintek elkészültek. Válaszd ki, melyik szintet szeretnéd előnézetben megjeleníteni és exportálni: "+lodLevels.map(x=>x.id+" "+x.report.afterTriangles+"/"+x.report.beforeTriangles+" háromszög").join("; "));
     }else{
       lodLevels=[];$("lodLevelSelect").hidden=true;$("lodLevelSelect").disabled=true;$("lodLevelSelect").value="";
@@ -161,7 +221,7 @@ initViewer();
 
 $("lodLevelSelect").addEventListener("change",()=>{
  const value=$("lodLevelSelect").value;
- if(value==="auto"){autoLod=true;selectAutomaticLod();return;}
+ if(value==="auto"){autoLod=true;if(!runtimeLod)renderRuntimeLods(sourceAsset,lodLevels,{fitCamera:false});activeLodId=null;selectAutomaticLod();return;}
  autoLod=false;const level=lodLevels.find(item=>item.id===value);if(!level)return;
  activeLodId=level.id;optimizedAsset=level.asset;renderAsset(optimizedAsset,{fitCamera:false});updateCounts(optimizedAsset,"Kézi LOD: "+level.id);renderReport(level.report);
 });
