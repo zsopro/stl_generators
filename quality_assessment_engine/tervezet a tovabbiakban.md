@@ -290,3 +290,14 @@ A tényleges M06–M09 interfészeket külön audit dokumentum rögzíti: `s0_m0
 - S6 teljes AI funkció: nincs bekötött provider, modellverzió-kezelés és valós válaszok minőségi validációja.
 
 **[CI]** A célzott QAE workflow és a hozzá tartozó regressziós workflow-k elindultak, de az utolsó ellenőrzéskor queued állapotúak voltak. A végleges teszteredmény a workflow lezárása után rögzíthető.
+
+ 
+## 13. 2026-12-26 – S5/S8 pontozási kapu implementáció
+
+**[MEGVALÓSÍTOTT – pontozási infrastruktúra]** A `core/assessmentScoring.js` determinisztikus severity-penalty pontozást ad. A kritikus finding 100 pontos levonással jár; ismeretlen súlyosságú vagy nem mért count esetén nincs pontszám.
+
+**[MEGVALÓSÍTOTT – kalibrációs tanúsítvány]** A candidate-pass riport csak explicit reviewer metaadat és referencia-adathalmaz SHA-256 lenyomat mellett alakítható validációs tanúsítvánnyá. A profilregiszter ellenőrzi a tanúsítvány profil- és adathalmaz-kapcsolatát, a mintaszámot, valamint a kritikus precision/recall és accuracy küszöböket.
+
+**[BEKÖTVE]** Az orchestrator a pontozást kizárólag regisztrált, tanúsítvánnyal jóváhagyott profil esetén végzi. Alapértelmezett és kalibrálatlan profiloknál a score továbbra is null.
+
+**[NYITOTT]** Valós, reprezentatív M06–M09 referencia-adathalmaz, független reviewer jóváhagyása és valós profilkalibráció nem áll rendelkezésre; ezért jelenleg a projektben nincs engedélyezett, ténylegesen kalibrált pontozási profil.
