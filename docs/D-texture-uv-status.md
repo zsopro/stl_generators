@@ -1,0 +1,27 @@
+# D – Textúra és UV fejlesztési állapot
+
+Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
+
+## Elkészült első implementációk
+
+- `js/texture/uvToolkit.js`: UV0 adatellenőrzés, tartomány, degenerált háromszögek, bounded háromszög-overlap audit.
+- `js/texture/uvIslandPacker.js`: UV-sziget felismerés a geometriai közös élek és folytonos UV-koordináták alapján; determinisztikus, paddinget tartó, tengelypárhuzamos befoglaló téglalapokon alapuló shelf packing.
+- A packer az island határokon csúcsokat duplikál, hogy az egymástól független szigetek UV-transzformációja ne írja felül a közös forráscsúcsot. A pozíciók, normálok, vertex színek, háromszögindexek és triangle material hivatkozások megmaradnak.
+- Az UV Inspector felület elindíthatja az UV-szigetek csomagolását. A módosított asset az aktuális oldal munkamenetében marad.
+
+## Ismert korlátok
+
+- Ez nem automatikus UV unwrap: UV0 nélküli háló esetén nem készít vetítési/paraméterezési UV koordinátákat.
+- A packing axis-aligned bounding rectangle shelf algoritmus, nem polygon packing; a helykihasználás nem optimális, a forgatás nincs bekapcsolva.
+- A padding UV atlasz koordinátaegységben értendő. Nem számol texel alapú paddinget vagy texture bleedinget.
+- Nem készít UV2/lightmap atlaszt, AO bake-et, irányított fény bake-et vagy környezeti megvilágítás bake-et.
+- Az UV Inspector jelenleg nem ad külön letölthető/exportált eredményfájlt a csomagolt assetből; a módosított asset csak az oldal memóriájában él.
+- Nagy hálókra vonatkozó memória- és browser benchmark még szükséges.
+
+## Tesztek
+
+- `tests/uv-toolkit.test.js`
+- `tests/uv-island-packer.test.js`
+- A `test:texture` script szintaxisellenőrzést és mindkét UV tesztcsomagot futtatja.
+
+A D szakasz ezért részben implementált; UV unwrap, UV2/lightmap és textúra bake nem jelölhető késznek.
