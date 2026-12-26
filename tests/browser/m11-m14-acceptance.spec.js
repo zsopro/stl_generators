@@ -933,3 +933,19 @@ test("Keychain generator uses the shared parameter schema and rebuilds from vali
   await expect(page.locator("#width")).toHaveValue("72");
   expect(pageErrors).toEqual([]);
 });
+
+
+test("QAE dashboard audits the active Parametric Scene without modifying its geometry",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator('#shapeCatalog [data-add-shape="box"]').click();
+ const before=await page.evaluate(()=>JSON.stringify(window.parametric3DStudio.getScene()));
+ await page.locator("#qaeAssessBtn").click();
+ await expect(page.locator("#qaeAssessmentDialog")).toBeVisible();
+ await expect(page.locator("#qaeAssessmentDashboard")).toContainText("Vizsgálati lefedettség",{timeout:30000});
+ await expect(page.locator("#qaeAssessmentStatus")).toContainText("Vizsgálat kész",{timeout:30000});
+ const after=await page.evaluate(()=>JSON.stringify(window.parametric3DStudio.getScene()));
+ expect(after).toBe(before);
+ expect(pageErrors).toEqual([]);
+});
