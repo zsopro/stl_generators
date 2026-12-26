@@ -28,7 +28,7 @@ export function inferMeshUnit(mesh,{expectedObjectClass="unknown"}={}){
   }).sort((a,b)=>b.score-a.score);
   const best=candidates[0],second=candidates[1],confidence=best.score===0?0:Number(Math.max(0,Math.min(1,(best.score-second.score)/Math.max(best.score,1e-9))).toFixed(4));
   return Object.freeze({
-    schemaVersion:"mesh-unit-inference-v1",suggestedUnit:best.unit,confidence,
+    schemaVersion:"mesh-unit-inference-v1",suggestedUnit:confidence>=0.15?best.unit:null,confidence,
     extentInSourceUnits:Number(extent.toFixed(6)),estimatedExtentMm:Number(best.extentMm.toFixed(3)),
     candidates:Object.freeze(candidates.map(x=>Object.freeze(x))),
     requiresUserConfirmation:true,coordinatesChanged:false,
