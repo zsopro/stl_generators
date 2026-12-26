@@ -6,8 +6,8 @@ import { createAssessmentContext } from "./assessmentContext.js";
 import { validateAssessmentRequest, assertAssessmentResult } from "../api/assessmentContracts.js";
 
 function statusFor(results, failed) {
-  if (failed || results.some(result => result.status === "incomplete")) return "incomplete";
   if (results.some(result => result.status === "blocked")) return "blocked";
+  if (failed || results.some(result => result.status === "incomplete")) return "incomplete";
   if (results.some(result => result.status === "warning")) return "warning";
   return "pass";
 }
