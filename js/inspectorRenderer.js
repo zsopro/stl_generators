@@ -5,7 +5,7 @@
  */
 import { Preview2DPanel } from "./preview2D.js";
 import { t } from "./i18n.js";
-import { getGeneratorDefinition, mountRegisteredGeneratorParameterForm } from "./generatorRegistry.js";
+import { mountRegisteredGeneratorParameterForm } from "./generatorRegistry.js";
 import { bindStudioInspectorEvents } from "./inspectorController.js?v=studio-inspector-controller-20261214-1";
 
 
