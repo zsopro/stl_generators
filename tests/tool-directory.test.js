@@ -47,9 +47,9 @@ test("new categories and tools have English labels in catalog-driven views", () 
     read("../js/categoryPage.js"),
     read("../js/toolPage.js")
   ];
-  for (const source of sources) assert.match(source, /optimization\\s*:\\s*"3D [Oo]ptimization"/);
+  for (const source of sources) assert.match(source, /optimization\s*:\s*"3D [Oo]ptimization"/);
   for (const source of [sources[0], sources[2], sources[3]]) {
-    assert.match(source, /"impostor-generator"\\s*:\\s*"Impostor generator"/);
-    assert.match(source, /"origami-papercraft"\\s*:\\s*"Origami and papercraft"/);
+    assert.match(source, /"impostor-generator"\s*:\s*"Impostor generator"/);
+    assert.match(source, /"origami-papercraft"\s*:\s*"Origami and papercraft"/);
   }
 });
