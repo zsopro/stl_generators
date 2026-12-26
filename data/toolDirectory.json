@@ -157,9 +157,10 @@
         },
         {
           "id": "uv-tools",
-          "label": "UV és textúra-kezelés",
-          "desc": "UV-koordináták és textúrák vizsgálata, szerkesztése.",
-          "status": "planned",
+          "label": "UV diagnosztika",
+          "desc": "UV0 koordináták, tartományok és degenerált UV-háromszögek vizsgálata. Az UV unwrap és atlaszcsomagolás külön fejlesztés.",
+          "status": "live",
+          "href": "uv-inspector.html",
           "group": "UV és textúrák"
         },
         {
