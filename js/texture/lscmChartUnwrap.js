@@ -22,7 +22,7 @@ export function unwrapUvLscmCharts(mesh,{padding=.02,angleThresholdDegrees=55,ma
   for(let head=0;head<queue.length;head++){const face=queue[head];faces.push(face);for(const next of adjacency[face])if(!visited[next]){visited[next]=1;queue.push(next);}}
   groups.push(faces);
  }
- const positions=[],indicesOut=[],uvs=[],normals=source.normals?[]:null,vertexColors=source.vertexColors?[]:null;
+ const positions=[],indicesOut=[],uvs=[],normals=source.normals?[]:null,vertexColors=source.vertexColors?[]:null,sourceVertexIndices=[];
  const colorWidth=source.vertexColors?source.vertexColors.length/(source.positions.length/3):0;
  const triangleMaterials=source.triangleMaterials?[]:null,charts=[];
  for(let chartIndex=0;chartIndex<groups.length;chartIndex++){
@@ -30,6 +30,7 @@ export function unwrapUvLscmCharts(mesh,{padding=.02,angleThresholdDegrees=55,ma
   const submesh={positions:[],indices:[]};
   for(const id of vertexIds){
    submesh.positions.push(...source.positions.slice(id*3,id*3+3));
+   sourceVertexIndices.push(source.sourceVertexIndices?.[id]??id);
    if(normals)normals.push(...source.normals.slice(id*3,id*3+3));
    if(vertexColors)vertexColors.push(...source.vertexColors.slice(id*colorWidth,id*colorWidth+colorWidth));
   }
@@ -46,7 +47,7 @@ export function unwrapUvLscmCharts(mesh,{padding=.02,angleThresholdDegrees=55,ma
   for(const id of submesh.indices)indicesOut.push(offset+id);
   charts.push({chartIndex,faceCount:faces.length,vertexCount:vertexIds.length,method:solved?"lscm":"planar-fallback",fallbackReason,solver:solved?.report||null});
  }
- const expanded={...mesh,positions,indices:indicesOut,uvs,normals,vertexColors,triangleMaterials};
+ const expanded={...mesh,positions,indices:indicesOut,uvs,uv2:null,normals,vertexColors,triangleMaterials,sourceVertexIndices};
  const packed=packUvIslands(expanded,{padding});
  return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"multi-chart-lscm",chartCount:charts.length,
   conformalChartCount:charts.filter(chart=>chart.method==="lscm").length,fallbackChartCount:charts.filter(chart=>chart.method!=="lscm").length,
