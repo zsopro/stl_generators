@@ -43,7 +43,7 @@ function renderMenus(data){
 }
 async function init(){
  try{
-  const res=await fetch("./data/toolDirectory.json?v=tools-20261226-1?v=tools-20261226-1");if(!res.ok)throw new Error("Directory unavailable");
+  const res=await fetch("./data/toolDirectory.json?v=tools-20261226-1");if(!res.ok)throw new Error("Directory unavailable");
   const data=await res.json();window.__toolDirectory=data;renderMenus(data);
   const langSelect=$("langSelect");langSelect?.addEventListener("change",()=>setTimeout(()=>renderMenus(data),0));
  }catch(error){console.error("Tool directory:",error);}
