@@ -5,7 +5,9 @@ A `js/parametric3d/sweepLoft.js` zárt háromszöghálót épít:
 - Sweep: egy compoundPath keresztmetszet végigvezetése 3D töröttvonalon, párhuzamosan szállított lokális koordinátakerettel.
 - Loft: legalább két, külön Vector Document objektumból kiválasztott keresztmetszeti profil közötti átmenet.
 - Eltérő pontszámú, de azonos kontúrtopológiájú gyűrűk ívhossz szerint újramintavételezhetők.
-- A külső gyűrűk és furatok topológiáját minden állomásnak meg kell őriznie. Az eltérő gyűrűszámú vagy lyukstruktúrájú szakaszokat a motor egyértelmű hibával elutasítja.
+- Több, egymástól független külső gyűrű is támogatott; minden furat explicit `parentRingId` alapján egy külső kontúrhoz tartozik.
+- A gyűrűk stabil `id` értékei, szerepei és szülőkapcsolatai állomásról állomásra egyeznek. Az eltérő vagy hiányzó topológia egyértelmű hibával elutasításra kerül.
+- Minden külső kontúr a saját furataival együtt külön zárófelület-triangulációt kap, így az egymástól független profilrégiók nem kerülnek egyetlen Earcut kontúrhalmazba.
 - A zárófelületek Earcut triangulációval készülnek; minden eredmény átmegy a zárt manifold háló validálásán.
 
 ## Vizuális szerkesztő
@@ -21,6 +23,7 @@ A Loft szakaszai külön-külön kapják meg a `documentOrEngine` és `objectIds
 ## Elfogadási kritériumok
 - Sweep legalább két érvényes, nem degenerált útvonalponttal készít zárt testet.
 - Loft minden állomásnál külön forrásprofilt használhat.
+- Egy állomás több külső kontúrt és azokhoz rendelt furatokat is tartalmazhat.
 - Az azonos kontúrtopológia, a furatok és a zárt háló épsége megmarad.
 - Hibás, nem véges, egymásra eső Z állomás vagy inkompatibilis profil-topológia nem eredményez hibás exportálható testet.
 - A böngészős elfogadási teszt két különböző méretű forrásprofilt rendel két Loft állomáshoz, majd validált testet hoz létre.
