@@ -21,6 +21,7 @@ jobs:
       - name: Run MAIS tests and capture output
         id: tests
         run: |
+          set +e
           npm run test:mais > /tmp/mais-tests.log 2>&1
           result=$?
           cat /tmp/mais-tests.log
