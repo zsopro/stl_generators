@@ -88,7 +88,7 @@ export function registerGeneratorDefinition(definition, { replace = false } = {}
   return normalized;
 }
 export function unregisterGeneratorDefinition(id) {
-  if (id === "lithophane" || id === "emboss") return false;
+  if (id === "lithophane" || id === "emboss" || id === "keychain") return false;
   return definitions.delete(String(id));
 }
 export function getGeneratorDefinition(id) { return definitions.get(String(id)) || null; }
