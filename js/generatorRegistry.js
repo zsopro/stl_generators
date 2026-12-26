@@ -6,6 +6,7 @@ import { buildLithophaneHeightData } from "./generators/lithophane/model.js";
 import { renderLithophaneInspector } from "./generators/lithophane/inspector.js";
 import { buildEmbossHeightData } from "./generators/emboss/model.js";
 import { renderEmbossInspector } from "./generators/emboss/inspector.js";
+import { buildGeneratorHeightData } from "./generatorParameterEngine.js";
 
 const definitions = new Map();
 
@@ -76,3 +77,8 @@ export function unregisterGeneratorDefinition(id) {
 export function getGeneratorDefinition(id) { return definitions.get(String(id)) || null; }
 export function isRegisteredGenerator(id) { return definitions.has(String(id)); }
 export function listGeneratorDefinitions() { return [...definitions.values()]; }
+export function buildRegisteredGeneratorHeightData(id,input={}) {
+  const definition=getGeneratorDefinition(id);
+  if(!definition)throw new Error("Generator Registry: unknown generator "+id+".");
+  return buildGeneratorHeightData(definition,input);
+}
