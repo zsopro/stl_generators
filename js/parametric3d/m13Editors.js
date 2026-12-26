@@ -53,7 +53,7 @@ export function mountM13Editors({dialog,description,sweepPanel,loftPanel,pathSvg
  }
  addPathButton.addEventListener("click",()=>{adding=!adding;addPathButton.setAttribute("aria-pressed",String(adding));addPathButton.textContent=adding?"Pontfelvétel aktív":"Útvonalpont felvétele";});
  pathSvg.addEventListener("pointerdown",event=>{if(!adding)return;const rect=pathSvg.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*100,y=(event.clientY-rect.top)/rect.height*100;path.push([Number(((x-50)/42*100).toFixed(2)),Number(((50-y)/42*100).toFixed(2)),path.length*10]);renderPath();});
- addStationButton.addEventListener("click",()=>{const z=stations.length?Math.max(...stations.map(s=>s.z))+20:0;stations.push({sourceObjectId:stations.at(-1)?.sourceObjectId||profiles[0]?.id,z,scale:1,rotation:0});renderStations();});
+ addStationButton.addEventListener("click",()=>{const z=stations.length?Math.max(...stations.map(s=>s.z))+20:0;stations.push({sourceObjectId:profiles[stations.length]?.id||stations.at(-1)?.sourceObjectId||profiles[0]?.id,z,scale:1,rotation:0});renderStations();});
  saveButton.addEventListener("click",async()=>{
   try{
    if(typeof saveHandler!=="function")throw new Error("Nincs művelet hozzárendelve.");
