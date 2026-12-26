@@ -279,7 +279,7 @@ test("M12 CAD Sketch builds a compound solid with a circular hole and dimension 
  await page.locator("#sketchAddContour").click();
  await page.locator("#sketchAddCircle").click();
  await expect(page.locator("#sketchContourSelect option")).toHaveCount(2);
- await expect(page.locator("#sketchPointList button")).toHaveCount(52);
+ await expect(page.locator("#sketchPointList button")).toHaveCount(53);
  await page.locator("#sketchPointList button").nth(0).click();
  await page.locator("#sketchPointList button").nth(1).click();
  await page.locator("#sketchConstraintType").selectOption("horizontalDistance");
