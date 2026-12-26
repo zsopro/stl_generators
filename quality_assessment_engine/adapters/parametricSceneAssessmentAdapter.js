@@ -36,10 +36,14 @@ export function assessParametricSceneGeometry(scene, { assessmentId, generatedAt
   const findings = checks.flatMap(({ objectId, result }) => result.findings.map(item => ({
     ...item, evidence: { ...(item.evidence ?? {}), objectId }, sourceDomain: result.domain
   })));
+  if (!checks.length) findings.push({
+    id: "parametric-scene.no-mesh-objects", category: "coverage", severity: "unknown", count: null,
+    message: "A jelenet nem tartalmaz geometriai vizsgálatra átadható mesh objektumot."
+  });
   const blocked = checks.some(item => item.result.status === "blocked");
   const incomplete = checks.some(item => item.result.status === "incomplete" || !item.result.coverage.complete);
   const warning = checks.some(item => item.result.status === "warning");
-  const status = blocked ? "blocked" : incomplete ? "incomplete" : warning ? "warning" : "pass";
+  const status = blocked ? "blocked" : incomplete || !checks.length ? "incomplete" : warning ? "warning" : "pass";
   return createAssessmentResult({
     assessmentId, generatedAt, domain: "geometry.parametric-scene",
     profileId: PARAMETRIC_SCENE_QUALITY_PROFILE_ID,
