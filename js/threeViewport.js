@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildStudioThreeGeometry } from "./studioCore.js";
 import { validateGenericAsset } from "./genericAssetCore.js";
+import { createLodDistanceThresholds } from "./meshLodRuntime.js";
 import { isPointInShape } from "./shapeMask.js";
 
 function getMaterialColorHex(preset) {
@@ -34,6 +35,8 @@ export class ThreeViewport {
     this.refGrid = null;
     this.lastModelData = null;
     this.lastGenericAsset = null;
+    this._activeLod = null;
+    this._lodSourceGroup = null;
     this.lastMaterialPreset = "pla_white";
     this.lastBacklit = true;
     this._initialized = false;
@@ -196,6 +199,8 @@ export class ThreeViewport {
    */
   updateGenericAsset(asset) {
     validateGenericAsset(asset);
+    this._activeLod = null;
+    this._lodSourceGroup = null;
     this.lastGenericAsset = asset;
     this.lastModelData = null;
 
@@ -205,13 +210,17 @@ export class ThreeViewport {
       return;
     }
 
+    const disposedGeometry = new Set(), disposedMaterials = new Set();
     while (this.meshGroup.children.length > 0) {
       const child = this.meshGroup.children[0];
-      child.geometry?.dispose();
-      if (Array.isArray(child.material)) child.material.forEach(material => material?.dispose());
-      else child.material?.dispose();
+      child.traverse?.(node => {
+        if (node.geometry && !disposedGeometry.has(node.geometry)) { disposedGeometry.add(node.geometry); node.geometry.dispose(); }
+        const materials = Array.isArray(node.material) ? node.material : node.material ? [node.material] : [];
+        for (const material of materials) if (!disposedMaterials.has(material)) { disposedMaterials.add(material); material.dispose?.(); }
+      });
       this.meshGroup.remove(child);
     }
+    this.selectionOverlay = null;
 
     const boundsMin = [Infinity, Infinity, Infinity];
     const boundsMax = [-Infinity, -Infinity, -Infinity];
@@ -321,6 +330,70 @@ export class ThreeViewport {
   }
 
 
+  /**
+   * Attach pre-generated Generic Asset LODs to the general viewer.
+   * The original mesh remains the near LOD; generated levels are switched by camera distance.
+   */
+  setGenericAssetLods(lodSet, { distances = null } = {}) {
+    if (!this.meshGroup || !this.lastGenericAsset || !this.camera) throw new Error("A Generic Asset must be rendered before attaching LOD levels.");
+    if (!lodSet || lodSet.sourceAssetId !== this.lastGenericAsset.id || !Array.isArray(lodSet.levels)) throw new TypeError("LOD set does not match the currently rendered source asset.");
+    if (this._activeLod && this._lodSourceGroup) {
+      this.meshGroup.remove(this._activeLod);
+      while (this._lodSourceGroup.children.length) this.meshGroup.add(this._lodSourceGroup.children[0]);
+    }
+    const sourceGroup = new THREE.Group();
+    sourceGroup.name = "generic-asset-lod-source";
+    while (this.meshGroup.children.length) sourceGroup.add(this.meshGroup.children[0]);
+    const bounds = new THREE.Box3().setFromObject(sourceGroup);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const defaultDistances = createLodDistanceThresholds(lodSet.levels.length, Math.max(sphere.radius, 0.001));
+    const thresholds = distances || defaultDistances;
+    if (!Array.isArray(thresholds) || thresholds.length !== lodSet.levels.length || thresholds.some((value, index) => !Number.isFinite(value) || value <= 0 || (index && value <= thresholds[index - 1]))) {
+      while (sourceGroup.children.length) this.meshGroup.add(sourceGroup.children[0]);
+      throw new RangeError("LOD distance thresholds must be positive, finite and strictly increasing.");
+    }
+    const lod = new THREE.LOD();
+    lod.name = "generic-asset-runtime-lod";
+    lod.addLevel(sourceGroup, 0);
+    const sourceMeshes = new Map(sourceGroup.children.map(object => [object.userData.assetMeshId, object]));
+    for (let levelIndex = 0; levelIndex < lodSet.levels.length; levelIndex++) {
+      const level = lodSet.levels[levelIndex];
+      validateGenericAsset(level.asset);
+      const group = new THREE.Group();
+      group.name = String(level.id || "lod-" + (levelIndex + 1));
+      for (const assetMesh of level.asset.meshes) {
+        const sourceObject = sourceMeshes.get(assetMesh.id);
+        if (!sourceObject) throw new Error("LOD mesh id does not match source asset: " + assetMesh.id);
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(assetMesh.positions), 3));
+        geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(assetMesh.indices), 1));
+        if (assetMesh.normals) geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(assetMesh.normals), 3));
+        else geometry.computeVertexNormals();
+        if (assetMesh.uvs) geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(assetMesh.uvs), 2));
+        if (assetMesh.transform) { geometry.applyMatrix4(new THREE.Matrix4().fromArray(assetMesh.transform)); geometry.computeVertexNormals(); }
+        if (assetMesh.triangleMaterials?.length) {
+          let active = Number(assetMesh.triangleMaterials[0]), start = 0;
+          for (let triangle = 1; triangle <= assetMesh.triangleMaterials.length; triangle++) {
+            const next = triangle < assetMesh.triangleMaterials.length ? Number(assetMesh.triangleMaterials[triangle]) : -1;
+            if (next !== active) { geometry.addGroup(start * 3, (triangle - start) * 3, active); start = triangle; active = next; }
+          }
+        } else geometry.addGroup(0, assetMesh.indices.length, 0);
+        const object = new THREE.Mesh(geometry, sourceObject.material);
+        object.name = sourceObject.name;
+        object.userData.assetMeshId = assetMesh.id;
+        object.castShadow = true;
+        object.receiveShadow = true;
+        group.add(object);
+      }
+      lod.addLevel(group, thresholds[levelIndex]);
+    }
+    this.meshGroup.add(lod);
+    this._activeLod = lod;
+    this._lodSourceGroup = sourceGroup;
+    lod.update(this.camera);
+    return Object.freeze({ levelCount: lodSet.levels.length + 1, distances: Object.freeze([...thresholds]), sourceAssetId: lodSet.sourceAssetId });
+  }
+
   /** Return the nearest Generic Asset triangle under a viewport pointer. */
   pickFaceFromClientPoint(clientX, clientY) {
     if (!this.webglAvailable || !this.camera || !this.renderer || !this.meshGroup) return null;
@@ -329,7 +402,7 @@ export class ThreeViewport {
     const pointer=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,-((clientY-rect.top)/rect.height)*2+1);
     const raycaster=new THREE.Raycaster();
     raycaster.setFromCamera(pointer,this.camera);
-    const hits=raycaster.intersectObjects(this.meshGroup.children,false);
+    const hits=raycaster.intersectObjects(this.meshGroup.children,true);
     const hit=hits.find(item=>Number.isInteger(item.faceIndex)&&item.object?.userData?.assetMeshId);
     if(!hit)return null;
     return {meshId:hit.object.userData.assetMeshId,faceIndex:hit.faceIndex,point:[hit.point.x,hit.point.y,hit.point.z],normal:hit.face?.normal?[hit.face.normal.x,hit.face.normal.y,hit.face.normal.z]:null,distance:hit.distance};
@@ -671,6 +744,7 @@ export class ThreeViewport {
     requestAnimationFrame(() => this.animate());
     this.controls?.update();
     this.updateViewportCoordinateKey();
+    this._activeLod?.update(this.camera);
     this.renderer.render(this.scene, this.camera);
   }
 }
