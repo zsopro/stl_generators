@@ -249,3 +249,11 @@ Ez a kódregressziós elfogadási kapu zöld. A felhasználói böngészős tesz
 - Az orchestrator a megadott profilregiszterből oldja fel a verziót, és domain-eltérésnél elutasítja a futást.
 - Új profilregiszter teszt bekerült a QAE tesztparancsba és a CI path triggerbe.
 - **Elfogadási állapot:** kód megvalósítva, automatizált CI elfogadás még nincs igazolva. Az S1 további részei – egységes bizonyíték-/kockázatmodell, futásazonosító tartós tárolása, API kompatibilitási szerződések – hátravannak.
+
+
+## 12. 2026-12-26 – S1 publikus API és finding modell (CI-függő)
+
+- Létrejött a verziózott publikus API, amely a profilregiszterrel és orchestratorral együtt működik, és az eredményborítékot visszaellenőrzi.
+- Elkészült az egységes finding/kockázati szerződés validátora; a meglévő adapterekre történő globális rákapcsolás előtt adapter-kompatibilitási audit szükséges.
+- A QAE workflow a célzott QAE tesztet a teljes projektregresszió elé helyezi.
+- **Elfogadási állapot:** implementáció megvalósítva, de az új kód automatizált tesztelfogadása még nem igazolt. A korábbi teljes projektregresszió M13 Loft hibák miatt megállt.
