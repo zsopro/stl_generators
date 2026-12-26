@@ -75,3 +75,10 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - Mesh Optimizer UI 8 nézetes atlaszt exportál letölthető PNG-ként, a jelentésben forrás bounding box és atlasz-paraméterek.
 - Tesztek: `tests/mesh-impostor-baker.test.js` (nézetirányok), valamint M14 browser exportteszt.
 - Korlát: ez offline atlasz-generálás; nincs depth/normal impostor, runtime billboard csere vagy automatikus távolság-alapú impostor kiválasztás.
+
+## F – Kép, logó és szöveg alapú 3D közös mesh útvonal
+
+- `js/imageReliefAssetBuilder.js`: RGBA képből milliméteres, zárt Generic Asset reliefet készít; alpha-küszöbös átlátszó háttér kivágást, invertálható fényesség→mélység leképezést, méret- és felbontáskorlátot támogat.
+- `rasterizeTextToRgba()` és `buildTextReliefAsset()`: Canvas-alapú, több soros szöveget rasterizál átlátszó háttérrel, majd ugyanazon relief és Generic Asset pipeline-on hozza létre a 3D modellt.
+- A logó ugyanazon RGBA útvonalon dolgozható fel; a színes forrás képe luminancia-alapú mélységgé alakul. Ez jelenleg monokróm geometriai relief, nem automatikus, többanyagú színes 3MF.
+- A modul Node unit tesztet és M14 valós böngészős elfogadási tesztet kapott. A szöveg és logó import→mesh→validáció útvonalat ellenőrzi.
