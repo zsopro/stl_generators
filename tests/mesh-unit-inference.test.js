@@ -6,6 +6,7 @@ test("unit inference is non-destructive and explicitly requires confirmation",()
  const before=[...mesh.positions],result=inferMeshUnit(mesh);
  assert.ok(result.candidates.length===5);
  assert.equal(result.requiresUserConfirmation,true);
+ assert.equal(result.suggestedUnit,null);
  assert.equal(result.coordinatesChanged,false);
  assert.equal(result.warning.includes("bizonytalan"),true);
  assert.deepEqual(mesh.positions,before);
