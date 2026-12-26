@@ -95,17 +95,20 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
   const importWarnings = Array.isArray(mesh.importWarnings) ? [...mesh.importWarnings] : [];
   if (unit.assumed) importWarnings.push("A forrás mértékegysége ismeretlen; a koordinátaértékeket mm-ként kezeltük. Gyártás előtt ellenőrizd a modell méretét.");
   if (unit.scale !== 1) importWarnings.push(`A forrás koordinátái ${unit.unit} egységből milliméterre lettek konvertálva (${unit.scale}×).`);
+  const materials=Array.isArray(mesh.materials)?mesh.materials.map(normalizeMaterialColor):[];
+  const rawTriangleMaterials=mesh.triangleMaterials==null?null:Array.from(mesh.triangleMaterials,Number);
+  const triangleCount=mesh.indices.length/3;
+  const validTriangleMaterials=rawTriangleMaterials&&rawTriangleMaterials.length===triangleCount&&rawTriangleMaterials.every(index=>Number.isInteger(index)&&index>=0&&index<materials.length)?rawTriangleMaterials:null;
+  if(rawTriangleMaterials&&!validTriangleMaterials)importWarnings.push("A háromszög-anyagindex csatorna hiányos vagy érvénytelen volt; az alapértelmezett anyag-hozzárendelést használtuk.");
   return createGenericAssetFromMesh({
     id: options.meshId || "imported-mesh",
     name: options.meshName || mesh.sourceName || "Imported mesh",
     positions,
     indices: mesh.indices,
     ...copyOptionalMeshAttributes(mesh),
-    materials: Array.isArray(mesh.materials) ? mesh.materials.map(normalizeMaterialColor) : [],
-    // A few importers emit an all-zero triangle-material channel even when the file has no material table.
-    // Generic Asset requires every material index to resolve, so discard that synthetic channel
-    // when no material records were imported; the renderer/exporter will use the default material.
-    triangleMaterials: Array.isArray(mesh.materials) && mesh.materials.length ? (mesh.triangleMaterials || null) : null,
+    materials,
+    // Discard synthetic, truncated or out-of-range importer channels; Generic Asset requires a valid material for every referenced triangle.
+    triangleMaterials: validTriangleMaterials,
     metadata: {
       format: mesh.format || "unknown",
       sourceName: mesh.sourceName || "",
