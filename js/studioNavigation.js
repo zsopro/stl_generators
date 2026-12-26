@@ -63,6 +63,7 @@ export function bindStudioNavigation(app) {
     if (mode !== "lithophane" && mode !== "emboss") return;
     enterClassicWorkspace(mode);
     app.state.mode = mode;
+    window.activateStudioProgram?.(mode);
     app.updateHeaderBadges();
     app.renderInspector();
     app.rebuildAndRender();
