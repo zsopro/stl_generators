@@ -21,7 +21,7 @@ import { computeTriangleDelta } from "./intelligentMeshRepair/repairDelta.js";
 import { analyzeMeshPatterns } from "./intelligentMeshRepair/meshPatternAnalyzer.js";
 import { VerifiedRepairKnowledgeBase, createIndexedDBRepairRecipeStore, createMemoryRepairRecipeStore } from "./intelligentMeshRepair/repairKnowledgeBase.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
-import { exportSolidModelTo3MF } from "./threeMFExporter.js";
+import { exportSolidModelTo3MF, exportAssemblyTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
 import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
@@ -194,7 +194,12 @@ async function loadFile(file){
     const result=await importMeshInWorker(file,{tolerant:true},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;
     const assemblyResult=await inspectImportedAssembly(file,result);
     imported.assembly=assemblyResult.assembly;
-    assemblySelectorView=mountAssemblySelector(assemblyHost,{assembly:assemblyResult.assembly,router:assemblyRouter});
+    assemblySelectorView=mountAssemblySelector(assemblyHost,{assembly:assemblyResult.assembly,router:assemblyRouter,
+      onExport:async({assembly,components})=>{
+        const result=await exportAssemblyTo3MF(assembly,components.map(item=>item.id),{download:true});
+        setStatus("3MF export kész: "+result.objectCount+" objektum · "+result.triangleCount.toLocaleString("hu-HU")+" háromszög.");
+        if(result.warnings?.length)setStatus(result.warnings.join(" "));
+      }});
     assemblyHost.hidden=false;
     repairGuidance=await RepairGuidance.create(result.mesh);viewerTools?.setVisible(true);showMesh(result.mesh);showMetadata(result);
     setGuidanceButtonsEnabled(!!viewerTools);renderGuidanceStatus(viewerTools?.getState());
