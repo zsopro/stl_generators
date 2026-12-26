@@ -3,6 +3,7 @@ import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { analyzeUvLayout } from "./texture/uvToolkit.js";
 import { packUvIslands } from "./texture/uvIslandPacker.js";
 import { unwrapPlanarFaces } from "./texture/planarUvUnwrap.js";
+import { generateUv2Atlas } from "./texture/uv2Atlas.js";
 import { createGenericAsset } from "./genericAssetCore.js";
 import { exportGenericAssetToOBJ } from "./objExporter.js";
 import { packageFilesAsZip } from "./zipPackager.js";
@@ -27,10 +28,10 @@ function renderResult(results){
  $("uvResult").hidden=false;
 }
 $("uvFile").addEventListener("change",async event=>{
- const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uvExport").disabled=true;asset=null;$("uvResult").hidden=true;
+ const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvExport").disabled=true;asset=null;$("uvResult").hidden=true;
  if(!file){status("Válassz egy 3D modellt.");return;}
  if(busy)return;busy=true;status("Modell importálása…");
- try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;$("uvUnwrap").disabled=false;$("uvExport").disabled=true;}
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;$("uvUnwrap").disabled=false;$("uv2Generate").disabled=false;$("uvExport").disabled=true;}
  catch(error){status("Import hiba: "+(error.message||String(error)),true);}
  finally{busy=false;}
 });
@@ -38,12 +39,12 @@ $("uvAnalyze").addEventListener("click",()=>{
  if(!asset||busy)return;busy=true;$("uvAnalyze").disabled=true;status("UV0 adatok vizsgálata…");
  try{const results=asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)}));renderResult(results);status("UV vizsgálat befejeződött. A modell nem módosult.");}
  catch(error){status("UV vizsgálati hiba: "+(error.message||String(error)),true);}
- finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uv2Generate").disabled=!asset;}
 });
 
 $("uvPack").addEventListener("click",()=>{
  if(!asset||busy)return;
- busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;status("UV szigetek felismerése és csomagolása…");
+ busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;status("UV szigetek felismerése és csomagolása…");
  try{
   const packed=asset.meshes.map(mesh=>packUvIslands(mesh,{padding:.01}));
   const meshes=packed.map(item=>item.mesh);
@@ -61,7 +62,7 @@ $("uvPack").addEventListener("click",()=>{
 
 $("uvExport").addEventListener("click",async()=>{
  if(!asset||busy)return;
- busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uvExport").disabled=true;status("OBJ és MTL exportcsomag készítése…");
+ busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;$("uvExport").disabled=true;status("OBJ és MTL exportcsomag készítése…");
  try{
   const result=exportGenericAssetToOBJ(asset,{filename:"uv-packed-model.obj"});
   const files=[{filename:result.filename,blob:result.blob},...(result.companionFiles||[])];
@@ -71,7 +72,7 @@ $("uvExport").addEventListener("click",async()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   status("UV-eredmény exportálva OBJ + MTL ZIP-csomagként.");
  }catch(error){status("Export hiba: "+(error.message||String(error)),true);}
- finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uvExport").disabled=!asset;}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uv2Generate").disabled=!asset;$("uvExport").disabled=!asset;}
 });
 
 $("uvUnwrap").addEventListener("click",()=>{
@@ -87,4 +88,19 @@ $("uvUnwrap").addEventListener("click",()=>{
   $("uvExport").disabled=false;
  }catch(error){status("UV unwrap hiba: "+(error.message||String(error)),true);}
  finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;}
+});
+
+$("uv2Generate").addEventListener("click",()=>{
+ if(!asset||busy)return;
+ busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;$("uvUnwrap").disabled=true;$("uv2Generate").disabled=true;status("UV2 lightmap atlasz generálása…");
+ try{
+  const results=asset.meshes.map(mesh=>generateUv2Atlas(mesh,{padding:.01}));
+  const meshes=results.map(result=>result.mesh);
+  asset=createGenericAsset({id:asset.id+"-uv2",name:asset.name+" – UV2 atlas",source:{...asset.source,type:"uv2-atlas",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uv2Atlas:results.map(result=>result.report)}});
+  const charts=results.reduce((sum,result)=>sum+result.report.uvIslandCount,0);
+  status("UV2 lightmap atlasz elkészült: "+charts+" külön chart. A TEXCOORD_1 csatorna exportálható glTF/GLB formátumba. Ez koordinátagenerálás, nem fény- vagy AO-bake.");
+  $("uvResultStatus").textContent="UV2 atlasz elkészült";
+  $("uvExport").disabled=false;
+ }catch(error){status("UV2 generálási hiba: "+(error.message||String(error)),true);}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;$("uvUnwrap").disabled=!asset;$("uv2Generate").disabled=!asset;}
 });
