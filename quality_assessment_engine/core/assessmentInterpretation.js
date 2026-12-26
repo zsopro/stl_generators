@@ -5,7 +5,8 @@ const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 
 export function validateAssessmentInterpretation(interpretation, assessment) {
   const errors = [];
-  if (!isRecord(interpretation)) return { valid: false, errors: ["Az értelmezés objektum legyen."] };
+  if (!isRecord(assessment) || !nonEmpty(assessment.assessmentId) || !Array.isArray(assessment.findings)) errors.push("Érvényes QAE assessment és assessmentId szükséges.");
+  if (!isRecord(interpretation)) return { valid: false, errors: [...errors, "Az értelmezés objektum legyen."] };
   if (!nonEmpty(interpretation.summary)) errors.push("Az összefoglaló kötelező.");
   if (!Array.isArray(interpretation.claims)) errors.push("A claims mező tömb legyen.");
   const findings = new Set((assessment?.findings ?? []).map(item => item.id));
@@ -66,7 +67,7 @@ export function createAssessmentInterpreter({ provider } = {}) {
       }), options);
       return createAssessmentInterpretation({
         ...response,
-        provider: response?.provider ?? provider.id
+        provider: provider.id
       }, assessment);
     }
   });
