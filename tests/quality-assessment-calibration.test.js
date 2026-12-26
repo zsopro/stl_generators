@@ -28,5 +28,5 @@ test("S8 rejects undersized and low-quality reference datasets",()=>{
  assert.equal(report.status,"rejected");
  assert.equal(report.metrics.criticalRecall,0);
  assert.equal(report.scoreEnabled,false);
- assert.throws(()=>evaluateAssessmentCalibration({profileId:"p",profileVersion:1,datasetId:"d",datasetVersion:"1",cases:[],thresholds:{minAccuracy:2}}),/küszöbök/);
+ assert.throws(()=>evaluateAssessmentCalibration({profileId:"p",profileVersion:1,datasetId:"d",datasetVersion:"1",cases:[],scoring:{baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}},thresholds:{minAccuracy:2}}),/küszöbök/);
 });
