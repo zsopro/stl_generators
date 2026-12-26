@@ -107,7 +107,8 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - `benchmarkMeshAsset()` a ténylegesen betöltött mesh CPU pufferén chunkolt, megszakítható bejárást futtat; a chunkok között átadja a vezérlést, így a felület nem egyetlen hosszú szinkron ciklus alatt fagy meg.
 - Mérési eredmények: eltelt idő, feldolgozott csúcsok és háromszögindexek, csúcs/s és háromszög/s, checksum, elérhető hardwareConcurrency, deviceMemory és JS heap mezők.
 - A Mesh Optimizer kapott „Eszközterhelés teszt” és megszakítás vezérlőt.
-- A deviceMemory/hardwareConcurrency csak böngésző-képességjelzés; a JS heap mérőszámok opcionálisak. Ez nem GPU/VRAM, teljes browser RSS vagy slicing benchmark.
+- A benchmark valós WebGL-képességkorlátokat (max texture/renderbuffer, attribútum- és texture unit limitek) és a Three.js renderer által követett geometria/textúra/draw-call allokációszámokat is kiolvassa. A GPU bufferigény továbbra is becslés, a VRAM bájtszintű használata standard böngészős API-val nem olvasható; a teljes browser RSS és slicing teljesítmény sem része ennek a mérésnek.
+- A deviceMemory/hardwareConcurrency csak böngésző-képességjelzés; a JS heap mérőszámok opcionálisak.
 - Regresszió: a `tests/mesh-working-set-benchmark.test.js` lefedi a throughput számítást, képességmezőket és megszakítást; a `test:optimization` része.
 
 ## F – SVG kontúr-extrudálás
