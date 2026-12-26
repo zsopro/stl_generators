@@ -15,6 +15,7 @@ test("schema form visibility follows conditional parameter dependencies",()=>{
 test("hidden controls are omitted from validated values after a dependency changes",()=>{
  const visible=getVisibleGeneratorParameters(schema,{twoSided:false});
  const input=Object.fromEntries(visible.map(p=>[p.key,p.default]));
+ input.twoSided=false;
  const values=validateGeneratorParameters(schema,input);
  assert.equal(values.twoSided,false);
  assert.equal(values.mirrorBack,undefined);
