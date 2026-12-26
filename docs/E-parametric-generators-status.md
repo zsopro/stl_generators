@@ -37,4 +37,5 @@
 - Új API: `buildRegisteredGeneratorAsset(id, values)`; az Inspectorok számára a meglévő `mountRegisteredGeneratorParameterForm` közös formot biztosít.
 - A körfelbontás integer és tartományellenőrzött; a geometriai primitívek a meglévő `primitiveGeometry.js` motorral készülnek.
 - Regresszió: `tests/generator-modules.test.js` ellenőrzi a box/cylinder/sphere assetet, a paraméter-metaadatot és az érvénytelen méretek visszautasítását.
-- Korlát: ezek a generátorok registry/API szinten és közös form-rendererrel elérhetők; a különálló, dedikált Generator menüpontok és a teljes 3D Studio szerkesztési workflow még külön UI-integrációs feladat.
+- A `js/parametric3d/studioBootstrap.js` a box/cylinder/sphere/cone Inspector geometriamezőit már a registry verziózott sémáiból és a közös `mountRegisteredGeneratorParameterForm` API-ból építi fel; az érvényesített teljes paraméterkészlet a meglévő scene-controller újragenerálási útvonalára kerül. M14 Playwright teszt ellenőrzi a box szélesség mezőjét és az alapértékeket.
+- Korlát: a különálló, dedikált Generator menüpontok és a paraméterezett assetek külön generátor-workflowba történő importálása még külön UX-feladat; a Parametric 3D Studio meglévő primitív eszköztárán belül az Inspector-integráció elkészült.
