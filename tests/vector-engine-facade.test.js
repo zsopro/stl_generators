@@ -105,3 +105,21 @@ test("selection is pruned when an object is removed or its layer becomes locked"
   engine.removeObject("v1");
   assert.deepEqual(engine.getSelection(),[]);
 });
+
+
+test("profile-scoped undo and redo ignore unrelated VectorEngine history entries",()=>{
+ const engine=createVectorEngine({document:project()});
+ const unrelated=engine.createObject({id:"unrelated",type:"rect",x:20,y:20,w:5,h:5});
+ assert.equal(engine.canUndoObject("v1"),false);
+ assert.equal(engine.undo(),true);
+ assert.equal(engine.canRedoObject("v1"),false);
+ assert.equal(engine.redo(),true);
+ engine.updateObject("v1",{w:18});
+ assert.equal(engine.canUndoObject("v1"),true);
+ assert.equal(engine.undo(),true);
+ assert.equal(engine.canRedoObject("v1"),true);
+ assert.equal(engine.canUndoObject("unrelated"),false);
+ assert.equal(engine.redo(),true);
+ assert.equal(engine.getDocument().objects.find(item=>item.id==="v1").w,18);
+ assert.ok(unrelated);
+});
