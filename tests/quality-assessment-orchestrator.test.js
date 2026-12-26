@@ -118,3 +118,15 @@ test("orchestrator normalizes findings and fails closed on malformed finding dat
   assert.equal(rejected.coverage.complete, false);
   assert.equal(rejected.metrics.failedChecks, 1);
 });
+
+test("orchestrator downgrades a nominal pass with incomplete coverage", async () => {
+  const result = await runAssessment({
+    domain: "geometry.mesh", profileId: "mesh.basic.v1",
+    checks: [{ id: "partial", run: async () => createAssessmentResult({
+      domain: "geometry.mesh.partial", profileId: "mesh.partial.v1", status: "pass",
+      coverage: { complete: false, performed: ["basic"], unsupported: ["advanced"] }
+    }) }]
+  });
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.coverage.complete, false);
+});
