@@ -5,6 +5,7 @@ on:
       - feature/multicolor-3mf
     paths:
       - "quality_assessment_engine/**"
+      - "tests/quality-assessment-printability.test.js"
       - "js/meshUnitInference.js"
       - "js/meshOptimization.js"
       - "js/meshLodGenerator.js"
