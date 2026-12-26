@@ -35,10 +35,15 @@ test("model splitting workspace imports a mesh and produces editable color regio
   await expect(page.locator("#makeRegion")).toBeEnabled();
 });
 
-test("geometry and color work modes are separate entries into the same workspace", async ({ page }) => {
+test("one workspace exposes geometry and color modes without duplicate menu entries", async ({ page }) => {
   await page.goto("/model-splitting-studio.html?mode=geometry");
   await expect(page.locator('[data-mode="geometry"]')).toHaveClass(/active/);
   await page.locator('[data-mode="color"]').click();
   await expect(page.locator('[data-mode="color"]')).toHaveClass(/active/);
   await expect(page.locator("#status")).toContainText("színalapú");
+  await expect(page.locator("[data-mode]")).toHaveCount(2);
+  await expect(page.locator("header .platform-brand")).toBeVisible();
+  await page.setViewportSize({width:360,height:800});
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(overflow).toBe(false);
 });
