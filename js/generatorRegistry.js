@@ -35,9 +35,9 @@ addBuiltIn({
   id: "lithophane", labelKey: "tool.lithophane", settingsTitleKey: "group.litho",
   capabilities: ["image-input", "heightmap", "mesh", "stl", "3mf"],
   parameterSchema:{version:1,parameters:[
-    {key:"minThicknessMm",type:"number",min:.2,max:5,default:.8,unit:"mm"},
-    {key:"maxThicknessMm",type:"number",min:.3,max:10,default:3.2,unit:"mm"},
-    {key:"invertRelief",type:"boolean",default:false}
+    {key:"minThicknessMm",label:"Minimális vastagság",type:"number",min:.2,max:5,default:.8,unit:"mm"},
+    {key:"maxThicknessMm",label:"Maximális vastagság",type:"number",min:.3,max:10,default:3.2,unit:"mm"},
+    {key:"invertRelief",label:"Domborítás invertálása",type:"boolean",default:false}
   ]},
   engine: "legacy-studio", assetAdapter: "studio-model-v1",
   buildHeightData: buildLithophaneHeightData, renderInspector: renderLithophaneInspector
@@ -46,10 +46,10 @@ addBuiltIn({
   id: "emboss", labelKey: "tool.emboss", settingsTitleKey: "group.emboss",
   capabilities: ["image-input", "heightmap", "relief", "mesh", "stl", "3mf"],
   parameterSchema:{version:1,parameters:[
-    {key:"baseThicknessMm",type:"number",min:.2,max:20,default:1.8,unit:"mm"},
-    {key:"reliefDepthMm",type:"number",min:0,max:10,default:2.2,unit:"mm"},
-    {key:"twoSided",type:"boolean",default:true},
-    {key:"mirrorBack",type:"boolean",default:true,visibleWhen:{twoSided:true}},
+    {key:"baseThicknessMm",label:"Alapvastagság",type:"number",min:.2,max:20,default:1.8,unit:"mm"},
+    {key:"reliefDepthMm",label:"Domborítás mélysége",type:"number",min:0,max:10,default:2.2,unit:"mm"},
+    {key:"twoSided",label:"Kétoldalas dombormű",type:"boolean",default:true},
+    {key:"mirrorBack",label:"Hátoldal tükrözése",type:"boolean",default:true,visibleWhen:{twoSided:true}},
     {key:"invertRelief",type:"boolean",default:false}
   ]},
   engine: "legacy-studio", assetAdapter: "studio-model-v1",
