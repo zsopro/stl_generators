@@ -9,7 +9,7 @@ import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
-let asset=null,controller=null,cutResult=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")||"geometry";
+let asset=null,controller=null,cutResult=null,jointPlan=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")||"geometry";
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function active(){return !!controller;}
@@ -68,9 +68,9 @@ $("explode").addEventListener("input",()=>{
  }catch(error){status("Exploded View hiba: "+error.message,"ms-warning");}
 });
 $("cutModel").addEventListener("click",()=>{
- if(!controller)return;try{const axis=$("cutAxis").value,offset=Number($("cutOffset").value);cutResult=controller.cutActiveMesh({normal:axis==="x"?[1,0,0]:axis==="y"?[0,1,0]:[0,0,1],offset});
+ if(!controller)return;try{const axis=$("cutAxis").value,offset=Number($("cutOffset").value);cutResult=controller.cutActiveMesh({normal:axis==="x"?[1,0,0]:axis==="y"?[0,1,0]:[0,0,1],offset,...(jointPlan?{joint:jointPlan}:{})});
  const combined=createGenericAsset({name:asset.name+" – vágott modell",source:{type:"plane-cut"},unit:"mm",meshes:[...cutResult.positive.meshes,...cutResult.negative.meshes].map((m,i)=>({...m,id:"cut-"+i}))});
- viewer.updateGenericAsset(combined);$("cutWarning").textContent=cutResult.warning;setEnabled();status("A vágás és a két zárófelület generálása elkészült. Mindkét fél zárt hálóként ellenőrizve; STL/3MF exportálható.","ms-good");
+ viewer.updateGenericAsset(combined);$("cutWarning").textContent=cutResult.warning;setEnabled();status("A vágás és a zárófelületek elkészültek. "+(cutResult.jointGeometry?"A csap és a vakfurat geometriája is létrejött. ":"")+"Mindkét fél zárt hálóként ellenőrizve; STL/3MF exportálható.","ms-good");
  }catch(error){status("Vágási hiba: "+error.message,"ms-warning");}
 });
 $("exportAllStl").addEventListener("click",()=>{
@@ -79,7 +79,7 @@ $("exportAllStl").addEventListener("click",()=>{
 $("exportAll3mf").addEventListener("click",async()=>{
  if(!controller)return;try{let parts;if(cutResult){parts=[{label:"A-fél",number:1,asset:cutResult.positive},{label:"B-fél",number:2,asset:cutResult.negative}];}else{const plan={assetId:asset.id,sourceRevision:controller.revision,meshes:[{meshId:controller.activeMesh.id,regions:controller.regions}]};parts=extractSplitPlanParts(asset,plan);}for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az ellenőrzött alkatrészek külön 3MF-fájlként letöltődnek.","ms-good");}catch(e){status(e.message,"ms-warning");}
 });
-$("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),maleCompensation:Number($("maleCompensation").value),femaleCompensation:Number($("femaleCompensation").value),depth:Number($("jointDepth").value)});$("jointResult").textContent=JSON.stringify(result,null,2);}catch(e){$("jointResult").textContent=e.message;}});
+$("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),maleCompensation:Number($("maleCompensation").value),femaleCompensation:Number($("femaleCompensation").value),depth:Number($("jointDepth").value)});jointPlan=result;$("jointResult").textContent=JSON.stringify({...result,geometryGeneration:result.type==="round_pin"?"A következő vágásnál integrált csap és vakfurat készül.":"Ez a kötéstípus jelenleg méretezési tervként érhető el; a vágási geometriába integrálása még nincs implementálva."},null,2);}catch(e){$("jointResult").textContent=e.message;}});
 $("calibrate").addEventListener("click",()=>{try{const nominal=$("nominalSamples").value.split(",").map(Number),measured=$("measuredSamples").value.split(",").map(Number);if(nominal.length!==measured.length)throw Error("A névleges és mért minták száma eltér.");const samples=nominal.map((n,i)=>({nominal:n,measured:measured[i]}));$("calibrationResult").textContent=JSON.stringify(calibrateFit(samples,{printer:$("printerProfile").value,material:$("materialProfile").value}),null,2);}catch(e){$("calibrationResult").textContent=e.message;}});
 $("assess").addEventListener("click",()=>{const r=controller.assess();$("assessment").innerHTML="";for(const [k,v] of Object.entries(r)){const li=document.createElement("li");li.textContent=k+": "+(typeof v==="object"?JSON.stringify(v):v);$("assessment").append(li);}});
 const mode=new URLSearchParams(location.search).get("mode");if(mode==="color"){document.querySelector('[data-mode="color"]').click();}
