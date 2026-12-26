@@ -121,9 +121,9 @@ export async function addParametricBooleanResult(scene,objectIds,operation,{id,n
 import { buildLoftMesh, buildSweepMesh } from "./sweepLoft.js";
 function vectorProfileRings(profile) {
   return profile.ringMap.map((ring,index)=>({
-    id:ring.ringId,
+    id:`${ring.objectId}:${ring.ringId}`,
     role:ring.role,
-    parentRingId:ring.parentRingId??null,
+    parentRingId:ring.parentRingId==null?null:`${ring.objectId}:${ring.parentRingId}`,
     points:profile.contours[index].map(point=>[point[0],point[1]])
   }));
 }
