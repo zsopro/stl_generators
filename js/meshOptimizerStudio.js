@@ -106,13 +106,14 @@ async function loadFile(file){
 }
 async function optimize(action="cleanup"){
   if(!sourceAsset||busy)return;
-  busy=true;
+  busy=true;$("cancelOptimizationButton").disabled=false;
   for(const id of ["optimizeButton","decimateButton","lodButton","openExportManagerBtn"])$(id).disabled=true;
   setStatus(action==="decimate"?"Háttérszál: korlátozott geometriai decimálás…":action==="generate-lods"?"Háttérszál: három LOD-szint generálása…":"Háttérszál: attribútumkímélő hálótisztítás…");
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
     const options=action==="decimate"?{targetRatio:.5,maxErrorMm:.05}:action==="generate-lods"?{levels:[{id:"lod1",targetRatio:.75,maxErrorMm:.025},{id:"lod2",targetRatio:.5,maxErrorMm:.05},{id:"lod3",targetRatio:.25,maxErrorMm:.1}]}:{};
-    optimizationController=new AbortController();\n    const result=await optimizeInWorker(sourceAsset,action,options,{signal:optimizationController.signal,onProgress:message=>setStatus(message.message||"Háttérfeldolgozás: "+message.progress+"%")});
+    optimizationController=new AbortController();
+    const result=await optimizeInWorker(sourceAsset,action,options,{signal:optimizationController.signal,onProgress:message=>setStatus(message.message||"Háttérfeldolgozás: "+message.progress+"%")});
     if(action==="generate-lods"){
       lodLevels=result.levels;
       const selector=$("lodLevelSelect");selector.replaceChildren(...lodLevels.map(level=>{const option=document.createElement("option");option.value=level.id;option.textContent=level.id+" · "+level.report.afterTriangles.toLocaleString("hu-HU")+" háromszög";return option;}));
@@ -129,14 +130,16 @@ async function optimize(action="cleanup"){
     $("openExportManagerBtn").disabled=false;
   }catch(error){setStatus(error.name==="AbortError"?"Az optimalizálás megszakítva.":"Optimalizálási hiba: "+(error.message||String(error)),error.name!=="AbortError");}
   finally{
-    busy=false;
+    busy=false;optimizationController=null;$("cancelOptimizationButton").disabled=true;
     $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;
   }
 }
 $("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)void loadFile(file);});
 $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
-$("lodButton").addEventListener("click",()=>void optimize("generate-lods"));\n$("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
+$("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
+$("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
+$("cancelOptimizationButton").addEventListener("click",()=>optimizationController?.abort());
 $("lodLevelSelect").addEventListener("change",event=>{const level=lodLevels.find(item=>item.id===event.target.value);if(!level)return;optimizedAsset=level.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,"LOD: "+level.id);renderReport(level.report);setStatus("Kiválasztott LOD: "+level.id+". Ez a szint kerül exportálásra.");});
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
