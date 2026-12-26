@@ -58,3 +58,22 @@ A menü csak olyan konverziós irányt kínálhat, amelyhez van tényleges, tesz
 - A kimenet újra beolvasható, szerkezetileg validálható.
 - A nagy fájlok kezelése progressz- és megszakításképes.
 - Kötegelt feldolgozásnál egy hibás elem nem teszi használhatatlanná a teljes csomagot.
+
+
+## 7. Első implementált adapterállapot (T01 kezdet)
+
+A `js/conversion/formatRegistry.js` lett a 3D hálóformátumok közös képességjegyzéke. A `js/meshImportAdapters.js` ezt használja, így az importformátumok állapota nem külön, párhuzamos listában él.
+
+| Formátum | Import | Export | Megjegyzés |
+|---|---|---|---|
+| STL | Elérhető | Elérhető | A szabványos STL nem őriz anyag-/UV-/jelenethierarchiát. |
+| 3MF | Elérhető | Elérhető | Szín- és build-adatok támogatottak; textúrák teljes round-tripje korlátozott. |
+| OBJ | Elérhető | Tervezett | A forrásfájl attribútumai és MTL-erőforrásai fájlonként eltérhetnek. |
+| PLY | Elérhető | Tervezett | Attribútumkiosztás fájlonként változhat. |
+| glTF | Elérhető | Adapter rendelkezésre áll | A jelenet- és animációs adatok teljes round-tripje még nem garantált. |
+| GLB | Elérhető | Adapter rendelkezésre áll | A GLTFExporter adapter már létezik, általános konverziós munkafolyamatba integrálása későbbi feladat. |
+| AMF | Tervezett | Tervezett | Nincs aktivált adapter. |
+| STEP | Tervezett | Tervezett | B-rep CAD kernel és tesszellációs szabály szükséges. |
+| IGES | Tervezett | Tervezett | B-rep CAD kernel és tesszellációs szabály szükséges. |
+
+Az „adapter rendelkezésre áll” nem egyenlő a teljes konvertáló UI-val vagy veszteségmentes round-trippel. A katalógus és a felület csak a ténylegesen ellenőrzött útvonalakat kínálhatja fel.
