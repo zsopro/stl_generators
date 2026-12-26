@@ -431,37 +431,81 @@ export function splitMeshByPlane(mesh,plane) {
   if(!groups.length)throw new Error("No valid cap contour could be classified.");
   const capMaterial=Number.isInteger(plane.capMaterial)?plane.capMaterial:0;
   if(mesh.materials?.length&& (capMaterial<0||capMaterial>=mesh.materials.length))throw new RangeError("Cap material index is outside the material table.");
-  let capTriangleCount=0;
+  const joint=plane.joint||null;
+  if(joint&&joint.type!=="round_pin")throw new Error("A vágási síkba integrált geometriai kötés jelenleg a kör csap/furat típust támogatja; a többi kötéstípus még csak méretezési terv.");
+  if(joint&&(!(Number(joint.male?.diameter)>0)||!(Number(joint.female?.diameter)>0)||!(Number(joint.depth)>0)))throw new RangeError("A kör csap/furat kötéshez érvényes csap-, furatátmérő és mélység szükséges.");
+  let capTriangleCount=0,jointWorldCenter=null,jointHoleRadii=null;
+  const polygonCentroid=poly=>{
+    let area=0,cx=0,cy=0;
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],k=a[0]*b[1]-b[0]*a[1];area+=k;cx+=(a[0]+b[0])*k;cy+=(a[1]+b[1])*k;}
+    if(Math.abs(area)<EPS)return poly.reduce((s,p)=>[s[0]+p[0]/poly.length,s[1]+p[1]/poly.length],[0,0]);
+    return [cx/(3*area),cy/(3*area)];
+  };
+  const distanceToEdges=(p,poly)=>{
+    let min=Infinity;
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ab=[b[0]-a[0],b[1]-a[1]],ap=[p[0]-a[0],p[1]-a[1]],t=Math.max(0,Math.min(1,(ap[0]*ab[0]+ap[1]*ab[1])/(ab[0]*ab[0]+ab[1]*ab[1]||1))),q=[a[0]+ab[0]*t,a[1]+ab[1]*t];min=Math.min(min,Math.hypot(p[0]-q[0],p[1]-q[1]));}
+    return min;
+  };
+  const appendTriangle=(side,points,targetNormal)=>{
+    let pts=[...points];
+    if(dot(cross(sub(pts[1],pts[0]),sub(pts[2],pts[0])),targetNormal)<0)pts=[pts[0],pts[2],pts[1]];
+    for(const p of pts){const index=side.positions.length/3;side.indices.push(index);side.positions.push(...p);if(mesh.normals)side.normals.push(...targetNormal);if(mesh.uvs){const d=sub(p,origin);side.uvs.push(dot(d,u),dot(d,v));}if(mesh.vertexColors)side.colors.push(...mesh.vertexColors.slice(0,colorStride));}
+    side.triangleMaterials.push(capMaterial);
+  };
+  const addJointSolid=()=>{
+    if(!joint)return;
+    const depth=Number(joint.depth),axis=normal.map(x=>-x),segmentsCount=32;
+    const maleRadius=Number(joint.male.diameter)/2,femaleRadius=Number(joint.female.diameter)/2;
+    const makeRing=radius=>Array.from({length:segmentsCount},(_,i)=>jointWorldCenter.map((x,k)=>x+u[k]*Math.cos(i*2*Math.PI/segmentsCount)*radius+v[k]*Math.sin(i*2*Math.PI/segmentsCount)*radius));
+    const maleBase=makeRing(maleRadius),maleTip=maleBase.map(p=>p.map((x,k)=>x+axis[k]*depth)),femaleMouth=makeRing(femaleRadius),femaleBottom=femaleMouth.map(p=>p.map((x,k)=>x+axis[k]*depth));
+    const maleSide=sides[0],femaleSide=sides[1];
+    for(let i=0;i<segmentsCount;i++){
+      const n=(i+1)%segmentsCount,mid=unit(u.map((x,k)=>x*Math.cos((i+.5)*2*Math.PI/segmentsCount)+v[k]*Math.sin((i+.5)*2*Math.PI/segmentsCount)));
+      appendTriangle(maleSide,[maleBase[i],maleBase[n],maleTip[n]],mid);appendTriangle(maleSide,[maleBase[i],maleTip[n],maleTip[i]],mid);
+      const inward=mid.map(x=>-x);
+      appendTriangle(femaleSide,[femaleMouth[i],femaleBottom[n],femaleMouth[n]],inward);appendTriangle(femaleSide,[femaleMouth[i],femaleBottom[i],femaleBottom[n]],inward);
+      appendTriangle(maleSide,[maleTip.map((x,k)=>x),maleTip[n],maleTip[i]],axis);
+      appendTriangle(femaleSide,[femaleBottom.map((x,k)=>x),femaleBottom[i],femaleBottom[n]],normal);
+    }
+    jointHoleRadii={male:maleRadius,female:femaleRadius,depth,segments:segmentsCount};
+  };
   const addCaps=(sideIndex,normalSign)=>{
     const side=sides[sideIndex];
     for(const group of groups){
-      const ringIds=[group.outer,...group.holes],flat=[],holeIndices=[],contourPoints=[];
-      for(let r=0;r<ringIds.length;r++){
+      const ringIds=[group.outer,...group.holes],ringPolys=ringIds.map(id=>projected[id]),ringWorld=ringIds.map(id=>loops[id]);
+      let center2=null,centerWorld=null,radius=null;
+      if(joint&&group===groups[0]){
+        const outer=projected[group.outer];
+        center2=joint.center?(()=>{const d=sub(joint.center,origin);return [dot(d,u),dot(d,v)];})():polygonCentroid(outer);
+        const chosenRadius=sideIndex===0?Number(joint.male.diameter)/2:Number(joint.female.diameter)/2;
+        if(!pointInPolygon2D(center2,outer)||distanceToEdges(center2,outer)<chosenRadius*1.25)throw new Error("A csap/furat nem fér el biztonságosan a vágási felületen; adj meg másik középpontot vagy kisebb átmérőt.");
+        if(ringPolys.slice(1).some(poly=>pointInPolygon2D(center2,poly)))throw new Error("A csap/furat középpontja egy meglévő belső kontúrba esik.");
+        radius=chosenRadius;
+        const circle2=Array.from({length:32},(_,i)=>[center2[0]+Math.cos(i*2*Math.PI/32)*radius,center2[1]+Math.sin(i*2*Math.PI/32)*radius]);
+        const circle3=circle2.map(p=>origin.map((x,k)=>x+u[k]*p[0]+v[k]*p[1]));
+        ringPolys.push(circle2);ringWorld.push(circle3);
+        if(sideIndex===0)jointWorldCenter=circle3.reduce((s,p)=>s.map((x,k)=>x+p[k]/circle3.length),[0,0,0]);
+        else if(!jointWorldCenter)jointWorldCenter=circle3.reduce((s,p)=>s.map((x,k)=>x+p[k]/circle3.length),[0,0,0]);
+      }
+      const flat=[],holeIndices=[],contourPoints=[];
+      for(let r=0;r<ringPolys.length;r++){
         if(r>0)holeIndices.push(flat.length/2);
-        const id=ringIds[r],poly=projected[id];
-        for(let k=0;k<poly.length;k++){flat.push(poly[k][0],poly[k][1]);contourPoints.push(loops[id][k]);}
+        const poly=ringPolys[r],world=ringWorld[r];
+        for(let k=0;k<poly.length;k++){flat.push(poly[k][0],poly[k][1]);contourPoints.push(world[k]);}
       }
       const triangles=earcut(flat,holeIndices,2);
       if(!triangles.length)throw new Error("Cap triangulation failed for a cut contour.");
       capTriangleCount+=triangles.length/3;
       for(let t=0;t<triangles.length;t+=3){
         let ids=[triangles[t],triangles[t+1],triangles[t+2]];
-        const p0=contourPoints[ids[0]],p1=contourPoints[ids[1]],p2=contourPoints[ids[2]];
-        const capNormal=normal.map(x=>x*normalSign);
-        const geometric=cross(sub(p1,p0),sub(p2,p0));
-        if(dot(geometric,capNormal)<0)ids=[ids[0],ids[2],ids[1]];
-        for(const id of ids){
-          const p=contourPoints[id],index=side.positions.length/3;
-          side.indices.push(index);side.positions.push(...p);
-          if(mesh.normals)side.normals.push(...capNormal);
-          if(mesh.uvs){const d=sub(p,origin);side.uvs.push(dot(d,u),dot(d,v));}
-          if(mesh.vertexColors){const nearest=mesh.vertexColors.slice(0,colorStride);side.colors.push(...nearest);}
-        }
+        const p0=contourPoints[ids[0]],p1=contourPoints[ids[1]],p2=contourPoints[ids[2]],capNormal=normal.map(x=>x*normalSign);
+        if(dot(cross(sub(p1,p0),sub(p2,p0)),capNormal)<0)ids=[ids[0],ids[2],ids[1]];
+        for(const id of ids){const p=contourPoints[id];side.indices.push(side.positions.length/3);side.positions.push(...p);if(mesh.normals)side.normals.push(...capNormal);if(mesh.uvs){const d=sub(p,origin);side.uvs.push(dot(d,u),dot(d,v));}if(mesh.vertexColors)side.colors.push(...mesh.vertexColors.slice(0,colorStride));}
         side.triangleMaterials.push(capMaterial);
       }
     }
   };
-  addCaps(0,-1);addCaps(1,1);
+  addCaps(0,-1);addCaps(1,1);addJointSolid();
   const build=(data,name)=>createGenericAsset({name,source:{type:"model-splitting-cut",sourceMeshId:mesh.id||null},unit:"mm",meshes:[{id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name,positions:data.positions,indices:data.indices,normals:mesh.normals?data.normals:null,uvs:mesh.uvs?data.uvs:null,vertexColors:mesh.vertexColors?data.colors:null,materials:mesh.materials||[],triangleMaterials:mesh.materials?.length?data.triangleMaterials:null,metadata:{cutPlane:{normal,offset},capRequired:false,watertight:"pending-validation"}}]});
   const positive=build(sides[0],"Positive cut part"),negative=build(sides[1],"Negative cut part");
   const qa=[positive,negative].map(part=>assessPartManufacturability(part.meshes[0]));
