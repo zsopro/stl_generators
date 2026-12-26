@@ -16,6 +16,8 @@ test("built-in generators expose independent model and Inspector modules", () =>
   const keychain = getGeneratorDefinition("keychain");
   assert.equal(keychain.engine, "threejs-keychain");
   assert.ok(keychain.parameterSchema.parameters.some(parameter => parameter.key === "holeDiameter"));
+  const { unregisterGeneratorDefinition } = await import("../js/generatorRegistry.js");
+  assert.equal(unregisterGeneratorDefinition("keychain"), false);
   assert.deepEqual(listGeneratorDefinitions().map(item => item.id).sort(), ["emboss", "keychain", "lithophane"]);
 });
 
