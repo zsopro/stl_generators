@@ -236,15 +236,38 @@ function finishPolygon(){if(!drawing||drawing.points.length<3){status("A sokszö
 function finishBezier(){if(!drawing||drawing.points.length<2){drawing=null;return;}const pts=drawing.points,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const o=engine.createObject({type:"bezier",points:pts,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)});drawing=null;selected=o.id;selectedIds=[o.id];commit();}function finishPolyline(){if(!drawing||drawing.points.length<2){drawing=null;return;}const pts=drawing.points,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const o=engine.createObject({type:"polyline",points:pts,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)});drawing=null;selected=o.id;selectedIds=[o.id];commit();}
 
 function activePath(){const o=doc.objects.find(x=>x.id===selected);return o&&["bezier","polyline","polygon","star","freehand"].includes(o.type)?o:null;}
-function updateNodeMode(mode){const o=activePath();if(!o||!canEditObject(doc,o)||!selectedNode||selectedNode.id!==o.id){status("Előbb jelölj ki egy csomópontot a csomópont eszközzel.");return;}engine.updateObject(o.id,target=>{const p=target.points[selectedNode.index];p.mode=mode;if(mode==="corner"){p.in=null;p.out=null;}else if(!p.in&&!p.out){p.in={x:p.x-4,y:p.y};p.out={x:p.x+4,y:p.y};}else if(!p.in&&p.out)p.in={x:p.x-(p.out.x-p.x),y:p.y-(p.out.y-p.y)};else if(!p.out&&p.in)p.out={x:p.x-(p.in.x-p.x),y:p.y-(p.in.y-p.y)};if(mode==="symmetric"&&p.out)p.in={x:p.x-(p.out.x-p.x),y:p.y-(p.out.y-p.y)};});refresh();}
+function updateNodeMode(mode){
+ const o=activePath();
+ if(!o||!canEditObject(doc,o)||!selectedNode||selectedNode.id!==o.id){status("Előbb jelölj ki egy csomópontot a csomópont eszközzel.");return;}
+ commandBus.dispatch("setNodeMode",{id:o.id,index:selectedNode.index,mode});refresh();
+}
 $("nodeCornerBtn").onclick=()=>updateNodeMode("corner");$("nodeSmoothBtn").onclick=()=>updateNodeMode("smooth");$("nodeSymmetricBtn").onclick=()=>updateNodeMode("symmetric");
-$("addNodeBtn").onclick=()=>{const o=activePath();if(!o||!canEditObject(doc,o)){status("Válassz ki egy törtvonalat vagy Bézier-görbét.");return;}if(o.points.length<2)return;let i=selectedNode&&selectedNode.id===o.id?selectedNode.index:0;if(i>=o.points.length-1&&!o.closed)i=o.points.length-2;const j=(i+1)%o.points.length,a=o.points[i],b=o.points[j],lerp=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2}),p0={x:a.x,y:a.y},p1=a.out||p0,p3={x:b.x,y:b.y},p2=b.in||p3,p01=lerp(p0,p1),p12=lerp(p1,p2),p23=lerp(p2,p3),p012=lerp(p01,p12),p123=lerp(p12,p23),q=lerp(p012,p123);engine.updateObject(o.id,target=>{const left=target.points[i],right=target.points[j];if(target.type==="bezier"){left.out=p01;right.in=p23;target.points.splice(i+1,0,{...q,in:p012,out:p123,mode:"smooth"});}else{target.points.splice(i+1,0,{...q,in:null,out:null,mode:"corner"});}});selectedNode={id:o.id,index:i+1};refresh();status("Új csomópont hozzáadva a kijelölt szakasz közepéhez.");};
-$("deleteNodeBtn").onclick=()=>{const o=activePath();if(!o||!canEditObject(doc,o)||!selectedNode||selectedNode.id!==o.id){status("Jelölj ki egy törlendő csomópontot.");return;}if(o.points.length<=2){status("A görbének legalább két csomóponttal kell rendelkeznie.");return;}engine.updateObject(o.id,target=>{target.points.splice(selectedNode.index,1);});selectedNode=null;refresh();status("Csomópont törölve.");};
-$("closePathBtn").onclick=()=>{const o=activePath();if(!o||!canEditObject(doc,o)||o.type==="freehand"){status("A lezárás törtvonalon vagy Bézier-görbén használható.");return;}if(o.points.length<3){status("A zárt görbéhez legalább három csomópont szükséges.");return;}engine.updateObject(o.id,target=>{target.closed=!target.closed;});refresh();status(o.closed?"A görbe lezárva.":"A görbe megnyitva.");};
+$("addNodeBtn").onclick=()=>{
+ const o=activePath();if(!o||!canEditObject(doc,o)){status("Válassz ki egy törtvonalat vagy Bézier-görbét.");return;}
+ if(o.points.length<2)return;
+ let index=selectedNode&&selectedNode.id===o.id?selectedNode.index:0;
+ if(index>=o.points.length-1&&!o.closed)index=o.points.length-2;
+ const result=commandBus.dispatch("addNode",{id:o.id,index});
+ if(!result.added)return;
+ selectedNode={id:o.id,index:result.index};refresh();status("Új csomópont hozzáadva a kijelölt szakasz közepéhez.");
+};
+$("deleteNodeBtn").onclick=()=>{
+ const o=activePath();if(!o||!canEditObject(doc,o)||!selectedNode||selectedNode.id!==o.id){status("Jelölj ki egy törlendő csomópontot.");return;}
+ const result=commandBus.dispatch("deleteNode",{id:o.id,index:selectedNode.index});
+ if(!result.deleted){status("A görbének legalább két csomóponttal kell rendelkeznie.");return;}
+ selectedNode=null;refresh();status("Csomópont törölve.");
+};
+$("closePathBtn").onclick=()=>{
+ const o=activePath();if(!o||!canEditObject(doc,o)||o.type==="freehand"){status("A lezárás törtvonalon vagy Bézier-görbén használható.");return;}
+ const result=commandBus.dispatch("toggleClosed",{id:o.id});
+ if(!result.updated)return;
+ refresh();status(result.closed?"A görbe lezárva.":"A görbe megnyitva.");
+};
 
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){drawing=null;refresh()}if(e.key==="Enter"&&tool==="polyline")finishPolyline();if(e.key==="Enter"&&tool==="polygon")finishPolygon();if(e.key==="Enter"&&tool==="bezier")finishBezier();if((e.key==="Delete"||e.key==="Backspace")&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){if(tool==="node"&&selectedNode)$("deleteNodeBtn").click();else deleteSelected();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&selectedIds.length){e.preventDefault();commandBus.dispatchShortcut({key:e.key,shiftKey:e.shiftKey});refresh();}});
-function deleteSelected(){if(!selectedIds.length&&!selected)return;const editable=getSelectedObjects(doc,selectedIds.length?selectedIds:[selected]).filter(object=>canEditObject(doc,object));if(!editable.length){status("Nincs törölhető objektum a kijelölésben.");return;}const ids=new Set(editable.map(object=>object.id));engine.transact(()=>{doc.objects=doc.objects.filter(o=>!ids.has(o.id));});resetSelection();refresh();}
-$("deleteBtn").onclick=deleteSelected;$("duplicateBtn").onclick=()=>{const o=doc.objects.find(x=>x.id===selected);if(!o||!canEditObject(doc,o))return;const n=engine.duplicateObject(o.id,{dx:5,dy:5});if(!n)return;selected=n.id;selectedIds=[n.id];selectedNode=null;commit();};
+
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){drawing=null;refresh()}if(e.key==="Enter"&&tool==="polyline")finishPolyline();if(e.key==="Enter"&&tool==="polygon")finishPolygon();if(e.key==="Enter"&&tool==="bezier")finishBezier();if((e.key==="Delete"||e.key==="Backspace")&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();if(tool==="node"&&selectedNode)$("deleteNodeBtn").click();else{const result=commandBus.dispatchShortcut({key:e.key});if(result!==false){resetSelection();refresh();}}}if((e.ctrlKey||e.metaKey)&&["z","y"].includes(e.key.toLowerCase())){e.preventDefault();commandBus.dispatchShortcut({key:e.key,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey});doc=engine.getDocument();resetSelection();refresh();}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&selectedIds.length){e.preventDefault();commandBus.dispatchShortcut({key:e.key,shiftKey:e.shiftKey});refresh();}});
+function deleteSelected(){const ids=selectedIds.length?selectedIds:[selected].filter(Boolean);if(!ids.length)return;const result=commandBus.dispatch("delete",{ids});if(!result.affectedIds.length){status("Nincs törölhető objektum a kijelölésben.");return;}resetSelection();refresh();}
+$("deleteBtn").onclick=deleteSelected;$("duplicateBtn").onclick=()=>{const ids=selectedIds.length?selectedIds:[selected].filter(Boolean);if(!ids.length)return;const result=commandBus.dispatch("duplicate",{ids,dx:5,dy:5});if(!result.createdIds.length)return;selectedIds=result.createdIds;selected=result.createdIds.at(-1);selectedNode=null;commit();};
 function undo(){if(!engine.undo())return;doc=engine.getDocument();resetSelection();refresh()}function redo(){if(!engine.redo())return;doc=engine.getDocument();resetSelection();refresh()}$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
 
 function selectedObjects(){return getSelectedObjects(doc,selectedIds).filter(object=>canEditObject(doc,object));}

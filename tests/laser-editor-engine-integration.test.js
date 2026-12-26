@@ -33,3 +33,15 @@ test("shared engine owns document identity across undo and redo",()=>{
   assert.equal(engine.redo(),true);
   assert.equal(engine.getDocument().objects[0].x,10);
 });
+
+
+test("laser editor routes toolbar, keyboard and node editing through the transactional command bus",async()=>{
+ const source=await readFile(new URL("../js/vector/editor.js",import.meta.url),"utf8");
+ assert.match(source,/commandBus\.dispatch\("delete"/);
+ assert.match(source,/commandBus\.dispatch\("duplicate"/);
+ assert.match(source,/commandBus\.dispatch\("addNode"/);
+ assert.match(source,/commandBus\.dispatch\("deleteNode"/);
+ assert.match(source,/commandBus\.dispatch\("setNodeMode"/);
+ assert.match(source,/commandBus\.dispatch\("toggleClosed"/);
+ assert.match(source,/commandBus\.dispatchShortcut\(\{key:e\.key,ctrlKey:e\.ctrlKey/);
+});

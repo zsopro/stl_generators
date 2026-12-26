@@ -486,3 +486,13 @@ A korábbi M07.7 SVG adapter bővült M07.8 funkciókkal. A bővítés célja a 
 Kézi elfogadási forgatókönyv: `M07 SVG Editor User Acceptance.md`; a tesztfájlok a `tests/browser/fixtures/` mappában találhatók.
 
 **Lezárási szabály:** az automatizált CI sikeres futása szükséges, de nem helyettesíti a felhasználói tesztlap kitöltését. A fizikai lézergép/szeletelő elfogadás külön gyártási teszt.
+
+
+## 2026-12-26 – M07.5 CommandBus editor-integráció, node-parancsok
+- A lézeres editor objektum törlését, többobjektumos duplikálását és a Delete/Backspace, Ctrl/Cmd+Z, Ctrl/Cmd+Y billentyűparancsokat a VectorCommandBus kezeli.
+- A csomópontműveletek külön tranzakciós parancsokat kaptak: `addNode`, `deleteNode`, `setNodeMode`, `toggleClosed`.
+- A Bézier-szakasz felezőponti beszúrása de Casteljau felosztással történik; a két eredeti végpont és az új pont fogantyúi geometriailag pontosak maradnak.
+- A zárt útvonal utolsó→első szakaszára is beszúrható pont; nyílt útvonal végpontja után nem engedünk érvénytelen indexet.
+- A node parancsok a zárolt/rejtett rétegeket ugyanúgy tiszteletben tartják, mint az objektumparancsok.
+- Új Node regressziók: de Casteljau geometria, undo, minimum pontszám, sarok/szimmetrikus mód, nyitás/zárás és zárolt réteg.
+- Az editor UI regressziós teszt ellenőrzi, hogy a toolbar és a billentyűzetes/node műveletek a CommandBuson keresztül futnak.

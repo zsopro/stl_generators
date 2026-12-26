@@ -70,3 +70,45 @@ test("built-in commands never mutate objects on hidden layers",()=>{
   assert.equal(engine.getDocument().objects[0].x,0);
   assert.equal(engine.canUndo,false);
 });
+
+
+test("node command bus inserts a Bezier node with exact de Casteljau handles and supports undo",()=>{
+ const engine=createVectorEngine(),curve=engine.createObject({type:"bezier",points:[{x:0,y:0,out:{x:0,y:10}},{x:10,y:0,in:{x:10,y:10}}]});
+ engine.clearHistory();const bus=createVectorCommandBus(engine);
+ const result=bus.dispatch("addNode",{id:curve.id,index:0}),updated=engine.getDocument().objects[0];
+ assert.equal(result.added,true);assert.equal(updated.points.length,3);
+ assert.deepEqual(updated.points[1],{x:5,y:7.5,in:{x:2.5,y:7.5},out:{x:7.5,y:7.5},mode:"smooth"});
+ assert.equal(engine.undo(),true);assert.equal(engine.getDocument().objects[0].points.length,2);
+});
+test("node command bus supports midpoint insertion, deletion and minimum point guard",()=>{
+ const engine=createVectorEngine(),path=engine.createObject({type:"polyline",points:[{x:0,y:0},{x:10,y:0},{x:10,y:10}]});
+ const bus=createVectorCommandBus(engine);engine.clearHistory();
+ assert.deepEqual(bus.dispatch("addNode",{id:path.id,index:0}),{added:true,id:path.id,index:1});
+ assert.deepEqual(engine.getDocument().objects[0].points[1],{x:5,y:0,in:null,out:null,mode:"corner"});
+ assert.equal(bus.dispatch("deleteNode",{id:path.id,index:1}).deleted,true);
+ assert.equal(bus.dispatch("deleteNode",{id:path.id,index:0}).deleted,true);
+ assert.equal(bus.dispatch("deleteNode",{id:path.id,index:0}).deleted,false);
+ assert.equal(engine.getDocument().objects[0].points.length,2);
+});
+test("node command bus applies corner and symmetric modes and toggles path closure",()=>{
+ const engine=createVectorEngine(),path=engine.createObject({type:"bezier",points:[{x:0,y:0},{x:10,y:0},{x:10,y:10}]});
+ const bus=createVectorCommandBus(engine);engine.clearHistory();
+ bus.dispatch("setNodeMode",{id:path.id,index:1,mode:"symmetric"});
+ const point=engine.getDocument().objects[0].points[1];
+ assert.deepEqual(point.in,{x:6,y:0});assert.deepEqual(point.out,{x:14,y:0});
+ bus.dispatch("setNodeMode",{id:path.id,index:1,mode:"corner"});
+ assert.equal(engine.getDocument().objects[0].points[1].in,null);
+ assert.equal(bus.dispatch("toggleClosed",{id:path.id}).closed,true);
+ assert.equal(bus.dispatch("toggleClosed",{id:path.id}).closed,false);
+});
+test("node commands cannot edit locked or hidden layer objects",()=>{
+ const engine=createVectorEngine(),path=engine.createObject({type:"bezier",points:[{x:0,y:0},{x:10,y:0},{x:10,y:10}]});
+ const layer=engine.getDocument().layers[0],bus=createVectorCommandBus(engine);
+ engine.updateLayer(layer.id,{locked:true});engine.clearHistory();
+ assert.equal(bus.dispatch("addNode",{id:path.id,index:0}).added,false);
+ assert.equal(bus.dispatch("deleteNode",{id:path.id,index:0}).deleted,false);
+ assert.equal(bus.dispatch("setNodeMode",{id:path.id,index:0,mode:"smooth"}).updated,false);
+ assert.equal(bus.dispatch("toggleClosed",{id:path.id}).updated,false);
+ assert.equal(engine.getDocument().objects[0].points.length,3);
+ assert.equal(engine.canUndo,false);
+});
