@@ -14,7 +14,9 @@ function statusFor(results, failed) {
   return "pass";
 }
 
-export async function runAssessment(request = {}, { profileRegistry } = {}) {
+export async function runAssessment(request = {}, { profileRegistry, monitor } = {}) {
+  if (monitor !== undefined && typeof monitor?.record !== "function") throw new TypeError("A QAE monitor record() függvénye szükséges.");
+  const finish = result => { if (monitor) { try { monitor.record(result); } catch { /* Monitoring failure must not change the assessment. */ } } return result; };
   const validation = validateAssessmentRequest(request);
   if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
   let profileVersion = request.profileVersion || 1;
@@ -77,23 +79,23 @@ export async function runAssessment(request = {}, { profileRegistry } = {}) {
       "Pontszám csak emberileg jóváhagyott, verziózott kalibrációs tanúsítvánnyal készülhet."
     ]
   });
-  if (!profile?.scoreEnabled) return baseResult;
+  if (!profile?.scoreEnabled) return finish(baseResult);
   try {
     const score = calculateAssessmentScore(baseResult, profile);
-    return createAssessmentResult({
+    return finish(createAssessmentResult({
       assessmentId: baseResult.assessmentId, generatedAt: baseResult.generatedAt,
       domain: baseResult.domain, profileId: baseResult.profile.id, profileVersion: baseResult.profile.version,
       source: baseResult.source, status: baseResult.status, metrics: baseResult.metrics,
       findings: baseResult.findings, coverage: baseResult.coverage, limitations: baseResult.limitations,
       score: score.score, scoreStatus: score.scoreStatus, scoring: score
-    });
+    }));
   } catch (error) {
-    return createAssessmentResult({
+    return finish(createAssessmentResult({
       assessmentId: baseResult.assessmentId, generatedAt: baseResult.generatedAt,
       domain: baseResult.domain, profileId: baseResult.profile.id, profileVersion: baseResult.profile.version,
       source: baseResult.source, status: baseResult.status, metrics: baseResult.metrics,
       findings: baseResult.findings, coverage: baseResult.coverage,
       limitations: [...baseResult.limitations, `Pontozás nem készült: ${error instanceof Error ? error.message : String(error)}`]
-    });
+    }));
   }
 }
