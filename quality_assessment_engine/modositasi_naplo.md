@@ -137,3 +137,13 @@
 - Új célzott tesztek a három adapterhez; bekerültek a `test:qae` futtatási láncba.
 - S1 javítás: az orchestrator a findingokat egységesíti; hiányzó súlyosság/count esetén unknown/null marad, hibás finding esetén az adott ellenőrzés meghiúsul, az összesítés incomplete lesz.
 - A friss QAE CI futás még nincs igazolva; a kód nem tekinthető elfogadottnak a célzott és teljes regresszió sikeres lefutása előtt.
+
+## 2026-12-26 – S6–S8 és S10–S12 alap-szerződések
+
+- S6: bizonyíték-hivatkozásos Interpreter kimeneti szerződés készült; a tényleges AI provider és a valós modellhívás nincs bekötve.
+- S7: elfogad/elutasít/módosít döntésű visszajelzési rekord és explicit, injektálható mentési adapter készült; tartós alkalmazásadatbázis nincs bekötve.
+- S8: referencia-készlet kiértékelő készült accuracy, kritikus precision/recall, mintaszám és küszöbök mérésével. A riport legfeljebb candidate-pass; emberi jóváhagyás nélkül nem validál profilt és nem kapcsol pontozást.
+- S10: általános dashboard view-model készült; a meglévő Mesh Quality panel külön marad, teljes általános dashboard UI még nincs.
+- S11: korlátos, memóriabeli monitor készült; tartós tárolás, riasztás és ütemezett regresszió-futtatás még nincs.
+- S12: verziózott adapterregiszter készült; dinamikus plugin-betöltés és platform-wide bekötés még nincs.
+- A lifecycle és calibration tesztek bekerültek a `test:qae` parancsba. GitHub Actions futások létrejöttek, de a jelen ellenőrzéskor még queued állapotúak.
