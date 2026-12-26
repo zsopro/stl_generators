@@ -99,5 +99,4 @@ $("optimizeButton").addEventListener("click",()=>void optimize());
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
-$("openExportManagerBtn").addEventListener("click",()=>document.getElementById("openExportManagerBtn")?.click());
 initViewer();
