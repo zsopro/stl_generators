@@ -5,11 +5,12 @@ import { evaluateAssessmentCalibration } from "../quality_assessment_engine/core
 test("S8 calibration reports quality metrics but never enables scoring",()=>{
  const cases=Array.from({length:30},(_,i)=>({
   expectedStatus:i===0?"blocked":"pass",actualStatus:i===0?"blocked":"pass",
-  expectedCriticalFindingIds:i===0?["critical-1"]:[],actualCriticalFindingIds:i===0?["critical-1"]:[]
+  expectedCriticalFindingIds:i===0?["critical-1"]:[],
+  findings:i===0?[{id:"critical-1",severity:"critical",count:1}]:[],expectedScore:i===0?0:100
  }));
  const report=evaluateAssessmentCalibration({
   profileId:"mesh.profile",profileVersion:1,datasetId:"mesh-reference",datasetVersion:"2026-12",
-  cases
+  cases,scoring:{baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}}
  });
  assert.equal(report.status,"candidate-pass");
  assert.equal(report.metrics.accuracy,1);
@@ -21,7 +22,8 @@ test("S8 calibration reports quality metrics but never enables scoring",()=>{
 test("S8 rejects undersized and low-quality reference datasets",()=>{
  const report=evaluateAssessmentCalibration({
   profileId:"mesh.profile",profileVersion:1,datasetId:"small",datasetVersion:"1",
-  cases:[{expectedStatus:"blocked",actualStatus:"pass",expectedCriticalFindingIds:["c"],actualCriticalFindingIds:[]}]
+  cases:[{expectedStatus:"blocked",actualStatus:"pass",expectedCriticalFindingIds:["c"],findings:[],expectedScore:100}],
+  scoring:{baseScore:100,severityPenalties:{critical:100,high:25,medium:10,low:2,info:0}}
  });
  assert.equal(report.status,"rejected");
  assert.equal(report.metrics.criticalRecall,0);
