@@ -6,6 +6,7 @@ import { analyzeImage } from "../../js/imageAnalysis.js";
 import { createAssessmentResult } from "../core/assessmentResult.js";
 
 const finiteThresholds = (thresholds) => {
+  if (!thresholds || typeof thresholds !== "object" || Array.isArray(thresholds)) throw new TypeError("Az Image QA küszöbprofil objektum legyen.");
   const allowed = ["minWidthPx", "minHeightPx", "minContrastStdDev", "maxTransparentRatio"];
   const normalized = {};
   for (const key of allowed) {
