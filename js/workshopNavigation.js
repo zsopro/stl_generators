@@ -2,7 +2,7 @@
 const $=(root,selector)=>root?.querySelector?.(selector)||null;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const labels={hu:"Műhely",en:"Workshop"};
-const english={ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh & models",printing:"3D printing",convert:"Conversion",viewers:"Viewers",laser:"Laser"};
+const english={ai:"AI 3D",image:"Image",generators:"Generators",textures:"Textures",mesh:"Mesh & models",printing:"3D printing",convert:"Conversion",viewers:"Viewers",laser:"Laser",optimization:"3D optimization"};
 const icons={
  image:'<path d="M4 4h16v16H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/><circle cx="9" cy="8" r="1.5"/>',
  ai:'<path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z"/><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"/>',
@@ -12,7 +12,8 @@ const icons={
  printing:'<path d="M5 3.5h14v4H5zM7 7.5h10v13H7z"/><path d="M7 12h10M7 16h10M12 7.5v13"/>',
  convert:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/><path d="M19 8v-3.5M5 16v3.5"/>',
  viewers:'<path d="M2.8 12s3.2-6 9.2-6 9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.8"/>',
- laser:'<path d="M12 2.5v7M8.5 6 12 9.5 15.5 6"/><path d="M4 13h16v7H4z"/><path d="m7 17 2-2 2 2 2-2 2 2 2-2"/>'
+ laser:'<path d="M12 2.5v7M8.5 6 12 9.5 15.5 6"/><path d="M4 13h16v7H4z"/><path d="m7 17 2-2 2 2 2-2 2 2 2-2"/>',
+ optimization:'<path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m8 14 2.2-2.2 2 1.6L16 9"/><path d="M15.5 9H16v.5"/>'
 };
 const diagnostic=(event,details={})=>{try{window.STLSessionDiagnostics?.record?.(event,{module:"workshop-navigation",...details})}catch(error){console.warn("[Workshop] Diagnostic failed",error)}};
 const language=()=>{try{return localStorage.getItem("studio_3d_lang_v1")==="en"?"en":"hu"}catch{return document.documentElement.lang==="en"?"en":"hu"}};
