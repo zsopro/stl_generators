@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createGenericAsset} from "../js/genericAssetCore.js";
-import {estimateMeshWorkingSet,formatWorkingSetBytes} from "../js/meshWorkingSetBenchmark.js";
+import {estimateMeshWorkingSet,formatWorkingSetBytes,inspectWebGLCapabilities} from "../js/meshWorkingSetBenchmark.js";
 const asset=()=>createGenericAsset({id:"memory-source",meshes:[{positions:new Float32Array(9),indices:new Uint32Array([0,1,2]),normals:new Float32Array(9),uvs:new Float32Array(6),vertexColors:new Uint8Array(12)}]});
 test("working-set estimator counts retained CPU arrays and renderer buffers",()=>{
  const source=asset(),lod=asset();
@@ -37,4 +37,13 @@ test("browser device benchmark supports cancellation and validates settings",asy
  const controller=new AbortController();controller.abort();
  await assert.rejects(benchmarkMeshAsset(asset(),{signal:controller.signal,chunkVertices:1024}),{name:"AbortError"});
  await assert.rejects(benchmarkMeshAsset(asset(),{iterations:0}),/iterations/);
+});
+
+test("WebGL capability inspection reports limits and renderer allocation counts without claiming VRAM bytes",()=>{
+ const params=new Map([[1,"WebGL 2.0"],[2,"GLSL ES 3.00"],[3,8192],[4,4096],[5,16],[6,32],[7,16],[8,16]]);
+ const gl={VERSION:1,SHADING_LANGUAGE_VERSION:2,MAX_TEXTURE_SIZE:3,MAX_RENDERBUFFER_SIZE:4,MAX_VERTEX_ATTRIBS:5,MAX_COMBINED_TEXTURE_IMAGE_UNITS:6,MAX_VERTEX_TEXTURE_IMAGE_UNITS:7,MAX_TEXTURE_IMAGE_UNITS:8,getParameter:key=>params.get(key)};
+ const result=inspectWebGLCapabilities({getContext:()=>gl,info:{memory:{geometries:3,textures:2},render:{calls:10,triangles:120}}});
+ assert.equal(result.available,true);assert.equal(result.maxTextureSize,8192);assert.equal(result.allocatedGeometryCount,3);assert.equal(result.triangles,120);
+ assert.ok(result.limitations.some(value=>value.includes("VRAM")));
+ assert.equal(inspectWebGLCapabilities(null).available,false);
 });
