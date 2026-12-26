@@ -817,3 +817,17 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/threeViewport.js`: Generic Asset face-picking és nem destruktív kijelölési overlay.
 - `tests/model-splitting-core.test.js`, `tests/model-splitting-controller.test.js`, `tests/browser/model-splitting-acceptance.spec.js`: algoritmus-, vezérlő- és böngészős tesztek.
 - `.github/workflows/model-splitting-core.yml`: célzott algoritmusmag-CI.
+
+
+## 3D eszközplatform – 2026-12-26 bővítés
+- `docs/3d-tools-platform-architecture.md` – A közös 3D eszközplatform architektúrája, modulhatárok, technológiai irány és minőségi kapuk.
+- `docs/3d-tools-roadmap.md` – T00–T08 fejlesztési szakaszok, ellenőrzőlisták és befejezési feltételek.
+- `docs/3d-tools-file-map.md` – Az érintett meglévő fájlok, új célmodulok és újrahasznosítási jelölések.
+- `docs/3d-tools-conversion-matrix.md` – Formátumcsaládok, konverziós veszteségek és adapter-képességszerződés.
+- `data/toolDirectory.json` – [MÓDOSÍTOTT] Új 3D optimalizálás kategória; bővített Textúrák és Konvertálás bejegyzések; Origami/papermodellek tervezett menüpont.
+- `js/toolDirectory.js` – [MÓDOSÍTOTT] Új kategória és modulok angol feliratai a közös katalógusmenühöz.
+- `js/workshopNavigation.js` – [MÓDOSÍTOTT] 3D optimalizálás fő kategória angol neve és ikonja.
+- `js/categoryPage.js` – [MÓDOSÍTOTT] Új kategória és modulok angol nevei/leírásai a kategóriaoldalhoz.
+- `js/toolPage.js` – [MÓDOSÍTOTT] Új kategória és modulok angol nevei az eszköz-előnézeti oldalon.
+- Meglévő újrahasználandó modulok: `js/keychain.js`, `js/generatorRegistry.js`, `js/generators/emboss/*`, `js/generators/lithophane/*`, `portrait-relief-studio/*`, `parametric-3d-studio/*`, `js/meshImportAdapters.js`, `js/meshRepair.js`, `js/threeMFExporter.js`, `js/threeMFValidator.js`, `js/threeViewport.js`.
+- Új célmodulok csak az architektúra- és fájltérkép-dokumentum szerinti audit után hozhatók létre; a célútvonalak még nem létező fájlokat jelölnek.
