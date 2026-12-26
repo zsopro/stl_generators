@@ -43,6 +43,7 @@ Branch: `feature/multicolor-3mf`
 ## M3 – Assembly és hierarchia
 - [x] Contract szintű parent/child és transzformációs mezők.
 - [x] STL koordináta-alapú vertex-hegesztés és kapcsolt héjak szétválasztása, ismételt facet-vertexek kezelésével.
+- [x] STL héjfelismerés a Web Workerben fut, az eredmény a főszálra kerül átadásra.
 - [x] 3MF és glTF/GLB hierarchia/transzformáció adapter.
 - [ ] Geometry instancing közös erőforrásként való deduplikálása.
 - [x] 3MF transzformációkompozíció, ciklus- és mélységvédelem.
@@ -75,6 +76,7 @@ Branch: `feature/multicolor-3mf`
 ## M7 – Editor routing
 - [x] Editorfüggetlen callback és adapter-regiszter alap.
 - [x] Mesh Repair Studio eseményhíd és fogadóoldali integráció.
+- [x] A MAIS kiválasztó a tényleges import munkaterületbe integrálva, az importált mesh újraolvasása nélkül.
 - [ ] További szerkesztők regisztrációja, ha a célmodulok editor API-ja elérhető.
 - [x] Kiválasztott mesh world transzformációval történő átadása a Mesh Repair munkaterületnek.
 - [ ] Teljes anyag/attribútum round-trip.
@@ -82,6 +84,7 @@ Branch: `feature/multicolor-3mf`
 ## M8 – Reassembly és export
 - [x] Kiválasztási snapshot és forrást nem módosító származtatott assembly alap.
 - [x] Kiválasztott mesh komponensek külön 3MF build objektumként exportálhatók.
+- [x] Közvetlen „Kijelölés exportálása 3MF-be” művelet a kiválasztó felületén.
 - [x] 3MF export anyag-hozzárendeléseket és színeket, forrásegység-konverziót és tengelykonverziót kezel.
 - [x] Mesh Repair átadásnál az összevonásból eredő struktúra-vesztés figyelmeztetése.
 - [x] Mesh Repair útvonalon minden támogatott bemenetből STL export.
