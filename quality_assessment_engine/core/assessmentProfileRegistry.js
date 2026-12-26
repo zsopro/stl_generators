@@ -29,6 +29,7 @@ export function validateAssessmentProfile(profile){
    errors.push(`A ${key} szöveges azonosítók tömbje legyen.`);
  }
  if(profile.parameters!==undefined&&!isRecord(profile.parameters))errors.push("A parameters objektum legyen.");
+ if(profile.scoreEnabled!==undefined&&typeof profile.scoreEnabled!=="boolean")errors.push("A scoreEnabled boolean érték legyen.");
  const calibration=profile.calibration??{status:"uncalibrated"};
  if(!isRecord(calibration)||!["uncalibrated","validated"].includes(calibration.status))
   errors.push("A profil kalibrációs státusza uncalibrated vagy validated lehet.");
