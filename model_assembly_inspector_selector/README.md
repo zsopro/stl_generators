@@ -21,7 +21,10 @@ Az Assembly Data Contract 2.0 specifikációja és első normalizáló/validál�
 - PBR anyag- és textúra-referenciák.
 - v1 bemeneti mezők kompatibilitása.
 
-## Kiválasztott assembly export\n`js/threeMFExporter.js` exportálja a kiválasztott mesh komponenseket külön 3MF build objektumként. A forrás mértékegységét milliméterre, a koordinátarendszert Z-fel irányra konvertálja; a színek és per-face anyag-hozzárendelések megmaradnak. A textúra payload és az eredeti csoportosítás nem része ennek az exportnak; a függvény ezt figyelmeztetésben jelzi. A csomagépítő automatizált tesztje lefut, a Bambu Studio-val végzett gyakorlati kompatibilitási próba még szükséges.\n\n## Használat
+## Kiválasztott assembly export
+`js/threeMFExporter.js` exportálja a kiválasztott mesh komponenseket külön 3MF build objektumként. A forrás mértékegységét milliméterre, a koordinátarendszert Z-fel irányra konvertálja; a színek és per-face anyag-hozzárendelések megmaradnak. A textúra payload és az eredeti csoportosítás nem része ennek az exportnak; a függvény ezt figyelmeztetésben jelzi. A csomagépítő automatizált tesztje lefut, a Bambu Studio-val végzett gyakorlati kompatibilitási próba még szükséges.
+
+## Használat
 ```js
 import { inspectAssembly } from "./core/assemblyInspector.js";
 import { mountAssemblySelector } from "./ui/assemblySelector.js";
