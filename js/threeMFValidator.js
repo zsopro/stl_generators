@@ -166,7 +166,7 @@ export async function validateThreeMFBlob(blob) {
   for (const resource of resourceNodes) {
     const id = resource.getAttribute("id");
     if (id !== null) {
-      if (!/^\\d+$/.test(id) || Number(id) <= 0 || resourceIds.has(id)) {
+      if (!/^\d+$/.test(id) || Number(id) <= 0 || resourceIds.has(id)) {
         throw new Error("Érvénytelen vagy duplikált 3MF erőforrás-azonosító: " + id);
       }
       resourceIds.add(id);
