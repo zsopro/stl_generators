@@ -89,6 +89,26 @@ test("Manifold unions separate Vector Document profiles instead of XOR-filling o
   assert.equal(seen.crossSectionDeleted,3);
 });
 
+test("M11 extrudes multiple outer regions with independently assigned holes through the Manifold adapter",async()=>{
+ const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
+ const document={version:9,name:"Two hollow regions",width:60,height:30,objects:[{
+  id:"multi-region",type:"compoundPath",rings:[
+   ring("outer-left","outer",null,[[0,0],[20,0],[20,20],[0,20]]),
+   ring("hole-left","hole","outer-left",[[5,5],[5,10],[10,10],[10,5]]),
+   ring("outer-right","outer",null,[[30,0],[50,0],[50,20],[30,20]]),
+   ring("hole-right","hole","outer-right",[[35,5],[35,10],[40,10],[40,5]])
+  ]
+ }]};
+ const profile=createVectorProfile(document);
+ assert.equal(profile.contourGroups.length,1);
+ assert.equal(profile.contourGroups[0].contours.length,4);
+ assert.deepEqual(profile.contourGroups[0].ringRoles,["outer","hole","outer","hole"]);
+ const result=await extrudeVectorProfileToScene(document,{heightMm:8,kernel});
+ assert.equal(seen.sections[0].length,4,"the Manifold CrossSection must receive both outer rings and both holes");
+ assert.equal(result.sceneValidation.valid,true);
+ assert.equal(result.scene.objects[0].metadata.m08.sourceObjectIds[0],"multi-region");
+ assert.equal(result.geometry.heightMm,8);
+});
 test("M08 creates a validated Parametric Scene mesh and generic asset from a vector profile",async()=>{
   const seen={},kernel=createManifoldKernel({moduleFactory:async()=>fakeKernelModule(seen)});
   const result=await extrudeVectorProfileToScene(documentWithHole(),{heightMm:4,transform:{positionMm:[0,0,2]},kernel});
