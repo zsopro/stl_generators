@@ -41,8 +41,8 @@ test("split plan creates numbered and colored regions",()=>{
 });
 
 test("color segmentation falls back to vertex colors when material IDs are absent",()=>{
- const m={positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],vertexColors:[255,0,0,255,0,0,255,0,0,255,0,0]};
- const r=core.segmentByMaterial(m);assert.equal(r.length,1);assert.deepEqual(r[0].faces,[0,1]);
+ const m={positions:[0,0,0,1,0,0,0,1,0, 2,0,0,3,0,0,2,1,0],indices:[0,1,2,3,4,5],vertexColors:[255,0,0,255,0,0,255,0,0, 0,0,255,0,0,255,0,0,255]};
+ const r=core.segmentByMaterial(m);assert.equal(r.length,2);assert.deepEqual(r.map(x=>x.faces),[[0],[1]]);
 });
 test("joint planning rejects impossible clearance",()=>{
  assert.throws(()=>core.planJoint("round_pin",{diameter:2,clearance:1.1}));
