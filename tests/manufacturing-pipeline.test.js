@@ -59,7 +59,7 @@ test("laser validation enforces machine limits and validates the toolpath",()=>{
   assert.equal(good.valid,true,good.errors.map(item=>item.message).join("; "));
   const limited=normalizeLaserMachineProfile({...profiles.machineProfile,maxSpeedMmPerMin:300});
   const bad=validateManufacturingPackage({job,machineProfile:limited,materialProfile:profiles.materialProfile,
-    payload:{document,toolpaths:laserToolpaths,sourceHash:hashA}});
+    payload:{document,toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}}});
   assert.equal(bad.valid,false);
   assert.ok(bad.errors.some(item=>item.code==="laser.speed-limit"));
 });
@@ -88,7 +88,7 @@ test("M09 estimates expose methods and do not claim exact slicer time",()=>{
 
 test("M09 export adapter refuses invalid jobs and exports validated laser/3D artifacts",async()=>{
   const laser=await exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
-    payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"toolpath.json"});
+    payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},format:"toolpath.json"});
   assert.equal(laser.filename,"Plywood-panel.toolpath.json");
   assert.ok(laser.blob.size>0);
   assert.match(laser.artifact.sha256,/^[a-f0-9]{64}$/);
@@ -104,7 +104,7 @@ test("M09 export adapter refuses invalid jobs and exports validated laser/3D art
 
 test("M09 exports SVG and 3MF through the shared adapters",async()=>{
   const svg=await exportManufacturingArtifact({job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),
-    payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA},format:"svg"});
+    payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},format:"svg"});
   assert.match(svg.content,/<svg/i);
   assert.equal(svg.mimeType,"image/svg+xml");
   const threeMf=await exportManufacturingArtifact({job:printJob(),machineProfile:printer(),materialProfile:filament(),
@@ -135,7 +135,7 @@ test("M09 workflow blocks invalid packages and prepares valid jobs before export
 
 test("M04 is integrated into the laser preflight path as well",async()=>{
   const workflow=createManufacturingWorkflow();
-  const input={job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA}};
+  const input={job:laserJob(),machineProfile:laserMachine(),materialProfile:laserMaterial(),payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}}};
   const prepared=await workflow.prepare(input);
   assert.equal(prepared.status,"ready");
   assert.equal(prepared.assessment.domain,"manufacturing.readiness");
