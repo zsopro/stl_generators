@@ -47,12 +47,33 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     const sy=Math.min(sourceHeight-1,Math.round(y/(h-1)*(sourceHeight-1)));
     sampledMask[y*w+x]=cutoutMask[sy*sourceWidth+sx];
   }
-  let solidCellCount=0,cutoutCellCount=0,cutoutPixelCount=0;
-  if(cutoutMask)for(const value of cutoutMask)if(value>=128)cutoutPixelCount++;
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    const valid=!cutoutMask||(sampledMask[a]<128&&sampledMask[b]<128&&sampledMask[c]<128&&sampledMask[d]<128);
-    validCells[cellIndex(x,y)]=valid?1:0;
+    validCells[cellIndex(x,y)]=(!cutoutMask||(sampledMask[a]<128&&sampledMask[b]<128&&sampledMask[c]<128&&sampledMask[d]<128))?1:0;
+  }
+  let solidCellCount=0,cutoutCellCount=0,cutoutPixelCount=0,topologyCleanupCellCount=0;
+  if(cutoutMask){
+    for(const value of cutoutMask)if(value>=128)cutoutPixelCount++;
+    // Alpha masks can produce two diagonal-only solid cell contacts. Sharing the
+    // corner's vertical edge would create a non-manifold four-face edge. Remove
+    // the lower-priority cell at such a point contact; each remaining component
+    // is then a closed, edge-manifold solid suitable for downstream validation.
+    let changed=true;
+    while(changed){
+      changed=false;
+      for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+        const nw=cellIndex(x-1,y-1),ne=cellIndex(x,y-1),sw=cellIndex(x-1,y),se=cellIndex(x,y);
+        if(validCells[nw]&&validCells[se]&&!validCells[ne]&&!validCells[sw]){
+          validCells[se]=0;topologyCleanupCellCount++;changed=true;
+        }else if(validCells[ne]&&validCells[sw]&&!validCells[nw]&&!validCells[se]){
+          validCells[sw]=0;topologyCleanupCellCount++;changed=true;
+        }
+      }
+    }
+  }
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
+    const a=y*w+x,b=a+1,c=a+w,d=c+1;
+    const valid=validCells[cellIndex(x,y)]===1;
     if(!valid){cutoutCellCount++;continue;}
     solidCellCount++;
     tri(a,b,c);tri(b,d,c);
@@ -73,7 +94,7 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
   // előjeles térfogat a tengelytükrözés után is helyes maradjon.
   for(let i=0;i<indices.length;i+=3){const t=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=t;}
   const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
-    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount},depthRangeMm:{min:minDepth,max:maxDepth}};
+    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount,topologyCleanupCellCount},depthRangeMm:{min:minDepth,max:maxDepth}};
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
   mesh.bounds=calculateBounds(mesh.positions);
   mesh.validation=validatePortraitMesh(mesh);
