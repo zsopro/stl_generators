@@ -16,3 +16,15 @@ test("SVG contour extrusion preserves a hole and rejects invalid thickness",()=>
  assert.ok(result.report.triangleCount>24);
  assert.throws(()=>buildSvgContourExtrusionAsset([{rings:[{role:"outer",points:square(0,0,10,10)}]}],{thicknessMm:0}),/thickness/);
 });
+
+test("SVG contour solids retain distinct colors for multi-material 3MF export",async()=>{
+ const {exportGenericAssetTo3MF}=await import("../js/threeMFGenericExporter.js");
+ const result=buildSvgContourExtrusionAsset([
+  {name:"red",color:"#FF0000",rings:[{role:"outer",points:square(0,0,10,10)}]},
+  {name:"blue",color:"#0000FF",rings:[{role:"outer",points:square(12,0,22,10)}]}
+ ],{thicknessMm:2});
+ const exported=await exportGenericAssetTo3MF(result.asset);
+ assert.equal(exported.metadata.materialCount,2);
+ assert.equal(exported.metadata.meshCount,2);
+ assert.ok(exported.blob.size>100);
+});
