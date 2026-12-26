@@ -58,6 +58,7 @@ test("3MF ZIP reader accepts standard data-descriptor entries but still rejects 
   assert.doesNotMatch(source,/flags\s*&\s*0x0001\s*\|\|\s*flags\s*&\s*0x0008/);
   assert.match(source,/if\s*\(flags\s*&\s*0x0008\)/);
   assert.match(source,/adatleíró rekordja hiányos/);
+  assert.match(source,/else if \(!\(flags\s*&\s*0x0008\)\)/);
 });
 
 test("3MF importer recursively resolves component objects and composes transforms",async()=>{
