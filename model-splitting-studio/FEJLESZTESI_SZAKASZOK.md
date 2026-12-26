@@ -177,15 +177,15 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - **F0:** statikus forrásaudit és adat-/adapterhatárok rögzítve; Generic Asset importadapter függetlenítése és regressziós CI hozzáadva. Teljes külső fixture round-trip és CI zöld eredmény még ellenőrzendő.
 - **F1:** a közös mesh-validáció, attribútumkezelés és mm Generic Asset csatlakozási alap rendelkezésre áll; a teljes formátumonkénti import/round-trip mátrix még nincs lezárva.
 - **F2:** topológiai gráf, komponensek, határ/non-manifold élek, felület és bounds implementálva.
-- **F3:** face szomszédság, seed-alapú region growing, add/subtract/replace/intersect és Undo/Redo controller implementálva. A ThreeViewport raycasting/brush overlay bekötése még hátra van.
-- **F4:** normálküszöb-alapú geometriai régiójavaslat implementálva; automatikus vágási sík csak jelöltként létezik, zárt mesh vágás még hiányzik.
+- **F3:** face szomszédság, seed-alapú region growing, add/subtract/replace/intersect, Undo/Redo controller, ThreeViewport raycasting és nem destruktív face overlay implementálva. A képernyőn húzott folyamatos ecsetfestés és nagy hálós worker-feldolgozás még hiányzik.
+- **F4:** normálküszöb-alapú geometriai régiójavaslat, vágásisík-jelöltek és tényleges háromszög-félterű klippelés implementálva. A vágófelület lezárása/cap triangulation és watertight bizonyítás még hiányzik.
 - **F5:** material ID és vertex color régiók, geometry/color/combined munkamód logika implementálva. Textúra atlasz UV mintavételezés és tényleges színréteg-kiértékelés még hiányzik.
 - **F6:** round/keyed/dovetail/tongue-groove/snap/sliding kötéstípus paraméterezési szerződése és csap/furat méretpár számítása implementálva; kötésgeometria generálása és mesh-be illesztése még hiányzik.
 - **F7:** lineáris méretkalibrációs illesztés és korrekciós modell implementálva; nyomtató/anyagprofil tárolása és tesztkupon-workflow integráció még hiányzik.
-- **F8:** 0–100%-os alkatrész-eltolási transzformáció számítása implementálva; viewer animáció, összeállítási gráf és ütközésvizsgálat még hiányzik.
+- **F8:** 0–100%-os Exploded View transzformáció és munkafelületi geometriai széthúzás implementálva; az assembly manifest validálása is elérhető. Kötések tényleges geometriai beültetése, összeszerelési sorrend és ütközésvizsgálat még hiányzik.
 - **F9:** topológiai előellenőrzés implementálva; lokális falvastagság, támasz, orientáció, anyagfelhasználás és valós gyárthatósági pontozás még hiányzik.
-- **F10:** két külön Háló-kategóriás menübejegyzés létezik; a tényleges munkafelület UI és esemény-/viewer-integráció még nincs bekötve.
-- **F11:** Generic Asset részmesh kinyerés működik; a különálló STL/3MF alkatrészcsomagolás és round-trip gyártási ellenőrzés még hiányzik.
+- **F10:** két külön Háló-kategóriás menübejegyzés aktív, közös munkafelületre vezetnek külön geometry/color móddal; import, viewer picking, overlay, régiólista, brush, vágás, kalibráció és minőségpanel bekötve. Folyamatos ecsetgesztus és mobil interakciós elfogadási teszt még hiányzik.
+- **F11:** Generic Asset részmesh kinyerés és különálló STL/3MF alkatrészletöltés bekötve, nyitott/non-manifold alkatrészek exportja blokkolva. A teljes round-trip külső szeletelővel és zárt síkvágás még hiányzik.
 - **F12:** dedikált CI workflow és regressziós tesztek létrehozva; a CI zöld eredmény, nagy mesh/performance, böngészős és nyomtatási elfogadási tesztek még hiányoznak.
 
 A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a még csak tervezett integrációktól. Egyik fázis sem jelölhető teljesnek pusztán dokumentáció vagy stub alapján.
