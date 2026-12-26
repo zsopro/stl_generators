@@ -120,10 +120,10 @@ function hollowBoxMesh(){
  const indices=[];
  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
  for(let i=0;i<4;i++){const n=(i+1)%4;
-  quad(i,n,4+n,4+i);
-  quad(8+i,12+i,12+n,8+n);
-  quad(i,8+i,8+n,n);
-  quad(4+i,4+n,12+n,12+i);
+  quad(i,n,8+n,8+i);
+  quad(4+i,12+i,12+n,4+n);
+  quad(i,4+i,4+n,n);
+  quad(8+i,8+n,12+n,12+i);
  }
  return {id:"hollow-box",positions,indices};
 }
