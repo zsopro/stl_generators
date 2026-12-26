@@ -45,6 +45,16 @@ function renderAsset(asset){
   const box=new THREE.Box3().setFromObject(modelRoot),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);
   modelRoot.position.sub(center);camera.position.set(span*1.6,-span*2.0,span*1.45);controls.target.set(0,0,0);camera.near=Math.max(.001,span/10000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
 }
+function optimizeInWorker(asset){
+ if(typeof Worker==="undefined")return Promise.resolve(optimizeGenericAsset(asset));
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker(new URL("./meshOptimizationWorker.js",import.meta.url),{type:"module"});
+  const finish=()=>worker.terminate();
+  worker.addEventListener("message",event=>{finish();if(event.data?.ok)resolve(event.data.result);else reject(new Error(event.data?.error?.message||"A háttérfeldolgozás nem sikerült."));},{once:true});
+  worker.addEventListener("error",event=>{finish();reject(new Error(event.message||"A háttérfeldolgozó hibát jelzett."));},{once:true});
+  worker.postMessage({asset});
+ });
+}
 function updateCounts(asset,state){
   const vertices=asset.meshes.reduce((sum,m)=>sum+m.positions.length/3,0),triangles=asset.meshes.reduce((sum,m)=>sum+m.indices.length/3,0);
   $("vertexCount").textContent=vertices.toLocaleString("hu-HU");$("triangleCount").textContent=triangles.toLocaleString("hu-HU");
@@ -74,10 +84,10 @@ async function loadFile(file){
   finally{busy=false;}
 }
 async function optimize(){
-  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus("Attribútumok és topológia ellenőrzése, majd hálótisztítás…");
+  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus("Háttérszál: attribútumok és topológia ellenőrzése, majd hálótisztítás…");
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-    const result=optimizeGenericAsset(sourceAsset);
+    const result=await optimizeInWorker(sourceAsset);
     optimizedAsset=result.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
     $("openExportManagerBtn").disabled=false;
     setStatus(result.changed?"Optimalizálás kész. Az eredeti modell változatlan maradt.":"Nem találtam biztonságosan eltávolítható ismétlődést vagy hibás lapot.");
