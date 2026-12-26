@@ -15,3 +15,7 @@ test("controller undo and redo restore selections",()=>{
 test("controller exploded view returns per-part transforms",()=>{
  const c=new ModelSplittingController(asset);c.suggest();c.setExplodedProgress(50);assert.equal(c.getExplodedTransforms({distance:10}).length,2);
 });
+test("controller extracts split plan parts and creates assembly manifest",()=>{
+ const c=new ModelSplittingController(asset);c.setMode("color");c.createPlan();const parts=c.extractPlanParts();assert.equal(parts.length,2);
+ const manifest=c.createAssembly([{partA:parts[0].id,partB:parts[1].id,type:"round_pin"}]);assert.equal(c.validateAssembly(manifest).valid,true);
+});
