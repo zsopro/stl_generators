@@ -34,6 +34,7 @@
       <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" accept=".stl,.3mf,.obj,.ply,.gltf,.glb,model/stl,model/obj,model/ply,model/gltf-binary,model/gltf+json,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
     </section>
     <p class="iw-status" id="status" role="status" aria-live="polite">Még nincs betöltött modell.</p>
+    <div class="iw-progress-wrap" id="importProgressWrap" hidden><progress id="importProgress" max="100" value="0" aria-label="Modellimport előrehaladása"></progress><span id="importProgressLabel" aria-live="polite"></span><button id="cancelImport" class="iw-button iw-secondary" type="button" hidden>Import megszakítása</button></div>
     <div class="iw-progress-wrap" id="importProgressWrap" hidden><progress id="importProgress" max="100" value="0" aria-label="Modellimport előrehaladása"></progress><span id="importProgressLabel"></span></div>
     <section class="iw-main-grid">
       <article class="iw-panel iw-preview-panel">
