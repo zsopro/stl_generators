@@ -47,54 +47,73 @@ export function buildPortraitReliefMesh(depthMap,{widthMm=100,heightMm=null,base
     const sy=Math.min(sourceHeight-1,Math.round(y/(h-1)*(sourceHeight-1)));
     sampledMask[y*w+x]=cutoutMask[sy*sourceWidth+sx];
   }
+  let solidCellCount=0,cutoutCellCount=0,cutoutPixelCount=0;
+  if(cutoutMask)for(const value of cutoutMask)if(value>=128)cutoutPixelCount++;
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    validCells[cellIndex(x,y)]=(!cutoutMask||(sampledMask[a]<128&&sampledMask[b]<128&&sampledMask[c]<128&&sampledMask[d]<128))?1:0;
+    const valid=!cutoutMask||(sampledMask[a]<128&&sampledMask[b]<128&&sampledMask[c]<128&&sampledMask[d]<128);
+    validCells[cellIndex(x,y)]=valid?1:0;
+    if(valid)solidCellCount++;else cutoutCellCount++;
   }
-  let solidCellCount=0,cutoutCellCount=0,cutoutPixelCount=0,topologyCleanupCellCount=0;
-  if(cutoutMask){
-    for(const value of cutoutMask)if(value>=128)cutoutPixelCount++;
-    // Alpha masks can produce two diagonal-only solid cell contacts. Sharing the
-    // corner's vertical edge would create a non-manifold four-face edge. Remove
-    // the lower-priority cell at such a point contact; each remaining component
-    // is then a closed, edge-manifold solid suitable for downstream validation.
-    let changed=true;
-    while(changed){
-      changed=false;
-      for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-        const nw=cellIndex(x-1,y-1),ne=cellIndex(x,y-1),sw=cellIndex(x-1,y),se=cellIndex(x,y);
-        if(validCells[nw]&&validCells[se]&&!validCells[ne]&&!validCells[sw]){
-          validCells[se]=0;topologyCleanupCellCount++;changed=true;
-        }else if(validCells[ne]&&validCells[sw]&&!validCells[nw]&&!validCells[se]){
-          validCells[sw]=0;topologyCleanupCellCount++;changed=true;
-        }
+  // Split vertex fans by edge-connected solid-cell components. Alpha masks can
+  // create diagonally touching islands; sharing their corner vertices would
+  // produce non-manifold vertical edges. Separate component-local vertices keep
+  // every island closed without eroding narrow text strokes or logo details.
+  const cellComponents=new Int32Array(validCells.length);cellComponents.fill(-1);
+  const componentCells=[];
+  for(let seed=0;seed<validCells.length;seed++){
+    if(!validCells[seed]||cellComponents[seed]!==-1)continue;
+    const component=componentCells.length,queue=[seed],members=[];
+    cellComponents[seed]=component;
+    for(let head=0;head<queue.length;head++){
+      const current=queue[head],x=current%(w-1),y=Math.floor(current/(w-1));
+      members.push(current);
+      for(const next of [x>0?current-1:-1,x+1<w-1?current+1:-1,y>0?current-(w-1):-1,y+1<h-1?current+(w-1):-1]){
+        if(next>=0&&validCells[next]&&cellComponents[next]===-1){cellComponents[next]=component;queue.push(next);}
       }
     }
+    componentCells.push(members);
   }
+  const meshPositions=[],meshUvs=[],componentVertexMaps=componentCells.map(()=>new Map());
+  const vertexFor=(component,sourceIndex)=>{
+    const map=componentVertexMaps[component];
+    let target=map.get(sourceIndex);
+    if(target===undefined){
+      target=meshPositions.length/3;map.set(sourceIndex,target);
+      meshPositions.push(positions[sourceIndex*3],positions[sourceIndex*3+1],positions[sourceIndex*3+2]);
+      meshUvs.push(uvs[sourceIndex*2],uvs[sourceIndex*2+1]);
+    }
+    return target;
+  };
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
+    const cell=cellIndex(x,y),component=cellComponents[cell];
+    if(component<0)continue;
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    const valid=validCells[cellIndex(x,y)]===1;
-    if(!valid){cutoutCellCount++;continue;}
-    solidCellCount++;
-    tri(a,b,c);tri(b,d,c);
-    tri(count+a,count+c,count+b);tri(count+b,count+c,count+d);
+    const ta=vertexFor(component,a),tb=vertexFor(component,b),tc=vertexFor(component,c),td=vertexFor(component,d);
+    const ba=vertexFor(component,count+a),bb=vertexFor(component,count+b),bc=vertexFor(component,count+c),bd=vertexFor(component,count+d);
+    tri(ta,tb,tc);tri(tb,td,tc);
+    tri(ba,bc,bb);tri(bb,bc,bd);
   }
-  const addWall=(u,v)=>{tri(u,count+u,v);tri(v,count+u,count+v);};
+  const addWall=(component,u,v)=>{
+    tri(vertexFor(component,u),vertexFor(component,count+u),vertexFor(component,v));
+    tri(vertexFor(component,v),vertexFor(component,count+u),vertexFor(component,count+v));
+  };
   for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
-    if(!validCells[cellIndex(x,y)])continue;
+    const cell=cellIndex(x,y),component=cellComponents[cell];
+    if(component<0)continue;
     const a=y*w+x,b=a+1,c=a+w,d=c+1;
-    if(y===0||!validCells[cellIndex(x,y-1)])addWall(a,b);
-    if(x===w-2||!validCells[cellIndex(x+1,y)])addWall(b,d);
-    if(y===h-2||!validCells[cellIndex(x,y+1)])addWall(d,c);
-    if(x===0||!validCells[cellIndex(x-1,y)])addWall(c,a);
+    if(y===0||!validCells[cellIndex(x,y-1)])addWall(component,a,b);
+    if(x===w-2||!validCells[cellIndex(x+1,y)])addWall(component,b,d);
+    if(y===h-2||!validCells[cellIndex(x,y+1)])addWall(component,d,c);
+    if(x===0||!validCells[cellIndex(x-1,y)])addWall(component,c,a);
   }
   if(solidCellCount===0)throw new RangeError("A kivágómaszk az egész domborművet eltávolítaná.");
   // A képtérkép sorindexe felülről lefelé nő, a 3D Y tengelye viszont felfelé.
   // A háromszögek sorrendjét is megfordítjuk, hogy a külső normálok és a pozitív
   // előjeles térfogat a tengelytükrözés után is helyes maradjon.
   for(let i=0;i<indices.length;i+=3){const t=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=t;}
-  const mesh={positions,indices:Uint32Array.from(indices),uvs,widthMm,heightMm,baseThicknessMm,depthScaleMm,
-    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount,topologyCleanupCellCount},depthRangeMm:{min:minDepth,max:maxDepth}};
+  const mesh={positions:Float32Array.from(meshPositions),indices:Uint32Array.from(indices),uvs:Float32Array.from(meshUvs),widthMm,heightMm,baseThicknessMm,depthScaleMm,
+    gridWidth:w,gridHeight:h,sourceGridWidth:sourceWidth,sourceGridHeight:sourceHeight,cutoutDiagnostics:{solidCellCount,cutoutCellCount,cutoutPixelCount,connectedSolidComponents:componentCells.length},depthRangeMm:{min:minDepth,max:maxDepth}};
   mesh.normals=computeVertexNormals(mesh.positions,mesh.indices);
   mesh.bounds=calculateBounds(mesh.positions);
   mesh.validation=validatePortraitMesh(mesh);
