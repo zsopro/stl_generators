@@ -39,3 +39,12 @@ test("UV2 atlas expands base gutter for the selected mip chain",()=>{
  assert.equal(result.report.mipSafe,true);
  assert.throws(()=>generateUv2Atlas(mesh,{resolution:64,paddingPixels:8,mipLevels:4}),/padding|UV2 atlas/i);
 });
+
+test("UV2 atlas groups coplanar faces into charts and splits sharp edges",()=>{
+ const flat={positions:[0,0,0,1,0,0,0,1,0,1,1,0],indices:[0,1,2,1,3,2]};
+ const flatResult=generateUv2Atlas(flat,{resolution:256,paddingPixels:1,mipLevels:0});
+ assert.equal(flatResult.report.chartCount,1);
+ const bent={positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,1,2,1,0,3]};
+ const bentResult=generateUv2Atlas(bent,{resolution:256,paddingPixels:1,mipLevels:0,angleThresholdDegrees:45});
+ assert.equal(bentResult.report.chartCount,2);
+});
