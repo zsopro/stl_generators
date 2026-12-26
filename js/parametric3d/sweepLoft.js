@@ -74,6 +74,14 @@ function normalizeSection(section,label) {
   const groups=normalized.filter(r=>r.role==="outer").map(outer=>({
     id:outer.id,ringIds:[outer.id,...normalized.filter(r=>r.role==="hole"&&r.parentRingId===outer.id).map(r=>r.id)]
   }));
+  const allIds=new Set(normalized.map(r=>r.id));
+  if(allIds.size!==normalized.length)throw new Error("M13: duplicate contour ring identifier.");
+  const outerRings=normalized.filter(r=>r.role==="outer");
+  for(let i=0;i<outerRings.length;i++)for(let j=0;j<i;j++){
+    const a=outerRings[i].points,b=outerRings[j].points;
+    if(ringsIntersect(a,b)||pointInRing(a[0],b)||pointInRing(b[0],a))
+      throw new Error("M13: independent outer contours may not intersect or contain one another.");
+  }
   for(const group of groups){
     const outer=normalized.find(r=>r.id===group.ringIds[0]).points;
     const groupHoles=group.ringIds.slice(1).map(id=>normalized.find(r=>r.id===id).points);
@@ -145,8 +153,8 @@ function capTriangles(rings,offset,reverse=false) {
   return result;
 }
 function buildSolid(layers,metadata={}) {
-  const ringCount=layers[0].rings.length,counts=layers[0].rings.map(r=>r.length),positions=[];
-  for(const layer of layers)for(let r=0;r<ringCount;r++)for(const point of layer.rings[r])positions.push(...point);
+  const ringCount=layers[0].rings.length,counts=layers[0].rings.map(r=>r.points.length),positions=[];
+  for(const layer of layers)for(let r=0;r<ringCount;r++)for(const point of layer.rings[r].points)positions.push(...point);
   const indices=[],layerSize=counts.reduce((a,b)=>a+b,0);
   for(let layer=0;layer<layers.length-1;layer++){
     for(let r=0;r<ringCount;r++){
