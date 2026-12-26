@@ -127,3 +127,13 @@
 - Új `tests/quality-assessment-api.test.js`, bekerült a `test:qae` parancsba és a CI path triggerbe.
 - A QAE workflow sorrendje módosult: először a célzott `npm run test:qae`, utána a teljes `npm test`, végül az exportvalidáció. Így a QAE saját eredménye akkor is elkülöníthető, ha más projektmodul tesztje bukik.
 - A teljes projektregresszió legutóbbi ismert futása M13 Loft 3 teszthibával állt meg; a QAE fókusztesztek az akkori futásban nem indultak el. Az új API- és finding-tesztek CI-elfogadása még nem igazolt.
+
+## 2026-12-26 – QAE S0 audit, S2/S3/S9 adapterek és S1 finding normalizáció
+
+- Elkészült az M06–M09 tényleges API- és adatmodell-audit a `s0_m06_m09_audit.md` fájlban.
+- S2 Image QA adapter: az M06 `analyzeImage()` eredményéből tónus-, alfa-, felbontás- és szegmentációs metrikákat készít. A blur/noise/sharpness vizsgálatokat unsupported-ként jelzi, nem szimulálja.
+- S3 Vector Geometry QA adapter: az M07/M08 meglévő compound profile hídját használja, és a lyukak/outer ring kapcsolatait a forrásdokumentum módosítása nélkül ellenőrzi.
+- S9 Parametric Scene adapter: a M08 Parametric Scene-t a meglévő Generic Asset adapterrel alakítja mesh vizsgálati bemenetté, majd a közös Geometry QA-t hívja.
+- Új célzott tesztek a három adapterhez; bekerültek a `test:qae` futtatási láncba.
+- S1 javítás: az orchestrator a findingokat egységesíti; hiányzó súlyosság/count esetén unknown/null marad, hibás finding esetén az adott ellenőrzés meghiúsul, az összesítés incomplete lesz.
+- A friss QAE CI futás még nincs igazolva; a kód nem tekinthető elfogadottnak a célzott és teljes regresszió sikeres lefutása előtt.
