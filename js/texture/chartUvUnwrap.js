@@ -74,7 +74,7 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
   }
   chartId++;
  }
- const expanded={positions,indices,uvs,normals,vertexColors,triangleMaterials,sourceVertexIndices};
+ const expanded={positions,indices,uvs,normals,vertexColors,materials:Array.isArray(mesh.materials)?mesh.materials.map(material=>({...material})):[],triangleMaterials,sourceVertexIndices};
  const packed=packUvIslands(expanded,{padding,epsilon});
  return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"angle-based-planar-charts",chartCount:groups.size,sourceTriangleCount:faceCount,angleThresholdDegrees,maxChartFaces,limitations:["Charts are segmented by shared geometric edges and face-normal angle; this is not a conformal or distortion-minimizing solver.","Highly curved charts may exhibit projection stretch; reduce angleThresholdDegrees to create smaller charts.","Packing uses axis-aligned bounding rectangles; rotate/polygon-pack optimization is not included."]})});
 }
