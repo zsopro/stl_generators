@@ -25,7 +25,7 @@ test("UV audit identifies out-of-range and degenerate UV triangles",()=>{
  assert.equal(result.metrics.outOfRangeVertexCount,2);
  assert.equal(result.metrics.degenerateUvTriangleCount,1);
  assert.ok(result.findings.some(item=>item.id==="uv.out-of-range"));
- assert.ok(result.coverage.performed.includes("uv-triangle-overlap"));
+ assert.ok(result.coverage.performed.includes("uv.triangle-overlap"));
 });
 
 test("UV audit blocks non-finite UV values and rejects malformed buffers",()=>{
