@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGenericAsset } from "../js/genericAssetCore.js";
-import { optimizeGenericAsset } from "../js/meshOptimization.js";
+import { optimizeGenericAsset, decimateGenericAsset } from "../js/meshOptimization.js";
 
 function sampleAsset() {
   return createGenericAsset({
@@ -64,4 +64,25 @@ test("cleanup rejects invalid tolerances and refuses to return an empty mesh",()
     positions:[0,0,0,1,0,0,2,0,0],indices:[0,1,2]
   }]});
   assert.throws(()=>optimizeGenericAsset(degenerate),/minden háromszöget eltávolítana/);
+});
+
+test("bounded decimation reduces coincident vertices without crossing UV/material semantics",()=>{
+ const asset=createGenericAsset({id:"decimate-seams",unit:"mm",meshes:[{
+  positions:[0,0,0,.001,0,0,1,0,0,0,1,0],
+  indices:[0,2,3,1,3,2],uvs:[0,0,0,0,1,0,0,1],
+  triangleMaterials:[0,1],materials:[{name:"A"},{name:"B"}]
+ }]});
+ const result=decimateGenericAsset(asset,{maxErrorMm:.01,targetRatio:.5});
+ assert.equal(result.report.collapsedVertices,1);
+ assert.equal(result.report.afterVertices,3);
+ assert.equal(result.report.afterTriangles,2);
+ assert.deepEqual(Array.from(result.asset.meshes[0].triangleMaterials),[0,1]);
+ assert.ok(result.report.maxObservedVertexDisplacementMm<=.01);
+});
+test("bounded decimation refuses invalid error bounds and does not mutate source",()=>{
+ const asset=sampleAsset(),before=Array.from(asset.meshes[0].positions);
+ assert.throws(()=>decimateGenericAsset(asset,{maxErrorMm:0}),/maxErrorMm/);
+ const result=decimateGenericAsset(asset,{maxErrorMm:.01});
+ assert.deepEqual(Array.from(asset.meshes[0].positions),before);
+ assert.equal(result.report.errorBoundVerified,true);
 });
