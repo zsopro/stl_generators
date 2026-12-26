@@ -42,7 +42,7 @@
 | Nem használt csúcsok, komponensek, winding konfliktusok | QAE geometry adapter | Működő alap |
 | Háromszög-alak, élhossz- és részletes metrikák | `meshGeometryDetailAdapter.js` | Működő alap |
 | Konzervatív javítás, sík határhurkok lezárása | `js/meshRepair.js` | Részleges; nem általános automatikus mesh-helyreállítás |
-| Javítás előtti/utáni összehasonlítás, eredményjelentés | QAE results/workflow és IMR modulok | Részleges; teljes, egységes felhasználói riportútvonal igazolandó |
+| Javítás előtti/utáni összehasonlítás, eredményjelentés | QAE results/workflow, `js/importWorkspace.js`, `meshQualityDiagnosticPanel.js` | Az alapellenőrzéskor és az ellenőrzött javítás után is megjelenik a QAE panel; a jelentés korlátait és a nem kalibrált pontszámot jelzi |
 | Falvastagság, önmetszés, shell-orientáció | QAE coverage explicit unsupported jelölése | Hiányzik / nem támogatott |
 | Mértékegység és fizikai méret | importadatokban van unit/bounds, teljes validációs profil szükséges | Részleges |
 | Térfogat, felület, nyomtathatóság | részben QAE/manufacturing alapok | Részleges; nem szabad teljes nyomtathatósági minősítésként kommunikálni |
