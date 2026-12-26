@@ -34,7 +34,7 @@ function colorKey(material){
   return typeof material?.color==="string"?material.color.slice(0,7).toLowerCase():"";
 }
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionChange}={}) {
+export function mountAssemblySelector(host,{assembly,onOpen,onExport,router,onSelectionChange}={}) {
   if(!host||!assembly)throw new TypeError("Selector host and assembly are required.");
   const selection=new AssemblySelection(assembly),root=el("section","mais-selector");
   const heading=el("h2","","Importálás – talált modellek");
@@ -55,9 +55,10 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
   const all=el("button","mais-secondary","Összes kijelölése");all.type="button";
   const invert=el("button","mais-secondary","Kijelölés megfordítása");invert.type="button";
   const open=el("button","mais-primary","Kiválasztott modellek megnyitása");open.type="button";
+  const exportButton=el("button","mais-secondary","Kijelölés exportálása 3MF-be");exportButton.type="button";
   const render=({ids,count:n})=>{
     count.textContent=`${n} kiválasztva`;all.textContent=n===assembly.components.filter(x=>x.selectable).length?"Kijelölés megszüntetése":"Összes kijelölése";
-    open.disabled=n===0||(!onOpen&&!router);
+    open.disabled=n===0||(!onOpen&&!router);exportButton.disabled=n===0||!onExport;
     for(const card of list.children){const selected=selection.has(card.dataset.componentId);card.classList.toggle("is-selected",selected);card.querySelector("input").checked=selected;}
     onSelectionChange?.({ids,count:n});
   };
@@ -86,7 +87,8 @@ export function mountAssemblySelector(host,{assembly,onOpen,router,onSelectionCh
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   invert.addEventListener("click",()=>selection.invert());
   open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0||(!onOpen&&!router);}});
-  footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open);
+  exportButton.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length||!onExport)return;exportButton.disabled=true;try{await onExport({assembly,components:chosen,selection:selection.snapshot()});}catch(error){root.append(el("p","mais-route-error",error.message||String(error)));}finally{exportButton.disabled=selection.count===0||!onExport;}});
+  footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open,exportButton);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
   root.insertBefore(search,list);root.insertBefore(filters,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
   return {selection,destroy(){unsubscribe();host.replaceChildren();}};
