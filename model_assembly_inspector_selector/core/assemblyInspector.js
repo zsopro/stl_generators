@@ -20,8 +20,9 @@ export function splitMeshConnectedComponents(mesh) {
   const union=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<positions.length;i+=3)for(let a=0;a<3;a++){min[a]=Math.min(min[a],positions[i+a]);max[a]=Math.max(max[a],positions[i+a]);}
-  const scale=Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2],1);
-  const tolerance=scale*1e-7,spatial=new Map();
+  const scale=Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2]);
+  const magnitude=Math.max(Math.abs(...min),Math.abs(...max),Number.MIN_VALUE);
+  const tolerance=Math.max(scale*1e-7,magnitude*Number.EPSILON*8,Number.MIN_VALUE),spatial=new Map();
   for(let i=0;i<count;i++){
     const x=positions[i*3],y=positions[i*3+1],z=positions[i*3+2];
     const key=[x,y,z].map(v=>Math.round(v/tolerance)).join(",");
@@ -52,7 +53,7 @@ export function splitMeshConnectedComponents(mesh) {
         }
         outIndices.push(next);
       }
-      if(mesh.triangleMaterials)triangleMaterialIndices.push(Number(mesh.triangleMaterials[triangles[face]&&face])||0);
+      if(mesh.triangleMaterials){const material=Number(mesh.triangleMaterials[face]);triangleMaterialIndices.push(Number.isInteger(material)?material:0xffffffff);}
     }
     const typedPositions=Float32Array.from(outPositions),typedIndices=Uint32Array.from(outIndices);
     return {id:`part-${index+1}`,name:`Alkatrész ${index+1}`,kind:"mesh",selectable:true,
