@@ -7,6 +7,7 @@ import { renderLithophaneInspector } from "./generators/lithophane/inspector.js"
 import { buildEmbossHeightData } from "./generators/emboss/model.js";
 import { renderEmbossInspector } from "./generators/emboss/inspector.js";
 import { buildGeneratorHeightData } from "./generatorParameterEngine.js";
+import { mountGeneratorParameterForm } from "./generatorParameterForm.js";
 
 const definitions = new Map();
 
@@ -81,4 +82,12 @@ export function buildRegisteredGeneratorHeightData(id,input={}) {
   const definition=getGeneratorDefinition(id);
   if(!definition)throw new Error("Generator Registry: unknown generator "+id+".");
   return buildGeneratorHeightData(definition,input);
+}
+
+/** Mount the shared, schema-driven editor for any registered generator. */
+export function mountRegisteredGeneratorParameterForm(id,container,{values={},onChange=()=>{},documentRef=globalThis.document}={}){
+  const definition=getGeneratorDefinition(id);
+  if(!definition)throw new Error("Generator Registry: unknown generator "+id+".");
+  if(!definition.parameterSchema)throw new Error("Generator Registry: "+id+" has no parameter schema.");
+  return mountGeneratorParameterForm(container,{schema:definition.parameterSchema,values,onChange,documentRef});
 }
