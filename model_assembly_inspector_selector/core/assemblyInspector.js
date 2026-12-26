@@ -101,8 +101,13 @@ export async function inspectImportedAssembly(file, imported, options={}) {
 }
 export async function inspectAssembly(file, options={}) {
   if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
+  // Validate content signature and extension before invoking a format parser.
+  // This ensures mislabeled or arbitrary files fail with the deterministic
+  // format-mismatch error instead of leaking parser-specific errors.
+  const signature=await detectAssemblyFileFormat(file);
   const format=detectMeshImportFormat(file);
   if(!format)throw new Error("Unsupported or unrecognized 3D file extension.");
+  if(signature.format!==format)throw new Error(`File extension does not match detected content ${signature.format.toUpperCase()}.`);
   const imported=await importAny3DModel(file,{tolerant:options.tolerant===true,limits:options.limits});
   return inspectImportedAssembly(file,imported,options);
 }
