@@ -53,11 +53,13 @@ export function createAssessmentAdapterRegistry() {
 /** Converts declarative adapter selections into checks accepted by the orchestrator. */
 export function createAssessmentChecksFromAdapters(registry, adapters, defaultInput = {}) {
   if (!registry || typeof registry.run !== "function") throw new TypeError("Érvényes QAE adapter-regiszter szükséges.");
+  if (!isRecord(defaultInput)) throw new TypeError("Az alapértelmezett adapterInput objektum legyen.");
   if (!Array.isArray(adapters) || !adapters.length) throw new TypeError("Legalább egy QAE adapter kiválasztása szükséges.");
   return adapters.map((spec, index) => {
     if (!spec || typeof spec.id !== "string" || !spec.id.trim()) throw new TypeError(`Az adapters[${index}].id kötelező.`);
     const id = spec.id.trim();
     const version = spec.version;
+    if (version !== undefined && (!Number.isSafeInteger(version) || version < 1)) throw new RangeError(`Az adapters[${index}].version pozitív egész legyen.`);
     const input = spec.input ?? {};
     if (!isRecord(input)) throw new TypeError(`Az adapters[${index}].input objektum legyen.`);
     return Object.freeze({
