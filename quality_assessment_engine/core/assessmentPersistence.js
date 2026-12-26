@@ -66,9 +66,14 @@ export function createIndexedDbAssessmentPersistence({
     const db = await database();
     const transaction = db.transaction(storeName, "readwrite");
     const completion = transactionDone(transaction);
-    const id = await requestResult(transaction.objectStore(storeName).add({ ...record }));
-    await completion;
-    return id;
+    try {
+      const id = await requestResult(transaction.objectStore(storeName).add({ ...record }));
+      await completion;
+      return id;
+    } catch (error) {
+      await completion.catch(() => {});
+      throw error;
+    }
   }
 
   async function list(storeName, { limit = 500 } = {}) {
