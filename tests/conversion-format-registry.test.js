@@ -54,6 +54,6 @@ test("conversion planner blocks unsupported writers and native CAD fabrication",
   const { planMeshConversion } = await import("../js/conversion/formatRegistry.js");
   assert.equal(planMeshConversion("stl", "3mf").available, true);
   assert.equal(planMeshConversion("stl", "amf").reason, "adapter-unavailable");
-  assert.equal(planMeshConversion("obj", "step").reason, "adapter-unavailable");
-  assert.equal(planMeshConversion("stl", "iges").available, false);
+  assert.equal(planMeshConversion("obj", "step").reason, "native-cad-kernel-required");
+  assert.equal(planMeshConversion("stl", "iges").reason, "native-cad-kernel-required");
 });
