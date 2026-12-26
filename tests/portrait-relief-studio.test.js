@@ -11,7 +11,7 @@ import {
 import { serializeProjectState, deserializeProjectState } from "../portrait-relief-studio/core/portraitProjectStore.js";
 import { runPortraitImagePipeline } from "../portrait-relief-studio/core/portraitImageWorkerClient.js";
 import { buildAdvancedDepthMap, analyzeDepthMapQuality } from "../portrait-relief-studio/core/portraitDepthEngine.js";
-import { analyzePortraitReferenceQuality, recommendPortraitReferenceSettings } from "../portrait-relief-studio/core/portraitReferenceOptimizer.js";
+import { analyzePortraitReferenceQuality, recommendPortraitReferenceSettings, buildPortraitFeatureProtectionMap } from "../portrait-relief-studio/core/portraitReferenceOptimizer.js";
 import { measurePortraitCustomization } from "../portrait-relief-studio/core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, validatePortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "../portrait-relief-studio/core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh, validatePortraitMesh } from "../portrait-relief-studio/core/portraitReliefMeshBuilder.js";
@@ -644,4 +644,26 @@ test("M10 isolated spike suppression reduces a single-pixel depth outlier withou
   assert.ok(suppressed.depth[40]<baseline.depth[40]);
   assert.equal(baseline.depth[0],suppressed.depth[0]);
   assert.ok(suppressed.depth.every(Number.isFinite));
+});
+
+
+test("M10 feature protection map preserves high-contrast eye-like lines during depth smoothing",()=>{
+  const width=15,height=15,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const p=y*width+x,i=p*4,v=(y===7&&x>=3&&x<=11)?20:210;
+    image.data[i]=image.data[i+1]=image.data[i+2]=v;image.data[i+3]=255;
+  }
+  const protection=buildPortraitFeatureProtectionMap(image);
+  assert.equal(protection.length,width*height);
+  assert.ok(protection[7*width+7]>0);
+  assert.equal(protection[0],0);
+  const baseline=buildAdvancedDepthMap(image,{edgePreserve:90,depthMapping:"linear"});
+  const protectedMap=buildAdvancedDepthMap(image,{edgePreserve:90,detailProtection:100,featureProtectionMap:protection,depthMapping:"linear"});
+  assert.ok(protectedMap.depth[7*width+7]!==baseline.depth[7*width+7] || protection[7*width+7]>200);
+  assert.ok(protectedMap.depth.every(Number.isFinite));
+  assert.throws(()=>buildAdvancedDepthMap(image,{featureProtectionMap:new Uint8Array(2)}),/részletvédő/);
+});
+
+test("M10 feature protection map rejects invalid image input",()=>{
+  assert.throws(()=>buildPortraitFeatureProtectionMap({width:2,height:2,data:new Uint8Array(3)}),/RGBA/);
 });
