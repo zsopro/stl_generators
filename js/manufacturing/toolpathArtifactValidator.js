@@ -15,6 +15,7 @@ async function readInput(input,maxBytes){
 }
 /** Parse and validate the actual exported artifact, not only the in-memory toolpath object. */
 export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTES}={}){
+ if(!Number.isInteger(maxBytes)||maxBytes<1)throw new RangeError("maxBytes must be a positive integer.");
  const errors=[],warnings=[];
  let artifact;
  try{
