@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getGeneratorDefinition} from "../js/generatorRegistry.js";
-import {validateGeneratorParameters,buildGeneratorHeightData} from "../js/generatorParameterEngine.js";
+import {getGeneratorDefinition,buildRegisteredGeneratorHeightData} from "../js/generatorRegistry.js";
+import {validateGeneratorParameters} from "../js/generatorParameterEngine.js";
 test("built-in generator schemas provide bounded defaults and conditional controls",()=>{
  const emboss=getGeneratorDefinition("emboss");
  const values=validateGeneratorParameters(emboss.parameterSchema,{twoSided:false});
@@ -14,9 +14,9 @@ test("built-in generator schemas provide bounded defaults and conditional contro
 });
 test("generator schema enforces min/max relationships in the actual height-field call",()=>{
  const litho=getGeneratorDefinition("lithophane");
- const result=buildGeneratorHeightData(litho,{lumGrid:[0,.5,1],minThicknessMm:1,maxThicknessMm:3});
+ const result=buildRegisteredGeneratorHeightData("lithophane",{lumGrid:[0,.5,1],minThicknessMm:1,maxThicknessMm:3});
  assert.deepEqual(Array.from(result.frontZ),[3,2,1]);
- assert.throws(()=>buildGeneratorHeightData(litho,{lumGrid:[0],minThicknessMm:4,maxThicknessMm:3}),/vastagságtartomány/);
+ assert.throws(()=>buildRegisteredGeneratorHeightData("lithophane",{lumGrid:[0],minThicknessMm:4,maxThicknessMm:3}),/vastagságtartomány/);
 });
 test("parameter engine supports enum, integer, step and explicit dependencies",()=>{
  const schema={version:1,parameters:[
