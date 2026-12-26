@@ -104,3 +104,11 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 ## F0 – kijelölési szerződés
 
 - `model-splitting-studio/MODELL_KIJELOLESI_ES_ECSET_SZERZODES.md`: a ThreeViewport fölé tervezett közös picking/selection adapter és intelligens ecset/régiónövesztés adat- és működési szerződése. F3 megvalósítási alap, nem kész implementáció.
+
+## Megvalósított algoritmusmag fájljai
+
+- `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus mesh-topológia, régiónövesztés, geometriai/szín szerinti régiók, kijelölésműveletek, részmesh-kinyerés, vágásjelölt, kötésterv, kalibráció, exploded transzform és gyárthatósági előellenőrzés.
+- `model-splitting-studio/core/ModelSplittingController.js`: közös geometry/color/combined/manual munkamenet, Undo/Redo, ecset, régiók, exportálható részmesh.
+- `tests/model-splitting-core.test.js`, `tests/model-splitting-controller.test.js`: algoritmus- és controller-regresszió.
+- `.github/workflows/model-splitting-core.yml`: célzott Node.js 22 CI.
+- `package.json` `test:model-splitting`: dedikált ellenőrzési parancs, az általános `npm test` végére is bekötve.
