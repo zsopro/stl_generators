@@ -220,3 +220,24 @@ A célzott tesztmátrix és a teljes 3D regressziós futás a GitHub Actions ala
 ### F0 – adapterfüggőségek szétválasztása
 
 A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön `js/genericAssetAdapters.js` modulba kerültek. Ez a fájl kizárólag a Generic Asset Core-tól függ, nem tölti be a Generator Studio Core-t vagy annak Three.js buildláncát. A `js/studioAssetAdapters.js` megtartja a generátor-specifikus `createAssetFromStudioModel()` funkciót, és kompatibilitási re-exportot ad a generikus adapterekhez. Az import/javító munkaterület közvetlenül a független adaptert használja. Ez csökkenti a modulcsatolást és lehetővé teszi a mesh import/adapter tesztek futtatását a generátor Three.js függősége nélkül.
+
+## Determinisztikus motor – első implementált mag
+
+A futtatható algoritmusmag a `core/modelSplittingCore.js` fájlban található; a közös munkamenet-vezérlő a `core/ModelSplittingController.js`. Nincs AI- vagy Three.js-függőségük.
+
+Jelenleg implementált API-k:
+- mesh-buffer és indexvalidáció, topológiai szomszédsági gráf;
+- komponens-, határél-, nem-manifold él-, felület- és bounds-elemzés;
+- geometriai régióképzés normálkülönbség alapján;
+- material ID és vertex color alapú színrégiók;
+- közös régiónövesztés, geodetikus távolságkorlát és anyaghatár-érzékenység;
+- manuális add/subtract/replace/intersect kijelölés;
+- részmesh kinyerés Generic Asset formában;
+- számozott/színezett split terv;
+- kötésterv paraméterezése külön csap- és furatmérettel;
+- lineáris méretkalibráció mintákból;
+- Exploded View transzformációk;
+- alap gyárthatósági/topológiai előellenőrzés;
+- közös Controller módváltással, ecsettel, kijelöléssel, Undo/Redo-val és alkatrészkinyeréssel.
+
+Fontos korlát: ez az első algoritmikus motor, nem teljes késztermék. A síkvágás jelenleg jelöltgenerálás, nem zárt mesh-szétvágás; a falvastagság csak célértékként szerepel, tényleges lokális mérés még nincs. A csap-/furat és exploded transzform jelenleg tervadatot ad, nem kész vágott geometriát vagy viewer-megjelenítést. A szöveges UI-kártyák még planned állapotúak.
