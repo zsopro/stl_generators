@@ -305,17 +305,17 @@ function parseXmlWithoutDom(xml) {
   // Minimal namespace-aware XML tree for the 3MF worker. 3MF model parts use
   // elements/attributes only; comments, declarations and CDATA are skipped.
   const root={children:[],localName:"#document",getElementsByTagName(name){const out=[];const walk=node=>{for(const child of node.children||[]){if(name==="*"||child.localName===name)out.push(child);walk(child);}};walk(this);return out;}};
-  const stack=[root], token=/<!--[\\s\\S]*?-->|<\\?[\\s\\S]*?\\?>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>|<!DOCTYPE[^>]*>|<\\/[^>]+>|<[^>]+>/gi;
+  const stack=[root], token=/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>]*>|<\/[^>]+>|<[^>]+>/gi;
   const decode=value=>value.replace(/&(?:amp|lt|gt|quot|apos);/g,entity=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'"}[entity]));
   let match;
   while((match=token.exec(xml))){
     const raw=match[0];
     if(raw.startsWith("<!--")||raw.startsWith("<?")||raw.startsWith("<!"))continue;
     if(raw.startsWith("</")){if(stack.length>1)stack.pop();continue;}
-    const nameMatch=/^<\\s*([^\\s/>]+)/.exec(raw);if(!nameMatch)continue;
+    const nameMatch=/^<\s*([^\s/>]+)/.exec(raw);if(!nameMatch)continue;
     const qualified=nameMatch[1],localName=qualified.split(":").pop(),attributes={};
     const attrText=raw.slice(nameMatch[0].length,raw.length-(raw.endsWith("/>")?2:1));
-    const attrRe=/([^\\s=]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;let attr;
+    const attrRe=/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;let attr;
     while((attr=attrRe.exec(attrText)))attributes[attr[1].split(":").pop()]=decode(attr[2]??attr[3]??"");
     const node={localName,children:[],getAttribute(key){return Object.prototype.hasOwnProperty.call(attributes,key)?attributes[key]:null;}};
     stack[stack.length-1].children.push(node);
