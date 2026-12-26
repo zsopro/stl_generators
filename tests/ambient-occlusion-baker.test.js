@@ -15,10 +15,12 @@ test("AO bake detects an occluding triangle and returns incomplete on ray budget
   normals:[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1]};
  const result=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:10000,paddingPixels:0});
  assert.equal(result.report.status,"complete");
- assert.ok(result.report.rayTriangleTests>0);\n assert.ok(result.report.bvhNodeCount>0);
+ assert.ok(result.report.rayTriangleTests>0);
+ assert.ok(result.report.bvhNodeCount>0);
  assert.ok(Array.from(result.coverage).some((covered,index)=>covered===1&&result.data[index*4]<255));
  const limited=bakeAmbientOcclusionLightmap(mesh,{resolution:32,samples:8,maxRayTriangleTests:1,paddingPixels:0});
- assert.equal(limited.report.status,"incomplete");\n assert.ok(limited.report.bvhNodeCount>0);
+ assert.equal(limited.report.status,"incomplete");
+ assert.ok(limited.report.bvhNodeCount>0);
  assert.equal(limited.report.complete,false);
 });
 test("AO baker validates UV2, samples and ray budget",()=>{
