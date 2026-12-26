@@ -1,6 +1,8 @@
 import { importAny3DModel } from "./meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "./genericAssetAdapters.js";
 import { analyzeUvLayout } from "./texture/uvToolkit.js";
+import { packUvIslands } from "./texture/uvIslandPacker.js";
+import { createGenericAsset } from "./genericAssetCore.js";
 const $=id=>document.getElementById(id);
 let asset=null,busy=false;
 function status(message,error=false){$("uvStatus").textContent=message;$("uvStatus").classList.toggle("error",error);}
@@ -22,10 +24,10 @@ function renderResult(results){
  $("uvResult").hidden=false;
 }
 $("uvFile").addEventListener("change",async event=>{
- const file=event.target.files?.[0];$("uvAnalyze").disabled=true;asset=null;$("uvResult").hidden=true;
+ const file=event.target.files?.[0];$("uvAnalyze").disabled=true;$("uvPack").disabled=true;asset=null;$("uvResult").hidden=true;
  if(!file){status("Válassz egy 3D modellt.");return;}
  if(busy)return;busy=true;status("Modell importálása…");
- try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;}
+ try{const imported=await importAny3DModel(file);asset=createAssetFromImportedMesh(imported.mesh,{id:"uv-audit",name:file.name});status("Import kész: "+file.name+". Indítsd el az UV vizsgálatot.");$("uvAnalyze").disabled=false;$("uvPack").disabled=false;}
  catch(error){status("Import hiba: "+(error.message||String(error)),true);}
  finally{busy=false;}
 });
@@ -33,5 +35,22 @@ $("uvAnalyze").addEventListener("click",()=>{
  if(!asset||busy)return;busy=true;$("uvAnalyze").disabled=true;status("UV0 adatok vizsgálata…");
  try{const results=asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)}));renderResult(results);status("UV vizsgálat befejeződött. A modell nem módosult.");}
  catch(error){status("UV vizsgálati hiba: "+(error.message||String(error)),true);}
- finally{busy=false;$("uvAnalyze").disabled=!asset;}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;}
+});
+
+$("uvPack").addEventListener("click",()=>{
+ if(!asset||busy)return;
+ busy=true;$("uvAnalyze").disabled=true;$("uvPack").disabled=true;status("UV szigetek felismerése és csomagolása…");
+ try{
+  const packed=asset.meshes.map(mesh=>packUvIslands(mesh,{padding:.01}));
+  const meshes=packed.map(item=>item.mesh);
+  asset=createGenericAsset({id:asset.id+"-uv-packed",name:asset.name+" – UV packed",source:{...asset.source,type:"uv-packed",sourceAssetId:asset.id},unit:asset.unit,meshes,metadata:{...asset.metadata,uvPacking:packed.map(item=>item.report)}});
+  const islands=packed.reduce((sum,item)=>sum+item.report.islandCount,0);
+  const duplicated=packed.reduce((sum,item)=>sum+item.report.outputVertexCount-item.report.sourceVertexCount,0);
+  const host=$("uvMetrics"),card=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");
+  card.className="uv-metric";small.textContent="Csomagolt UV-szigetek";strong.textContent=islands.toLocaleString("hu-HU");card.append(small,strong);host.prepend(card);
+  status("UV csomagolás elkészült: "+islands+" sziget, "+duplicated+" határvertex-duplikáció. A módosított mesh az aktuális munkamenetben van; az UV packing nem unwrap és nem textúra export.");
+  $("uvResultStatus").textContent="UV szigetek csomagolva";
+ }catch(error){status("UV csomagolási hiba: "+(error.message||String(error)),true);}
+ finally{busy=false;$("uvAnalyze").disabled=!asset;$("uvPack").disabled=!asset;}
 });
