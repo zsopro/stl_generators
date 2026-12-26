@@ -1,0 +1,30 @@
+name: Model splitting F0 adapter tests
+
+on:
+  push:
+    branches: ["feature/multicolor-3mf"]
+  pull_request:
+
+jobs:
+  adapter-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - "Generic Asset import adapter preserves normals"
+          - "Generic Asset import adapter preserves byte vertex colors"
+          - "Three.js adapter preserves vertex colors"
+          - "Generic Asset import adapter converts known source units"
+          - "Generic Asset import adapter warns when source units"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run isolated adapter test
+        run: node --test --test-name-pattern="${{ matrix.test }}" tests/mesh-import-adapters.test.js
