@@ -47,10 +47,12 @@ export async function validateToolpathArtifact(input,{maxBytes=MAX_ARTIFACT_BYTE
   if(!ids.length)errors.push(issue("artifact.operation-objects","Operation "+(index+1)+" has no object references."));
   for(const id of ids){if(typeof id!=="string"||!id)errors.push(issue("artifact.object-id","Invalid object id in operation "+(index+1)+"."));else{allowedObjects.add(id);operations.set(id,checked.valid?checked.operation:null);}}
   if(checked.valid&&machine?.supportedModes&&!machine.supportedModes.includes(checked.operation.mode))errors.push(issue("artifact.mode-unsupported","Operation mode is not supported by the machine profile."));
-  if(checked.valid&&Number.isFinite(machine?.maxSpeedMmPerMin)&&checked.operation.speed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.speed-limit","Operation speed exceeds the machine profile."));
+  const rawSettings=operation.settings||operation;
+  const rawSpeed=Number(rawSettings.speed),rawPower=Number(rawSettings.power),rawPasses=Number(rawSettings.passes);
+  if(Number.isFinite(machine?.maxSpeedMmPerMin)&&Number.isFinite(rawSpeed)&&rawSpeed>machine.maxSpeedMmPerMin)errors.push(issue("artifact.speed-limit","Operation speed exceeds the machine profile."));
   const allowedPower=Math.min(Number.isFinite(machine?.maxPowerPercent)?machine.maxPowerPercent:100,Number.isFinite(material?.maxPowerPercent)?material.maxPowerPercent:100);
-  if(checked.valid&&checked.operation.power>allowedPower)errors.push(issue("artifact.power-limit","Operation power exceeds the machine or material profile."));
-  if(checked.valid&&Number.isInteger(machine?.maxPasses)&&checked.operation.passes>machine.maxPasses)errors.push(issue("artifact.pass-limit","Operation pass count exceeds the machine profile."));
+  if(Number.isFinite(rawPower)&&rawPower>allowedPower)errors.push(issue("artifact.power-limit","Operation power exceeds the machine or material profile."));
+  if(Number.isInteger(machine?.maxPasses)&&Number.isInteger(rawPasses)&&rawPasses>machine.maxPasses)errors.push(issue("artifact.pass-limit","Operation pass count exceeds the machine profile."));
  }
  const toolpaths=artifact?.toolpaths;
  const pathCheck=validateToolpathResult(toolpaths);
