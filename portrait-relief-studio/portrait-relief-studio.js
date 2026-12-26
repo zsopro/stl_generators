@@ -372,6 +372,8 @@ async function render({ useWorker = true } = {}) {
       edgePreserve:state.edgePreserve,
       detailEnhance:state.detailEnhance,
       spikeSuppression:state.spikeSuppression ?? 0,
+      detailProtection:state.detailProtection ?? 0,
+      featureProtectionMap:state.featureProtectionMap,
       backgroundMask:effectiveMask
     };
     const pipeline = await runPortraitImagePipeline(cropped,state,depthSettings,{useWorker});
@@ -459,7 +461,7 @@ fileInput.addEventListener("change",async()=>{
   try { await loadSource(file,file.name); }
   catch(error){setStatus(error.message);$("downloadDepth").disabled=true;}
 });
-for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
+for(const id of ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","detailProtection","cropLeft","cropTop","cropRight","cropBottom","invert"]) {
   const node=$(id);
   node.addEventListener("pointerdown",beginEdit); node.addEventListener("keydown",beginEdit);
   node.addEventListener("input",()=>{
