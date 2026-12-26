@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildImageReliefAsset} from "../js/imageReliefAssetBuilder.js";
+
+function raster(width,height,paint){
+ const rgba=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++){rgba[i*4]=255;rgba[i*4+1]=255;rgba[i*4+2]=255;rgba[i*4+3]=255;}
+ paint?.(rgba,width,height);
+ return {width,height,rgba};
+}
+test("image relief creates a validated millimetre Generic Asset",()=>{
+ const source=raster(24,24,(rgba,w,h)=>{for(let y=5;y<19;y++)for(let x=5;x<19;x++){const i=(y*w+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=32;}});
+ const result=buildImageReliefAsset(source,{widthMm:60,baseThicknessMm:2,reliefDepthMm:4,maxGridSize:64});
+ assert.equal(result.report.status,"pass");
+ assert.equal(result.asset.unit,"mm");
+ assert.equal(result.asset.meshes.length,1);
+ assert.ok(result.report.triangleCount>0);
+ assert.equal(result.asset.metadata.generator,"image-relief-v1");
+});
+test("transparent image background becomes a closed cutout rather than a full rectangle",()=>{
+ const source=raster(24,24,(rgba,w,h)=>{
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;rgba[i+3]=(x>=6&&x<18&&y>=6&&y<18)?255:0;rgba[i]=rgba[i+1]=rgba[i+2]=220;}
+ });
+ const result=buildImageReliefAsset(source,{backgroundMode:"transparent",alphaThreshold:16,maxGridSize:64});
+ assert.equal(result.report.status,"pass");
+ assert.ok(result.report.cutoutDiagnostics.cutoutCellCount>0);
+ assert.ok(result.report.cutoutDiagnostics.solidCellCount>0);
+});
+test("image relief validates raster channels and physical dimensions",()=>{
+ assert.throws(()=>buildImageReliefAsset({width:2,height:2,rgba:new Uint8Array(4)}),/RGBA buffer/);
+ assert.throws(()=>buildImageReliefAsset(raster(8,8),{widthMm:0}),/dimensions/);
+ assert.throws(()=>buildImageReliefAsset(raster(8,8),{backgroundMode:"magic"}),/backgroundMode/);
+});
