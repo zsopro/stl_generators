@@ -595,6 +595,20 @@ test("C mesh optimizer runs and reports a cancellable device benchmark",async({p
  await expect(page.locator("#cancelDeviceBenchmarkButton")).toBeDisabled();
  expect(errors).toEqual([]);
 });
+test("E Parametric 3D Studio uses the shared schema form for primitive geometry",async({page})=>{
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator('#shapeCatalog [data-add-shape="box"]').click();
+ const width=page.locator('#geometryFields input[name="widthMm"]');
+ await expect(width).toBeVisible();
+ await width.fill("33");
+ await width.dispatchEvent("change");
+ await expect(width).toHaveValue("33");
+ const height=page.locator('#geometryFields input[name="heightMm"]');
+ await expect(height).toHaveValue("20");
+ expect(errors).toEqual([]);
+});
 test("D UV Inspector exposes LSCM unwrap for a single-disk mesh",async({page})=>{
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("/uv-inspector.html");
