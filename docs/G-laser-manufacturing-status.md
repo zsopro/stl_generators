@@ -20,3 +20,12 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 3. Valós gépen végzett, anyagonkénti vágási/gravírozási próba és paraméterkalibráció.
 4. Mobil/desktop valós eszközös kezelhetőség és vészleállítási eljárás felhasználói tesztje.
 5. A G szakasz csak dokumentált postprocessor-, valós gép- és anyagpróba után zárható le.
+
+
+## Exportált toolpath visszaolvasásos ellenőrzése
+- `js/manufacturing/toolpathArtifactValidator.js` a ténylegesen exportált JSON-t (szöveg, Blob vagy már parse-olt objektum) visszaolvassa és validálja.
+- Ellenőrzi a séma-verziót, jobazonosítót, SHA-256 forráshash-t, lézer gép-/anyagprofilt, műveleti hivatkozásokat, toolpath objektumazonosítókat és menetszámokat.
+- A gépprofilhoz méri a sebesség-, teljesítmény-, menetszám- és munkaterület-korlátokat.
+- A beolvasás alapértelmezett méretkorlátja 25 MiB; hibás JSON vagy túlméretes artifact nem fogadható el.
+- Regressziós teszt: `tests/toolpath-artifact-validator.test.js`, a `test:manufacturing` futtatási lánc része.
+- Ez szoftveres artifact-validáció; nem kapcsolódik géphez, nem ellenőrzi a fizikai burkolatot, elszívást vagy tűzvédelmi állapotot.
