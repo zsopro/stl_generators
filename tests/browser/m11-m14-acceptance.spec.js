@@ -700,3 +700,24 @@ test("M14 image and text relief builders create validated printable assets in Ch
  expect(result.textTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");
  expect(errors).toEqual([]);
 });
+
+test("M14 generator parameter schema drives conditional controls and validated updates in browser",async({page})=>{
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const result=await page.evaluate(async()=>{
+  const {mountRegisteredGeneratorParameterForm}=await import("/js/generatorRegistry.js");
+  const container=document.createElement("section");document.body.append(container);
+  const changes=[];
+  const form=mountRegisteredGeneratorParameterForm("emboss",container,{onChange:value=>changes.push(value)});
+  const twoSided=container.querySelector("#generator-param-twoSided");
+  const mirror=container.querySelector("#generator-param-mirrorBack");
+  const initiallyVisible=!mirror.closest("label").hidden;
+  twoSided.checked=false;twoSided.dispatchEvent(new Event("change",{bubbles:true}));
+  const hidden=mirror.closest("label").hidden;
+  const values=form.getValues();
+  const valid=form.validate();
+  return {initiallyVisible,hidden,hasMirror:Object.hasOwn(values,"mirrorBack"),twoSided:values.twoSided,valid:valid.twoSided,changeCount:changes.length};
+ });
+ expect(result.initiallyVisible).toBe(true);expect(result.hidden).toBe(true);
+ expect(result.hasMirror).toBe(false);expect(result.twoSided).toBe(false);
+ expect(result.valid).toBe(false);expect(result.changeCount).toBe(1);
+});
