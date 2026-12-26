@@ -701,7 +701,7 @@ test("M14 image and text relief builders create validated printable assets in Ch
   return {image:image.report.status,text:text.report.status,textTriangles:text.report.triangleCount,imageUnit:image.asset.unit,textUnit:text.asset.unit};
  });
  expect(result.image).toBe("pass");expect(result.text).toBe("pass");expect(result.svg).toBe("pass");
- expect(result.textTriangles).toBeGreaterThan(0);expect(result.svgTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");expect(result.svgUnit).toBe("mm");
+ expect(result.textTriangles).toBeGreaterThan(0);expect(result.svgTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");expect(result.svgUnit).toBe("mm");expect(result.scriptRejected).toBe(true);expect(result.externalRejected).toBe(true);
  expect(errors).toEqual([]);
 });
 
