@@ -83,3 +83,12 @@
 - Létrejött a `quality_assessment_engine/felhasznaloi_teszt.md`.
 - A teszt lefedi a tiszta zárt, nyitott és javítható hálók betöltését; M02/M03 metrikák; M05 verifierfüggő ajánlási sorrend; javítás utáni értékelés; állapot-reset; export; mobil/asztali megjelenítés.
 - Külön jelzi, hogy M04 a M09 preflight belső eredménye, nem önálló dashboard. A felhasználói teszt nem kérheti a Mesh Repair 5. szakasz jóváhagyását, mert az továbbra is elhalasztott.
+
+## 2026-12-26 – QAE S1 Core/API alapozás
+
+- Létrejött az `api/assessmentContracts.js`: QAE kérés- és eredményvalidáció, a verziózott eredményséma és a pontszám nélküli, kalibrálatlan állapot szerződéses ellenőrzése.
+- Létrejött a `core/assessmentContext.js`: verziózott, befagyasztott futási kontextus.
+- Létrejött a `core/assessmentOrchestrator.js`: ellenőrzések sorrendtartó futtatása, részvizsgálati eredmények összesítése, hiba esetén incomplete státusz. Üres ellenőrzéslista nem minősíthető.
+- Új `tests/quality-assessment-orchestrator.test.js`, bekötve a `npm run test:qae` parancsba.
+- A kód a `feature/multicolor-3mf` ágon készült; a `main` ághoz nem nyúltunk.
+- **Nyitott:** a friss commitokra a GitHub Actions futási eredménye még nem áll rendelkezésre; ezért a módosítás CI-elfogadása nem állítható. S0 audit és S1 teljes elfogadása továbbra is nyitott.
