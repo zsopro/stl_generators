@@ -23,6 +23,15 @@ test("3D optimization category is discoverable and its tools remain planned", ()
   }
 });
 
+test("conservative mesh optimizer is a live tool with a real browser entry point", () => {
+  const item = categories.get("optimization")?.items.find((entry) => entry.id === "mesh-optimizer");
+  assert.ok(item);
+  assert.equal(item.status, "live");
+  assert.equal(item.href, "mesh-optimizer.html");
+  assert.match(read("../mesh-optimizer.html"), /meshOptimizerStudio\.js/);
+  assert.match(read("../js/meshOptimization.js"), /optimizeGenericAsset/);
+});
+
 test("origami is only a planned generator entry", () => {
   const item = allItems.find((entry) => entry.id === "origami-papercraft");
   assert.ok(item);
