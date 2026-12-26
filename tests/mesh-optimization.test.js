@@ -63,5 +63,5 @@ test("cleanup rejects invalid tolerances and refuses to return an empty mesh",()
   const degenerate=createGenericAsset({id:"all-degenerate",meshes:[{
     positions:[0,0,0,1,0,0,2,0,0],indices:[0,1,2]
   }]});
-  assert.throws(()=>optimizeGenericAsset(degenerate),/minden háromszöget eltávolítaná/);
+  assert.throws(()=>optimizeGenericAsset(degenerate),/minden háromszöget eltávolítana/);
 });
