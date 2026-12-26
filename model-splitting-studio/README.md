@@ -14,21 +14,14 @@ A célmodellek: figurák, állatok, rovarok, járművek, gépészeti elemek, ép
 
 ## 2. Főmenü és navigáció
 
-**Nem hozunk létre új főmenüt.** A modul a meglévő **Háló és nyomtatás-előkészítés** fő kategóriába kerül, önálló eszközként:
+A felhasználó két önálló munkamód közül választ, a bontás célja szerint. Nem jelenik meg külön, előzetes „bontási típus” beállítás:
 
-- Háló és nyomtatás-előkészítés
-  - Modellbontó és összeállító
-    - Automatikus bontás
-    - Színalapú bontás
-    - Kombinált bontás
-    - Manuális bontás
-    - Alkatrészek kezelése
-    - Illesztések és csapolások
-    - Széthúzott nézet / Exploded View
-    - Nyomtatási és összeszerelési ellenőrzés
-    - Export
+- **Forma-/geometriaalapú modellbontás** – a geometriai szerkezetből induló bontási munkafolyamat.
+- **Színalapú modellbontás (AMS / No AMS)** – a szín- és anyagrégiókból induló nyomtatás-előkészítési munkafolyamat.
 
-A tényleges katalógus- és lokalizációs kulcsokat a UI-integrációs szakaszban kell hozzáadni, a jelenlegi katalógusséma ellenőrzése után. A funkció nem kerül a 3D generátorok közé, mert meglévő/importált modelleket készít elő, nem új modellt generál.
+A két bejárat külön eszközoldalt és egyértelmű munkafolyamatot kap, de ugyanazt a közös Model Splitting Core-t és közös szerkesztőeszközöket használja. A két mód között a már betöltött projekt és a kijelölések elvesztése nélkül lehessen átváltani. Kombinált bontás mindkét munkamódból elérhető legyen, ha a feladat megköveteli.
+
+A menüben a két eszköz a meglévő **Mesh / Háló** területhez kapcsolódik; nem hozunk létre új főmenüt és nem tesszük a 3D generátorok közé. A tényleges katalógusazonosítókat a jelenlegi `data/toolDirectory.json` alapján kell véglegesíteni. A funkciók addig tervezett státuszúak, amíg az F10 UI-integráció és a tesztek le nem zárulnak.
 
 ## 3. Bemenetek és közös adatmodell
 
@@ -182,3 +175,16 @@ A fenti útvonalak tervezett felelősségi határok, nem már létező forrásf�
 ## 17. Készültségi szabály
 
 A modul csak akkor jelölhető késznek, ha a motor, UI, import/export, minőségellenőrzés, tesztmodell-mátrix, mobil/desktop ellenőrzés és valós szeletelő-/nyomtatási próba is dokumentált. A specifikáció elkészülte önmagában nem implementációs teljesítés.
+
+
+## 18. Két munkamód, közös eszköztár – kötelező termékdöntés
+
+A geometriai és a színalapú bontás külön felhasználói belépési pont, nem két külön motor. A felhasználó a feladatának megfelelő nézetet nyitja meg; a rendszer nem kér külön bontástípus-választást.
+
+**Geometriai munkamód:** az automatikus javaslatok elsődleges forrása a topológia, a geometria, a szerkezeti gráf és a gyárthatósági elemzés.
+
+**Színalapú munkamód (AMS / No AMS):** az automatikus javaslatok elsődleges forrása a material ID, vertex color, textúra és importált objektum-/komponensstruktúra. A felhasználó megadott AMS-képességeihez igazított filament- és alkatrészstratégiát kap.
+
+**Mindkét munkamódban közös:** intelligens ecset és régiónövesztés; manuális kijelölés; sík/görbe/felületkövető vágás; alkatrészszínezés és -számozás; alkatrészek összevonása/további bontása; kötés- és csapolástervezés; méretkompenzáció; Exploded View; Undo/Redo; minőségellenőrzés; export.
+
+A „kombinált bontás” nem harmadik, külön beállítási képernyő: a másik munkamódba átvihető projektművelet, amely a geometriai és színalapú elemzések jelöltjeit közösen értékeli. Az eszközök közös API-k, nem UI-másolatok.
