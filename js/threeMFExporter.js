@@ -209,7 +209,7 @@ export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
       triangles.push(`<triangle v1="${a}" v2="${b}" v3="${d}" pid="2" p1="${materialIndex}"/>`);
     }
     const id=objectId;objectId+=2;
-    objects.push(`<object id="${id}" name="${xmlEscape(component.name)}" type="model" pid="1"><mesh><vertices>${vertices.join("")}</vertices><triangles>${triangles.join("")}</triangles></mesh></object>`);
+    objects.push(`<object id="${id}" name="${xmlEscape(component.name)}" type="model"><mesh><vertices>${vertices.join("")}</vertices><triangles>${triangles.join("")}</triangles></mesh></object>`);
     buildItems.push(`<item objectid="${id}"/>`);
     totalTriangles+=triangles.length;
     if(component.materialIds?.some(id=>materials.find(m=>String(m.id)===String(id))?.textureIds?.length))warnings.push("A(z) "+component.name+" textúrái nem kerültek beágyazásra a 3MF exportba.");
