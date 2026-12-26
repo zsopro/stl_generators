@@ -14,15 +14,16 @@ A célmodellek: figurák, állatok, rovarok, járművek, gépészeti elemek, ép
 
 ## 2. Főmenü és navigáció
 
-A felhasználó két önálló munkamód közül választ, a bontás célja szerint. Nem jelenik meg külön, előzetes „bontási típus” beállítás:
+A funkció egyetlen menüpontként jelenik meg a **Modellek és előkészítés** kategóriában:
 
-- **Forma-/geometriaalapú modellbontás** – a geometriai szerkezetből induló bontási munkafolyamat.
-- **Színalapú modellbontás (AMS / No AMS)** – a szín- és anyagrégiókból induló nyomtatás-előkészítési munkafolyamat.
+- **Menüpont:** Modellbontó és összeállító.
+- **Útvonal:** `model-splitting-studio.html`.
+- **Munkamód-választás a munkafelületen:** Geometriai bontás vagy Színalapú bontás (AMS / No AMS).
 
-A két bejárat külön eszközoldalt és egyértelmű munkafolyamatot kap, de ugyanazt a közös Model Splitting Core-t és közös szerkesztőeszközöket használja. A két mód között a már betöltött projekt és a kijelölések elvesztése nélkül lehessen átváltani. Kombinált bontás mindkét munkamódból elérhető legyen, ha a feladat megköveteli.
+A két munkamód nem külön menübejegyzés és nem külön eszközoldal. Ugyanazt a közös Model Splitting Core-t, viewportot, alkatrészlistát, kijelölőeszközöket, illesztéstervezést és validációs felületet használják. A felhasználó a munkafelületen belül válthat közöttük; a már betöltött projekt megmarad. A manuális ecsetes kijelölés közös szerkesztőeszköz, nem harmadik fő munkamód. Kombinált bontás később a két algoritmus együttes futtatásaként érhető el, nem külön menüpontként.
 
-A menüben a két eszköz a meglévő **Mesh / Háló** területhez kapcsolódik; nem hozunk létre új főmenüt és nem tesszük a 3D generátorok közé. A tényleges katalógusazonosítókat a jelenlegi `data/toolDirectory.json` alapján kell véglegesíteni. A funkciók addig tervezett státuszúak, amíg az F10 UI-integráció és a tesztek le nem zárulnak.
-
+A funkció a meglévő **Modellek és előkészítés** kategóriához kapcsolódik; nem kerül a 3D generátorok közé, és nem hoz létre új főmenüt.
+ 
 ## 3. Bemenetek és közös adatmodell
 
 - Elsődleges bemenet: verziózott generikus 3D asset, több mesh-sel, mm koordinátarendszerrel, anyag-/szín-hozzárendelésekkel és forrásmetaadattal.
