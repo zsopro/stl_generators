@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildSvgContourExtrusionAsset} from "../js/imageSvgExtrusionBuilder.js";
+import {validateClosedTriangleMesh} from "../js/parametric3d/geometryValidation.js";
+const square=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+test("SVG contour extrusion builds a closed colored solid",()=>{
+ const result=buildSvgContourExtrusionAsset([{name:"red square",color:"#ff0000",rings:[{role:"outer",points:square(0,0,20,20)}]}],{thicknessMm:3});
+ const mesh=result.asset.meshes[0];
+ assert.equal(mesh.materials[0].color,"#FF0000");
+ assert.equal(result.report.solidCount,1);
+ assert.equal(validateClosedTriangleMesh(mesh).valid,true);
+});
+test("SVG contour extrusion preserves a hole and rejects invalid thickness",()=>{
+ const result=buildSvgContourExtrusionAsset([{rings:[{role:"outer",points:square(0,0,30,30)},{role:"hole",points:square(10,10,20,20)}]}],{thicknessMm:2});
+ assert.equal(validateClosedTriangleMesh(result.asset.meshes[0]).valid,true);
+ assert.ok(result.report.triangleCount>24);
+ assert.throws(()=>buildSvgContourExtrusionAsset([{rings:[{role:"outer",points:square(0,0,10,10)}]}],{thicknessMm:0}),/thickness/);
+});
