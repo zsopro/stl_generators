@@ -147,7 +147,7 @@ async function optimize(action="cleanup"){
     $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;
   }
 }
-$("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file){$("impostorButton").disabled=true;void loadFile(file).then(()=>{$("impostorButton").disabled=!sourceAsset;});}});
+$("optimizerFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file){$("impostorButton").disabled=true;void Promise.resolve(loadFile(file)).then(()=>{$("impostorButton").disabled=!sourceAsset;});}});
 $("optimizeButton").addEventListener("click",()=>void optimize("cleanup"));
 $("decimateButton").addEventListener("click",()=>void optimize("decimate"));
 $("lodButton").addEventListener("click",()=>void optimize("generate-lods"));
