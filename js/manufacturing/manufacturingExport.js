@@ -7,6 +7,7 @@ import { createManufacturingJob } from "./manufacturingJob.js";
 import { validateManufacturingPackage } from "./manufacturingValidation.js";
 import { validateToolpathArtifact } from "./toolpathArtifactValidator.js";
 import { normalizeOperation } from "../vector/operationModel.js";
+import { postprocessGrblLaser } from "./postprocessors/grblLaserPostprocessor.js";
 
 function safeName(value){return String(value||"manufacturing-job").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"manufacturing-job";}
 async function sha256(blob) {
@@ -18,7 +19,7 @@ async function sha256(blob) {
 function textArtifact(content,filename,mimeType) {
   return {blob:new Blob([content],{type:mimeType}),content,filename,mimeType};
 }
-export async function exportManufacturingArtifact({job,machineProfile,materialProfile,payload={},format}={}) {
+export async function exportManufacturingArtifact({job,machineProfile,materialProfile,payload={},format,postprocessorOptions={}}={}) {
   const validation=validateManufacturingPackage({job,machineProfile,materialProfile,payload});
   if(!validation.valid) {
     const error=new Error("A gyártási csomag nem exportálható: "+validation.errors.map(item=>item.message).join(" "));
@@ -38,7 +39,11 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
     } else if(format==="svg") {
       const content=exportSvg(payload.document);
       result=textArtifact(content,`${base}.svg`,"image/svg+xml");
-    } else throw new TypeError("M09: laser export supports svg and toolpath.json.");
+    } else if(format==="grbl.gcode") {
+      const generated=postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax,programName:job.name||base});
+      result=textArtifact(generated.content,generated.filename,"text/x.gcode");
+      result.metadata=generated.metadata;
+    } else throw new TypeError("M09: laser export supports svg, toolpath.json and grbl.gcode.");
   } else {
     validateGenericAsset(payload.asset);
     if(format==="stl")result=exportGenericAssetToSTL(payload.asset,{filename:`${base}.stl`});
