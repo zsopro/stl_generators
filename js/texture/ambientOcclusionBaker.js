@@ -13,7 +13,8 @@ function buildTriangleBvh(faces,points,leafSize=8){
  const records=faces.map((ids,face)=>{const p=ids.map(id=>points[id]);const min=[0,1,2].map(k=>Math.min(...p.map(v=>v[k]))),max=[0,1,2].map(k=>Math.max(...p.map(v=>v[k])));return{face,ids,min,max,center:min.map((v,k)=>(v+max[k])*.5)};});
  let nodeCount=0;
  function build(items){
-  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];\n  for(const item of items)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],item.min[axis]);max[axis]=Math.max(max[axis],item.max[axis]);}
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(const item of items)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],item.min[axis]);max[axis]=Math.max(max[axis],item.max[axis]);}
   const node={min,max,left:null,right:null,items:null};nodeCount++;
   if(items.length<=leafSize){node.items=items;return node;}
   const extent=max.map((v,k)=>v-min[k]),axis=extent.indexOf(Math.max(...extent));
