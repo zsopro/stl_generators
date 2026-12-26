@@ -19,11 +19,11 @@ Branch: `feature/multicolor-3mf`
 - `js/stlGenericExporter.js`, `js/threeMFGenericExporter.js`, `js/threeMFValidator.js`: meglévő generikus export- és 3MF-validációs belépési pontok. A bontási alkatrész/assembly round-trip és anyagmegőrzés még nem bizonyított.
 - `model_assembly_inspector_selector/core/assemblyDataContract.js`: létezik verziózott Assembly Contract v2. A dokumentált koordinátaegysége forrás-egység, míg Generic Asset mm-t követel; ezért adapter és explicit egységkonverziós szerződés szükséges. Nem vezetünk be párhuzamos Assembly modellt.
 - `js/undoManager.js`, `js/editorHistory.js`, `js/projectRepository.js`: meglévő history és projektmentési alapok; a bontási műveletek tranzakciós illesztése még szerződéses feladat.
-- `data/toolDirectory.json`: a tényleges navigációs katalógus; a két külön munkamódot itt kell elhelyezni a meglévő kategóriarendszerben. A `catalog.json` ettől külön, a generátor/alakzat oldali katalógus, nem a teljes eszközmenü.
+- `data/toolDirectory.json`: a tényleges navigációs katalógus; a modellbontó egyetlen menüpontként szerepel a Modellek és előkészítés kategóriában, a geometriai és színalapú munkamód a munkafelületen választható. A `catalog.json` ettől külön, a generátor/alakzat oldali katalógus, nem a teljes eszközmenü.
 - `locales/hu.json`, `locales/en.json`: HU/EN lokalizációs állományok megvannak; az új kulcsok az F10-ben kerülnek be.
 
 ### F0-ben rögzített termék- és architektúradöntések
-- Két külön felhasználói munkamód: geometriai modellbontás és színalapú modellbontás (AMS / No AMS).
+- Egyetlen menüpont és egyetlen munkafelület, benne két választható felhasználói munkamóddal: geometriai modellbontás és színalapú modellbontás (AMS / No AMS).
 - Közös Model Splitting Core és közös szerkesztőeszközök; nincs külön, előzetes bontástípus-beállítás.
 - Kombinált bontás mindkét munkamódból elérhető.
 - AI opcionális szemantikai segéd; a geometriai/színrégió-elemzés, vágás, illesztés és validáció determinisztikus alapfolyamat.
@@ -95,7 +95,7 @@ F0 csak akkor zárható le, ha a fenti nyitott feladatokhoz bizonyíték (futtat
 - Elfogadás: ismert hibák és kockázatok helyes osztályozása.
 
 ## F10 – UI, katalógus és platformintegráció
-- Beillesztés a Háló és nyomtatás-előkészítés kategóriába.
+- Egyetlen „Modellbontó és összeállító” menüpont a „Modellek és előkészítés” kategóriában; a geometriai és színalapú mód csak a munkafelületen választható.
 - Saját eszközoldal, mobil-első vezérlés, alkatrészlista, színkódok és viewer.
 - Közös asset, viewport, project store, history, diagnostics és export használata.
 - HU/EN fordítások és hozzáférhetőségi ellenőrzés.
@@ -220,3 +220,13 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 ## Kapcsolódó regressziós javítás – M13 Loft állomás forrásprofilja
 
 2026-12-26: az M13 loft szerkesztő új állomás hozzáadásakor eddig az előző állomás forrásprofilját másolta, ezért a második állomás nem választotta ki automatikusan a következő elérhető profilt. Javítás: az új állomás alapértelmezett profilja a `profiles[stations.length]`, ha létezik; csak ezután esik vissza az előző vagy az első profilra. Ezzel az új állomás felvétele kiszámítható és a többforrású Loft munkafolyamat tesztelhető. A módosítás CI-ellenőrzése a commit után futtatandó.
+
+
+### F10 – egységes menüpont és mobilfelület (2026-12-26)
+
+- A két korábbi katalógusbejegyzés összevonva egyetlen `model-splitting-studio` azonosítójú, élő menüponttá.
+- A két munkamód a munkafelületen belül marad: **Geometriai bontás** és **Színalapú bontás**.
+- A stúdió fejlécét a közös platform-brand lockuphoz igazítottuk; a visszalépés célja a „Modellek és előkészítés” kategória.
+- Mobilos túlcsordulás ellen globális border-box méretezés, min-width:0, rugalmas egyrácsos elrendezés és vezérlőszélesség-korlátozás került a stúdióra.
+- A böngészős elfogadási teszt ellenőrzi a két módot, az egységes fejlécet és a 360 px-es nézet vízszintes túlcsordulásának hiányát.
+- A tesztek CI-eredményét csak a GitHub Actions futás lezárulta után szabad sikeresnek tekinteni.
