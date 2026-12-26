@@ -110,7 +110,8 @@ $("uvLscm").addEventListener("click",()=>{
   renderResult(asset.meshes.map(mesh=>({mesh,result:analyzeUvLayout(mesh)})));
   const iterations=results.reduce((sum,result)=>sum+result.report.iterations,0),distortion=asset.meshes.map(mesh=>auditUvDistortion(mesh));
   const maxAngle=Math.max(0,...distortion.map(item=>item.maxAngleErrorDegrees));
-  status("LSCM kész: "+results.length+" mesh, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. A jelentés jelzi a degenerált vagy megfordult UV-háromszögeket.");
+  const incomplete=results.some(result=>result.report.status!=="pass");
+  status((incomplete?"LSCM részleges":"LSCM kész")+": "+results.length+" mesh, "+iterations+" solver iteráció, legnagyobb UV szöghiba "+maxAngle.toFixed(2)+"°. "+(incomplete?"Ellenőrizd a solver reziduumát és a megfordult/degenerált háromszögeket.":"A solver minden vizsgált charton sikeres."));
   $("uvResultStatus").textContent="LSCM konformális unwrap";
   $("uvExport").disabled=false;
  }catch(error){status("LSCM unwrap nem alkalmazható erre a mesh-re: "+(error.message||String(error))+". Használd a chart/per-face unwrap módot, vagy bontsd a modellt külön disk chartokra.",true);}
