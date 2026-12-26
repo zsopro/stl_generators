@@ -42,13 +42,17 @@ export function optimizeGenericAsset(asset, {
   removeDegenerateFaces = true,
   removeDuplicateFaces = true,
   minimumDoubleAreaMm2 = 0,
-  assetId = null
+  assetId = null,
+  onProgress = () => {}
 } = {}) {
   validateGenericAsset(asset);
   if (!Number.isFinite(weldToleranceMm) || weldToleranceMm < 0) throw new RangeError("A csúcsösszevonási tűrés nemnegatív, véges érték legyen.");
   if (!Number.isFinite(minimumDoubleAreaMm2) || minimumDoubleAreaMm2 < 0) throw new RangeError("A minimális kétszeres háromszögterület nemnegatív, véges érték legyen.");
 
   const report = { meshCount: asset.meshes.length, beforeVertices: 0, afterVertices: 0, beforeTriangles: 0, afterTriangles: 0, weldedVertices: 0, removedDegenerateFaces: 0, removedDuplicateFaces: 0, removedUnusedVertices: 0 };
+  const totalVertices=asset.meshes.reduce((sum,mesh)=>sum+mesh.positions.length/3,0),totalFaces=asset.meshes.reduce((sum,mesh)=>sum+mesh.indices.length/3,0);
+  let processedVertices=0,processedFaces=0,lastProgress=-1;
+  const progress=(stage,base,span,done,total)=>{const value=Math.min(99,Math.round(base+span*(total?done/total:1)));if(value!==lastProgress){lastProgress=value;onProgress({stage,progress:value,processed:done,total});}};
   const meshes = asset.meshes.map((mesh, meshIndex) => {
     const sourcePositions = asArray(mesh.positions), sourceIndices = asArray(mesh.indices);
     const vertexCount = sourcePositions.length / 3, triangleCount = sourceIndices.length / 3;
@@ -65,8 +69,9 @@ export function optimizeGenericAsset(asset, {
         if (keptUvs) keptUvs.push(...mesh.uvs.slice(vertex*2,vertex*2+2));
         if (keptColors) { const width = mesh.vertexColors.length / vertexCount; keptColors.push(...mesh.vertexColors.slice(vertex*width,vertex*width+width)); }
       } else report.weldedVertices++;
-      remap[vertex] = target;
+      remap[vertex] = target;processedVertices++;if((processedVertices&4095)===0)progress("Csúcsok tisztítása",5,55,processedVertices,totalVertices);
     }
+    progress("Csúcsok tisztítása",5,55,processedVertices,totalVertices);
 
     const outIndices = [], outTriangleMaterials = mesh.triangleMaterials ? [] : null, seenFaces = new Set();
     for (let face = 0; face < triangleCount; face++) {
@@ -80,7 +85,9 @@ export function optimizeGenericAsset(asset, {
       if (removeDuplicateFaces && seenFaces.has(key)) { report.removedDuplicateFaces++; continue; }
       seenFaces.add(key); outIndices.push(...tri);
       if (outTriangleMaterials) outTriangleMaterials.push(material);
+      processedFaces++;if((processedFaces&4095)===0)progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
     }
+    progress("Lapok ellenőrzése",60,30,processedFaces,totalFaces);
 
     // Drop vertices no longer referenced by any retained face.
     const used = new Set(outIndices), compactMap = new Map(), compactPositions = [], compactNormals = keptNormals ? [] : null, compactUvs = keptUvs ? [] : null, compactColors = keptColors ? [] : null;
@@ -128,7 +135,8 @@ export function decimateGenericAsset(asset, {
   targetRatio = 0.5,
   maxErrorMm = 0.05,
   preserveAttributes = true,
-  assetId = null
+  assetId = null,
+  onProgress = () => {}
 } = {}) {
   validateGenericAsset(asset);
   if (!Number.isFinite(targetRatio) || targetRatio <= 0 || targetRatio >= 1)
@@ -137,6 +145,9 @@ export function decimateGenericAsset(asset, {
     throw new RangeError("A maxErrorMm pozitív, véges érték legyen.");
 
   const report={algorithm:"bounded-spatial-clustering-v1",beforeVertices:0,afterVertices:0,beforeTriangles:0,afterTriangles:0,collapsedVertices:0,removedDegenerateFaces:0,removedDuplicateFaces:0,maxObservedVertexDisplacementMm:0,targetRatio,requestedMaxErrorMm:maxErrorMm,attributeBoundariesPreserved:Boolean(preserveAttributes)};
+  const totalVertices=asset.meshes.reduce((sum,mesh)=>sum+mesh.positions.length/3,0),totalFaces=asset.meshes.reduce((sum,mesh)=>sum+mesh.indices.length/3,0);
+  let processedVertices=0,processedFaces=0,lastProgress=-1;
+  const progress=(stage,base,span,done,total)=>{const value=Math.min(99,Math.round(base+span*(total?done/total:1)));if(value!==lastProgress){lastProgress=value;onProgress({stage,progress:value,processed:done,total});}};
   const meshes=asset.meshes.map((mesh,meshIndex)=>{
     const positions=asArray(mesh.positions),indices=asArray(mesh.indices),count=positions.length/3;
     report.beforeVertices+=count;report.beforeTriangles+=indices.length/3;
@@ -158,8 +169,9 @@ export function decimateGenericAsset(asset, {
         report.collapsedVertices++;
         report.maxObservedVertexDisplacementMm=Math.max(report.maxObservedVertexDisplacementMm,dist3(p,representatives[target]));
       }
-      remap[i]=target;
+      remap[i]=target;processedVertices++;if((processedVertices&4095)===0)progress("Térbeli csoportosítás",5,55,processedVertices,totalVertices);
     }
+    progress("Térbeli csoportosítás",5,55,processedVertices,totalVertices);
     const outI=[],outTM=mesh.triangleMaterials?[]:null,seen=new Set();
     for(let f=0;f<indices.length/3;f++){
       const tri=[remap[indices[f*3]],remap[indices[f*3+1]],remap[indices[f*3+2]]],material=mesh.triangleMaterials?.[f]??null;
@@ -167,7 +179,9 @@ export function decimateGenericAsset(asset, {
       const key=faceKey(...tri,material);
       if(seen.has(key)){report.removedDuplicateFaces++;continue;}
       seen.add(key);outI.push(...tri);if(outTM)outTM.push(material);
+      processedFaces++;if((processedFaces&4095)===0)progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
     }
+    progress("Háromszögek újraépítése",60,30,processedFaces,totalFaces);
     const used=[...new Set(outI)],compact=new Map(),cp=[],cn=outN?[]:null,cu=outUv?[]:null,cc=outColor?[]:null;
     for(const old of used){const next=cp.length/3;compact.set(old,next);cp.push(...outP.slice(old*3,old*3+3));if(cn)cn.push(...outN.slice(old*3,old*3+3));if(cu)cu.push(...outUv.slice(old*2,old*2+2));if(cc)cc.push(...outColor.slice(old*colorWidth,old*colorWidth+colorWidth));}
     const compactI=outI.map(i=>compact.get(i));
