@@ -21,3 +21,10 @@ test("S9 rejects invalid scene contracts without reporting a pass",()=>{
  assert.equal(result.status,"incomplete");
  assert.equal(result.coverage.complete,false);
 });
+
+test("S9 treats an empty scene as incomplete rather than a successful geometry check",()=>{
+ const scene=createParametricScene({id:"empty-scene",objects:[]});
+ const result=assessParametricSceneGeometry(scene);
+ assert.equal(result.status,"incomplete");
+ assert.equal(result.coverage.complete,false);
+});
