@@ -57,7 +57,7 @@ export function planBatchConversion(files, targetFormat) {
   if (!Array.isArray(files) || !files.length) throw new TypeError("Legalább egy forrásfájl szükséges.");
   const target = normalizeFormat(targetFormat);
   const info = getMeshFormatInfo(target);
-  let available = !!info && info.writeStatus === "available";
+  let available = !!info && !!info.writeAdapter && info.writeStatus !== "planned";
   let reason = null;
   if (!info) reason = "unknown-format";
   else if (info.family === "cad") reason = "native-cad-kernel-required";
