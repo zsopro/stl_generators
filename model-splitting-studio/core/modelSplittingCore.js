@@ -274,8 +274,16 @@ export function extractSplitPlanParts(asset,plan) {
     const mesh=asset.meshes.find(m=>m.id===meshPlan.meshId);if(!mesh)throw new Error("Split plan references a missing mesh.");
     for(const region of meshPlan.regions){
       const part=extractFaceSubmesh(mesh,region.faces,region.label||region.id);
-      part.metadata={...part.metadata,splitRegionId:region.id,splitNumber:region.number??parts.length+1,sourceAssetId:asset.id,sourceMeshId:mesh.id,sourceRevision:plan.sourceRevision};
-      parts.push({id:region.id,number:region.number??parts.length+1,label:region.label||region.id,color:region.color||null,asset:part,sourceFaces:[...region.faces]});
+      const quality=assessPartManufacturability(part.meshes[0]);
+      const closed=quality.boundaryEdgeCount===0&&quality.nonManifoldEdgeCount===0&&quality.degenerateFaceCount===0;
+      // A color label is only a surface classification. In color mode, accept it
+      // as a printable solid only when the extracted region is already a closed
+      // two-manifold shell; never cap arbitrary color boundaries implicitly.
+      if(plan.mode==="color"&&!closed){
+        throw new Error("A(z) "+(region.label||region.id)+" színrégió nem zárt térfogati alkatrész (határélek: "+quality.boundaryEdgeCount+", non-manifold élek: "+quality.nonManifoldEdgeCount+", degenerált lapok: "+quality.degenerateFaceCount+"). A színfelületek automatikus térfogati lezárása ehhez a geometriához nem biztonságos; a régió exportja blokkolva.");
+      }
+      part.metadata={...part.metadata,splitRegionId:region.id,splitNumber:region.number??parts.length+1,sourceAssetId:asset.id,sourceMeshId:mesh.id,sourceRevision:plan.sourceRevision,manufacturing:{closed,quality}};
+      parts.push({id:region.id,number:region.number??parts.length+1,label:region.label||region.id,color:region.color||null,asset:part,sourceFaces:[...region.faces],manufacturing:{closed,quality}});
     }
   }
   return parts;
