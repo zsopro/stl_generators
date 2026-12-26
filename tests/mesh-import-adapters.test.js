@@ -75,7 +75,7 @@ test("3MF importer recursively resolves component objects and composes transform
 
 
 test("Generic Asset import adapter preserves normals, UVs, colors and texture metadata", async () => {
-  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
   const asset = createAssetFromImportedMesh({
     positions: new Float32Array([0,0,0, 1,0,0, 0,1,0]),
     indices: new Uint32Array([0,1,2]),
@@ -100,7 +100,7 @@ test("Generic Asset import adapter preserves normals, UVs, colors and texture me
 });
 
 test("Generic Asset import adapter preserves byte vertex colors without rescaling", async () => {
-  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
   const asset = createAssetFromImportedMesh({
     positions: [0,0,0, 1,0,0, 0,1,0],
     indices: [0,1,2],
@@ -111,7 +111,7 @@ test("Generic Asset import adapter preserves byte vertex colors without rescalin
 
 
 test("Three.js adapter preserves vertex colors, UVs, normals and material groups", async () => {
-  const { createAssetFromThreeObject } = await import("../js/studioAssetAdapters.js");
+  const { createAssetFromThreeObject } = await import("../js/genericAssetAdapters.js");
   const attribute = (values, itemSize) => ({
     count: values.length / itemSize,
     itemSize,
@@ -156,7 +156,7 @@ test("Three.js adapter preserves vertex colors, UVs, normals and material groups
 
 
 test("Generic Asset import adapter converts known source units to millimeters and retains assembly metadata", async () => {
-  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
   const asset = createAssetFromImportedMesh({
     positions: [0,0,0, 1,0,0, 0,1,0],
     indices: [0,1,2],
@@ -173,7 +173,7 @@ test("Generic Asset import adapter converts known source units to millimeters an
 });
 
 test("Generic Asset import adapter warns when source units are unknown", async () => {
-  const { createAssetFromImportedMesh } = await import("../js/studioAssetAdapters.js");
+  const { createAssetFromImportedMesh } = await import("../js/genericAssetAdapters.js");
   const asset = createAssetFromImportedMesh({
     positions: [0,0,0, 1,0,0, 0,1,0],
     indices: [0,1,2],
