@@ -83,7 +83,7 @@ async function buildInput(){
  const job=createManufacturingJob({id:"laser-job-"+Date.now(),name:document.name||"Lézeres gyártási feladat",
   process:"laser",source:{type:"vector-document",id:sourceId,version:document.version,hash:sourceHash},
   machineProfile:{id:machine.id,version:machine.version},materialProfile:{id:material.id,version:material.version},operations});
- return {job,machineProfile:machine,materialProfile:material,payload:{...payload,sourceId,sourceHash}};
+ return {job,machineProfile:machine,materialProfile:material,payload:{...payload,sourceId,sourceHash,operatorSafetyConfirmation:readSafetyChecklist()}};
 }
 async function preflightStillFresh(input=latestInput){
  if(!input)return false;
@@ -164,6 +164,8 @@ for(const id of ["mfgMachineName","mfgWorkWidth","mfgWorkHeight","mfgMaxSpeed","
  $(id).addEventListener("input",()=>{machineDirty=true;if(latestPrepared)invalidatePreflight("A gépprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
 for(const id of ["mfgMaterialName","mfgMaterialThickness","mfgMaterialPower"])
  $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("Az anyagprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
+for(const id of ["mfgSafetyEnclosure","mfgSafetyExhaust","mfgSafetyMaterial","mfgSafetyFireWatch"])
+ $(id).addEventListener("change",()=>{if(latestPrepared)invalidatePreflight("A biztonsági visszaigazolás megváltozott. Futtasd újra az előellenőrzést.");});
 const openPanelButton=$("mfgOpenPanelBtn");
 openPanelButton?.addEventListener("click",()=>{
  const panel=$("manufacturingPanel"),inspector=$("lvInspector"),toggle=$("inspectorToggleBtn");
