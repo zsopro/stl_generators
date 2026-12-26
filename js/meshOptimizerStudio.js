@@ -61,7 +61,7 @@ function renderReport(report){
   const host=$("optimizerReport");host.replaceChildren(...values.map(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=String(value);box.append(small,strong);return box;}));
 }
 async function loadFile(file){
-  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("exportButton").disabled=true;optimizedAsset=null;sourceAsset=null;
+  if(busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;optimizedAsset=null;sourceAsset=null;
   setStatus("Fájl betöltése és formátumvizsgálat…");
   try{
     const imported=await importAny3DModel(file);importedMesh=imported.mesh;
@@ -74,12 +74,12 @@ async function loadFile(file){
   finally{busy=false;}
 }
 async function optimize(){
-  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("exportButton").disabled=true;setStatus("Attribútumok és topológia ellenőrzése, majd hálótisztítás…");
+  if(!sourceAsset||busy)return;busy=true;$("optimizeButton").disabled=true;$("openExportManagerBtn").disabled=true;setStatus("Attribútumok és topológia ellenőrzése, majd hálótisztítás…");
   try{
     await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
     const result=optimizeGenericAsset(sourceAsset);
     optimizedAsset=result.asset;renderAsset(optimizedAsset);updateCounts(optimizedAsset,result.changed?"Optimalizálva":"Nincs módosítás");renderReport(result.report);
-    $("exportButton").disabled=false;
+    $("openExportManagerBtn").disabled=false;
     setStatus(result.changed?"Optimalizálás kész. Az eredeti modell változatlan maradt.":"Nem találtam biztonságosan eltávolítható ismétlődést vagy hibás lapot.");
   }catch(error){setStatus("Optimalizálási hiba: "+(error.message||String(error)),true);}
   finally{busy=false;$("optimizeButton").disabled=!sourceAsset;}
@@ -89,5 +89,5 @@ $("optimizeButton").addEventListener("click",()=>void optimize());
 registerThreeGltfExporters();mountExportManagerDialog();
 const exportUI=new ExportManagerUI({}, {genericOnly:true,getAsset:()=>{if(!optimizedAsset)throw new Error("Először futtasd az optimalizálást.");return optimizedAsset;}});
 exportUI.bind();
-$("exportButton").addEventListener("click",()=>document.getElementById("openExportManagerBtn")?.click());
+$("openExportManagerBtn").addEventListener("click",()=>document.getElementById("openExportManagerBtn")?.click());
 initViewer();
