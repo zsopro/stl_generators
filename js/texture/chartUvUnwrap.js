@@ -78,3 +78,31 @@ export function unwrapUvCharts(mesh,{padding=.01,angleThresholdDegrees=55,maxCha
  const packed=packUvIslands(expanded,{padding,epsilon});
  return Object.freeze({mesh:packed.mesh,report:Object.freeze({...packed.report,method:"angle-based-planar-charts",chartCount:groups.size,sourceTriangleCount:faceCount,angleThresholdDegrees,maxChartFaces,limitations:["Charts are segmented by shared geometric edges and face-normal angle; this is not a conformal or distortion-minimizing solver.","Highly curved charts may exhibit projection stretch; reduce angleThresholdDegrees to create smaller charts.","Packing uses axis-aligned bounding rectangles; rotate/polygon-pack optimization is not included."]})});
 }
+
+/** Measure angular and relative area distortion between source triangles and UV triangles. */
+export function auditUvDistortion(mesh,{degenerateEpsilon=1e-12}={}){
+ if(!mesh?.positions||!mesh?.indices||!mesh?.uvs||mesh.positions.length%3||mesh.uvs.length!==mesh.positions.length/3*2||mesh.indices.length%3)throw new TypeError("UV distortion audit requires matching indexed positions and UVs.");
+ const angle=(a,b,c)=>{const x=b-a,y=c-a;return Math.acos(Math.max(-1,Math.min(1,(x*x+y*y-(b-c)*(b-c))/(2*Math.hypot(x,y)*Math.hypot(x,y))));};
+ const triangles=[];let maxAngleError=0,totalAngleError=0,angleSamples=0,degenerateUv=0;
+ for(let f=0;f<mesh.indices.length/3;f++){
+  const ids=[mesh.indices[f*3],mesh.indices[f*3+1],mesh.indices[f*3+2]];
+  if(ids.some(i=>!Number.isInteger(i)||i<0||i>=mesh.positions.length/3))throw new RangeError("UV distortion audit found an invalid index.");
+  const p=ids.map(i=>[mesh.positions[i*3],mesh.positions[i*3+1],mesh.positions[i*3+2]]);
+  const u=ids.map(i=>[mesh.uvs[i*2],mesh.uvs[i*2+1]]);
+  const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const l3=[d3(p[0],p[1]),d3(p[1],p[2]),d3(p[2],p[0])],l2=[d2(u[0],u[1]),d2(u[1],u[2]),d2(u[2],u[0])];
+  const area3=Math.sqrt(Math.max(0,((l3[0]+l3[1]+l3[2])*(-l3[0]+l3[1]+l3[2])*(l3[0]-l3[1]+l3[2])*(l3[0]+l3[1]-l3[2]))))/4;
+  const area2=Math.abs((u[1][0]-u[0][0])*(u[2][1]-u[0][1])-(u[1][1]-u[0][1])*(u[2][0]-u[0][0]))/2;
+  if(area3<=degenerateEpsilon)throw new Error("UV distortion audit cannot measure a degenerate source triangle.");
+  if(area2<=degenerateEpsilon)degenerateUv++;
+  const angles3=[angle(l3[0],l3[2],l3[1]),angle(l3[1],l3[0],l3[2]),angle(l3[2],l3[1],l3[0])];
+  const angles2=[angle(l2[0],l2[2],l2[1]),angle(l2[1],l2[0],l2[2]),angle(l2[2],l2[1],l2[0])];
+  const errors=angles3.map((value,i)=>Math.abs(value-angles2[i])*180/Math.PI);
+  const localMax=Math.max(...errors);maxAngleError=Math.max(maxAngleError,localMax);totalAngleError+=errors.reduce((a,b)=>a+b,0);angleSamples+=3;
+  triangles.push({triangle:f,areaScale:area2/area3,maxAngleErrorDegrees:localMax,degenerateUv:area2<=degenerateEpsilon});
+ }
+ const scales=triangles.filter(t=>t.areaScale>0).map(t=>t.areaScale),minScale=scales.length?Math.min(...scales):0,maxScale=scales.length?Math.max(...scales):0;
+ return Object.freeze({status:degenerateUv?"incomplete":"measured",triangleCount:triangles.length,degenerateUvTriangles:degenerateUv,
+  maxAngleErrorDegrees:maxAngleError,meanAngleErrorDegrees:angleSamples?totalAngleError/angleSamples:0,
+  minAreaScale:minScale,maxAreaScale:maxScale,areaScaleRatio:minScale>0?maxScale/minScale:Infinity,triangles:Object.freeze(triangles)});
+}
