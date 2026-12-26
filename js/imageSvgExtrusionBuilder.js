@@ -4,7 +4,7 @@
 import earcut from "./vendor/earcut.js";
 import {parseSvgToVectorObjects} from "./vector/svgImport.js";
 import {flattenCubicBezier} from "./vector/geometry.js";
-import {createGenericAsset} from "../genericAssetCore.js";
+import {createGenericAsset} from "./genericAssetCore.js";
 import {validateClosedTriangleMesh} from "./parametric3d/geometryValidation.js";
 const finite=Number.isFinite;
 function flattenRing(points,tolerance){
