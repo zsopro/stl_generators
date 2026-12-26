@@ -698,7 +698,11 @@ test("M14 image and text relief builders create validated printable assets in Ch
   for(let y=5;y<19;y++)for(let x=5;x<19;x++){const i=(y*width+x)*4;rgba[i]=rgba[i+1]=rgba[i+2]=20;}
   const image=buildImageReliefAsset({width,height,rgba},{widthMm:60,maxGridSize:64});
   const text=buildTextReliefAsset("M14\nTEST",{fontSizePx:48,maxSide:256,widthMm:80,maxGridSize:64});
-  return {image:image.report.status,text:text.report.status,textTriangles:text.report.triangleCount,imageUnit:image.asset.unit,textUnit:text.asset.unit};
+  const svg=await buildSvgReliefAsset('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path fill="#000" d="M8 8h48v48H8z"/></svg>',{maxSide:64,widthMm:50,maxGridSize:64});
+  let scriptRejected=false,externalRejected=false;
+  try{await buildSvgReliefAsset('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>');}catch{scriptRejected=true;}
+  try{await buildSvgReliefAsset('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><image href="https://example.invalid/x.png" width="10" height="10"/></svg>');}catch{externalRejected=true;}
+  return {image:image.report.status,text:text.report.status,svg:svg.report.status,textTriangles:text.report.triangleCount,svgTriangles:svg.report.triangleCount,imageUnit:image.asset.unit,textUnit:text.asset.unit,svgUnit:svg.asset.unit,scriptRejected,externalRejected};
  });
  expect(result.image).toBe("pass");expect(result.text).toBe("pass");expect(result.svg).toBe("pass");
  expect(result.textTriangles).toBeGreaterThan(0);expect(result.svgTriangles).toBeGreaterThan(0);expect(result.imageUnit).toBe("mm");expect(result.textUnit).toBe("mm");expect(result.svgUnit).toBe("mm");expect(result.scriptRejected).toBe(true);expect(result.externalRejected).toBe(true);
