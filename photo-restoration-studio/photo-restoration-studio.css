@@ -65,3 +65,11 @@
 .prs-canvas-wrap{position:relative}
 #protectionOverlay{position:absolute;pointer-events:none;touch-action:none;z-index:3}
 #protectionOverlay.active{pointer-events:auto;cursor:crosshair;outline:1px dashed #67d4ff}
+
+.prs-mask-control{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;color:var(--ds-text);font-size:.82rem}
+.prs-mask-control select{max-width:145px;background:var(--ds-bg-surface);color:inherit;border:1px solid var(--ds-border);border-radius:8px;padding:7px}
+.prs-mask-control input{max-width:120px;accent-color:#9b7bea}
+#colorMaskOverlay{position:absolute;z-index:4;display:block;pointer-events:none;touch-action:none}
+#colorMaskOverlay.active{pointer-events:auto;cursor:crosshair}
+#protectionOverlay{z-index:3;pointer-events:none}
+#protectionOverlay.active{pointer-events:auto;cursor:crosshair}
