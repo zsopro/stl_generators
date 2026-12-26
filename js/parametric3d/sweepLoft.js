@@ -135,12 +135,14 @@ function matchSections(sections) {
   if(counts.some(n=>n>2048))throw new RangeError("M13: contour resampling is limited to 2048 points per ring.");
   return normalized.map(section=>({...section,rings:section.rings.map((ring,r)=>({...ring,points:resample(ring.points,counts[r])}))}));
 }
-function capTriangles(rings,offset,reverse=false) {
-  const flat=[],holeIndices=[],points=[];
+function capTriangles(rings,ringOffsets,reverse=false) {
+  const flat=[],holeIndices=[],points=[],vertexOffsets=[];
+  if(!Array.isArray(ringOffsets)||ringOffsets.length!==rings.length)throw new TypeError("M13: every cap ring requires its own global vertex offset.");
   for(const [i,ring] of rings.entries()){
     if(i>0)holeIndices.push(points.length);
     const ringPoints=Array.isArray(ring)?ring:ring.points;
     if(!Array.isArray(ringPoints))throw new TypeError("M13: cap ring points are required.");
+    vertexOffsets.push(ringOffsets[i]);
     for(const point of ringPoints){flat.push(point[0],point[1]);points.push(point);}
   }
   const triangles=earcut(flat,holeIndices,2),result=[];
@@ -148,7 +150,8 @@ function capTriangles(rings,offset,reverse=false) {
     let a=triangles[i],b=triangles[i+1],c=triangles[i+2];
     const p=points[a],q=points[b],r=points[c],sign=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
     if((sign>0)===reverse)[b,c]=[c,b];
-    result.push(offset+a,offset+b,offset+c);
+    const locate=index=>{let cursor=0;for(let i=0;i<rings.length;i++){const count=(Array.isArray(rings[i])?rings[i]:rings[i].points).length;if(index<cursor+count)return ringOffsets[i]+index-cursor;cursor+=count;}throw new RangeError("M13: cap triangulator returned an out-of-range vertex.");};
+    result.push(locate(a),locate(b),locate(c));
   }
   return result;
 }
@@ -173,9 +176,8 @@ function buildSolid(layers,metadata={}) {
       const ringIndices=group.ringIds.map(id=>ringIndex.get(id));
       if(ringIndices.some(index=>index===undefined))throw new Error("M13: cap group references a missing ring.");
       const capRings=ringIndices.map(index=>layers[layerIndex].rings[index]);
-      const firstRingIndex=Math.min(...ringIndices);
-      const offset=base+counts.slice(0,firstRingIndex).reduce((a,b)=>a+b,0);
-      indices.push(...capTriangles(capRings,offset,reverse));
+      const offsets=ringIndices.map(index=>base+counts.slice(0,index).reduce((a,b)=>a+b,0));
+      indices.push(...capTriangles(capRings,offsets,reverse));
     }
   }
   const geometry={positions,indices};
