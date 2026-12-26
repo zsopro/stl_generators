@@ -121,3 +121,31 @@ test("M13 loft integration accepts a different source profile at each station",(
  assert.equal(result.sceneValidation.valid,true);
  assert.ok(result.geometry.volumeMm3>0);
 });
+
+
+test("M13 loft supports multiple independent outer contours and parented holes",()=>{
+  const section=(z,scale=1)=>({position:[0,0,z],rings:[
+    {id:"outer-left",role:"outer",points:[[-6*scale,-2*scale],[-2*scale,-2*scale],[-2*scale,2*scale],[-6*scale,2*scale]]},
+    {id:"outer-right",role:"outer",points:[[2*scale,-2*scale],[6*scale,-2*scale],[6*scale,2*scale],[2*scale,2*scale]]},
+    {id:"hole-left",role:"hole",parentRingId:"outer-left",points:[[-5*scale,-1*scale],[-5*scale,1*scale],[-3*scale,1*scale],[-3*scale,-1*scale]]},
+    {id:"hole-right",role:"hole",parentRingId:"outer-right",points:[[3*scale,-1*scale],[3*scale,1*scale],[5*scale,1*scale],[5*scale,-1*scale]]}
+  ]});
+  const mesh=buildLoftMesh([section(0),section(8,1.25)]);
+  assert.equal(mesh.validation.valid,true);
+  assert.ok(mesh.volumeMm3>0);
+  assert.equal(validateClosedTriangleMesh(mesh).valid,true);
+});
+
+test("M13 loft rejects missing or mismatched parent contour identities",()=>{
+  const first={position:[0,0,0],rings:[
+    {id:"outer-a",role:"outer",points:[[0,0],[4,0],[4,4],[0,4]]},
+    {id:"hole-a",role:"hole",parentRingId:"outer-a",points:[[1,1],[1,2],[2,2],[2,1]]}
+  ]};
+  const second={position:[0,0,5],rings:[
+    {id:"outer-b",role:"outer",points:[[0,0],[4,0],[4,4],[0,4]]},
+    {id:"hole-b",role:"hole",parentRingId:"outer-b",points:[[1,1],[1,2],[2,2],[2,1]]}
+  ]};
+  assert.throws(()=>buildLoftMesh([first,second]),/stable contour identifiers/);
+  const invalid=structuredClone(first);invalid.rings[1].parentRingId="missing";
+  assert.throws(()=>buildLoftMesh([invalid,{...invalid,position:[0,0,5]}]),/existing outer ring/);
+});
