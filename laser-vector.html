@@ -61,6 +61,7 @@
 <label>Anyag neve<input id="mfgMaterialName" value="Rétegelt lemez"></label>
 <div class="two"><label>Vastagság (mm)<input id="mfgMaterialThickness" type="number" min=".1" step=".1" value="3"></label><label>Max. teljesítmény (%)<input id="mfgMaterialPower" type="number" min="1" max="100" value="100"></label></div>
 </details>
+<fieldset class="mfg-safety-checklist"><legend>Kötelező kezelői biztonsági ellenőrzés</legend><p class="muted">Ezek kézi visszaigazolások, nem gépszenzor-adatok. A szoftver nem érzékeli és nem vezérli a fizikai lézer biztonsági rendszereit.</p><label><input id="mfgSafetyEnclosure" type="checkbox"> A burkolat és a védőajtó zárva van.</label><label><input id="mfgSafetyExhaust" type="checkbox"> Az elszívás működik.</label><label><input id="mfgSafetyMaterial" type="checkbox"> Az anyag lézeres megmunkálhatóságát ellenőriztem.</label><label><input id="mfgSafetyFireWatch" type="checkbox"> A felügyelet és a tűzvédelmi készenlét biztosított.</label></fieldset>
 <div class="manufacturing-actions"><button type="button" id="mfgSaveProfilesBtn">Profilok mentése</button><button type="button" class="primary" id="mfgPreflightBtn">Gyártási előellenőrzés</button></div>
 <label>Export formátum<select id="mfgExportFormat"><option value="toolpath.json">Gépfüggetlen toolpath JSON</option><option value="svg">SVG</option></select></label>
 <button type="button" id="mfgExportBtn" disabled>Előellenőrzés és export</button>
