@@ -42,20 +42,20 @@ Ez a dokumentum implementációs napló, nem lezárási nyilatkozat. Egy funkci�
 - `optimizeGenericAsset()`: attribútumkímélő hálótisztítás; duplikált csúcsok, degenerált/duplikált lapok és nem használt csúcsok eltávolítása.
 - `decimateGenericAsset()`: bounded-error térbeli csúcs-klaszterezés. Csak azonos normál/UV/szín attribútumú csúcsok vonhatók össze; anyag-hozzárendelés lap szinten megmarad. A tényleges csúcselmozdulást méri.
 - A cél háromszögarány célérték, nem garantált eredmény. A geometriai csökkentés hiányát a jelentés jelzi.
-- `generateMeshLods()`: egymástól független LOD asseteket állít elő a forrásból; a váltási távolságot a megjelenítőnek kell meghatároznia.
-- A worker üzenet API támogatja a cleanup, decimate és generate-lods műveleteket. A megszakítás és részletes feldolgozási progress még nincs implementálva.
+- `generateMeshLods()`: egymástól független LOD asseteket állít elő a forrásból. A `ThreeViewport.setGenericAssetLods()` a közös viewerben integrálja a szinteket, perspektivikus kameránál képernyőpixel-alapú küszöbökkel; a viewport átméretezése és a kamera FOV változása közben a távolságküszöbök újraszámolódnak. Explicit world-distance küszöb is megadható.
+- A worker üzenet API támogatja a cleanup, decimate és generate-lods műveleteket, progress callbackkel és megszakítással.
 - A 3D Optimalizáló felület külön hálótisztítás, decimálás és LOD gombokat tartalmaz. LOD-generálás után a három szint külön kiválasztható előnézetre és exportálásra.
 
 ### Korlátozások
 - A decimálás nem QEM edge-collapse és nem curvature-aware remeshing. Nem ígér topológiai vagy manifold megőrzést olyan összevonásoknál, amelyek eltávolítanak háromszögeket.
 - A csúcselmozdulás korlát nem azonos a Hausdorff-felületeltérés korlátjával.
-- LOD szintek automatikus runtime kiválasztása és draw-call/instancing optimalizáció még nincs integrálva; jelenleg a felhasználó választ szintet.
-- Impostor-generátor nincs implementálva.
+- A közös ThreeViewport képernyőtér-alapú LOD-váltása implementált; az instancing és draw-call optimalizáció még nincs integrálva. A 3D Optimalizáló saját nézetében szintén van automatikus képernyőméret-alapú választás.
+- `meshImpostorBaker.js`: 4–32 nézetes átlátszó PNG sprite-atlasz készítése Three.js Object3D-ből. A Mesh Optimizer UI letölthető 8 nézetes atlaszt készít. Runtime billboard/depth/normal impostor és automatikus LOD-impostor csere még nincs.
 - Nagy hálókra vonatkozó memória- és teljesítménybenchmark még szükséges.
 
 ## Tesztelés és T14
 
-A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A QAE Mesh Repair v5 már a nyomtathatósági elővizsgálat előtte/utána eredményét is összekapcsolja és megjeleníti a diagnosztikai panelen. Ismeretlen egység esetén a nyomtathatósági státusz `incomplete`. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
+A tesztfájlok bekerültek a `test:optimization`, `test:qae` és fő `npm test` láncba. A `mesh-lod-runtime.test.js` a world-distance és képernyőtér-alapú távolságküszöböket is ellenőrzi. A QAE Mesh Repair v5 már a nyomtathatósági elővizsgálat előtte/utána eredményét is összekapcsolja és megjeleníti a diagnosztikai panelen. Ismeretlen egység esetén a nyomtathatósági státusz `incomplete`. A 3D generator regression, QAE, M14 browser acceptance és további CI workflow-k az új commitokra elindultak.
 
 A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott teszteket igazolja. A Bambu Studio kompatibilitás, a fizikai nyomtatás, a valós lézergép és a nagy modellre vonatkozó eszközprofilos teljesítményteszt külön elfogadási környezetet igényel.
 
@@ -69,7 +69,7 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 6. T14 teljes regresszió, Bambu Studio és gyártási elfogadás.
 
 
-## C – Impostor generálás kiegészítés
+## C – Runtime LOD és impostor kiegészítés
 
 - `js/meshImpostorBaker.js` determinisztikus, 4–32 nézetes, átlátszó PNG sprite-atlasz rögzítést kínál meglévő Three.js Object3D-ből.
 - Mesh Optimizer UI 8 nézetes atlaszt exportál letölthető PNG-ként, a jelentésben forrás bounding box és atlasz-paraméterek.
