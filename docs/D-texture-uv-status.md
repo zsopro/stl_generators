@@ -5,13 +5,14 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 ## Elkészült első implementációk
 
 - `js/texture/uvToolkit.js`: UV0 adatellenőrzés, tartomány, degenerált háromszögek, bounded háromszög-overlap audit.
+- `js/texture/planarUvUnwrap.js`: hiányzó UV0 esetén determinisztikus, háromszögönkénti planar unwrap, majd atlaszcsomagolás. Ez biztonságos fallback, de minden háromszög külön sziget, így a textúra-folytonosságot nem őrzi meg.
 - `js/texture/uvIslandPacker.js`: UV-sziget felismerés a geometriai közös élek és folytonos UV-koordináták alapján; determinisztikus, paddinget tartó, tengelypárhuzamos befoglaló téglalapokon alapuló shelf packing.
 - A packer az island határokon csúcsokat duplikál, hogy az egymástól független szigetek UV-transzformációja ne írja felül a közös forráscsúcsot. A pozíciók, normálok, vertex színek, háromszögindexek és triangle material hivatkozások megmaradnak.
 - Az UV Inspector felület elindíthatja az UV-szigetek csomagolását, majd OBJ + MTL ZIP-csomagként exportálhatja a módosított assetet.
 
 ## Ismert korlátok
 
-- Ez nem automatikus UV unwrap: UV0 nélküli háló esetén nem készít vetítési/paraméterezési UV koordinátákat.
+- Az automatikus unwrap jelenlegi fallbackje per-face planar: nem angle-based chart unwrap, minden háromszög külön sziget és seam. Nem alkalmas automatikusan folytonos, organikus textúrázásra.
 - A packing axis-aligned bounding rectangle shelf algoritmus, nem polygon packing; a helykihasználás nem optimális, a forgatás nincs bekapcsolva.
 - A padding UV atlasz koordinátaegységben értendő. Nem számol texel alapú paddinget vagy texture bleedinget.
 - Nem készít UV2/lightmap atlaszt, AO bake-et, irányított fény bake-et vagy környezeti megvilágítás bake-et.
@@ -22,6 +23,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 
 - `tests/uv-toolkit.test.js`
 - `tests/uv-island-packer.test.js`
+- `tests/planar-uv-unwrap.test.js`
 - A `test:texture` script szintaxisellenőrzést és mindkét UV tesztcsomagot futtatja.
 
 A D szakasz ezért részben implementált; UV unwrap, UV2/lightmap és textúra bake nem jelölhető késznek.
