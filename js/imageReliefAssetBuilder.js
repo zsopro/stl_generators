@@ -68,8 +68,10 @@ export async function rasterizeSvgToRgba(svgText,{maxSide=2048,documentRef=globa
  if(!Parser)throw new Error("SVG parsing is unavailable in this browser.");
  const parsed=new Parser().parseFromString(svgText,"image/svg+xml"),root=parsed.documentElement;
  if(root?.localName!=="svg"||parsed.querySelector("parsererror"))throw new TypeError("The source is not a valid SVG document.");
- const forbidden=parsed.querySelector("script,foreignObject,iframe,object,embed,video,audio");
- if(forbidden)throw new Error("SVG relief does not allow scripts, embedded documents or active media.");
+ const forbidden=parsed.querySelector("script,foreignObject,iframe,object,embed,image,video,audio");
+ if(forbidden)throw new Error("SVG relief does not allow scripts, embedded documents, embedded images or active media.");
+ const styleText=[...parsed.querySelectorAll("style")].map(node=>node.textContent||"").join("\\n");
+ if(/@import|url\\s*\\(|expression\\s*\\(|javascript:/i.test(styleText))throw new Error("SVG stylesheet contains an external or active resource reference.");
  for(const element of parsed.querySelectorAll("*")){
   for(const attribute of [...element.attributes]){
    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
