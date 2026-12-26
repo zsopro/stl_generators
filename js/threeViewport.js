@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildStudioThreeGeometry } from "./studioCore.js";
 import { validateGenericAsset } from "./genericAssetCore.js";
-import { createLodDistanceThresholds } from "./meshLodRuntime.js";
+import { createLodDistanceThresholds, createLodScreenSpaceDistances } from "./meshLodRuntime.js";
 import { isPointInShape } from "./shapeMask.js";
 
 function getMaterialColorHex(preset) {
@@ -37,6 +37,8 @@ export class ThreeViewport {
     this.lastGenericAsset = null;
     this._activeLod = null;
     this._lodSourceGroup = null;
+    this._lodRadius = null;
+    this._lodPixelThresholds = null;
     this.lastMaterialPreset = "pla_white";
     this.lastBacklit = true;
     this._initialized = false;
@@ -201,6 +203,8 @@ export class ThreeViewport {
     validateGenericAsset(asset);
     this._activeLod = null;
     this._lodSourceGroup = null;
+    this._lodRadius = null;
+    this._lodPixelThresholds = null;
     this.lastGenericAsset = asset;
     this.lastModelData = null;
 
@@ -334,7 +338,7 @@ export class ThreeViewport {
    * Attach pre-generated Generic Asset LODs to the general viewer.
    * The original mesh remains the near LOD; generated levels are switched by camera distance.
    */
-  setGenericAssetLods(lodSet, { distances = null } = {}) {
+  setGenericAssetLods(lodSet, { distances = null, pixelThresholds = null } = {}) {
     if (!this.meshGroup || !this.lastGenericAsset || !this.camera) throw new Error("A Generic Asset must be rendered before attaching LOD levels.");
     if (!lodSet || lodSet.sourceAssetId !== this.lastGenericAsset.id || !Array.isArray(lodSet.levels)) throw new TypeError("LOD set does not match the currently rendered source asset.");
     const sourceIds = new Set(this.lastGenericAsset.meshes.map(mesh => mesh.id));
@@ -352,7 +356,12 @@ export class ThreeViewport {
     while (this.meshGroup.children.length) sourceGroup.add(this.meshGroup.children[0]);
     const bounds = new THREE.Box3().setFromObject(sourceGroup);
     const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-    const defaultDistances = createLodDistanceThresholds(lodSet.levels.length, Math.max(sphere.radius, 0.001));
+    const radius = Math.max(sphere.radius, 0.001);
+    const screenSpace = distances == null;
+    const pixelLevels = pixelThresholds || lodSet.levels.map((_, index) => Math.max(12, 180 / (2 ** index)));
+    const defaultDistances = screenSpace && this.camera.isPerspectiveCamera
+      ? createLodScreenSpaceDistances(lodSet.levels.length, radius, Math.max(1, this.renderer.domElement.clientHeight), this.camera.fov, pixelLevels)
+      : createLodDistanceThresholds(lodSet.levels.length, radius);
     const thresholds = distances || defaultDistances;
     if (!Array.isArray(thresholds) || thresholds.length !== lodSet.levels.length || thresholds.some((value, index) => !Number.isFinite(value) || value <= 0 || (index && value <= thresholds[index - 1]))) {
       while (sourceGroup.children.length) this.meshGroup.add(sourceGroup.children[0]);
@@ -395,8 +404,10 @@ export class ThreeViewport {
     this.meshGroup.add(lod);
     this._activeLod = lod;
     this._lodSourceGroup = sourceGroup;
+    this._lodRadius = radius;
+    this._lodPixelThresholds = screenSpace && this.camera.isPerspectiveCamera ? [...pixelLevels] : null;
     lod.update(this.camera);
-    return Object.freeze({ levelCount: lodSet.levels.length + 1, distances: Object.freeze([...thresholds]), sourceAssetId: lodSet.sourceAssetId });
+    return Object.freeze({ levelCount: lodSet.levels.length + 1, distances: Object.freeze([...thresholds]), pixelThresholds: this._lodPixelThresholds ? Object.freeze([...this._lodPixelThresholds]) : null, selectionPolicy: this._lodPixelThresholds ? "screen-space-pixels" : "world-distance", sourceAssetId: lodSet.sourceAssetId });
   }
 
   /** Return the nearest Generic Asset triangle under a viewport pointer. */
@@ -751,6 +762,10 @@ export class ThreeViewport {
     requestAnimationFrame(() => this.animate());
     this.controls?.update();
     this.updateViewportCoordinateKey();
+    if (this._activeLod && this._lodPixelThresholds && this.camera.isPerspectiveCamera) {
+      const distances = createLodScreenSpaceDistances(this._lodPixelThresholds.length, this._lodRadius, Math.max(1, this.renderer.domElement.clientHeight), this.camera.fov, this._lodPixelThresholds);
+      for (let index = 0; index < distances.length; index++) this._activeLod.levels[index + 1].distance = distances[index];
+    }
     this._activeLod?.update(this.camera);
     this.renderer.render(this.scene, this.camera);
   }
