@@ -85,9 +85,9 @@ export function buildRegisteredGeneratorHeightData(id,input={}) {
 }
 
 /** Mount the shared, schema-driven editor for any registered generator. */
-export function mountRegisteredGeneratorParameterForm(id,container,{values={},onChange=()=>{},documentRef=globalThis.document}={}){
+export function mountRegisteredGeneratorParameterForm(id,container,{values={},onChange=()=>{},validateValues,documentRef=globalThis.document}={}){
   const definition=getGeneratorDefinition(id);
   if(!definition)throw new Error("Generator Registry: unknown generator "+id+".");
   if(!definition.parameterSchema)throw new Error("Generator Registry: "+id+" has no parameter schema.");
-  return mountGeneratorParameterForm(container,{schema:definition.parameterSchema,values,onChange,documentRef});
+  return mountGeneratorParameterForm(container,{schema:definition.parameterSchema,values,onChange,validateValues,documentRef});
 }
