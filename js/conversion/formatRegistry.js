@@ -84,7 +84,7 @@ export function listAvailableMeshImportFormats() {
 export function detectMeshFormatFromContent(input, fileName = "") {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || []);
   if (!bytes.length) return null;
-  const ascii = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, Math.min(bytes.length, 8192))).replace(/^\\uFEFF/, "");
+  const ascii = new TextDecoder("utf-8", { fatal: false }).decode(bytes).replace(/^\\uFEFF/, "");
   const lower = ascii.toLowerCase();
   if (bytes.length >= 4 && bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46) return "glb";
   if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
