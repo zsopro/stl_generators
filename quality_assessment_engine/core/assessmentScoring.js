@@ -1,0 +1,81 @@
+/** S5/S8 – csak emberileg jóváhagyott kalibrációs tanúsítvánnyal engedélyezett pontozás. */
+const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const sha256 = value => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+
+export function approveAssessmentCalibration(report, {
+  reviewerId, approvedAt = new Date().toISOString(), datasetSha256
+} = {}) {
+  if (!report || report.schemaVersion !== "qae-calibration-report-v1" || report.status !== "candidate-pass") {
+    throw new Error("Csak candidate-pass kalibrációs riport hagyható jóvá.");
+  }
+  if (!nonEmpty(reviewerId)) throw new TypeError("A kalibrációt jóváhagyó reviewer azonosítója kötelező.");
+  if (!Number.isFinite(Date.parse(approvedAt))) throw new TypeError("Érvényes jóváhagyási időbélyeg szükséges.");
+  if (!sha256(datasetSha256)) throw new TypeError("A referencia-adathalmaz SHA-256 lenyomata kötelező.");
+  return Object.freeze({
+    schemaVersion: "qae-calibration-certificate-v1",
+    certificateId: `${report.profile.id}@${report.profile.version}:${report.dataset.id}@${report.dataset.version}:${datasetSha256.toLowerCase()}`,
+    profile: Object.freeze({ ...report.profile }),
+    dataset: Object.freeze({ ...report.dataset, sha256: datasetSha256.toLowerCase() }),
+    sampleCount: report.sampleCount,
+    metrics: Object.freeze({ ...report.metrics }),
+    thresholds: Object.freeze({ ...report.thresholds }),
+    reviewerId: reviewerId.trim(), approvedAt
+  });
+}
+
+export function validateAssessmentCalibrationCertificate(certificate, profile) {
+  if (!isRecord(certificate) || certificate.schemaVersion !== "qae-calibration-certificate-v1") return false;
+  return certificate.profile?.id === profile?.id &&
+    certificate.profile?.version === profile?.version &&
+    nonEmpty(certificate.certificateId) &&
+    nonEmpty(certificate.dataset?.id) && nonEmpty(certificate.dataset?.version) &&
+    sha256(certificate.dataset?.sha256) &&
+    Number.isSafeInteger(certificate.sampleCount) && certificate.sampleCount > 0 &&
+    Number.isFinite(certificate.metrics?.accuracy) &&
+    Number.isFinite(certificate.metrics?.criticalRecall) &&
+    Number.isFinite(certificate.metrics?.criticalPrecision) &&
+    nonEmpty(certificate.reviewerId) && Number.isFinite(Date.parse(certificate.approvedAt));
+}
+
+/** Deterministic severity-penalty score. Requires a reviewed, profile-bound certificate. */
+export function calculateAssessmentScore(assessment, profile) {
+  if (!profile || profile.scoreEnabled !== true || profile.calibration?.status !== "validated" ||
+      !validateAssessmentCalibrationCertificate(profile.calibration.certificate, profile)) {
+    throw new Error("A pontozás csak emberileg jóváhagyott, profilhoz kötött kalibrációs tanúsítvánnyal engedélyezett.");
+  }
+  if (assessment?.profile?.id !== profile.id || assessment?.profile?.version !== profile.version) {
+    throw new Error("Az értékelés és a kalibrált pontozási profil verziója nem egyezik.");
+  }
+  if (assessment.coverage?.complete !== true || assessment.status === "incomplete") {
+    throw new Error("Hiányos értékelés nem pontozható.");
+  }
+  const scoring = profile.parameters?.scoring;
+  if (!isRecord(scoring) || scoring.baseScore !== 100 || !isRecord(scoring.severityPenalties)) {
+    throw new TypeError("A pontozási profilnak 100 pontos alapot és severityPenalties táblát kell tartalmaznia.");
+  }
+  const penalties = scoring.severityPenalties;
+  for (const severity of ["critical", "high", "medium", "low", "info"]) {
+    if (!Number.isFinite(penalties[severity]) || penalties[severity] < 0 || penalties[severity] > 100) {
+      throw new TypeError(`Érvénytelen pontlevonás: ${severity}.`);
+    }
+  }
+  if (penalties.critical !== 100) throw new TypeError("A critical finding pontlevonása kötelezően 100 pont.");
+  let totalPenalty = 0;
+  const breakdown = [];
+  for (const finding of assessment.findings ?? []) {
+    if (!["critical", "high", "medium", "low", "info"].includes(finding.severity) ||
+        !Number.isSafeInteger(finding.count) || finding.count < 0) {
+      throw new Error("Ismeretlen súlyosságú vagy nem mért finding mellett a pontszám nem számítható ki.");
+    }
+    const penalty = Math.min(100, penalties[finding.severity] * finding.count);
+    totalPenalty += penalty;
+    breakdown.push(Object.freeze({ findingId: finding.id, severity: finding.severity, count: finding.count, penalty }));
+  }
+  const score = Math.max(0, Math.min(100, 100 - totalPenalty));
+  return Object.freeze({
+    score, scoreStatus: "calculated", profileId: profile.id, profileVersion: profile.version,
+    calibrationCertificateId: profile.calibration.certificate.certificateId,
+    totalPenalty, breakdown: Object.freeze(breakdown)
+  });
+}
