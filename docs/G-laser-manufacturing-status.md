@@ -41,3 +41,7 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 - A `manufacturingExport.js` a szokásos gyártási preflight után `grbl.gcode` formátumban hívja. A négy operátori biztonsági visszaigazolás továbbra is kötelező.
 - Regresszió: `tests/grbl-laser-postprocessor.test.js`, a `test:manufacturing` script része.
 - Korlát: ez nem gépvezérlés és nem bizonyít GRBL firmware-/hardver-kompatibilitást. A tengelyirány, origin, homing, fókusz, air-assist, S-range és M-kódok tényleges gépen, felügyelet mellett validálandók. A postprocessor nem állítja, hogy a fizikai biztonsági reteszek működnek.
+
+- `js/manufacturing/postprocessors/grblGcodeValidator.js` az export után önállóan visszaolvassa a G-code-ot: modal kezdőállapot, engedélyezett parancskészlet, lézer ON/OFF sorrend, rapid mozgás, XY munkaterület, feed-rate, S-tartomány, gépi teljesítménylimit és biztonságos leállítás.
+- A `manufacturingExport.js` csak sikeres read-back után adja vissza a G-code artifactot; a `readbackValidation` bekerül az export metaadatába.
+- A `test:manufacturing` lefuttatja a postprocessor és a read-back validátor külön tesztjeit, továbbá az integrált export preflight/read-back tesztet.
