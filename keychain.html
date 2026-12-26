@@ -21,14 +21,15 @@
 <main class="app">
 <div class="workspace">
 <aside class="panel controls">
-<h2>Alak és méret</h2>
+<h2>Alak, méret és furat</h2>
+<div id="generatorParameters"></div>
+<div id="legacyGeneratorInputs" hidden>
 <label>Forma<select id="shape"><option value="rounded">Lekerekített téglalap</option><option value="rectangle">Szögletes téglalap</option><option value="pill">Kapszula</option><option value="circle">Kör</option><option value="ellipse">Ellipszis</option><option value="hexagon">Hatszög</option><option value="octagon">Nyolcszög</option><option value="shield">Pajzs</option><option value="tag">Címke, levágott sarokkal</option><option value="diamond">Rombusz</option><option value="star">Ötágú csillag</option></select></label>
-<div class="pair"><label>Szélesség (mm)<input id="width" type="number" min="25" max="100" value="60"></label><label>Magasság (mm)<input id="height" type="number" min="18" max="70" value="28"></label></div>
-<div class="pair"><label>Alapvastagság (mm)<input id="thickness" type="number" min="2" max="8" step=".2" value="3"></label><label>Összes felirat Z-magassága (mm)<input id="relief" type="number" min=".4" max="3" step=".1" value="1"></label></div>
-<h2>Furat pozíciója</h2>
-<label class="check"><input id="showHole" type="checkbox" checked> Kulcskarikának való furat</label>
-<div class="pair"><label>Vízszintes pozíció<div class="range-input-row"><input id="holeX" type="range" min="-80" max="80" step="1" value="-60"><input id="holeXNumber" type="number" min="-80" max="80" step="1" value="-60" aria-label="Furat vízszintes pozíciója pontosan"></div></label><label>Függőleges pozíció<div class="range-input-row"><input id="holeY" type="range" min="-80" max="80" step="1" value="0"><input id="holeYNumber" type="number" min="-80" max="80" step="1" value="0" aria-label="Furat függőleges pozíciója pontosan"></div></label></div>
-<label>Furat átmérő (mm)<input id="holeDiameter" type="number" min="3" max="10" step=".5" value="6.2"></label>
+<input id="width" type="number" min="25" max="100" value="60"><input id="height" type="number" min="18" max="70" value="28">
+<input id="thickness" type="number" min="2" max="8" step=".2" value="3"><input id="relief" type="number" min=".4" max="3" step=".1" value="1">
+<input id="showHole" type="checkbox" checked><input id="holeX" type="range" min="-80" max="80" step="1" value="-60"><input id="holeXNumber" type="number" min="-80" max="80" step="1" value="-60">
+<input id="holeY" type="range" min="-80" max="80" step="1" value="0"><input id="holeYNumber" type="number" min="-80" max="80" step="1" value="0"><input id="holeDiameter" type="number" min="3" max="10" step=".5" value="6.5">
+</div>
 <h2>Feliratok</h2><div id="textRows" class="text-rows"></div><button id="addText" type="button" class="secondary add-text">＋ Felirat hozzáadása</button>
 <h2>Megjelenés</h2>
 <label>Alapszín<input id="baseColor" type="color" value="#e7eaf0"></label>
