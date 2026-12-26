@@ -1040,3 +1040,14 @@ A GitHub `main` ág érintetlen marad; minden munka a `feature/multicolor-3mf` b
 - A DOM-független SVG path parser M/L/H/V/C/S/Q/T/Z parancsokat dolgoz fel; quadratic → cubic konverzióval.
 - A `deb9921` HEAD-en a M07, M06, M09, 3D generator, Laser, Platform UI és MAIS GitHub Actions workflow-k mind sikeresek.
 - Következő: DOMParser-alapú SVG dokumentumimport és az import/export round-trip bekötése; ezután a CommandBus teljes editor-integrációja.
+
+---
+
+
+## 12. Modellbontó és összeállító stúdió – új termékmodul
+
+A modellbontó önálló, moduláris eszköz a Háló és nyomtatás-előkészítés fő kategóriában. Nem új főmenü. Részletes specifikáció: `model-splitting-studio/README.md`; végrehajtási szakaszok: `model-splitting-studio/FEJLESZTESI_SZAKASZOK.md`; fájl- és kapcsolattérkép: `model-splitting-studio/FAJLMAP_ES_KAPCSOLATOK.md`.
+
+A modul F0–F12 szakaszban készül: feltárás/szerződések; import és mesh-diagnosztika; geometriai elemzés; régiókijelölés/manuális eszközök; automatikus geometriai bontás; színalapú/kombinált bontás; illesztőmotor; anyag-/gép-/illesztéskalibráció; assembly/Exploded View; gyárthatósági optimalizálás; UI-integráció; export és külső gyártási elfogadás; stabilizálás.
+
+A bontómotor több algoritmuscsaládot használ, AI nélkül is működő determinisztikus alapfolyamattal. Az illesztési hézagot nem univerzális konstansból számítja: külön csap-/furatkorrekciót, anyag- és gépprofilt, valamint valós próbatest-kalibrációt alkalmaz. A színalapú bontás elsődleges mód, nem csupán geometriai kiegészítés. A fejlesztés státusza egyelőre specifikáció.
