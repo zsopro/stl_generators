@@ -139,3 +139,30 @@ A forráság HEAD-jén (commit `d39de5ca174296ce666fbc4d5b7f6f407ce3d150`) a Git
 A M07 Vector Engine, M14 browser/manufacturing acceptance és Laser vector editor munkafolyamatok az ellenőrzés pillanatában még futottak. Ezek eredménye nem tekinthető sikeresnek vagy sikertelennek, amíg le nem zárulnak.
 
 Ezek a zöld CI-futások a meglévő platform regressziós alapállapotát igazolják, nem a modellbontó funkcióit. A modellbontóhoz tartozó célzott unit/contract/integration tesztek még nem léteznek, ezért F0 ettől még nem zárható le.
+
+
+## F0 adapterjavítási napló
+
+
+
+### F0 – adapterjavítások és CI-validáció (2026-12-26)
+
+**Kódban elvégzett javítások:**
+
+1. `js/studioAssetAdapters.js:createAssetFromImportedMesh()` már átadja a normál-, UV- és vertex-color puffereket a Generic Asset v1-nek. Megőrzi a háromszög-anyagindexeket, az import figyelmeztetéseit, textúra-referenciáit, az assembly-part metaadatokat és a forrás koordinátarendszer leíróit.
+2. A 0..1 közötti normalizált színcsatornákat a Generic Asset által megkövetelt 0..255 byte-tartományra alakítja; a már 0..255 tartományú csatornákat változatlanul hagyja.
+3. Az ismert forrásegységeket mm-re konvertálja (m, cm, inch, ft és mm). Ismeretlen egységnél a numerikus értéket mm-ként kezeli, de explicit figyelmeztetést és `unitAssumed` metaadatot ad. Gyártási folyamatban ezt a figyelmeztetést a felhasználó felé kötelező megjeleníteni; későbbi UI-feladat az egység megerősítése/importkorrekció.
+4. `createAssetFromThreeObject()` már megőrzi a Three.js normál-, UV- és csúcsszín-attribútumait, a többanyagú geometry group hozzárendeléseket és a group metaadatokat. A normálokat a világtranszformáció inverz-transzponált 3×3 mátrixával transzformálja; szinguláris mátrixnál hibával leáll.
+5. A `data/toolDirectory.json` katalógusban a két külön munkamód átkerült az AI 3D kategóriából a Háló kategóriába. A meglévő item ID-k változatlanok maradtak a hivatkozások kompatibilitása érdekében; a címek a tényleges feladatot nevezik meg, az AI csak opcionális segédként szerepel.
+
+**Új tesztlefedettség:**
+- Generic Asset import: normál/UV/szín/anyag/textúra-metaadat megőrzése.
+- Byte-színcsatornák változatlan megőrzése.
+- Three.js attribútum- és többanyagú group megőrzés.
+- m → mm egységkonverzió és assembly metaadat megőrzése.
+- Ismeretlen egységhez figyelmeztetés.
+
+A célzott tesztmátrix és a teljes 3D regressziós futás a GitHub Actions alatt fut. Amíg minden releváns job nem sikeres, F0 nem zárható le.
+
+**Nyitott F0-feladatok:** a valós, többobjektumos fixture-fájlok round-trip tesztje; az importált assembly hierarchiájának első osztályú Generic Asset/Assembly adaptere (jelenleg a forrás metaadat megőrződik, de nem válik automatikusan szerkeszthető közös assembly dokumentummá); viewer picking/brush API audit; a forrásvideók tényleges követelményfeldolgozása; CI hibák elhárítása.
+
