@@ -50,3 +50,8 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - A UV 0–1 tartományba normalizálódik; a jelentés tartalmazza a reziduumot, iterációkat, megfordult és degenerált UV háromszögeket.
 - Zárt felületet, több peremhurkot, nem-manifold vagy többkomponensű bemenetet a solver elutasít; ezeket előbb chartokra kell bontani.
 - Regresszió: `tests/lscm-uv-unwrap.test.js`, a `test:texture` része.
+
+## UV Inspector UI
+- `uv-inspector.html` kapott külön „LSCM konformális unwrap · disk” műveletet; a `uvInspectorStudio.js` minden mesh-re tranzakciósan futtatja a disk-LSCM-et, majd a szöghiba-auditot is megjeleníti.
+- Ha egy mesh zárt, több peremhurkos vagy több komponensű, az LSCM nem módosítja az eredeti assetet; egyértelműen visszautasítja, és a felhasználó a meglévő chart/per-face unwrap módot használhatja.
+- A mip-safe padding továbbra is szoftveres UV2 atlasz clamp és dilation ellenőrzés. Valós GPU-driver/mipmap bleeding vizsgálat és Bambu Studio textúraimport elfogadási teszt még külön célhardveres validáció.
