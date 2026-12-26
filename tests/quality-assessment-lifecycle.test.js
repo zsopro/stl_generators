@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createAssessmentResult } from "../quality_assessment_engine/core/assessmentResult.js";
 import { createAssessmentInterpretation, createAssessmentInterpreter } from "../quality_assessment_engine/core/assessmentInterpretation.js";
 import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../quality_assessment_engine/core/assessmentFeedback.js";
-import { buildAssessmentDashboardModel } from "../quality_assessment_engine/ui/assessmentDashboardModel.js";
+import { buildAssessmentDashboardModel, renderAssessmentDashboard } from "../quality_assessment_engine/ui/assessmentDashboardModel.js";
 import { createAssessmentMonitor } from "../quality_assessment_engine/core/assessmentMonitor.js";
 import { createAssessmentAdapterRegistry } from "../quality_assessment_engine/core/assessmentAdapterRegistry.js";
 
@@ -86,4 +86,19 @@ test("S6 interpreter calls only an explicitly injected provider and validates it
  assert.equal(result.provider,"mock-ai");
  assert.equal(result.model,"mock-v1");
  assert.throws(()=>createAssessmentInterpreter(),/explicit provider/);
+});
+
+test("S10 renders a generic dashboard using text nodes and explicit coverage labels",()=>{
+ class FakeElement {
+  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.textContent="";this.className="";}
+  append(...nodes){this.children.push(...nodes);}
+  setAttribute(key,value){this.attributes[key]=value;}
+ }
+ const document={createElement:tag=>new FakeElement(tag)};
+ const container={ownerDocument:document,children:[],replaceChildren(...nodes){this.children=nodes;}};
+ const model=renderAssessmentDashboard(container,assessment());
+ assert.equal(container.children.length,1);
+ assert.equal(container.children[0].attributes["aria-label"],"Quality Assessment");
+ assert.equal(model.findingCounts.high,1);
+ assert.equal(container.children[0].children.some(node=>node.className==="qae-assessment-findings"),true);
 });
