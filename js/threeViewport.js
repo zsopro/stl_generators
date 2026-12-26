@@ -337,8 +337,14 @@ export class ThreeViewport {
   setGenericAssetLods(lodSet, { distances = null } = {}) {
     if (!this.meshGroup || !this.lastGenericAsset || !this.camera) throw new Error("A Generic Asset must be rendered before attaching LOD levels.");
     if (!lodSet || lodSet.sourceAssetId !== this.lastGenericAsset.id || !Array.isArray(lodSet.levels)) throw new TypeError("LOD set does not match the currently rendered source asset.");
+    const sourceIds = new Set(this.lastGenericAsset.meshes.map(mesh => mesh.id));
+    for (const level of lodSet.levels) {
+      validateGenericAsset(level.asset);
+      for (const mesh of level.asset.meshes) if (!sourceIds.has(mesh.id)) throw new Error("LOD mesh id does not match source asset: " + mesh.id);
+    }
     if (this._activeLod && this._lodSourceGroup) {
       this.meshGroup.remove(this._activeLod);
+      for (const levelObject of this._activeLod.children) if (levelObject !== this._lodSourceGroup) levelObject.traverse(node => node.geometry?.dispose());
       while (this._lodSourceGroup.children.length) this.meshGroup.add(this._lodSourceGroup.children[0]);
     }
     const sourceGroup = new THREE.Group();
@@ -358,7 +364,6 @@ export class ThreeViewport {
     const sourceMeshes = new Map(sourceGroup.children.map(object => [object.userData.assetMeshId, object]));
     for (let levelIndex = 0; levelIndex < lodSet.levels.length; levelIndex++) {
       const level = lodSet.levels[levelIndex];
-      validateGenericAsset(level.asset);
       const group = new THREE.Group();
       group.name = String(level.id || "lod-" + (levelIndex + 1));
       for (const assetMesh of level.asset.meshes) {
@@ -434,6 +439,8 @@ export class ThreeViewport {
   updateSolidMesh(modelData, materialPreset = "pla_white", backlit = true, colorMode = "color", backlightBrightness = 30) {
     this.lastModelData = modelData;
     this.lastGenericAsset = null;
+    this._activeLod = null;
+    this._lodSourceGroup = null;
     this.lastMaterialPreset = materialPreset;
     this.lastBacklit = backlit;
     this.lastColorMode = colorMode;
