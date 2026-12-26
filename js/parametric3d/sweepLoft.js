@@ -136,13 +136,12 @@ function matchSections(sections) {
   return normalized.map(section=>({...section,rings:section.rings.map((ring,r)=>({...ring,points:resample(ring.points,counts[r])}))}));
 }
 function capTriangles(rings,ringOffsets,reverse=false) {
-  const flat=[],holeIndices=[],points=[],vertexOffsets=[];
+  const flat=[],holeIndices=[],points=[];
   if(!Array.isArray(ringOffsets)||ringOffsets.length!==rings.length)throw new TypeError("M13: every cap ring requires its own global vertex offset.");
   for(const [i,ring] of rings.entries()){
     if(i>0)holeIndices.push(points.length);
     const ringPoints=Array.isArray(ring)?ring:ring.points;
     if(!Array.isArray(ringPoints))throw new TypeError("M13: cap ring points are required.");
-    vertexOffsets.push(ringOffsets[i]);
     for(const point of ringPoints){flat.push(point[0],point[1]);points.push(point);}
   }
   const triangles=earcut(flat,holeIndices,2),result=[];
