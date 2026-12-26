@@ -93,6 +93,6 @@ test("3MF import accepts mixed explicit and default face materials", async ({ pa
   await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
   await expect(page.locator("#modelInfo")).toContainText("mixed-materials.3mf");
   await expect(page.locator("#status")).toContainText("Import sikeres");
-  await expect(page.locator("#status")).toContainText("1 anyag/szín");
+  await expect(page.locator("#status")).toContainText("1 használt anyag/szín");
   await expect(page.locator("#viewer canvas")).toBeAttached();
 });
