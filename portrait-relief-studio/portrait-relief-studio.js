@@ -356,7 +356,7 @@ async function render({ useWorker = true } = {}) {
   try {
     const cropped = getCroppedImage();
     ensureMasks(cropped.width,cropped.height);
-    const effectiveMask=createEffectiveMask(cropped.width,cropped.height);
+    const effectiveMask=createEffectiveMask(cropped.width,cropped.height);\n    const featureGeometryKey=makeMaskGeometryKey(cropped.width,cropped.height);\n    if(state.featureProtectionMap && state.featureProtectionGeometryKey!==featureGeometryKey){\n      state.featureProtectionMap=buildPortraitFeatureProtectionMap(cropped);\n      state.featureProtectionGeometryKey=featureGeometryKey;\n    }
     const depthSettings = {
       depthMm:state.depthMm,
       invertDepth:state.invertDepth,
@@ -429,7 +429,7 @@ $("autoReferenceQuality").addEventListener("click",()=>{
     const source=getCroppedImage();
     const recommendation=recommendPortraitReferenceSettings(source);\n    const featureProtectionMap=buildPortraitFeatureProtectionMap(source);
     mutate("Referencia-minőségű automatikus beállítás",()=>{
-      Object.assign(state,recommendation.settings);\n      state.featureProtectionMap=featureProtectionMap;\n      state.detailProtection=82;
+      Object.assign(state,recommendation.settings);\n      state.featureProtectionMap=featureProtectionMap;\n      state.featureProtectionGeometryKey=makeMaskGeometryKey(source.width,source.height);\n      state.detailProtection=82;
       syncControls();
     });
     const warningText=recommendation.warnings.length?" Figyelem: "+recommendation.warnings.join(" "):"";
