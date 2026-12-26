@@ -94,7 +94,7 @@ export function growFaceRegion(topology, seedFaces, options={}) {
   const queue=[];for(const s of seeds){distance[s]=0;heapPush(queue,{i:s,d:0});}
   const selected=new Set(seeds),stopReasons={};
   while(queue.length){
-    const current=heapPop(queue),face=topology.faces[current.i];
+    const current=heapPop(queue);if(current.d!==distance[current.i]||selected.has(current.i)&&!seeds.includes(current.i))continue;selected.add(current.i);const face=topology.faces[current.i];
     for(const ni of topology.neighbors[current.i]){
       if(selected.has(ni))continue;
       const next=topology.faces[ni],angle=Math.acos(Math.max(-1,Math.min(1,dot(face.normal,next.normal))));
@@ -104,7 +104,7 @@ export function growFaceRegion(topology, seedFaces, options={}) {
       if(allowedMaterials&&!allowedMaterials.has(next.material)){stopReasons.materialFilter=(stopReasons.materialFilter||0)+1;continue;}
       const d=current.d+norm(sub(face.centroid,next.centroid));
       if(d>maxDistance){stopReasons.distance=(stopReasons.distance||0)+1;continue;}
-      distance[ni]=d;selected.add(ni);heapPush(queue,{i:ni,d});
+      if(d<distance[ni]){distance[ni]=d;heapPush(queue,{i:ni,d});}
     }
   }
   return {faces:[...selected].sort((a,b)=>a-b),seedFaces:seeds,stopReasons};
