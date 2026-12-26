@@ -174,9 +174,9 @@ export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
   };
   const xmlEscape=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
   const colorList=materials.length?materials:[{id:"default",name:"Default",baseColor:[.75,.78,.82,1]}];
-  const baseMaterials=`<basematerials id="1">${colorList.map(item=>`<base name="${xmlEscape(item.name||item.id)}" displaycolor="#${toHex(item)}"/>`).join("")}</basematerials>`;
+  const baseMaterials=`<basematerials id="2">${colorList.map(item=>`<base name="${xmlEscape(item.name||item.id)}" displaycolor="#${toHex(item)}"/>`).join("")}</basematerials>`;
   const objects=[],buildItems=[];
-  let objectId=2,totalTriangles=0;
+  let objectId=1,totalTriangles=0;
   for(const component of components){
     const geometry=component.geometry||geometries.get(String(component.geometryId||""));
     if(!geometry?.positions?.length||!geometry?.indices?.length)continue;
@@ -206,9 +206,9 @@ export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
       else if(partMaterialIds)materialIndex=materialIds.get(String(partMaterialIds[i/3]))??0;
       else if(fallbackMaterial!==undefined)materialIndex=fallbackMaterial;
       if(!Number.isInteger(materialIndex)||materialIndex<0||materialIndex>=colorList.length)materialIndex=0;
-      triangles.push(`<triangle v1="${a}" v2="${b}" v3="${d}" pid="1" p1="${materialIndex}"/>`);
+      triangles.push(`<triangle v1="${a}" v2="${b}" v3="${d}" pid="2" p1="${materialIndex}"/>`);
     }
-    const id=objectId++;
+    const id=objectId;objectId+=2;
     objects.push(`<object id="${id}" name="${xmlEscape(component.name)}" type="model" pid="1"><mesh><vertices>${vertices.join("")}</vertices><triangles>${triangles.join("")}</triangles></mesh></object>`);
     buildItems.push(`<item objectid="${id}"/>`);
     totalTriangles+=triangles.length;
