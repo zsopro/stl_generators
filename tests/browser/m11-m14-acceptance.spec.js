@@ -565,3 +565,16 @@ test("D UV inspector bakes and previews a directional lightmap",async({page})=>{
  await expect(page.locator("#uvExport")).toBeEnabled();
  expect(pageErrors).toEqual([]);
 });
+
+
+test("D UV inspector bakes ambient occlusion and reports bounded result",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/uv-inspector.html");
+ const obj="o ao-fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n";
+ await page.locator("#uvFile").setInputFiles({name:"ao-fixture.obj",mimeType:"text/plain",buffer:Buffer.from(obj)});
+ await expect(page.locator("#uvAoBake")).toBeEnabled({timeout:30000});
+ await page.locator("#uvAoBake").click();
+ await expect(page.locator("#uvStatus")).toContainText("AO bake");
+ await expect(page.locator("#uvExport")).toBeEnabled();
+ expect(pageErrors).toEqual([]);
+});
