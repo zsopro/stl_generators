@@ -173,7 +173,8 @@ function buildSolid(layers,metadata={}) {
       const ringIndices=group.ringIds.map(id=>ringIndex.get(id));
       if(ringIndices.some(index=>index===undefined))throw new Error("M13: cap group references a missing ring.");
       const capRings=ringIndices.map(index=>layers[layerIndex].rings[index]);
-      const offset=base+ringIndices.reduce((sum,index)=>sum+counts.slice(0,index).reduce((a,b)=>a+b,0),0);
+      const firstRingIndex=Math.min(...ringIndices);
+      const offset=base+counts.slice(0,firstRingIndex).reduce((a,b)=>a+b,0);
       indices.push(...capTriangles(capRings,offset,reverse));
     }
   }
