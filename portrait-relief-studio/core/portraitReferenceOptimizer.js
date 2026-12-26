@@ -130,3 +130,39 @@ export function recommendPortraitReferenceSettings(image, options = {}) {
     }
   });
 }
+
+
+/**
+ * Képi részletvédő térkép Sobel-gradiensből.
+ * Nem arcfelismerés: szem-, száj-, haj- és ruhaszélekhez hasonló éleket véd,
+ * de nem állítja, hogy anatómiai arcpontokat azonosított.
+ */
+export function buildPortraitFeatureProtectionMap(image, { threshold = 10, strength = 1 } = {}) {
+  if (!image || !Number.isInteger(image.width) || !Number.isInteger(image.height) ||
+      image.width < 1 || image.height < 1 || !ArrayBuffer.isView(image.data) ||
+      image.data.length !== image.width * image.height * 4) {
+    throw new TypeError("Érvénytelen RGBA kép a részletvédő térképhez.");
+  }
+  const { width, height } = image;
+  const output = new Uint8Array(width * height);
+  if (width < 3 || height < 3) return output;
+  const minGradient = clamp(threshold, 0, 100);
+  const gain = clamp(strength, 0, 3);
+  const gray = new Float32Array(width * height);
+  for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+    gray[p] = image.data[i + 3] < 16 ? 0 : luminance(image.data[i], image.data[i + 1], image.data[i + 2]);
+  }
+  for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+    const p = y * width + x;
+    if (image.data[p * 4 + 3] < 16) continue;
+    const a=gray[p-width-1],b=gray[p-width],c=gray[p-width+1];
+    const d=gray[p-1],e=gray[p+1];
+    const g=gray[p+width-1],h=gray[p+width],i=gray[p+width+1];
+    const gx=(-a+c)-2*d+2*e-g+i;
+    const gy=(-a-2*b-c)+(g+2*h+i);
+    const magnitude=Math.hypot(gx,gy)/4;
+    const normalized=clamp((magnitude-minGradient)/42,0,1);
+    output[p]=Math.round(255*Math.pow(normalized,0.72)*Math.min(1,gain));
+  }
+  return output;
+}
