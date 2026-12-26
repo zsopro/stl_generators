@@ -49,6 +49,15 @@ test("texture and conversion additions are catalogued under the correct categori
   }
 });
 
+test("UV diagnostics is a live Textures tool with a real browser page", () => {
+  const item = categories.get("textures")?.items.find((entry) => entry.id === "uv-tools");
+  assert.ok(item);
+  assert.equal(item.status, "live");
+  assert.equal(item.href, "uv-inspector.html");
+  assert.match(read("../uv-inspector.html"), /uvInspectorStudio\.js/);
+  assert.match(read("../js/texture/uvToolkit.js"), /analyzeUvLayout/);
+});
+
 test("new categories and tools have English labels in catalog-driven views", () => {
   const sources = [
     read("../js/toolDirectory.js"),
