@@ -20,7 +20,7 @@ function importModelInBackground(file){
    const message=event.data||{};if(message.id!==id)return;
    if(message.type==="progress"){
     const detail=message.detail?" · "+message.detail:"";
-    status("Háttérimport · "+message.progress+"% · "+message.stage+detail,"ms-progress");
+    status("Háttérimport · "+message.stage+detail,"ms-progress");
    }else if(message.type==="result"){finish();resolve(message.result);}
    else if(message.type==="error"){finish();reject(new Error(message.message));}
   };
