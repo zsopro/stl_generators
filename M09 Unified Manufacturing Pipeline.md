@@ -113,3 +113,9 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - 2026-12-20: a M09 Node tesztcsomag 23/23 sikeres, a M09 modulok szintaxisellenőrzése sikeres, a M14 Chromium Playwright csomag 8/8 sikeres. A Pages build/deployment is sikeres.
 - A böngészős E2E lefedi a Lézer Studio panel gyorselérését, a több gép-/anyagprofil kezelését, preflightot, toolpath JSON/SVG letöltést, valamint a 3D panel profilmentését, preflightját és STL/3MF letöltését.
 - A manuális slicer- és fizikai géppróba továbbra is külön elfogadási kapu; ezt automatizált CI nem helyettesíti.
+
+## 11. Lézeres kezelői biztonsági kapu – 2026-12-26
+- A `laserManufacturingPanel.js` most a négy kezelői visszaigazolást (`enclosureClosed`, `exhaustActive`, `materialVerified`, `fireWatchReady`) a `payload.operatorSafetyConfirmation` mezőben továbbítja a közös Manufacturing Workflow validátorának.
+- A biztonsági jelölőnégyzetek változása érvényteleníti a korábbi preflightot; export előtt a rendszer újraellenőrzi a forrás hash-t, gép-/anyagprofilt és a visszaigazolások változatlanságát.
+- A M14 Playwright teszt először üres biztonsági listával próbál exportálni, ellenőrzi a blokkolást, majd mind a négy visszaigazolás után ellenőrzi a sikeres preflightot és exportot.
+- A jelölések kézi kezelői visszaigazolások, nem gépszenzorok. A szoftver nem vezérli a fizikai lézer biztonsági reteszeit, burkolatát, elszívását vagy tűzvédelmét.

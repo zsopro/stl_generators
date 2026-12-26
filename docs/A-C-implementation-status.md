@@ -82,3 +82,16 @@ A CI zöld státusza csak az adott workflow által ténylegesen lefuttatott tesz
 - `rasterizeTextToRgba()` és `buildTextReliefAsset()`: Canvas-alapú, több soros szöveget rasterizál átlátszó háttérrel, majd ugyanazon relief és Generic Asset pipeline-on hozza létre a 3D modellt.
 - A logó ugyanazon RGBA útvonalon dolgozható fel; a színes forrás képe luminancia-alapú mélységgé alakul. Ez jelenleg monokróm geometriai relief, nem automatikus, többanyagú színes 3MF.
 - A modul Node unit tesztet és M14 valós böngészős elfogadási tesztet kapott. A szöveg és logó import→mesh→validáció útvonalat ellenőrzi.
+
+## F – SVG/logó → 3D bővítés (2026-12-26)
+- `rasterizeSvgToRgba()`: önálló SVG dokumentumot raszterizál a közös RGBA útvonalra; DTD/entity, script, aktív tartalom, beágyazott kép és külső hivatkozás tiltott.
+- `buildSvgReliefAsset()`: SVG → alpha-maszkos, mm-alapú, zárt Generic Asset relief. Ugyanazt a mesh- és QAE-útvonalat használja, mint a képes és szöveges dombormű.
+- M14 Chromium teszt ellenőrzi a képes, többsoros szöveges és SVG-alapú assetet, valamint a script és külső képforrás elutasítását.
+- Korlát: ez monokróm geometriai relief; automatikus színes többanyagú 3MF, SVG extrudált kontúrok és ívelt szöveg még nem része ennek az adapternek.
+
+## T14 – friss elfogadási lefedettség
+- Háttérszálas STL import, import progress, desktop/tablet/mobile viewport és diagnosztikai indítás.
+- Generátor paraméterséma feltételes mezőinek böngészős ellenőrzése.
+- Kép/szöveg/SVG relief generálás és SVG aktív tartalom szűrés.
+- Lézeres gyártás: hiányzó kezelői biztonsági visszaigazolások blokkolják az exportot; a négy visszaigazolás után preflight és SVG/toolpath export.
+- A CI futások az aktuális fejlesztési commitokra várakozó állapotban vannak; zöld eredményt csak ténylegesen befejezett workflow után lehet kijelenteni.

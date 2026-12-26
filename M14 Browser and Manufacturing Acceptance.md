@@ -14,3 +14,11 @@ A friss M11–M13 fejlesztési kör a korábbi korlátozásokat ténylegesen bő
 - Unit: M11 többgyűrűs regenerátor; M12 midpoint/ΔX/ΔY/angle/point-on-line/symmetry; M13 eltérő forrásprofilú Loft integráció.
 
 A CI eredményeket a friss commitokra kell ellenőrizni; a korábbi 11/11 M14 eredmény nem bizonyítja az új tesztek sikerét. A fizikai Android-eszközös tapintási teszt, a Bambu Studio próbaszeletelés és a tényleges nyomtatás továbbra is külső manuális elfogadási lépés.
+
+## 2026-12-26 – T14 kiterjesztett elfogadási csomag
+A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chromium tesztekkel:
+- Import workspace: bináris STL betöltése Web Workerrel, progress régió lezárása, diagnosztika indítása, 1440/1024/390 px viewport ellenőrzés.
+- Generátor UI: a dombormű `twoSided` beállítása elrejti a `mirrorBack` mezőt; a callback csak validált értékeket kap.
+- Kép/szöveg/SVG: háromféle relief asset létrehozása, mm egység és validált mesh ellenőrzése; script és külső SVG-képforrás elutasítása.
+- Lézer: hiányzó kezelői biztonsági visszaigazolásnál export blokkolása, mind a négy visszaigazolás után sikeres preflight és fájlexport.
+- A CI futások az aktuális fejlesztési commitokra elindultak, de a jelen dokumentum frissítésekor még várakozó állapotúak. A fizikai géppróba, Bambu Studio próbaszeletelés és Android érintéses teszt továbbra is manuális elfogadási kapu.
