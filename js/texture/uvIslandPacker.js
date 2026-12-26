@@ -78,7 +78,7 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
  }
  return Object.freeze({mesh:Object.freeze({...mesh,positions,indices,uvs,normals,vertexColors}),report:Object.freeze({
   islandCount:islands.length,sourceVertexCount:vertexCount,outputVertexCount:positions.length/3,triangleCount:indices.length/3,
-  padding,scale:low,packed:true,atlasBounds:{minU:0,minV:0,maxU:1,maxV:1},
+  padding,scale:low,packed:true,atlasBounds:{minU:Math.min(...uvs.filter((_,i)=>i%2===0)),minV:Math.min(...uvs.filter((_,i)=>i%2===1)),maxU:Math.max(...uvs.filter((_,i)=>i%2===0)),maxV:Math.max(...uvs.filter((_,i)=>i%2===1))},
   limitations:["Existing UV islands are packed; this function does not generate UVs for meshes without UV0.","Axis-aligned bounding rectangles are used, so packing efficiency may be lower than rotated polygon packing.","Disconnected islands are vertex-split; vertex/normal/color attributes are duplicated at island boundaries."]
  })});
 }
