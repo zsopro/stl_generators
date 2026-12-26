@@ -16,7 +16,7 @@ function statusFor(results, failed) {
 }
 
 export async function runAssessment(request = {}, { profileRegistry, monitor, adapterRegistry } = {}) {
-  if (monitor !== undefined && typeof monitor?.record !== "function") throw new TypeError("A QAE monitor record() függvénye szükséges.");
+  if (monitor != null && typeof monitor?.record !== "function") throw new TypeError("A QAE monitor record() függvénye szükséges.");
   const finish = result => { if (monitor) { try { monitor.record(result); } catch { /* Monitoring failure must not change the assessment. */ } } return result; };
   let effectiveRequest = request;
   if ((!Array.isArray(request.checks) || request.checks.length === 0) && Array.isArray(request.adapters) && request.adapters.length) {
