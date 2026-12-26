@@ -45,8 +45,8 @@ test("CAD formats remain explicitly planned until a B-rep kernel is integrated",
 test("content detection recognizes GLB, PLY, OBJ and glTF independently of extension", async () => {
   const { detectMeshFormatFromContent } = await import("../js/conversion/formatRegistry.js");
   assert.equal(detectMeshFormatFromContent(Uint8Array.from([0x67,0x6c,0x54,0x46]), "wrong.obj"), "glb");
-  assert.equal(detectMeshFormatFromContent(new TextEncoder().encode("ply\\nformat ascii 1.0\\nelement vertex 0\\n"), "x.stl"), "ply");
-  assert.equal(detectMeshFormatFromContent(new TextEncoder().encode("v 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3\\n"), "x.ply"), "obj");
+  assert.equal(detectMeshFormatFromContent(new TextEncoder().encode("ply\nformat ascii 1.0\nelement vertex 0\n"), "x.stl"), "ply");
+  assert.equal(detectMeshFormatFromContent(new TextEncoder().encode("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"), "x.ply"), "obj");
   assert.equal(detectMeshFormatFromContent(new TextEncoder().encode('{"asset":{"version":"2.0"},"scenes":[]}'), "x.obj"), "gltf");
 });
 
