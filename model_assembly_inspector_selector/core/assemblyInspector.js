@@ -63,9 +63,12 @@ function splitConnectedComponents(mesh) {
   });
 }
 function meshComponent(mesh,id,name) {
-  return {id,name,geometry:{positions:mesh.positions,indices:mesh.indices},bounds:mesh.bounds,
-    vertexCount:mesh.vertexCount,triangleCount:mesh.triangleCount,
-    materialIds:(mesh.materials||[]).map((_,i)=>String(i)),metadata:{sourceFormat:mesh.format,vertexColors:mesh.vertexColors||null,uvs:mesh.uvs||null,normals:mesh.normals||null,triangleMaterials:mesh.triangleMaterials||null}};
+  return {id,name,kind:"mesh",selectable:true,
+    geometry:{positions:mesh.positions,indices:mesh.indices,normals:mesh.normals||null,uvs:mesh.uvs||null,colors:mesh.vertexColors||null},
+    bounds:mesh.bounds,vertexCount:mesh.vertexCount,triangleCount:mesh.triangleCount,
+    materialIds:(mesh.materials||[]).map((_,i)=>String(i)),
+    metadata:{sourceFormat:mesh.format,vertexColors:mesh.vertexColors||null,uvs:mesh.uvs||null,normals:mesh.normals||null,
+      triangleMaterials:mesh.triangleMaterials||null,triangleMaterialIndices:mesh.triangleMaterials||null}};
 }
 export async function inspectAssembly(file, options={}) {
   if(!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
