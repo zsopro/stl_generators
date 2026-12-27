@@ -35,3 +35,18 @@ A hitelesítés beállítás hiányában fail-closed módon 503 választ ad. Hib
 A mostani megoldás egyetlen adminfiókhoz készült, a kért átmeneti felhasználónév/jelszó belépés megtartásával. Nincs többfelhasználós szerepkör, jelszócsere UI, tartós brute-force rate limit vagy központi session revocation. Ezek külön biztonsági munkacsomagban szigoríthatók. A rate limitet lehetőleg a deployment platform/WAF szintjén is be kell kapcsolni.
 
 A böngészőben tárolt IndexedDB tanulási adatok nem kerülnek automatikusan a szerverre; a szerveroldali belépés az adminoldalhoz való hozzáférést védi, nem jelent többeszközös szinkront vagy központi adatmentést.
+
+
+## GitHub Pages admin előnézet (2026-12-27)
+
+A `.github/workflows/phr-admin-pages.yml` workflow a `feature/multicolor-3mf` ágról külön GitHub Pages előnézetet telepít. Csak a `photo-restoration-studio/` könyvtár kerül a Pages artifactba; a teljes repo nem.
+
+Várható oldal:
+`https://zsopro.github.io/stl_generators/photo-restoration-studio/admin/diagnostic-validation.html`
+
+Egyszeri GitHub-beállítás:
+1. Repository → Settings → Pages.
+2. Build and deployment → Source: **GitHub Actions**.
+3. Actions fülön a **PHR Admin GitHub Pages Preview** workflow kézi indítása is elérhető (`workflow_dispatch`), a push automatikusan indítja.
+
+**Fontos korlát:** ez statikus UI-előnézet. A GitHub Pages nem futtatja a `/api/phr-admin/auth` Node.js végpontot, így az admin belépés, az IndexedDB-s tanulási munkafolyamat és az adatkezelő funkciók ezen a címen nem aktiválhatók. A felület ezt egyértelműen jelzi, és nem kínál kliensoldali jelszókerülőt. A tényleges admin használathoz a statikus oldallal azonos origin mögött vagy megfelelően konfigurált API URL-lel HTTPS-es serverless/backend szolgáltatás kell; a három `PHR_ADMIN_*` secret kizárólag annak szerveroldali környezetében állítható be.
