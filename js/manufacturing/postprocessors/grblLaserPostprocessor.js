@@ -33,7 +33,7 @@ function validateInputs({job,document,toolpaths,machineProfile,sMax}){
   const object=objects.get(raster.objectId),operation={...(object?.operation||{}),...(operations.get(raster.objectId)||{})};
   const width=Number(raster.width),height=Number(raster.height),pixels=raster.pixels??raster.data;
   if(!object)errors.push("Missing source object for raster "+raster.objectId+".");
-  if(operation.mode!=="image")errors.push("Raster toolpath requires image operation mode for "+raster.objectId+".");
+  if(operation.mode!=="image"&&!(operation.mode==="line"&&["image","text"].includes(raster.sourceType)))errors.push("Raster toolpath requires image operation mode or a rasterized image/text source for "+raster.objectId+".");
   if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>200000)errors.push("Invalid raster pixel dimensions for "+raster.objectId+".");
   const pixelsTyped=pixels instanceof Uint8Array||pixels instanceof Uint8ClampedArray,pixelsArray=Array.isArray(pixels)&&pixels.every(value=>Number.isInteger(value)&&value>=0&&value<=255);
   if((!pixelsTyped&&!pixelsArray)||(pixels.length!==width*height&&pixels.length!==width*height*4))errors.push("Raster pixels must contain 8-bit grayscale or RGBA channels with matching dimensions.");
