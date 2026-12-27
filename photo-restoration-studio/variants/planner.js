@@ -2,6 +2,7 @@
 import { cloneImage } from "../core/contracts.js";
 import { normalizeTone, colorizeHeuristic } from "../processing/classical.js";
 import { denoiseBilateral, sharpenEdgeAware } from "../processing/classicalAdvanced.js";
+import { enhanceLocalContrast } from "../processing/localContrast.js";
 import { detectDamageClasses } from "../analysis/damageDetectors.js";
 import { repairMaskedLocal } from "../processing/localRepair.js";
 import { protectRegions } from "../processing/maskOps.js";
@@ -12,9 +13,9 @@ import { repairWithSourcePatches } from "../processing/patchRepair.js";
 import { filterDamageComponents } from "../analysis/damageComponents.js";
 
 const PROFILES = [
-  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.02, denoise:.22, sharpen:.12, tone:.28, includeCreases:false },
-  { id:"B", label:"Kiegyensúlyozott", description:"Erősebb karc- és foltjelöltek óvatos helyi javítása, enyhe zajcsökkentéssel.", threshold:118, radius:3, maxMaskedRatio:.025, denoise:.34, sharpen:.18, tone:.42, includeCreases:false },
-  { id:"C", label:"Részletes", description:"Érzékenyebb sérülésjelölés és erősebb, de területkorlátos helyi javítás.", threshold:82, radius:4, maxMaskedRatio:.04, denoise:.44, sharpen:.24, tone:.55, includeCreases:true }
+  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.02, denoise:.38, denoiseRadius:2, sharpen:.2, localContrast:.16, tone:.42, includeCreases:false },
+  { id:"B", label:"Kiegyensúlyozott", description:"Erősebb karc- és foltjelöltek óvatos helyi javítása, enyhe zajcsökkentéssel.", threshold:118, radius:3, maxMaskedRatio:.025, denoise:.55, denoiseRadius:2, sharpen:.32, localContrast:.28, tone:.58, includeCreases:false },
+  { id:"C", label:"Részletes", description:"Érzékenyebb sérülésjelölés és erősebb, de területkorlátos helyi javítás.", threshold:82, radius:4, maxMaskedRatio:.04, denoise:.68, denoiseRadius:3, sharpen:.42, localContrast:.4, tone:.72, includeCreases:true }
 ];
 
 function countMask(mask){let n=0;for(const v of mask.data)if(v>0)n++;return n;}
@@ -58,12 +59,13 @@ export function createVariants(source,options={}){
       if(repair.accepted)image=repair.image;
     }
     if(options.detail!==false){
-      const filtered=denoiseBilateral(image,1,1.25,28,profile.denoise);
-      image=blend(image,filtered,.72);
-      if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,7,1);
+      const filtered=denoiseBilateral(image,profile.denoiseRadius,1.55,32,profile.denoise);
+      image=blend(image,filtered,.82);
+      image=enhanceLocalContrast(image,{radius:6,amount:profile.localContrast,limit:30});
+      if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,5,1);
     }
-    // A restrained tonal adjustment is secondary; it is never the claimed repair.
-    if(options.toneEnhance!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.72);
+    // Global tonal stretch plus local contrast are separate, deterministic operators.
+    if(options.toneEnhance!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.82);
     let colorization=null;
     if(options.colorize&&options.colorMasks){colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;}
     else if(options.colorize){image=colorizeHeuristic(image,options.colorStrength??.28);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
