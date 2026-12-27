@@ -54,8 +54,8 @@ test("reports unsupported hatch edge boundaries instead of silently dropping the
 });
 
 test("does not guess missing or unitless DXF drawing units",()=>{
- const unitless=dxf.replace('"70","4"','"70","0"');
+ const unitless=dxf.replace("$INSUNITS\\n70\\n4","$INSUNITS\\n70\\n0");
  assert.throws(()=>convertDxfToSvg(unitless),/nem támogatott/);
- const missing=dxf.replace('"9","$INSUNITS","70","4",','');
+ const missing=dxf.replace("$INSUNITS\\n70\\n4\\n","");
  assert.throws(()=>convertDxfToSvg(missing),/nem támogatott/);
 });
