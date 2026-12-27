@@ -224,3 +224,16 @@ test("M09 binary STL readback validates triangle structure and rejects truncatio
  const degenerate=new ArrayBuffer(134),degenerateView=new DataView(degenerate);degenerateView.setUint32(80,1,true);
  await assert.rejects(()=>validateBinarySTLBlob(new Blob([degenerate])),/degenerate/);
 });
+
+test("M09 laser preflight blocks raster power above material limits and malformed/out-of-bounds extents",()=>{
+ const job={...laserJob(),operations:[{objectIds:["image-1"],settings:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
+ const document={...laserDocument(),objects:[{id:"image-1",name:"Raster",operation:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
+ const raster={objectId:"image-1",width:2,height:2,dataUrl:"data:image/png;base64,AA==",x:395,y:10,w:10,h:2,speed:600,power:60,passes:1,direction:"both"};
+ const payload={document,toolpaths:{paths:[],rasters:[raster]},sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}};
+ const result=validateManufacturingPackage({job,machineProfile:laserMachine(),materialProfile:{...laserMaterial(),maxPowerPercent:30},payload});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(item=>item.code==="laser.raster-power-limit"));
+ assert.ok(result.errors.some(item=>item.code==="laser.raster-out-of-bounds"));
+ const malformed=validateManufacturingPackage({job,machineProfile:laserMachine(),materialProfile:laserMaterial(),payload:{...payload,toolpaths:{paths:[],rasters:[{...raster,x:"not-a-number",power:40}]}}});
+ assert.ok(malformed.errors.some(item=>item.code==="laser.raster-bounds-invalid"));
+});
