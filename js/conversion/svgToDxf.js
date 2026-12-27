@@ -157,11 +157,11 @@ export function validateDxf(content,analysis){
   }else if(item.type==="HATCH"){
    const xs=[],ys=[];let collecting=false,pendingX=null;
    for(const [code,value] of item.pairs){
-    if(code===92){collecting=false;pendingX=null;}
-    else if(code===93){collecting=true;pendingX=null;}
-    else if(code===97){collecting=false;pendingX=null;}
-    else if(collecting&&code===10)pendingX=Number(value);
-    else if(collecting&&code===20&&pendingX!==null){xs.push(pendingX);ys.push(Number(value));pendingX=null;}
+    if(code==="92"){collecting=false;pendingX=null;}
+    else if(code==="93"){collecting=true;pendingX=null;}
+    else if(code==="97"){collecting=false;pendingX=null;}
+    else if(collecting&&code==="10")pendingX=Number(value);
+    else if(collecting&&code==="20"&&pendingX!==null){xs.push(pendingX);ys.push(Number(value));pendingX=null;}
    }
    if(xs.length<3||xs.length!==ys.length||!xs.every(finite)||!ys.every(finite))issues.push({severity:"blocking",code:"DXF_HATCH_BOUNDARY_INVALID",element:item.type,message:"A HATCH polivonalas határkontúrja hibás vagy hiányos."});
    else for(let i=0;i<xs.length;i++)outputPoints.push({x:xs[i]*MM_PER_INCH,y:analysis.heightMm-ys[i]*MM_PER_INCH});
