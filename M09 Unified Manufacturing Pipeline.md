@@ -1,6 +1,6 @@
 # M09 – Egységes gyártás-előkészítési és exportfolyamat
 
-**Állapot: M09.1–M09.5 első, tesztelhető core implementáció elkészült; M09 még NINCS lezárva.**
+**Állapot 2026-12-27: M09 core, export-readback és böngészős workflow implementálva; fizikai slicer/gépelfogadás külön kapu.**
 **Függőség: M07 Vector Engine és M08 2D/3D Geometry Integration teljes elfogadása.**
 
 ## 1. Cél
@@ -47,13 +47,13 @@ A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` 
 
 | Szakasz | Állapot |
 |---|---|
-| M09.1 Manufacturing Job v1 | Core implementálva; migráció és tartós projektmentés hátra |
-| M09.2 gép-/anyagprofilok | Core implementálva; profilkezelő UI és kompatibilitási mátrix hátra |
-| M09.3 közös validáció | Első lézer/3D validátor implementálva; falvastagság, nesting és teljes topológiai diagnosztika bővítendő |
-| M09.4 becslés | Core implementálva; slicer-adat adapter és pontosság-összehasonlítás hátra |
-| M09.5 export | SVG/toolpath JSON/STL/3MF adapterek; független export-validáció és valós postprocessor adapterek hátra |
-| M09.6 UI/workflow | workflow API elkészült; a panel és a Studio felületekbe történő bekötés hátra |
-| M09.7 kiadási kapu | unit/contract tesztek hozzáadva; E2E, mobil/desktop, fizikai géppróba hátra |
+| M09.1 Manufacturing Job v1 | Kész – verziózott schema, JSON round-trip és helyi korlátozott job-archívum |
+| M09.2 gép-/anyagprofilok | Kész – verziózott profilkönyvtár, több profil, UI és előellenőrzési frissességkapu |
+| M09.3 közös validáció | Kész alap – lézer munkaterület/toolpath, 3D zárt mesh/építési térfogat és QAE readiness; részletes falvastagság-jelentés külön QAE diagnosztika |
+| M09.4 becslés | Kész – geometriai alsókorlát és forrás-hashhez kötött külső slicer JSON-becslés; vendor-specifikus közvetlen slicer API nincs |
+| M09.5 export | Kész – SVG/toolpath JSON/STL/3MF/GRBL/Marlin adapterek, readback és artifact SHA-256 |
+| M09.6 UI/workflow | Kész – lézer és 3D Studio panel, profilkezelés, biztonsági visszaigazolás, export és job-előzmény |
+| M09.7 kiadási kapu | Automatizált unit/contract/Chromium E2E kész; kézi slicer, mobil/desktop és fizikai géppróba külön elfogadási kapu |
 
 ## 5. Biztonsági és minőségi határok
 
@@ -130,3 +130,10 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - STL export után a bináris readback ellenőrzi a fejlécet, a háromszögszámot, a fájlméretet, a véges normál-/csúcspontokat és a degenerált háromszögeket.
 - 3MF export után a böngészős DOMParseres validator ellenőrzi a ZIP/CRC, kötelező csomagfájlok, XML-hivatkozások, mesh-indexek, anyagindexek és zárt topológia épségét. SVG export után az import adapter round-trip ellenőrzést végez; a Node runtime-ban DOMParser hiányában a readback státusza deferred.
 - M14 E2E ellenőrzi a laser toolpath/SVG és a 3D STL/3MF artifactok ugyanazon feladathoz történő mentését és az export readback kaput.
+
+
+## 2026-12-27 – Slicer becslés import és forrás-azonosság
+- Új js/manufacturing/slicerEstimateAdapter.js: verziózott JSON szerződés, slicer neve/verziója, timeSeconds, filamentMassG/filamentLengthMm, opcionális materialVolumeMm3/layerCount és sourceHash.
+- A 3D gyártási becslés csak akkor fogadja el a külső slicer riportot, ha a sourceHash pontosan egyezik a jelenlegi Parametric Scene SHA-256 hashével.
+- A Parametric 3D Studio panel JSON-fájl importot ad; import után új előellenőrzés szükséges. A slicer által jelentett idő külön címkézett, nem keverjük össze a geometriai elméleti alsókorláttal.
+- Ez adapter/import szerződés, nem közvetlen PrusaSlicer/Bambu Studio/Cura automatizált szeletelőkapcsolat. A valós szeletelést továbbra is külső slicer végzi.

@@ -1063,3 +1063,8 @@ A bontómotor több algoritmuscsaládot használ, AI nélkül is működő deter
 - A Manufacturing Job v1 feladatok verziózott localStorage archívumba kerülnek; az export artifact lista ugyanazon job ID alatt frissül.
 - STL/3MF/SVG readback validáció került az export adapterbe; a 3MF és SVG DOM-alapú ellenőrzés a böngészőben fut.
 - M14 E2E ellenőrzi a laser toolpath/SVG és a 3D STL/3MF többexportos előzményeit.
+
+
+### 2026-12-27 – M09 slicer estimate adapter
+- A 3D panel forrás-hashhez kötött slicer JSON importot kapott; a külső slicer tényleges ideje külön jelenik meg a geometriai alsókorláttól.
+- Közvetlen vendor slicer API/szeletelés nincs, a forrás a felhasználó által importált slicer riport.

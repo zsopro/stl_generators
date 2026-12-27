@@ -841,3 +841,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `js/manufacturing/manufacturingJobStore.js` – verziózott helyi Manufacturing Job archívum, JSON snapshot import/export.
 - `tests/manufacturing-job-store.test.js` – mentés, frissítés, szűrés, korlátozás és snapshot regressziók.
+
+- `js/manufacturing/slicerEstimateAdapter.js` – forrás-hashhez kötött külső slicer becslés JSON adapter.
+- `tests/slicer-estimate-adapter.test.js` – schema, számérték, hash és import regressziók.

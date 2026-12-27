@@ -3,6 +3,7 @@ import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
 import {isManufacturingPreflightFresh} from "./manufacturingPreflightGuard.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
+import {parseSlicerEstimateJSON} from "./slicerEstimateAdapter.js";
 import {createManufacturingJobStore} from "./manufacturingJobStore.js";
 
 const $=id=>document.getElementById(id);
@@ -10,7 +11,7 @@ const MACHINE_KEY="stl-generators.m09.3d-machine.v1";
 const MATERIAL_KEY="stl-generators.m09.3d-material.v1";
 const profileStore=createManufacturingProfileStore();
 const jobStore=createManufacturingJobStore();
-let activeMachineProfileId=null,activeMaterialProfileId=null,machineDirty=false,materialDirty=false,latestInput=null,latestPrepared=null;
+let activeMachineProfileId=null,activeMaterialProfileId=null,machineDirty=false,materialDirty=false,latestInput=null,latestPrepared=null,slicerEstimate=null;
 const status=message=>{$("mfg3dStatus").textContent=message;};
 function renderJobHistory(){
  const target=$("mfg3dJobHistoryStatus");if(!target)return;
@@ -82,7 +83,7 @@ async function buildInput(){
  const job=createManufacturingJob({id:"3d-job-"+Date.now(),name:scene.name||"3D gyártási feladat",process:"3d-print",
   source:{type:"parametric-scene",id:sourceId,version:scene.schemaVersion,hash:sourceHash},
   machineProfile:{id:machine.id,version:machine.version},materialProfile:{id:material.id,version:material.version},operations});
- return {job,machineProfile:machine,materialProfile:material,payload:{asset,sourceId,sourceHash,layerHeightMm}};
+ return {job,machineProfile:machine,materialProfile:material,payload:{asset,sourceId,sourceHash,layerHeightMm,slicerEstimate}};
 }
 async function preflightStillFresh(input=latestInput){
  if(!input)return false;
@@ -101,8 +102,12 @@ function renderEstimate(estimate){
  const el=$("mfg3dEstimate");if(!estimate){el.textContent="Nincs becslés.";return;}
  const mass=estimate.estimatedMaterialMassG==null?"nem számítható":estimate.estimatedMaterialMassG+" g";
  const length=estimate.estimatedFilamentLengthMm==null?"nem számítható":estimate.estimatedFilamentLengthMm+" mm";
- const time=estimate.estimatedTimeLowerBoundSeconds==null?"nem számítható":Math.floor(estimate.estimatedTimeLowerBoundSeconds/60)+" perc "+estimate.estimatedTimeLowerBoundSeconds%60+" mp";
- el.textContent="Geometriai becslés · térfogat: "+estimate.solidVolumeMm3+" mm³ · filament: "+length+" · tömeg: "+mass+" · elméleti idő-alsókorlát: "+time+". A valós szeletelési idő ettől jelentősen eltérhet.";
+ const seconds=estimate.estimatedTimeSeconds??estimate.estimatedTimeLowerBoundSeconds;
+ const time=seconds==null?"nem számítható":Math.floor(seconds/60)+" perc "+seconds%60+" mp";
+ const timeLabel=estimate.estimatedTimeSeconds!=null?"Szeletelői becslés":"Elméleti idő-alsókorlát";
+ const source=estimate.slicerEstimate?" · forrás: "+estimate.slicerEstimate.source:" · geometriai modell";
+ el.textContent=(estimate.slicerEstimate?"Szeletelői becslés":"Geometriai becslés")+source+" · térfogat: "+estimate.solidVolumeMm3+" mm³ · filament: "+length+" · tömeg: "+mass+" · "+timeLabel+": "+time+".";
+
 }
 $("mfg3dSaveProfilesBtn").addEventListener("click",()=>{
  try{const machine=readMachineProfile(),material=readMaterialProfile();profileStore.saveMachineProfile(machine);profileStore.saveMaterialProfile(material);machineDirty=false;materialDirty=false;
@@ -166,6 +171,13 @@ for(const id of ["mfg3dMachineName","mfg3dBuildX","mfg3dBuildY","mfg3dBuildZ","m
 for(const id of ["mfg3dMaterialName","mfg3dFilamentDiameter","mfg3dDensity"])
  $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("A filamentprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
 $("mfg3dLayerHeight").addEventListener("input",()=>{if(latestPrepared)invalidatePreflight("A munkához tartozó rétegmagasság módosult. Futtasd újra az előellenőrzést.");});
+$("mfg3dSlicerEstimateFile")?.addEventListener("change",async event=>{
+ const file=event.target.files?.[0],target=$("mfg3dSlicerEstimateStatus");
+ if(!file){slicerEstimate=null;if(target)target.textContent="Nincs importált slicer becslés.";invalidatePreflight("A slicer becslés törölve; a geometriai alsókorlát marad.");return;}
+ try{slicerEstimate=parseSlicerEstimateJSON(await file.text());if(target)target.textContent="Betöltve: "+slicerEstimate.source+" · "+slicerEstimate.timeSeconds+" mp; forrás hash ellenőrzése az előellenőrzéskor történik.";invalidatePreflight("A slicer becslés megváltozott. Futtasd újra az előellenőrzést.");}
+ catch(error){slicerEstimate=null;if(target)target.textContent="Slicer import hiba: "+error.message;invalidatePreflight("A slicer becslés nem érvényes.");}
+});
+
 
 const openPanelButton=$("mfg3dOpenPanelBtn");
 openPanelButton?.addEventListener("click",()=>{

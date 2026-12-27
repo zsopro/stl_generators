@@ -16,7 +16,7 @@ export function createManufacturingWorkflow() {
       const estimate=input.job.process==="laser"
         ?estimateLaserManufacturing({document:input.payload.document,toolpaths:input.payload.toolpaths,
           machineProfile:input.machineProfile,operations:input.job.operations})
-        :estimate3DPrintManufacturing({asset:input.payload.asset,machineProfile:input.machineProfile,materialProfile:input.materialProfile});
+        :estimate3DPrintManufacturing({asset:input.payload.asset,machineProfile:input.machineProfile,materialProfile:input.materialProfile,slicerEstimate:input.payload.slicerEstimate||null,sourceHash:input.payload.sourceHash});
       return withAssessment(input,{status:"ready",readyForExport:true,validation,estimate,job:validation.job});
     } catch(error) {
       const report={...validation,valid:false,errors:[...validation.errors,{code:"estimate.failed",message:error.message,severity:"error",sourceId:null}]};

@@ -369,8 +369,12 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  await page.locator("#mfg3dSaveProfilesBtn").click();
  await expect(page.locator("#mfg3dMachineProfileSelect option")).toHaveCount(1);
  await expect(page.locator("#mfg3dMaterialProfileSelect option")).toHaveCount(1);
+ const sourceHash=await page.evaluate(async()=>{const scene=JSON.parse(JSON.stringify(window.parametric3DStudio.getScene()));const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(scene)));return Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");});
+ await page.locator("#mfg3dSlicerEstimateFile").setInputFiles({name:"prusa-slicer-estimate.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({schemaVersion:1,source:"PrusaSlicer 2.8",sourceHash,timeSeconds:1234,filamentMassG:5.2,filamentLengthMm:1750,layerCount:120}))});
+ await expect(page.locator("#mfg3dSlicerEstimateStatus")).toContainText("PrusaSlicer");
  await page.locator("#mfg3dPreflightBtn").click();
  await expect(page.locator("#mfg3dStatus")).toContainText("sikeres",{timeout:60000});
+ await expect(page.locator("#mfg3dEstimate")).toContainText("Szeletelői becslés");
  await expect(page.locator("#mfg3dExportBtn")).toBeEnabled();
  const downloadPromise=page.waitForEvent("download");
  await page.locator("#mfg3dExportBtn").click();
