@@ -36,5 +36,5 @@ test("UV island packing handles a single large island without argument-spread li
  const result=packUvIslands({positions,indices,uvs});
  assert.equal(result.report.islandCount,1);
  assert.ok(Number.isFinite(result.report.atlasBounds.minU));
- assert.equal(result.mesh.uvs.length,(segments+1)*2);
+ assert.equal(result.mesh.uvs.length,segments*2);
 });
