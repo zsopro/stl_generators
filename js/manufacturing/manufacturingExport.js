@@ -9,8 +9,31 @@ import { validateToolpathArtifact } from "./toolpathArtifactValidator.js";
 import { normalizeOperation } from "../vector/operationModel.js";
 import { postprocessGrblLaser } from "./postprocessors/grblLaserPostprocessor.js";
 import { validateLaserGcodeArtifact } from "./postprocessors/grblGcodeValidator.js";
+import { validateThreeMFBlob } from "../threeMFValidator.js";
+import { parseSvgToVectorObjects } from "../vector/svgImport.js";
 import { postprocessMarlinLaser } from "./postprocessors/marlinLaserPostprocessor.js";
 import { decodeGrblRasterPayloads } from "./postprocessors/grblRasterDecoder.js";
+
+export async function validateBinarySTLBlob(blob) {
+  if (!(blob instanceof Blob)) throw new TypeError("STL readback validation requires a Blob.");
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  if(bytes.length<84)throw new Error("Binary STL is shorter than its 84-byte header.");
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),triangleCount=view.getUint32(80,true);
+  if(!triangleCount)throw new Error("Binary STL contains no triangles.");
+  const expected=84+triangleCount*50;
+  if(!Number.isSafeInteger(expected)||bytes.length!==expected)throw new Error("Binary STL byte length does not match the triangle count.");
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let triangle=0;triangle<triangleCount;triangle++){
+    const offset=84+triangle*50,values=[];
+    for(let i=0;i<12;i++){const value=view.getFloat32(offset+i*4,true);if(!Number.isFinite(value))throw new Error("Binary STL contains a non-finite normal or vertex.");values.push(value);}
+    const a=values.slice(3,6),b=values.slice(6,9),c=values.slice(9,12);
+    const u=b.map((value,i)=>value-a[i]),v=c.map((value,i)=>value-a[i]);
+    const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    if(Math.hypot(...cross)<=1e-12)throw new Error("Binary STL contains a degenerate triangle.");
+    for(const point of [a,b,c])for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],point[axis]);max[axis]=Math.max(max[axis],point[axis]);}
+  }
+  return {valid:true,status:"validated",format:"binary-stl",triangleCount,bounds:{min,max},byteLength:bytes.length};
+}
 
 function safeName(value){return String(value||"manufacturing-job").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"manufacturing-job";}
 async function sha256(blob) {
@@ -65,6 +88,22 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
       const error=new Error("A visszaolvasott toolpath artifact nem érvényes: "+readbackValidation.errors.map(item=>item.message).join(" "));
       error.validation=readbackValidation;throw error;
     }
+  }
+  else if(job.process==="laser"&&format==="svg"){
+    if(typeof globalThis.DOMParser==="function"){
+      const parsed=parseSvgToVectorObjects(result.content,{layerId:"m09-export-readback"});
+      if(!parsed.objects.length)throw new Error("Az SVG export readback nem tartalmaz szerkeszthető vektorobjektumot.");
+      readbackValidation={valid:true,status:"validated",format:"svg",objectCount:parsed.objects.length};
+    }else readbackValidation={valid:null,status:"deferred",format:"svg",reason:"DOMParser is unavailable in this runtime."};
+  }
+  else if(job.process==="3d-print"&&format==="stl"){
+    readbackValidation=await validateBinarySTLBlob(result.blob);
+  }
+  else if(job.process==="3d-print"&&format==="3mf"){
+    if(typeof globalThis.DOMParser==="function"){
+      const summary=await validateThreeMFBlob(result.blob);
+      readbackValidation={valid:true,status:"validated",format:"3mf",...summary};
+    }else readbackValidation={valid:null,status:"deferred",format:"3mf",reason:"DOMParser is unavailable in this runtime."};
   }
   const artifact={format,filename:result.filename,sha256:await sha256(result.blob)};
   const recordedJob=createManufacturingJob({...job,artifacts:[...(job.artifacts||[]),artifact]});

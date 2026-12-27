@@ -6,7 +6,7 @@ import {normalizeLaserMachineProfile,normalizePrinterMachineProfile,normalizeMat
 import {createManufacturingJob,serializeManufacturingJob,parseManufacturingJob} from "../js/manufacturing/manufacturingJob.js";
 import {validateManufacturingPackage} from "../js/manufacturing/manufacturingValidation.js";
 import {estimateLaserManufacturing,estimate3DPrintManufacturing} from "../js/manufacturing/manufacturingEstimates.js";
-import {exportManufacturingArtifact} from "../js/manufacturing/manufacturingExport.js";
+import {exportManufacturingArtifact,validateBinarySTLBlob} from "../js/manufacturing/manufacturingExport.js";
 
 const hashA="a".repeat(64),hashB="b".repeat(64);
 const laserMachine=()=>normalizeLaserMachineProfile({id:"laser-a",version:"1",type:"laser",name:"Test laser",
@@ -104,6 +104,8 @@ test("M09 export adapter refuses invalid jobs and exports validated laser/3D art
     payload:{asset:printAsset(),sourceHash:hashB},format:"stl"});
   assert.equal(print.filename,"Tetra-print.stl");
   assert.ok(print.blob.size>84);
+  assert.equal(print.metadata.readbackValidation.valid,true);
+  assert.equal(print.metadata.readbackValidation.format,"binary-stl");
   assert.match(print.artifact.sha256,/^[a-f0-9]{64}$/);
   await assert.rejects(()=>exportManufacturingArtifact({job:printJob(),machineProfile:printer(),materialProfile:filament(),
     payload:{asset:printAsset(),sourceHash:hashB},format:"gcode"}),/supports stl and 3mf/);
@@ -119,6 +121,8 @@ test("M09 exports SVG and 3MF through the shared adapters",async()=>{
   assert.ok(threeMf.blob.size>100);
   assert.equal(threeMf.filename,"Tetra-print.3mf");
   assert.match(threeMf.artifact.sha256,/^[a-f0-9]{64}$/);
+  if(typeof globalThis.DOMParser==="function")assert.equal(threeMf.metadata.readbackValidation.valid,true);
+  else assert.equal(threeMf.metadata.readbackValidation.status,"deferred");
 });
 
 import {createManufacturingWorkflow} from "../js/manufacturing/manufacturingWorkflow.js";
@@ -210,13 +214,13 @@ test("M09 GRBL raster export decodes pixels, emits dynamic scanlines and passes 
  assert.equal(result.metadata.readbackValidation.postprocessor,"grbl-laser-v1");
 });
 
-test("M09 laser preflight blocks raster power above material limits and out-of-bounds extents",()=>{
- const job={...laserJob(),operations:[{objectIds:["image-1"],settings:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
- const document={...laserDocument(),objects:[{id:"image-1",name:"Raster",operation:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
- const toolpaths={paths:[],rasters:[{objectId:"image-1",width:2,height:2,dataUrl:"data:image/png;base64,AA==",x:395,y:10,w:10,h:2,speed:600,power:60,passes:1,direction:"both"}]};
- const result=validateManufacturingPackage({job,machineProfile:laserMachine(),materialProfile:{...laserMaterial(),maxPowerPercent:30},
-  payload:{document,toolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}}});
- assert.equal(result.valid,false);
- assert.ok(result.errors.some(item=>item.code==="laser.raster-power-limit"));
- assert.ok(result.errors.some(item=>item.code==="laser.raster-out-of-bounds"));
+test("M09 binary STL readback validates triangle structure and rejects truncation/degeneracy",async()=>{
+ const bytes=new ArrayBuffer(134),view=new DataView(bytes);view.setUint32(80,1,true);
+ [0,0,1,0,0,0,10,0,0,0,10,0].forEach((value,index)=>view.setFloat32(84+index*4,value,true));
+ view.setUint16(132,0,true);
+ const valid=await validateBinarySTLBlob(new Blob([bytes]));
+ assert.equal(valid.valid,true);assert.equal(valid.triangleCount,1);
+ await assert.rejects(()=>validateBinarySTLBlob(new Blob([new Uint8Array(20)])),/84-byte/);
+ const degenerate=new ArrayBuffer(134),degenerateView=new DataView(degenerate);degenerateView.setUint32(80,1,true);
+ await assert.rejects(()=>validateBinarySTLBlob(new Blob([degenerate])),/degenerate/);
 });

@@ -119,3 +119,14 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A biztonsági jelölőnégyzetek változása érvényteleníti a korábbi preflightot; export előtt a rendszer újraellenőrzi a forrás hash-t, gép-/anyagprofilt és a visszaigazolások változatlanságát.
 - A M14 Playwright teszt először üres biztonsági listával próbál exportálni, ellenőrzi a blokkolást, majd mind a négy visszaigazolás után ellenőrzi a sikeres preflightot és exportot.
 - A jelölések kézi kezelői visszaigazolások, nem gépszenzorok. A szoftver nem vezérli a fizikai lézer biztonsági reteszeit, burkolatát, elszívását vagy tűzvédelmét.
+
+
+## 2026-12-27 – M09 tartós gyártási feladat-archívum és export readback
+- Új js/manufacturing/manufacturingJobStore.js: verziózott (v1), korlátozott elemszámú böngészős localStorage archívum.
+- A lézeres és 3D panel sikeres előellenőrzéskor elmenti a Manufacturing Jobot, minden export után pedig frissíti az artifact-listát és SHA-256 metaadatokat.
+- A panel megjeleníti a mentett feladatok számát, a legutóbbi munkát és az exportok darabszámát.
+- A tároló JSON snapshot export/import, folyamat szerinti szűrés, ID-alapú frissítés, törlés és maximális rekordszám-korlát funkciókat ad.
+- A tároló böngészőprofilhoz kötött helyi archívum; nem állítjuk, hogy automatikusan felhőbe vagy más eszközre szinkronizál.
+- STL export után a bináris readback ellenőrzi a fejlécet, a háromszögszámot, a fájlméretet, a véges normál-/csúcspontokat és a degenerált háromszögeket.
+- 3MF export után a böngészős DOMParseres validator ellenőrzi a ZIP/CRC, kötelező csomagfájlok, XML-hivatkozások, mesh-indexek, anyagindexek és zárt topológia épségét. SVG export után az import adapter round-trip ellenőrzést végez; a Node runtime-ban DOMParser hiányában a readback státusza deferred.
+- M14 E2E ellenőrzi a laser toolpath/SVG és a 3D STL/3MF artifactok ugyanazon feladathoz történő mentését és az export readback kaput.

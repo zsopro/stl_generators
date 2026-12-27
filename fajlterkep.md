@@ -838,3 +838,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `js/vector/renderAdapters.js` – közös Vector render adapter szerződés, Canvas 2D és injektált Three.js renderer.
 - `tests/vector-render-adapters.test.js` – Canvas/Three.js render adapter és disposal regressziók.
+
+- `js/manufacturing/manufacturingJobStore.js` – verziózott helyi Manufacturing Job archívum, JSON snapshot import/export.
+- `tests/manufacturing-job-store.test.js` – mentés, frissítés, szűrés, korlátozás és snapshot regressziók.

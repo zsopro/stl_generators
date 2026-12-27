@@ -1057,3 +1057,9 @@ A bontómotor több algoritmuscsaládot használ, AI nélkül is működő deter
 - Elkészült a Canvas 2D és Three.js render adapter közös szerződéssel; a compoundPath lyuktopológia megmarad.
 - Az egyszerű zárt kontúrok offsetje miter/bevel/round illesztést támogat. Önmetsző inputot nem javít automatikusan, hanem invalidként visszaad.
 - M07 automatizált kód- és böngészős tesztelése a CI workflow-kban történik; kézi user acceptance továbbra is külön kapu.
+
+
+### 2026-12-27 – M09 tartós gyártási feladat-archívum és export readback
+- A Manufacturing Job v1 feladatok verziózott localStorage archívumba kerülnek; az export artifact lista ugyanazon job ID alatt frissül.
+- STL/3MF/SVG readback validáció került az export adapterbe; a 3MF és SVG DOM-alapú ellenőrzés a böngészőben fut.
+- M14 E2E ellenőrzi a laser toolpath/SVG és a 3D STL/3MF többexportos előzményeit.

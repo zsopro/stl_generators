@@ -1,7 +1,7 @@
 # M08 – 2D/3D Geometry Integration
 
-**Állapot: első implementációs réteg és adaptertesztek elkészültek; teljes M08 még NINCS lezárva.**
-**Függőség: M07 Vector Engine lezárása és elfogadása.**
+**Állapot 2026-12-27: M08 implementáció és automatizált böngészős elfogadási réteg elkészült; a fizikai slicer/nyomtatási próba külön kapu.**
+**Függőség: M07 Vector Engine automatizált core lezárása; a manuális SVG/lézer elfogadás külön kapu.**
 
 ## 1. Cél és adatmodell
 
@@ -34,13 +34,13 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 
 | Szakasz | Állapot |
 |---|---|
-| M08.1 integrációs audit | Részleges – adatmodellek és meglévő kernel feltérképezve |
-| M08.2 Profile Adapter | Első implementáció kész; több-szigetes/összetett fixture bővítendő |
-| M08.3 lyukmegőrző extrudálás | Adapter és kernel implementálva; valós WASM böngészős teszt hátra |
-| M08.4 3D Boolean | meglévő Manifold kernelre kötve; érintkező/koplanáris valós kernelteszt hátra |
-| M08.5 Parametric Scene adapter | implementálva; paraméterből újragenerálás és szerkesztői provenance UI hátra |
-| M08.6 Vector Editor → 3D UI | hátra |
-| M08.7 STL/3MF és slicer elfogadás | adapterútvonal rendelkezésre áll, független export- és slicer-elfogadás hátra |
+| M08.1 integrációs audit | Kész – Vector Document v9, Parametric Scene v1 és Manifold WASM szerződés dokumentálva |
+| M08.2 Profile Adapter | Kész – compoundPath, több külső régió, furat és mm-transzformáció |
+| M08.3 lyukmegőrző extrudálás | Kész – valós Manifold WASM és független zárt mesh/térfogat-ellenőrzés |
+| M08.4 3D Boolean | Kész – Manifold union/subtract/intersect; valós WASM átfedési térfogat-regresszióval |
+| M08.5 Parametric Scene adapter | Kész – provenance, kapcsolt profil, forrásmódosítás-figyelés és 3D mesh újragenerálás |
+| M08.6 Vector Editor → 3D UI | Kész – verziózott handoff és Parametric 3D Studio extrude/revolve/sweep/loft belépők |
+| M08.7 STL/3MF és slicer elfogadás | Kód/CI kész – STL/3MF export és readback; fizikai slicer/nyomtatás még kézi elfogadási kapu |
 
 ## 4. Korlátok és döntések
 
@@ -74,3 +74,13 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - A CI valós böngészőben tölti be a rögzített manifold-3d@3.5.5 WASM modult és a projekt tényleges createManifoldKernel() adapterét; mock nincs.
 - Ellenőrzés: 10×10 mm külső kontúr, 4×4 mm belső lyuk, 2 mm extrudálás, 168 mm³ elvárt térfogat 0.02 mm³ toleranciával; háromszögindexek, Z-offset, twist/scale és nulla vastagság elutasítása.
 - A teszt a legközelebbi M14 workflow futásban kap elfogadási státuszt; csak sikeres workflow után tekinthető CI-vel igazoltnak. Ez nem helyettesíti a felhasználói 3D Studio, slicer és fizikai nyomtatási próbát.
+
+
+## 8. M08 lezárási ellenőrzés – 2026-12-27
+- A Vector Document v9 compoundPath profiljai verziózott adapterrel kerülnek a Parametric Scene v1-be; a forrásdokumentum nem olvad össze a 3D jelenettel.
+- A Manifold kernel extrudálást, forgatást és 3D Boolean union/subtract/intersect műveleteket végez. Az eredmény mesh zártságát és térfogatát független geometriai validátor ellenőrzi.
+- Több külső kontúr és azokhoz rendelt belső furatok megőrzését a M11 valós WASM böngészős teszt ellenőrzi.
+- A M08 Boolean elfogadási teszt két 10×10×10 mm-es átfedő dobozon ellenőrzi a 1500 mm³ union, 500 mm³ subtract és 500 mm³ intersect eredményt.
+- A Vector Editor → Parametric 3D Studio handoff, a kapcsolt forrásprofil-szerkesztés és a mesh újragenerálás UI-ja elkészült.
+- A M09 panelen keresztül STL/3MF export érhető el; a readback-validáció a fájlstruktúrát és a háló topológiáját ellenőrzi.
+- A kód és automatizált elfogadás kész; a konkrét nyomtató, anyag és slicer valós próbagyártása felhasználói/hardveres elfogadási feladat, nem állítjuk CI-vel elvégzettnek.

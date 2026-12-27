@@ -348,6 +348,9 @@ test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles,
  await page.locator("#mfgExportBtn").click();
  const svgDownload=await svgDownloadPromise;
  expect(svgDownload.suggestedFilename()).toMatch(/\.svg$/i);
+ const laserHistory=await page.evaluate(()=>JSON.parse(localStorage.getItem("stl-generators.m09.jobs.v1")||"{}"));
+ expect(laserHistory.jobs).toHaveLength(1);
+ expect(laserHistory.jobs[0].job.artifacts.map(item=>item.format)).toEqual(expect.arrayContaining(["toolpath.json","svg"]));
  expect(pageErrors).toEqual([]);
 });
 
@@ -378,6 +381,9 @@ test("M09 Parametric Studio preflights a real scene and exports validated STL",a
  await page.locator("#mfg3dExportBtn").click();
  const threeMfDownload=await threeMfDownloadPromise;
  expect(threeMfDownload.suggestedFilename()).toMatch(/\.3mf$/i);
+ const printHistory=await page.evaluate(()=>JSON.parse(localStorage.getItem("stl-generators.m09.jobs.v1")||"{}"));
+ expect(printHistory.jobs).toHaveLength(1);
+ expect(printHistory.jobs[0].job.artifacts.map(item=>item.format)).toEqual(expect.arrayContaining(["stl","3mf"]));
  expect(pageErrors).toEqual([]);
 });
 
@@ -990,5 +996,23 @@ test("QAE AI interpretation feedback is saved locally and can be reviewed",async
  expect(saved).toHaveLength(1);
  expect(saved[0].decision).toBe("accepted");
  expect(saved[0].note).toContain("visszajelzési mentés");
+ expect(pageErrors).toEqual([]);
+});
+
+test("M08 real Manifold WASM Boolean union, subtract and intersect preserve exact overlap volumes",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const results=await page.evaluate(async()=>{
+  const {createManifoldKernel}=await import("/js/parametric3d/manifoldKernel.js");
+  const kernel=createManifoldKernel();
+  const box=(id,x)=>({id,type:"box",parameters:{widthMm:10,depthMm:10,heightMm:10},transform:{position:[x,0,0],rotationDeg:[0,0,0],scale:[1,1,1]}});
+  const a=box("boolean-a",0),b=box("boolean-b",5);
+  const union=await kernel.booleanOperation([a,b],"union"),subtract=await kernel.booleanOperation([a,b],"subtract"),intersect=await kernel.booleanOperation([a,b],"intersect");
+  return [union,subtract,intersect].map(item=>({volume:item.volumeMm3,triangles:item.triangleCount,finite:item.positions.every(Number.isFinite)}));
+ });
+ expect(Math.abs(results[0].volume-1500)).toBeLessThan(0.02);
+ expect(Math.abs(results[1].volume-500)).toBeLessThan(0.02);
+ expect(Math.abs(results[2].volume-500)).toBeLessThan(0.02);
+ expect(results.every(item=>item.triangles>0&&item.finite)).toBe(true);
  expect(pageErrors).toEqual([]);
 });

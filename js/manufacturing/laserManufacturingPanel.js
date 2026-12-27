@@ -3,13 +3,20 @@ import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
 import {isManufacturingPreflightFresh} from "./manufacturingPreflightGuard.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
+import {createManufacturingJobStore} from "./manufacturingJobStore.js";
 
 const $=id=>document.getElementById(id);
 const MACHINE_KEY="stl-generators.m09.laser-machine.v1";
 const MATERIAL_KEY="stl-generators.m09.laser-material.v1";
 const profileStore=createManufacturingProfileStore();
+const jobStore=createManufacturingJobStore();
 let activeMachineProfileId=null,activeMaterialProfileId=null,machineDirty=false,materialDirty=false,latestInput=null,latestPrepared=null;
 const status=message=>{$("mfgStatus").textContent=message;};
+function renderJobHistory(){
+ const target=$("mfgJobHistoryStatus");if(!target)return;
+ try{const records=jobStore.list({process:"laser"}),latest=records[0];target.textContent=records.length?"Mentett gyártási feladatok: "+records.length+" · Legutóbbi: "+latest.job.name+" · exportok: "+latest.job.artifacts.length:"Nincs mentett gyártási feladat.";}catch(error){target.textContent="A gyártási előzmény nem olvasható: "+error.message;}
+}
+
 function profileId(prefix,name){const slug=String(name||"profile").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile";return prefix+"-"+slug+"-"+Date.now().toString(36);}
 function invalidatePreflight(message="A beállítás megváltozott. Futtasd újra a gyártási előellenőrzést."){
  latestInput=null;latestPrepared=null;$("mfgExportBtn").disabled=true;status(message);
@@ -138,6 +145,7 @@ $("mfgPreflightBtn").addEventListener("click",async()=>{
  const button=$("mfgPreflightBtn");button.disabled=true;status("Gyártási előellenőrzés folyamatban…");
  try{latestInput=await buildInput();latestPrepared=await manufacturingWorkflow.prepare(latestInput);renderIssues(latestPrepared);
   if(!await preflightStillFresh(latestInput)){invalidatePreflight("A terv vagy a profil az előellenőrzés közben megváltozott. Indítsd újra az ellenőrzést.");return;}
+  if(latestPrepared.readyForExport){jobStore.save(latestInput.job);renderJobHistory();}
   $("mfgExportBtn").disabled=!latestPrepared.readyForExport;
   status(latestPrepared.readyForExport?"Az előellenőrzés sikeres. Az export engedélyezett.":"Az előellenőrzés hibát talált. Javítsd a listázott problémákat.");
  }catch(error){latestInput=null;latestPrepared=null;$("mfgExportBtn").disabled=true;renderIssues({validation:{errors:[{message:error.message}],warnings:[]}});status("Az előellenőrzés nem indítható: "+error.message);}
@@ -151,6 +159,7 @@ $("mfgExportBtn").addEventListener("click",async()=>{
    invalidatePreflight("A terv vagy a profil az előellenőrzés óta megváltozott. Futtasd újra az előellenőrzést.");return;
   }
   const result=await manufacturingWorkflow.exportArtifact(latestInput,$("mfgExportFormat").value);
+  latestInput.job=result.job;jobStore.save(result.job);renderJobHistory();
   if(!await preflightStillFresh(latestInput)){
    invalidatePreflight("A terv vagy a profil export közben megváltozott. Az exportfájlt nem töltöttem le; futtasd újra az előellenőrzést.");return;
   }
