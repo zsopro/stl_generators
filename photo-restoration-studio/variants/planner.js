@@ -59,10 +59,12 @@ export function createVariants(source,options={}){
       if(repair.accepted)image=repair.image;
     }
     if(options.detail!==false){
+      const beforeDetail=image;
       const filtered=denoiseBilateral(image,profile.denoiseRadius,1.55,32,profile.denoise);
       image=blend(image,filtered,.82);
       image=enhanceLocalContrast(image,{radius:6,amount:profile.localContrast,limit:30});
       if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,5,2);
+      operationMetrics.detailChangedPixels=countChangedPixels(beforeDetail,image);
     }
     // Global tonal stretch plus local contrast are separate, deterministic operators.
     if(options.toneEnhance===true&&profile.tone>0){const beforeTone=image;image=blend(image,normalizeTone(image,profile.tone),.82);operationMetrics.toneChangedPixels=countChangedPixels(beforeTone,image);}
