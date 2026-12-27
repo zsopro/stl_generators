@@ -45,3 +45,10 @@ test("GRBL raster adapter emits bounded bidirectional M4 scanlines with per-pixe
  assert.equal(readback.valid,true,readback.errors.map(item=>item.message).join("; "));
  assert.equal(readback.laserOffAtEnd,true);
 });
+
+test("GRBL raster export refuses dynamic mode when the machine profile does not declare it",()=>{
+ const rasterJob={...job,operations:[{objectIds:["img-1"],settings:{mode:"image",speed:600,power:40,passes:1}}]};
+ const rasterDocument={objects:[{id:"img-1",name:"Raster",operation:{mode:"image"}}]};
+ const toolpaths={paths:[],rasters:[{objectId:"img-1",width:1,height:1,pixels:new Uint8Array([0]),x:10,y:10,w:1,h:1,speed:600,power:40,passes:1}]};
+ assert.throws(()=>postprocessGrblLaser({job:rasterJob,document:rasterDocument,toolpaths,machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:false}},sMax:1000}),/dynamicLaserMode:true/);
+});
