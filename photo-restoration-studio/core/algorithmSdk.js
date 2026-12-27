@@ -7,7 +7,7 @@ const finite=Number.isFinite;
 export function defineAlgorithm(definition={}){
  const required=["id","name","version","module","task","run"];
  for(const key of required)if(!definition[key])throw new TypeError(`Algoritmus szerződés hiányos: ${key}`);
- if(!/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(definition.id))throw new TypeError("Érvénytelen algoritmusazonosító.");
+ if(!/^[A-Za-z][A-Za-z0-9]*(?:[.-][A-Za-z0-9]+)*$/.test(definition.id))throw new TypeError("Érvénytelen algoritmusazonosító.");
  if(typeof definition.run!=="function")throw new TypeError("Az algoritmus run művelete függvény legyen.");
  const inputs=definition.inputs||{},outputs=definition.outputs||{};
  const capabilities=definition.capabilities||{};
