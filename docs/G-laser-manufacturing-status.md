@@ -37,12 +37,13 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 - Biztonságos modal kezdőállapot: `G21 G90 G17 G94 M5`; minden útvonal gyorsmenete előtt `M5`, vágás/gravírozás után lézer kikapcsolás; program végén `M5`, parkolás és `M30`.
 - A teljesítmény skálázásához kötelező explicit `sMax` érték; ez megadható a verziózott gépprofil `postprocessor: {id: "grbl-laser-v1", sMax: ...}` mezőjében vagy egyszeri exportopcióként. A postprocessor nem feltételezi a vezérlő `$30` beállítását.
 - Ellenőrzi a forrásobjektum- és művelethivatkozásokat, a sebesség/teljesítmény/menetszám gépprofil-korlátait, az XY koordináták és a munkaterület határait.
-- A raszter payloadot szándékosan blokkolja: raszter G-code-ot csak külön, pixeladatot és lézer-dinamikát kezelő, célvezérlőhöz tesztelt adapter adhat ki.
+- A GRBL adapter a `grblRasterDecoder.js` segítségével kizárólag beágyazott PNG/JPEG/WebP adatot dekódol, legfeljebb 200 000 pixelre korlátozva; grayscale és RGBA pixelekből vízszintes vagy függőleges, váltott irányú rasztersorokat generál `M4` dinamikus lézermóddal és pixel-szintű `S` teljesítménnyel. Átlátszó pixel nem éget (0 teljesítmény). Külső URL-t a dekóder nem tölt le.
+- A Marlin adapter jelenleg vektoros útvonalakat támogat; a raszter payloadot továbbra is visszautasítja, amíg az adott firmware-hez validált raszterprofil nem készül.
 - A `manufacturingExport.js` a szokásos gyártási preflight után `grbl.gcode` formátumban hívja. A négy operátori biztonsági visszaigazolás továbbra is kötelező.
 - Regresszió: `tests/grbl-laser-postprocessor.test.js`, a `test:manufacturing` script része.
 - Korlát: ez nem gépvezérlés és nem bizonyít GRBL firmware-/hardver-kompatibilitást. A tengelyirány, origin, homing, fókusz, air-assist, S-range és M-kódok tényleges gépen, felügyelet mellett validálandók. A postprocessor nem állítja, hogy a fizikai biztonsági reteszek működnek.
 
-- `js/manufacturing/postprocessors/grblGcodeValidator.js` `validateLaserGcodeArtifact()` az export után önállóan visszaolvassa a GRBL/Marlin G-code-ot: modal kezdőállapot, engedélyezett parancskészlet, lézer ON/OFF sorrend, rapid mozgás, XY munkaterület, feed-rate, S-tartomány, gépi teljesítménylimit és biztonságos leállítás. A read-back jelentés a gépprofilból azonosítja a használt postprocesszort.
+- `js/manufacturing/postprocessors/grblGcodeValidator.js` `validateLaserGcodeArtifact()` az export után önállóan visszaolvassa a GRBL/Marlin G-code-ot: modal kezdőállapot, engedélyezett parancskészlet, lézer ON/OFF sorrend, GRBL `M4` dinamikus mód, inline raszter-S értékek, rapid mozgás, XY munkaterület, feed-rate, S-tartomány, gépi teljesítménylimit és biztonságos leállítás. A read-back jelentés a gépprofilból azonosítja a használt postprocesszort.
 - A `manufacturingExport.js` csak sikeres read-back után adja vissza a G-code artifactot; a `readbackValidation` bekerül az export metaadatába.
 - A `test:manufacturing` lefuttatja a postprocessor és a read-back validátor külön tesztjeit, továbbá az integrált export preflight/read-back tesztet.
 
