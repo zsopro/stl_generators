@@ -202,7 +202,7 @@ test("M09 Marlin G-code export passes shared read-back validation and records th
 
 test("M09 GRBL raster export decodes pixels, emits dynamic scanlines and passes artifact read-back",async()=>{
  const machineProfile=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}});
- const job={...laserJob(),operations:[{objectIds:["image-1"],settings:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
+ const job={...laserJob(),operations:[{id:"op-image",type:"laser-engrave",objectIds:["image-1"],settings:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
  const document={...laserDocument(),objects:[{id:"image-1",name:"Raster logo",operation:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
  const toolpaths={paths:[],rasters:[{objectId:"image-1",width:2,height:2,pixels:new Uint8Array([0,255,255,0]),dataUrl:"data:image/png;base64,AA==",x:10,y:10,w:4,h:2,speed:600,power:40,passes:1,direction:"both"}]};
  const result=await exportManufacturingArtifact({job,machineProfile,materialProfile:laserMaterial(),
