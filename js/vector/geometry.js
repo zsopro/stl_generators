@@ -255,7 +255,9 @@ export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=
     }
     const turn=cross(u1,u2),roundOuter=join==="round"&&turn*distanceMm>tolerance;
     const acceptable=intersection&&distance(intersection,current)<=Math.abs(distanceMm)*miterLimit+tolerance;
-    if(roundOuter){
+    if(join==="bevel"&&Math.abs(denominator)>tolerance){
+      output.push(p1,p2);
+    }else if(roundOuter){
       const startVector=scale(n1,distanceMm),endVector=scale(n2,distanceMm);
       const startAngle=Math.atan2(startVector.y,startVector.x),endAngle=Math.atan2(endVector.y,endVector.x);
       let delta=endAngle-startAngle;
