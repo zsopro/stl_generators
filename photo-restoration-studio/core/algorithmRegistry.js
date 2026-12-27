@@ -8,6 +8,11 @@ import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorA
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel,wavelet2DDenoise} from "../processing/denoiseAdvanced.js";
 import {gaussianPsf,motionPsf,wienerDeconvolution,richardsonLucy,unsharpMask,detectSharpeningArtifacts} from "../processing/deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "../processing/inpaintingAdvanced.js";
+import {estimateHomography,warpPerspective,sauvolaBinarize,estimateDocumentSkew} from "../processing/documentRestoration.js";
+import {invertFilmNegative,flatFieldCorrect,correctScanlineBanding,detectGlare} from "../processing/filmScanner.js";
+import {calculatePsnr,calculateSsim,buildUncertaintyMap,evaluateReferencePair} from "../quality/advancedQuality.js";
+import {planRestoration} from "./adaptivePlanner.js";
+import {estimateTranslation,translateImage,medianExposureFusion} from "../processing/multiImageRestoration.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -90,3 +95,19 @@ bindAdvanced("PHR.INPAINT.NS-STYLE","Navier-Stokes-inspired inpainting","inpaint
 bindAdvanced("PHR.INPAINT.POISSON","Poisson blending","inpainting","blending","processing/inpaintingAdvanced.js",({input,parameters})=>poissonBlend(input.source,input.target,input.mask,parameters));
 
 bindAdvanced("PHR.DENOISE.WAVELET-2D","2D Haar wavelet denoising","denoise","denoise","processing/denoiseAdvanced.js",({input,parameters})=>({data:wavelet2DDenoise(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
+
+bindAdvanced("PHR.DOCUMENT.HOMOGRAPHY","Perspective homography","document","geometry","processing/documentRestoration.js",({parameters})=>({matrix:estimateHomography(parameters.sourcePoints,parameters.destinationPoints)}));
+bindAdvanced("PHR.DOCUMENT.WARP","Perspective correction","document","geometry","processing/documentRestoration.js",({input,parameters})=>warpPerspective(input.image,parameters.matrix,parameters.output||{}));
+bindAdvanced("PHR.DOCUMENT.SAUVOLA","Sauvola adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>sauvolaBinarize(input.image,parameters));
+bindAdvanced("PHR.DOCUMENT.SKEW","Document skew estimate","document","deskew","processing/documentRestoration.js",({input,parameters})=>estimateDocumentSkew(input.image,parameters));
+bindAdvanced("PHR.FILM.NEGATIVE-INVERT","Film negative inversion","film-scanner","negative","processing/filmScanner.js",({input,parameters})=>invertFilmNegative(input.image,parameters));
+bindAdvanced("PHR.SCANNER.FLAT-FIELD","Flat-field correction","film-scanner","scanner","processing/filmScanner.js",({input,parameters})=>flatFieldCorrect(input.image,input.field,parameters));
+bindAdvanced("PHR.SCANNER.SCANLINE","Scanline banding correction","film-scanner","scanner","processing/filmScanner.js",({input,parameters})=>correctScanlineBanding(input.image,parameters));
+bindAdvanced("PHR.DIAG.GLARE","Glare candidate map","diagnostics","glare","processing/filmScanner.js",({input,parameters})=>detectGlare(input.image,parameters));
+bindAdvanced("PHR.QA.PSNR","PSNR","quality","metric","quality/advancedQuality.js",({input})=>calculatePsnr(input.reference,input.result));
+bindAdvanced("PHR.QA.SSIM","SSIM","quality","metric","quality/advancedQuality.js",({input,parameters})=>calculateSsim(input.reference,input.result,parameters));
+bindAdvanced("PHR.QA.UNCERTAINTY","Candidate disagreement map","quality","uncertainty","quality/advancedQuality.js",({input})=>buildUncertaintyMap(input.source,input.candidates));
+bindAdvanced("PHR.PLAN.ADAPTIVE","Explainable classical planner","orchestration","planning","core/adaptivePlanner.js",({input,parameters})=>planRestoration(input.diagnostics,parameters));
+bindAdvanced("PHR.MULTI.ALIGN-TRANSLATION","Translation registration","multi-image","registration","processing/multiImageRestoration.js",({input,parameters})=>estimateTranslation(input.reference,input.moving,parameters));
+bindAdvanced("PHR.MULTI.TRANSLATE","Translation warp","multi-image","registration","processing/multiImageRestoration.js",({input,parameters})=>translateImage(input.image,parameters.dx,parameters.dy));
+bindAdvanced("PHR.MULTI.MEDIAN-FUSION","Median exposure fusion","multi-image","fusion","processing/multiImageRestoration.js",({input})=>medianExposureFusion(input.images));
