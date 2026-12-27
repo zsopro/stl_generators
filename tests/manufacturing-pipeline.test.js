@@ -213,7 +213,7 @@ test("M09 GRBL raster export decodes pixels, emits dynamic scanlines and passes 
 test("M09 laser preflight blocks raster power above material limits and out-of-bounds extents",()=>{
  const job={...laserJob(),operations:[{objectIds:["image-1"],settings:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
  const document={...laserDocument(),objects:[{id:"image-1",name:"Raster",operation:{mode:"image",speed:600,power:40,passes:1,frequency:20000,lineInterval:1,direction:"both"}}]};
- const toolpaths={paths:[],rasters:[{objectId:"image-1",width:2,height:2,dataUrl:"data:image/png;base64,AA==",x:95,y:10,w:10,h:2,speed:600,power:60,passes:1,direction:"both"}]};
+ const toolpaths={paths:[],rasters:[{objectId:"image-1",width:2,height:2,dataUrl:"data:image/png;base64,AA==",x:395,y:10,w:10,h:2,speed:600,power:60,passes:1,direction:"both"}]};
  const result=validateManufacturingPackage({job,machineProfile:laserMachine(),materialProfile:{...laserMaterial(),maxPowerPercent:30},
   payload:{document,toolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}}});
  assert.equal(result.valid,false);
