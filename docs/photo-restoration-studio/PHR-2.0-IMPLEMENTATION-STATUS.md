@@ -117,3 +117,24 @@ Ezek a most hozzáadott képességek kizárólag tervként szerepelnek. Működ�
 - Multispektrális VIS/UV/IR, UV-fluoreszcencia, súrlófény és RTI/PTM: új követelményként rögzítve; speciális bemeneti eszközök/felvételek szükségesek.
 - Képeredet/proveniencia és régiószintű forráskövetés: új követelményként rögzítve; nem forenzikus bizonyíték, hanem figyelmeztető analitika.
 - Új státusz: O–R modulok 0%, nincs elkezdve; a kutatási dokumentálás elkészült, a funkciófejlesztés nem.
+
+
+## 11. Új fogalmi és architekturális követelmények – 2026-12-27
+A roadmap 12–14. fejezete rögzíti a „manipulálás” gyűjtőfogalmat, az algoritmusgyűjtemény + adaptív vezérlő kettős modellt, az AI minimalizálási stratégiát és a P0–P12 függőségi fejlesztési tervet.
+
+**Dokumentációs állapot:** RÉSZLEGESEN DOKUMENTÁLVA – a követelmények és a szakaszterv bekerült a roadmapbe. Ez nem jelent implementációs készültséget.
+
+| Követelmény | Implementációs állapot | Igazolás / következő lépés |
+|---|---:|---|
+| „Manipulálás” egységes fogalma | DOKUMENTÁCIÓ KÉSZ | A roadmap definíciója; kódbeli egységesítés még nincs auditálva |
+| Teljes algoritmusgyűjtemény | NEM ELLENŐRZÖTT | PHR-00–27 és kódleltár; minden algoritmus regiszterbe vétele |
+| Adaptív algoritmusválasztó | NINCS ELKEZDVE – 0% | Diagnosztikai adatokon alapuló döntési terv és benchmark |
+| Algoritmus SDK/regiszter | NINCS ELKEZDVE – 0% | Egységes plugin-szerződés és adaptertesztek |
+| AI minimalizálása | DOKUMENTÁCIÓ KÉSZ | AI-hívások mérőszámlálója és klasszikus fallback még nincs |
+| P0–P12 függőségi terv | DOKUMENTÁCIÓ KÉSZ | Szakaszonkénti végrehajtás és kilépési kapuk szükségesek |
+| Token/költség csökkentés | NINCS ELKEZDVE – 0% | AI-hívásszám, token, költség és minőség összehasonlító mérés |
+
+A korábban rögzített A–R modulok és algoritmusok nem törölhetők vagy hagyhatók el. A fejlesztési sorrend az előfeltételeket rendezi, nem csökkenti a végső funkciókészletet.
+
+## 12. Státuszfrissítési szabály kiegészítése
+A dokumentációban szereplő algoritmus, kutatási hivatkozás vagy tervezett modul nem bizonyít implementációt. „KÉSZ” csak akkor adható, ha a konkrét algoritmus működése célzott teszttel, integrációs/regressziós teszttel és a releváns képminőségi ellenőrzéssel igazolt. Az algoritmusgyűjtemény teljességét külön leltár- és lefedettségi tesztnek kell igazolnia.
