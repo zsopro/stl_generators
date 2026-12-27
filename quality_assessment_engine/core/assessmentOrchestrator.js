@@ -21,7 +21,11 @@ export async function runAssessment(request = {}, { profileRegistry, monitor, ad
   let effectiveRequest = request;
   if ((!Array.isArray(request?.checks) || request.checks.length === 0) && Array.isArray(request?.adapters) && request.adapters.length) {
     if (!adapterRegistry) throw new TypeError("Adapter-alapú értékeléshez QAE adapter-regiszter szükséges.");
-    effectiveRequest = { ...request, checks: createAssessmentChecksFromAdapters(adapterRegistry, request.adapters, request?.adapterInput ?? {}) };
+    const { adapters, adapterInput, ...requestWithoutAdapterSelection } = request;
+    effectiveRequest = {
+      ...requestWithoutAdapterSelection,
+      checks: createAssessmentChecksFromAdapters(adapterRegistry, adapters, adapterInput ?? {})
+    };
   }
   const validation = validateAssessmentRequest(effectiveRequest);
   if (!validation.valid) throw new TypeError(`Érvénytelen QAE kérés: ${validation.errors.join(" ")}`);
