@@ -226,3 +226,11 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - **Hiányzik:** a PHR diagnosztikai pipeline és az A/B/C restaurálási eredmények teljes integrációja, képi jelölt-előnézet és vizuális választó, auth adapter valós sessionnel, export/import/backup/törlés, böngészők közötti szinkron, valós 41 fotós import és emberi címkézés, független új fotós validáció.
 - **Teszt:** új `tests/photo-restoration-learning.test.js`, a `npm run test:photo-restoration` részeként. A CI-futtatás eredményét külön kell igazolni.
 - **Státusz:** ALAPRÉTEG IMPLEMENTÁLVA; teljes Learning Engine és admin rendszer NEM KÉSZ.
+
+
+### PHR Learning Engine – 2026-12-27 frissítés
+
+- A `diagnostic-validation.js` szintaxishibája javítva; a következő CI #176 sikeres lett (szintaxis, regresszió, golden-fixture, benchmark).
+- Az admin jelöltkártyákon megjelent az eredeti és a restaurált jelölt közötti csúszkás összehasonlítás első változata.
+- A felhasználó döntése: a már használt admin felhasználónév/jelszó marad az ideiglenes hitelesítési mód. A titkos adat nem kerülhet a publikus kódba. A tényleges backend/session hitelesítés még hátravan; a statikus adminoldal továbbra is fail-closed, amíg megbízható auth provider nem áll rendelkezésre.
+- Nyitott: részletes A/B/C összehasonlító UX, hitelesítési backend/provider, diagnosztikai pipeline teljes integrációja, maszk/annotáció, export/import/backup/törlés, 41 kép importja és független validáció.
