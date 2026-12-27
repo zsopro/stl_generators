@@ -33,7 +33,7 @@ async function decodeImageFile(f){
 async function load(f){
  if(!f)throw new Error("Nem érkezett kép a galériából.");
  const ext=(f.name||"").toLowerCase().split(".").pop(),allowed=["jpg","jpeg","png","webp","bmp"];
- if(f.type&&!/^image\\/(jpeg|png|webp|bmp)$/i.test(f.type)&&!allowed.includes(ext))throw new Error("Nem támogatott képformátum.");
+ if(f.type&&!/^image\/(jpeg|png|webp|bmp)$/i.test(f.type)&&!allowed.includes(ext))throw new Error("Nem támogatott képformátum.");
  if(f.size>30*1024*1024)throw new Error("A kép legfeljebb 30 MB lehet.");
  file=f;status.textContent="Kép betöltése és dekódolása…";start.disabled=true;
  const decoded=await decodeImageFile(f);source=decoded;
