@@ -1,4 +1,47 @@
-/** File-ID: PHR-PIPE-001 | PHR-01..06 */
-import {analyzeImage,detectDamage} from "../analysis/diagnostics.js";import {createVariants} from "../variants/planner.js";import {emitProgress,assertImage} from "./contracts.js";
-export async function runAutomaticRestoration(source,options={},hooks={}){assertImage(source);const started=performance.now();emitProgress(hooks.onProgress,"diagnostics",5,"running",{message:"Képdiagnosztika"});await yieldTask();const diagnostics=analyzeImage(source),damage=detectDamage(source);emitProgress(hooks.onProgress,"diagnostics",20,"completed",{diagnostics});if(hooks.signal?.aborted)throw new DOMException("Megszakítva","AbortError");emitProgress(hooks.onProgress,"restoration",30,"running");await yieldTask();const variants=createVariants(source,{...options,repair:options.repair!==false,colorize:!!options.colorize,detail:options.detail!==false,protectedMask:options.protectedMask||null,colorMasks:options.colorMasks||null});emitProgress(hooks.onProgress,"variants",88,"completed",{count:variants.length});const accepted=variants.filter(v=>v.accepted);emitProgress(hooks.onProgress,"quality-gate",96,"completed",{accepted:accepted.length});const manifest={schemaVersion:1,engine:"PHR-classical",engineVersion:"2.0.0",createdAt:new Date().toISOString(),source:{width:source.width,height:source.height},options:{repair:options.repair!==false,colorize:!!options.colorize,detail:options.detail!==false,toneEnhance:options.toneEnhance===true,repairStrategy:options.repairStrategy||"local",colorStrength:options.colorStrength??null,protectedPixelCount:options.protectedMask?.data?.reduce((n,v)=>n+(v>0),0)||0,colorMaskClasses:Object.keys(options.colorMasks||{})},diagnostics,damageMap:{kind:damage.kind,warning:damage.warning},durationMs:Math.round(performance.now()-started),limitations:["A sérülésdetektálás heurisztikus; a candidate mask nem bizonyítja, hogy a terület sérült.","A geometriai quality gate nem méri a restaurálás vizuális sikerét; a sérült terület hibáját ground-truth tesztekkel kell értékelni.","A beépített automatikus színezés globális heurisztikus becslés; objektumosztály-szintű színezéshez explicit colorMasks szükséges.","Automatikus arcfelismerés és arcazonosság-ellenőrzés nincs; csak explicit protectedMask garantál pixelvédelmet."]};emitProgress(hooks.onProgress,"complete",100,"completed");return {variants,diagnostics,damage,manifest};}
-const yieldTask=()=>new Promise(r=>setTimeout(r,0));
+/** File-ID: PHR-PIPE-002 | Canonical automatic restoration orchestrator. */
+import {analyzeImage,detectDamage} from "../analysis/diagnostics.js";
+import {detectDamageClasses} from "../analysis/damageDetectors.js";
+import {combineCandidateMasks} from "../processing/maskOps.js";
+import {runClassicalRestoration} from "./classicalPipeline.js";
+import {emitProgress,assertImage} from "./contracts.js";
+import {evaluateQuality} from "../quality/quality-gate.js";
+import {confidenceMap} from "../quality/preservation.js";
+
+const VARIANTS=[
+ {id:"A",label:"Konzervatív",description:"Alacsony beavatkozású tónus- és zajkezelés.",toneStrength:0,denoiseStrength:.25,sharpenAmount:.08},
+ {id:"B",label:"Kiegyensúlyozott",description:"Közepes zajcsökkentés és enyhe részletkiemelés.",toneStrength:.18,denoiseStrength:.45,sharpenAmount:.16},
+ {id:"C",label:"Részletes",description:"Erősebb, de továbbra is klasszikus, lokális feldolgozás.",toneStrength:.3,denoiseStrength:.62,sharpenAmount:.24}
+];
+const changedPixels=(a,b)=>{let n=0;for(let p=0;p<a.width*a.height;p++){const i=p*4;if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2])n++;}return n;};
+
+/** All automatic UI runs now pass through the classical pipeline. AI remains opt-in and separate. */
+export async function runAutomaticRestoration(source,options={},hooks={}){
+ assertImage(source);const started=performance.now();
+ emitProgress(hooks.onProgress,"diagnostics",5,"running",{message:"Képdiagnosztika"});
+ const diagnostics=analyzeImage(source),damage=detectDamage(source),damageClasses=detectDamageClasses(source,options.detectors||{});
+ const candidateMask=combineCandidateMasks([damageClasses.scratch.mask,damageClasses.dust.mask,damageClasses.crease.mask],{threshold:options.candidateThreshold??160,cleanupRadius:options.cleanupRadius??0});
+ if(hooks.signal?.aborted)throw new DOMException("Megszakítva","AbortError");
+ emitProgress(hooks.onProgress,"diagnostics",20,"completed",{diagnostics});
+ const variants=[];
+ for(let index=0;index<VARIANTS.length;index++){
+  const profile=VARIANTS[index];if(hooks.signal?.aborted)throw new DOMException("Megszakítva","AbortError");
+  emitProgress(hooks.onProgress,"variant",25+index*20,"running",{variant:profile.id});
+  const result=await runClassicalRestoration(source,{
+   ...options,
+   toneStrength:options.toneEnhance===true?profile.toneStrength:0,
+   denoise:options.detail!==false,
+   denoiseStrength:profile.denoiseStrength,
+   sharpen:options.detail!==false,
+   sharpenAmount:profile.sharpenAmount,
+   approvedRepairMask:options.approvedRepairMask||null
+  },{signal:hooks.signal});
+  const quality=evaluateQuality(source,result.image,{protectedMask:options.protectedMask||null,damageMask:options.approvedRepairMask||candidateMask,referenceImage:options.referenceImage||null,maxCollateralMae:options.maxCollateralMae??8});
+  const changed=changedPixels(source,result.image);
+  variants.push({id:profile.id,label:profile.label,description:profile.description,image:result.image,quality,accepted:quality.acceptedForExport,confidence:confidenceMap(source,result.image),repair:{attempted:!!options.approvedRepairMask,accepted:!!result.repair?.accepted,reason:result.repair?.reason||(!options.approvedRepairMask?"explicit-repair-mask-required":null),candidatePixels:candidateMask.data.reduce((n,v)=>n+(v>0),0),candidateRatio:candidateMask.data.reduce((n,v)=>n+(v>0),0)/(source.width*source.height),repairedPixels:result.repair?.reconstructedPixels??0},metrics:{changedPixels:changed,changedRatio:changed/(source.width*source.height),toneStrength:options.toneEnhance===true?profile.toneStrength:0,denoiseStrength:profile.denoiseStrength,sharpenAmount:profile.sharpenAmount},colorization:result.color||null,limitations:result.manifest.limitations});
+ }
+ emitProgress(hooks.onProgress,"variants",90,"completed",{count:variants.length});
+ const manifest={schemaVersion:2,engine:"PHR-classical-canonical",engineVersion:"2.0.1",createdAt:new Date().toISOString(),source:{width:source.width,height:source.height},options:{repair:!!options.approvedRepairMask,detail:options.detail!==false,colorize:!!options.referenceImage,toneEnhance:options.toneEnhance===true,repairStrategy:"approved-mask-only",protectedPixelCount:options.protectedMask?.data?.reduce((n,v)=>n+(v>0),0)||0},diagnostics,durationMs:Math.round(performance.now()-started),qualitySummary:{allPreservationPassed:variants.every(v=>v.quality.preservationPassed),allRepairQualityMeasured:variants.every(v=>v.quality.repairQualityMeasured),acceptedForExport:variants.map(v=>({id:v.id,accepted:v.accepted,reasons:v.quality.reasons}))},limitations:["A sérülésmaszk automatikus jelölt, nem jóváhagyott javítási terület.","Destruktív javítás csak explicit approvedRepairMask megadásakor fut.","A javulás pixelpontosan csak ground-truth referenceImage mellett mérhető.","A színezés külön referencia-szín útvonalon végezhető; automatikus szemantikai színezés nem igazolt."]};
+ emitProgress(hooks.onProgress,"quality-gate",97,"completed",{accepted:variants.filter(v=>v.accepted).length});
+ emitProgress(hooks.onProgress,"complete",100,"completed");
+ return {variants,diagnostics,damage,damageClasses,candidateMask,manifest};
+}
