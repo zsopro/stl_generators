@@ -36,3 +36,12 @@
 
 ## Tesztparancs
 `node --test tests/photo-restoration-learning.test.js`
+
+
+## 2026-12-27 folytatás – CI és vizuális összehasonlítás
+
+- A korábbi CI #175 a `diagnostic-validation.js` fájlban egy szó szerinti `\\n` karakterpár miatt megbukott; a hiba javítva.
+- A CI #176 sikeres: helyreállítási modulok szintaxisellenőrzése, Learning Engine/admin szintaxisellenőrzése, restaurálási regressziós, golden-fixture és benchmark tesztek.
+- Az admin jelöltkártyákhoz eredeti–restaurált összehasonlító csúszka került. Ez alapvető wipe nézet; a teljes A/B/C összehasonlítás, közös nagyítás/pásztázás és régiószintű vizsgálat még nyitott.
+- A felhasználó döntése szerint a jelenleg használt admin felhasználónév/jelszó marad az ideiglenes belépési mód. A titkos adatot nem tároljuk a nyilvános repositoryban; a hitelesítésnek szerveroldali vagy megbízható auth szolgáltatásban kell történnie. A repositoryban jelenleg nincs igazolt, működő auth backend vagy credential provider, ezért a tényleges belépés még nincs bekötve.
+- A #176 sikeres tesztjei nem igazolják a szerveroldali adminhitelesítést vagy az éles admin hozzáférést.
