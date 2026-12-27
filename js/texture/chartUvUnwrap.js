@@ -101,7 +101,7 @@ export function auditUvDistortion(mesh,{degenerateEpsilon=1e-12}={}){
   const localMax=Math.max(...errors);maxAngleError=Math.max(maxAngleError,localMax);totalAngleError+=errors.reduce((a,b)=>a+b,0);angleSamples+=3;
   triangles.push({triangle:f,areaScale:area2/area3,maxAngleErrorDegrees:localMax,degenerateUv:area2<=degenerateEpsilon});
  }
- const scales=triangles.filter(t=>t.areaScale>0).map(t=>t.areaScale),minScale=scales.length?Math.min(...scales):0,maxScale=scales.length?Math.max(...scales):0;
+ let minScale=Infinity,maxScale=0;for(const triangle of triangles)if(triangle.areaScale>0){minScale=Math.min(minScale,triangle.areaScale);maxScale=Math.max(maxScale,triangle.areaScale);}if(!Number.isFinite(minScale))minScale=0;
  return Object.freeze({status:degenerateUv?"incomplete":"measured",triangleCount:triangles.length,degenerateUvTriangles:degenerateUv,
   maxAngleErrorDegrees:maxAngleError,meanAngleErrorDegrees:angleSamples?totalAngleError/angleSamples:0,
   minAreaScale:minScale,maxAreaScale:maxScale,areaScaleRatio:minScale>0?maxScale/minScale:Infinity,triangles:Object.freeze(triangles)});
