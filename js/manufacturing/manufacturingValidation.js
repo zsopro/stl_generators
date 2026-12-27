@@ -72,7 +72,9 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
           if(!Number.isFinite(speed)||speed<1||speed>machineProfile.maxSpeedMmPerMin||speed>operation.operation.speed)errors.push(issue("laser.raster-speed-limit","A raszter sebessége meghaladja a művelet vagy a gépprofil korlátját.","error",raster.objectId));
           if(!Number.isFinite(power)||power<0||power>rasterPowerLimit||power>operation.operation.power)errors.push(issue("laser.raster-power-limit","A raszter teljesítménye meghaladja a művelet, a gép vagy az anyagprofil korlátját.","error",raster.objectId));
           if(!Number.isInteger(passes)||passes<1||passes>machineProfile.maxPasses||passes>operation.operation.passes)errors.push(issue("laser.raster-pass-limit","A raszter menetszáma meghaladja a művelet vagy a gépprofil korlátját.","error",raster.objectId));
-          if([raster.x,raster.y,raster.w,raster.h].every(Number.isFinite)&&(raster.x<0||raster.y<0||raster.w<=0||raster.h<=0||raster.x+raster.w>machineProfile.workAreaMm.width||raster.y+raster.h>machineProfile.workAreaMm.height))
+          const rasterBounds=[raster.x,raster.y,raster.w,raster.h];
+          if(!rasterBounds.every(Number.isFinite)||raster.w<=0||raster.h<=0)errors.push(issue("laser.raster-bounds-invalid","A raszter fizikai határai nem véges, pozitív méretek.","error",raster.objectId));
+          else if(raster.x<0||raster.y<0||raster.x+raster.w>machineProfile.workAreaMm.width||raster.y+raster.h>machineProfile.workAreaMm.height)
             errors.push(issue("laser.raster-out-of-bounds","A raszter kilóg a gép munkaterületéről.","error",raster.objectId));
           if(!Number.isInteger(raster.width)||!Number.isInteger(raster.height)||raster.width<1||raster.height<1||raster.width*raster.height>40000000)
             errors.push(issue("laser.raster-dimensions","A raszter képmérete érvénytelen vagy túl nagy.","error",raster.objectId));
