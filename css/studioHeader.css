@@ -123,3 +123,8 @@ html[data-studio-boot] .studio-editor-switch{display:none!important;}
 .studio-site-header .studio-brand-copy strong{font-size:var(--brand-name-size,1.02rem);font-weight:800}
 .studio-site-header .studio-brand-copy small{font-size:var(--brand-studio-size,.72rem);color:#a9b6c8}
 .studio-site-header .studio-brand-copy i{padding:3px 10px;border-radius:999px;background:var(--brand-beta-bg,#8128df);color:var(--brand-beta-color,#fff);font-size:var(--brand-beta-size,.72rem);font-style:normal;font-weight:750}
+
+/* Owner-only PHR workspace entry; shown only in the Photo Restoration header. */
+.studio-site-header .studio-admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-left:10px;padding:0 13px;border:1px solid #7652b8;border-radius:9px;background:#211a38;color:#d9c5ff;text-decoration:none;font:700 .82rem system-ui,sans-serif;white-space:nowrap}
+.studio-site-header .studio-admin-link:hover{background:#30234f;border-color:#a78bfa;color:#fff}
+@media(max-width:700px){.studio-site-header .studio-admin-link{min-height:32px;margin-left:4px;padding:0 9px;font-size:.74rem}}
