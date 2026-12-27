@@ -42,7 +42,9 @@ test("M09 machine and material profiles require explicit, bounded values",()=>{
   assert.equal(printer().layerHeightMm.max,.32);
   assert.equal(filament().densityGPerCm3,1.24);
   const configuredGrbl=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:1000}});
-  assert.deepEqual(configuredGrbl.postprocessor,{id:"grbl-laser-v1",sMax:1000});
+  assert.deepEqual(configuredGrbl.postprocessor,{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:false});
+  const configuredGrblRaster=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}});
+  assert.deepEqual(configuredGrblRaster.postprocessor,{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true});
   assert.throws(()=>normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"grbl-laser-v1",sMax:0}}),/S maximum/);
   assert.throws(()=>normalizeLaserMachineProfile({type:"laser",id:"x",version:"1",name:"bad",workAreaMm:{width:0,height:20}}),/positive/);
   assert.throws(()=>normalizePrinterMachineProfile({type:"3d-printer",id:"x",version:"1",name:"bad",buildVolumeMm:{x:20,y:20,z:20},nozzleDiameterMm:.4,layerHeightMm:{min:.3,max:.1}}),/maximum layer/);
