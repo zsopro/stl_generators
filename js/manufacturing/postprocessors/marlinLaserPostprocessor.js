@@ -8,6 +8,7 @@ const fmt=value=>{if(!finite(value))throw new TypeError("Non-finite Marlin G-cod
 export function postprocessMarlinLaser({job,document,toolpaths,machineProfile,sMax,programName=job?.name||job?.id||"laser-job"}={}){
  if(job?.process!=="laser")throw new TypeError("Marlin laser adapter accepts laser jobs only.");
  if(machineProfile?.type!=="laser"||machineProfile?.postprocessor?.id!=="marlin-laser-v1")throw new TypeError("An explicit Marlin laser machine profile is required.");
+ if(machineProfile.postprocessor.sMax!==sMax)throw new Error("Marlin S maximum does not match the selected machine profile.");
  if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("An explicit Marlin S maximum in [1, 1000000] is required.");
  if(!Array.isArray(document?.objects)||!Array.isArray(toolpaths?.paths)||!toolpaths.paths.length)throw new TypeError("A non-empty vector toolpath is required.");
  if(toolpaths.rasters?.length)throw new Error("Marlin vector adapter does not emit raster payloads.");
