@@ -25,10 +25,10 @@
 | SDX-07 | További mobil- és regressziós finomítások | Külön következő szakasz |
 
 ## Exportált geometria és ismert korlátok
-- Az egyszerű vonalak, poligonok és Bézier-alapú kontúrok LWPOLYLINE entitásként kerülnek át. A Bézier-görbék adaptív mintavételezéssel, 0,08 mm cél-toleranciával lapulnak; nem valódi SPLINE entitások.
+- Az egyszerű vonalak LWPOLYLINE/LINE entitásokként kerülnek át. A köbös Bézier-szakaszok valódi R2000 SPLINE (3. fok, 4 kontrollpont, clamped knot vector) entitásként exportálódnak; a görbe visszaolvasásos ellenőrzése mintavételezett geometriát hasonlít össze.
 - A körök és ellipszisek az importmotor által előállított Bézier-kontúrból polivonalként kerülnek át.
 - A szöveg TEXT entitásként kerül át. A vízszintes igazítás és forgatás átkerül; a forrás betűtípusa/stílusa az R2000 STANDARD stílusra eshet vissza, ezt a jelentés jelzi.
-- Az SVG-kitöltés nem lesz HATCH: a kontúr kerül át. A felhasználónak ezt külön jóvá kell hagynia.
+- A zárt, támogatott SVG kitöltések SOLID HATCH entitásként és külön határkontúrként exportálódnak. A compoundPath külső/hole gyűrűi külön HATCH-határhurkokat kapnak. Mintázott HATCH és nem támogatott kitöltési szabályok további validálást igényelnek.
 - Az R2000 export nem őrzi meg az átlátszóságot; az ilyen objektumokat a jelentés jelzi és jóváhagyást kér.
 - A színalapú rétegek az SVG csoporthierarchiát nem őrzik meg. A színek az R2000-kompatibilis ACI palettához legközelebbi rétegszínre képeződnek le; pontos 24 bites RGB-színmegőrzés nem része az R2000 változatnak.
 - Külső/beágyazott raszterképek, nem támogatott SVG-elemek, nem feloldható hivatkozások, nem támogatott effektusok vagy transzformációk blokkolják az exportot.
@@ -65,3 +65,11 @@ Az SVG-import `input[type=file]` vezérlője korábban `.svg,image/svg+xml` acce
 - Nem támogatott entitásról vagy nem polivonalas HATCH-határról figyelmeztetést ad, nem állítja, hogy a teljes DXF-entitáskészletet kezeli.
 - Regresszió: `tests/dxf-to-svg.test.js`, a `test:conversion` futtatási lánc része.
 - Nyitott: DXF-könyvtárból származó valós mintafájlokkal független CAD visszaolvasás, ellipszis/dimenzió/attribútum/összetett HATCH lefedés, geometriai bounding-box teljes ellenőrzése és böngészős UI-integráció.
+
+
+## 2026-12-27 – SPLINE, SOLID HATCH és DXF → SVG
+- SVG Bézier-szakaszok: valódi köbös SPLINE entitás, nem pusztán polivonalas közelítés.
+- Zárt, kitöltött alakzatok: SOLID HATCH + határkontúr; a kitöltés elvesztésére vonatkozó korábbi általános jóváhagyási figyelmeztetés megszűnt a támogatott geometriáknál.
+- A DXF-validátor visszaolvassa a SPLINE kontrollpontokat és mintavételezi a görbét; HATCH esetén a polivonalas határpontokat is ellenőrzi.
+- DXF → SVG: `js/conversion/dxfToSvg.js`, `dxf-to-svg.html`; browser UI elfogadási teszt: `tests/browser/dxf-to-svg-acceptance.spec.js`.
+- Még nyitott: SVG csoporthierarchia DXF BLOCK/INSERT struktúrává alakítása; mintázott HATCH; ellipszis és dimenzió entitások; független CAD-alkalmazásban történő visszaolvasás.
