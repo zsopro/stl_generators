@@ -4,7 +4,7 @@
  */
 const keyPoint=(p,epsilon)=>p.map(v=>Math.round(Number(v)/epsilon)).join(",");
 const close=(a,b,epsilon)=>Math.abs(a[0]-b[0])<=epsilon&&Math.abs(a[1]-b[1])<=epsilon;
-function unionFind(size){const parent=Array.from({length:size},(_,i)=>i);const find=x=>parent[x]===x?x:(parent[x]=find(parent[x]));return{find,join(a,b){a=find(a);b=find(b);if(a!==b)parent[b]=a;}};}
+function unionFind(size){const parent=Array.from({length:size},(_,i)=>i);const find=value=>{let root=value;while(parent[root]!==root)root=parent[root];while(parent[value]!==value){const next=parent[value];parent[value]=root;value=next;}return root;};return{find,join(a,b){a=find(a);b=find(b);if(a!==b)parent[b]=a;}};}
 function edgeKey(a,b){return a<b?a+"|"+b:b+"|"+a;}
 function minMax(values){let min=Infinity,max=-Infinity;for(const value of values){if(value<min)min=value;if(value>max)max=value;}return{min,max};}
 function maxIslandDimension(islands,key){let max=0;for(const island of islands)if(island[key]>max)max=island[key];return max;}
