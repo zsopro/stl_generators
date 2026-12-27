@@ -50,3 +50,13 @@ Egyszeri GitHub-beállítás:
 3. Actions fülön a **PHR Admin GitHub Pages Preview** workflow kézi indítása is elérhető (`workflow_dispatch`), a push automatikusan indítja.
 
 **Fontos korlát:** ez statikus UI-előnézet. A GitHub Pages nem futtatja a `/api/phr-admin/auth` Node.js végpontot, így az admin belépés, az IndexedDB-s tanulási munkafolyamat és az adatkezelő funkciók ezen a címen nem aktiválhatók. A felület ezt egyértelműen jelzi, és nem kínál kliensoldali jelszókerülőt. A tényleges admin használathoz a statikus oldallal azonos origin mögött vagy megfelelően konfigurált API URL-lel HTTPS-es serverless/backend szolgáltatás kell; a három `PHR_ADMIN_*` secret kizárólag annak szerveroldali környezetében állítható be.
+
+
+### Első GitHub Pages telepítés eredménye
+
+- Workflow: `PHR Admin GitHub Pages Preview`
+- Run: [52135531248](https://github.com/zsopro/stl_generators/actions/runs/52135531248) – **success**
+- A Pages deployment visszaigazolt környezeti címe: `https://zsopro.github.io/stl_generators/`
+- Admin előnézet: `https://zsopro.github.io/stl_generators/photo-restoration-studio/admin/diagnostic-validation.html`
+- A deploy workflow csak a `photo-restoration-studio/` könyvtárat publikálta, nem a teljes repository-t.
+- A Pages UI telepítése sikeres. Ez nem igazolja és nem biztosítja a server-side admin API-t; az oldal statikus előnézeti módban jelzi ezt.
