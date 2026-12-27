@@ -155,7 +155,14 @@ export function validateDxf(content,analysis){
    else{const sampled=flattenCubicBezier({x:xs[0]*MM_PER_INCH,y:analysis.heightMm-ys[0]*MM_PER_INCH},{x:xs[1]*MM_PER_INCH,y:analysis.heightMm-ys[1]*MM_PER_INCH},{x:xs[2]*MM_PER_INCH,y:analysis.heightMm-ys[2]*MM_PER_INCH},{x:xs[3]*MM_PER_INCH,y:analysis.heightMm-ys[3]*MM_PER_INCH},{linear:.08});outputPoints.push(...sampled);}
    if(!get(100).includes("AcDbSpline"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbSpline altípusjelölő."});
   }else if(item.type==="HATCH"){
-   const xs=get(10).map(Number),ys=get(20).map(Number);
+   const xs=[],ys=[];let collecting=false,pendingX=null;
+   for(const [code,value] of item.pairs){
+    if(code===92){collecting=false;pendingX=null;}
+    else if(code===93){collecting=true;pendingX=null;}
+    else if(code===97){collecting=false;pendingX=null;}
+    else if(collecting&&code===10)pendingX=Number(value);
+    else if(collecting&&code===20&&pendingX!==null){xs.push(pendingX);ys.push(Number(value));pendingX=null;}
+   }
    if(xs.length<3||xs.length!==ys.length||!xs.every(finite)||!ys.every(finite))issues.push({severity:"blocking",code:"DXF_HATCH_BOUNDARY_INVALID",element:item.type,message:"A HATCH polivonalas határkontúrja hibás vagy hiányos."});
    else for(let i=0;i<xs.length;i++)outputPoints.push({x:xs[i]*MM_PER_INCH,y:analysis.heightMm-ys[i]*MM_PER_INCH});
    if(!get(100).includes("AcDbHatch"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbHatch altípusjelölő."});
