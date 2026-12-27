@@ -196,3 +196,60 @@ PHR-2.0-IMPLEMENTATION-STATUS.md: ténylegesen elkészült, részleges, hibás �
 - Bizonytalansági térkép, döntési indoklás, confidence calibration és emberi jóváhagyási pontok.
 - EXIF/GPS és egyéb személyes metaadatok megőrzési/eltávolítási szabályai felhasználói vezérléssel.
 
+
+
+## 12. Fogalmi alap: „manipulálás”
+A projektben a **manipulálás** gyűjtőfogalomként jelenti a képen vagy képadatokon végzett valamennyi műveletet, nem csupán a destruktív képmódosítást. Beletartozik többek között:
+- bemenetfogadás, dekódolás, inicializálás, normalizálás és reprezentációváltás;
+- vizsgálat, diagnosztika, elemzés, mérés, osztályozás, keresés és régiófelismerés;
+- maszkok, rétegek, térképek, koordináták és köztes adatok létrehozása;
+- szűrés, korrekció, javítás, rekonstrukció, módosítás, színezés, élesítés, zajcsökkentés és geometriai transzformáció;
+- több kép vagy spektrális forrás regisztrálása, összehasonlítása, fúziója és forrásrégiók átvétele;
+- megjelenítés, kirajzolás, overlay, vizualizáció, export és naplózás;
+- minőségellenőrzés, összehasonlítás, elfogadás, elutasítás, verziózás és rollback.
+A manipulálás minden lépése algoritmus-regiszterből vagy ellenőrzött pipeline-műveletből származzon. Minden műveletnél legyen azonosítható a bemenet, kimenet, paraméter, verzió, érintett régió, erőforrásigény, bizonytalanság és QA-eredmény. Az eredeti forrás változatlan marad.
+
+## 13. Algoritmusgyűjtemény és adaptív kiválasztás – kötelező kettős modell
+A PHR 2.0 egyszerre **teljes, moduláris algoritmusgyűjtemény** és **diagnosztika-vezérelt adaptív vezérlőrendszer**. A kettő nem alternatíva:
+- Az algoritmusgyűjtemény biztosítja, hogy a rendszer rendelkezzen a szükséges vizsgálati, elemzési, normalizálási, keresési, szűrési, javítási, rekonstrukciós, megjelenítési és minőségellenőrzési eszközökkel.
+- Az adaptív vezérlő kiválasztja, hogy egy adott képnél/régiónál mely eszközök indokoltak, milyen sorrendben, milyen paraméterekkel és milyen költség-/kockázati korlátokkal fussanak.
+- Egyetlen algoritmus sem törölhető pusztán azért, mert az első kiadásban ritkán használatos. A teljes katalógus megmarad; az ütemező csak a szükséges részhalmazt futtatja.
+- Minden algoritmusnak legyen alkalmassági profilja, előfeltétele, ellenjavallata, kompatibilitása, minőségi hatása, hibamódja és tesztkészlete.
+- A rendszer tudjon egy műveletet kihagyni, alternatív módszert választani, több jelöltet kontrolláltan összehasonlítani, illetve biztonságosan megállni.
+- A döntés legyen magyarázható: miért futott le, miért maradt ki egy másik eljárás, milyen bizonyíték és bizonyosság támasztja alá a választást.
+
+### AI-használati stratégia és korlát
+Elsődleges cél a helyben futó, klasszikus/determinisztikus algoritmusokkal megoldható feladatok teljes körű lefedése. Ez jelentősen csökkentheti az AI-hívások számát, költségét, késleltetését és tokenfelhasználását. Az AI nem automatikusan szükséges minden manipuláláshoz, és nem is helyettesíti a klasszikus algoritmusgyűjteményt.
+Ugyanakkor nem állítható, hogy az AI egyszerűen ugyanazokat az algoritmusokat használja: a tanult modellek belső reprezentációi és működése eltérhetnek a kézzel megírt képfeldolgozó eljárásoktól. A klasszikus eszköztár sok feladatot megoldhat, de ténylegesen hiányzó képi információt nem tud bizonyossággal visszaállítani. Az opcionális AI csak akkor javasolható, ha a klasszikus próbák nem adnak elfogadható eredményt, a feladat szemantikai/generatív rekonstrukciót igényel, és a felhasználó ehhez külön hozzájárul. Az AI-jelölt ugyanazon QA, proveniencia és rollback kapukon megy át. A költség- és tokenhasználat mérendő; a rendszernek AI nélküli útvonalat is biztosítania kell.
+
+## 14. Függőségi sorrend és párhuzamos fejlesztési terv
+A szakaszok egymásra épülnek. Párhuzamos munka csak akkor indulhat, ha a közös interfészek és függőségek rögzítettek. A modulok külön csomagokként készülnek, stabil szerződésekkel.
+
+| Szakasz | Tartalom | Előfeltétel / kimenet |
+|---|---|---|
+| P0 – Feltárás és megfeleltetés | PHR-00–PHR-27, meglévő kód, tesztek, függőségek és dokumentumok auditja; minden meglévő képesség feltérképezése | Nincs; auditjelentés és követelmény-mátrix |
+| P1 – Közös adatmodell és forrásvédelem | Kép-reprezentáció, színprofil/bitmélység, metaadat, régió/maszk, hash, változat-DAG, eredeti read-only | P0; stabil adat- és verzió API |
+| P2 – Algoritmus SDK és regiszter | Egységes plugin-szerződés, bemenet/kimenet, előfeltétel, paraméter-séma, capability, erőforrásprofil, determinisztikusság, események | P1; minden algoritmus integrálható közös interfésszel |
+| P3 – QA/rollback tranzakciós mag | Jelöltbuffer, checkpoint, lokális/környezeti/globális QA, védelmi kapuk, elfogadás/elutasítás, rollback | P1; P2 interfészével párhuzamosan specifikálható, integráció P2 után |
+| P4 – Diagnosztikai és mérési alapmotor | Hisztogram, zaj/blur/élesség/tónus/szín/él/artefaktum térképek, tartalmi és régióelemzés, bizonytalanság | P1–P2; közös mérési API |
+| P5 – Algoritmuscsaládok megvalósítása | Normalizálás; szín/tónus; zaj; optikai javítás; sérülésmaszk; inpainting; geometria/dokumentum; film/szkenner; JPEG és speciális módszerek | P2–P4; külön modulok és külön tesztek |
+| P6 – Minőségmotor és Golden Corpus | Referencia- és no-reference metrikák, régiós tesztek, emberi értékelés, küszöbkalibráció, regressziós corpus | P3–P5; elfogadási kapuk kalibrálása |
+| P7 – Adaptív döntési és ütemezőmotor | Algoritmus-alkalmasság, kockázat, függőségi gráf, sorrend, paraméterválasztás, alternatívák, erőforrás- és stop policy | P2–P6; magyarázható döntési terv |
+| P8 – Többforrású és speciális felvételek | Burst/multi-frame, HDR, focus stacking, UV/IR/VIS, raking light, RTI/PTM, regisztráció és provenance | P1–P7; csak valódi megfelelő bemenet esetén aktiválható |
+| P9 – Proveniencia és forenzikus jelzések | Régiószintű forrásgráf, mért/átvett/interpolált/becsült/AI-régiók, JPEG/kompozit gyanújelzések, bizonytalanság | P1, P3, P6; visszakövethető feldolgozási lánc |
+| P10 – Eseményvizualizáció és kezelőfelület | Képnézet, overlay, lokális mátrix, esemény-idővonal, algoritmusindoklás, kézi felülbírálat, hozzáférhetőség | P2–P9 API-k; valós eseményekből renderel |
+| P11 – Opcionális AI-adapter | Klasszikus útvonal után indokolt AI, beleegyezés, költség/tokenbecslés, provider adapter, generált régiójelölés | P3, P6, P7, P9; AI nem kerülheti meg a QA-t |
+| P12 – Integráció, optimalizálás és elfogadás | Worker/tile/memória, mobil/desktop, biztonság, teljes CI, regresszió, valós fotós tesztek, dokumentáció | P0–P11; kiadási kapu |
+
+### Párhuzamos munkacsomagok
+- P1 után párhuzamosítható a P2 algoritmus-SDK és a P3 QA/rollback részletes specifikációja; a tényleges adapter-integráció közös szerződésre épüljön.
+- P2 stabilizálása után P4 és a P5 algoritmuscsaládok külön fejleszthetők. P5 családjai egymástól független modulok, de ugyanazt a bemeneti/kimeneti és QA-szerződést használják.
+- P6 Golden Corpus gyűjtése és annotálása párhuzamosítható P4/P5 implementációjával; a metrikák végleges küszöbei csak mért eredmények után rögzíthetők.
+- P8 többképes és multispektrális almoduljai párhuzamosan készülhetnek, közös regisztrációs és provenance API-val.
+- P9 provenance-adatmodellje P1-től specifikálható, de teljes pixeleredet-követés P5/P8 integráció után igazolható.
+- P10 UI-komponensei az API-k véglegesítése után párhuzamosan készülhetnek a P8/P9 bővítésekkel.
+- P11 csak a klasszikus útvonal, QA és döntési motor stabilizálása után kapcsolható be.
+- P12 folyamatos CI-val minden szakaszban fut; a teljes elfogadás csak az összes szükséges teszt és valós képes ellenőrzés után történhet.
+
+### Szakaszonkénti kilépési kapu
+Minden szakasz végén: kódreview; egységteszt; integrációs teszt; regresszió; teljesítmény- és memóriaellenőrzés, ahol releváns; dokumentációfrissítés; roadmap–status összevetés. Sikertelen kapu esetén a függő szakasz nem jelölhető késznek.
