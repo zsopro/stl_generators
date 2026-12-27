@@ -313,3 +313,29 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 
 ### Nyitott elfogadási kapuk
 A 2.0-07 és 2.0-08 továbbra is RÉSZLEGES. Hiányzik a valós fényképeken mért PSNR/SSIM/LPIPS és régióvédelmi benchmark, RAW motor, teljes CMS, OCR/face/object modellek, 2D wavelet és zajtípus-specifikus Poisson/speckle/film-grain útvonal, chroma denoise, tile/worker nagyfelbontású útvonal és böngészős memória/performance mérések. A kód és tesztfájl feltöltése nem CI-siker bizonyítéka.
+
+
+## 12. PHR 2.0-07–10 végrehajtási állapot – 2026-12-27
+
+A státusz csak a jelenlegi kódra és a hozzáadott tesztekre vonatkozik. A CI-futás a dokumentum frissítésekor még nem zárult le.
+
+| Szakasz | Ténylegesen hozzáadott/ellenőrzendő képesség | Állapot | Nyitott hiány |
+|---|---|---|---|
+| 2.0-07 | Percentilis/gamma/tónusgörbe/gray-world/hisztogram/CLAHE; rolling-ball minimumháttér-becslés; single-scale Retinex | RÉSZLEGES | Nem teljes illumination/reflektancia-szétválasztás; shades-of-gray, max-RGB, gamut-adaptáció, Lab transfer, CAM/CIE proofing és gamut mapping hiányos; ICC csak profil-ellenőrzés + injektálható CMS-szerződés. |
+| 2.0-08 | Median/Gaussian/bilateral/NLM; adaptive median, guided jellegű lokális szűrés, lokális Wiener, anisotropic diffusion, TV-jellegű regularizáció, chroma denoise, 2D Haar shrinkage, zajbecslés | RÉSZLEGES | BM3D/BM4D, sparse/dictionary, low-rank/WNNM/robust PCA, wavelet packet és teljes CFA/film-grain modell nincs implementálva. Valós zajtípusonkénti benchmark és seam/halo/oversmoothing QA szükséges. |
+| 2.0-09 | Gaussian/motion PSF-generátor, iteratív Wiener-referencia, Richardson–Lucy, unsharp mask, alap artifact screen | RÉSZLEGES | Valódi PSF-becslés, blind deconvolution, térben változó kernel, regularizált TV/TGV/sparsity prior, optikai lencse-/rolling-shutter korrekció és valós blur corpus hiányzik. |
+| 2.0-10 | Harmonic Jacobi inpainting, Telea-jellegű frontos súlyozott kitöltés, diffúziós NS-jellegű közelítés, egyszerű Poisson gradient-domain kitöltés; korábbi lokális/patch javítás megtartva | RÉSZLEGES | A Telea/NS implementációk referenciaalgoritmus-közelítések, nem teljes OpenCV/PDE implementációk. PatchMatch, texture synthesis, irányított kontúr, biharmonikus/PDE, multiscale, robust PCA, multiband blending és seam optimalizálás hiányzik. |
+| RAW/DNG | Nincs igazolt dekóder backend | BLOKKOLT | Valódi RAW motor (pl. LibRaw/RawSpeed WASM vagy szerveroldali dekóder), CFA tesztfájlok és színreferenciák szükségesek. |
+| ICC/CMS | ICC fejléc/tag bounds parser és CMS adapter-szerződés | RÉSZLEGES | Valós ICC v2/v4 színtranszformációs motor, rendering intent és profilkonformancia corpus hiányzik. |
+| Globális arc/OCR védelem | Külső detektor adapterek validálása, maszképzés és kötelező emberi review | RÉSZLEGES | Beépített face/landmark/OCR detektor nincs; a hiányzó motor nem tekinthető lefedettnek. |
+| Valós képes kalibráció | Valós eset-manifeszt és precision/recall/F1 kiértékelő | BLOKKOLT | Valós, licencelt képek, ground-truth régiók/címkék, szakértői review és külön test split kell. |
+
+### 12.1. Új kód és regressziós lefedés
+- `processing/denoiseAdvanced.js`: adaptive median, guided lokális szűrés, lokális Wiener, anisotropic diffusion, TV-jellegű regularizáció, chroma denoise, zajmodell-becslés és 2D Haar wavelet.
+- `processing/deconvolution.js`: Gaussian/motion PSF, Wiener-referencia, Richardson–Lucy, unsharp mask és alap túlélesítési artefaktum-szűrés.
+- `processing/inpaintingAdvanced.js`: harmonic, Telea-jellegű, NS-jellegű és egyszerű Poisson kitöltés.
+- `core/algorithmRegistry.js`: az új algoritmusok regiszteradapterei.
+- `tests/photo-restoration-phr08-10.test.js`: méret-, alpha-, PSF-normalizáció-, maszkhatár-, nagy maszk-elutasítás- és regisztertesztek.
+- `package.json`: az új szintaxis- és regressziós tesztek bekerültek a PHR tesztparancsba.
+
+**Fontos korlát:** a fenti tesztfájlok hozzáadása nem bizonyít sikeres CI-t. A 2.0-08–10 szakasz egyikét sem jelöljük KÉSZ-nek a valós képes benchmark, teljes algoritmusleltár, teljes regresszió és CI zöld eredménye nélkül.
