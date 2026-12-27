@@ -229,5 +229,5 @@ test("Generic Asset import adapter discards truncated and out-of-range triangle 
  const {createAssetFromImportedMesh}=await import("../js/genericAssetAdapters.js");
  const asset=createAssetFromImportedMesh({positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],materials:[{name:"only",color:"#FF0000"}],triangleMaterials:[3],format:"obj"});
  assert.equal(asset.meshes[0].triangleMaterials,null);
- assert.ok(asset.metadata.importWarnings.some(message=>message.includes("anyagindex")));
+ assert.ok(asset.meshes[0].metadata.importWarnings.some(message=>message.includes("anyagindex")));
 });
