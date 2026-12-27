@@ -32,3 +32,9 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 ## 2026-12-26 – Generátor Inspector integráció
 - A M14 Playwright teszt a tényleges Studio oldalon ellenőrzi a Litofán minimális/maximális vastagság keresztmezős validációját, majd az érvényes módosítás újragenerálását.
 - A Dombormű Studio oldalon ellenőrzi, hogy az egyoldalas módra váltáskor a mirrorBack mező eltűnik.
+
+
+## 2026-12-27 – kiterjesztett adapterek
+- A DXF → SVG külön importmodulja és regressziós tesztje bekerült; a teljes CI eredményt a commit futásán kell ellenőrizni.
+- A lézergyártási export bővült a Marlin M3/M5 adapterrel; explicit gépprofil-azonosító és S-tartomány szükséges, és az export a G-code read-back validátoron fut át.
+- Fizikai Marlin/GRBL géppróba, valós anyagkalibráció, Android-eszközös kézi elfogadás és biztonsági szenzorok vizsgálata továbbra is külső, helyszíni kapu.
