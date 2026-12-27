@@ -227,7 +227,7 @@ export function prepareBooleanOperand(ring,options={}) {
 
 /**
  * Offset a simple ring. Positive distance expands outward, negative distance contracts.
- * Miter joins are limited; bevel joins avoid unbounded spikes. Self-intersecting
+ * Miter joins are limited; bevel and round joins provide bounded corner transitions. Self-intersecting
  * results are returned as invalid and must not be sent to manufacturing.
  */
 export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {

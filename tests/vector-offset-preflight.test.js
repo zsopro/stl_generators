@@ -21,7 +21,7 @@ test("bevel offset emits corner pairs and invalid inputs are rejected",()=>{
   assert.equal(bevel.valid,true,bevel.errors.join("; "));
   assert.equal(bevel.points.length,8);
   assert.throws(()=>offsetRing(square(),0),/nem nulla/);
-  assert.throws(()=>offsetRing(square(),1,{join:"round"}),/miter vagy bevel/);
+  assert.equal(offsetRing(square(),1,{join:"round"}).valid,true);
 });
 test("collapsed inward offset is reported invalid instead of silently exported",()=>{
   const result=offsetRing(square(),-6);
