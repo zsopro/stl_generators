@@ -253,3 +253,54 @@ A szakaszok egymásra épülnek. Párhuzamos munka csak akkor indulhat, ha a kö
 
 ### Szakaszonkénti kilépési kapu
 Minden szakasz végén: kódreview; egységteszt; integrációs teszt; regresszió; teljesítmény- és memóriaellenőrzés, ahol releváns; dokumentációfrissítés; roadmap–status összevetés. Sikertelen kapu esetén a függő szakasz nem jelölhető késznek.
+
+
+## 15. 2026-12-27 – Kiegészítő kutatás: IQA, valós benchmarkok és feldolgozóeszközök
+
+A korábbi A–R modulok és a 2.0-00–20 szakaszok teljes listája változatlan. Az alábbi tételek új, ellenőrzött kutatási kiegészítések; a fejlesztési szakaszokhoz a `2.0 szakaszok.md` 2026-12-27-i kiegészítése rendeli őket.
+
+### 15.1. Kiegészítő minőségértékelő módszerek
+- **MUSIQ** – többskálás Image Quality Transformer, amely natív felbontású és változó képarányú képeken is képes minőségbecslésre. Opcionális NR-IQA jelző, nem determinisztikus QA-kapu.
+- **TOPIQ** – 2024-es, szemantikai és torzítási jellemzőket összekapcsoló tanult IQA-módszer. Külön modelladapter és benchmark szükséges.
+- **PIPAL** – restaurálási algoritmusok perceptuális összehasonlítására készült, nagy emberi preferencia-adatbázis. Rámutat, hogy a PSNR/SSIM és az emberi perceptuális minőség eltérhet.
+- **KonIQ-10k / KonIQ++** – természetes képek minőségpontszámai; a KonIQ++ blur, artefaktum, szín, kontraszt és egyéb hibák címkéit is tartalmazza.
+- **KADID-10k / KADIS-700k** – kontrollált torzítások és súlyossági szintek, regresszióhoz és algoritmusérzékenységhez.
+- Kiegészítő corpusok: SPAQ, LIVE Challenge, FLIVE/PaQ-2-PiQ, TID2008/2013, BAPPS, PieAPP és IQA-Experts-300.
+- Színmérés: CIEDE2000 (Delta E 2000), valamint feladattól függően Delta E ITP és CAM16-UCS. A mérés csak színprofil- és megtekintési feltételek mellett értelmezhető.
+
+### 15.2. Valós zaj- és blur-validáció
+- **SIDD** – valós szenzorzaj benchmark RAW-RGB és sRGB változattal, kapcsolódó szenzormetaadatokkal.
+- **RealBlur / RealBlur-Tele** – valós kamerás blur adatok; kiegészítik, de nem helyettesítik a szintetikus blur teszteket.
+- **GoPro, RSBlur/BSD-B** – mozgáselmosódás kontrollált tesztjeihez.
+- E benchmarkok nem reprezentálják önmagukban az öreg papírképek, filmek és szkennelt családi fotók teljes hibaterét; saját Golden Corpus szükséges.
+
+### 15.3. Könyvtár- és eszközjelöltek
+- **OpenCV.js/WebAssembly:** böngészős klasszikus képfeldolgozás és CV; a szükséges modulok célzott buildje, Worker- és memóriateszt mellett.
+- **libvips / sharp:** nagy képek és alacsony memóriaigényű, demand-driven feldolgozás; elsősorban Node/backend adapterként értékelendő.
+- **scikit-image:** klasszikus algoritmusok referenciája és offline teszt-orákulum.
+- **Kornia:** PyTorch/differenciálható CV és GPU-adapter csak indokolt esetben.
+- **rawpy / LibRaw:** RAW/DNG útvonal és szenzoradatok referenciája; kliensoldali integráció külön adaptert kíván.
+- **Colour Science for Python:** kromatikus adaptáció, színmegjelenési modellek és Delta E referenciaimplementációk.
+- **pyiqa:** offline IQA benchmark/modellek összehasonlításához.
+
+Ezek nem automatikusan elfogadott runtime-függőségek. Minden jelöltnél licenc, karbantartottság, buildméret, WASM/böngésző-kompatibilitás, mobilmemória, Worker, determinisztikusság és adatvédelem alapján döntünk.
+
+### 15.4. Minőségvédelmi pontosítás
+A tanult IQA-modellek csak kiegészítő jelzők lehetnek. Nem írhatják felül a forráshűség, arcazonosság, szöveg/OCR, geometria, lokális részlet, szín és proveniencia védelmi kapuit. Generatív módszer perceptuálisan meggyőző eredménye nem bizonyítja, hogy az új részlet az eredeti képen is jelen volt.
+
+### 15.5. Hivatkozások
+- OpenCV.js: https://opencv.org/get-started/ és https://docs.opencv.org/4.x/d0/d84/tutorial_js_usage.html
+- libvips: https://www.libvips.org/
+- scikit-image: https://scikit-image.org/docs/stable/
+- Kornia: https://kornia.readthedocs.io/en/latest/get-started/introduction.html
+- rawpy: https://pypi.org/project/rawpy/
+- Colour Science: https://www.colour-science.org/ és https://colour.readthedocs.io/
+- pyiqa: https://iqa-pytorch.readthedocs.io/
+- SIDD: https://abdokamel.github.io/sidd/index.html
+- RealBlur: https://github.com/rimchang/RealBlur
+- PIPAL: https://github.com/HaomingCai/PIPAL-dataset és https://arxiv.org/abs/2007.12142
+- KonIQ-10k / KonIQ++ / KADID-10k: https://database.mmsp-kn.de/
+- MUSIQ: https://research.google/pubs/musiq-multi-scale-image-quality-transformer/
+- TOPIQ: https://pubmed.ncbi.nlm.nih.gov/38517711/
+
+**Státusz:** kutatás és tervbővítés dokumentálva; egyik új algoritmus, modell vagy könyvtár sem tekinthető implementáltnak vagy teszteltnek pusztán a dokumentációba kerüléstől.
