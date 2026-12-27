@@ -1,0 +1,10 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {requireExternalAiConsent} from "../photo-restoration-studio/ai/consent.js";
+import {getAiProfile} from "../photo-restoration-studio/ai/restorationProfiles.js";
+import {RestorationBackendClient} from "../photo-restoration-studio/ai/providerClient.js";
+import {AiRestorationOrchestrator} from "../photo-restoration-studio/ai/aiOrchestrator.js";
+test("external AI requires explicit per-run consent",()=>{assert.throws(()=>requireExternalAiConsent(false),/külön/);assert.equal(requireExternalAiConsent(true).scope,"single-restoration-run");});
+test("A/B/C profiles have increasing restoration scope without disabling preservation",()=>{assert.equal(getAiProfile("A").allowGenerativeFill,false);assert.equal(getAiProfile("B").allowGenerativeFill,false);assert.equal(getAiProfile("C").allowGenerativeFill,true);assert.throws(()=>getAiProfile("D"),RangeError);});
+test("backend client rejects requests without a single-run consent token",async()=>{const c=new RestorationBackendClient({fetchImpl:async()=>{throw new Error("should not run");}});await assert.rejects(()=>c.restore({imageBlob:new Blob(["x"]),profile:getAiProfile("A"),consent:{granted:true}}),/engedély/);});
+test("backend client sends image to same-origin backend and validates response",async()=>{let request;const c=new RestorationBackendClient({endpoint:"/test-ai",fetchImpl:async(url,opts)=>{request={url,opts};return{ok:true,json:async()=>({schemaVersion:1,variants:[{id:"A",image:{mimeType:"image/png"}}]})};}});const result=await c.restore({imageBlob:new Blob(["image"]),profile:getAiProfile("A"),consent:requireExternalAiConsent(true)});assert.equal(request.url,"/test-ai");assert.equal(request.opts.credentials,"same-origin");assert.equal(result.variants[0].id,"A");});
+test("orchestrator never contacts provider without consent",async()=>{let calls=0;const o=new AiRestorationOrchestrator({client:{restore:async()=>{calls++;}}});await assert.rejects(()=>o.restoreAll({imageBlob:new Blob(["x"])}),/engedély/);assert.equal(calls,0);});
