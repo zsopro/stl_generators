@@ -161,3 +161,25 @@ A dokumentációban szereplő algoritmus, kutatási hivatkozás vagy tervezett m
 QA-IQA-001–004, QA-COLOR-001, QA-REAL-001, QA-PERF-001, QA-WASM-001 – részletes leírásuk a `2.0 szakaszok.md` kiegészítésében található.
 
 **Fontos:** a dokumentáció frissítése nem változtatja meg a korábbi implementációs százalékokat, és nem jelenti új algoritmusok vagy könyvtárak beépítését. A tanult IQA modellek nem lehetnek kizárólagos elfogadási bírók; a forráshűségi, arc-, szöveg-, geometriai és proveniencia-kapuk elsőbbséget élveznek.
+
+
+## 14. Második körös könyvtárkutatás – 2026-12-27
+
+Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs a PHR futtatókörnyezetébe integráltnak vagy teszteltnek igazolva.
+
+| Jelölt | Tervezett szerep | Állapot | Kötelező ellenőrzés |
+|---|---|---:|---|
+| ONNX Runtime Web | böngészős WASM/WebGPU modellruntime | NEM INTEGRÁLT – 0% | CPU/GPU kompatibilitás, operator coverage, fallback, memória |
+| Transformers.js | böngészős modelladapter | NEM INTEGRÁLT – 0% | támogatott CV pipeline, modelllicenc/méret, runtime |
+| Photon | Rust/WASM alap pixelműveletek | NEM INTEGRÁLT – 0% | JS referenciaegyezés, szín/alpha, mobil benchmark |
+| wasm-vips | streaming WASM képfeldolgozás | KÍSÉRLETI JELÖLT – 0% | korai fejlesztési állapot, stabilitás, memória, megszakítás |
+| G'MIC | klasszikus szűrő- és offline referenciaeszköz | NEM INTEGRÁLT – 0% | CeCILL licenc, WASM/native build, binárisméret |
+| ImageMagick 7 | backend/desktop konverzió | NEM INTEGRÁLT – 0% | security policy, delegate tiltás, parser- és erőforrás-limit |
+| RawSpeed | RAW dekódoló kiegészítő | NEM INTEGRÁLT – 0% | kamera/CFA pontosság, LibRaw fallback |
+| SimpleITK/ITK | speciális regisztráció és szegmentáció | NEM INTEGRÁLT – 0% | bundle/függőség, koordinátarendszer, regisztrációs pontosság |
+| UpscalerJS | opcionális tanult restaurálás | NEM INTEGRÁLT – 0% | modelllicenc, súlyhash, mobilmemória, forráshűség |
+| SwinIR / NAFNet / HAT | restaurálási modelljelöltek | NEM INTEGRÁLT – 0% | modell- és súlylicenc, ONNX export, benchmark |
+
+Új tesztazonosítók: QA-ORT-001–003, QA-PHOTON-001, QA-VIPS-001, QA-GMIC-001, QA-IMAGEMAGICK-001, QA-RAWSPEED-001, QA-SITK-001, QA-UPSCALER-001.
+
+**Javasolt prototípus-sorrend:** ONNX Runtime Web, Photon és OpenCV.js böngészős összevetése; libvips/sharp backend benchmark; a többi eszköz feladatspecifikus vizsgálata. A dokumentáció frissítése nem módosítja a korábbi implementációs készültségi százalékokat.
