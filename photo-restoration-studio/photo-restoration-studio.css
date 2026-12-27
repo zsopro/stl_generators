@@ -10,7 +10,7 @@
 .prs-panel h2,.prs-preview-card h2,.prs-section-heading h2{font-size:1rem;margin:0 0 12px}
 .prs-upload{display:grid;place-items:center;gap:7px;min-height:124px;padding:18px;border:1px dashed #7562a4;border-radius:13px;background:rgba(139,92,246,.08);text-align:center;cursor:pointer}
 .prs-upload>span{font-size:1.8rem;color:#c4a5ff}.prs-upload small,.prs-muted,.prs-help,.prs-toggle small,.prs-variant small,.prs-section-heading p{display:block;color:var(--ds-text-muted);font-size:.78rem;line-height:1.5}
-#photoFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#photoFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}\n.prs-upload:focus-within{outline:2px solid #a78bfa;outline-offset:3px}
 .prs-muted{overflow-wrap:anywhere;margin:10px 0}
 .prs-divider{height:1px;background:var(--ds-border);margin:18px 0}
 .prs-help{margin:-3px 0 12px}
