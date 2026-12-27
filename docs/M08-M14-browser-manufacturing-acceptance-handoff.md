@@ -118,3 +118,16 @@ A gyártási elfogadás külön státusz: csak a külső szeletelő és a fizika
 | M14 teljes browser suite | Kitöltendő | |
 | Külső szeletelő | Kitöltendő | |
 | Fizikai nyomtatási próba | Kitöltendő | |
+
+## 10. C–G implementációs állapot – 2026-12-27
+A következő szoftveres képességek bekerültek a `feature/multicolor-3mf` ágba:
+- **C:** runtime impostor LOD nézetválasztás, mesh working-set becslés, darabolt CPU benchmark, WebGL limit- és renderer-allokációs mérés.
+- **D:** mip-safe UV2 atlasz-padding, chart unwrap, disk-LSCM és többchartos LSCM solver, lightmap/AO ellenőrzés, nagy UV-szigetek spread-limit nélküli csomagolása.
+- **E:** verziózott schema-alapú primitive/keychain/lithophane/emboss Inspector integráció, hegesztett box/cylinder/sphere/cone hálók és manifold tesztek.
+- **F:** offline vendorizált Earcut, zárt-manifold SVG kontúr-extrudálás, többszínű anyag-hozzárendelés, rasterizált SVG/kép/szöveg relief útvonal.
+- **G:** GRBL és Marlin vektoros postprocesszor, GRBL dinamikus M4 raszter scanline, gép-/anyaglimit preflight, G-code read-back és biztonságos leállítás ellenőrzés.
+- **T14:** Chromium Playwright tesztek kiterjesztve multi-chart LSCM-re, WebGL képességmérésre, SVG extrudálásra, raster decoderre, mobil/tablet nézetekre és gyártási read-backre.
+
+**CI státusz:** az aktuális végleges commit tesztfutásai még várakoznak. A legutóbb sikeres M14 böngészős futás korábbi commiton történt; a GRBL raszter és az utolsó UV nagy-sziget regresszió új tesztjei csak az új CI-futás sikeres lezárása után tekinthetők igazoltnak.
+
+**Külső elfogadás:** Bambu Studio/szeletelő import, fizikai 3D nyomtatás, lézeres gépkoordináta, firmware M3/M4/S-range és hardveres biztonsági kapuk továbbra is helyszíni, dokumentált próbát igényelnek. Ezeket a fejlesztői automatizmus nem jelölheti késznek.
