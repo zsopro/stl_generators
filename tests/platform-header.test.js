@@ -51,3 +51,10 @@ test("public homepage mounts the shared two-color platform brand", async () => {
   assert.match(css, /\.public-brand \.platform-brand-hex-purple\{stroke:#a64cff\}/);
   assert.match(css, /\.public-brand \.platform-brand-hex-cyan\{stroke:#53d9ff\}/);
 });
+
+
+test("Photo Restoration Studio header exposes its separate Admin destination", () => {
+  const html = new PlatformHeader(getPlatformHeaderConfig("photoRestoration")).render();
+  assert.match(html, /class="studio-admin-link" href="\.\/admin\/diagnostic-validation\.html"/);
+  assert.match(html, />Admin<\/a>/);
+});
