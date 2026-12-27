@@ -6,6 +6,8 @@ const keyPoint=(p,epsilon)=>p.map(v=>Math.round(Number(v)/epsilon)).join(",");
 const close=(a,b,epsilon)=>Math.abs(a[0]-b[0])<=epsilon&&Math.abs(a[1]-b[1])<=epsilon;
 function unionFind(size){const parent=Array.from({length:size},(_,i)=>i);const find=x=>parent[x]===x?x:(parent[x]=find(parent[x]));return{find,join(a,b){a=find(a);b=find(b);if(a!==b)parent[b]=a;}};}
 function edgeKey(a,b){return a<b?a+"|"+b:b+"|"+a;}
+function minMax(values){let min=Infinity,max=-Infinity;for(const value of values){if(value<min)min=value;if(value>max)max=value;}return{min,max};}
+function maxIslandDimension(islands,key){let max=0;for(const island of islands)if(island[key]>max)max=island[key];return max;}
 function buildIslands(mesh,epsilon){
  const count=mesh.indices.length/3,uf=unionFind(count),edges=new Map();
  for(let face=0;face<count;face++){
@@ -50,10 +52,10 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
  for(const island of islands){
   const vertices=new Set(island.faces.flatMap(face=>[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]]));
   island.vertices=[...vertices];const u=island.vertices.map(i=>mesh.uvs[i*2]),v=island.vertices.map(i=>mesh.uvs[i*2+1]);
-  island.minU=Math.min(...u);island.maxU=Math.max(...u);island.minV=Math.min(...v);island.maxV=Math.max(...v);
+  const uRange=minMax(u),vRange=minMax(v);island.minU=uRange.min;island.maxU=uRange.max;island.minV=vRange.min;island.maxV=vRange.max;
   island.width=Math.max(island.maxU-island.minU,epsilon);island.height=Math.max(island.maxV-island.minV,epsilon);
  }
- let low=0,high=Math.min(1/(Math.max(...islands.map(x=>x.width))),1/(Math.max(...islands.map(x=>x.height)))),best=null;
+ let low=0,high=Math.min(1/maxIslandDimension(islands,"width"),1/maxIslandDimension(islands,"height")),best=null;
  for(let i=0;i<maxBinaryIterations;i++){const mid=(low+high)/2,layout=packRectangles(islands,mid,padding);if(layout){low=mid;best=layout;}else high=mid;}
  if(!best)throw new Error("UV islands cannot be packed with the requested padding.");
  const positions=[],indices=[],uvs=[],sourceVertexIndices=[],uv2=mesh.uv2?[]:null,normals=mesh.normals?[]:null,vertexColors=mesh.vertexColors?[]:null;
@@ -80,7 +82,7 @@ export function packUvIslands(mesh,{padding=0.01,epsilon=1e-6,maxBinaryIteration
  }
  return Object.freeze({mesh:Object.freeze({...mesh,positions,indices,uvs,sourceVertexIndices,uv2,normals,vertexColors}),report:Object.freeze({
   islandCount:islands.length,sourceVertexCount:vertexCount,outputVertexCount:positions.length/3,triangleCount:indices.length/3,
-  padding,scale:low,packed:true,atlasBounds:{minU:Math.min(...uvs.filter((_,i)=>i%2===0)),minV:Math.min(...uvs.filter((_,i)=>i%2===1)),maxU:Math.max(...uvs.filter((_,i)=>i%2===0)),maxV:Math.max(...uvs.filter((_,i)=>i%2===1))},
+  padding,scale:low,packed:true,atlasBounds:(()=>{let minU=Infinity,minV=Infinity,maxU=-Infinity,maxV=-Infinity;for(let i=0;i<uvs.length;i+=2){minU=Math.min(minU,uvs[i]);maxU=Math.max(maxU,uvs[i]);minV=Math.min(minV,uvs[i+1]);maxV=Math.max(maxV,uvs[i+1]);}return{minU,minV,maxU,maxV};})(),
   limitations:["Existing UV islands are packed; this function does not generate UVs for meshes without UV0.","Axis-aligned bounding rectangles are used, so packing efficiency may be lower than rotated polygon packing.","Disconnected islands are vertex-split; vertex/normal/color attributes are duplicated at island boundaries."]
  })});
 }
