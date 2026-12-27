@@ -960,3 +960,35 @@ test("QAE dashboard audits the active Parametric Scene without modifying its geo
  expect(after).toBe(before);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("QAE AI interpretation feedback is saved locally and can be reviewed",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.route("**/api/qae/interpret",route=>route.fulfill({
+  status:200,contentType:"application/json",
+  body:JSON.stringify({provider:"openai",model:"browser-fixture",generatedAt:new Date().toISOString(),summary:"A tesztértelmezés elkészült.",claims:[]})
+ }));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator('#shapeCatalog [data-add-shape="box"]').click();
+ await page.locator("#qaeAssessBtn").click();
+ await expect(page.locator("#qaeAssessmentStatus")).toContainText("Vizsgálat kész",{timeout:30000});
+ await page.locator("#qaeInterpretBtn").click();
+ await expect(page.locator("#qaeFeedbackPanel")).toBeVisible({timeout:30000});
+ await page.locator("#qaeFeedbackNote").fill("A böngészős visszajelzési mentés tesztje.");
+ await page.locator('[data-qae-feedback="accepted"]').click();
+ await expect(page.locator("#qaeFeedbackStatus")).toContainText("sikeresen elmentve",{timeout:30000});
+ const saved=await page.evaluate(async()=>{
+  const request=indexedDB.open("stl-generators-qae",1);
+  const db=await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+  const rows=await new Promise((resolve,reject)=>{
+   const tx=db.transaction("assessment-feedback","readonly"),get=tx.objectStore("assessment-feedback").getAll();
+   get.onsuccess=()=>resolve(get.result);get.onerror=()=>reject(get.error);
+  });
+  db.close();return rows;
+ });
+ expect(saved).toHaveLength(1);
+ expect(saved[0].decision).toBe("accepted");
+ expect(saved[0].note).toContain("visszajelzési mentés");
+ expect(pageErrors).toEqual([]);
+});
