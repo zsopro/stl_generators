@@ -245,3 +245,13 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - Új teszt: `tests/phr-admin-auth.test.js`; bekerült a PHR tesztparancsba és a CI szintaxisellenőrzésébe.
 - Telepítési útmutató: `docs/photo-restoration-studio/PHR-ADMIN-AUTH-DEPLOYMENT.md`.
 - **Telepítési feltétel:** a deployment platformon még be kell állítani a három titkos környezeti változót. A repository commit önmagában nem aktiválja a belépést. A platform `api/` serverless támogatását és HTTPS-t is ellenőrizni kell.
+
+
+### 2026-12-27 – Learning Engine backup és elérhetőség
+
+- Elkészült a tanulási adatbázis export/validálás alapmodulja: verziózott manifest, képi Blobok exporton belüli Base64-kódolása, SHA-256 ellenőrzés, séma- és hivatkozásellenőrzés.
+- A backup modul három céltesztje: round-trip képforrás, módosított képadat integritáshibája, árva jelölt/sémaverzió elutasítása.
+- A modul a PHR tesztparancsba és a PHR CI szintaxisellenőrzésébe bekerült. A CI futás eredményét a lezáráskor külön kell rögzíteni.
+- A repo gyökerében nem található `vercel.json` vagy `netlify.toml`; a GitHub Pages beállítás ezen a kapcsolaton keresztül nem volt lekérdezhető. Emiatt a publikus telepítési URL és a serverless API éles elérhetősége nincs igazolva.
+- Forrásoldali admin fájl: `photo-restoration-studio/admin/diagnostic-validation.html`. A várható GitHub Pages útvonal `https://zsopro.github.io/stl_generators/photo-restoration-studio/admin/diagnostic-validation.html`, de ezt nem szabad éles belépési címként kezelni addig, amíg a Pages deployment és a `/api/phr-admin/auth` backend nincs igazolva.
+- A hitelesítési szerverváltozók deployment oldali beállítása és a HTTPS-es login/session/logout próba továbbra is kötelező kapu.
