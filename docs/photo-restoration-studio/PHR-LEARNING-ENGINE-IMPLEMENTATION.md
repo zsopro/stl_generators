@@ -64,3 +64,13 @@
 - Az admin auth tesztek igazolták: szerverkonfiguráció hiányában fail-closed 503, helyes hitelesítő adatok esetén HttpOnly/Secure/SameSite=Strict session cookie és érvényes GET session, hibás jelszó esetén 401 és cookie kiadás nélkül, logoutkor cookie törlése.
 - CI futások: https://github.com/zsopro/stl_generators/actions/runs/52132566537 és https://github.com/zsopro/stl_generators/actions/runs/52132571674.
 - A CI nem tudja igazolni a tényleges deployment környezeti titkok beállítását vagy a production login működését; ez deployment oldali ellenőrzés.
+
+
+## 2026-12-27 – Learning Engine biztonsági mentés alapréteg
+
+- Új modul: `photo-restoration-studio/learning/learningBackup.js`.
+- Exportformátum: verziózott JSON manifest; az esetek, jelöltek és események strukturált rekordok, a képfájlok kizárólag az exportált mentésben Base64-kódoltak. Az IndexedDB továbbra is Blobot tárol.
+- SHA-256 integritásellenőrzés minden képforráson; importellenőrzés a séma- és formátumverzióra, elemszámokra, duplikált azonosítókra, árva jelöltekre/eseményekre és hiányzó képfájlokra.
+- A modul jelenleg backup-kódoló, validáló és böngészős letöltő alapréteg. Az admin UI és az IndexedDB tranzakciós restore/import még nincs bekötve; ezért az adatbázis-visszaállítás nem tekinthető késznek.
+- Új teszt: `tests/photo-restoration-learning-backup.test.js`; a PHR fő tesztparancs része. A CI workflow a modul szintaxisát is ellenőrzi.
+- CI: a friss commiton futás elindult; a végső eredményt még ellenőrizni kell.
