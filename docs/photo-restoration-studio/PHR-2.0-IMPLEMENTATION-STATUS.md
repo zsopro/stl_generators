@@ -1,0 +1,88 @@
+# Photo Restoration Studio – PHR 2.0 megvalósítási és ellenőrzési állapot
+
+Ez a fájl kizárólag bizonyítékkal alátámasztott készültséget rögzíthet. A tervben szereplő vagy kódba beírt, de nem működő funkció nem kész.
+
+Utolsó állapotfelvétel: 2026-12-27.
+Kapcsolódó terv: PHR-2.0-ROADMAP.md.
+
+## 1. Státuszok
+- KÉSZ – 100%: implementálva, célzott teszt sikeres, regresszióban ellenőrzött; valós képes vizsgálatot külön kell jelölni.
+- RÉSZLEGES – n%: működő rész van, ismert hiányossággal.
+- HIBÁS – 0–99%: implementáció van, de a célzott működés hibás/megbízhatatlan.
+- NEM ELLENŐRZÖTT: a kód létezhet, működés nem igazolt.
+- NINCS ELKEZDVE – 0%.
+- BLOKKOLT: külső adat, tesztkészlet vagy döntés hiányzik.
+
+## 2. Meglévő klasszikus motor – dokumentált induló állapot
+Forrás: PHR-CLASSICAL-REBUILD.md, ág: feature/multicolor-3mf.
+
+| Terület | Állapot | Bizonyíték / hiány |
+|---|---:|---|
+| A/B/C részletes útvonal élsimítási sugárkorrekciója | RÉSZLEGES – 70% | 5-ös sugár 2-re javítva; detail:true regresszió bekerült, de a tesztfutás nem volt igazolt. |
+| Hamis pozitív karcmaszk fallback megszüntetése | RÉSZLEGES – 70% | Nyers maszk fallback kivezetése és teszt dokumentált; PHR workflow eredménye nem igazolt. |
+| Karc-/repedésdetektor | RÉSZLEGES – 30% | Heurisztikus jelöltek vannak; irányérzékeny kalibráció és valós fotós validálás hiányzik. |
+| Sérülésosztályonkénti javítás | NINCS ELKEZDVE – 0% | Karc, repedés, impulzuszaj és folt elkülönített, validált kezelése hiányzik. |
+| Golden Corpus | NINCS ELKEZDVE – 0% | Valós sértetlen/sérült párok és régiós referenciák szükségesek. |
+| Valós fotós A/B/C vizsgálat | NINCS ELKEZDVE – 0% | Dokumentált vizuális összehasonlítás még nem történt. |
+| Teljes PHR CI/regresszió | NEM ELLENŐRZÖTT | Korábbi CI szintaxisellenőrzés meghiúsult; a pontos ok és a későbbi eredmény igazolandó. |
+
+### Korábban dokumentált commitok
+- b0d616a49d4cee8f13a8eda033dc7e6ba44cad16 – sharpening radius javítása.
+- ac7d7b6b2b6259e72429b938f5e387046d81ffcb – A/B/C detail regresszió.
+- 9d08e1d, 91630d1, c6dd23a – hamis pozitív maszk fallback elleni módosítások.
+A commitok létezése önmagában nem bizonyítja a teljes funkció készültségét vagy a zöld CI-t.
+
+## 3. PHR 2.0 modulok induló státusza
+Ezek új 2.0 követelmények. 0%/nem ellenőrzött státuszban maradnak, amíg kód és sikeres teszt nem bizonyítja őket.
+
+| Modul | Induló státusz | Kötelező bizonyíték |
+|---|---:|---|
+| A – Forrásnormalizálás és RAW pipeline | NINCS ELKEZDVE – 0% | formátum, ICC, bitmélység és RAW tesztek |
+| B – Kiterjesztett képelemzés | NEM ELLENŐRZÖTT | modulonkénti teszt és koordinátás eredmény |
+| C – Sérülésdiagnosztika bővítése | RÉSZLEGES – 30% | osztályonkénti precision/recall, valós fotó |
+| D – Tónus- és színnormalizálás bővítése | NINCS ELKEZDVE – 0% | színprofil- és referencia-teszt |
+| E – Fejlett zajcsökkentés | NINCS ELKEZDVE – 0% | zajtípusonkénti minőség és részletmegőrzés |
+| F – Dekonvolúció és optikai korrekció | NINCS ELKEZDVE – 0% | blur-kernel és optikai teszt |
+| G – Sérülésjavítás és inpainting bővítése | RÉSZLEGES – 20% | maszkolt benchmark, lokális/global QA |
+| H – Dokumentum/perspektíva | NINCS ELKEZDVE – 0% | dewarp, bleed-through, OCR-megőrzés |
+| I – Film/szkenner-helyreállítás | NINCS ELKEZDVE – 0% | forrásspecifikus tesztadat |
+| J – Minőségértékelő/döntési motor | NEM ELLENŐRZÖTT | kalibrált metrikák és küszöbök |
+| K – Verziózás/rollback/orchestrator | NINCS ELKEZDVE – 0% | sikeres és romló jelölt tesztek |
+| L – Eseménynapló/vizualizáció | NEM ELLENŐRZÖTT | esemény-visszajátszás és UI |
+| M – Opcionális AI | NINCS ELKEZDVE – 0% | beleegyezés, provider, költség, QA/rollback |
+| N – Golden Corpus/elfogadás | NINCS ELKEZDVE – 0% | verziózott corpus és teljes jelentés |
+
+A százalékok előzetes, dokumentált előzményekből származó becslések, nem futtatott teszteredmények. Az első kód- és tesztaudit után pontosítandók.
+
+## 4. Kötelező QA/rollback tesztmátrix
+| ID | Eset | Elvárt eredmény |
+|---|---|---|
+| QA-RB-001 | Javítás mérhetően javít | Jelölt elfogadása, új checkpoint |
+| QA-RB-002 | Javítás rontja a célmetrikát | Jelölt eldobása, rollback |
+| QA-RB-003 | Javítás arcot/szöveget/objektumot ront | Kötelező elutasítás |
+| QA-RB-004 | Metrikák ellentmondanak | Bizonytalan, nincs automatikus elfogadás |
+| QA-RB-005 | Második algoritmus fut | Utolsó jó checkpointból indul |
+| QA-RB-006 | Minden módszer sikertelen | Biztonságos megállás |
+| QA-RB-007 | Megszakítás futás közben | Részleges jelölt nem aktiválható |
+| QA-RB-008 | Undo/redo és napló | Pontos verzió/paraméter visszaáll |
+| QA-RB-009 | Alpha/ICC/bitmélység sérül | Jelölt elutasítása |
+| QA-RB-010 | Lokális javítás halo-t okoz | Jelölt elutasítása vagy újrapróbálás |
+
+## 5. Fejlesztési napló
+| Dátum | Feladat | Változás | Bizonyíték | Státusz |
+|---|---|---|---|---|
+| 2026-12-27 | PHR 2.0 dokumentáció | Teljes terv és külön állapotnyilvántartás létrehozása | GitHub commit | DOKUMENTÁCIÓ KÉSZ |
+| 2026-12-27 | Klasszikus motor audit | Részleges és nem igazolt elemek rögzítése | PHR-CLASSICAL-REBUILD.md | ELŐZETES AUDIT |
+
+## 6. Következő feladatok
+1. Meglévő PHR-00–PHR-27 terv, kód és tesztek tételes megfeleltetése.
+2. PHR-CLASSICAL-REBUILD.md legutóbbi CI-futásának eredményellenőrzése.
+3. QA/rollback tranzakciós mag implementálása.
+4. Eredeti kép hash-alapú védelme és verzió-DAG.
+5. Golden Corpus alapverzió.
+6. Javítás utáni lokális és globális visszaellenőrzés.
+7. Karc-/repedés-, impulzuszaj- és foltdetektorok külön validálása.
+8. További algoritmusok regiszterbe illesztése, tesztelése és státuszfrissítése.
+
+## 7. Kötelező frissítési szabály
+Minden fejlesztési munkamenet végén a roadmapet és ezt az állapotfájlt össze kell vetni. A tervből hiányzó funkciót vissza kell vezetni; kész státusz csak tesztbizonyítékkal adható; részleges/hibás funkciónál százalék és konkrét hiány kötelező; CI vagy szükséges valós képes teszt nélkül 100% nem adható. A hiányzó funkciót nem szabad a tervből törölni azért, hogy a készültség jobbnak látszódjon.
