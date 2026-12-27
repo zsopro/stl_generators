@@ -1,0 +1,38 @@
+# PHR Learning Engine – megvalósítási napló
+
+- Verzió: 0.1.0
+- Döntési alap: PHR-DEC-0001 v1.0.0
+- Ág: feature/multicolor-3mf
+- Állapot: első technikai alapréteg implementálva; teljes rendszer még nem kész.
+
+## Elkészült ebben a körben
+- Verziózott tanulási eset- és sérüléscímke-szerződések.
+- Algoritmus- és paraméterverziót hordozó restaurálási jelölt.
+- Emberi döntési állapotok: jóváhagyás, részleges jóváhagyás, elutasítás, további javítás, nem értékelhető.
+- A jóváhagyott diagnózis és jóváhagyott restaurálási jelölt elkülönített kezelése.
+- Helyi IndexedDB tároló: képfájlok Blobként, metaadatok és események strukturált rekordként.
+- Külön admin Diagnostic Validation oldal; normál PHR navigációba nem kerül.
+- Admin oldal fail-closed: csak a megbízható szerver/auth bootstrap által biztosított `PHR_ADMIN_AUTH.authorize()` sikeres jogosultságellenőrzése után nyílik meg. Statikus tárhelyen, szerveroldali auth bekötése nélkül zárva marad.
+- 41 kép tanulóadatként történő importálásának admin UI alapja.
+- Domain tesztek az esetekre, címkékre, emberi döntésekre és pozitív tanulási ajánlásokra.
+
+## Fontos biztonsági és minőségi korlátok
+- A rejtett URL nem hitelesítés. A tényleges adminjogot a szervernek vagy a már meglévő megbízható auth rétegnek kell igazolnia.
+- A jelenlegi oldal helyi, böngészőprofilhoz kötött IndexedDB tárat használ; több eszköz közötti szinkron, szerveroldali mentés, titkosított backup és szerepkör-adminisztráció még nincs.
+- A kliensoldali helyi adminoldal nem tekinthető többfelhasználós vagy megosztott tárhelyen biztonságos adminrendszernek.
+- A 41 képet mind lehet tanulásra használni; ebből nem készül vak tesztkészlet.
+- A képi diagnózis jelenleg nincs automatikusan összekötve a teljes PHR diagnosztikai pipeline-nal; a kézi referenciacímkézés az alap.
+- A restaurálási pipeline A/B/C eredményeinek automatikus importja és vizuális jelöltképes jóváhagyása következő integrációs lépés.
+- A tanulási ajánlás csak korábban emberileg jóváhagyott diagnózis + kiválasztott jelölt esetén ad találatot; automatikusan nem alkalmazza a módszert.
+
+## Következő munkacsomag
+1. Auth adapter bekötése a projekt tényleges session/admin rendszeréhez.
+2. Diagnosztikai pipeline eredményeinek case rekordhoz kapcsolása, gépi és emberi címkék elkülönítésével.
+3. A/B/C pipeline kimenetek Blobként történő mentése, jelöltkártyás összehasonlító nézet.
+4. Jelöltkép-előnézet és eredeti/eredmény összehasonlító vezérlők.
+5. Sérülésmaszk szerkesztés és referencia annotáció.
+6. Tanulási adat export/import, törlés és mentés.
+7. Független új fotókon vak validáció és valós képes emberi értékelés.
+
+## Tesztparancs
+`node --test tests/photo-restoration-learning.test.js`
