@@ -38,3 +38,9 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A DXF → SVG külön importmodulja és regressziós tesztje bekerült; a teljes CI eredményt a commit futásán kell ellenőrizni.
 - A lézergyártási export bővült a Marlin M3/M5 adapterrel; explicit gépprofil-azonosító és S-tartomány szükséges, és az export a G-code read-back validátoron fut át.
 - Fizikai Marlin/GRBL géppróba, valós anyagkalibráció, Android-eszközös kézi elfogadás és biztonsági szenzorok vizsgálata továbbra is külső, helyszíni kapu.
+
+
+## 2026-12-27 – DXF és lézer böngészős elfogadás bővítése
+- A Playwright konfiguráció már tartalmazza a `dxf-to-svg-acceptance.spec.js` tesztet: fájlfeltöltés, konverzió, előnézet, SVG-letöltés és hibás fájl elutasítása.
+- Az SVG → DXF konverter regressziós tesztjei kiterjednek a valódi köbös SPLINE és SOLID HATCH exportjára.
+- A teljes M14 és M09 CI futás a legutóbbi ellenőrzéskor sorban állt; sikeres vagy sikertelen végállapot még nem igazolt.
