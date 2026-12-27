@@ -56,3 +56,12 @@ A CI-böngészőteszt feltárta, hogy az entitás-serializáló a DXF entitás t
 ## Android fájlválasztó – 2026-12-22
 
 Az SVG-import `input[type=file]` vezérlője korábban `.svg,image/svg+xml` accept szűrőt használt. Androidon ez a képválasztó (például Google Fotók) megnyitását eredményezhette, ami nem megfelelő a Letöltésekben vagy más fájlmappában tárolt SVG-k kiválasztásához. Az accept most `*/*`, így a rendszer általános fájlválasztója elérhető. Az alkalmazásoldali kiterjesztés/MIME ellenőrzés változatlanul kizárólag SVG-t enged tovább; a nem SVG fájl konkrét hibajelzést kap. A böngészős elfogadási teszt ellenőrzi a tág fájlválasztó-szűrőt és a nem SVG fájl elutasítását. Android készüléken történő kézi ellenőrzés továbbra is szükséges.
+
+
+## DXF → SVG konverter – első implementáció
+- Új, DOM-független importáló: `js/conversion/dxfToSvg.js`.
+- Kezeli a LINE, LWPOLYLINE (bulge ívekkel), CIRCLE, ARC, SPLINE, polivonal-határos HATCH, TEXT/MTEXT és BLOCK/INSERT rekordokat.
+- A $INSUNITS érték alapján mm-re normalizál; rétegeket és blokkpéldányokat SVG-csoportokként jelöl.
+- Nem támogatott entitásról vagy nem polivonalas HATCH-határról figyelmeztetést ad, nem állítja, hogy a teljes DXF-entitáskészletet kezeli.
+- Regresszió: `tests/dxf-to-svg.test.js`, a `test:conversion` futtatási lánc része.
+- Nyitott: DXF-könyvtárból származó valós mintafájlokkal független CAD visszaolvasás, ellipszis/dimenzió/attribútum/összetett HATCH lefedés, geometriai bounding-box teljes ellenőrzése és böngészős UI-integráció.
