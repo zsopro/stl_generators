@@ -86,3 +86,34 @@ A százalékok előzetes, dokumentált előzményekből származó becslések, n
 
 ## 7. Kötelező frissítési szabály
 Minden fejlesztési munkamenet végén a roadmapet és ezt az állapotfájlt össze kell vetni. A tervből hiányzó funkciót vissza kell vezetni; kész státusz csak tesztbizonyítékkal adható; részleges/hibás funkciónál százalék és konkrét hiány kötelező; CI vagy szükséges valós képes teszt nélkül 100% nem adható. A hiányzó funkciót nem szabad a tervből törölni azért, hogy a készültség jobbnak látszódjon.
+
+## 8. PHR 2.0 új kutatási bővítések – státusz
+Ezek a most hozzáadott képességek kizárólag tervként szerepelnek. Működésük nincs igazolva, ezért nem számítanak késznek.
+
+| Képességcsoport | Állapot | Elfogadási bizonyíték |
+|---|---:|---|
+| O – Többképes/burst restaurálás | NINCS ELKEZDVE – 0% | regisztráció, ghosting, outlier és multi-frame tesztek |
+| P – Multispektrális/speciális fény | NINCS ELKEZDVE – 0% | valódi VIS/UV/IR vagy raking-light minták és csatornakalibráció |
+| Q – Képeredet/proveniencia vizsgálat | NINCS ELKEZDVE – 0% | kontrollált újratömörítési és kompozit tesztek; szakértői korlátjelölés |
+| R – Régiószintű adatminőség/proveniencia | NINCS ELKEZDVE – 0% | pixelek/régiók forrás-visszakövetése és metaadatvédelmi tesztek |
+
+## 9. Új kötelező tesztek
+| ID | Eset | Elvárt eredmény |
+|---|---|---|
+| QA-MF-001 | Több felvétel pontosan illeszkedik | Fúzió minősége javul, forrás-hozzájárulás naplózva |
+| QA-MF-002 | Mozgó objektum vagy parallax | Ghosting elkerülése, megbízhatatlan frame kizárása |
+| QA-MF-003 | Egy hibás frame | Outlier frame felismerése és elutasítása |
+| QA-MF-004 | Több expozíció | Highlight/shadow javulás clipping vagy halo nélkül |
+| QA-MS-001 | VIS/UV/IR képek eltolódnak | Csatornaregisztrációs hiba felismerése; rossz fúzió tiltása |
+| QA-MS-002 | Nincs multispektrális forrás | A funkció nem szimulálhat nem létező információt |
+| QA-MS-003 | Súrlófényes felvétel | Felületi hibák jelölése, nem összekeverve a normál tónusú képpel |
+| QA-PV-001 | Újratömörített vagy kompozit tesztkép | Gyanújelzés, nem kategorikus manipulációs állítás |
+| QA-PR-001 | Régió másik képből átvett | Forráskép és illesztési transzformáció visszakövethető |
+| QA-PR-002 | Interpolált/AI-generált terület | Eredetjelölés látható, nem minősül eredeti adatnak |
+
+
+## 10. Kutatási bővítés naplója – 2026-12-27
+- Többképes/burst restoration: új követelményként rögzítve; még nincs implementálva.
+- Multispektrális VIS/UV/IR, UV-fluoreszcencia, súrlófény és RTI/PTM: új követelményként rögzítve; speciális bemeneti eszközök/felvételek szükségesek.
+- Képeredet/proveniencia és régiószintű forráskövetés: új követelményként rögzítve; nem forenzikus bizonyíték, hanem figyelmeztető analitika.
+- Új státusz: O–R modulok 0%, nincs elkezdve; a kutatási dokumentálás elkészült, a funkciófejlesztés nem.
