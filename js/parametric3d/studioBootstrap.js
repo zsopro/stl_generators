@@ -22,6 +22,8 @@ import { createAssessmentMonitor } from "../../quality_assessment_engine/core/as
 import { createIndexedDbAssessmentPersistence, createPersistentAssessmentMonitor } from "../../quality_assessment_engine/core/assessmentPersistence.js";
 import { renderAssessmentDashboard } from "../../quality_assessment_engine/ui/assessmentDashboardModel.js";
 import { createAssessmentFeedback, createAssessmentFeedbackStore } from "../../quality_assessment_engine/core/assessmentFeedback.js";
+import { createAssessmentInterpreter } from "../../quality_assessment_engine/core/assessmentInterpretation.js";
+import { createOpenAIAssessmentProvider } from "../../quality_assessment_engine/providers/openAIAssessmentProvider.js";
 
 const $=id=>document.getElementById(id);
 const labels={box:"Téglatest",cylinder:"Henger",sphere:"Gömb",cone:"Kúp"};
@@ -420,6 +422,8 @@ const qaeApi=createQualityAssessmentApi({
   profileRegistry:qaeProfileRegistry,adapterRegistry:createDefaultAssessmentAdapterRegistry(),monitor:qaeMonitor
 });
 const qaeFeedbackStore=qaePersistence?createAssessmentFeedbackStore({append:qaePersistence.appendFeedback}):null;
+const qaeInterpreter=createAssessmentInterpreter({provider:createOpenAIAssessmentProvider()});
+let latestQaeAssessment=null;
 const qaeDialog=$("qaeAssessmentDialog"),qaeDashboard=$("qaeAssessmentDashboard");
 $("qaeAssessBtn")?.addEventListener("click",async()=>{
   if(!qaeDialog||!qaeDashboard)return;
@@ -431,10 +435,23 @@ $("qaeAssessBtn")?.addEventListener("click",async()=>{
       domain:"geometry.parametric-scene",profileId:"parametric-scene.baseline",
       adapters:[{id:"m08.parametric-scene",input:{scene:state.scene}}]
     });
+    latestQaeAssessment=assessment;
     renderAssessmentDashboard(qaeDashboard,assessment);
     status.textContent="Vizsgálat kész · "+assessment.status+" · "+assessment.findings.length+" megállapítás.";
   }catch(error){
     status.textContent="A QAE vizsgálat nem fejeződött be: "+(error?.message||String(error));
+  }finally{button.disabled=false;}
+});
+$("qaeInterpretBtn")?.addEventListener("click",async()=>{
+  const status=$("qaeAssessmentStatus"),button=$("qaeInterpretBtn");
+  if(!latestQaeAssessment){status.textContent="Előbb futtasd le a geometriai minőségvizsgálatot.";return;}
+  button.disabled=true;status.textContent="AI értelmezés folyamatban…";
+  try{
+    const interpretation=await qaeInterpreter.interpret(latestQaeAssessment,{locale:"hu-HU"});
+    renderAssessmentDashboard(qaeDashboard,latestQaeAssessment,interpretation);
+    status.textContent="AI értelmezés kész · "+interpretation.provider+" / "+interpretation.model;
+  }catch(error){
+    status.textContent="Az AI Interpreter nem érhető el: "+(error?.message||String(error))+". A szerveroldali /api/qae/interpret végpont és a titkos OPENAI_API_KEY beállítása szükséges.";
   }finally{button.disabled=false;}
 });
 $("qaeAssessmentClose")?.addEventListener("click",()=>qaeDialog?.close());
