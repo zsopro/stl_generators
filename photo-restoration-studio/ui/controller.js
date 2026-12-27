@@ -50,12 +50,12 @@ async function handlePhotoSelection(e){
  const selected=e.currentTarget.files?.[0];
  if(!selected){if(e.type==="change")status.textContent="A fájlválasztó bezárult kép kiválasztása nélkül.";return;}
  // Android gallery providers can dispatch both input and change for the same File.
- if(lastHandledFile===selected&&source)return;
- lastHandledFile=selected;const token=++selectionToken;
+ if(lastHandledFile===selected&&(source||pendingFile===selected))return;
+ lastHandledFile=selected;pendingFile=selected;const token=++selectionToken;
  $("photoFileName").textContent=selected.name||"Kiválasztott fénykép";
  status.textContent="A kiválasztott fájl átvétele…";start.disabled=true;
- try{await load(selected);if(token!==selectionToken)return;}
- catch(err){if(token!==selectionToken)return;source=null;file=null;last=null;setBusy(false);$("photoFileName").textContent="A kép nem tölthető be.";status.textContent="A kép betöltése sikertelen: "+(err?.message||"ismeretlen hiba");log(status.textContent,"error");}
+ try{await load(selected);if(token!==selectionToken)return;pendingFile=null;}
+ catch(err){if(token!==selectionToken)return;pendingFile=null;source=null;file=null;last=null;setBusy(false);$("photoFileName").textContent="A kép nem tölthető be.";status.textContent="A kép betöltése sikertelen: "+(err?.message||"ismeretlen hiba");log(status.textContent,"error");}
 }
 $("photoFile").addEventListener("input",handlePhotoSelection);
 $("photoFile").addEventListener("change",handlePhotoSelection);
