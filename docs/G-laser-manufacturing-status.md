@@ -45,3 +45,11 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 - `js/manufacturing/postprocessors/grblGcodeValidator.js` az export után önállóan visszaolvassa a G-code-ot: modal kezdőállapot, engedélyezett parancskészlet, lézer ON/OFF sorrend, rapid mozgás, XY munkaterület, feed-rate, S-tartomány, gépi teljesítménylimit és biztonságos leállítás.
 - A `manufacturingExport.js` csak sikeres read-back után adja vissza a G-code artifactot; a `readbackValidation` bekerül az export metaadatába.
 - A `test:manufacturing` lefuttatja a postprocessor és a read-back validátor külön tesztjeit, továbbá az integrált export preflight/read-back tesztet.
+
+
+## Marlin lézer postprocessor – első integrált adapter
+- Új adapter: `js/manufacturing/postprocessors/marlinLaserPostprocessor.js`.
+- Külön `marlin-laser-v1` gépprofil-azonosító és explicit S-tartomány szükséges; a normalizált gépprofil és a manufacturing export ismeri az adaptert.
+- A `marlin.gcode` export a közös, független G-code visszaolvasó validátoron megy át. A program végén M5, biztonságos XY visszaállás és M30 szerepel.
+- A teszt: `tests/marlin-laser-postprocessor.test.js`; a `test:manufacturing` része.
+- Korlát: Marlin firmware-változatok eltérhetnek. M3/M5, S-range, tengelyirány, origin, homing, air-assist és hardveres biztonsági reteszek konkrét gépen ellenőrzendők. A generált fájl nem bizonyít firmware-kompatibilitást, és nem vezérel gépet.
