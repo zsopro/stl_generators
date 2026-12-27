@@ -47,45 +47,90 @@ Minden futás: run ID, kép/verzió hash, modul, algoritmus, paraméterek, koord
 A modulok logikai munkacsomagok. Az új PHR 2.0 azonosítók nem írják felül a meglévő PHR-00–PHR-27 szakaszokat; pontos megfeleltetésük teljes audit után történik.
 
 ### A – Bemeneti és forrásnormalizálás
+- További források: JPEG XL, JPEG 2000, OpenEXR és DICOM csak célzott profil-/felhasználási esetben; animált formátumok képkockánkénti feldolgozása.
+- RAW pipeline: többféle CFA-minta (Bayer/X-Trans), demosaicing artefaktum-diagnosztika, dual-gain/HDR RAW, black-level és lens-shading profilok.
+- Forrásminőség és proveniencia: veszteséges transzkódolás felismerése, ismert generációs tömörítés becslése, metaadatok megőrzése és eredetlánc naplózása.
 JPEG, PNG, TIFF, BMP, WebP, HEIF/HEIC, AVIF, GIF-frame, RAW/DNG; EXIF/XMP/IPTC; orientáció; ICC profil és rendering intent; RGB/RGBA/CMYK/Lab/YCbCr; 8–16 bit és float munkatér; RAW black/white level, Bayer/CFA demosaicing (bilinear, VNG, AHD, DCB), white balance, szenzorzaj, hot/dead pixel, lens shading; szkenner flat-field/dark-frame; kromatikus aberráció, vignettálás, lencsetorzítás; hash-alapú forrásvédelem.
 
 ### B – Képtechnikai és tartalmi elemzés
+- Szenzor- és kamera pipeline diagnosztika: CFA-mintázat, demosaicing zipper/false-colour artefaktum, rolling-shutter, flicker/banding és lokális expozíció-eltérés.
+- Mélyebb frekvenciaelemzés: cepstrum, autocorrelation, phase correlation, steerable filters, wavelet packet és többskálás iránytér.
+- Minőség- és tartalmi térképek: textúra-szegénység, ismétlődési mintázat, lokális információtartalom, zaj/blur/élesség térkép, mozgás- és elmozdulási mező.
+- Képeredet és manipulációs jelek: JPEG quantization-table elemzés, blokkhatár- és újratömörítési nyomok, lokális zajinkonzisztencia; ezek csak jelzések, nem hiteles forenzikus bizonyítékok.
 Hisztogram, percentilisek, dinamika, clipping, lokális kontraszt, gamma; színcsatorna-statisztika; Fourier, DCT, wavelet, steerable és Laplacian pyramid; GLCM, LBP, Gabor, HOG, entropia, variancia, korreláció; Sobel, Scharr, Canny, LoG, phase congruency, ridge/valley; connected components, watershed, graph cut, GrabCut, superpixels, K-means, mean shift; Hough, RANSAC, SIFT/ORB; perspektíva, horizont, dőlés, görbület; arc/landmark, bőr/haj/szem/száj; OCR, dokumentum-dewarp; mélység/réteg becslése bizonytalansági jelzéssel.
 
 ### C – Sérülésdiagnosztika
+- Szenzor-/feldolgozási hibák: demosaicing zippering, false colour, pixel clipping, banding/flicker, CFA-alapú színmoiré.
+- Lokális tónus- és fényhibák: specular highlight, lens flare, veiling glare, színes fénybeszűrődés, lokális árnyékhatár.
+- Képi tartalomhiba és szerkesztési artefaktum: kompozitálási varrat, lokális élesség-/zajszint-eltérés, duplikált vagy ismételt textúra; az eredmény csak gyanújelzés lehet.
 Karc, repedés, szakadás, gyűrődés, hiány, kopás, peremhiba; por, szösz, folt, ujjlenyomat, víz-/olajfolt-szerű elszíneződés, penészgyanús mintázat (az eredet pixelekből nem bizonyítható); fakulás, sárgulás, barnulás, ezüstösödés, oxidáció, emulziós/színréteg-kár; Gaussian, Poisson, speckle, impulse, hot-pixel, chroma és film-grain zaj; JPEG blocking, ringing, mosquito noise, banding, quantization, moiré, aliasing, halftone; defocus, motion blur, camera shake, rolling shutter, dupla kontúr; glare, reflection, fátyol, árnyék, köd; szkenner-csík, CCD/CIS egyenetlenség, papírhullám, átütő hátoldali nyomat; bizonyossági térkép, koordináták, hamis pozitív szűrés.
 
 ### D – Tónus- és színnormalizálás
+- Lokális megvilágítás és reflektancia szétválasztása, színállandóság több megvilágítás mellett, gamut mapping és gamut clipping helyreállítási kísérletek.
+- HDR/dual-exposure tónusfúzió, highlight/shadow recovery kizárólag akkor, ha a forrásban vagy kiegészítő felvételben van visszanyerhető jel.
+- Színtudatos feldolgozás: chromatic adaptation, perceptuális színtérbeli korrekció, ICC proofing és gamut warning.
 White/black point, auto-levels, percentile stretch, gamma, tone curve; lokális/globális kontraszt, CLAHE, Retinex, illumination decomposition; gray-world, max-RGB, shades-of-gray és gamut-alapú fehéregyensúly; Lab color transfer, histogram matching, referencia-paletta; szelektív szín, bőrtónus- és színzaj-védelem; fekete-fehér színezés több becsült változattal; papír-/háttérszín és szkenner-eltérés korrekciója.
 
 ### E – Zajcsökkentés és felülettisztítás
+- Többképes/burst denoising, robusztus időbeli vagy képközi fúzió, outlier frame elutasítása és mozgáskompenzáció.
+- CFA/RAW zajmodellek (shot/read noise), Poisson-Gaussian zajbecslés, szenzor- és ISO-függő zajprofil.
+- Film grain és valódi textúra szétválasztása, zajszűrési erősség régiónkénti adaptálása.
 Median/adaptive median, Gaussian, bilateral, guided filter, Non-Local Means, BM3D/BM4D, wavelet thresholding, Wiener, anisotropic diffusion (Perona–Malik), TV/TGV, edge-preserving és frekvenciatérbeli denoising; sparse coding, dictionary learning, low-rank és weighted nuclear norm; impulzuszaj, szemcsézettség, chroma és strukturált zaj külön kezelése; arc- és textúravédelem.
 
 ### F – Elmosódás és optikai hibák
+- Többképes burst deblur és multi-frame super-resolution; sub-pixel regisztráció és mozgásmaszk.
+- Rolling-shutter és lokális geometriai mozgásmodell, kamera- és objektummozgás külön kezelése.
+- Kézremegésnél térben változó blur-kernel, térben változó dekonvolúció és kernelbizonytalansági térkép.
 Wiener, Richardson–Lucy, vak/nem vak dekonvolúció, blur-kernel becslés; motion/defocus deblur, camera-shake modellek, regularizált inverz szűrés; TV/TGV, wavelet és sparsity prior; kromatikus aberráció, lencsetorzítás, vignettálás, rolling shutter; unsharp mask, high-pass, Laplacian, edge-aware, multiscale sharpening; halo/ringing/túlélesítés detektálás.
 
 ### G – Sérülésjavítás és inpainting
+- Sérülés–tartalom szétválasztás: robust PCA, low-rank + sparse komponensek, illumination-aware és texture-aware maszkolás.
+- Többképes sérülés-helyreállítás: egy képen sérült régió másik, regisztrált felvételből történő pótlása, automatikus forrásmegbízhatósági pontozással.
+- Poisson blending, gradient-domain fusion, multiband blending és seam optimalizálás a beillesztési határok elkerülésére.
+- A javítási maszkokhoz annotációs eszközök: pozitív/negatív ecset, bizonytalansági zóna, tiltott/védett régió, maszkfinomítás.
 Maszkvezérelt Telea, Navier–Stokes; patch/exemplar-based, patch matching, texture synthesis; irányított kontúrfolytatás, edge-guided, structure tensor; PDE, anisotropic diffusion, harmonic/Poisson kitöltés; multi-scale/hierarchical inpainting; low-rank/sparse decomposition, robust PCA; morphology, connected components, distance transform; karc, repedés, folt, hiányzó sarok, papírszakadás külön kezelése; seam/blending ellenőrzés. Nagy hiány esetén becslés vagy opcionális AI, eredetiség állítása nélkül.
 
 ### H – Geometria, dokumentum és perspektíva
+- Többképes regisztráció: feature-based, intensity-based, optical flow, deformálható regisztráció, homográfia és lokális illesztés; torzult vagy nem azonos jelenetek automatikus kizárása.
+- Dokumentum-specifikus: bleed-through kétoldalas modell, háttérárnyék- és papírszín-szétválasztás, tintaszétválasztás, vonal-/sorferdeség és könyvgerinc-dewarp.
+- Képszél és kivágás esetén külön eredeti-kompozíció védelmi kapu és felhasználói jóváhagyás.
 Deskew, homography, perspective/keystone, lens distortion, rolling shutter; mesh-based/nonlinear dewarp, papírhullámosodás; dokumentumszegmentálás, háttérflattening; bleed-through removal; Niblack, Sauvola, Wolf adaptív binarizálás; halftone descreening, moiré-csökkentés; OCR-tudatos karaktermegőrzés; képszél-kiegészítés csak jóváhagyással.
 
 ### I – Speciális fotó- és szkennerrestaurálás
+- Multispektrális adatok: VIS, UV-reflektancia, UV-indukált fluoreszcencia, NIR/IR-reflektancia, IR false-colour és több hullámhosszból származó csatornák regisztrációja/fúziója. Csak akkor aktív, ha ilyen forrásfelvétel ténylegesen rendelkezésre áll.
+- Súrlófényes/raking-light és keresztpolarizált felvételek elemzése karc, gyűrődés, felületi relief, tükröződés és lakk-/rétegkülönbségek vizsgálatához.
+- Reflectance Transformation Imaging (RTI/PTM) vagy több megvilágításból számított felületi megjelenítés mint speciális, opcionális vizsgálati mód.
+- Többkamerás vagy több szenzoros források geometriai és radiometriai kalibrálása.
+- Forenzikus jellegű vizsgálatoknál az eredmény csak technikai gyanújelzés; hitelesítéshez szakértői ellenőrzés szükséges.
 Film/negatív invertálás, film base mask, szemcse és színmaszk; IR-alapú por/karc detektálás, ha IR-adat elérhető; flat-field, dark-frame, scanline; több szkennelés illesztése, image registration, exposure fusion/HDR; focus stacking több forrásból; több referenciafotó illesztése és részletátvétel jóváhagyással; red-eye, glare/reflection, shadow, haze, rain/snow; album- és papírperem szétválasztás.
 
 ### J – Minőségértékelés és döntési motor
+- Többképes minőségmérés: regisztrációs hiba, ghosting score, mozgásmaszk megbízhatósága, frame contribution map és outlier-frame arány.
+- Metrika-stabilitás: több metrika és több crop/scale mellett történő következetesség, confidence interval és kalibrált bizonytalanság.
+- Forráshűség: eredeti képi bizonyítékhoz viszonyított eltérés, újonnan generált/átvett pixelek területi aránya, részlet-proveniencia.
+- Többképes és multispektrális eredmények külön QA-profilja; külön kell kezelni a mért, átvett, interpolált és generált tartalmat.
 Full-reference: MSE, MAE, PSNR, SSIM, MS-SSIM, FSIM, LPIPS; reduced/no-reference: BRISQUE, NIQE, PIQE és kalibrált tanult NR-IQA; zaj-, blur-, élenergia-, élesség-, kontraszt-, clipping-, Delta E-, textúra- és kontúrmetrikák; régióalapú és globális értékelés; arc-/szöveg-/objektumvédelmi metrikák; bizonytalanság, OOD, confidence calibration; artefaktum, halo, ringing, oversmoothing és generált textúra detektálás; emberi A/B/C kalibráció.
 
 ### K – Verziózás, rollback és orchestrator
+- Több bemeneti képhez forrásgráf: minden kimeneti régió visszavezethető legyen az eredeti kép(ek)re, algoritmusokra és paraméterekre.
+- Műveleti függőségi gráf, idempotencia, megszakítás/biztonságos újraindítás, cache érvényesség és erőforrás-korlátok.
+- Automatikus módszerválasztás csak diagnosztikai bizonyosság és kockázati pontozás alapján; veszélyes vagy bizonytalan beavatkozásnál emberi jóváhagyás.
 Változat-DAG, checkpoint, snapshot, rollback; tranzakciós QA; alternatív algoritmus- és paraméterrangsorolás; futásidő/memória becslés; sikertelen kísérletek naplózása; stop condition; undo/redo; determinisztikus seed- és verziórögzítés.
 
 ### L – Eseményvizualizáció és diagnosztikai napló
 Pásztázó fénycsík, adaptív lokális mátrix, régió- és hibamaszk; vizsgálat, diagnózis, mintavétel, javítás, ellenőrzés, elfogadás, rollback események; koordináta, méret, osztály, bizonyosság, algoritmus, előtte/utána eredmény kattintásra; rács csak az aktuális régióban; animáció kizárólag valós algoritmikus eseményből; visszajátszható idővonal.
 
 ### M – Opcionális AI-kiegészítő
+- Burst/multi-frame AI-restoration, semantic-guided frame fusion, generatív super-resolution és diffusion inpainting vizsgálata külön benchmarkkal.
+- Modellverzió, súlyfájl-hash, prompt/konfiguráció, seed, provider és generált terület dokumentálása; reprodukálhatósági korlátok jelzése.
+- AI-modell nem írhatja felül a klasszikus QA forráshűségi kapuit; generált részlet soha nem jelölhető eredeti fotóinformációnak.
 Szemantikai színezés, komplex hiányrekonstrukció, arc-helyreállítás, nehéz textúra; diffusion, GAN, transformer, hibrid/plug-and-play módszerek; provider adapter, szerveroldali kulcsok, költség- és adatkezelési tájékoztatás; minden generált régió külön maszk és eredetjelölés; külön beleegyezés; AI-jelölt is ugyanazon QA/rollback kapukon megy át.
 
 ### N – Kalibráció és elfogadási tesztek
+- Többképes tesztcsomag: enyhe kézmozgás, nagy mozgás, parallax, változó expozíció, részleges takarás, eltérő fókusz és egy hibás/idegen frame.
+- Multispektrális és súrlófényes tesztcsomag: regisztrációs pontosság, csatornák közötti eltérés, valós dokumentum-/fotóreferenciák.
+- Forráshűségi/proveniencia tesztek: mért vs. interpolált vs. átvett vs. generált pixelrégiók helyes megjelölése.
+- Adatvédelmi és biztonsági tesztek: EXIF GPS eltávolítási opció, érzékeny metaadatok kontrollja, hibás/óriás fájlok és parser-limit.
 Golden Corpus valós és szintetikus párokkal; maszkolt sérülések és kontrollált degradáció; arc, szöveg, épület, táj, csoportkép, portré, film- és szkennerfotó; régiós/globális metrikák, hamis pozitív/negatív arány; ablation, regresszió, A/B/C és emberi értékelés; mobil/desktop, worker, nagy kép, memória, megszakítás és helyreállítás.
 
 ## 4. Algoritmus-regiszter kötelező mezői
@@ -118,6 +163,36 @@ Minden javítás után QA; romló jelölt nem írhatja felül az utolsó jó vá
 - https://doi.org/10.1111/exsy.13842
 - https://heller.uccs.edu/sites/default/files/inline-files/Making_Light_Work_Manuscripts_and_Multis.pdf
 
-## 9. Kapcsolódó dokumentumok
+## 11. Kapcsolódó dokumentumok
 PHR-CLASSICAL-REBUILD.md: korábbi klasszikus motor integrációs naplója.
 PHR-2.0-IMPLEMENTATION-STATUS.md: ténylegesen elkészült, részleges, hibás és nem ellenőrzött elemek élő nyilvántartása.
+
+## 10. Újonnan feltárt, külön nyilvántartandó képességcsoportok
+
+### O – Többképes és számításos fotórestaurálás
+- Burst alignment, phase correlation, feature alignment, optical flow és lokális deformálható regisztráció.
+- Burst denoising, burst deblurring, multi-frame super-resolution, exposure fusion, HDR és dual-exposure restoration.
+- Ghosting és mozgásdetektálás, occlusion map, outlier frame rejection, robusztus képközi fúzió.
+- Focus stacking, több expozíció és több fókuszú felvétel összeillesztése.
+- Frame contribution map: megmutatja, hogy egy kimeneti terület melyik forrásképből származik.
+- Kötelező korlát: csak azonos vagy igazolhatóan összeillő jelenetek használhatók; mozgás/parallax esetén a nem megbízható képkockák kihagyandók.
+
+### P – Multispektrális és speciális megvilágítású vizsgálat
+- VIS/UV/NIR/IR csatornák, UV-indukált fluoreszcencia, false-colour kompozitok.
+- Súrlófény, keresztpolarizáció, többirányú megvilágítás és RTI/PTM.
+- Csatornaregisztráció, radiometriai kalibráció, szürke-/színreferencia és csatornánkénti minőségmérés.
+- Rejtett írás, halvány tinta, korábbi retus, felületi repedés és rétegkülönbség feltárása, ha a rögzített hullámhossz ténylegesen hordoz ilyen információt.
+- Nem helyettesíti a normál fotót; külön vizsgálati bizonyítékként, külön nézetben tárolandó.
+
+### Q – Képeredet, proveniencia és forenzikus minőségvizsgálat
+- JPEG kvantálási táblák, blokkhatárok, újratömörítési nyomok, lokális zaj- és élesség-inkonzisztencia.
+- Másolás/kompozitálás gyanúját jelző lokális eltérések és duplikált textúra.
+- Eredet- és módosítási lánc, hash, metaadat és feldolgozási napló.
+- Korlát: ezek a vizsgálatok nem bizonyítják önmagukban a manipulációt vagy a kép eredetiségét; csak figyelmeztető jelek, szakértői ellenőrzést igényelnek.
+
+### R – Bizonyíték- és adatminőség-menedzsment
+- Eredeti, normalizált, javított, referencia- és multispektrális források külön kezelése.
+- Régiószintű proveniencia: eredeti, másik fotóból átvett, interpolált, klasszikus algoritmussal becsült, AI-generált.
+- Bizonytalansági térkép, döntési indoklás, confidence calibration és emberi jóváhagyási pontok.
+- EXIF/GPS és egyéb személyes metaadatok megőrzési/eltávolítási szabályai felhasználói vezérléssel.
+
