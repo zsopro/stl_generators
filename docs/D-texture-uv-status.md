@@ -53,6 +53,7 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - Regresszió: `tests/lscm-uv-unwrap.test.js`, a `test:texture` része.
 
 ## UV Inspector UI
+- A `uvIslandPacker.js` és a `chartUvUnwrap.js` nagy hálók esetén nem használ argumentum-spread alapú tömbminimumot/-maximumot; a UV-sziget- és atlaszhatár-mérések iteratívak. Regresszió: 42 000 háromszögből álló összefüggő UV-sziget.
 - `uv-inspector.html` kapott külön „LSCM konformális unwrap · disk” műveletet; a `uvInspectorStudio.js` minden mesh-re tranzakciósan futtatja a disk-LSCM-et, majd a szöghiba-auditot is megjeleníti.
 - Ha egy mesh zárt, több peremhurkos vagy több komponensű, az LSCM nem módosítja az eredeti assetet; egyértelműen visszautasítja, és a felhasználó a meglévő chart/per-face unwrap módot használhatja.
 - A mip-safe padding továbbra is szoftveres UV2 atlasz clamp és dilation ellenőrzés. Valós GPU-driver/mipmap bleeding vizsgálat és Bambu Studio textúraimport elfogadási teszt még külön célhardveres validáció.
