@@ -203,3 +203,15 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - Kritikus auditmegállapítások: két párhuzamos pipeline; a fő A/B/C quality gate csak vászonméretet igazol; a denoise/tone/sharpen a javítási maszkon kívül is módosít; a toneEnhance default ellentmond a PHR-27 dokumentált döntésének; az A/B/C különbség jelentős része globális képmanipulációból ered.
 - **CI:** a korábbi PHR workflow `55dca9a` commiton sikeres volt (run #53), de az audit commiton a PHR workflow nem indult el, ezért aktuális CI státusz: NEM IGAZOLT.
 - Ez a kódaudit nem módosította a restauráló algoritmusokat. A következő fejlesztési kapu a P0 minőségi blokkolók és a canonical pipeline rendezése, majd a benchmark.
+
+
+## PHR-00–27 P0 blokkolók és összehasonlító benchmark – 2026-12-27
+
+- **Megvalósítási dokumentum:** [PHR-00-27-P0-AND-BENCHMARK.md](./PHR-00-27-P0-AND-BENCHMARK.md)
+- **Quality gate:** külön preservation, repair-quality-measured, repair-improved és accepted-for-export mezők; vászoneltérés és védett pixel módosítása blokkol.
+- **Műveleti metrikák:** repair, tónus, denoise, sharpen és referencia-szín pixelenkénti hatása külön naplózható; a teljes A/B/C variáns metrikái ezt továbbviszik.
+- **Tónus:** globális tónusnormalizálás csak explicit `toneEnhance: true` esetén fut.
+- **Kanonikus útvonal:** az automatikus UI-pipeline a klasszikus orchestrátoron fut; az automatikus sérülésmaszk jelölt, a javítás a felhasználó által bekapcsolt javítási opció vagy explicit jóváhagyott maszk esetén fut. Patch stratégia is támogatott.
+- **A/B/C:** konzervatív, enyhe bilateral és erősebb bilateral + élesítés profil; a régi `createVariants` API megmarad kompatibilitási/diagnosztikai útvonalként.
+- **Benchmark prototípus:** hat klasszikus jelölt, ismert szintetikus ground truth, damage-region MAE, clean-region drift, idő, canvas és alpha ellenőrzés. Új parancs: `npm run test:photo-restoration-benchmark`; a fő PHR tesztparancs és a GitHub Actions workflow is meghívja.
+- **CI státusz:** az első futások feltártak javítandó regressziókat (forrás-szintaxis, A/B/C metrikainicializálás, pipeline manifest kompatibilitás és AI-consent tesztüzenet); ezek javítva. A végső CI-futás eredménye a dokumentum frissítésekor még folyamatban van, ezért a blokk nem jelölhető teljes CI-igazolásként késznek.
