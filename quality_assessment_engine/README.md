@@ -149,3 +149,31 @@ A projekt GitHub Pages statikus hosztolása önmagában nem futtatja az api/ sze
 ## Valós referencia-kalibráció elfogadási kapuja
 
 A valós kalibrációhoz nem használható generált/szintetikus fixture emberi címkézés helyett. A korpuszhoz tényleges, reprezentatív M06–M09 bemenetek, dokumentált forrás/licenc, rögzített QAE-verzió, reprodukálható mérési eredmény, reviewer által ellenőrzött expected status/finding/score címkék és dataset SHA-256 szükséges. A reviewer jóváhagyását nem automatizáljuk és nem szimuláljuk. Amíg a korpusz és az emberi aláírás nem érkezik meg, a profil pontozása not-calculated marad.
+
+
+## Valós referencia-korpusz szerződés
+
+A `core/referenceDataset.js` a kalibrációhoz külön, provenance-alapú korpuszszerződést biztosít:
+- `validateAssessmentReferenceDataset(dataset)`: forrás, licenc, SHA-256, tényleges mérés, QAE-verzió és emberi review metaadat ellenőrzése;
+- `toAssessmentCalibrationCases(dataset)`: kizárólag jóváhagyott esetek átadása a kalibrációs motorba;
+- `hashAssessmentReferenceDataset(dataset)`: stabil kulcssorrendű SHA-256 lenyomat Web Crypto segítségével.
+
+Az adatstruktúra részletes sablonja: `calibration/reference-corpus-template.md`. A validátor a teljességet ellenőrzi, nem igazolja a reviewer személyazonosságát vagy a címkék szakmai helyességét. Ezek emberi felelősségűek maradnak.
+
+## AI kimeneti ellenőrzés és telepítési biztonság
+
+A szerveroldali Interpreter végpont korlátozza az átadott findingok számát és a normalizált adatméretet, levágja a túl hosszú szövegeket, nem továbbítja a nyers evidence objektumokat, és a szolgáltatói választ még a kliens előtt ellenőrzi. Az ismeretlen finding ID-ra hivatkozó vagy hibás confidence/uncertainty mezőjű állítás 502 választ kap. A kliensoldali QAE értelmezési validáció ettől függetlenül megmarad.
+
+Éles telepítés előtt a hoszt környezetében kötelező a végpont hozzáférés-védelme és rate limitje. A szerveroldali API-kulcsot titkos környezeti változóként kell tárolni; statikus GitHub Pages környezet nem futtatja ezt az API route-ot.
+
+## Felhasználói AI-feedback
+
+A Parametric 3D Studio QAE panel az AI értelmezés után elfogadás / módosításkérés / elutasítás visszajelzést biztosít. A megjegyzés és a finding-hivatkozások a böngésző IndexedDB `assessment-feedback` store-jába kerülnek. A mentés eszközön belüli; nincs automatikus külső feedback-küldés.
+
+## Záró tesztelés
+
+A részletes, kézzel végrehajtható ellenőrzőlista:
+`quality_assessment_engine/lezaro_teszteloi_lista.md`.
+
+A fejlesztői automatizált kör:
+`npm run test:qae`, `npm test`, `npm run validate:exports` és a Playwright M11–M14 acceptance tesztek. A tényleges CI-futás eredménye és a felhasználói tesztelés külön lezárási kapu.
