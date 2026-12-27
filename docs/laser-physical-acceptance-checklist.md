@@ -31,7 +31,7 @@ Minden pontot a gép gyártói kézikönyve szerint, működő állapotban kell 
 
 ## 3. Gépkoordináta és G-code kompatibilitás
 
-Minden vezérlőprofilnál külön rögzítendő. A Marlin és GRBL M3/M5 viselkedése firmware-függő; a szoftver által generált fájl önmagában nem igazolja a kompatibilitást.
+Minden vezérlőprofilnál külön rögzítendő. A Marlin és GRBL M3/M4/M5 viselkedése firmware-függő; a GRBL dinamikus raszter módhoz a vezérlő lézermód-beállítását (jellemzően `$32=1`) a firmware kézikönyvével és tényleges gépen kell igazolni. A szoftver által generált fájl önmagában nem igazolja a kompatibilitást.
 
 | Ellenőrzés | Elvárt eredmény | Mért / megfigyelt eredmény |
 |---|---|---|
@@ -40,7 +40,7 @@ Minden vezérlőprofilnál külön rögzítendő. A Marlin és GRBL M3/M5 viselk
 | X/Y tengelyirány | Helyes, dokumentált | [kitöltendő] |
 | Origó és homing | Ismételhető | [kitöltendő] |
 | S-tartomány / firmware maximum | Kézikönyvvel igazolt | [kitöltendő] |
-| M3 / M5 | Lézer bekapcsolás / kikapcsolás igazolt | [kitöltendő] |
+| M3 / M5 | Állandó teljesítményű lézer be/ki igazolt | [kitöltendő] |\n| M4 / dinamikus teljesítmény | GRBL/firmware dinamikus mód engedélyezett, pixel-S parancsok igazoltak | [kitöltendő] |
 | Rapid mozgás lézer nélkül | Igazolt | [kitöltendő] |
 | Programvégi lézer-off állapot | Igazolt | [kitöltendő] |
 | Vészleállítás / ajtónyitás | Hardveresen megszakít | [kitöltendő] |
