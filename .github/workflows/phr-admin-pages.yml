@@ -1,0 +1,46 @@
+name: PHR Admin GitHub Pages Preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/multicolor-3mf]
+    paths:
+      - "photo-restoration-studio/**"
+      - ".github/workflows/phr-admin-pages.yml"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: phr-admin-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare isolated PHR preview
+        run: |
+          mkdir -p _site/photo-restoration-studio
+          cp -R photo-restoration-studio/. _site/photo-restoration-studio/
+          cat > _site/.nojekyll <<'EOF'
+          EOF
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>PHR Admin Preview</title></head>
+          <body style="font:16px system-ui;background:#0b1220;color:#e7eef9;padding:2rem"><h1>Photo Restoration Studio – Admin Preview</h1><p>Fejlesztői előnézet. A tényleges admin funkciókhoz hitelesített szerveroldali API szükséges.</p><p><a style="color:#aab5ff" href="./photo-restoration-studio/admin/diagnostic-validation.html">Diagnostic Validation Admin megnyitása</a></p></body></html>
+          EOF
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
