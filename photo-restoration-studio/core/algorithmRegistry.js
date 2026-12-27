@@ -1,0 +1,41 @@
+/** PHR 2.0-02 central algorithm inventory.
+ * "partial"/"planned" entries are deliberately visible; they are not executable plugins.
+ */
+import {createAlgorithmRegistry} from "./algorithmSdk.js";
+export const phrAlgorithmRegistry=createAlgorithmRegistry();
+const entries=[
+ ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
+ ["PHR.CORE.VERSION-GRAPH","Image version graph","core","versioning","partial","imageDocument.js"],
+ ["PHR.ANALYSIS.DIAGNOSTICS","Image diagnostics","analysis","diagnostics","partial","analysis/diagnostics.js"],
+ ["PHR.DAMAGE.SCRATCH","Scratch detector","damage","detection","partial","analysis/damageDetectors.js"],
+ ["PHR.DAMAGE.DUST","Dust detector","damage","detection","partial","analysis/damageDetectors.js"],
+ ["PHR.DAMAGE.CREASE","Crease detector","damage","detection","partial","analysis/damageDetectors.js"],
+ ["PHR.MASK.COMBINE","Candidate mask combination","processing","mask","implemented","processing/maskOps.js"],
+ ["PHR.MASK.PROTECT","Protected region mask","processing","mask","implemented","processing/maskOps.js"],
+ ["PHR.REPAIR.LOCAL","Local masked repair","repair","inpainting","partial","processing/localRepair.js"],
+ ["PHR.REPAIR.PATCH","Source patch repair","repair","inpainting","partial","processing/patchRepair.js"],
+ ["PHR.COLOR.REFERENCE-TRANSFER","Reference color transfer","color","color-transfer","partial","processing/referenceColor.js"],
+ ["PHR.FILTER.BILATERAL","Bilateral denoise","filter","denoise","implemented","processing/classicalAdvanced.js"],
+ ["PHR.TONE.STRETCH","Tone stretch","tone","tone","implemented","processing/classicalAdvanced.js"],
+ ["PHR.SHARPEN.EDGE-AWARE","Edge-aware sharpen","filter","sharpen","implemented","processing/classicalAdvanced.js"],
+ ["PHR.TILE.PROCESSOR","Tiled processing","runtime","tiling","partial","processing/tiles.js"],
+ ["PHR.QUALITY.RESTORATION-GATE","Restoration quality gate","quality","quality","partial","quality/restorationGate.js"],
+ ["PHR.QUALITY.PRESERVATION","Content preservation","quality","quality","partial","quality/preservation.js"],
+ ["PHR.COLOR.SEMANTIC","Semantic colorization","color","colorization","partial","colorization/semanticColorizer.js"],
+ ["PHR.COLOR.PALETTE","Palette colorization","color","colorization","partial","colorization/palette.js"],
+ ["PHR.WORKER.RESTORATION","Restoration worker","runtime","worker","partial","workers/restoration.worker.js"],
+ ["PHR.LEARNING.CASE-REPOSITORY","Learning case repository","learning","learning","implemented","learning/learningRepository.js"],
+ ["PHR.LEARNING.BACKUP","Learning backup and integrity","learning","backup","implemented","learning/learningBackup.js"],
+ ["PHR.AI.ORCHESTRATOR","Optional AI orchestrator","ai","restoration","partial","ai/aiOrchestrator.js"],
+ ["PHR.RAW.DECODER","RAW/DNG decoder","import","raw","planned",null],
+ ["PHR.ICC.COLOR-MANAGEMENT","ICC profile color management","color","icc","planned",null],
+ ["PHR.METADATA.ROUNDTRIP","EXIF/XMP/IPTC round-trip","metadata","metadata","planned",null],
+ ["PHR.FACE.LANDMARKS","Face and landmark detection","analysis","face","planned",null],
+ ["PHR.OCR.TEXT-PROTECTION","OCR and text protection","analysis","ocr","planned",null],
+ ["PHR.MULTI.IMAGE-FUSION","Multi-image fusion","fusion","fusion","planned",null],
+ ["PHR.SPECTRAL.ANALYSIS","Multispectral analysis","analysis","spectral","planned",null],
+ ["PHR.FORENSIC.PROVENANCE","Forensic provenance analysis","forensics","provenance","planned",null]
+];
+for(const [id,name,module,task,status,source] of entries)phrAlgorithmRegistry.register({id,name,version:"0.1.0",module,task,status,source,run:async()=>{throw new Error("Ez a regiszterbejegyzés leltárelem; végrehajtható adapter még nincs hozzárendelve.");}});
+export function getAlgorithmInventory(){return phrAlgorithmRegistry.list().map(item=>({...item,executable:false,implementationFile:item.source||null,gap:item.status==="planned"?"Nincs implementálva.":item.status==="partial"?"Részleges implementáció; külön validáció és adapter szükséges.":null}));}
+export function getAlgorithmCoverage(){const all=phrAlgorithmRegistry.list();return {total:all.length,implemented:all.filter(x=>x.status==="implemented").length,partial:all.filter(x=>x.status==="partial").length,planned:all.filter(x=>x.status==="planned").length,external:all.filter(x=>x.status==="external").length,executableAdapters:0,inventoryComplete:true};}
