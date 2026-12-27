@@ -45,7 +45,7 @@ async function load(f){
  setProtectMode(false);requestAnimationFrame(()=>{layoutProtection();layoutColor();});
  status.textContent="A fénykép sikeresen betöltve. Kiválaszthatod a javítási beállításokat.";
 }
-let selectionToken=0,lastHandledFile=null;
+let selectionToken=0,lastHandledFile=null,pendingFile=null;
 async function handlePhotoSelection(e){
  const selected=e.currentTarget.files?.[0];
  if(!selected){if(e.type==="change")status.textContent="A fájlválasztó bezárult kép kiválasztása nélkül.";return;}
