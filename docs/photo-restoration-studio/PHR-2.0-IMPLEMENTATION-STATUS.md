@@ -255,3 +255,13 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - A repo gyökerében nem található `vercel.json` vagy `netlify.toml`; a GitHub Pages beállítás ezen a kapcsolaton keresztül nem volt lekérdezhető. Emiatt a publikus telepítési URL és a serverless API éles elérhetősége nincs igazolva.
 - Forrásoldali admin fájl: `photo-restoration-studio/admin/diagnostic-validation.html`. A várható GitHub Pages útvonal `https://zsopro.github.io/stl_generators/photo-restoration-studio/admin/diagnostic-validation.html`, de ezt nem szabad éles belépési címként kezelni addig, amíg a Pages deployment és a `/api/phr-admin/auth` backend nincs igazolva.
 - A hitelesítési szerverváltozók deployment oldali beállítása és a HTTPS-es login/session/logout próba továbbra is kötelező kapu.
+
+## 2026-12-27 – PHR 2.0-01 első implementációs kör
+
+- Új közös adatmodell: `photo-restoration-studio/core/imageDocument.js`.
+- ImageDocument/ImageFrame, régió, maszk, réteg, affin transzformáció, metaadat-normalizálás és többképkockás azonos vászon-szerződés.
+- Színtér-azonosítók: sRGB, linear-sRGB, CMYK, Lab D50, YCbCr; mintatárolás: uint8, uint16, float32.
+- Matematikai RGB↔Lab, RGB↔YCbCr és RGB↔CMYK konverziós primitívek. Az ICC profil tárolható, de ICC-alapú színmenedzsment még nem kész.
+- SHA-256 forrásazonosítást megkövetelő memóriabeli verziógráf; QA nélkül nem commitol, vászoneltérés esetén elutasít, rollback támogatott.
+- Célzott teszt: `tests/photo-restoration-image-document.test.js`; a PHR tesztparancsba bekerült.
+- Állapot: RÉSZLEGES. Az ICC/EXIF/XMP/IPTC round-trip, tényleges Blob-hash importintegráció, tartós IndexedDB verziózás, worker/tile integráció, 16 bites és float32 valós képes teszt, memória- és böngészős QA még hátravan.
