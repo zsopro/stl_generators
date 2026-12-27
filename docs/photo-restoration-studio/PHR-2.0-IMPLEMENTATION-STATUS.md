@@ -292,3 +292,24 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - 2.0-04–06 hiánylista továbbra is nyitott: valódi RAW/HEIF dekóderek és szenzorprofil; teljes 2D/frekvencia és szemantikai analízis; kalibrált, sérülésosztályonkénti diagnosztika és valós képes precision/recall. Az alapmodulok nem helyettesítik ezeket.
 - 2.0-07: `processing/toneColor.js` – percentile stretch, gamma, tónusgörbe, gray-world white balance maszkos védelemmel, histogram matching, CLAHE első változat, CIEDE2000. Öt célzott tesztcsoport hozzáadva.
 - Tesztek bekerültek a `test:photo-restoration` parancsba. CI futás még szükséges; a fenti tesztfájlok megléte önmagában nem futási bizonyíték.
+
+## PHR 2.0-07–08 – 2026-12-27 fejlesztési napló és bizonyítéki korlátok
+
+### 2.0-07 további klasszikus algoritmusok
+- `processing/toneColorAdvanced.js`: rolling-ball háttérbecslés és single-scale Retinex első CPU implementáció.
+- `color/iccManagement.js`: ICC v2/v4 profilfejléc/tagtábla bounds-validálás, színkezelő (CMS) adapter szerződés. **Teljes ICC transzformáció nincs beépítve**: azt LittleCMS/egyenértékű, licencelt és tesztelt CMS/WASM motorral kell ellátni; a profil-ellenőrző nem CMS.
+- A CLAHE első változatának csempehatár-interpolációja és teljes színpipeline még nyitott.
+- További hiány: multi-scale Retinex, illumination/reflection decomposition, Bradford/CAT16, Lab color transfer, gamut mapping, highlight recovery, HDR fusion, ICC rendering intent/black point proofing teljes tesztje.
+
+### Forrásdekódolás és védelem
+- A forrásnormalizáló felismeri a RAW/DNG család kiterjesztéseit, de nem tartalmaz RAW dekódert. RAW fejlesztéshez LibRaw/RawSpeed WASM vagy szerveroldali dekóder, kamera-specifikus black level/white balance/CFA/demosaic/linearization és valódi kamerafájl tesztkorpusza szükséges. Ezt a repo jelenlegi függőségei és tesztadatai nem biztosítják; a felismerést dekódolásként feltüntetni hibás lenne.
+- `analysis/globalProtection.js`: globális face/OCR/object detector adapterek egységes futtatása, maszkegyesítés, coverage és review gate. Beépített arc/OCR/modellek nincsenek; hiányzó motorok explicit módon jelöltek, automatikus elfogadás tiltott.
+- `testing/realPhotoCalibration.js`: valós fotó esetek kötelező metaadatainak és SHA-256-nak ellenőrzése, szintetikus esetek kizárása, precision/recall/F1 mérés. A 41 valós felhasználói kép és független reviewer címkék még nincsenek a repóban, ezért valós kalibrációs eredmény nem állítható.
+
+### 2.0-08 zajcsökkentési első implementáció
+- `processing/denoise.js`: median, separable Gaussian, bilateral, 1D Haar soft-threshold shrinkage, patch NLM (szigorú keresési/patch korlátok), first-difference MAD zajbecslés.
+- A műveletek bekerültek az algoritmusregiszter SDK-adapterei közé, továbbá rolling-ball és Retinex adapterek.
+- `tests/photo-restoration-phr08.test.js`: determinisztikus és szerződéses tesztek; a teljes csomaghoz hozzáadva.
+
+### Nyitott elfogadási kapuk
+A 2.0-07 és 2.0-08 továbbra is RÉSZLEGES. Hiányzik a valós fényképeken mért PSNR/SSIM/LPIPS és régióvédelmi benchmark, RAW motor, teljes CMS, OCR/face/object modellek, 2D wavelet és zajtípus-specifikus Poisson/speckle/film-grain útvonal, chroma denoise, tile/worker nagyfelbontású útvonal és böngészős memória/performance mérések. A kód és tesztfájl feltöltése nem CI-siker bizonyítéka.
