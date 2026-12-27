@@ -1,10 +1,6 @@
 import { renderPlatformBrand } from "./PlatformBrand.js";
 
-/**
- * Shared platform header renderer.
- * Visual styling is intentionally delegated to the existing page CSS classes.
- * Pages provide only their existing class names, labels and navigation targets.
- */
+/** Shared platform header renderer. */
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
@@ -32,6 +28,8 @@ export class PlatformHeader {
       backLabel: null,
       backHref: null,
       backAriaLabel: null,
+      adminLabel: null,
+      adminHref: null,
       wrapperClass: "",
       ...options
     };
@@ -42,6 +40,9 @@ export class PlatformHeader {
     requiredText(this.options.brandTitle, "brandTitle");
     if (Boolean(this.options.backLabel) !== Boolean(this.options.backHref)) {
       throw new TypeError("PlatformHeader: backLabel and backHref must be supplied together.");
+    }
+    if (Boolean(this.options.adminLabel) !== Boolean(this.options.adminHref)) {
+      throw new TypeError("PlatformHeader: adminLabel and adminHref must be supplied together.");
     }
   }
 
@@ -54,7 +55,10 @@ export class PlatformHeader {
     const back = o.backLabel
       ? `<a class="${escapeHtml(o.backClass)}" href="${escapeHtml(o.backHref)}"${o.backAriaLabel ? ` aria-label="${escapeHtml(o.backAriaLabel)}"` : ""}>← ${escapeHtml(o.backLabel)}</a>`
       : "";
-    return `<header class="${escapeHtml(o.headerClass)}">${brandContent}${back}</header>`;
+    const admin = o.adminLabel
+      ? `<a class="studio-admin-link" href="${escapeHtml(o.adminHref)}">${escapeHtml(o.adminLabel)}</a>`
+      : "";
+    return `<header class="${escapeHtml(o.headerClass)}">${brandContent}${back}${admin}</header>`;
   }
 
   mount(target) {
