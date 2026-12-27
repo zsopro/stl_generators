@@ -20,3 +20,16 @@ test("rejects entity references to undefined layers",()=>{const r=validateDxf(va
 test("rejects missing R2000 handseed",()=>{const r=validateDxf(valid.replace("9\n$HANDSEED\n5\n200\n",""),analysis);assert.ok(r.issues.some(i=>i.code==="DXF_HANDSEED"));});
 
 test("closes an open SVG subpath when its filled contour is explicitly accepted as an outline",()=>{const source={widthMm:10,heightMm:10,objectCount:1,warningDetails:[],reviewWarnings:[],objects:[{type:"polyline",closed:false,fill:"#336699",stroke:"none",points:[{x:1,y:1},{x:9,y:1},{x:5,y:9}]}]};const out=convertVectorAnalysisToDxf(source,{acceptLossy:true});assert.match(out.content,/70\n1/);assert.equal(out.validation.valid,true);});
+
+test("exports filled vector geometry as a real R2000 SOLID HATCH with a boundary",()=>{
+ const source={widthMm:10,heightMm:10,objectCount:1,warningDetails:[],reviewWarnings:[],objects:[{type:"polygon",closed:true,fill:"#336699",stroke:"#000000",strokeWidth:.2,points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}]};
+ const out=convertVectorAnalysisToDxf(source);
+ assert.match(out.content,/0\\nHATCH\\n/);assert.match(out.content,/2\\nSOLID\\n/);assert.match(out.content,/92\\n3\\n/);
+ assert.equal(out.validation.valid,true);assert.equal(out.validation.physicalSizePreserved,true);
+});
+test("exports cubic Bézier segments as real degree-three SPLINE entities",()=>{
+ const source={widthMm:10,heightMm:10,objectCount:1,warningDetails:[],reviewWarnings:[],objects:[{type:"bezier",closed:false,fill:"none",stroke:"#000000",points:[{x:0,y:0,out:{x:0,y:10}},{x:10,y:0,in:{x:10,y:10}}]}]};
+ const out=convertVectorAnalysisToDxf(source);
+ assert.match(out.content,/0\\nSPLINE\\n/);assert.match(out.content,/71\\n3\\n/);assert.match(out.content,/72\\n8\\n/);
+ assert.equal(out.validation.valid,true);assert.equal(out.validation.physicalSizePreserved,true);
+});
