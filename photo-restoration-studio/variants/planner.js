@@ -12,9 +12,9 @@ import { repairWithSourcePatches } from "../processing/patchRepair.js";
 import { filterDamageComponents } from "../analysis/damageComponents.js";
 
 const PROFILES = [
-  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:160, radius:2, maxMaskedRatio:.02, denoise:.12, sharpen:.08, tone:.12, includeCreases:false },
-  { id:"B", label:"Kiegyensúlyozott", description:"Erősebb karc- és foltjelöltek óvatos helyi javítása, enyhe zajcsökkentéssel.", threshold:118, radius:3, maxMaskedRatio:.025, denoise:.24, sharpen:.12, tone:.16, includeCreases:false },
-  { id:"C", label:"Részletes", description:"Érzékenyebb sérülésjelölés és erősebb, de területkorlátos helyi javítás.", threshold:82, radius:4, maxMaskedRatio:.04, denoise:.32, sharpen:.18, tone:.18, includeCreases:true }
+  { id:"A", label:"Konzervatív", description:"Csak erős, vékony karc- és porsérülés-jelöltek; minimális beavatkozás.", threshold:174, radius:2, maxMaskedRatio:.012, denoise:.22, sharpen:.12, tone:.28, includeCreases:false },
+  { id:"B", label:"Kiegyensúlyozott", description:"Erősebb karc- és foltjelöltek óvatos helyi javítása, enyhe zajcsökkentéssel.", threshold:148, radius:3, maxMaskedRatio:.02, denoise:.34, sharpen:.18, tone:.42, includeCreases:false },
+  { id:"C", label:"Részletes", description:"Érzékenyebb sérülésjelölés és erősebb, de területkorlátos helyi javítás.", threshold:118, radius:4, maxMaskedRatio:.03, denoise:.44, sharpen:.24, tone:.55, includeCreases:true }
 ];
 
 function countMask(mask){let n=0;for(const v of mask.data)if(v>0)n++;return n;}
@@ -63,10 +63,10 @@ export function createVariants(source,options={}){
       if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,7,1);
     }
     // A restrained tonal adjustment is secondary; it is never the claimed repair.
-    if(options.toneEnhance===true&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone||.08),.25);
+    if(options.toneEnhance!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.72);
     let colorization=null;
     if(options.colorize&&options.colorMasks){colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;}
-    else if(options.colorize){image=colorizeHeuristic(image,.12);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
+    else if(options.colorize){image=colorizeHeuristic(image,options.colorStrength??.28);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
     const repairedPixels=repair?.accepted?(repair.reconstructedPixels??(repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0)):0;
     image=restoreProtected(source,image,protectedMask);
     const quality=evaluateQuality(source,image);
