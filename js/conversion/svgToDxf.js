@@ -152,7 +152,7 @@ export function validateDxf(content,analysis){
   }else if(item.type==="SPLINE"){
    const degree=Number(get(71)[0]),knots=get(40).map(Number),xs=get(10).map(Number),ys=get(20).map(Number);
    if(degree!==3||xs.length!==4||ys.length!==4||knots.length!==8||!xs.every(finite)||!ys.every(finite)||!knots.every(finite))issues.push({severity:"blocking",code:"DXF_SPLINE_INVALID",element:item.type,message:"A DXF SPLINE csak érvényes köbös Bézier-kontrollpontokkal fogadható el."});
-   else{const sampled=flattenCubicBezier({x:xs[0]*MM_PER_INCH,y:analysis.heightMm-ys[0]*MM_PER_INCH},{x:xs[1]*MM_PER_INCH,y:analysis.heightMm-ys[1]*MM_PER_INCH},{x:xs[2]*MM_PER_INCH,y:analysis.heightMm-ys[2]*MM_PER_INCH},{x:xs[3]*MM_PER_INCH,y:analysis.heightMm-ys[3]*MM_PER_INCH},{linear:.02});outputPoints.push(...sampled);}
+   else{const sampled=flattenCubicBezier({x:xs[0]*MM_PER_INCH,y:analysis.heightMm-ys[0]*MM_PER_INCH},{x:xs[1]*MM_PER_INCH,y:analysis.heightMm-ys[1]*MM_PER_INCH},{x:xs[2]*MM_PER_INCH,y:analysis.heightMm-ys[2]*MM_PER_INCH},{x:xs[3]*MM_PER_INCH,y:analysis.heightMm-ys[3]*MM_PER_INCH},{linear:.08});outputPoints.push(...sampled);}
    if(!get(100).includes("AcDbSpline"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbSpline altípusjelölő."});
   }else if(item.type==="HATCH"){
    const xs=get(10).map(Number),ys=get(20).map(Number);
