@@ -2,6 +2,7 @@
  * "partial"/"planned" entries are deliberately visible; they are not executable plugins.
  */
 import {createAlgorithmRegistry} from "./algorithmSdk.js";
+import {percentileStretch,gammaCorrect,toneCurve,grayWorldWhiteBalance,histogramMatch,clahe,deltaE2000} from "../processing/toneColor.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -49,3 +50,12 @@ const entries=[
 for(const [id,name,module,task,status,source] of entries)phrAlgorithmRegistry.register({id,name,version:"0.1.0",module,task,status,source,run:async()=>{throw new Error("Ez a regiszterbejegyzés leltárelem; végrehajtható adapter még nincs hozzárendelve.");}});
 export function getAlgorithmInventory(){return phrAlgorithmRegistry.list().map(item=>({...item,executable:false,implementationFile:item.source||null,gap:item.status==="planned"?"Nincs implementálva.":item.status==="partial"?"Részleges implementáció; külön validáció és adapter szükséges.":null}));}
 export function getAlgorithmCoverage(){const all=phrAlgorithmRegistry.list();return {total:all.length,implemented:all.filter(x=>x.status==="implemented").length,partial:all.filter(x=>x.status==="partial").length,planned:all.filter(x=>x.status==="planned").length,external:all.filter(x=>x.status==="external").length,executableAdapters:0,inventoryComplete:true};}
+
+const bind=(id,name,task,run,parameters={})=>phrAlgorithmRegistry.replace({id,name,version:"1.0.0",module:"tone-color",task,status:"implemented",source:"processing/toneColor.js",inputs:{colorSpaces:["srgb"],sampleFormats:["uint8","uint16","float32"]},parameters,run});
+bind("PHR.TONE.PERCENTILE-STRETCH","Percentile stretch","tone",({input,parameters})=>percentileStretch(input.data,parameters));
+bind("PHR.TONE.GAMMA","Gamma correction","tone",({input,parameters})=>({data:gammaCorrect(input.data,parameters.gamma),format:"same"}),{gamma:{type:"number",min:.05,max:10,default:1}});
+bind("PHR.TONE.CURVE","Tone curve","tone",({input,parameters})=>({data:toneCurve(input.data,parameters.points),format:"same"}),{points:{type:"string",required:true}});
+bind("PHR.COLOR.GRAY-WORLD","Gray-world white balance","white-balance",({input,parameters})=>grayWorldWhiteBalance(input,parameters));
+bind("PHR.COLOR.HISTOGRAM-MATCH","Histogram matching","color-transfer",({input,parameters})=>({data:histogramMatch(input.data,parameters.reference),format:"same"}));
+bind("PHR.TONE.CLAHE","CLAHE","local-contrast",({input,parameters})=>clahe(input.data,input.width,input.height,parameters));
+bind("PHR.COLOR.DELTA-E-2000","CIEDE2000","color-metric",({input,parameters})=>({deltaE:deltaE2000(input.lab,parameters.referenceLab)}));
