@@ -138,3 +138,26 @@ A korábban rögzített A–R modulok és algoritmusok nem törölhetők vagy ha
 
 ## 12. Státuszfrissítési szabály kiegészítése
 A dokumentációban szereplő algoritmus, kutatási hivatkozás vagy tervezett modul nem bizonyít implementációt. „KÉSZ” csak akkor adható, ha a konkrét algoritmus működése célzott teszttel, integrációs/regressziós teszttel és a releváns képminőségi ellenőrzéssel igazolt. Az algoritmusgyűjtemény teljességét külön leltár- és lefedettségi tesztnek kell igazolnia.
+
+
+## 13. Kiegészítő kutatás – 2026-12-27
+
+**Ellenőrzési eredmény:** a meglévő algoritmusleltár alapvetően széles, de a minőségértékelés és a validáció erősítéséhez új adatbázisok, tanult NR-IQA jelzők, valós zaj/blur benchmarkok és könyvtárjelöltek kerültek a tervbe.
+
+| Új elem | Besorolás | Implementációs állapot | Következő bizonyíték |
+|---|---|---:|---|
+| MUSIQ / TOPIQ | opcionális tanult NR-IQA | NINCS ELKEZDVE – 0% | modelladapter, verzió/hash, corpuson korreláció és OOD teszt |
+| PIPAL | perceptuális restaurálási benchmark | NINCS ELKEZDVE – 0% | licenc/adathozzáférés, benchmark adapter, emberi rangsor-összevetés |
+| KonIQ-10k / KonIQ++ | valós képminőség + hibacímkék | NINCS ELKEZDVE – 0% | adatkezelési/licencellenőrzés, hibatípus- és MOS-validáció |
+| KADID-10k / KADIS-700k | kontrollált degradációs corpus | NINCS ELKEZDVE – 0% | reprodukálható degradációs regresszió |
+| SIDD | valós szenzorzaj benchmark | NINCS ELKEZDVE – 0% | RAW-RGB és sRGB tesztútvonal, metrikajelentés |
+| RealBlur / RealBlur-Tele | valós blur benchmark | NINCS ELKEZDVE – 0% | regisztrált valós képpárokon deblur teszt |
+| Delta E 2000 / CAM16-UCS | színmérési kiegészítés | NINCS ELKEZDVE – 0% | színreferenciás reprodukálható teszt |
+| OpenCV.js | böngészős CV/WASM könyvtárjelölt | NEM ELLENŐRZÖTT | bundle, Worker, mobil, memória és licenc audit |
+| libvips / sharp | nagy képes feldolgozó könyvtárjelölt | NEM ELLENŐRZÖTT | Node/backend benchmark, memória és formátumteszt |
+| scikit-image / Kornia / rawpy / Colour / pyiqa | referencia- és adapterjelöltek | NEM ELLENŐRZÖTT | szerepkör, licenc, kompatibilitás és integrációs próba |
+
+### Új tesztazonosítók
+QA-IQA-001–004, QA-COLOR-001, QA-REAL-001, QA-PERF-001, QA-WASM-001 – részletes leírásuk a `2.0 szakaszok.md` kiegészítésében található.
+
+**Fontos:** a dokumentáció frissítése nem változtatja meg a korábbi implementációs százalékokat, és nem jelenti új algoritmusok vagy könyvtárak beépítését. A tanult IQA modellek nem lehetnek kizárólagos elfogadási bírók; a forráshűségi, arc-, szöveg-, geometriai és proveniencia-kapuk elsőbbséget élveznek.
