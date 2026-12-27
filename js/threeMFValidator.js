@@ -68,7 +68,7 @@ export async function readThreeMFZipEntries(bytes) {
     if (localFlags !== flags || localMethod !== method || localName !== name) throw new Error("A ZIP helyi és központi fejléce eltér: " + name);
     const dataEnd = dataStart + compressedSize;
     if (dataStart > centralOffset || dataEnd > centralOffset) throw new Error("A ZIP bejegyzés adata csonka: " + name);
-    records.push({name,flags,method,expectedCrc,compressedSize,uncompressedSize,dataStart,dataEnd});
+    records.push({name,flags,method,expectedCrc,compressedSize,uncompressedSize,localOffset,dataStart,dataEnd});
     offset = end;
   }
   if (offset !== eocd) throw new Error("A ZIP központi könyvtár bejegyzései hiányosak vagy eltolódtak.");
@@ -96,12 +96,9 @@ export async function readThreeMFZipEntries(bytes) {
         throw new Error("A ZIP adatleíró rekord adatai hibásak: " + record.name);
       }
     } else {
-      const localOffset = records.find(r => r.name === record.name).dataStart - 30 -
-        view.getUint16(records.find(r => r.name === record.name).dataStart - 4, true) -
-        view.getUint16(records.find(r => r.name === record.name).dataStart - 2, true);
-      if (view.getUint32(localOffset + 14, true) !== record.expectedCrc ||
-          view.getUint32(localOffset + 18, true) !== record.compressedSize ||
-          view.getUint32(localOffset + 22, true) !== record.uncompressedSize) throw new Error("A ZIP helyi méret- vagy CRC-adata hibás: " + record.name);
+      if (view.getUint32(record.localOffset + 14, true) !== record.expectedCrc ||
+          view.getUint32(record.localOffset + 18, true) !== record.compressedSize ||
+          view.getUint32(record.localOffset + 22, true) !== record.uncompressedSize) throw new Error("A ZIP helyi méret- vagy CRC-adata hibás: " + record.name);
     }
     entries.set(record.name, data);
   }
