@@ -17,7 +17,7 @@ const VARIANTS=[
 ];
 const changedPixels=(a,b)=>{let n=0;for(let p=0;p<a.width*a.height;p++){const i=p*4;if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2])n++;}return n;};
 
-/** All automatic UI runs now pass through the classical pipeline. AI remains opt-in and separate. */
+/** All automatic UI runs now pass through the canonical classical pipeline. The createVariants planner remains available as a compatibility/diagnostic strategy API; AI remains opt-in and separate. */
 export async function runAutomaticRestoration(source,options={},hooks={}){
  assertImage(source);const started=performance.now();
  emitProgress(hooks.onProgress,"diagnostics",5,"running",{message:"Képdiagnosztika"});
