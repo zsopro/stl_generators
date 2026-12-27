@@ -283,3 +283,12 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - 2.0-06: `analysis/degradationDiagnostics.js` – zajmaradék, blur-gyanú, impulzuszaj és lineáris eltérés jelöltek, blocking-gyanú, bizonytalansági térkép. Heurisztikus jelöltek, nem validált sérülésosztályozás.
 - 4 célzott tesztfájl bekerült a PHR tesztparancsba; algoritmusregiszter 10 új képességbejegyzéssel bővült.
 - Állapot: a 2.0-03–06 alapmoduljai IMPLEMENTÁLVA/RÉSZLEGESEN IMPLEMENTÁLVA; egyik szakasz sem tekinthető teljesen lezártnak, amíg az összes roadmap algoritmus, adapter, valós képes Golden Corpus, precision/recall, teljes regresszió és teljesítményteszt nincs igazolva.
+
+## 2026-12-27 – Hiánypótlás és PHR 2.0-07 első implementáció
+
+- 2.0-01 kiegészítés: `core/imageDocumentRepository.js` IndexedDB repository, eredeti Blob elkülönített immutable rekordja, SHA-256 kötelező forrásazonosító, QA-gated verziócommit, parent/head ellenőrzés, verziótörténet, rollback és eseménynapló. Böngészős IndexedDB integrációs tesztfájl hozzáadva; tényleges böngészős futás még szükséges.
+- 2.0-02 kiegészítés: a 2.0-07 hét klasszikus művelete végrehajtható SDK-adapterként bekerült a központi regiszterbe: percentilis stretch, gamma, tone curve, gray-world, histogram match, CLAHE, CIEDE2000. A teljes regiszter 100%-os adapterlefedettsége továbbra sincs meg.
+- 2.0-03 kiegészítés: tartós verziótár és QA-gated commit alap bekerült; globális arc/OCR/objektum QA és valódi browser crash recovery még nincs.
+- 2.0-04–06 hiánylista továbbra is nyitott: valódi RAW/HEIF dekóderek és szenzorprofil; teljes 2D/frekvencia és szemantikai analízis; kalibrált, sérülésosztályonkénti diagnosztika és valós képes precision/recall. Az alapmodulok nem helyettesítik ezeket.
+- 2.0-07: `processing/toneColor.js` – percentile stretch, gamma, tónusgörbe, gray-world white balance maszkos védelemmel, histogram matching, CLAHE első változat, CIEDE2000. Öt célzott tesztcsoport hozzáadva.
+- Tesztek bekerültek a `test:photo-restoration` parancsba. CI futás még szükséges; a fenti tesztfájlok megléte önmagában nem futási bizonyíték.
