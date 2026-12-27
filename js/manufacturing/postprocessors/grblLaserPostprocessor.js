@@ -62,6 +62,39 @@ export function postprocessGrblLaser({job,document,toolpaths,machineProfile,sMax
    lines.push("M5");
   }
  }
+ let rasterScanLines=0;
+ for(const raster of toolpaths.rasters||[]){
+  const object=objects.get(raster.objectId),op=operations.get(raster.objectId);
+  const width=Number(raster.width),height=Number(raster.height),pixels=raster.pixels??raster.data;
+  const x=Number(raster.x),y=Number(raster.y),w=Number(raster.w),h=Number(raster.h);
+  const speed=Number(raster.speed??op.speed),power=Number(raster.power??op.power);
+  const direction=raster.direction??op.direction??"both",passes=Number(raster.passes??op.passes??1);
+  const rgba=pixels.length===width*height*4,vertical=direction==="vertical";
+  const scanCount=vertical?width:height,scanLength=vertical?height:width;
+  const pixelStep=vertical?h/height:w/width,crossStep=vertical?w/width:h/height;
+  const sample=(column,row)=>{
+   const index=(row*width+column)*(rgba?4:1);
+   if(!rgba)return Number(pixels[index]);
+   const alpha=Number(pixels[index+3])/255;
+   if(alpha<=0)return 255;
+   return (0.2126*Number(pixels[index])+0.7152*Number(pixels[index+1])+0.0722*Number(pixels[index+2]))*alpha+255*(1-alpha);
+  };
+  const pixelPower=(column,row)=>Math.round(power/100*sMax*(255-Math.max(0,Math.min(255,sample(column,row))))/255);
+  for(let pass=1;pass<=passes;pass++)for(let scan=0;scan<scanCount;scan++){
+   const reverse=direction==="both"&&scan%2===1,scanIndex=reverse?scanCount-1-scan:scan;
+   const fixed=vertical?x+(scanIndex+.5)*crossStep:y+(scanIndex+.5)*crossStep;
+   const start=vertical?(reverse?y+h:y):(reverse?x+w:x);
+   lines.push("; Raster "+clean(object?.name||raster.objectId)+" pass "+pass+" scan "+scan,"M5");
+   lines.push("G0 X"+fmt(vertical?fixed:start)+" Y"+fmt(vertical?start:fixed),"M4 S0");
+   for(let pixel=0;pixel<scanLength;pixel++){
+    const sourceIndex=reverse?scanLength-1-pixel:pixel;
+    const value=pixelPower(vertical?scanIndex:sourceIndex,vertical?sourceIndex:scanIndex);
+    const coordinate=vertical?(reverse?y+h-(pixel+1)*pixelStep:y+(pixel+1)*pixelStep):(reverse?x+w-(pixel+1)*pixelStep:x+(pixel+1)*pixelStep);
+    lines.push("G1 X"+fmt(vertical?fixed:coordinate)+" Y"+fmt(vertical?coordinate:fixed)+" F"+fmt(speed)+" S"+value);
+   }
+   lines.push("M5");rasterScanLines++;
+  }
+ }
  lines.push("M5","G0 X0 Y0","M30");
- return Object.freeze({content:lines.join("\n")+"\n",filename:(clean(programName).replace(/[^a-z0-9_-]+/gi,"-")||"laser-job")+".gcode",metadata:Object.freeze({postprocessor:"grbl-laser-v1",sMax,units:"mm",absoluteCoordinates:true,pathCount:toolpaths.paths.length,rasterCount:0,laserOffAtEnd:true})});
+ return Object.freeze({content:lines.join("\n")+"\n",filename:(clean(programName).replace(/[^a-z0-9_-]+/gi,"-")||"laser-job")+".gcode",metadata:Object.freeze({postprocessor:"grbl-laser-v1",sMax,units:"mm",absoluteCoordinates:true,pathCount:toolpaths.paths.length,rasterCount:(toolpaths.rasters||[]).length,rasterScanLines,laserOffAtEnd:true})});
 }
