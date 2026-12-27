@@ -34,7 +34,17 @@ const entries=[
  ["PHR.OCR.TEXT-PROTECTION","OCR and text protection","analysis","ocr","planned",null],
  ["PHR.MULTI.IMAGE-FUSION","Multi-image fusion","fusion","fusion","planned",null],
  ["PHR.SPECTRAL.ANALYSIS","Multispectral analysis","analysis","spectral","planned",null],
- ["PHR.FORENSIC.PROVENANCE","Forensic provenance analysis","forensics","provenance","planned",null]
+ ["PHR.FORENSIC.PROVENANCE","Forensic provenance analysis","forensics","provenance","planned",null],
+ ["PHR.QA.TRANSACTION","QA transaction and rollback","quality","transaction","partial","core/restorationTransactions.js"],
+ ["PHR.IMPORT.SOURCE-NORMALIZER","Source inspection and normalization","import","normalization","partial","import/sourceNormalizer.js"],
+ ["PHR.ANALYSIS.STATISTICS","Image statistics and histogram","analysis","statistics","implemented","analysis/imageAnalysis.js"],
+ ["PHR.ANALYSIS.EDGES","Sobel edge and orientation maps","analysis","edges","implemented","analysis/imageAnalysis.js"],
+ ["PHR.ANALYSIS.TEXTURE","GLCM and local texture features","analysis","texture","partial","analysis/imageAnalysis.js"],
+ ["PHR.DIAG.NOISE","Noise residual diagnostics","diagnostics","noise","partial","analysis/degradationDiagnostics.js"],
+ ["PHR.DIAG.BLUR","Blur suspicion estimator","diagnostics","blur","partial","analysis/degradationDiagnostics.js"],
+ ["PHR.DIAG.IMPULSE","Impulse noise candidate mask","diagnostics","impulse","partial","analysis/degradationDiagnostics.js"],
+ ["PHR.DIAG.LINEAR-DEFECT","Linear defect candidate mask","diagnostics","linear-defect","partial","analysis/degradationDiagnostics.js"],
+ ["PHR.DIAG.COMPRESSION","Compression blocking suspicion","diagnostics","compression","partial","analysis/degradationDiagnostics.js"]
 ];
 for(const [id,name,module,task,status,source] of entries)phrAlgorithmRegistry.register({id,name,version:"0.1.0",module,task,status,source,run:async()=>{throw new Error("Ez a regiszterbejegyzés leltárelem; végrehajtható adapter még nincs hozzárendelve.");}});
 export function getAlgorithmInventory(){return phrAlgorithmRegistry.list().map(item=>({...item,executable:false,implementationFile:item.source||null,gap:item.status==="planned"?"Nincs implementálva.":item.status==="partial"?"Részleges implementáció; külön validáció és adapter szükséges.":null}));}
