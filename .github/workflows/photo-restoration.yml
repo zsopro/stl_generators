@@ -29,6 +29,8 @@ jobs:
           find photo-restoration-studio -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Syntax-check learning and admin modules
         run: |
+          node --check photo-restoration-studio/core/algorithmSdk.js
+          node --check photo-restoration-studio/core/algorithmRegistry.js
           node --check photo-restoration-studio/learning/learningContracts.js
           node --check photo-restoration-studio/learning/learningRepository.js
           node --check photo-restoration-studio/learning/learningBackup.js
