@@ -32,13 +32,14 @@ function validateInputs({job,document,toolpaths,machineProfile,sMax}){
   const width=Number(raster.width),height=Number(raster.height),pixels=raster.pixels??raster.data;
   if(!object)errors.push("Missing source object for raster "+raster.objectId+".");
   if(operation.mode!=="image")errors.push("Raster toolpath requires image operation mode for "+raster.objectId+".");
-  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>40000000)errors.push("Invalid raster pixel dimensions for "+raster.objectId+".");
-  if(!pixels||(!ArrayBuffer.isView(pixels)&&!Array.isArray(pixels))||(pixels.length!==width*height&&pixels.length!==width*height*4))errors.push("Raster pixels must contain one grayscale or four RGBA channels per pixel.");
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>200000)errors.push("Invalid raster pixel dimensions for "+raster.objectId+".");
+  const pixelsTyped=pixels instanceof Uint8Array||pixels instanceof Uint8ClampedArray,pixelsArray=Array.isArray(pixels)&&pixels.every(value=>Number.isInteger(value)&&value>=0&&value<=255);
+  if((!pixelsTyped&&!pixelsArray)||(pixels.length!==width*height&&pixels.length!==width*height*4))errors.push("Raster pixels must contain 8-bit grayscale or RGBA channels with matching dimensions.");
   const x=Number(raster.x),y=Number(raster.y),w=Number(raster.w),h=Number(raster.h),speed=Number(raster.speed??operation.speed),power=Number(raster.power??operation.power);
   if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)errors.push("Raster physical bounds must be finite and positive.");
   if(!Number.isFinite(speed)||speed<1||speed>machineProfile.maxSpeedMmPerMin)errors.push("Raster speed exceeds the machine profile.");
   if(!Number.isFinite(power)||power<0||power>machineProfile.maxPowerPercent)errors.push("Raster power exceeds the machine profile.");
-  if(Number(raster.passes??operation.passes??1)>machineProfile.maxPasses)errors.push("Raster pass count exceeds the machine profile.");
+  const passes=Number(raster.passes??operation.passes??1);if(!Number.isInteger(passes)||passes<1||passes>machineProfile.maxPasses)errors.push("Raster pass count exceeds the machine profile.");
   if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(w)&&Number.isFinite(h)&&(x<0||y<0||x+w>machineProfile.workAreaMm.width||y+h>machineProfile.workAreaMm.height))errors.push("Raster exceeds the machine work area.");
   if(!["both","horizontal","vertical"].includes(raster.direction??operation.direction??"both"))errors.push("Raster scan direction is unsupported.");
  }
