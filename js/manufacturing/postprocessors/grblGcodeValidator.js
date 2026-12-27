@@ -5,6 +5,7 @@ export function validateLaserGcodeArtifact(content,{machineProfile,sMax,maxBytes
  if(new TextEncoder().encode(text).byteLength>maxBytes)return{valid:false,errors:[issue("gcode.too-large","G-code exceeds the configured read-back size limit.")],commandCount:0};
  if(machineProfile?.type!=="laser")return{valid:false,errors:[issue("gcode.machine-profile","A laser machine profile is required.")],commandCount:0};
  if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)return{valid:false,errors:[issue("gcode.s-range","An explicit controller S maximum is required.")],commandCount:0};
+ if(machineProfile.postprocessor?.sMax!=null&&machineProfile.postprocessor.sMax!==sMax)return{valid:false,errors:[issue("gcode.s-profile-mismatch","The supplied S maximum does not match the selected machine profile.")],commandCount:0};
  const lines=text.split(/\r?\n/),commands=lines.map((raw,index)=>({raw:raw.trim(),line:index+1})).filter(item=>item.raw&&!item.raw.startsWith(";"));
  const expected=["G21","G90","G17","G94","M5"];
  if(expected.some((value,index)=>commands[index]?.raw!==value))errors.push(issue("gcode.modal-header","G-code must begin with G21 G90 G17 G94 M5 in that order."));
