@@ -7,7 +7,7 @@
  */
 const finite = Number.isFinite;
 const MM_PER_INCH = 25.4;
-const UNIT_TO_MM = {0:1,1:25.4,2:304.8,4:1,5:10,6:1000,7:1000000,8:0.0000254,9:0.0254,10:914.4,11:1e-7,12:1e-6,13:0.001,14:100,15:10000,16:100000,17:1e12,18:1e9,19:1e10,20:1e11,21:1e-8,22:1e-9,23:1e-10,24:1e-11};
+const UNIT_TO_MM = {1:25.4,2:304.8,3:1609344,4:1,5:10,6:1000,7:1000000,8:0.0000254,9:0.0254,10:914.4,11:1e-7,12:1e-6,13:0.001,14:100,15:10000,16:100000,17:1e12,18:1e9,19:1e10,20:1e11,21:1e-8,22:1e-9,23:1e-10,24:1e-11,25:1609347.258};
 const esc = value => String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
 const fmt = value => { if (!finite(value)) throw new TypeError("Nem véges DXF koordináta."); const n=Number(value.toFixed(5)); return Object.is(n,-0)?"0":String(n); };
 function parsePairs(source) {
