@@ -70,7 +70,7 @@ test("color split plan accepts a closed single-color solid shell",()=>{
  const asset=createGenericAssetFromMesh(source),plan=core.buildSplitPlan(asset,{mode:"color"});
  const parts=core.extractSplitPlanParts(asset,plan);
  assert.equal(parts.length,1);assert.equal(parts[0].manufacturing.closed,true);
- assert.equal(parts[0].asset.meshes[0].metadata.manufacturing.closed,true);
+ assert.equal(parts[0].asset.metadata.manufacturing.closed,true);
 });
 test("assembly manifest validates unique parts and joint references",()=>{
  const source=createGenericAssetFromMesh({...quadMesh(),id:"source"}),parts=[{id:"a"},{id:"b"}],joints=[{partA:"a",partB:"b",type:"round_pin"}];const manifest=core.createAssemblyManifest(source,parts,joints);assert.equal(core.validateAssemblyManifest(manifest).jointCount,1);assert.throws(()=>core.createAssemblyManifest(source,parts,[{partA:"a",partB:"x"}]));
