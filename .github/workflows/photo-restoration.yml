@@ -4,7 +4,9 @@ on:
     branches: [feature/multicolor-3mf]
     paths:
       - "photo-restoration-studio/**"
+      - "api/phr-admin/**"
       - "tests/photo-restoration-*.test.js"
+      - "tests/phr-admin-auth.test.js"
       - "package.json"
       - ".github/workflows/photo-restoration.yml"
   pull_request:
@@ -30,5 +32,7 @@ jobs:
           node --check photo-restoration-studio/learning/learningContracts.js
           node --check photo-restoration-studio/learning/learningRepository.js
           node --check photo-restoration-studio/admin/diagnostic-validation.js
+          node --check api/phr-admin/_auth.js
+          node --check api/phr-admin/auth.js
       - name: Run restoration regression, golden-fixture and benchmark tests
         run: npm run test:photo-restoration
