@@ -21,87 +21,92 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function readZipEntries(bytes) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const entries = new Map();
-  let offset = 0;
-
-  while (offset + 4 <= bytes.length && view.getUint32(offset, true) === 0x04034b50) {
-    if (offset + 30 > bytes.length) throw new Error("A 3MF ZIP helyi fejléce csonka.");
-    const flags = view.getUint16(offset + 6, true);
-    const method = view.getUint16(offset + 8, true);
-    const expectedCrc = view.getUint32(offset + 14, true);
-    const compressedSize = view.getUint32(offset + 18, true);
-    const uncompressedSize = view.getUint32(offset + 22, true);
-    const nameLength = view.getUint16(offset + 26, true);
-    const extraLength = view.getUint16(offset + 28, true);
-    const nameStart = offset + 30;
-    const dataStart = nameStart + nameLength + extraLength;
-    const dataEnd = dataStart + compressedSize;
-
-    if (flags & 0x0001) throw new Error("A 3MF ZIP titkosított bejegyzést tartalmaz.");
-    if (flags & 0x0008) throw new Error("A 3MF ZIP adatleíró jelzője nem támogatott az ellenőrzőben.");
-    if (method !== 0) throw new Error("A 3MF ZIP jelenlegi ellenőrzője csak tömörítetlen bejegyzést támogat.");
-    if (compressedSize !== uncompressedSize) throw new Error("A 3MF ZIP bejegyzés méretadatai eltérnek.");
-    if (dataEnd > bytes.length) throw new Error("A 3MF ZIP bejegyzés adata csonka.");
-
-    const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
-    const data = bytes.subarray(dataStart, dataEnd);
-    if (crc32(data) !== expectedCrc) throw new Error("Hibás CRC-ellenőrzés a következő 3MF ZIP-bejegyzésnél: " + name);
-    if (entries.has(name)) throw new Error("Duplikált ZIP-bejegyzés: " + name);
-    entries.set(name, data);
-    offset = dataEnd;
-  }
-
-  if (entries.size === 0) throw new Error("A fájl nem tartalmaz olvasható ZIP-bejegyzéseket.");
-  return entries;
-}
-
-function validateCentralDirectory(bytes, entries) {
+/**
+ * ZIP-központi könyvtár alapú 3MF beolvasás: STORE és DEFLATE, data descriptor,
+ * UTF-8 fájlnevek, méret- és CRC-ellenőrzés. ZIP64 és titkosítás nem támogatott.
+ */
+export async function readThreeMFZipEntries(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const minEocd = Math.max(0, bytes.length - 22 - 65535);
   let eocd = -1;
   for (let i = bytes.length - 22; i >= minEocd; i--) {
-    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (i >= 0 && view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   }
   if (eocd < 0 || eocd + 22 > bytes.length) throw new Error("Hiányzik vagy csonka a ZIP központi könyvtár lezáró rekordja.");
-  const disk = view.getUint16(eocd + 4, true);
-  const centralDisk = view.getUint16(eocd + 6, true);
-  const diskCount = view.getUint16(eocd + 8, true);
-  const totalCount = view.getUint16(eocd + 10, true);
-  const centralSize = view.getUint32(eocd + 12, true);
-  const centralOffset = view.getUint32(eocd + 16, true);
+  const disk = view.getUint16(eocd + 4, true), centralDisk = view.getUint16(eocd + 6, true);
+  const diskCount = view.getUint16(eocd + 8, true), totalCount = view.getUint16(eocd + 10, true);
+  const centralSize = view.getUint32(eocd + 12, true), centralOffset = view.getUint32(eocd + 16, true);
   const commentLength = view.getUint16(eocd + 20, true);
-  if (disk !== 0 || centralDisk !== 0 || diskCount !== totalCount || totalCount !== entries.size) {
-    throw new Error("A ZIP központi könyvtár lemez- vagy bejegyzésszáma érvénytelen.");
-  }
+  if (disk !== 0 || centralDisk !== 0 || diskCount !== totalCount || totalCount === 0xffff ||
+      centralOffset === 0xffffffff || centralSize === 0xffffffff) throw new Error("A ZIP lemezelosztása vagy ZIP64 szerkezete nem támogatott.");
   if (eocd + 22 + commentLength !== bytes.length || centralOffset + centralSize !== eocd) {
     throw new Error("A ZIP központi könyvtár mérete vagy pozíciója hibás.");
   }
+  const records = [];
   let offset = centralOffset;
-  const seen = new Set();
   for (let i = 0; i < totalCount; i++) {
-    if (offset + 46 > eocd || view.getUint32(offset, true) !== 0x02014b50) {
-      throw new Error("Hibás ZIP központi könyvtár rekord.");
-    }
-    const flags = view.getUint16(offset + 8, true);
-    const method = view.getUint16(offset + 10, true);
-    const nameLength = view.getUint16(offset + 28, true);
-    const extraLength = view.getUint16(offset + 30, true);
-    const commentLen = view.getUint16(offset + 32, true);
+    if (offset + 46 > eocd || view.getUint32(offset, true) !== 0x02014b50) throw new Error("Hibás ZIP központi könyvtár rekord.");
+    const flags = view.getUint16(offset + 8, true), method = view.getUint16(offset + 10, true);
+    const expectedCrc = view.getUint32(offset + 16, true), compressedSize = view.getUint32(offset + 20, true);
+    const uncompressedSize = view.getUint32(offset + 24, true), nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true), entryCommentLength = view.getUint16(offset + 32, true);
     const localOffset = view.getUint32(offset + 42, true);
-    const end = offset + 46 + nameLength + extraLength + commentLen;
-    if (end > eocd || localOffset + 4 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) {
-      throw new Error("Érvénytelen ZIP központi könyvtár hivatkozás.");
+    const end = offset + 46 + nameLength + extraLength + entryCommentLength;
+    if (end > eocd || compressedSize === 0xffffffff || uncompressedSize === 0xffffffff || localOffset === 0xffffffff) {
+      throw new Error("Csonka vagy ZIP64 központi könyvtár bejegyzés.");
     }
+    if ((flags & 0x0001) || (flags & 0x0040)) throw new Error("A 3MF ZIP titkosított bejegyzést tartalmaz.");
+    if (flags & ~(0x0008 | 0x0800)) throw new Error("A 3MF ZIP nem támogatott általános célú jelzőt tartalmaz.");
+    if (method !== 0 && method !== 8) throw new Error("Nem támogatott ZIP tömörítési mód: " + method);
     const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
-    if (flags & 0x0001 || method !== 0 || !entries.has(name) || seen.has(name)) {
-      throw new Error("A ZIP központi könyvtár bejegyzése nem egyezik a helyi fejléccel: " + name);
-    }
-    seen.add(name);
+    if (records.some(record => record.name === name)) throw new Error("Duplikált ZIP-bejegyzés: " + name);
+    if (localOffset + 30 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Érvénytelen ZIP helyi fejléc: " + name);
+    const localFlags = view.getUint16(localOffset + 6, true), localMethod = view.getUint16(localOffset + 8, true);
+    const localNameLength = view.getUint16(localOffset + 26, true), localExtraLength = view.getUint16(localOffset + 28, true);
+    const localNameStart = localOffset + 30, dataStart = localNameStart + localNameLength + localExtraLength;
+    const localName = decoder.decode(bytes.subarray(localNameStart, localNameStart + localNameLength));
+    if (localFlags !== flags || localMethod !== method || localName !== name) throw new Error("A ZIP helyi és központi fejléce eltér: " + name);
+    const dataEnd = dataStart + compressedSize;
+    if (dataStart > centralOffset || dataEnd > centralOffset) throw new Error("A ZIP bejegyzés adata csonka: " + name);
+    records.push({name,flags,method,expectedCrc,compressedSize,uncompressedSize,dataStart,dataEnd});
     offset = end;
   }
-  if (offset !== eocd || seen.size !== entries.size) throw new Error("A ZIP központi könyvtár bejegyzései hiányosak vagy eltolódtak.");
+  if (offset !== eocd) throw new Error("A ZIP központi könyvtár bejegyzései hiányosak vagy eltolódtak.");
+  const entries = new Map();
+  for (const record of records) {
+    const compressed = bytes.subarray(record.dataStart, record.dataEnd);
+    let data;
+    if (record.method === 0) data = compressed.slice();
+    else {
+      if (typeof DecompressionStream !== "function") throw new Error("A böngésző nem támogatja a DEFLATE ZIP-kibontást.");
+      try {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        data = new Uint8Array(await new Response(stream).arrayBuffer());
+      } catch (error) { throw new Error("A ZIP DEFLATE-bejegyzés nem bontható ki: " + record.name + " (" + (error.message || error) + ")"); }
+    }
+    if (data.length !== record.uncompressedSize) throw new Error("Hibás kibontott méret a ZIP-bejegyzésnél: " + record.name);
+    if (crc32(data) !== record.expectedCrc) throw new Error("Hibás CRC-ellenőrzés a következő 3MF ZIP-bejegyzésnél: " + record.name);
+    if (record.flags & 0x0008) {
+      const descriptorOffset = record.dataEnd;
+      if (descriptorOffset + 12 > centralOffset) throw new Error("A ZIP adatleíró rekord csonka: " + record.name);
+      const hasSignature = view.getUint32(descriptorOffset, true) === 0x08074b50;
+      const base = descriptorOffset + (hasSignature ? 4 : 0);
+      if (base + 12 > centralOffset || view.getUint32(base, true) !== record.expectedCrc ||
+          view.getUint32(base + 4, true) !== record.compressedSize || view.getUint32(base + 8, true) !== record.uncompressedSize) {
+        throw new Error("A ZIP adatleíró rekord adatai hibásak: " + record.name);
+      }
+    } else {
+      const localOffset = records.find(r => r.name === record.name).dataStart - 30 -
+        view.getUint16(records.find(r => r.name === record.name).dataStart - 4, true) -
+        view.getUint16(records.find(r => r.name === record.name).dataStart - 2, true);
+      if (view.getUint32(localOffset + 14, true) !== record.expectedCrc ||
+          view.getUint32(localOffset + 18, true) !== record.compressedSize ||
+          view.getUint32(localOffset + 22, true) !== record.uncompressedSize) throw new Error("A ZIP helyi méret- vagy CRC-adata hibás: " + record.name);
+    }
+    entries.set(record.name, data);
+  }
+  if (!entries.size) throw new Error("A fájl nem tartalmaz olvasható ZIP-bejegyzéseket.");
+  return entries;
 }
 
 function parseXml(entries, path) {
@@ -124,8 +129,7 @@ function localChildren(node, name) {
 export async function validateThreeMFBlob(blob) {
   if (!(blob instanceof Blob)) throw new Error("A 3MF ellenőrzéshez Blob szükséges.");
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  const entries = readZipEntries(bytes);
-  validateCentralDirectory(bytes, entries);
+  const entries = await readThreeMFZipEntries(bytes);
   const required = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model"];
   for (const path of required) {
     if (!entries.has(path)) throw new Error("Hiányzó kötelező 3MF csomagelem: " + path);
@@ -256,9 +260,8 @@ export async function validateThreeMFBlob(blob) {
       const materialIndexRaw = triangle.getAttribute("p1");
       if (pid !== null || materialIndexRaw !== null) {
         const materialCount = materialResources.get(pid);
-        const materialIndex = Number(materialIndexRaw);
-        if (!materialCount || materialIndexRaw === null || materialIndexRaw.trim() === "" ||
-            !Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
+        const materialIndex = materialIndexRaw === null || materialIndexRaw.trim() === "" ? 0 : Number(materialIndexRaw);
+        if (!materialCount || !Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialCount) {
           throw new Error("Érvénytelen háromszög-anyaghivatkozás a(z) " + index + ". háromszögnél, objektum: " + objectId);
         }
       }
