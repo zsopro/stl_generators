@@ -1,0 +1,12 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {medianDenoise,gaussianDenoise,bilateralDenoise,waveletDenoise,estimateNoiseSigma} from "../photo-restoration-studio/processing/denoise.js";
+import {rollingBallBackground,singleScaleRetinex} from "../photo-restoration-studio/processing/toneColorAdvanced.js";
+import {validateRealPhotoCase,scoreDiagnosticLabels} from "../photo-restoration-studio/testing/realPhotoCalibration.js";
+import {buildGlobalProtection} from "../photo-restoration-studio/analysis/globalProtection.js";
+import {inspectIccProfile,transformWithIcc} from "../photo-restoration-studio/color/iccManagement.js";
+test("median gaussian bilateral and wavelet denoise return finite buffers",()=>{const a=Float32Array.from([0,0,0,0,255,0,0,0,0]);for(const b of [medianDenoise(a,3,3),gaussianDenoise(a,3,3),bilateralDenoise(a,3,3),waveletDenoise(Float32Array.from([1,2,3,4]),{levels:1})])assert.ok([...b].every(Number.isFinite));});
+test("noise estimator is deterministic",()=>assert.equal(estimateNoiseSigma([1,2,1,2]).sigma,estimateNoiseSigma([1,2,1,2]).sigma));
+test("rolling ball and retinex preserve dimensions",()=>{assert.equal(rollingBallBackground([1,2,3,4],2,2).length,4);assert.equal(singleScaleRetinex(new Float32Array(12).fill(.5),2,2,{sigma:1}).length,12);});
+test("real corpus rejects synthetic cases and scores labels",()=>{assert.equal(validateRealPhotoCase({metadata:{synthetic:true}}).valid,false);assert.deepEqual(scoreDiagnosticLabels([{code:"SCR",confidence:.9}],[{code:"SCR"}]).f1,1);});
+test("global protection exposes missing engines and review gate",async()=>{const r=await buildGlobalProtection({width:4,height:4},{faceDetector:async()=>[{bounds:{x:1,y:1,width:1,height:1},confidence:.99}]});assert.equal(r.detections.length,1);assert.deepEqual(r.unavailable,["text","object"]);assert.equal(r.automaticAcceptance,false);});
+test("ICC profile validation rejects malformed data and CMS is mandatory",async()=>{assert.throws(()=>inspectIccProfile(new Uint8Array(132)));await assert.rejects(()=>transformWithIcc({data:new Uint8Array(4)},{sourceProfile:new Uint8Array(132),destinationProfile:new Uint8Array(132)}),/CMS engine/);});
