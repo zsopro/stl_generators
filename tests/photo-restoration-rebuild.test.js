@@ -24,3 +24,6 @@ test("PHR-23 patch repair does not report success when no exemplar passes calibr
 
 import {enhanceLocalContrast} from "../photo-restoration-studio/processing/localContrast.js";
 test("PHR classical local contrast improves a low-contrast gradient while preserving alpha and dimensions",()=>{const src=image(32,24,(x,y)=>110+Math.round(x/8)+Math.round(y/12));const out=enhanceLocalContrast(src,{radius:5,amount:.55,limit:30});assert.equal(out.width,src.width);assert.equal(out.height,src.height);assert.ok(out.data.some((v,i)=>i%4!==3&&v!==src.data[i]));for(let p=0;p<src.width*src.height;p++)assert.equal(out.data[p*4+3],src.data[p*4+3]);assert.throws(()=>enhanceLocalContrast(src,{radius:1}),RangeError);});
+
+
+test("PHR classical A/B/C detail pipeline uses supported sharpening parameters",()=>{const src=image(20,16,(x,y)=>80+x*3+y*2);const variants=createVariants(src,{repair:false,detail:true,toneEnhance:false});assert.equal(variants.length,3);for(const v of variants){assert.equal(v.image.data.length,src.data.length);for(let p=0;p<src.width*src.height;p++)assert.equal(v.image.data[p*4+3],src.data[p*4+3]);}});
