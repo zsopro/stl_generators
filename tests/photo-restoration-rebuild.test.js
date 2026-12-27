@@ -27,3 +27,6 @@ test("PHR classical local contrast improves a low-contrast gradient while preser
 
 
 test("PHR classical A/B/C detail pipeline uses supported sharpening parameters",()=>{const src=image(20,16,(x,y)=>80+x*3+y*2);const variants=createVariants(src,{repair:false,detail:true,toneEnhance:false});assert.equal(variants.length,3);for(const v of variants){assert.equal(v.image.data.length,src.data.length);for(let p=0;p<src.width*src.height;p++)assert.equal(v.image.data[p*4+3],src.data[p*4+3]);}});
+
+
+test("PHR classical repair mask never bypasses component rejection for scratches",async()=>{const {buildRepairMask}=await import("../photo-restoration-studio/variants/planner.js");const w=8,h=8,empty={width:w,height:h,data:new Uint8Array(w*h)},raw={width:w,height:h,data:new Uint8Array(w*h).fill(255)};const damage={source:{width:w,height:h},scratch:{mask:raw,confidence:new Float32Array(w*h).fill(1)},dust:{mask:empty,confidence:new Float32Array(w*h)},crease:{mask:empty,confidence:new Float32Array(w*h)}};const mask=buildRepairMask(damage,{threshold:1,includeCreases:false});assert.equal(mask.data.reduce((n,v)=>n+(v>0),0),0);});
