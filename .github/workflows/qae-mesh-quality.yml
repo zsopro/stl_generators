@@ -5,6 +5,9 @@ on:
       - feature/multicolor-3mf
     paths:
       - "quality_assessment_engine/**"
+      - "api/qae/**"
+      - "tests/quality-assessment-openai-provider.test.js"
+      - "tests/quality-assessment-persistence.test.js"
       - "tests/quality-assessment-printability.test.js"
       - "js/meshUnitInference.js"
       - "js/meshOptimization.js"
