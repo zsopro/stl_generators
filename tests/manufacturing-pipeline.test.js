@@ -183,3 +183,13 @@ test("M09 GRBL export can use an explicitly configured machine-profile S range",
  assert.match(result.content,/M3 S200/);
  assert.equal(result.metadata.sMax,500);
 });
+
+test("M09 Marlin G-code export passes shared read-back validation and records the selected adapter",async()=>{
+ const configured=normalizeLaserMachineProfile({...laserMachine(),postprocessor:{id:"marlin-laser-v1",sMax:1000}});
+ const result=await exportManufacturingArtifact({job:laserJob(),machineProfile:configured,materialProfile:laserMaterial(),
+  payload:{document:laserDocument(),toolpaths:laserToolpaths,sourceHash:hashA,operatorSafetyConfirmation:{enclosureClosed:true,exhaustActive:true,materialVerified:true,fireWatchReady:true}},
+  format:"marlin.gcode"});
+ assert.equal(result.metadata.postprocessor,"marlin-laser-v1");
+ assert.equal(result.metadata.readbackValidation.valid,true);
+ assert.equal(result.metadata.readbackValidation.postprocessor,"marlin-laser-v1");
+});
