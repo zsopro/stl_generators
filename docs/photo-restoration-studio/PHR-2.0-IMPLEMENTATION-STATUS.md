@@ -234,3 +234,14 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - Az admin jelöltkártyákon megjelent az eredeti és a restaurált jelölt közötti csúszkás összehasonlítás első változata.
 - A felhasználó döntése: a már használt admin felhasználónév/jelszó marad az ideiglenes hitelesítési mód. A titkos adat nem kerülhet a publikus kódba. A tényleges backend/session hitelesítés még hátravan; a statikus adminoldal továbbra is fail-closed, amíg megbízható auth provider nem áll rendelkezésre.
 - Nyitott: részletes A/B/C összehasonlító UX, hitelesítési backend/provider, diagnosztikai pipeline teljes integrációja, maszk/annotáció, export/import/backup/törlés, 41 kép importja és független validáció.
+
+
+## 2026-12-27 – szerveroldali admin belépés
+
+- Elkészült az `/api/phr-admin/auth` serverless végpont: POST login, GET session ellenőrzés, DELETE logout.
+- Az admin belépés a már rögzített felhasználónév/jelszó megtartására készült; az értékek kizárólag deployment szerverkörnyezeti titkokból olvashatók (`PHR_ADMIN_USERNAME`, `PHR_ADMIN_PASSWORD`, `PHR_ADMIN_SESSION_SECRET`). Semmilyen hitelesítő adat nincs a repositoryban vagy a kliensoldali kódban.
+- A session HttpOnly, Secure, SameSite=Strict cookie, nyolcórás lejárattal; beállítás hiányában a végpont fail-closed módon 503-at ad.
+- Az admin UI belépési űrlapja a szerver végpontot hívja, nincs localStorage/query-string alapú auth.
+- Új teszt: `tests/phr-admin-auth.test.js`; bekerült a PHR tesztparancsba és a CI szintaxisellenőrzésébe.
+- Telepítési útmutató: `docs/photo-restoration-studio/PHR-ADMIN-AUTH-DEPLOYMENT.md`.
+- **Telepítési feltétel:** a deployment platformon még be kell állítani a három titkos környezeti változót. A repository commit önmagában nem aktiválja a belépést. A platform `api/` serverless támogatását és HTTPS-t is ellenőrizni kell.
