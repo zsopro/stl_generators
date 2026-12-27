@@ -20,6 +20,7 @@ export function validateLaserGcodeArtifact(content,{machineProfile,sMax,maxBytes
   if(raw==="M3"||raw.startsWith("M3 ")||raw==="M4"||raw.startsWith("M4 ")){
    const words=parseWords(raw),mode=raw.slice(0,2);
    if(laserOn)errors.push(issue("gcode.double-laser-on",mode+" was issued while the laser was already on.",item.line));
+   if(mode==="M4"&&machineProfile.postprocessor?.dynamicLaserMode!==true)errors.push(issue("gcode.dynamic-mode-not-configured","M4 requires explicit dynamicLaserMode:true in the GRBL machine profile.",item.line));
    if(!positioned)errors.push(issue("gcode.laser-before-position","Laser enable must follow a positioning move.",item.line));
    const maxMachineS=Math.round((Number(machineProfile.maxPowerPercent)||0)/100*sMax);
    if(!Number.isFinite(words.S)||words.S<0||words.S>sMax||words.S>maxMachineS)errors.push(issue("gcode.power-range","M3 power is outside the configured controller or machine power range.",item.line));
