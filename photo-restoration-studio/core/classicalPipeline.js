@@ -8,7 +8,8 @@ import {transferReferenceColor} from "../processing/referenceColor.js";
 import {denoiseBilateral,stretchTone,sharpenEdgeAware,applyThroughMask} from "../processing/classicalAdvanced.js";
 import {evaluateRestoration} from "../quality/restorationGate.js";
 import {processTiled} from "../processing/tiles.js";
-function countChangedPixels(a,b){let n=0;for(let p=0;p<a.width*a.height;p++){const i=p*4;if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2])n++;}return n;}\nfunction restoreProtected(source,processed,mask){if(!mask)return processed;const out=cloneImage(processed);for(let p=0;p<mask.data.length;p++)if(mask.data[p]>0){const i=p*4;out.data.set(source.data.subarray(i,i+4),i);}return out;}
+function countChangedPixels(a,b){let n=0;for(let p=0;p<a.width*a.height;p++){const i=p*4;if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2])n++;}return n;}
+function restoreProtected(source,processed,mask){if(!mask)return processed;const out=cloneImage(processed);for(let p=0;p<mask.data.length;p++)if(mask.data[p]>0){const i=p*4;out.data.set(source.data.subarray(i,i+4),i);}return out;}
 
 /**
  * Candidate detection is advisory. Destructive repair only runs when caller supplies
@@ -34,5 +35,6 @@ export async function runClassicalRestoration(source,options={},hooks={}){
  const manifest={schemaVersion:1,engine:"PHR-classical",engineVersion:"1.2.0",aiUsed:false,createdAt:new Date().toISOString(),source:{width:source.width,height:source.height},options:{toneStrength:options.toneStrength??.35,denoise:!!options.denoise,sharpen:!!options.sharpen,referenceColor:!!options.referenceImage,repairRequested:!!options.approvedRepairMask},durationMs:Date.now()-started,limitations:["Damage masks are heuristic candidates, not verified damage labels.","Only explicitly approved repair masks are reconstructed.","Local interpolation cannot restore missing semantic content.","Reference color transfer is an estimate, not original-color recovery.","Semantic identity and face identity are not automatically verified."]};
  progress("quality-gate",95,{accepted:quality.accepted});
  progress("complete",100);
- manifest.operationMetrics=operationMetrics;\n return {image:working,diagnostics,damageClasses,candidateMask:candidates,safeCandidateMask:safeCandidates,repair,color,quality,metrics:operationMetrics,manifest};
+ manifest.operationMetrics=operationMetrics;
+ return {image:working,diagnostics,damageClasses,candidateMask:candidates,safeCandidateMask:safeCandidates,repair,color,quality,metrics:operationMetrics,manifest};
 }
