@@ -298,6 +298,17 @@ test("M12 CAD Sketch builds a compound solid with a circular hole and dimension 
  expect(pageErrors).toEqual([]);
 });
 
+test("G GRBL raster decoder reads embedded image pixels in the browser without external resources",async({page})=>{
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const result=await page.evaluate(async()=>{
+  const canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
+  const context=canvas.getContext("2d");context.fillStyle="#000000";context.fillRect(0,0,1,1);context.fillStyle="#ffffff";context.fillRect(1,0,1,1);context.fillRect(0,1,1,1);context.fillStyle="#000000";context.fillRect(1,1,1,1);
+  const {decodeGrblRasterPayloads}=await import("/js/manufacturing/postprocessors/grblRasterDecoder.js");
+  const decoded=await decodeGrblRasterPayloads({paths:[],rasters:[{objectId:"raster",width:2,height:2,dataUrl:canvas.toDataURL("image/png")}]});
+  return {length:decoded.rasters[0].pixels.length,black:decoded.rasters[0].pixels[0],white:decoded.rasters[0].pixels[4]};
+ });
+ expect(result.length).toBe(16);expect(result.black).toBe(0);expect(result.white).toBe(255);
+});
 test("M09 Laser Studio exposes the manufacturing panel, saves multiple profiles, preflights and exports",async({page})=>{
  const pageErrors=[];
  page.on("pageerror",error=>pageErrors.push(error.message));
