@@ -423,7 +423,7 @@ const qaeApi=createQualityAssessmentApi({
 });
 const qaeFeedbackStore=qaePersistence?createAssessmentFeedbackStore({append:qaePersistence.appendFeedback}):null;
 const qaeInterpreter=createAssessmentInterpreter({provider:createOpenAIAssessmentProvider()});
-let latestQaeAssessment=null;
+let latestQaeAssessment=null,latestQaeInterpretation=null;
 const qaeDialog=$("qaeAssessmentDialog"),qaeDashboard=$("qaeAssessmentDashboard");
 $("qaeAssessBtn")?.addEventListener("click",async()=>{
   if(!qaeDialog||!qaeDashboard)return;
@@ -435,7 +435,8 @@ $("qaeAssessBtn")?.addEventListener("click",async()=>{
       domain:"geometry.parametric-scene",profileId:"parametric-scene.baseline",
       adapters:[{id:"m08.parametric-scene",input:{scene:state.scene}}]
     });
-    latestQaeAssessment=assessment;
+    latestQaeAssessment=assessment;latestQaeInterpretation=null;
+    $("qaeFeedbackPanel")?.setAttribute("hidden","");
     renderAssessmentDashboard(qaeDashboard,assessment);
     status.textContent="Vizsgálat kész · "+assessment.status+" · "+assessment.findings.length+" megállapítás.";
   }catch(error){
@@ -448,11 +449,42 @@ $("qaeInterpretBtn")?.addEventListener("click",async()=>{
   button.disabled=true;status.textContent="AI értelmezés folyamatban…";
   try{
     const interpretation=await qaeInterpreter.interpret(latestQaeAssessment,{locale:"hu-HU"});
+    latestQaeInterpretation=interpretation;
     renderAssessmentDashboard(qaeDashboard,latestQaeAssessment,interpretation);
+    $("qaeFeedbackPanel")?.removeAttribute("hidden");
+    $("qaeFeedbackStatus").textContent=qaeFeedbackStore?"A visszajelzés mentésre kész.":"A tartós visszajelzés-mentés nem érhető el ebben a böngészőben.";
     status.textContent="AI értelmezés kész · "+interpretation.provider+" / "+interpretation.model;
   }catch(error){
     status.textContent="Az AI Interpreter nem érhető el: "+(error?.message||String(error))+". A szerveroldali /api/qae/interpret végpont és a titkos OPENAI_API_KEY beállítása szükséges.";
   }finally{button.disabled=false;}
+});
+$("qaeFeedbackActions")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-qae-feedback]");
+  if(!button||!latestQaeAssessment||!latestQaeInterpretation)return;
+  const status=$("qaeFeedbackStatus");
+  if(!qaeFeedbackStore){status.textContent="A visszajelzés nem menthető: az IndexedDB nem érhető el.";return;}
+  const buttons=[...$("qaeFeedbackActions").querySelectorAll("button")];
+  buttons.forEach(item=>item.disabled=true);
+  try{
+    const sourceFindingIds=[...new Set((latestQaeInterpretation.claims||[]).flatMap(claim=>claim.evidenceFindingIds||[]))];
+    const feedback=createAssessmentFeedback({
+      assessmentId:latestQaeAssessment.assessmentId,
+      suggestionId:"ai-interpretation:"+latestQaeAssessment.assessmentId,
+      sourceFindingIds,decision:button.dataset.qaeFeedback,
+      note:$("qaeFeedbackNote")?.value||""
+    });
+    await window.parametric3DStudio.recordAssessmentFeedback(feedback);
+    status.textContent="Visszajelzés sikeresen elmentve ezen az eszközön.";
+    const history=await qaePersistence.listFeedback({limit:5});
+    const list=$("qaeFeedbackHistory");
+    list.replaceChildren(...history.slice().reverse().map(item=>{
+      const row=document.createElement("li");
+      row.textContent=item.createdAt+" · "+item.decision+" · "+item.assessmentId;
+      return row;
+    }));
+  }catch(error){
+    status.textContent="A visszajelzés mentése nem sikerült: "+(error?.message||String(error));
+  }finally{buttons.forEach(item=>item.disabled=false);}
 });
 $("qaeAssessmentClose")?.addEventListener("click",()=>qaeDialog?.close());
 
