@@ -187,7 +187,7 @@ export function validateDxf(content,analysis){
  return{valid:!issues.length,issues,entityCount:entities.filter(e=>supported.has(e.type)).length,dxfUnits:"inch",sourceSizeMm:{width:analysis.widthMm,height:analysis.heightMm},expectedSizeIn:{width:analysis.widthMm/MM_PER_INCH,height:analysis.heightMm/MM_PER_INCH},sourceBoundsMm:sourceBounds,outputBoundsMm,physicalSizePreserved};
 }
 export function convertVectorAnalysisToDxf(analysis,{acceptLossy=false}={}){
- if(analysis.reviewWarnings?.length&&!acceptLossy){const e=new Error("A DXF export kitöltési információt veszítene. Erősítsd meg, hogy a kontúros export elfogadható.");e.code="DXF_REVIEW_REQUIRED";e.issues=analysis.reviewWarnings;throw e;}
+ if(analysis.reviewWarnings?.length&&!acceptLossy){const e=new Error("A kitöltött SVG-geometria DXF R2000 HATCH entitássá alakul; a cél CAD-program kitöltésmegjelenítését ellenőrizd, majd erősítsd meg a kompatibilitási kompromisszumot.");e.code="DXF_REVIEW_REQUIRED";e.issues=analysis.reviewWarnings;throw e;}
  const issues=(analysis.warningDetails||[]).map(w=>({severity:"blocking",code:w.code||"SVG_FEATURE_NOT_PRESERVED",element:w.element+(w.id?"#"+w.id:""),message:w.message,action:"Javítsd vagy távolítsd el a jelzett SVG-funkciót, majd futtasd újra az ellenőrzést."}));
  if(!analysis.objectCount)issues.push({severity:"blocking",code:"SVG_EMPTY_GEOMETRY",element:"SVG",message:"Az SVG nem tartalmaz exportálható vektorgeometriát.",action:"Ellenőrizd, hogy a fájl valódi SVG-alakzatokat tartalmaz-e."});
  const layers=new Map(),entities=[];layers.heightMm=analysis.heightMm;
