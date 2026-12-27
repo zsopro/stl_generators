@@ -238,6 +238,19 @@
       </header>
       <p id="qaeAssessmentStatus" role="status" aria-live="polite">A vizsgálat még nem futott le.</p>
       <div id="qaeAssessmentDashboard" class="qae-assessment-dashboard-host"></div>
+      <section id="qaeFeedbackPanel" class="qae-feedback-panel" hidden aria-labelledby="qaeFeedbackTitle">
+        <h3 id="qaeFeedbackTitle">Visszajelzés az AI-értelmezésről</h3>
+        <p>Jelöld, hogy az összefoglaló és a javaslatok mennyire voltak hasznosak. A visszajelzés helyben, az IndexedDB-ben tárolódik.</p>
+        <label for="qaeFeedbackNote">Megjegyzés (nem kötelező)</label>
+        <textarea id="qaeFeedbackNote" rows="3" maxlength="2000" placeholder="Mi volt pontos, pontatlan vagy hiányos?"></textarea>
+        <div id="qaeFeedbackActions" class="qae-feedback-actions">
+          <button type="button" class="tool-btn" data-qae-feedback="accepted">Elfogadom</button>
+          <button type="button" class="tool-btn" data-qae-feedback="modified">Módosítást igényel</button>
+          <button type="button" class="tool-btn" data-qae-feedback="rejected">Elutasítom</button>
+        </div>
+        <p id="qaeFeedbackStatus" role="status" aria-live="polite"></p>
+        <ul id="qaeFeedbackHistory" aria-label="Legutóbbi visszajelzések"></ul>
+      </section>
     </section>
   </dialog>
   <script type="module" src="./js/parametric3d/studioBootstrap.js"></script>
