@@ -1,0 +1,37 @@
+# PHR admin hitelesítés – telepítési konfiguráció
+
+A Diagnostic Validation adminfelület hitelesítése kizárólag a szerveroldali `/api/phr-admin/auth` végponton történik. A böngésző nem kapja meg a jelszót, a munkamenet HttpOnly, Secure és SameSite=Strict cookie-ban él, nyolcórás lejárattal.
+
+## Kötelező szerverkörnyezeti változók
+
+A deployment szolgáltató titkos környezeti változói között állítsd be:
+
+- `PHR_ADMIN_USERNAME`: a már rögzített admin felhasználónév.
+- `PHR_ADMIN_PASSWORD`: a már rögzített admin jelszó.
+- `PHR_ADMIN_SESSION_SECRET`: legalább 32 véletlen bájtból képzett, különálló, hosszú titok. Ne legyen azonos az admin jelszóval.
+
+Ezeket a GitHub repository fájljaiba, commitba, frontend konfigurációba vagy publikus build változóba tilos beírni. A GitHub Actions secret nem válik automatikusan a webes deployment runtime környezeti változójává; a ténylegesen kiszolgáló platformon kell beállítani. Módosítás után új deployment szükséges.
+
+## Végpontok
+
+- `POST /api/phr-admin/auth`: felhasználónév/jelszó ellenőrzés és session cookie kiadása.
+- `GET /api/phr-admin/auth`: session ellenőrzése.
+- `DELETE /api/phr-admin/auth`: kijelentkezés és cookie törlése.
+
+A hitelesítés beállítás hiányában fail-closed módon 503 választ ad. Hibás belépés 401 választ ad. A frontend nem tárol jelszót localStorage-ban, nem olvas cookie-t, és nem fogad el URL-paramétert jogosultságként.
+
+## Telepítés előtti ellenőrzőlista
+
+1. A deployment platform támogatja a repository `api/` serverless végpontjait.
+2. A három változó a Production és a szükséges Preview környezetben is titkos változóként be van állítva.
+3. A site HTTPS-en fut.
+4. A login/session/logout végpontok ellenőrzése sikeres.
+5. A közvetlen admin URL bejelentkezés nélkül csak a belépési űrlapot mutatja.
+6. A session cookie nem olvasható JavaScriptből.
+7. Lejárat vagy kijelentkezés után a munkamenet nem használható.
+
+## Korlátok és későbbi szigorítás
+
+A mostani megoldás egyetlen adminfiókhoz készült, a kért átmeneti felhasználónév/jelszó belépés megtartásával. Nincs többfelhasználós szerepkör, jelszócsere UI, tartós brute-force rate limit vagy központi session revocation. Ezek külön biztonsági munkacsomagban szigoríthatók. A rate limitet lehetőleg a deployment platform/WAF szintjén is be kell kapcsolni.
+
+A böngészőben tárolt IndexedDB tanulási adatok nem kerülnek automatikusan a szerverre; a szerveroldali belépés az adminoldalhoz való hozzáférést védi, nem jelent többeszközös szinkront vagy központi adatmentést.
