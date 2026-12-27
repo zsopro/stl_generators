@@ -274,3 +274,12 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - A leltár őszintén jelzi, hogy jelenleg 0 meglévő algoritmus van végrehajtható SDK-adapterként bekötve. A meglévő forrásmodulok implementált vagy részleges állapotát nem keverjük össze az adapterkészültséggel.
 - 2.0-02 státusz: SDK/registry alap IMPLEMENTÁLVA; teljes algoritmusonkénti adapterezés és valódi algoritmus-specifikus QA a következő integrációs szakaszok feladata.
 - 2.0-01 továbbra is RÉSZLEGES: ICC színmenedzsment, metaadat round-trip, Blob-hash import, tartós verziózás és valós böngészős/memória tesztek hiányoznak.
+
+## 2026-12-27 – PHR 2.0-03–06 fejlesztési kör
+
+- 2.0-03: `core/restorationTransactions.js` – technikai, lokális/globális és környezeti QA-kapuk; védett régió ellenőrzés; QA-gated candidate commit, abort, stale transaction tiltás, rollback, snapshot/restore és eseménynapló. Céltesztek hozzáadva. Teljes OCR/arc/objektum QA és IndexedDB crash recovery még nincs.
+- 2.0-04: `import/sourceNormalizer.js` – bináris aláírás-alapú forrásfelismerés, méretkorlát, MIME/extension eltérés, Web Crypto SHA-256, injektálható dekóder/metaadat-olvasó, provenance és EXIF-orientáció alkalmazása. Valódi RAW/HEIF/AVIF/JXL/JP2/EXR/DICOM dekóderek és szenzor/optikai kalibráció hiányzik.
+- 2.0-05: `analysis/imageAnalysis.js` – luminancia, hisztogram, percentilis, statisztika, entrópia, korreláció, Sobel, lokális variancia, 1D Haar/DCT és GLCM. A teljes 2D/frekvencia-, tartalmi- és szemantikai algoritmuscsalád még hiányos.
+- 2.0-06: `analysis/degradationDiagnostics.js` – zajmaradék, blur-gyanú, impulzuszaj és lineáris eltérés jelöltek, blocking-gyanú, bizonytalansági térkép. Heurisztikus jelöltek, nem validált sérülésosztályozás.
+- 4 célzott tesztfájl bekerült a PHR tesztparancsba; algoritmusregiszter 10 új képességbejegyzéssel bővült.
+- Állapot: a 2.0-03–06 alapmoduljai IMPLEMENTÁLVA/RÉSZLEGESEN IMPLEMENTÁLVA; egyik szakasz sem tekinthető teljesen lezártnak, amíg az összes roadmap algoritmus, adapter, valós képes Golden Corpus, precision/recall, teljes regresszió és teljesítményteszt nincs igazolva.
