@@ -95,7 +95,9 @@ function entitySvg(record,scale,warnings,blocks,stack,layerOverride) {
     for(const [code,value] of record.pairs){if(code===92){if(current.length)d.push(polylinePath(current,true));current=[];}else if(code===10)current.push({x:Number(value)*scale,y:0,bulge:0});else if(code===20&&current.length)current[current.length-1].y=-Number(value)*scale;}
     if(current.length)d.push(polylinePath(current,true));
     if(!d.length){warnings.push({code:"DXF_HATCH_EDGE_UNSUPPORTED",entity:id,message:"A HATCH nem polivonalas határgörbéje kimaradt."});return "";}
-    return d.map((shape,i)=>path(shape,'fill="none" data-dxf-hatch-boundary="'+i+'"')).join("");
+    if(num(record,70,0)===1)return path(d.join(" "),'fill="#000000" fill-rule="evenodd" data-dxf-hatch="solid"');
+    warnings.push({code:"DXF_HATCH_PATTERN_NOT_RENDERED",entity:id,message:"A mintázott HATCH csak a határkontúrjaival jelenik meg; a kitöltési minta nem kerül rasterizálásra."});
+    return path(d.join(" "),'fill="none" data-dxf-hatch="boundary"');
   }
   if(type==="TEXT"||type==="MTEXT"){
     const x=num(record,10)*scale,y=-num(record,20)*scale,height=Math.max(.1,num(record,40,2.5)*scale),text=type==="TEXT"?first(record,1):vals(record,3).join("")+first(record,1);
@@ -114,8 +116,8 @@ function entitySvg(record,scale,warnings,blocks,stack,layerOverride) {
 }
 export function convertDxfToSvg(source,{title="DXF import"}={}) {
   const pairs=parsePairs(source),parts=sections(pairs),header=parts.get("HEADER")||[];
-  let insunits=1;
-  for(let i=0;i<header.length;i++)if(header[i][0]===9&&header[i][1]==="$INSUNITS"){insunits=Number(header[i+1]?.[1]??1);break;}
+  let insunits=null;
+  for(let i=0;i<header.length;i++)if(header[i][0]===9&&header[i][1]==="$INSUNITS"){insunits=Number(header[i+1]?.[1]??NaN);break;}
   const scale=UNIT_TO_MM[insunits];if(!finite(scale))throw new SyntaxError("A DXF $INSUNITS értéke nem támogatott: "+insunits);
   const layers=new Map([["0",7]]);
   for(const r of records(parts.get("TABLES")||[]))if(r.type==="LAYER")layers.set(first(r,2,"0"),num(r,62,7));
