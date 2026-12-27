@@ -5,7 +5,10 @@ import {combineCandidateMasks} from "../processing/maskOps.js";
 import {runClassicalRestoration} from "./classicalPipeline.js";
 import {emitProgress,assertImage} from "./contracts.js";
 import {evaluateQuality} from "../quality/quality-gate.js";
-import {confidenceMap} from "../quality/preservation.js";\nimport {cloneImage} from "./contracts.js";\nimport {colorizeHeuristic} from "../processing/classical.js";\nimport {colorizeWithMasks} from "../colorization/semanticColorizer.js";
+import {confidenceMap} from "../quality/preservation.js";
+import {cloneImage} from "./contracts.js";
+import {colorizeHeuristic} from "../processing/classical.js";
+import {colorizeWithMasks} from "../colorization/semanticColorizer.js";
 
 const VARIANTS=[
  {id:"A",label:"Konzervatív",description:"Részletmegőrző alapváltozat: zajszűrés nélkül, minimális élesítéssel.",toneStrength:0,denoiseStrength:0,sharpenAmount:.08},
