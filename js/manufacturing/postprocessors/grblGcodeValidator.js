@@ -1,6 +1,6 @@
 /** Independent structural and machine-bound read-back validation for GRBL laser G-code. */
 const issue=(code,message,line=null)=>({code,message,line});
-export function validateGrblGcodeArtifact(content,{machineProfile,sMax,maxBytes=10*1024*1024}={}){
+export function validateLaserGcodeArtifact(content,{machineProfile,sMax,maxBytes=10*1024*1024}={}){
  const errors=[],text=typeof content==="string"?content:String(content??"");
  if(new TextEncoder().encode(text).byteLength>maxBytes)return{valid:false,errors:[issue("gcode.too-large","G-code exceeds the configured read-back size limit.")],commandCount:0};
  if(machineProfile?.type!=="laser")return{valid:false,errors:[issue("gcode.machine-profile","A laser machine profile is required.")],commandCount:0};
@@ -40,5 +40,8 @@ export function validateGrblGcodeArtifact(content,{machineProfile,sMax,maxBytes=
  if(!ended)errors.push(issue("gcode.end-missing","G-code is missing M30."));
  if(laserOn)errors.push(issue("gcode.laser-state","Laser state remains on at end of file."));
  if(commands.at(-3)?.raw!=="M5"||commands.at(-2)?.raw!=="G0 X0 Y0"||commands.at(-1)?.raw!=="M30")errors.push(issue("gcode.safe-shutdown","G-code must end with M5, G0 X0 Y0, M30."));
- return Object.freeze({valid:errors.length===0,errors:Object.freeze(errors),commandCount,rapidCount,linearCount,laserOffAtEnd:!laserOn&&ended,postprocessor:"grbl-laser-v1"});
+ return Object.freeze({valid:errors.length===0,errors:Object.freeze(errors),commandCount,rapidCount,linearCount,laserOffAtEnd:!laserOn&&ended,postprocessor:machineProfile.postprocessor?.id||"grbl-laser-v1"});
 }
+
+/** Backward-compatible export name for GRBL-specific callers. */
+export const validateGrblGcodeArtifact=validateLaserGcodeArtifact;
