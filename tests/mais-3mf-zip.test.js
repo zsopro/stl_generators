@@ -11,7 +11,7 @@ function u32(v){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v>>
 function zip(name,text,{deflate=false,descriptor=false,badCrc=false}={}){
  const encoder=new TextEncoder(),nameBytes=encoder.encode(name),data=encoder.encode(text);
  const compressed=deflate?new Uint8Array(deflateRawSync(data)):data,crc=crc32(data),flags=0x0800|(descriptor?8:0),method=deflate?8:0;
- const local=concat([u32(0x04034b50),u16(20),u16(flags),u16(method),u16(0),u16(0),u32(descriptor?0:crc),u32(descriptor?0:compressed.length),u32(descriptor?0:data.length),u16(nameBytes.length),u16(0),nameBytes,compressed]);
+ const local=concat([u32(0x04034b50),u16(20),u16(flags),u16(method),u16(0),u16(0),u32(descriptor?0:(badCrc?crc^1:crc)),u32(descriptor?0:compressed.length),u32(descriptor?0:data.length),u16(nameBytes.length),u16(0),nameBytes,compressed]);
  const descriptorBytes=descriptor?concat([u32(0x08074b50),u32(crc),u32(compressed.length),u32(data.length)]):new Uint8Array();
  const centralOffset=local.length+descriptorBytes.length,central=concat([u32(0x02014b50),u16(20),u16(20),u16(flags),u16(method),u16(0),u16(0),u32(badCrc?crc^1:crc),u32(compressed.length),u32(data.length),u16(nameBytes.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(0),nameBytes]);
  const eocd=concat([u32(0x06054b50),u16(0),u16(0),u16(1),u16(1),u32(central.length),u32(centralOffset),u16(0)]);
