@@ -34,6 +34,6 @@ export function postprocessMarlinLaser({job,document,toolpaths,machineProfile,sM
   if(power>0){lines.push("M3 S"+power);for(const p of points.slice(1))lines.push("G1 X"+fmt(p.x)+" Y"+fmt(p.y)+" F"+fmt(op.speed));lines.push("M5");}
   else for(const p of points.slice(1))lines.push("G1 X"+fmt(p.x)+" Y"+fmt(p.y)+" F"+fmt(op.speed));
  }
- lines.push("M5","G0 X0 Y0","M84","M30");
+ lines.push("M5","G0 X0 Y0","M30");
  return Object.freeze({content:lines.join("\n")+"\n",filename:(clean(programName).replace(/[^a-z0-9_-]+/gi,"-")||"laser-job")+".gcode",metadata:Object.freeze({postprocessor:"marlin-laser-v1",sMax,units:"mm",absoluteCoordinates:true,pathCount:toolpaths.paths.length,rasterCount:0,laserOffAtEnd:true})});
 }
