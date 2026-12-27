@@ -304,3 +304,42 @@ A tanult IQA-modellek csak kiegészítő jelzők lehetnek. Nem írhatják felül
 - TOPIQ: https://pubmed.ncbi.nlm.nih.gov/38517711/
 
 **Státusz:** kutatás és tervbővítés dokumentálva; egyik új algoritmus, modell vagy könyvtár sem tekinthető implementáltnak vagy teszteltnek pusztán a dokumentációba kerüléstől.
+
+
+## 16. 2026-12-27 – Második körös könyvtárkutatás
+
+A korábbi könyvtárjelöltek mellett az alábbiak kerültek vizsgálatra. A részletes szakasz-hozzárendelés és tesztazonosítók a `2.0 szakaszok.md` végén találhatók.
+
+### Böngészős futtatás és gyorsítás
+- **ONNX Runtime Web** – ONNX modellek böngészős futtatása WASM CPU-n, illetve támogatott eszközökön WebGPU/WebGL/WebNN végrehajtóval. Javasolt egységes opcionális ML runtime-nak; WebGPU operátortámogatás nem teljes, fallback kötelező.
+- **Transformers.js** – Hugging Face modellek JavaScriptes futtatása a böngészőben, ONNX Runtime háttérrel. Feladat- és modellfüggő adapter, nem általános restauráló motor.
+- **Photon** – Rust/WASM-alapú, JavaScriptből használható gyors pixel- és képműveleti könyvtár. Alapvető képi transzformációkra jelölt.
+- **wasm-vips** – libvips WASM-változata streaming pipeline-okhoz; korai fejlesztési állapot miatt kísérleti.
+
+### Klasszikus és offline/backend eszközök
+- **G'MIC** – széles képfeldolgozó keretrendszer, többek között szűrőkkel és multispektrális/multidimenziós adatkezeléssel. Prototípus és referenciafuttatás céljára értékes; licencellenőrzés szükséges.
+- **ImageMagick 7** – formátumkonverzió és batch feldolgozás backend/desktop oldalon. Szigorú biztonsági policy, delegate tiltás és erőforrás-limit nélkül nem engedhető felhasználói fájlokra.
+- **RawSpeed** – gyors RAW dekóder, LibRaw kiegészítője lehet; önmagában nem teljes RAW konverter.
+- **SimpleITK/ITK** – regisztráció, deformálható illesztés, szegmentáció és fizikai koordinátás elemzés; főként speciális/backend használatra.
+
+### Opcionális tanult modelladapterek
+- **UpscalerJS** – JavaScript/Node/böngésző modellfuttatás, ESRGAN és MAXIM modellcsomagokkal. AI-kapcsoló mögött, külön minőség- és forráshűségi kapukkal.
+- **SwinIR, NAFNet, HAT** – restaurálási modelljelöltek; ONNX-konverzió, modelllicenc, súlyméret, futási sebesség és artefaktumkockázat egyenként ellenőrzendő.
+
+### Források
+- ONNX Runtime Web: https://onnxruntime.ai/docs/get-started/with-javascript/web.html
+- ONNX Runtime WebGPU: https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html
+- Transformers.js: https://huggingface.co/docs/transformers.js/
+- Photon: https://silvia-odwyer.github.io/photon/
+- wasm-vips: https://www.npmjs.com/package/wasm-vips
+- G'MIC: https://gmic.eu/
+- ImageMagick security policy: https://imagemagick.com/security-policy/
+- RawSpeed: https://darktable-org.github.io/rawspeed/
+- LibRaw: https://www.libraw.org/
+- SimpleITK: https://simpleitk.org/
+- UpscalerJS: https://upscalerjs.com/
+- SwinIR: https://github.com/JingyunLiang/SwinIR
+- NAFNet: https://github.com/megvii-research/NAFNet
+- HAT: https://github.com/XPixelGroup/HAT
+
+**Döntési alap:** ONNX Runtime Web + Photon + OpenCV.js legyen az első böngészős technológiai prototípuscsomag; libvips/sharp backend oldalon legyen teljesítményjelölt; G'MIC, SimpleITK és ImageMagick speciális/segédeszköz szerepben vizsgálandó. UpscalerJS/Transformers.js csak engedélyezett AI-adapterek. Ez javasolt értékelési sorrend, nem végleges függőségválasztás.
