@@ -33,6 +33,7 @@ initializePlatformHeader("photoRestoration");
       <p id="photoFileName" class="prs-muted">Még nincs betöltött kép.</p>
       <div class="prs-divider"></div>
       <h2>2. Automatikus javítás</h2>
+      <label class="prs-toggle"><span><b>Külső AI használata ehhez a feldolgozáshoz</b><small>Alapértelmezetten kikapcsolva. Bekapcsolásával a fénykép a saját backendünkön keresztül külső AI-szolgáltatóhoz kerülhet. Csak erre az egy feldolgozásra érvényes.</small></span><input id="externalAiConsent" type="checkbox"></label>
       <p class="prs-help">Válaszd ki a műveleteket. Az eredeti képkivágás és kompozíció megmarad. Az automatikus arc- és szemantikai felismerés jelenleg nem része a klasszikus motornak; védett maszkot a feldolgozó API fogad.</p>
       <label class="prs-toggle"><span><b>Képjavítás és helyreállítás</b><small>Karcok, repedések, gyűrődések, foltok és fényképezési hibák.</small></span><input id="repairToggle" type="checkbox" checked></label>
       <label class="prs-toggle"><span><b>Fekete-fehér kép színezése</b><small>Globális színtónus-becslés; nem objektumfelismerő színezés, az eredeti színek nem állíthatók vissza biztosan.</small></span><input id="colorizeToggle" type="checkbox"></label>
