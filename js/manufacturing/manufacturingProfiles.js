@@ -19,7 +19,7 @@ export function normalizeLaserMachineProfile(input) {
     workAreaMm:{width:positive(workArea.width,"laser work area width"),height:positive(workArea.height,"laser work area height")},
     maxSpeedMmPerMin:maxSpeed,rapidSpeedMmPerMin:positive(input.rapidSpeedMmPerMin,"rapidSpeedMmPerMin"),
     minPowerPercent:minPower,maxPowerPercent:maxPower,maxPasses,supportedModes:modes,
-    postprocessor:input.postprocessor==null?null:(()=>{const id=text(input.postprocessor.id,"laser postprocessor id");if(!["grbl-laser-v1","marlin-laser-v1"].includes(id))throw new TypeError("M09: unsupported laser postprocessor "+id+".");const sMax=Number(input.postprocessor.sMax);if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("M09: controller S maximum must be an integer in [1,1000000].");return{id,sMax};})(),
+    postprocessor:input.postprocessor==null?null:(()=>{const id=text(input.postprocessor.id,"laser postprocessor id");if(!["grbl-laser-v1","marlin-laser-v1"].includes(id))throw new TypeError("M09: unsupported laser postprocessor "+id+".");const sMax=Number(input.postprocessor.sMax);if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("M09: controller S maximum must be an integer in [1,1000000].");return{id,sMax,...(id==="grbl-laser-v1"?{dynamicLaserMode:input.postprocessor.dynamicLaserMode===true}:{})};})(),
     metadata:input.metadata&&typeof input.metadata==="object"?{...input.metadata}:{}};
 }
 export function normalizePrinterMachineProfile(input) {
