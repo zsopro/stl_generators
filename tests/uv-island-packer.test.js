@@ -27,3 +27,14 @@ test("rejects missing UVs, invalid indices and invalid padding",()=>{
  assert.throws(()=>packUvIslands({...mesh(),indices:[0,1,9]}),/invalid mesh index/);
  assert.throws(()=>packUvIslands(mesh(),{padding:.5}),/padding/);
 });
+
+test("UV island packing handles a single large island without argument-spread limits",()=>{
+ const segments=42002,positions=[],uvs=[],indices=[];
+ positions.push(0,0,0);uvs.push(.5,.5);
+ for(let i=0;i<segments;i++){const angle=i/segments*Math.PI*2,x=Math.cos(angle),y=Math.sin(angle);positions.push(x,y,0);uvs.push(.5+x*.45,.5+y*.45);}
+ for(let i=1;i<segments-1;i++)indices.push(0,i,i+1);
+ const result=packUvIslands({positions,indices,uvs});
+ assert.equal(result.report.islandCount,1);
+ assert.ok(Number.isFinite(result.report.atlasBounds.minU));
+ assert.equal(result.mesh.uvs.length,segments*2);
+});
