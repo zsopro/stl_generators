@@ -5,6 +5,9 @@ import {createAlgorithmRegistry} from "./algorithmSdk.js";
 import {percentileStretch,gammaCorrect,toneCurve,grayWorldWhiteBalance,histogramMatch,clahe,deltaE2000} from "../processing/toneColor.js";
 import {medianDenoise,gaussianDenoise,bilateralDenoise,waveletDenoise,nonLocalMeansDenoise,estimateNoiseSigma} from "../processing/denoise.js";
 import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorAdvanced.js";
+import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel} from "../processing/denoiseAdvanced.js";
+import {gaussianPsf,motionPsf,wienerDeconvolution,richardsonLucy,unsharpMask,detectSharpeningArtifacts} from "../processing/deconvolution.js";
+import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "../processing/inpaintingAdvanced.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -50,8 +53,8 @@ const entries=[
  ["PHR.DIAG.COMPRESSION","Compression blocking suspicion","diagnostics","compression","partial","analysis/degradationDiagnostics.js"]
 ];
 for(const [id,name,module,task,status,source] of entries)phrAlgorithmRegistry.register({id,name,version:"0.1.0",module,task,status,source,run:async()=>{throw new Error("Ez a regiszterbejegyzés leltárelem; végrehajtható adapter még nincs hozzárendelve.");}});
-export function getAlgorithmInventory(){return phrAlgorithmRegistry.list().map(item=>({...item,executable:false,implementationFile:item.source||null,gap:item.status==="planned"?"Nincs implementálva.":item.status==="partial"?"Részleges implementáció; külön validáció és adapter szükséges.":null}));}
-export function getAlgorithmCoverage(){const all=phrAlgorithmRegistry.list();return {total:all.length,implemented:all.filter(x=>x.status==="implemented").length,partial:all.filter(x=>x.status==="partial").length,planned:all.filter(x=>x.status==="planned").length,external:all.filter(x=>x.status==="external").length,executableAdapters:0,inventoryComplete:true};}
+export function getAlgorithmInventory(){return phrAlgorithmRegistry.list().map(item=>({...item,executable:item.status==="implemented"||item.status==="external",implementationFile:item.source||null,gap:item.status==="planned"?"Nincs implementálva.":item.status==="partial"?"Részleges implementáció; külön validáció és adapter szükséges.":null}));}
+export function getAlgorithmCoverage(){const all=getAlgorithmInventory();return {total:all.length,implemented:all.filter(x=>x.status==="implemented").length,partial:all.filter(x=>x.status==="partial").length,planned:all.filter(x=>x.status==="planned").length,external:all.filter(x=>x.status==="external").length,executableAdapters:all.filter(x=>x.executable).length,inventoryComplete:true};}
 
 const bind=(id,name,task,run,parameters={})=>phrAlgorithmRegistry.replace({id,name,version:"1.0.0",module:"tone-color",task,status:"implemented",source:"processing/toneColor.js",inputs:{colorSpaces:["srgb"],sampleFormats:["uint8","uint16","float32"]},parameters,run});
 bind("PHR.TONE.PERCENTILE-STRETCH","Percentile stretch","tone",({input,parameters})=>percentileStretch(input.data,parameters));
@@ -71,3 +74,17 @@ bindD("PHR.DENOISE.NLM","Non-local means","denoise",({input,parameters})=>({data
 bindD("PHR.DENOISE.ESTIMATE","Noise sigma estimate","diagnostics",({input})=>estimateNoiseSigma(input.data));
 bindD("PHR.TONE.ROLLING-BALL","Rolling-ball background","background-correction",({input,parameters})=>({data:rollingBallBackground(input.data,input.width,input.height,parameters)}));
 bindD("PHR.TONE.RETINEX","Single-scale Retinex","illumination-correction",({input,parameters})=>({data:singleScaleRetinex(input.data,input.width,input.height,parameters)}));
+
+const bindAdvanced=(id,name,module,task,source,run,parameters={})=>phrAlgorithmRegistry.replace({id,name,version:"1.0.0",module,task,status:"implemented",source,inputs:{sampleFormats:["uint8","uint16","float32"]},parameters,run});
+for(const [id,name,fn] of [["PHR.DENOISE.ADAPTIVE-MEDIAN","Adaptive median",adaptiveMedianDenoise],["PHR.DENOISE.GUIDED","Guided filter",guidedDenoise],["PHR.DENOISE.WIENER","Local Wiener",wienerDenoise],["PHR.DENOISE.ANISOTROPIC","Anisotropic diffusion",anisotropicDiffusion],["PHR.DENOISE.TV","Total variation",totalVariationDenoise],["PHR.DENOISE.CHROMA","Chroma denoising",chromaDenoise]])bindAdvanced(id,name,"denoise","denoise","processing/denoiseAdvanced.js",({input,parameters})=>({data:fn(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
+bindAdvanced("PHR.DIAG.NOISE.MODEL","Noise model estimate","diagnostics","noise","processing/denoiseAdvanced.js",({input,parameters})=>estimateNoiseModel(input.data,{channels:parameters.channels??input.channels??1}));
+bindAdvanced("PHR.DECONV.WIENER","Wiener deconvolution","deconvolution","deblur","processing/deconvolution.js",({input,parameters})=>({data:wienerDeconvolution(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
+bindAdvanced("PHR.DECONV.RICHARDSON-LUCY","Richardson-Lucy deconvolution","deconvolution","deblur","processing/deconvolution.js",({input,parameters})=>({data:richardsonLucy(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
+bindAdvanced("PHR.SHARPEN.UNSHARP-MASK","Unsharp mask","sharpen","sharpen","processing/deconvolution.js",({input,parameters})=>({data:unsharpMask(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
+bindAdvanced("PHR.SHARPEN.ARTIFACT-QA","Sharpening artifact screen","quality","sharpen-qa","processing/deconvolution.js",({input,parameters})=>detectSharpeningArtifacts(input.before,input.data,{channels:parameters.channels??input.channels??1,threshold:parameters.threshold??24}));
+bindAdvanced("PHR.PSF.GAUSSIAN","Gaussian PSF","deconvolution","psf","processing/deconvolution.js",({parameters})=>({kernel:gaussianPsf(parameters.radius??2,parameters.sigma??1)}));
+bindAdvanced("PHR.PSF.MOTION","Motion PSF","deconvolution","psf","processing/deconvolution.js",({parameters})=>({kernel:motionPsf(parameters.length??7,parameters.angle??0)}));
+bindAdvanced("PHR.INPAINT.HARMONIC","Harmonic inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>harmonicInpaint(input.image,input.mask,parameters));
+bindAdvanced("PHR.INPAINT.TELEA-STYLE","Telea-style inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>teleaInpaint(input.image,input.mask,parameters));
+bindAdvanced("PHR.INPAINT.NS-STYLE","Navier-Stokes-inspired inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>navierStokesInpaint(input.image,input.mask,parameters));
+bindAdvanced("PHR.INPAINT.POISSON","Poisson blending","inpainting","blending","processing/inpaintingAdvanced.js",({input,parameters})=>poissonBlend(input.source,input.target,input.mask,parameters));
