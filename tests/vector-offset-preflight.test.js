@@ -28,3 +28,16 @@ test("collapsed inward offset is reported invalid instead of silently exported",
   assert.equal(result.valid,false);
   assert.ok(result.errors.length>0);
 });
+
+test("round offset creates bounded arc joins on convex corners",()=>{
+ const result=offsetRing(square(),1,{join:"round"});
+ assert.equal(result.valid,true,result.errors.join("; "));
+ assert.equal(result.join,"round");
+ assert.ok(result.points.length>8);
+ assert.deepEqual(result.bounds,{x:-1,y:-1,w:12,h:12,minX:-1,minY:-1,maxX:11,maxY:11});
+});
+test("round inward offset remains valid for a simple convex square",()=>{
+ const result=offsetRing(square(),-1,{join:"round"});
+ assert.equal(result.valid,true,result.errors.join("; "));
+ assert.ok(result.points.length>=4);
+});

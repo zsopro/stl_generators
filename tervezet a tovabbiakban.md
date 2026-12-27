@@ -1051,3 +1051,9 @@ A modellbontó önálló, moduláris eszköz a Háló és nyomtatás-előkészí
 A modul F0–F12 szakaszban készül: feltárás/szerződések; import és mesh-diagnosztika; geometriai elemzés; régiókijelölés/manuális eszközök; automatikus geometriai bontás; színalapú/kombinált bontás; illesztőmotor; anyag-/gép-/illesztéskalibráció; assembly/Exploded View; gyárthatósági optimalizálás; UI-integráció; export és külső gyártási elfogadás; stabilizálás.
 
 A bontómotor több algoritmuscsaládot használ, AI nélkül is működő determinisztikus alapfolyamattal. Az illesztési hézagot nem univerzális konstansból számítja: külön csap-/furatkorrekciót, anyag- és gépprofilt, valamint valós próbatest-kalibrációt alkalmaz. A színalapú bontás elsődleges mód, nem csupán geometriai kiegészítés. A fejlesztés státusza egyelőre specifikáció.
+
+
+### 2026-12-27 – M07 render adapterek és round offset
+- Elkészült a Canvas 2D és Three.js render adapter közös szerződéssel; a compoundPath lyuktopológia megmarad.
+- Az egyszerű zárt kontúrok offsetje miter/bevel/round illesztést támogat. Önmetsző inputot nem javít automatikusan, hanem invalidként visszaad.
+- M07 automatizált kód- és böngészős tesztelése a CI workflow-kban történik; kézi user acceptance továbbra is külön kapu.

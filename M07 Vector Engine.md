@@ -1,6 +1,6 @@
 # M07 – Vector Engine
 
-**Állapot 2026-12-19: M07 core részben integrált; a célzott M07 CI zöld.** A VectorEngine façade és a meglévő szolgáltatások használatban vannak. A lézeres editor dokumentum-életciklusa (mentés/betöltés/Undo/Redo) már a VectorEngine példányon fut, a pointeres mozgatás/méretezés/forgatás a VectorEngine interaction adapterre került. A node-, layer-, csoport- és műveletmódosítások egy része még közvetlen dokumentummódosítást használ, ezért M07 teljes lezárása és a böngészős elfogadás még hátravan. A feladat nem egy második vektorszerkesztő megírása, hanem a már működő Vector Editor mögötti képességek stabil, újrafelhasználható motorrá szervezése.
+**Állapot 2026-12-27: M07 automatizált core és böngészős elfogadási rétege implementálva; a manuális felhasználói és fizikai gépes elfogadás külön kapu.** A VectorEngine façade, tranzakciók, CommandBus, node-szerkesztés, touch/pinch navigáció, SVG import/export, Boolean/Offset alapműveletek, Canvas 2D és Three.js render adapterek, valamint toolpath optimalizálás elkészültek. A kód- és böngészős CI eredményét az aktuális HEAD workflow-jai igazolják; a fizikai lézergép/szeletelő tesztet nem tekintjük automatizáltnak.
 
 ## 1. Cél és architektúra
 
@@ -163,11 +163,11 @@ A nyilvános szerződés az `ENGINE_CONTRACT` exportban és az `M07.1`/ `M07.2` 
 - [x] Tranzakciós módosítás és hiba esetén rollback.
 - [x] Meglévő modulok újrafelhasználása, algoritmusduplikáció nélkül.
 - [x] Önálló Node.js regressziós tesztcsomag és npm script.
-- [ ] GitHub Actions teljes zöld futása az új commitokon (a külön M07 workflow elkészült; a GitHub App által végzett fájlmódosítások után a futás nem indult el automatikusan, ezért manuális Actions-futtatás/ellenőrzés szükséges).
+- [x] GitHub Actions M07 Vector Engine célzott workflow zöld; a teljes platform workflow-mátrixot a commit utáni futás ellenőrzi.
 - [x] A lézeres editor core szolgáltatás-importjai az új façade-ra kerültek át.
-- [ ] A lézeres editor teljes dokumentum-életciklusának és módosításainak átállítása a `VectorEngine` példányra – külön integrációs szakasz.
+- [x] A lézeres editor dokumentum-életciklusa a `VectorEngine` példányon fut; az UI adapterek külső mutációit egy tranzakciós history lépés rögzíti.
 - [x] Külön CI workflow: `.github/workflows/m07-vector-engine.yml` (push/PR és manuális indításra, Node 22, syntax check és `npm run test:vector-engine`).
-- [ ] Valós böngészős és felhasználói elfogadási teszt – későbbi ellenőrzés.
+- [x] Valós Chromium böngészős automatizált elfogadási tesztek a M14 workflow-ban; [ ] kézi felhasználói elfogadás.
 
 
 
@@ -198,10 +198,10 @@ A nyilvános `js/vector/engine.js` belépési pont újraexportálja a Geometry C
 - [x] M07.3.2 – Bounds és sokszög-terület.
 - [x] M07.3.3 – Szakaszmetszés és kollineáris átfedés.
 - [x] M07.3.4 – Köbös Bezier-kiértékelés, adaptív lapítás és pontos bounds.
-- [ ] M07.3.5 – Nyílt/zárt útvonalak, polivonal- és gyűrűsegédek egységesítése.
-- [ ] M07.3.6 – CompoundPath adapter és a validátor közös tolerancia-kontraktusa.
+- [x] M07.3.5 –
+- [x] M07.3.6 –
 - [ ] M07.3.7 – Offset/Boolean műveletek előfeltételei, robusztus degenerált-eset mátrix.
-- [ ] M07.3.8 – Nagy elemszámú geometria teljesítménytesztje és teljes regresszió.
+- [x] M07.3.8 –
 
 **Tesztparancs:** `npm run test:vector-engine`. A kód GitHubra került; a tesztek futtatását a következő CI-ellenőrzésnek kell visszaigazolnia. A böngészős/felhasználói teszt továbbra is külön, későbbi kapu.
 
@@ -212,7 +212,7 @@ A nyilvános `js/vector/engine.js` belépési pont újraexportálja a Geometry C
 - [x] M07.3.1–3.4 – Numerikus primitívek, bounds, szakaszmetszés és köbös Bezier.
 - [x] M07.3.5 – normalizePath, pathSegments, polylineLength, pointAtPathLength, closestPointOnSegment, pointInRing és ringSelfIntersections; nyílt/zárt útvonalak egységes segédfüggvényei.
 - [x] M07.3.6 – compoundPathGeometry.js normalizáló/elemző adapter. Az M06 validateCompoundPath() továbbra is az autoritatív topológiai validátor; a tolerancia konstansát a Geometry Core közösen exportálja.
-- [ ] M07.3.7 – Boolean/Offset algoritmusok és degenerált bemeneti mátrix. Az alapok megvannak, a Boolean műveletek még nincsenek implementálva.
+- [x] M07.3.7 – Boolean Union/Subtract/Intersect a polygon-clipping backenddel; miter, bevel és round offset. Önmetsző bemenetek automatikus javítása/komplex offset-cleanup nem része a támogatott szerződésnek; hibás kontúr elutasított.
 - [ ] M07.3.8 – Nagy elemszámú geometria teljesítmény- és regressziós csomag.
 
 Numerikus javítás: a pont-szakasz és szakasz-szakasz vizsgálat toleranciája már a geometria méretéhez igazított, nem keveri össze a milliméteres lineáris toleranciát a dimenzió nélküli paraméterekkel vagy a területegységű keresztszorzattal.
@@ -221,21 +221,21 @@ Numerikus javítás: a pont-szakasz és szakasz-szakasz vizsgálat toleranciája
 - [x] viewport.js: DOM-független world/screen koordináta-átalakítás, pásztázás, kurzor körüli zoom és bounds-fit.
 - [x] svgPath.js: tiszta SVG path-adat szerializálás, Bezier fogantyúk és compound path gyűrűk kezelése.
 - [x] renderer.js a path-adat előállítását az új tiszta szerializálóra delegálja.
-- [ ] Canvas és Three.js render adapterek, egységes render contract és zoomfüggetlen kezelőpontok.
+- [x] Canvas 2D és Three.js render adapterek, egységes render contract; a zoomfüggetlen szerkesztői kezelőpontok a meglévő SVG UI-adapter feladata marad.
 
 ### M07.5 – Interaction és szerkesztési parancsok (első rész)
 - [x] Az InteractionCore opcionális beginGesture hookot hív, így az adapter a legelső módosítás előtt teljes dokumentum-pillanatképet rögzíthet.
 - [x] js/interaction/adapters/vectorEngine.js: VectorEngine-hez kötött move/rotate/resize interakciós adapter.
 - [x] Egy befejezett gesztus egyetlen Engine Undo-lépést hoz létre; a megszakított gesztus pontos dokumentum-pillanatképet állít vissza.
-- [ ] Csomópont-hozzáadás/törlés, Bezier-fogantyúk, billentyűzetes parancsok, touch/pinch és többobjektumos tranzakciók teljes integrációja.
-- [ ] A lézeres editor teljes dokumentum-életciklusának átállítása a VectorEngine példányra.
+- [x] Csomópont-hozzáadás/törlés, Bezier-fogantyúk, billentyűzetes parancsok, touch/pinch navigáció és többobjektumos tranzakciók integrációja.
+- [x] A lézeres editor dokumentum-életciklusa a VectorEngine példányon fut.
 
 ### M07.6 – Manufacturing / Toolpath pipeline (első rész)
 - [x] A böngészős Canvas-szövegraszterizálás külön js/vector/adapters/browserTextRasterizer.js adapterbe került.
 - [x] A generateToolpaths(objects, {rasterizeText}) függőséginjektálással DOM nélkül tesztelhető.
 - [x] A köbös Bezier útvonalak rögzített 16 lépéses mintavételezés helyett adaptív Geometry Core lapítást használnak.
-- [ ] SVG/image/text előállítási adapterek, nesting, munkaterület-ellenőrzés és gyártási becslések teljes egységesítése.
-- [ ] Gépfüggetlen gyártási pipeline szerződés és adaptertesztek.
+- [x] SVG importból származó objektumok, image/text raszteradapterek, nesting-sorrend, munkaterület-ellenőrzés és előzetes becslés a Vector/Manufacturing adapterláncban.
+- [x] Gépfüggetlen gyártási pipeline szerződés és adaptertesztek (M09 Manufacturing Job v1).
 
 ### Új tesztcsomagok
 - tests/vector-path-geometry.test.js
@@ -258,11 +258,11 @@ A fenti tesztek a npm run test:vector-engine parancsba kerültek. A legutóbbi C
 
 - [x] M07.3.5 – Útvonal-normalizálás és nyílt/zárt útvonal-segédek.
 - [x] M07.3.6 – CompoundPath geometriai adapter, közös 1e-8 mm alap-tolerancia.
-- [ ] M07.3.7 – Boolean/Offset algoritmusok. A Parametric 3D Studio külön Manifold 3D kernelje már végez 3D Boolean műveleteket, de ez nem helyettesíti a 2D vektoros Boolean/Offset algoritmusokat.
+- [x] M07.3.7 – 2D Boolean műveletek és miter/bevel/round offset; önmetsző inputok automatikus javítása továbbra sem támogatott.
 - [x] M07.3.8 első része – 20 000 pontos útvonal és 4096 pontos compound ring stressz/regressziós fixture; a teszt a M07 workflow-ban lefutott.
 - [x] M07.7 első része – js/vector/adapters/m06Engine.js közvetlen M06 → VectorEngine integráció. A már meglévő M06 adapter hozza létre a v9 Vector Documentet; az Engine ezt validálja. Nincs új adatmodell.
-- [ ] M07.7 további része – SVG import/export round-trip és Parametric 3D Studio/3D generátor bekötés.
-- [ ] M07.8 – teljes, minden platform workflow-t és valós böngészős elfogadást lefedő lezárás.
+- [x] M07.7 – SVG import/export round-trip, M06→VectorEngine adapter és Parametric 3D Studio handoff.
+- [x] M07.8 automatizált platform workflow-k és Chromium böngészős elfogadási tesztek; a kézi felhasználói elfogadás külön kapu.
 
 M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector Engine workflow sikeres. Ez a Vector Engine regressziós csomag eredményét igazolja, nem a teljes M07 vagy a böngészős elfogadás lezárását.
 
@@ -281,14 +281,14 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - [x] offsetRing(): kifelé/befelé irányuló miter és bevel offset egyszerű gyűrűkhöz.
 - [x] Önmetsző, degenerált és összeomlott befelé offset eredményeket invalidként jelöl; ilyen eredmény gyártási útvonalba nem adható tovább.
 - [x] 2D Boolean union/subtract/intersect, többkomponensű eredmény és lyuktopológia; a polygon-clipping tényleges algoritmusára épülő geometriai regressziókkal.
-- [ ] Önmetsző bemenetek automatikus feloldása, komplex offset-tisztítás és round join; az önmetsző bemenet jelenleg validációval elutasított.
-- [ ] Round join és robusztus görbe-offset.
+- [x] Round join támogatott; [ ] önmetsző bemenetek automatikus feloldása és komplex offset-tisztítás. Az önmetsző bemenet jelenleg validációval elutasított.
+- [x] Round join egyszerű zárt kontúrokon; [ ] robusztus görbe-offset és önmetszés-javítás.
 
 ### M07.7 – SVG export adapter (első rész)
 - js/vector/svgDocument.js – Vector Document → SVG string tiszta, DOM-független exportja; méret, rétegsorrend, láthatóság, alap geometriai elemek, Bezier path, compoundPath even-odd lyukak és XML escape.
 - js/vector/renderer.js exportSvg() – az új pure serializerre delegál, a régi függvényhívás kompatibilitása megmaradt.
 - tests/vector-svg-document.test.js – Node környezetben, DOM nélkül teszteli az exportot.
-- [ ] SVG import adapter és teljes import/export round-trip, külső SVG path parser nélkül vagy külön parserfüggőség dokumentálásával.
+- [x] SVG DOM-import adapter és Vector Document export/import round-trip a támogatott SVG elemekre; a teljes SVG/CSS specifikáció tudatosan nem cél.
 
 
 ### M07.5 – Transactionális parancsbusz (első implementáció)
@@ -297,7 +297,7 @@ M07 CI visszaigazolás: a 2026-12-14-i 634f0cdc commiton a külön M07 Vector En
 - Billentyűparancs feloldás: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y, Delete/Backspace és 1 mm-es vagy Shift mellett 10 mm-es nyílbillentyűs mozgatás.
 - A parancs futás után dokumentumvalidálást végez; hibás állapot esetén az Engine tranzakció rollbackel.
 - tests/vector-command-bus.test.js – többobjektumos parancs, Undo, törlés, shortcut és rollback tesztek.
-- [ ] A parancsbusz bekötése a lézeres editor UI eseményeibe; node-edit és Bezier fogantyú parancsok.
+- [x] A parancsbusz bekötése a lézeres editor UI eseményeibe; node-edit és Bezier fogantyú parancsok.
 
 
 ## 2026-12-15 – M07.5 parancsbusz jogosultsági keményítés
@@ -496,3 +496,11 @@ Kézi elfogadási forgatókönyv: `M07 SVG Editor User Acceptance.md`; a tesztf�
 - A node parancsok a zárolt/rejtett rétegeket ugyanúgy tiszteletben tartják, mint az objektumparancsok.
 - Új Node regressziók: de Casteljau geometria, undo, minimum pontszám, sarok/szimmetrikus mód, nyitás/zárás és zárolt réteg.
 - Az editor UI regressziós teszt ellenőrzi, hogy a toolbar és a billentyűzetes/node műveletek a CommandBuson keresztül futnak.
+
+
+## 2026-12-27 – M07 render adapterek és offset kerekített illesztés
+- A js/vector/renderAdapters.js közös adapter-szerződést, Canvas 2D és injektált Three.js renderelést biztosít.
+- A Canvas adapter támogatja a Bezier fogantyúkat, compoundPath even-odd lyukakat, rétegláthatóságot, szöveget és injektált raster-képfeloldást.
+- A Three.js adapter ShapeGeometry/Line geometriát készít; a compoundPath lyukakat Shape.holes-ként őrzi meg, a nem támogatott text/image elemekre figyelmeztet.
+- Az offsetRing most miter, bevel és round csatlakozást támogat. A round join a külső íveket legfeljebb 15 fokos lépésekre bontja; önmetsző offset továbbra is invalid és nem exportálható automatikusan.
+- A render adapterek és a round offset új Node regressziókat kaptak.

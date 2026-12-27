@@ -21,6 +21,8 @@ jobs:
           node-version: 22
       - name: Check Vector Engine and adapter modules
         run: |
+          node --check js/vector/renderAdapters.js
+          node --check tests/vector-render-adapters.test.js
           node --check js/vector/engine.js
           node --check js/vector/geometry.js
           node --check js/vector/compoundPathGeometry.js

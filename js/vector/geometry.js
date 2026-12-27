@@ -232,7 +232,7 @@ export function prepareBooleanOperand(ring,options={}) {
  */
 export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=DEFAULT_GEOMETRY_TOLERANCE.linear}={}) {
   if(!finite(distanceMm)||distanceMm===0)throw new RangeError("Az offset távolságának véges, nem nulla milliméternek kell lennie.");
-  if(!["miter","bevel"].includes(join))throw new TypeError("Az offset illesztés csak miter vagy bevel lehet.");
+  if(!["miter","bevel","round"].includes(join))throw new TypeError("Az offset illesztés csak miter, bevel vagy round lehet.");
   if(!finite(miterLimit)||miterLimit<1)throw new RangeError("A miter limit legalább 1 legyen.");
   const source=prepareBooleanOperand(ring,{linear:tolerance});
   if(!source.valid) return {...source,points:[],offsetMm:distanceMm,join};
@@ -253,8 +253,19 @@ export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=
       const normal=add(n1,n2),length=Math.hypot(normal.x,normal.y);
       if(length>tolerance)intersection=add(current,scale(normal,distanceMm/length));
     }
+    const turn=cross(u1,u2),roundOuter=join==="round"&&turn*distanceMm>tolerance;
     const acceptable=intersection&&distance(intersection,current)<=Math.abs(distanceMm)*miterLimit+tolerance;
-    if(join==="miter"&&acceptable)output.push(intersection);
+    if(roundOuter){
+      const startVector=scale(n1,distanceMm),endVector=scale(n2,distanceMm);
+      const startAngle=Math.atan2(startVector.y,startVector.x),endAngle=Math.atan2(endVector.y,endVector.x);
+      let delta=endAngle-startAngle;
+      if(turn>0){while(delta<=0)delta+=Math.PI*2;}else{while(delta>=0)delta-=Math.PI*2;}
+      const segments=Math.max(1,Math.ceil(Math.abs(delta)/(Math.PI/12)));
+      for(let step=0;step<=segments;step++){
+        const angle=startAngle+delta*step/segments;
+        output.push(point(current.x+Math.cos(angle)*Math.abs(distanceMm),current.y+Math.sin(angle)*Math.abs(distanceMm)));
+      }
+    }else if(acceptable)output.push(intersection);
     else output.push(p1,p2);
   }
   const normalized=normalizePath(output,{closed:true,tolerance}),area=signedArea(normalized),intersections=ringSelfIntersections(normalized,{linear:tolerance});

@@ -835,3 +835,6 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/vector/commands.js` – a tranzakciós VectorCommandBus objektum- és node-parancsai (move/delete/duplicate/update/addNode/deleteNode/setNodeMode/toggleClosed).
 - `tests/vector-command-bus.test.js` – többobjektumos és node-parancs regressziók.
 - `tests/laser-editor-engine-integration.test.js` – a lézeres editor CommandBus bekötésének szerződéses tesztje.
+
+- `js/vector/renderAdapters.js` – közös Vector render adapter szerződés, Canvas 2D és injektált Three.js renderer.
+- `tests/vector-render-adapters.test.js` – Canvas/Three.js render adapter és disposal regressziók.
