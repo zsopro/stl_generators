@@ -1,6 +1,6 @@
 # PHR Learning Engine – megvalósítási napló
 
-- Verzió: 0.1.0
+- Verzió: 0.1.1
 - Döntési alap: PHR-DEC-0001 v1.0.0
 - Ág: feature/multicolor-3mf
 - Állapot: első technikai alapréteg implementálva; teljes rendszer még nem kész.
@@ -21,7 +21,7 @@
 - A jelenlegi oldal helyi, böngészőprofilhoz kötött IndexedDB tárat használ; több eszköz közötti szinkron, szerveroldali mentés, titkosított backup és szerepkör-adminisztráció még nincs.
 - A kliensoldali helyi adminoldal nem tekinthető többfelhasználós vagy megosztott tárhelyen biztonságos adminrendszernek.
 - A 41 képet mind lehet tanulásra használni; ebből nem készül vak tesztkészlet.
-- A képi diagnózis jelenleg nincs automatikusan összekötve a teljes PHR diagnosztikai pipeline-nal; a kézi referenciacímkézés az alap.
+- Az admin esettípus-felvétel és A/B/C klasszikus jelöltgenerálás első kapcsolata elkészült. A gépi diagnosztikai rekordok, maszkok és kézi referenciacímkék teljes, képernyőn szerkeszthető összekötése még hiányzik.
 - A restaurálási pipeline A/B/C eredményeinek automatikus importja és vizuális jelöltképes jóváhagyása következő integrációs lépés.
 - A tanulási ajánlás csak korábban emberileg jóváhagyott diagnózis + kiválasztott jelölt esetén ad találatot; automatikusan nem alkalmazza a módszert.
 
