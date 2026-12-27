@@ -74,3 +74,15 @@
 - A modul jelenleg backup-kódoló, validáló és böngészős letöltő alapréteg. Az admin UI és az IndexedDB tranzakciós restore/import még nincs bekötve; ezért az adatbázis-visszaállítás nem tekinthető késznek.
 - Új teszt: `tests/photo-restoration-learning-backup.test.js`; a PHR fő tesztparancs része. A CI workflow a modul szintaxisát is ellenőrzi.
 - CI: a friss commiton futás elindult; a végső eredményt még ellenőrizni kell.
+
+
+## 2026-12-27 – helyi backup kezelőfelület és tranzakciós visszaállítás
+
+- Az admin munkafelületre bekerült a Learning Engine mentés exportálása és JSON mentés visszaállítása.
+- Export előtt a helyi IndexedDB négy tára (esetek, jelöltek, képek, események) pillanatképként olvasódik ki; a képek továbbra is Blobként vannak tárolva.
+- Importkor a teljes mentés séma-, elemszám-, kapcsolati és SHA-256 integritásellenőrzése a meglévő adatbázis módosítása előtt lefut.
+- A felülíró visszaállítás egyetlen IndexedDB readwrite tranzakcióban törli és tölti újra a négy tárat. A tranzakció hibája esetén az adatbázis-módosítás abortálódik.
+- A visszaállítás előtt a kezelőfelület megmutatja az elemszámokat és megerősítést kér; megszakításkor az adatbázis változatlan marad.
+- A backup UI az admin munkaterület része, nem került a normál Photo Restoration Studio navigációjába.
+- Korlát: a visszaállítási és export UI kódja bekerült, de az IndexedDB tranzakciók böngészős integrációs tesztje és a tényleges Pages felületi ellenőrzés még hátravan. A meglévő backup codec tesztek önmagukban nem igazolják a repository restore tranzakcióját.
+- A GitHub Pages továbbra is statikus preview. API nélküli, nyilvános Pages oldalon nem kapcsoljuk be a valódi tanulási adatokhoz vezető admin munkaterületet hitelesítés nélkül; a jelszó kliensoldali kódba helyezése nem biztonságos.
