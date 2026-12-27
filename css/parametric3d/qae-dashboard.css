@@ -12,3 +12,5 @@
 .qae-assessment-dashboard ul{margin:6px 0 0;padding-left:22px}
 #qaeAssessmentStatus{padding:8px 0;color:#a5b4fc}
 @media(max-width:640px){.qae-dashboard-shell{width:calc(100vw - 16px);max-height:94vh}.qae-assessment-dashboard dl{grid-template-columns:1fr}.qae-assessment-dashboard dd{text-align:left}}
+
+.qae-dashboard-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
