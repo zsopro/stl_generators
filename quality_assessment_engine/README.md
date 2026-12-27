@@ -124,3 +124,28 @@ npm run validate:exports
 ```
 
 A felhasználói elfogadási forgatókönyvek a `felhasznaloi_teszt.md` fájlban találhatók. A CI zöld eredménye szükséges az elfogadáshoz.
+
+
+## Alkalmazásintegráció, tartós mentés és riasztás
+
+A Parametric 3D Studio eszköztárában a **Minőségvizsgálat · QAE** gomb a jelenlegi Parametric Scene-t az m08.parametric-scene adapterrel vizsgálja, majd a dashboardon mutatja a státuszt, lefedettséget, metrikákat és findingokat. A vizsgálat nem módosítja a forrásjelenetet. A score kalibráció hiányában továbbra is kikapcsolt.
+
+A böngészős tartós adattár a quality_assessment_engine/core/assessmentPersistence.js fájlban található:
+- IndexedDB-ben tárolja a minimalizált monitoring eseményeket és a validált feedback rekordokat;
+- a geometriai forrásfájlokat és a teljes mesh-t nem másolja az eseménynaplóba;
+- blocked és incomplete állapotnál alkalmazáson belüli riasztást indít;
+- IndexedDB hiányában a dashboard memóriabeli monitoringgal továbbra is működik, de a tartós mentés nem állítható késznek.
+
+## OpenAI Interpreter telepítése
+
+A kliens kizárólag same-origin /api/qae/interpret végpontot hív. API-kulcsot nem tartalmazhat a böngészőkód. Az api/qae/interpret.js szerveroldali végpont az OpenAI Responses API Structured Outputs formátumát használja, és csak a QAE assessment minimális, finding-szintű összefoglalóját küldi tovább. A modelltől kapott állításokat a QAE saját finding-ID és bizonytalansági szerződése ellenőrzi.
+
+A szerveroldali telepítéshez szükséges környezeti változók:
+- OPENAI_API_KEY: kizárólag a szerver/serverless runtime titkos változójaként;
+- OPENAI_QAE_MODEL: az adott API-fiókban elérhető, Structured Outputs-kompatibilis modell azonosítója.
+
+A projekt GitHub Pages statikus hosztolása önmagában nem futtatja az api/ szerveroldali végpontot. Az AI értelmezés ezért csak olyan telepítésben működik, amely ezt a route-ot Node/serverless környezetben kiszolgálja, és a két titkos konfigurációt beállította. A jelenlegi feature branch kódja és tesztjei előkészítik a bekötést; a kulcs és a szerveroldali deploy beállítása nélkül az élő szolgáltatói hívás nem igazolható.
+
+## Valós referencia-kalibráció elfogadási kapuja
+
+A valós kalibrációhoz nem használható generált/szintetikus fixture emberi címkézés helyett. A korpuszhoz tényleges, reprezentatív M06–M09 bemenetek, dokumentált forrás/licenc, rögzített QAE-verzió, reprodukálható mérési eredmény, reviewer által ellenőrzött expected status/finding/score címkék és dataset SHA-256 szükséges. A reviewer jóváhagyását nem automatizáljuk és nem szimuláljuk. Amíg a korpusz és az emberi aláírás nem érkezik meg, a profil pontozása not-calculated marad.
