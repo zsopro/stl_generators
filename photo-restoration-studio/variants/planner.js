@@ -62,7 +62,7 @@ export function createVariants(source,options={}){
       const filtered=denoiseBilateral(image,profile.denoiseRadius,1.55,32,profile.denoise);
       image=blend(image,filtered,.82);
       image=enhanceLocalContrast(image,{radius:6,amount:profile.localContrast,limit:30});
-      if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,5,1);
+      if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,5,2);
     }
     // Global tonal stretch plus local contrast are separate, deterministic operators.
     if(options.toneEnhance!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.82);
