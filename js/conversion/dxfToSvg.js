@@ -135,7 +135,7 @@ export function convertDxfToSvg(source,{title="DXF import"}={}) {
   const content=[...byLayer].map(([layer,items])=>renderLayer(layer,items)).join("");
   const numbers=[...String(content).matchAll(/(?:[ML])(-?[\d.]+) (-?[\d.]+)/g)].flatMap(m=>[Number(m[1]),Number(m[2])]);
   const xs=[],ys=[];for(let i=0;i<numbers.length;i+=2){xs.push(numbers[i]);ys.push(numbers[i+1]);}
-  const minX=xs.length?Math.min(...xs):0,minY=ys.length?Math.min(...ys):0,maxX=xs.length?Math.max(...xs):1,maxY=ys.length?Math.max(...ys):1;
+  let minX=0,minY=0,maxX=1,maxY=1;if(xs.length){minX=Infinity;minY=Infinity;maxX=-Infinity;maxY=-Infinity;for(let i=0;i<xs.length;i++){minX=Math.min(minX,xs[i]);maxX=Math.max(maxX,xs[i]);minY=Math.min(minY,ys[i]);maxY=Math.max(maxY,ys[i]);}}
   const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
   const svg='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+fmt(width)+'mm" height="'+fmt(height)+'mm" viewBox="'+fmt(minX)+' '+fmt(minY)+' '+fmt(width)+' '+fmt(height)+'" role="img" aria-label="'+esc(title)+'">\n<title>'+esc(title)+'</title>\n'+content+'\n</svg>';
   return {svg,entityCount:entities.length,layerCount:byLayer.size,units:"mm",sourceUnits:insunits,warnings,boundsMm:{minX,minY,maxX,maxY,width,height}};
