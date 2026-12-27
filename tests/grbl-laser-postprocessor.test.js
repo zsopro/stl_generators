@@ -38,7 +38,7 @@ test("GRBL raster adapter emits bounded bidirectional M4 scanlines with per-pixe
  const rasterJob={...job,operations:[{objectIds:["img-1"],settings:{mode:"image",speed:600,power:40,passes:1,direction:"both",lineInterval:.1}}]};
  const rasterDocument={objects:[{id:"img-1",name:"Raster logo",operation:{mode:"image"}}]};
  const toolpaths={paths:[],rasters:[{objectId:"img-1",width:2,height:2,pixels:new Uint8Array([0,255,255,0]),x:10,y:10,w:4,h:2,speed:600,power:40,passes:1,direction:"both"}]};
- const out=postprocessGrblLaser({job:rasterJob,document:rasterDocument,toolpaths,machineProfile:machine,sMax:1000});
+ const out=postprocessGrblLaser({job:rasterJob,document:rasterDocument,toolpaths,machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}},sMax:1000});
  assert.equal(out.metadata.rasterCount,1);assert.equal(out.metadata.rasterScanLines,2);
  assert.match(out.content,/M4 S0/);assert.match(out.content,/G1 .* S400/);assert.match(out.content,/G1 .* S0/);
  const readback=validateLaserGcodeArtifact(out.content,{machineProfile:machine,sMax:1000});
