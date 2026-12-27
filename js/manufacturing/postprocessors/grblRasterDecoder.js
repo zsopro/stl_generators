@@ -1,5 +1,5 @@
 /** Decode raster toolpath image data into bounded RGBA pixels for a browser-side postprocessor. */
-export async function decodeGrblRasterPayloads(toolpaths,{maxPixels=40000000,maxDataUrlChars=24*1024*1024}={}){
+export async function decodeGrblRasterPayloads(toolpaths,{maxPixels=200000,maxDataUrlChars=24*1024*1024}={}){
  if(!toolpaths||!Array.isArray(toolpaths.rasters))throw new TypeError("Raster toolpaths must be an array.");
  if(!toolpaths.rasters.length)return toolpaths;
  const rasters=[];
