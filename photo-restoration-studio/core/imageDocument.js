@@ -72,14 +72,14 @@ export function rgbToXyz(r,g,b) {
 }
 export function xyzToLab(x,y,z) {
   const f=v=>v>216/24389?Math.cbrt(v):(841/108)*v+4/29;
-  const fx=f(x/.96422),fy=f(y),fz=f(z/.82521);
+  const fx=f(x/.95047),fy=f(y),fz=f(z/1.08883);
   return [116*fy-16,500*(fx-fy),200*(fy-fz)];
 }
 export function rgbToLab(r,g,b){return xyzToLab(...rgbToXyz(r,g,b));}
 export function labToXyz(L,a,b) {
   const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200;
   const f=v=>v**3>216/24389?v**3:(116*v-16)/(24389/27);
-  return [f(fx)*.96422,f(fy),f(fz)*.82521];
+  return [f(fx)*.95047,f(fy),f(fz)*1.08883];
 }
 export function xyzToRgb(x,y,z) {
   let r=x*3.2404542-y*1.5371385-z*.4985314,g=-x*.969266+y*1.8760108+z*.041556,b=x*.0556434-y*.2040259+z*1.0572252;
