@@ -3,6 +3,8 @@
  */
 import {createAlgorithmRegistry} from "./algorithmSdk.js";
 import {percentileStretch,gammaCorrect,toneCurve,grayWorldWhiteBalance,histogramMatch,clahe,deltaE2000} from "../processing/toneColor.js";
+import {medianDenoise,gaussianDenoise,bilateralDenoise,waveletDenoise,nonLocalMeansDenoise,estimateNoiseSigma} from "../processing/denoise.js";
+import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorAdvanced.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -59,3 +61,13 @@ bind("PHR.COLOR.GRAY-WORLD","Gray-world white balance","white-balance",({input,p
 bind("PHR.COLOR.HISTOGRAM-MATCH","Histogram matching","color-transfer",({input,parameters})=>({data:histogramMatch(input.data,parameters.reference),format:"same"}));
 bind("PHR.TONE.CLAHE","CLAHE","local-contrast",({input,parameters})=>clahe(input.data,input.width,input.height,parameters));
 bind("PHR.COLOR.DELTA-E-2000","CIEDE2000","color-metric",({input,parameters})=>({deltaE:deltaE2000(input.lab,parameters.referenceLab)}));
+
+const bindD=(id,name,task,run,parameters={})=>phrAlgorithmRegistry.replace({id,name,version:"1.0.0",module:"classical-processing",task,status:"implemented",source:"processing/denoise.js",inputs:{sampleFormats:["uint8","uint16","float32"]},parameters,run});
+bindD("PHR.DENOISE.MEDIAN","Median denoising","denoise",({input,parameters})=>({data:medianDenoise(input.data,input.width,input.height,parameters)}));
+bindD("PHR.DENOISE.GAUSSIAN","Gaussian denoising","denoise",({input,parameters})=>({data:gaussianDenoise(input.data,input.width,input.height,parameters)}));
+bindD("PHR.DENOISE.BILATERAL","Bilateral denoising","denoise",({input,parameters})=>({data:bilateralDenoise(input.data,input.width,input.height,parameters)}));
+bindD("PHR.DENOISE.WAVELET","Wavelet shrinkage","denoise",({input,parameters})=>({data:waveletDenoise(input.data,parameters)}));
+bindD("PHR.DENOISE.NLM","Non-local means","denoise",({input,parameters})=>({data:nonLocalMeansDenoise(input.data,input.width,input.height,parameters)}));
+bindD("PHR.DENOISE.ESTIMATE","Noise sigma estimate","diagnostics",({input})=>estimateNoiseSigma(input.data));
+bindD("PHR.TONE.ROLLING-BALL","Rolling-ball background","background-correction",({input,parameters})=>({data:rollingBallBackground(input.data,input.width,input.height,parameters)}));
+bindD("PHR.TONE.RETINEX","Single-scale Retinex","illumination-correction",({input,parameters})=>({data:singleScaleRetinex(input.data,input.width,input.height,parameters)}));
