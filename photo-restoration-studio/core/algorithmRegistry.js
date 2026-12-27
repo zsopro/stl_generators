@@ -69,7 +69,7 @@ const bindD=(id,name,task,run,parameters={})=>{const definition={id,name,version
 bindD("PHR.DENOISE.MEDIAN","Median denoising","denoise",({input,parameters})=>({data:medianDenoise(input.data,input.width,input.height,parameters)}));
 bindD("PHR.DENOISE.GAUSSIAN","Gaussian denoising","denoise",({input,parameters})=>({data:gaussianDenoise(input.data,input.width,input.height,parameters)}));
 bindD("PHR.DENOISE.BILATERAL","Bilateral denoising","denoise",({input,parameters})=>({data:bilateralDenoise(input.data,input.width,input.height,parameters)}));
-bindD("PHR.DENOISE.WAVELET","Wavelet shrinkage","denoise",({input,parameters})=>({data:waveletDenoise(input.data,parameters)}));
+bindD("PHR.DENOISE.WAVELET","Wavelet shrinkage","denoise",({input,parameters})=>({data:wavelet2DDenoise(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
 bindD("PHR.DENOISE.NLM","Non-local means","denoise",({input,parameters})=>({data:nonLocalMeansDenoise(input.data,input.width,input.height,parameters)}));
 bindD("PHR.DENOISE.ESTIMATE","Noise sigma estimate","diagnostics",({input})=>estimateNoiseSigma(input.data));
 bindD("PHR.TONE.ROLLING-BALL","Rolling-ball background","background-correction",({input,parameters})=>({data:rollingBallBackground(input.data,input.width,input.height,parameters)}));
