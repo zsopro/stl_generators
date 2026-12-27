@@ -596,7 +596,7 @@ test("C mesh optimizer runs and reports a cancellable device benchmark",async({p
  await expect(page.locator("#optimizerReport")).toContainText("GPU max. textúra");
  await expect(page.locator("#optimizerReport")).toContainText("Renderer geometriák");
  await expect(page.locator("#optimizerReport")).toContainText("Becsült GPU mesh puffer");
- expect(await page.locator("#optimizerReport").innerText()).toContain("VRAM bájtszintű használata böngészőből nem olvasható");
+ expect(await page.locator("#optimizerReport").innerText()).toContain("nem eszköz által mért RAM/VRAM");
  expect(errors).toEqual([]);
 });
 test("E Parametric 3D Studio uses the shared schema form for primitive geometry",async({page})=>{
