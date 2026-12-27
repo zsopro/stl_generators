@@ -45,7 +45,22 @@ async function load(f){
  setProtectMode(false);requestAnimationFrame(()=>{layoutProtection();layoutColor();});
  status.textContent="A fénykép sikeresen betöltve. Kiválaszthatod a javítási beállításokat.";
 }
-$("photoFile").addEventListener("change",async e=>{const selected=e.target.files?.[0];if(!selected){status.textContent="A fájlválasztó nem adott vissza képet. Próbáld újra a kiválasztást.";return;}try{await load(selected);}catch(err){source=null;file=null;setBusy(false);status.textContent="A kép betöltése sikertelen: "+(err?.message||"ismeretlen hiba");log(status.textContent,"error");}});
+let selectionToken=0,lastHandledFile=null;
+async function handlePhotoSelection(e){
+ const selected=e.currentTarget.files?.[0];
+ if(!selected){if(e.type==="change")status.textContent="A fájlválasztó bezárult kép kiválasztása nélkül.";return;}
+ // Android gallery providers can dispatch both input and change for the same File.
+ if(lastHandledFile===selected&&source)return;
+ lastHandledFile=selected;const token=++selectionToken;
+ $("photoFileName").textContent=selected.name||"Kiválasztott fénykép";
+ status.textContent="A kiválasztott fájl átvétele…";start.disabled=true;
+ try{await load(selected);if(token!==selectionToken)return;}
+ catch(err){if(token!==selectionToken)return;source=null;file=null;last=null;setBusy(false);$("photoFileName").textContent="A kép nem tölthető be.";status.textContent="A kép betöltése sikertelen: "+(err?.message||"ismeretlen hiba");log(status.textContent,"error");}
+}
+$("photoFile").addEventListener("input",handlePhotoSelection);
+$("photoFile").addEventListener("change",handlePhotoSelection);
+$("photoFile").addEventListener("cancel",()=>{if(!source)status.textContent="Nem választottál ki fényképet.";});
+
 $("clearPhoto").addEventListener("click",()=>{runId++;worker?.terminate();worker=null;source=null;file=null;last=null;protectionMask=null;protectMode=false;protectedRects=[];colorMasks={skin:null,hair:null,clothing:null,background:null};colorMaskMode=false;sourceImg.removeAttribute("src");if(sourceImg.dataset.objectUrl){URL.revokeObjectURL(sourceImg.dataset.objectUrl);delete sourceImg.dataset.objectUrl;}sourceImg.hidden=true;empty.hidden=false;$("photoFile").value="";$("photoFileName").textContent="Még nincs betöltött kép.";setBusy(false);$("clearPhoto").disabled=true;$("protectMode").disabled=true;$("clearProtection").disabled=true;$("colorMaskMode").disabled=true;$("clearColorMasks").disabled=true;overlay?.classList.remove("active");colorOverlay?.classList.remove("active");$("phrVariantResults").replaceChildren();status.textContent="A kép eltávolítva.";});
 $("colorizeToggle").addEventListener("change",e=>{if(e.target.checked){$("repairToggle").checked=true;$("detailToggle").checked=true;}});
 start.addEventListener("click",async()=>{if(!source)return;try{authorize(ENTITLEMENTS.AUTO);const id=++runId;setBusy(true);$("phrVariantResults").replaceChildren();$("phrLiveLog").replaceChildren();status.textContent="Feldolgozás indult.";const tint=$("colorTint")?.value||"#c49178",rgb=[1,3,5].map(i=>parseInt(tint.slice(i,i+2),16)),palette={...DEFAULT_PALETTE,[$("colorClass").value]:rgb};const options={palette,repair:$("repairToggle").checked,detail:$("detailToggle").checked,protectedMask:protectionMask&&protectionMask.data.some(v=>v>0)?protectionMask:null,colorMasks:Object.fromEntries(Object.entries(colorMasks).filter(([,m])=>m&&m.data.some(v=>v>0))),colorize:$("colorizeToggle").checked || Object.values(colorMasks).some(m=>m&&m.data.some(v=>v>0))};const result=await runInWorker(source,options,id,p=>{if(id!==runId)return;const q=p||{};status.textContent=q.message||q.stage+" · "+(q.progress??"")+"%";log((q.stage||"feldolgozás")+" — "+(q.status||"fut"));});if(id!==runId)return;last=result;render(result);status.textContent="Elkészült az A/B/C feldolgozás. A geometriai kapu nem bizonyítja önmagában a sérülésjavítás sikerét; a jelölt és rekonstruált pixelek külön láthatók."; }catch(e){status.textContent="A feldolgozás nem sikerült: "+e.message;log(e.message,"error");}finally{setBusy(false);}});
