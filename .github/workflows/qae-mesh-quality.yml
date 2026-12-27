@@ -5,6 +5,12 @@ on:
       - feature/multicolor-3mf
     paths:
       - "quality_assessment_engine/**"
+      - "tests/browser/m11-m14-acceptance.spec.js"
+      - "css/parametric3d/qae-dashboard.css"
+      - "parametric-3d-studio.html"
+      - "js/parametric3d/studioBootstrap.js"
+      - "tests/mesh-import-adapters.test.js"
+      - "js/genericAssetAdapters.js"
       - "api/qae/**"
       - "tests/quality-assessment-openai-provider.test.js"
       - "tests/quality-assessment-persistence.test.js"
