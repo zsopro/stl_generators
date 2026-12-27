@@ -215,3 +215,14 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - **A/B/C:** konzervatív, enyhe bilateral és erősebb bilateral + élesítés profil; a régi `createVariants` API megmarad kompatibilitási/diagnosztikai útvonalként.
 - **Benchmark prototípus:** hat klasszikus jelölt, ismert szintetikus ground truth, damage-region MAE, clean-region drift, idő, canvas és alpha ellenőrzés. Új parancs: `npm run test:photo-restoration-benchmark`; a fő PHR tesztparancs és a GitHub Actions workflow is meghívja.
 - **CI státusz:** az első futások feltártak javítandó regressziókat (forrás-szintaxis, A/B/C metrikainicializálás, pipeline manifest kompatibilitás és AI-consent tesztüzenet); ezek javítva. A végső GitHub Actions PHR-futás sikeres: run #162, job `photo-restoration`, minden szintaxis-, regressziós és benchmark-teszt zöld. A P0 javítások és a szintetikus prototípus CI-szinten igazoltak; valós fotókon történő minőségi validáció továbbra is hátravan.
+
+
+## PHR Learning Engine és Diagnostic Validation – 0.1.0 alapréteg
+
+- **Döntési alap:** [PHR-DEC-0001 v1.0.0](./decisions/PHR-DEC-0001-human-in-the-loop-learning-and-admin-validation.md).
+- **Megvalósítási napló:** [PHR-LEARNING-ENGINE-IMPLEMENTATION.md](./PHR-LEARNING-ENGINE-IMPLEMENTATION.md).
+- **Elkészült:** verziózott eset-/címke-/jelölt szerződések; emberi review állapotok; pozitív tanulási ajánlás csak emberileg jóváhagyott diagnózis és kiválasztott jelölt esetén; IndexedDB Blob-alapú helyi adattár; eseménynapló; külön admin diagnosztikai oldal; 41 képes import UI-alap.
+- **Biztonsági korlát:** az adminoldal fail-closed módon működik, és csak megbízható auth bootstrap által biztosított `PHR_ADMIN_AUTH.authorize()` után engedélyezett. A tényleges szerveroldali/session integráció még nincs bekötve; ezért jelenlegi statikus kiszolgálás esetén az adminoldal zárva marad. Ez szándékos, nem megkerülendő.
+- **Hiányzik:** a PHR diagnosztikai pipeline és az A/B/C restaurálási eredmények teljes integrációja, képi jelölt-előnézet és vizuális választó, auth adapter valós sessionnel, export/import/backup/törlés, böngészők közötti szinkron, valós 41 fotós import és emberi címkézés, független új fotós validáció.
+- **Teszt:** új `tests/photo-restoration-learning.test.js`, a `npm run test:photo-restoration` részeként. A CI-futtatás eredményét külön kell igazolni.
+- **Státusz:** ALAPRÉTEG IMPLEMENTÁLVA; teljes Learning Engine és admin rendszer NEM KÉSZ.
