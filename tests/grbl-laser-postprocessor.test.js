@@ -15,7 +15,7 @@ test("GRBL adapter emits safe modal setup, bounded power and laser-off moves",()
 });
 test("GRBL adapter requires explicit controller S range and blocks raster payloads",()=>{
  assert.throws(()=>postprocessGrblLaser({job,document,toolpaths,machineProfile:machine}),/explicit GRBL S maximum/);
- assert.throws(()=>postprocessGrblLaser({job,document,toolpaths:{...toolpaths,rasters:[{objectId:"img"}]},machineProfile:machine,sMax:1000}),/raster image payloads/);
+ assert.throws(()=>postprocessGrblLaser({job,document,toolpaths:{...toolpaths,rasters:[{objectId:"img"}]},machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}},sMax:1000}),/Raster pixels must contain/);
  assert.throws(()=>postprocessGrblLaser({job,document,toolpaths:{paths:[],rasters:[]},machineProfile:machine,sMax:1000}),/empty toolpath/);
 });
 test("GRBL adapter blocks out-of-bounds paths and unsafe machine settings",()=>{
@@ -41,7 +41,7 @@ test("GRBL raster adapter emits bounded bidirectional M4 scanlines with per-pixe
  const out=postprocessGrblLaser({job:rasterJob,document:rasterDocument,toolpaths,machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}},sMax:1000});
  assert.equal(out.metadata.rasterCount,1);assert.equal(out.metadata.rasterScanLines,2);
  assert.match(out.content,/M4 S0/);assert.match(out.content,/G1 .* S400/);assert.match(out.content,/G1 .* S0/);
- const readback=validateLaserGcodeArtifact(out.content,{machineProfile:machine,sMax:1000});
+ const readback=validateLaserGcodeArtifact(out.content,{machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1",sMax:1000,dynamicLaserMode:true}},sMax:1000});
  assert.equal(readback.valid,true,readback.errors.map(item=>item.message).join("; "));
  assert.equal(readback.laserOffAtEnd,true);
 });
