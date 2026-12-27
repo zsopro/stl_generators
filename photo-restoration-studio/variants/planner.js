@@ -58,6 +58,7 @@ export function createVariants(source,options={}){
         :repairMaskedLocal(image,candidateMask,{radius:profile.radius,maxMaskedRatio:profile.maxMaskedRatio,protectedMask});
       if(repair.accepted)image=repair.image;
     }
+    const operationMetrics={repairChangedPixels:repair?.accepted?countChangedPixels(source,repair.image):0,detailChangedPixels:0,toneChangedPixels:0,colorChangedPixels:0};
     if(options.detail!==false){
       const beforeDetail=image;
       const filtered=denoiseBilateral(image,profile.denoiseRadius,1.55,32,profile.denoise);
