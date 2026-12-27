@@ -1,66 +1,134 @@
-# MAIS – rövid felhasználói átvételi teszt (M0–M9)
+# MAIS – felhasználói átvételi kérdőív (M0–M9)
 
-Állapot: fejlesztői automatizált tesztek sikeresek; a gyakorlati böngészős és szeletelőprogramos ellenőrzés még szükséges.
+**Cél:** a Model Assembly Inspector Selector valós fájlokkal, böngészőben és Bambu Studio-ban történő ellenőrzése.
 
-## Előkészítés
+**Tesztelendő build:** `feature/multicolor-3mf` – a GitHub Actions MAIS futásának zöld eredménye után.
+**Teszt dátuma:** ____________________
+**Böngésző / verzió:** ____________________
+**Operációs rendszer / eszköz:** ____________________
+**Bambu Studio verzió:** ____________________
 
-Készíts elő:
-- egy 3MF fájlt legalább 3 különálló objektummal, eltérő nevekkel és legalább két anyagszínnel;
-- egy több node-ot tartalmazó GLB fájlt;
-- egy OBJ fájlt legalább két `o` vagy `g` szakasszal;
-- egy STL fájlt két egymástól fizikailag különálló héjjal.
+## 1. Tesztadatok előkészítése
 
-## Tesztlépések
+Kérlek, készíts elő valós mintafájlokat:
+- [ ] 3MF: legalább 3 különálló objektum, eltérő nevek, legalább két szín/anyag.
+- [ ] GLB: több node/mesh, legalább egy transzformált alkatrész.
+- [ ] OBJ + MTL: legalább két object/group, anyagnevek, UV-k és legalább egy textúrahivatkozás.
+- [ ] STL: legalább két fizikailag különálló zárt héj.
+- [ ] PLY: ASCII vagy binary, csúcsszínekkel, ha elérhető.
+- [ ] Nagy modell: legalább 500 000 háromszög (ha rendelkezésre áll).
 
-### 1. Formátumfelismerés
-1. Importáld egymás után a négy mintafájlt.
-2. Ellenőrizd, hogy a formátum a fájl tényleges tartalma alapján helyesen jelenik-e meg.
-3. Nevezd át próbaképpen az egyik fájl kiterjesztését hibásra.
+Mintafájlok nevei: ______________________________________________
 
-**Elvárt:** a hibás kiterjesztésű fájlt a rendszer utasítsa el, és ne kezdjen hibás importot.
+## 2. Import és formátumfelismerés
 
-### 2. Alkatrészek és hierarchia
-1. Importáld a többobjektumos 3MF-et.
-2. Ellenőrizd az objektumneveket, a csoportokat, az alkatrészek darabszámát és a méreteket.
-3. Importáld a GLB-t, majd az OBJ-t is.
+Minden formátumnál jelöld az eredményt.
 
-**Elvárt:** a 3MF objektumai és komponenscsoportjai, a GLB scene/node struktúrája, valamint az OBJ object/group részei külön kártyákon jelenjenek meg. Az STL esetén a fizikailag különálló héjak legyenek külön választhatók.
+| Formátum | Import sikerült | Nevek/helyes darabszám | Geometria helyes | Megjegyzés |
+|---|---|---|---|---|
+| 3MF | [ ] igen [ ] nem | [ ] igen [ ] nem | [ ] igen [ ] nem | |
+| GLB | [ ] igen [ ] nem | [ ] igen [ ] nem | [ ] igen [ ] nem | |
+| OBJ | [ ] igen [ ] nem | [ ] igen [ ] nem | [ ] igen [ ] nem | |
+| STL | [ ] igen [ ] nem | [ ] igen [ ] nem | [ ] igen [ ] nem | |
+| PLY | [ ] igen [ ] nem | [ ] igen [ ] nem | [ ] igen [ ] nem | |
 
-### 3. Előnézet és szűrés
-1. Ellenőrizd, hogy a kártyákon megjelenik-e a geometriai előnézet.
-2. Próbáld ki a név szerinti keresést.
-3. Szűrj típusra, anyagra és színre.
-4. Próbáld ki az összes kijelölését és a kijelölés megfordítását.
+- [ ] A hibás kiterjesztésű vagy tartalmú fájlt a rendszer érthető hibaüzenettel elutasította.
+- [ ] A nagy fájl importja nem fagyasztotta le tartósan a felületet.
+- [ ] Megszakítható volt a folyamat, ha az import ezt felajánlotta.
 
-**Elvárt:** a kártyák, a számláló és a kijelölés állapota egymással összhangban maradjon.
+## 3. Objektumlista, hierarchia és kijelölés
 
-### 4. Átadás a Mesh Repair munkaterületnek
-1. Jelölj ki két különálló alkatrészt.
-2. Nyisd meg őket a Mesh Repair munkaterületen.
-3. Ellenőrizd a darabszámot, a méreteket és a térbeli elhelyezkedést.
-4. Futtasd le a hálódiagnosztikát.
+- [ ] A komponenskártyák nevei és darabszámai helyesek.
+- [ ] A 3MF különálló objektumai külön kijelölhetők.
+- [ ] A GLB node/mesh kapcsolatai értelmezhetők és a transzformációk helyesek.
+- [ ] Az OBJ object/group részei külön megjelennek.
+- [ ] Az STL különálló héjai külön választhatók.
+- [ ] A PLY színei és geometriája helyes.
+- [ ] A keresés és a típus-/anyag-/színszűrők működnek.
+- [ ] Az összes kijelölése és a kijelölés megfordítása működik.
+- [ ] Billentyűzettel is végig lehet járni és kijelölni a komponenseket.
+- [ ] A kijelölt kártyák vizuálisan egyértelműen megkülönböztethetők.
+- [ ] A 3D nézetben a kijelölés kiemelése helyes. (Ha nem, írd le.)
 
-**Elvárt:** csak a kijelölt alkatrészek kerüljenek át; a méretek milliméterben, a tájolás Z-fel koordinátarendszerben legyen helyes. Az eredeti assembly maradjon változatlan.
+Hibás vagy hiányzó objektumok: ___________________________________
 
-### 5. Export
-1. Exportáld a javított kiválasztást STL formátumba.
-2. Az eredeti assemblyből exportáld a kiválasztott részeket külön objektumokat tartalmazó 3MF-ként.
-3. Nyisd meg a 3MF-et Bambu Studio-ban.
+## 4. Mesh Repair átadás és javítás
 
-**Elvárt:** az STL hibamentesen megnyíljon. A 3MF-ben az alkatrészek külön build objektumként jelenjenek meg, a színek és az elhelyezkedés maradjanak helyesek.
+- [ ] Két kiválasztott alkatrész átadása sikeres.
+- [ ] Csak a kiválasztott elemek kerültek át.
+- [ ] Méret, pozíció, tájolás és egység helyes maradt.
+- [ ] A Mesh Repair diagnosztika lefutott.
+- [ ] A javítási javaslat előnézete megjelent.
+- [ ] Az eredeti forrásmodell nem módosult.
+- [ ] A javított munkapéldány exportálható.
 
-## Hibajelentés
+Megjegyzés / eltérés: ____________________________________________
 
-Minden hibánál jegyezd fel:
-- melyik fájlformátummal történt;
-- melyik tesztlépésnél jelentkezett;
-- mi volt a várt és a tényleges eredmény;
-- lehetőleg csatolj képernyőképet vagy a hibás mintafájlt.
+## 5. Export és oda-vissza teszt
 
-## Ismert korlátozások
+- [ ] Kijelölt alkatrészek exportja külön objektumos 3MF-be sikerült.
+- [ ] A 3MF ZIP-csomag tömörített (DEFLATE) és tömörítetlen (STORE) változatát a validátor elfogadta.
+- [ ] Anyag nélküli 3MF modell importja/validálása sikerült, ha van ilyen mintafájl.
+- [ ] OBJ MTL anyagszínek megmaradtak, ha a funkciót támogató MTL-erőforrást adtál át.
+- [ ] A textúrák tényleges képadatának megőrzése sikerült. Ha nem, részletezd.
+- [ ] Import → kijelölés → Mesh Repair → export → újbóli import teljes kör sikerült.
+- [ ] Az objektumdarabszám, pozíciók, méretek és színek a visszaimport után elfogadhatók.
 
-- A PLY jelenleg egy összefüggő hálóként jelenik meg, nem több önálló objektumként.
-- Az OBJ külső MTL-fájljai és a glTF textúrák képadatainak teljes megőrzése még nem garantált.
-- A Mesh Repair munkafolyamat a kiválasztott alkatrészeket egy hálóvá egyesíti; az eredeti assembly külön objektumstruktúrája a forrás assemblyben megmarad, de a javított háló exportja ezt nem feltétlenül őrzi meg.
-- A külön objektumos 3MF export megőrzi az objektumhatárokat, a világpozíciót és az anyagszíneket, de az eredeti csoporthierarchiát build objektumokra lapítja, a textúrákat pedig nem ágyazza be.
-- A végleges kompatibilitást a Bambu Studio-ban is ellenőrizni kell.
+## 6. Bambu Studio ellenőrzés – kötelező külső teszt
+
+Nyisd meg a MAIS-ból exportált 3MF fájlt Bambu Studio-ban.
+
+- [ ] A fájl hibaüzenet nélkül megnyílik.
+- [ ] Az alkatrészek külön objektumként/alkatrészként jelennek meg.
+- [ ] Az objektumnevek vagy az objektumok megkülönböztethetősége megfelelő.
+- [ ] A térbeli elhelyezkedés és méretek helyesek.
+- [ ] Az anyagszínek helyesek.
+- [ ] A szeletelés előnézete elkészíthető.
+- [ ] A szeletelő nem jelez váratlan hálóhibát.
+
+Bambu Studio hibaüzenete / tapasztalat: ___________________________
+
+## 7. Mobil és teljesítmény
+
+- [ ] Telefonon a komponenskártyák és szűrők használhatók.
+- [ ] Álló és fekvő nézetben sem lóg ki a felület.
+- [ ] A kijelölés és a gombok érintéssel működnek.
+- [ ] A nagy modell importja és listázása elfogadható sebességű.
+- [ ] A memóriahasználat nem okozott összeomlást vagy lapfrissítést.
+
+Eszköz típusa és becsült háromszögszám: ____________________________
+
+## 8. Hibák és összesített értékelés
+
+**Talált hibák (lépés, fájl, várt eredmény, tényleges eredmény):**
+
+__________________________________________________________________
+
+__________________________________________________________________
+
+**Összesített eredmény:**
+- [ ] Elfogadva – minden kritikus teszt sikeres.
+- [ ] Feltételesen elfogadva – csak nem kritikus eltérések maradtak.
+- [ ] Elutasítva – kritikus import-, kijelölési-, javítási- vagy exporthiba van.
+
+**Mi működött a legjobban?**
+__________________________________________________________________
+
+**Mi volt nehézkes vagy félreérthető?**
+__________________________________________________________________
+
+**Milyen funkció hiányzik még?**
+__________________________________________________________________
+
+**Képernyőkép / mintafájl hivatkozása:** ___________________________
+
+**Tesztelő megjegyzése:** _________________________________________
+
+---
+
+## Fejlesztői korlátozások és lezárási feltételek
+
+- A böngészős és Bambu Studio tesztet a fejlesztői CI nem tudja hitelesen helyettesíteni; ezt a kérdőívet valós felhasználói környezetben kell kitölteni.
+- A 3MF ZIP validátor STORE és DEFLATE bejegyzéseket, data descriptort és CRC ellenőrzést céloz; ZIP64 és titkosított ZIP nem támogatott.
+- Az OBJ MTL/textúra teljes round-trip, a PLY több önálló objektumra bontása, a 3D nézetbeli selection highlight és a nagy fájlos mobilteszt csak akkor jelölhető késznek, ha külön automatizált vagy kézi teszt igazolja.
+- M0–M9 csak akkor zárható le, ha a javítás utáni MAIS CI zöld, az automatizált regresszió sikeres, és a fenti böngészős, valós fájlos, valamint Bambu Studio teszt eredménye dokumentált.
