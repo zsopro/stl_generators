@@ -65,14 +65,14 @@ export function createVariants(source,options={}){
       if(profile.sharpen>0)image=sharpenEdgeAware(image,profile.sharpen,5,2);
     }
     // Global tonal stretch plus local contrast are separate, deterministic operators.
-    if(options.toneEnhance!==false&&profile.tone>0)image=blend(image,normalizeTone(image,profile.tone),.82);
+    if(options.toneEnhance===true&&profile.tone>0){const beforeTone=image;image=blend(image,normalizeTone(image,profile.tone),.82);operationMetrics.toneChangedPixels=countChangedPixels(beforeTone,image);}
     let colorization=null;
-    if(options.colorize&&options.colorMasks){colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;}
-    else if(options.colorize){image=colorizeHeuristic(image,options.colorStrength??.28);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
+    if(options.colorize&&options.colorMasks){const beforeColor=image;colorization=colorizeWithMasks(image,{masks:options.colorMasks,palette:options.palette,strength:options.colorStrength??.35});image=colorization.image;operationMetrics.colorChangedPixels=countChangedPixels(beforeColor,image);}
+    else if(options.colorize){const beforeColor=image;image=colorizeHeuristic(image,options.colorStrength??.28);operationMetrics.colorChangedPixels=countChangedPixels(beforeColor,image);colorization={isEstimate:true,mode:"global-heuristic",warning:"Globális tónusbecslés, nem objektumszintű színezés."};}
     const repairedPixels=repair?.accepted?(repair.reconstructedPixels??(repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0)):0;
     image=restoreProtected(source,image,protectedMask);
-    const quality=evaluateQuality(source,image);
-    const changedPixels=countChangedPixels(source,image);
+    const quality=evaluateQuality(source,image,{protectedMask,damageMask:candidateMask,referenceImage:options.referenceImage||null,maxCollateralMae:options.maxCollateralMae??8});
+    const changedPixels=countChangedPixels(source,image);\n    const operationMetrics={repairChangedPixels:repair?.accepted?countChangedPixels(source,repair.image):0,detailChangedPixels:0,toneChangedPixels:0,colorChangedPixels:0};
     return {
       id:profile.id,label:profile.label,description:profile.description,image,quality,
       confidence:confidenceMap(source,image),accepted:quality.accepted,
@@ -80,7 +80,7 @@ export function createVariants(source,options={}){
         reason:repair?.reason||(options.repair===false?"repair-disabled":(!candidatePixels?"no-candidates":null)),candidatePixels,
         candidateRatio:Number(candidateRatio.toFixed(5)),repairedPixels,
         uncertainty:repair?.uncertainty||null},
-      metrics:{changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5)),reconstructedPixels:repairedPixels,denoisedAndTonePixels:Math.max(0,changedPixels-repairedPixels)},colorization,
+      metrics:{...operationMetrics,changedPixels,changedRatio:Number((changedPixels/(source.width*source.height)).toFixed(5)),reconstructedPixels:repairedPixels,denoisedAndTonePixels:operationMetrics.detailChangedPixels+operationMetrics.toneChangedPixels},colorization,
       limitations:["A sérülésjelölés heurisztikus; a javítás nem garantáltan talál el minden karcot.","A lokális interpoláció nem rekonstruál hiányzó tárgyat vagy hiteles textúrát.","A C változat érzékenyebb, ezért több valódi képi részletet is módosíthat."]
     };
   });
