@@ -56,3 +56,11 @@
 - Új teszt: `tests/phr-admin-auth.test.js`; bekerült a PHR tesztparancsba és a CI szintaxisellenőrzésébe.
 - Telepítési útmutató: `docs/photo-restoration-studio/PHR-ADMIN-AUTH-DEPLOYMENT.md`.
 - **Telepítési feltétel:** a deployment platformon még be kell állítani a három titkos környezeti változót. A repository commit önmagában nem aktiválja a belépést. A platform `api/` serverless támogatását és HTTPS-t is ellenőrizni kell.
+
+
+### Hitelesítési CI igazolás
+
+- CI #180 és #181 sikeres; a PHR regressziós és benchmark lépések mellett a `tests/phr-admin-auth.test.js` is lefutott.
+- Az admin auth tesztek igazolták: szerverkonfiguráció hiányában fail-closed 503, helyes hitelesítő adatok esetén HttpOnly/Secure/SameSite=Strict session cookie és érvényes GET session, hibás jelszó esetén 401 és cookie kiadás nélkül, logoutkor cookie törlése.
+- CI futások: https://github.com/zsopro/stl_generators/actions/runs/52132566537 és https://github.com/zsopro/stl_generators/actions/runs/52132571674.
+- A CI nem tudja igazolni a tényleges deployment környezeti titkok beállítását vagy a production login működését; ez deployment oldali ellenőrzés.
