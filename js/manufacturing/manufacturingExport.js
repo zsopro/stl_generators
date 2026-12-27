@@ -9,6 +9,7 @@ import { validateToolpathArtifact } from "./toolpathArtifactValidator.js";
 import { normalizeOperation } from "../vector/operationModel.js";
 import { postprocessGrblLaser } from "./postprocessors/grblLaserPostprocessor.js";
 import { validateGrblGcodeArtifact } from "./postprocessors/grblGcodeValidator.js";
+import { postprocessMarlinLaser } from "./postprocessors/marlinLaserPostprocessor.js";
 
 function safeName(value){return String(value||"manufacturing-job").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"manufacturing-job";}
 async function sha256(blob) {
@@ -40,13 +41,16 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
     } else if(format==="svg") {
       const content=exportSvg(payload.document);
       result=textArtifact(content,`${base}.svg`,"image/svg+xml");
-    } else if(format==="grbl.gcode") {
-      const generated=postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="grbl-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base});
+    } else if(format==="grbl.gcode"||format==="marlin.gcode") {
+      const isMarlin=format==="marlin.gcode";
+      const generated=isMarlin
+        ?postprocessMarlinLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="marlin-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base})
+        :postprocessGrblLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="grbl-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base});
       const readback=validateGrblGcodeArtifact(generated.content,{machineProfile,sMax:generated.metadata.sMax});
-      if(!readback.valid)throw new Error("GRBL G-code read-back validation failed: "+readback.errors.map(item=>item.message).join(" "));
+      if(!readback.valid)throw new Error((isMarlin?"Marlin":"GRBL")+" G-code read-back validation failed: "+readback.errors.map(item=>item.message).join(" "));
       result=textArtifact(generated.content,generated.filename,"text/x.gcode");
       result.metadata={...generated.metadata,readbackValidation:readback};
-    } else throw new TypeError("M09: laser export supports svg, toolpath.json and grbl.gcode.");
+    } else throw new TypeError("M09: laser export supports svg, toolpath.json, grbl.gcode and marlin.gcode.");
   } else {
     validateGenericAsset(payload.asset);
     if(format==="stl")result=exportGenericAssetToSTL(payload.asset,{filename:`${base}.stl`});
