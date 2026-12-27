@@ -5,7 +5,7 @@ import {createAlgorithmRegistry} from "./algorithmSdk.js";
 import {percentileStretch,gammaCorrect,toneCurve,grayWorldWhiteBalance,histogramMatch,clahe,deltaE2000} from "../processing/toneColor.js";
 import {medianDenoise,gaussianDenoise,bilateralDenoise,waveletDenoise,nonLocalMeansDenoise,estimateNoiseSigma} from "../processing/denoise.js";
 import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorAdvanced.js";
-import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel} from "../processing/denoiseAdvanced.js";
+import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel,wavelet2DDenoise} from "../processing/denoiseAdvanced.js";
 import {gaussianPsf,motionPsf,wienerDeconvolution,richardsonLucy,unsharpMask,detectSharpeningArtifacts} from "../processing/deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "../processing/inpaintingAdvanced.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
@@ -88,3 +88,5 @@ bindAdvanced("PHR.INPAINT.HARMONIC","Harmonic inpainting","inpainting","repair",
 bindAdvanced("PHR.INPAINT.TELEA-STYLE","Telea-style inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>teleaInpaint(input.image,input.mask,parameters));
 bindAdvanced("PHR.INPAINT.NS-STYLE","Navier-Stokes-inspired inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>navierStokesInpaint(input.image,input.mask,parameters));
 bindAdvanced("PHR.INPAINT.POISSON","Poisson blending","inpainting","blending","processing/inpaintingAdvanced.js",({input,parameters})=>poissonBlend(input.source,input.target,input.mask,parameters));
+
+bindAdvanced("PHR.DENOISE.WAVELET-2D","2D Haar wavelet denoising","denoise","denoise","processing/denoiseAdvanced.js",({input,parameters})=>({data:wavelet2DDenoise(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
