@@ -128,7 +128,7 @@ export function createAssetFromImportedMesh(mesh, options = {}) {
     name: options.name || mesh.sourceName || "Imported 3D asset",
     source: { type: "import", format: mesh.format || "unknown", sourceName: mesh.sourceName || "" },
     unit: "mm",
-    metadata: { adapter: "imported-mesh-v1", originalUnit: unit.unit, unitScaleToMm: unit.scale, unitAssumed: unit.assumed, partial: mesh.partial === true }
+    metadata: { adapter: "imported-mesh-v1", originalUnit: unit.unit, unitScaleToMm: unit.scale, unitAssumed: unit.assumed, partial: mesh.partial === true, importWarnings: [...importWarnings] }
   });
 }
 
