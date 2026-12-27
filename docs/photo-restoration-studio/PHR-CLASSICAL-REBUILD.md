@@ -33,3 +33,16 @@
 
 ## Korlátok
 A jelenlegi heurisztikus detektorok jelölteket adnak, nem garantált sérülésfelismerést. A lokális interpoláció nem képes hitelesen visszaállítani nagy hiányzó részeket vagy szemantikai tartalmat. A minőségi kapu és a geometriai/alpha-megőrzés nem bizonyítja önmagában a restaurálás vizuális sikerét.
+
+
+## 2026-12-27 – hamis pozitív sérülésjelölés elleni védelem
+
+- A planner korábban visszaesett a nyers karcmaszkra, ha a komponensszűrés egyetlen jelöltet sem fogadott el. Ez megkerülhette a komponensszűrő területkorlátait, és hamis pozitív javítási jelölteket engedhetett tovább.
+- Ezt megszüntettük: a javítási maszk kizárólag a komponensszűrés eredményét használja.
+- A maszképítő külön exportálható lett célzott regressziós teszteléshez.
+- Új teszt ellenőrzi, hogy a komponensszűrő által elutasított nagy összefüggő karcjelölt nem jut tovább javításra.
+- Commitok: `9d08e1d`, `91630d1`, `c6dd23a`.
+- A módosítások után a GitHub Actions több workflow-t sorba állított; a PHR-specifikus futás eredménye ebben az ellenőrzési körben még nem igazolt. A teszt sikerét ezért nem állítjuk.
+
+### Következő fókusz
+A karc-/repedésdetektor irányérzékeny kalibrálása, majd külön impulzuszaj- és foltkezelés. A jelenlegi tesztek szintetikusak; valós fotós golden corpus nélkül nem igazolható a restaurálás vizuális minősége.
