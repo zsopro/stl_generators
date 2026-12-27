@@ -126,3 +126,20 @@ Egy szakasz csak akkor jelölhető késznek, ha az implementáció, integráció
 - A `test:mais` szintaxisellenőrzése kiterjed a `threeMFValidator.js` fájlra is.
 - A javításokat követő MAIS GitHub Actions futás (run 207) és az M09 Manufacturing Pipeline futás (run 1689) a legutóbbi ellenőrzéskor még sorban állt; sikeres eredményük még nem igazolt.
 - A külön 3D generator regression futásban M13 loft több külső kontúros tesztje továbbra is hibás (degenerált háromszög). Ez M0–M9 MAIS hatókörén kívüli, külön M13 javítási tétel; nem lett elrejtve vagy a teszt kikapcsolásával megkerülve.
+
+
+## 2026-12-27 MAIS M0–M9 véglegesítési kör
+
+- [x] A 2026-12-26-i korábbi MAIS validation run 207 sikeresen lezárult.
+- [x] A korábbi M09 Manufacturing Pipeline run 1689 sikeresen lezárult.
+- [x] 3MF ZIP olvasó átállítva a központi könyvtár rekordjaira; STORE és DEFLATE (deflate-raw) támogatás hozzáadva.
+- [x] ZIP data descriptor feldolgozás és kibontott méret/CRC ellenőrzés hozzáadva; titkosított és ZIP64 csomagok egyértelműen elutasítva.
+- [x] Anyag nélküli háromszögek elfogadása; anyaghivatkozás esetén az erőforrás és index továbbra is validált.
+- [x] Külön ZIP regressziós tesztfájl hozzáadva (STORE, DEFLATE + data descriptor, CRC-hiba, csonka ZIP).
+- [x] A MAIS CI path filter kiterjesztve az új ZIP tesztre.
+- [x] A felhasználói átvételi kérdőív kibővítve 3MF/GLB/OBJ/STL/PLY, Mesh Repair, round-trip, Bambu Studio, mobil és teljesítmény tesztpontokkal.
+- [ ] A 2026-12-27-i módosítások utáni MAIS CI futás eredményének ellenőrzése még folyamatban van.
+- [ ] Valós fájlos, böngészős és Bambu Studio teszt csak felhasználói környezetben igazolható.
+- [ ] OBJ MTL és képi textúra teljes adatmegőrzése, PLY több önálló objektumra bontása, 3D viewport selection highlight és nagy fájlos mobil teljesítményteszt még nincs igazoltan kész.
+
+**Állapot:** a ZIP-kompatibilitási és validációs fejlesztés bekerült a feature branchbe; M0–M9 teljes lezárása a friss CI és a felhasználói átvételi teszt sikeréig nem jelenthető ki.
