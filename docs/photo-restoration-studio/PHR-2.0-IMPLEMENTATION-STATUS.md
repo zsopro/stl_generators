@@ -183,3 +183,11 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 Új tesztazonosítók: QA-ORT-001–003, QA-PHOTON-001, QA-VIPS-001, QA-GMIC-001, QA-IMAGEMAGICK-001, QA-RAWSPEED-001, QA-SITK-001, QA-UPSCALER-001.
 
 **Javasolt prototípus-sorrend:** ONNX Runtime Web, Photon és OpenCV.js böngészős összevetése; libvips/sharp backend benchmark; a többi eszköz feladatspecifikus vizsgálata. A dokumentáció frissítése nem módosítja a korábbi implementációs készültségi százalékokat.
+
+
+## 15. Teljes algoritmus- és technológiai felülvizsgálat – 2026-12-27
+- **Dokumentációs feladat:** KÉSZ – új `PHR-2.0-ALGORITHM-REVIEW.md` létrehozva, commit: `99232535b557ac287ffa5a48fa13bd1b457360c9`.
+- **Tartalom:** a tervben felsorolt algoritmuscsaládok, korábbi kutatási jelöltek, adatbázisok, modellek és futtatókönyvtárak modernitás, szerep és redundancia szerint besorolva.
+- **Implementációs státusz:** változatlan. A dokumentum elkészülte nem jelenti az algoritmusok vagy könyvtárak beépítését, és nem igazolja a PHR-00–27 kódszintű teljes auditját.
+- **Döntési elv:** képességet nem törlünk; az általános UI-ból kivesszük a redundáns primitíveket, belső építőelemként vagy speciális/tartalék algoritmusként megtartjuk őket. Modern módszer csak benchmarkkal válthat alapértelmezetté.
+- **Következő lépés:** kódszintű leltár, Golden Corpus, majd azonos környezetű összehasonlító prototípus-benchmark.
