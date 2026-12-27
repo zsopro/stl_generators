@@ -191,3 +191,15 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - **Implementációs státusz:** változatlan. A dokumentum elkészülte nem jelenti az algoritmusok vagy könyvtárak beépítését, és nem igazolja a PHR-00–27 kódszintű teljes auditját.
 - **Döntési elv:** képességet nem törlünk; az általános UI-ból kivesszük a redundáns primitíveket, belső építőelemként vagy speciális/tartalék algoritmusként megtartjuk őket. Modern módszer csak benchmarkkal válthat alapértelmezetté.
 - **Következő lépés:** kódszintű leltár, Golden Corpus, majd azonos környezetű összehasonlító prototípus-benchmark.
+
+
+## PHR-00–PHR-27 kódszintű audit – 2026-12-27
+
+- **Auditdokumentum:** [PHR-00-27-CODE-AUDIT.md](./PHR-00-27-CODE-AUDIT.md)
+- **Audit commit:** `49d9adf43c4b8f124e674c2693dda0167ffa5137`
+- **Vizsgált commit:** `2242d7604fa1b21165b5ed7682d465f23e35245a`
+- A PHR-00–27 specifikáció, a forrásmodulok, UI, Worker, tesztfájlok, package script és GitHub Actions workflow kódszintű leltára elkészült.
+- A PHR-00–27 nem tekinthető teljesen késznek: több szakasz csak részleges, különösen a szemantikai arc-/objektumvédelem, a valós restaurálási minőségkapu, a fő pipeline integráció, a patch repair, a valódi Golden Corpus és a böngészős/mobil elfogadás.
+- Kritikus auditmegállapítások: két párhuzamos pipeline; a fő A/B/C quality gate csak vászonméretet igazol; a denoise/tone/sharpen a javítási maszkon kívül is módosít; a toneEnhance default ellentmond a PHR-27 dokumentált döntésének; az A/B/C különbség jelentős része globális képmanipulációból ered.
+- **CI:** a korábbi PHR workflow `55dca9a` commiton sikeres volt (run #53), de az audit commiton a PHR workflow nem indult el, ezért aktuális CI státusz: NEM IGAZOLT.
+- Ez a kódaudit nem módosította a restauráló algoritmusokat. A következő fejlesztési kapu a P0 minőségi blokkolók és a canonical pipeline rendezése, majd a benchmark.
