@@ -21,7 +21,7 @@ function regionError(a,b,mask,reference){
 }
 export function evaluateQuality(source,result,options={}){
  assertImage(source);assertImage(result);
- const damageMask=pixelMask(options.damageMask,source,"damageMask");
+ if(source.width!==result.width||source.height!==result.height)return Object.freeze({accepted:false,preservationPassed:false,repairQualityMeasured:false,repairImproved:null,acceptedForExport:false,preservation:{accepted:false,reasons:["canvas-mismatch"]},repair:{measured:false,beforeMae:null,afterMae:null,improved:null,damagePixels:null},collateral:{measured:false,meanAbsoluteDelta:null,passed:false},score:null,reasons:["canvas-mismatch"],limitations:["A kimeneti vászon mérete eltér a forrástól."]});\n const damageMask=pixelMask(options.damageMask,source,"damageMask");
  const protectedMask=pixelMask(options.protectedMask,source,"protectedMask");
  const reference=options.referenceImage||null;
  if(reference)assertImage(reference);
