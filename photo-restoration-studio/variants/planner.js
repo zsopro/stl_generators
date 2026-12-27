@@ -72,7 +72,8 @@ export function createVariants(source,options={}){
     const repairedPixels=repair?.accepted?(repair.reconstructedPixels??(repair.uncertainty?repair.uncertainty.data.reduce((n,v,p)=>n+(candidateMask.data[p]>0&&v<255?1:0),0):0)):0;
     image=restoreProtected(source,image,protectedMask);
     const quality=evaluateQuality(source,image,{protectedMask,damageMask:candidateMask,referenceImage:options.referenceImage||null,maxCollateralMae:options.maxCollateralMae??8});
-    const changedPixels=countChangedPixels(source,image);\n    const operationMetrics={repairChangedPixels:repair?.accepted?countChangedPixels(source,repair.image):0,detailChangedPixels:0,toneChangedPixels:0,colorChangedPixels:0};
+    const changedPixels=countChangedPixels(source,image);
+    const operationMetrics={repairChangedPixels:repair?.accepted?countChangedPixels(source,repair.image):0,detailChangedPixels:0,toneChangedPixels:0,colorChangedPixels:0};
     return {
       id:profile.id,label:profile.label,description:profile.description,image,quality,
       confidence:confidenceMap(source,image),accepted:quality.accepted,
