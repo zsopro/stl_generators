@@ -31,7 +31,7 @@ test("DXF R2000 entities become editable SVG paths and text",()=>{
  assert.equal(result.entityCount,6);
  assert.match(result.svg,/<path[^>]+data-dxf-layer="CUT"/);
  assert.match(result.svg,/<text[^>]*>Laser<\/text>/);
- assert.match(result.svg,/data-dxf-hatch-boundary/);
+ assert.match(result.svg,/data-dxf-hatch="solid"/);
  assert.match(result.svg,/data-dxf-block="MARK"/);
  assert.match(result.svg,/A[\d.]+ [\d.]+ 0/);
  assert.ok(result.warnings.some(w=>w.code==="DXF_ENTITY_UNSUPPORTED")===false);
@@ -54,8 +54,8 @@ test("reports unsupported hatch edge boundaries instead of silently dropping the
 });
 
 test("does not guess missing or unitless DXF drawing units",()=>{
- const unitless=dxf.replace("$INSUNITS\\n70\\n4","$INSUNITS\\n70\\n0");
+ const unitless=dxf.replace("$INSUNITS\n70\n4","$INSUNITS\n70\n0");
  assert.throws(()=>convertDxfToSvg(unitless),/nem támogatott/);
- const missing=dxf.replace("$INSUNITS\\n70\\n4\\n","");
+ const missing=dxf.replace("$INSUNITS\n70\n4\n","");
  assert.throws(()=>convertDxfToSvg(missing),/nem támogatott/);
 });
