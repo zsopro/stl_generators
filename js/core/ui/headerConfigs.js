@@ -79,7 +79,9 @@ export const platformHeaderConfigs = Object.freeze({
     brandLabel: "STL Generators – Műhely megnyitása",
     backLabel: "Kép",
     backHref: "./category.html?category=image",
-    backClass: "top-back"
+    backClass: "top-back",
+    adminLabel: "Admin",
+    adminHref: "./admin/diagnostic-validation.html"
   },
   parametric3d: {
     headerClass: "topbar studio-site-header",
