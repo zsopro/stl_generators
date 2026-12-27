@@ -53,8 +53,51 @@ function objects(){
 function toEntity(o,layers,issues){const layer=layerFor(o);layers.set(layer.name,layer);const add=(type,body)=>entity(type,layer.name,body);
  if(o.type==="text")return add("TEXT",pair(100,"AcDbText")+pair(10,n(o.x))+pair(20,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(30,0)+pair(40,n(Math.max(.1,Number(o.fontSize)||12)))+pair(1,esc(o.text))+pair(50,-(Number(o.rotation)||0))+pair(7,"STANDARD")+pair(72,o.textAnchor==="middle"?1:o.textAnchor==="end"?2:0)+pair(73,0)+pair(11,n(o.x))+pair(21,ny(o.y+(Number(o.fontSize)||12),layers.heightMm))+pair(31,0));
  if(o.type==="image"){issues.push({severity:"blocking",code:"SVG_IMAGE_UNSUPPORTED",element:"image",message:"A beágyazott raszterkép nem alakítható át vektoros DXF-entitássá.",action:"Távolítsd el a képet, vagy előbb vektorizáld."});return "";}
- if(o.type==="compoundPath"){let out="";for(const ring of o.rings||[]){const pts=flatten(ring.points||[],true);if(pts.length<2)continue;let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,1)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));out+=add("LWPOLYLINE",body);}return out;}
- if(["polyline","polygon","bezier","freehand"].includes(o.type)){const closePath=!!o.closed||o.type==="polygon"||((o.fill&&o.fill!=="none")&&(o.points||[]).length>=3);const pts=flatten(o.points||[],closePath);if(pts.length<2)return "";let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,closePath?1:0)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));return add("LWPOLYLINE",body);}
+ if(o.type==="compoundPath"){
+  const rings=(o.rings||[]).filter(r=>Array.isArray(r.points)&&r.points.length>=3);
+  let out="";
+  if(o.fill&&o.fill!=="none"&&rings.length){
+   const fillLayer=layerFor({fill:o.fill,stroke:o.fill});layers.set(fillLayer.name,fillLayer);
+   let hatch=pair(100,"AcDbHatch")+pair(10,0)+pair(20,0)+pair(30,0)+pair(210,0)+pair(220,0)+pair(230,1)+pair(2,"SOLID")+pair(70,1)+pair(71,0)+pair(91,rings.length);
+   for(const ring of rings){const pts=flatten(ring.points,true);hatch+=pair(92,ring.role==="hole"?2:3)+pair(72,0)+pair(73,1)+pair(93,pts.length);for(const p of pts)hatch+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));hatch+=pair(97,0);}
+   hatch+=pair(75,0)+pair(76,1)+pair(98,0);out+=entity("HATCH",fillLayer.name,hatch);
+  }
+  for(const ring of rings){const pts=flatten(ring.points,true);if(pts.length<2)continue;let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,1)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));out+=add("LWPOLYLINE",body);}
+  return out;
+ }
+ if(["polyline","polygon","bezier","freehand"].includes(o.type)){
+  const closePath=!!o.closed||o.type==="polygon"||((o.fill&&o.fill!=="none")&&(o.points||[]).length>=3),points=o.points||[];
+  if(points.length<2)return "";
+  let out="";
+  if(o.fill&&o.fill!=="none"&&closePath){
+   const fillLayer=layerFor({fill:o.fill,stroke:o.fill});layers.set(fillLayer.name,fillLayer);
+   const pts=flatten(points,true);let hatch=pair(100,"AcDbHatch")+pair(10,0)+pair(20,0)+pair(30,0)+pair(210,0)+pair(220,0)+pair(230,1)+pair(2,"SOLID")+pair(70,1)+pair(71,0)+pair(91,1)+pair(92,3)+pair(72,0)+pair(73,1)+pair(93,pts.length);
+   for(const p of pts)hatch+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));
+   hatch+=pair(97,0)+pair(75,0)+pair(76,1)+pair(98,0);out+=entity("HATCH",fillLayer.name,hatch);
+  }
+  const hasCurves=points.some((p,i)=>p.out||points[(i+1)%points.length]?.in);
+  if(hasCurves){
+   const segments=closePath?points.length:points.length-1;
+   for(let i=0;i<segments;i++){
+    const a=points[i],b=points[(i+1)%points.length],p0={x:a.x,y:a.y},p3={x:b.x,y:b.y};
+    if(a.out||b.in){
+     const p1=a.out||p0,p2=b.in||p3,controls=[p0,p1,p2,p3];
+     let body=pair(100,"AcDbSpline")+pair(70,8)+pair(71,3)+pair(72,8)+pair(73,4)+pair(74,0);
+     for(const knot of [0,0,0,0,1,1,1,1])body+=pair(40,knot);
+     for(const p of controls)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm))+pair(30,0);
+     out+=add("SPLINE",body);
+    }else{
+     const body=pair(100,"AcDbLine")+pair(10,n(p0.x))+pair(20,ny(p0.y,layers.heightMm))+pair(30,0)+pair(11,n(p3.x))+pair(21,ny(p3.y,layers.heightMm))+pair(31,0);
+     out+=add("LINE",body);
+    }
+   }
+   return out;
+  }
+  const pts=flatten(points,closePath);if(pts.length<2)return "";
+  let body=pair(100,"AcDbPolyline")+pair(90,pts.length)+pair(70,closePath?1:0)+pair(38,0)+pair(370,Math.min(211,Math.max(0,Math.round((Number(o.strokeWidth)||.5)*100))));
+  for(const p of pts)body+=pair(10,n(p.x))+pair(20,ny(p.y,layers.heightMm));
+  return out+add("LWPOLYLINE",body);
+ }
  issues.push({severity:"blocking",code:"DXF_ENTITY_UNSUPPORTED",element:o.type||"unknown",message:"A geometria nem rendelhető támogatott DXF-entitáshoz.",action:"Ellenőrizd vagy alakítsd át az érintett SVG-objektumot."});return "";
 }
 export function analyzeSvgForDxf(source){const parsed=parseSvgToVectorObjects(source,{layerId:"svg"});const elements=[...String(source).matchAll(/<([a-zA-Z][\w:-]*)\b/g)].map(m=>m[1]).filter(x=>!["svg","g","defs","title","desc","metadata","style"].includes(x));const counts={};for(const o of parsed.objects)counts[o.type]=(counts[o.type]||0)+1;const ids=[...String(source).matchAll(/<([\w:-]+)\b[^>]*\bid=["']([^"']+)["']/g)].map(m=>({tag:m[1],id:m[2]}));const warningDetails=parsed.warnings.map(message=>{let element="SVG";if(message.includes("Nem támogatott SVG elem:"))element=message.split(":").at(-1).trim();else if(/kép|image/i.test(message))element="image";else if(message.includes("transzformáció"))element="transform";const id=ids.find(item=>item.tag===element)?.id||null;return{code:/kép|image/i.test(message)?"SVG_IMAGE_UNSUPPORTED":"SVG_FEATURE_NOT_PRESERVED",element,id,message};}).concat(parsed.objects.filter(o=>o.type==="image").map(()=>({code:"SVG_IMAGE_UNSUPPORTED",element:"image",id:ids.find(item=>item.tag==="image")?.id||null,message:"A beágyazott raszterkép nem exportálható vektoros DXF-entitásként."})),parsed.objects.filter(o=>o.type!=="image"&&((o.fill==="none"&&o.stroke==="none")||(o.opacity??1)<=0)).map(o=>({code:"SVG_INVISIBLE_OBJECT",element:o.type,id:null,message:"A forrás SVG-ben ez az objektum nem látható, de DXF-geometriaként megjelenne."})));const reviewWarnings=parsed.objects.flatMap(o=>{const warnings=[];const hasFillArea=o.type==="compoundPath"||!!o.closed||o.type==="polygon"||(["polyline","bezier","freehand"].includes(o.type)&&(o.points?.length||0)>=3);if(hasFillArea&&o.fill&&o.fill!=="none")warnings.push({severity:"review",code:"SVG_FILL_TO_OUTLINE",element:o.type,message:"A kitöltött SVG-objektum DXF-ben csak kontúrként jelenik meg; a kitöltés és a kitöltési szabály nem marad meg.",action:"Csak akkor folytasd, ha a kontúrként történő export megfelel a célodnak."});const alphaLost=[o.fill,o.stroke].some(color=>/^#[\da-f]{8}$/i.test(String(color||""))&&parseInt(String(color).slice(7,9),16)<255);if(alphaLost||(o.opacity??1)<.999||(o.fillOpacity??1)<.999||(o.strokeOpacity??1)<.999)warnings.push({severity:"review",code:"SVG_TRANSPARENCY_LOSS",element:o.type,message:"Az SVG átlátszósága nem őrizhető meg az R2000 DXF-exportban.",action:"Folytasd csak akkor, ha az objektumok teljesen fedőként való megjelenése elfogadható."});if(o.type==="text"&&(o.fontFamily||o.fontWeight!=="normal"||o.fontStyle!=="normal"||o.dominantBaseline!=="alphabetic"))warnings.push({severity:"review",code:"SVG_TEXT_STYLE_FALLBACK",element:"text",message:"A DXF TEXT entitás STANDARD betűstílust használ; a forrás betűtípusa, vastagsága, dőlt stílusa vagy alapvonal-igazítása eltérhet.",action:"Ellenőrizd a szöveg megjelenését a cél CAD-programban."});return warnings;});return{widthMm:parsed.width,heightMm:parsed.height,objectCount:parsed.objects.length,counts,elements,ids,warnings:parsed.warnings,warningDetails,reviewWarnings,sourceBoundsMm:geometryBounds(parsed.objects,parsed.height),objects:parsed.objects};}
@@ -93,7 +136,7 @@ export function validateDxf(content,analysis){
   else if(current)current.pairs.push(pairValue);
  }
  const layerNames=new Set(["0"]);for(let i=0;i<pairs.length;i++){if(pairs[i][0]==="0"&&pairs[i][1]==="LAYER"){for(let j=i+1;j<pairs.length&&pairs[j][0]!=="0";j++)if(pairs[j][0]==="2")layerNames.add(pairs[j][1]);}}
- const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE"]);
+ const supported=new Set(["LWPOLYLINE","TEXT","LINE","CIRCLE","ARC","SPLINE","HATCH"]);
  const outputPoints=[];
  for(const item of entities){
   if(!supported.has(item.type))continue;
@@ -106,6 +149,16 @@ export function validateDxf(content,analysis){
    if(!Number.isInteger(declared)||declared<2||xs.length!==declared||ys.length!==declared)issues.push({severity:"blocking",code:"DXF_POLYLINE_VERTEX_COUNT",element:item.type,message:"A polivonal deklarált pontszáma nem egyezik a tényleges koordinátapárokkal."});
    if(!get(100).includes("AcDbPolyline"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbPolyline altípusjelölő."});
    for(let i=0;i<Math.min(xs.length,ys.length);i++){if(!finite(xs[i])||!finite(ys[i]))issues.push({severity:"blocking",code:"DXF_COORDINATE_INVALID",element:item.type,message:"A polivonal nem véges koordinátát tartalmaz."});else outputPoints.push({x:xs[i]*MM_PER_INCH,y:analysis.heightMm-ys[i]*MM_PER_INCH});}
+  }else if(item.type==="SPLINE"){
+   const degree=Number(get(71)[0]),knots=get(40).map(Number),xs=get(10).map(Number),ys=get(20).map(Number);
+   if(degree!==3||xs.length!==4||ys.length!==4||knots.length!==8||!xs.every(finite)||!ys.every(finite)||!knots.every(finite))issues.push({severity:"blocking",code:"DXF_SPLINE_INVALID",element:item.type,message:"A DXF SPLINE csak érvényes köbös Bézier-kontrollpontokkal fogadható el."});
+   else{const sampled=flattenCubicBezier({x:xs[0]*MM_PER_INCH,y:analysis.heightMm-ys[0]*MM_PER_INCH},{x:xs[1]*MM_PER_INCH,y:analysis.heightMm-ys[1]*MM_PER_INCH},{x:xs[2]*MM_PER_INCH,y:analysis.heightMm-ys[2]*MM_PER_INCH},{x:xs[3]*MM_PER_INCH,y:analysis.heightMm-ys[3]*MM_PER_INCH},{linear:.02});outputPoints.push(...sampled);}
+   if(!get(100).includes("AcDbSpline"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbSpline altípusjelölő."});
+  }else if(item.type==="HATCH"){
+   const xs=get(10).map(Number),ys=get(20).map(Number);
+   if(xs.length<3||xs.length!==ys.length||!xs.every(finite)||!ys.every(finite))issues.push({severity:"blocking",code:"DXF_HATCH_BOUNDARY_INVALID",element:item.type,message:"A HATCH polivonalas határkontúrja hibás vagy hiányos."});
+   else for(let i=0;i<xs.length;i++)outputPoints.push({x:xs[i]*MM_PER_INCH,y:analysis.heightMm-ys[i]*MM_PER_INCH});
+   if(!get(100).includes("AcDbHatch"))issues.push({severity:"blocking",code:"DXF_SUBCLASS_MARKERS",element:item.type,message:"Hiányzik az AcDbHatch altípusjelölő."});
   }else if(item.type==="TEXT"){
    const xx=Number(get(10)[0]),yy=Number(get(20)[0]),height=Number(get(40)[0]);
    if(!finite(xx)||!finite(yy)||!finite(height)||height<=0||!get(1).length)issues.push({severity:"blocking",code:"DXF_TEXT_INVALID",element:item.type,message:"A DXF szövegelem koordinátája, magassága vagy tartalma hibás."});
