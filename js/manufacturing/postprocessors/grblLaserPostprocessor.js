@@ -8,9 +8,8 @@ function validateInputs({job,document,toolpaths,machineProfile,sMax}){
  if(job?.process!=="laser")throw new TypeError("GRBL postprocessor accepts laser jobs only.");
  if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("An explicit GRBL S maximum in [1, 1000000] is required; controller defaults are never guessed.");
  if(machineProfile?.type!=="laser")throw new TypeError("A normalized laser machine profile is required.");
- if(!Array.isArray(document?.objects)||!Array.isArray(toolpaths?.paths))throw new TypeError("Vector document and generated toolpaths are required.");
- if(!toolpaths.paths.length)throw new Error("GRBL postprocessor refuses an empty toolpath program.");
- if(toolpaths.rasters?.length)throw new Error("GRBL vector postprocessor cannot encode raster image payloads; use a raster-capable controller adapter.");
+ if(!Array.isArray(document?.objects)||!Array.isArray(toolpaths?.paths)||!Array.isArray(toolpaths?.rasters||[]))throw new TypeError("Vector document and generated toolpaths are required.");
+ if(!toolpaths.paths.length&&!toolpaths.rasters?.length)throw new Error("GRBL postprocessor refuses an empty toolpath program.");
  const objects=new Map(document.objects.map(item=>[item.id,item]));
  const operations=new Map();
  for(const op of job.operations||[])for(const id of op.objectIds||[])operations.set(id,op.settings||{});
@@ -27,6 +26,21 @@ function validateInputs({job,document,toolpaths,machineProfile,sMax}){
    if(path.pass>Math.min(operation.passes||1,machineProfile.maxPasses))errors.push("Pass count exceeds the machine profile for "+path.objectId+".");
   }
   for(const p of path.points||[])if(finite(p.x)&&finite(p.y)&&(p.x<0||p.y<0||p.x>machineProfile.workAreaMm.width||p.y>machineProfile.workAreaMm.height))errors.push("Toolpath exceeds the machine work area.");
+ }
+ for(const raster of toolpaths.rasters||[]){
+  const object=objects.get(raster.objectId),operation={...(object?.operation||{}),...(operations.get(raster.objectId)||{})};
+  const width=Number(raster.width),height=Number(raster.height),pixels=raster.pixels??raster.data;
+  if(!object)errors.push("Missing source object for raster "+raster.objectId+".");
+  if(operation.mode!=="image")errors.push("Raster toolpath requires image operation mode for "+raster.objectId+".");
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>40000000)errors.push("Invalid raster pixel dimensions for "+raster.objectId+".");
+  if(!pixels||(!ArrayBuffer.isView(pixels)&&!Array.isArray(pixels))||(pixels.length!==width*height&&pixels.length!==width*height*4))errors.push("Raster pixels must contain one grayscale or four RGBA channels per pixel.");
+  const x=Number(raster.x),y=Number(raster.y),w=Number(raster.w),h=Number(raster.h),speed=Number(raster.speed??operation.speed),power=Number(raster.power??operation.power);
+  if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)errors.push("Raster physical bounds must be finite and positive.");
+  if(!Number.isFinite(speed)||speed<1||speed>machineProfile.maxSpeedMmPerMin)errors.push("Raster speed exceeds the machine profile.");
+  if(!Number.isFinite(power)||power<0||power>machineProfile.maxPowerPercent)errors.push("Raster power exceeds the machine profile.");
+  if(Number(raster.passes??operation.passes??1)>machineProfile.maxPasses)errors.push("Raster pass count exceeds the machine profile.");
+  if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(w)&&Number.isFinite(h)&&(x<0||y<0||x+w>machineProfile.workAreaMm.width||y+h>machineProfile.workAreaMm.height))errors.push("Raster exceeds the machine work area.");
+  if(!["both","horizontal","vertical"].includes(raster.direction??operation.direction??"both"))errors.push("Raster scan direction is unsupported.");
  }
  if(errors.length)throw new Error("GRBL postprocessor blocked: "+[...new Set(errors)].join(" "));
 }
