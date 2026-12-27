@@ -87,5 +87,12 @@ initializePlatformHeader("photoRestoration");
   </section>
   <footer class="prs-footer">Az eredeti fénykép megőrzése, a kompozíció védelme és az ellenőrizhető feldolgozás a rendszer alapkövetelménye.</footer>
 </main>
+<script>
+/* Visible diagnostics for module boot and native mobile file-picker handoff. */
+window.__phrBootState={controllerReady:false,lastError:null};
+window.addEventListener("error",e=>{window.__phrBootState.lastError=e.message||"JavaScript betöltési hiba";const s=document.getElementById("processingStatus");if(s)s.textContent="A szerkesztő JavaScript-modulja hibázott: "+window.__phrBootState.lastError;});
+window.addEventListener("unhandledrejection",e=>{window.__phrBootState.lastError=e.reason?.message||String(e.reason||"Ismeretlen modulhiba");const s=document.getElementById("processingStatus");if(s)s.textContent="A szerkesztő indítása nem sikerült: "+window.__phrBootState.lastError;});
+document.getElementById("photoFile").addEventListener("change",e=>{const f=e.currentTarget.files?.[0];if(!f)return;const n=document.getElementById("photoFileName");if(n)n.textContent=(f.name||"Kiválasztott kép")+" · fájl átvéve, dekódolásra vár";if(!window.__phrBootState.controllerReady){const s=document.getElementById("processingStatus");if(s)s.textContent="Hiba: a képkezelő modul nem indult el. "+(window.__phrBootState.lastError||"Modulbetöltési hiba vagy hiányzó függőség.");}});
+</script>
 <script type="module" src="./ui/controller.js"></script>
 </body></html>
