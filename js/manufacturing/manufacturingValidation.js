@@ -60,6 +60,23 @@ export function validateManufacturingPackage({job,machineProfile,materialProfile
           measured.bounds.x+measured.bounds.w>machineProfile.workAreaMm.width||
           measured.bounds.y+measured.bounds.h>machineProfile.workAreaMm.height))
           errors.push(issue("toolpath.out-of-bounds","A lézeres útvonal kilóg a gép munkaterületéről."));
+        const sourceObjects=new Map(document.objects.map(object=>[object.id,object]));
+        const rasterPowerLimit=Math.min(machineProfile?.maxPowerPercent??100,materialProfile?.maxPowerPercent??100);
+        for(const raster of toolpaths.rasters||[]){
+          const object=sourceObjects.get(raster.objectId);
+          if(!object){errors.push(issue("laser.raster-object-missing","A raszter nem létező forrásobjektumra hivatkozik.","error",raster.objectId));continue;}
+          const operationRecord=normalizedJob.operations.find(operation=>operation.objectIds.includes(raster.objectId));
+          const operation=validateOperation({...object.operation,...(operationRecord?.settings||{})});
+          if(!operation.valid){errors.push(...operation.errors.map(message=>issue("laser.raster-operation-invalid",message,"error",raster.objectId)));continue;}
+          const speed=Number(raster.speed??operation.operation.speed),power=Number(raster.power??operation.operation.power),passes=Number(raster.passes??operation.operation.passes);
+          if(!Number.isFinite(speed)||speed<1||speed>machineProfile.maxSpeedMmPerMin)errors.push(issue("laser.raster-speed-limit","A raszter sebessége meghaladja a gépprofil korlátját.","error",raster.objectId));
+          if(!Number.isFinite(power)||power<0||power>rasterPowerLimit)errors.push(issue("laser.raster-power-limit","A raszter teljesítménye meghaladja a gép vagy az anyagprofil korlátját.","error",raster.objectId));
+          if(!Number.isInteger(passes)||passes<1||passes>machineProfile.maxPasses)errors.push(issue("laser.raster-pass-limit","A raszter menetszáma meghaladja a gépprofil korlátját.","error",raster.objectId));
+          if([raster.x,raster.y,raster.w,raster.h].every(Number.isFinite)&&(raster.x<0||raster.y<0||raster.w<=0||raster.h<=0||raster.x+raster.w>machineProfile.workAreaMm.width||raster.y+raster.h>machineProfile.workAreaMm.height))
+            errors.push(issue("laser.raster-out-of-bounds","A raszter kilóg a gép munkaterületéről.","error",raster.objectId));
+          if(!Number.isInteger(raster.width)||!Number.isInteger(raster.height)||raster.width<1||raster.height<1||raster.width*raster.height>40000000)
+            errors.push(issue("laser.raster-dimensions","A raszter képmérete érvénytelen vagy túl nagy.","error",raster.objectId));
+        }
       }
     }
   } else {
