@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DXF → SVG konverter</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.dxf-workspace{max-width:1180px;margin:2rem auto;padding:1rem;display:grid;gap:1rem}
+.dxf-panel{background:var(--panel,#fff);border:1px solid var(--border,#d8dee8);border-radius:14px;padding:1rem}
+.dxf-toolbar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.dxf-preview{min-height:320px;background:repeating-conic-gradient(#eef1f6 0 25%,#fff 0 50%) 50%/24px 24px;border-radius:10px;display:grid;place-items:center;overflow:auto}
+.dxf-preview img{max-width:100%;max-height:620px;object-fit:contain}
+.dxf-status{white-space:pre-wrap;overflow-wrap:anywhere}
+.dxf-warnings{color:#9a5b00}
+.dxf-button{padding:.65rem 1rem;border-radius:9px;border:1px solid #64748b;background:#172554;color:#fff;cursor:pointer}
+.dxf-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.dxf-workspace{margin:.5rem auto;padding:.5rem}.dxf-preview{min-height:220px}}
+</style>
+</head>
+<body>
+<main class="dxf-workspace">
+<header><h1>DXF → SVG konverter</h1><p>ASCII DXF rajz importálása, mm-re normalizálás, előnézet és szerkeszthető SVG export.</p></header>
+<section class="dxf-panel">
+<div class="dxf-toolbar">
+<label for="dxfFile">DXF fájl</label><input id="dxfFile" type="file" accept=".dxf,application/dxf,text/plain">
+<button id="convertDxf" class="dxf-button" type="button" disabled>Konvertálás</button>
+<button id="downloadSvg" class="dxf-button" type="button" disabled>SVG letöltése</button>
+</div>
+<p id="dxfStatus" class="dxf-status" role="status" aria-live="polite">Válassz ki egy ASCII DXF fájlt.</p>
+<p id="dxfWarnings" class="dxf-status dxf-warnings"></p>
+</section>
+<section class="dxf-panel">
+<h2>Előnézet</h2><div id="dxfPreview" class="dxf-preview"><span>Az SVG előnézete itt jelenik meg.</span></div>
+</section>
+</main>
+<script type="module" src="js/conversion/dxfToSvgStudio.js"></script>
+</body></html>
