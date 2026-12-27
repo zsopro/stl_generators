@@ -1,6 +1,6 @@
 /** Explicit, per-run consent gate for external AI image processing. */
 export function requireExternalAiConsent(consent){
- if(consent!==true)throw new Error("Külső AI-feldolgozás csak külön, kifejezett engedéllyel indítható.");
+ if(consent!==true)throw new Error("Külső AI-feldolgozáshoz külön, kifejezett engedély szükséges.");
  return Object.freeze({granted:true,scope:"single-restoration-run",grantedAt:new Date().toISOString()});
 }
 export function createAiDisclosure({provider="configured AI provider",retention="provider-defined"}={}){
