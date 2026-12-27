@@ -80,3 +80,51 @@ test("OpenAI server route sends minimized QAE evidence through Responses structu
     if (oldModel === undefined) delete process.env.OPENAI_QAE_MODEL; else process.env.OPENAI_QAE_MODEL = oldModel;
   }
 });
+
+
+test("OpenAI server route rejects claims that cite unknown finding IDs", async () => {
+  const oldKey = process.env.OPENAI_API_KEY, oldModel = process.env.OPENAI_QAE_MODEL, oldFetch = globalThis.fetch;
+  process.env.OPENAI_API_KEY = "server-test-key";
+  process.env.OPENAI_QAE_MODEL = "test-model";
+  globalThis.fetch = async () => response(200, {
+    status: "completed",
+    output_text: JSON.stringify({ summary: "Ellenőrzés.", claims: [{
+      type: "fact", text: "Nem bizonyított.", evidenceFindingIds: ["missing-id"], confidence: 1, uncertainty: null
+    }] })
+  });
+  try {
+    const res = fakeRes();
+    await interpretHandler({ method: "POST", body: { assessment: {
+      assessmentId: "a1", findings: [{ id: "edge-1", severity: "high", message: "Nyitott él" }]
+    } } }, res);
+    assert.equal(res.code, 502);
+    assert.match(res.payload.error, /evidence contract/);
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = oldKey;
+    if (oldModel === undefined) delete process.env.OPENAI_QAE_MODEL; else process.env.OPENAI_QAE_MODEL = oldModel;
+  }
+});
+
+test("OpenAI server route rejects duplicate finding IDs and oversized evidence", async () => {
+  const key = process.env.OPENAI_API_KEY, model = process.env.OPENAI_QAE_MODEL;
+  process.env.OPENAI_API_KEY = "server-test-key";
+  process.env.OPENAI_QAE_MODEL = "test-model";
+  try {
+    const duplicate = fakeRes();
+    await interpretHandler({ method: "POST", body: { assessment: {
+      assessmentId: "a1", findings: [
+        { id: "edge-1", message: "A" }, { id: "edge-1", message: "B" }
+      ]
+    } } }, duplicate);
+    assert.equal(duplicate.code, 400);
+    const oversized = fakeRes();
+    await interpretHandler({ method: "POST", body: { assessment: {
+      assessmentId: "a1", findings: [{ id: "edge-1", message: "x".repeat(50000) }]
+    } } }, oversized);
+    assert.equal(oversized.code, 400);
+  } finally {
+    if (key === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = key;
+    if (model === undefined) delete process.env.OPENAI_QAE_MODEL; else process.env.OPENAI_QAE_MODEL = model;
+  }
+});
