@@ -57,7 +57,6 @@ async function handlePhotoSelection(e){
  try{await load(selected);if(token!==selectionToken)return;pendingFile=null;}
  catch(err){if(token!==selectionToken)return;pendingFile=null;source=null;file=null;last=null;setBusy(false);$("photoFileName").textContent="A kép nem tölthető be.";status.textContent="A kép betöltése sikertelen: "+(err?.message||"ismeretlen hiba");log(status.textContent,"error");}
 }
-$("photoFile").addEventListener("input",handlePhotoSelection);
 $("photoFile").addEventListener("change",handlePhotoSelection);
 $("photoFile").addEventListener("cancel",()=>{if(!source)status.textContent="Nem választottál ki fényképet.";});
 
@@ -71,6 +70,7 @@ overlay.addEventListener("pointerdown",e=>{if(!protectMode||!source)return;const
 overlay.addEventListener("pointerup",e=>{if(!dragStart||!protectionMask)return;const r=overlay.getBoundingClientRect(),x=Math.max(0,Math.min(source.width-1,Math.floor((e.clientX-r.left)*source.width/r.width))),y=Math.max(0,Math.min(source.height-1,Math.floor((e.clientY-r.top)*source.height/r.height))),x0=Math.min(x,dragStart.x),x1=Math.max(x,dragStart.x),y0=Math.min(y,dragStart.y),y1=Math.max(y,dragStart.y);for(let yy=y0;yy<=y1;yy++)protectionMask.data.fill(255,yy*source.width+x0,yy*source.width+x1+1);protectedRects.push({x:x0,y:y0,width:x1-x0+1,height:y1-y0+1});dragStart=null;drawProtection();$("protectionStatus").textContent="Védett terület kijelölve. A kijelölt pixelek nem módosíthatók.";});
 window.addEventListener("resize",()=>{layoutProtection();layoutColor();});
 window.addEventListener("pagehide",()=>{worker?.terminate();});
+window.__phrBootState=window.__phrBootState||{};window.__phrBootState.controllerReady=true;window.__phrBootState.lastError=null;
 
 function ensureColorMask(name){if(!colorMasks[name])colorMasks[name]={width:source.width,height:source.height,data:new Uint8Array(source.width*source.height)};return colorMasks[name];}
 function paintColor(e){if(!colorMaskMode||!source)return;const r=colorOverlay.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*source.width/r.width),y=Math.round((e.clientY-r.top)*source.height/r.height),radius=Math.max(1,Math.round(Number($("colorBrushSize").value)*source.width/r.width/2)),name=$("colorClass").value,mask=ensureColorMask(name);for(let yy=Math.max(0,y-radius);yy<=Math.min(source.height-1,y+radius);yy++)for(let xx=Math.max(0,x-radius);xx<=Math.min(source.width-1,x+radius);xx++)if((xx-x)**2+(yy-y)**2<=radius**2)mask.data[yy*source.width+xx]=255;drawColorMasks();$("colorMaskStatus").textContent="Kézi színmaszk: "+Object.entries(colorMasks).filter(([,m])=>m).map(([k,m])=>k+" "+m.data.reduce((n,v)=>n+(v>0),0)+" px").join(" · ");}
