@@ -23,6 +23,7 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 
 
 ## Exportált toolpath visszaolvasásos ellenőrzése
+- A Manufacturing preflight a raszter objektumhivatkozását, pixelméretét, anyag- és gépprofil szerinti teljesítményét, sebességét, menetszámát és fizikai munkaterületét is ellenőrzi; a GRBL postprocessor ezután a dinamikus mód deklarációját és a dekódolt 8 bites pixelpuffert ismét validálja.
 - `js/manufacturing/toolpathArtifactValidator.js` a ténylegesen exportált JSON-t (szöveg, Blob vagy már parse-olt objektum) visszaolvassa és validálja.
 - Ellenőrzi a séma-verziót, jobazonosítót, SHA-256 forráshash-t, lézer gép-/anyagprofilt, műveleti hivatkozásokat, toolpath objektumazonosítókat és menetszámokat.
 - A gépprofilhoz méri a sebesség-, teljesítmény-, menetszám- és munkaterület-korlátokat.
