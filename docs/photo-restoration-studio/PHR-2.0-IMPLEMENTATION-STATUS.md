@@ -265,3 +265,12 @@ Az újonnan talált csomagok és modellek dokumentációs jelöltek. Egyik sincs
 - SHA-256 forrásazonosítást megkövetelő memóriabeli verziógráf; QA nélkül nem commitol, vászoneltérés esetén elutasít, rollback támogatott.
 - Célzott teszt: `tests/photo-restoration-image-document.test.js`; a PHR tesztparancsba bekerült.
 - Állapot: RÉSZLEGES. Az ICC/EXIF/XMP/IPTC round-trip, tényleges Blob-hash importintegráció, tartós IndexedDB verziózás, worker/tile integráció, 16 bites és float32 valós képes teszt, memória- és böngészős QA még hátravan.
+
+## 2026-12-27 – PHR 2.0-02 SDK és algoritmusregiszter
+
+- Új `core/algorithmSdk.js`: verziózott algoritmusszerződés, bemeneti és paramétervalidálás, előfeltétel/ellenjavallat, erőforrásbecslés, prepare/estimate/execute, dry-run, megszakítás, eseménynapló és QA-visszajelzés.
+- Új `core/algorithmRegistry.js`: központi 31 elemes algoritmusleltár; implemented/partial/planned állapotok, kereshető regiszter és coverage összesítő.
+- Új konformancia-teszt: `tests/photo-restoration-algorithm-sdk.test.js`; PHR tesztparancs és CI szintaxisellenőrzés kibővítve.
+- A leltár őszintén jelzi, hogy jelenleg 0 meglévő algoritmus van végrehajtható SDK-adapterként bekötve. A meglévő forrásmodulok implementált vagy részleges állapotát nem keverjük össze az adapterkészültséggel.
+- 2.0-02 státusz: SDK/registry alap IMPLEMENTÁLVA; teljes algoritmusonkénti adapterezés és valódi algoritmus-specifikus QA a következő integrációs szakaszok feladata.
+- 2.0-01 továbbra is RÉSZLEGES: ICC színmenedzsment, metaadat round-trip, Blob-hash import, tartós verziózás és valós böngészős/memória tesztek hiányoznak.
