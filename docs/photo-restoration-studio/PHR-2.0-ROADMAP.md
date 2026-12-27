@@ -343,3 +343,7 @@ A korábbi könyvtárjelöltek mellett az alábbiak kerültek vizsgálatra. A r�
 - HAT: https://github.com/XPixelGroup/HAT
 
 **Döntési alap:** ONNX Runtime Web + Photon + OpenCV.js legyen az első böngészős technológiai prototípuscsomag; libvips/sharp backend oldalon legyen teljesítményjelölt; G'MIC, SimpleITK és ImageMagick speciális/segédeszköz szerepben vizsgálandó. UpscalerJS/Transformers.js csak engedélyezett AI-adapterek. Ez javasolt értékelési sorrend, nem végleges függőségválasztás.
+
+
+## 17. Teljes algoritmus- és technológiai felülvizsgálat – 2026-12-27
+A részletes modern/klasszikus algoritmus- és könyvtárszűrés külön dokumentumban készült el: [PHR-2.0-ALGORITHM-REVIEW.md](./PHR-2.0-ALGORITHM-REVIEW.md). A dokumentum a 2.0-04–18 teljes tervlistáját, az összes korábbi kutatási jelöltet, adatbázist, modellt és runtime-könyvtárat besorolja. A képességcélok megmaradnak, de az ismétlődő alapműveletek belső primitívként vagy összevont szolgáltatásként kezelendők; nem mindből készül külön UI-funkció. A végleges runtime/algoritmusválasztás benchmark és kódszintű audit után történik. Ez a felülvizsgálat nem implementációs bizonyíték.
