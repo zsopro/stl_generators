@@ -7,6 +7,8 @@ const fmt=value=>{if(!finite(value))throw new TypeError("G-code coordinate or se
 function validateInputs({job,document,toolpaths,machineProfile,sMax}){
  if(job?.process!=="laser")throw new TypeError("GRBL postprocessor accepts laser jobs only.");
  if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("An explicit GRBL S maximum in [1, 1000000] is required; controller defaults are never guessed.");
+ if(machineProfile?.postprocessor?.id&&machineProfile.postprocessor.id!=="grbl-laser-v1")throw new TypeError("The selected machine profile is not configured for GRBL.");
+ if((toolpaths?.rasters||[]).length&&machineProfile?.postprocessor?.dynamicLaserMode!==true)throw new Error("GRBL raster export requires explicit dynamicLaserMode:true in the machine profile (verify firmware laser mode).");
  if(machineProfile?.type!=="laser")throw new TypeError("A normalized laser machine profile is required.");
  if(!Array.isArray(document?.objects)||!Array.isArray(toolpaths?.paths)||!Array.isArray(toolpaths?.rasters||[]))throw new TypeError("Vector document and generated toolpaths are required.");
  if(!toolpaths.paths.length&&!toolpaths.rasters?.length)throw new Error("GRBL postprocessor refuses an empty toolpath program.");
