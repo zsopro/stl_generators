@@ -120,7 +120,7 @@ test("OpenAI server route rejects duplicate finding IDs and oversized evidence",
     assert.equal(duplicate.code, 400);
     const oversized = fakeRes();
     await interpretHandler({ method: "POST", body: { assessment: {
-      assessmentId: "a1", findings: [{ id: "edge-1", message: "x".repeat(50000) }]
+      assessmentId: "a1", findings: Array.from({length:50},(_,index)=>({ id: "edge-"+index, message: "x".repeat(1200) }))
     } } }, oversized);
     assert.equal(oversized.code, 400);
   } finally {
