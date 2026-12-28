@@ -29,6 +29,7 @@ const methods={
  "tone.illumination-flatten":(image,p)=>flattenIllumination(image,p),
  "optics.radial-lens":(image,p)=>radialLensCorrection(image,p),
  "denoise.median":(image,p)=>fromRGB(image,medianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.wavelet2d":(image,p)=>fromRGB(image,wavelet2DDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.adaptive-median":(image,p)=>fromRGB(image,adaptiveMedianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.bilateral":(image,p)=>fromRGB(image,bilateralDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.guided":(image,p)=>fromRGB(image,guidedDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
