@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSketch, addSketchConstraint, solveSketch, addSketchContour, commitSketchToVectorEngine } from "../js/parametric3d/sketchConstraints.js";
+import { createSketch, addSketchConstraint, solveSketch, addSketchContour, addSketchCircle, updateSketchCircle, commitSketchToVectorEngine } from "../js/parametric3d/sketchConstraints.js";
 import { createVectorEngine } from "../js/vector/engine.js";
 
 test("M12 solves horizontal, vertical, distance and fixed constraints", () => {
@@ -190,4 +190,38 @@ test("M12 circle diameter and tangent constraints reject invalid geometry refere
  ]});
  assert.throws(()=>addSketchConstraint(sketch,{type:"circleDiameter",center:"center",pointIds:["a","b"],value:4}),/legalább három/);
  assert.throws(()=>addSketchConstraint(sketch,{type:"tangent",a:"same-a",b:"same-b",center:"center",radiusPoint:"radius"}),/nem degenerált/);
+});
+
+
+test("M12 analytic circle remains an exact CAD entity and exports as an ellipse, not a 48-point polygon",()=>{
+ const sketch=createSketch({circles:[{id:"circle-main",x:25,y:30,radius:12.5}]});
+ const result=solveSketch(sketch);
+ assert.equal(result.solved,true);
+ assert.equal(result.sketch.circles.length,1);
+ assert.deepEqual(result.sketch.circles[0],{id:"circle-main",type:"circle",cx:25,cy:30,radius:12.5});
+ const engine=createVectorEngine(),committed=commitSketchToVectorEngine(engine,sketch,{name:"Analytic circle"});
+ assert.equal(committed.object.type,"ellipse");
+ assert.equal(committed.object.x,12.5);
+ assert.equal(committed.object.y,17.5);
+ assert.equal(committed.object.w,25);
+ assert.equal(committed.object.h,25);
+ assert.equal(committed.object.points.length,0);
+ assert.equal(engine.validate().valid,true);
+});
+
+test("M12 analytic circle edits validate atomically and preserve exact radius",()=>{
+ const sketch=createSketch({circles:[{id:"c1",x:1,y:2,radius:4}]});
+ updateSketchCircle(sketch,"c1",{x:5,y:-3,radius:8});
+ assert.deepEqual(sketch.circles[0],{id:"c1",type:"circle",cx:5,cy:-3,radius:8});
+ assert.throws(()=>updateSketchCircle(sketch,"c1",{radius:0}),/sugara legyen pozitív/);
+ assert.equal(sketch.circles[0].radius,8);
+ assert.throws(()=>addSketchCircle(sketch,{id:"c1",radius:2}),/egyedi/);
+ assert.throws(()=>addSketchCircle(sketch,{id:"bad",radius:-1}),/sugara legyen pozitív/);
+});
+
+test("M12 rejects mixed polygon and analytic-circle export until compound entity conversion is supported",()=>{
+ const sketch=createSketch({points:[{id:"a",x:0,y:0},{id:"b",x:10,y:0},{id:"c",x:0,y:10}],circles:[{id:"c1",x:20,y:20,radius:5}]});
+ const engine=createVectorEngine();
+ assert.throws(()=>commitSketchToVectorEngine(engine,sketch),/vegyes pont- és körentitású/);
+ assert.equal(engine.getDocument().objects.length,0);
 });
