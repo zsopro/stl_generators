@@ -48,5 +48,5 @@ test("color image relief creates a base plate and independently closed material 
 test("color image relief validates palette and image budgets",()=>{
  assert.throws(()=>buildColorImageReliefAsset(raster(8,8),{maxColors:1}),/maxColors/);
  assert.throws(()=>buildColorImageReliefAsset(raster(8,8),{maxPixels:32}),/pixel budget/);
- const invalid=raster(8,8);invalid.rgba[0]=NaN;assert.throws(()=>buildColorImageReliefAsset(invalid),/RGBA channels/);
+ const invalid=raster(8,8);invalid.rgba=Float32Array.from(invalid.rgba);invalid.rgba[0]=NaN;assert.throws(()=>buildColorImageReliefAsset(invalid),/RGBA channels/);
 });
