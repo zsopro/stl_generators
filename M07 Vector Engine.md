@@ -514,3 +514,11 @@ Kézi elfogadási forgatókönyv: `M07 SVG Editor User Acceptance.md`; a tesztf�
 - A jelenlegi automatizált tesztkör tartalmazza a Geometry Core, SVG parser/document/import, Boolean, offset-preflight, toolpath, CommandBus, render adapter és editor-integráció regresszióit.
 - Az SVG import/export kiterjedt, de nem teljes SVG/CSS specifikáció: többek között a gradient/pattern paint server, filter, clipPath/mask kompozitálás és teljes tspan/textPath shaping továbbra is korlátozott. A nem támogatott elemekre nem állítható veszteségmentesség.
 - Külön elfogadási kapu marad a kézi desktop/mobil SVG- és editorhasználat, valamint a fizikai lézergép próba. Ezeket a CI nem helyettesíti.
+
+
+
+## 13. M07.6 toolpath-mérési regresszió – 2026-12-28
+
+- A közös `js/vector/toolpathMetrics.js` a geometriai útvonalhossz mellett a két útvonal közötti gyorsjárati távolságot is méri.
+- A zárt kontúr fizikai végpontja a kezdőpont, ezért a következő útvonal gyorsjárati távolságát ettől a ponttól kell számítani; a nyitott útvonal továbbra is az utolsó ponton végződik.
+- A `tests/vector-toolpath-metrics.test.js` célzott regressziója ezt a zárt/nyitott végponti szerződést ellenőrzi. Ez a mérőmodul az M09 lézeres időbecslésének közös forrása.
