@@ -9,7 +9,7 @@ import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js"
 import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts} from "./deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "./inpaintingAdvanced.js";
 import {exemplarPatchInpaint} from "./textureInpainting.js";
-import {sauvolaBinarize,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
+import {sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
 
 const copyMask=m=>m?{width:m.width,height:m.height,data:Uint8Array.from(m.data)}:null;
 function validateMask(mask,image){if(!mask||mask.width!==image.width||mask.height!==image.height||mask.data?.length!==image.width*image.height)throw new TypeError("A művelethez érvényes, azonos méretű maszk szükséges.");}
@@ -40,7 +40,7 @@ const methods={
  "repair.telea-style":(image,p)=>teleaInpaint(image,p.mask,p),
  "repair.navier-stokes-style":(image,p)=>navierStokesInpaint(image,p.mask,p),
  "repair.exemplar":(image,p)=>exemplarPatchInpaint(image,p.mask,p),
- "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},
+ "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},\n "document.niblack":(image,p)=>niblackBinarize(image,p),\n "document.wolf":(image,p)=>wolfBinarize(image,p),\n "document.flatten-background":(image,p)=>flattenDocumentBackground(image,p),
  "document.perspective":(image,p)=>{const H=p.homography||estimateHomography(p.from,p.to);return warpPerspective(image,H,p.output||{});}
 };
 export function listClassicalStageOperations(){return Object.keys(methods).map(id=>({id,stage:id.split(".")[0],requiresMask:id.startsWith("repair."),requiresReference:id==="repair.exemplar",automaticCommit:false}));}
