@@ -148,3 +148,17 @@ test("SVG user-space clipPath is preserved through editable project and SVG expo
  expect(result.svg).toContain('clip-path="url(#clip-v1)"');
  expect(result.parsed.warnings).toEqual([]);
 });
+
+test("SVG embedded CSS supports descendant, child, attribute and structural selectors",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  return parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60"><style>svg > g[data-role="outer"] .shape:nth-child(2){fill:#f59e0b} g[data-role="outer"] > rect:not(.ignored){stroke:#123456;stroke-width:2}</style><g data-role="outer"><rect class="shape" x="1" y="1" width="5" height="5"/><rect class="shape target" x="10" y="1" width="5" height="5" data-kind="primary"/><rect class="shape ignored" x="20" y="1" width="5" height="5"/></g></svg>');
+ });
+ expect(result.objects).toHaveLength(3);
+ expect(result.objects[0].stroke).toBe("#123456");
+ expect(result.objects[1].fill).toBe("#f59e0b");
+ expect(result.objects[1].stroke).toBe("#123456");
+ expect(result.objects[2].stroke).toBe("none");
+ expect(result.warnings).toEqual([]);
+});
