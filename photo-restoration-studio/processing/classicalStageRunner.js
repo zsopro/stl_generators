@@ -1,0 +1,47 @@
+/** PHR 2.0-07..11 shared classical stage runner.
+ * Runs one explicit operation against an immutable RGBA source and returns a preview candidate.
+ * This module never auto-commits a visual change: semantic/photographic quality needs task-specific QA.
+ */
+import {assertImage,cloneImage} from "../core/contracts.js";
+import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,clahe} from "./toneColor.js";
+import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise} from "./denoiseAdvanced.js";
+import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
+import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts} from "./deconvolution.js";
+import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "./inpaintingAdvanced.js";
+import {exemplarPatchInpaint} from "./textureInpainting.js";
+import {sauvolaBinarize,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
+
+const copyMask=m=>m?{width:m.width,height:m.height,data:Uint8Array.from(m.data)}:null;
+function validateMask(mask,image){if(!mask||mask.width!==image.width||mask.height!==image.height||mask.data?.length!==image.width*image.height)throw new TypeError("A művelethez érvényes, azonos méretű maszk szükséges.");}
+function protectedPixelsEqual(source,result,mask){if(!mask)return true;for(let p=0;p<mask.data.length;p++)if(mask.data[p]>0){const i=p*4;for(let c=0;c<4;c++)if(source.data[i+c]!==result.data[i+c])return false;}return true;}
+function validateOutput(source,result,protectedMask){assertImage(result);const errors=[];if(source.width!==result.width||source.height!==result.height)errors.push("canvas-mismatch");if(source.data.length!==result.data.length)errors.push("buffer-size-mismatch");if(!result.data.every(Number.isFinite))errors.push("non-finite-pixel");if(protectedMask&&!protectedPixelsEqual(source,result,protectedMask))errors.push("protected-region-modified");let alphaChanged=0;for(let i=3;i<source.data.length;i+=4)if(source.data[i]!==result.data[i])alphaChanged++;if(alphaChanged)errors.push("alpha-channel-modified");return {passed:errors.length===0,errors,alphaChanged,protectedPixelsPreserved:!protectedMask||!errors.includes("protected-region-modified"),level:"technical-only",visualQualityVerified:false,requiresHumanReview:true};}
+function rgbPlane(image,channel){const out=new Uint8ClampedArray(image.width*image.height);for(let p=0;p<out.length;p++)out[p]=image.data[p*4+channel];return out;}
+function interleaveRGB(image){const out=new Uint8ClampedArray(image.width*image.height*3);for(let p=0;p<image.width*image.height;p++)out.set(image.data.subarray(p*4,p*4+3),p*3);return out;}
+function fromRGB(source,rgb){const out=cloneImage(source);for(let p=0;p<source.width*source.height;p++)out.data.set([rgb[p*3],rgb[p*3+1],rgb[p*3+2]],p*4);return out;}
+function fromPlanes(source,planes){const out=cloneImage(source);for(let p=0;p<source.width*source.height;p++)for(let c=0;c<3;c++)out.data[p*4+c]=planes[c][p];return out;}
+const methods={
+ "tone.percentile":(image,p)=>{const planes=[0,1,2].map(c=>percentileStretch(rgbPlane(image,c),p).data);return fromPlanes(image,planes);},
+ "tone.gamma":(image,p)=>{const planes=[0,1,2].map(c=>gammaCorrect(rgbPlane(image,c),p.gamma??1));return fromPlanes(image,planes);},
+ "tone.clahe":(image,p)=>{const planes=[0,1,2].map(c=>clahe(rgbPlane(image,c),image.width,image.height,p).data);return fromPlanes(image,planes);},
+ "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,
+ "denoise.median":(image,p)=>fromRGB(image,medianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.adaptive-median":(image,p)=>fromRGB(image,adaptiveMedianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.bilateral":(image,p)=>fromRGB(image,bilateralDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.guided":(image,p)=>fromRGB(image,guidedDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.wiener":(image,p)=>fromRGB(image,wienerDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.nlm":(image,p)=>fromRGB(image,nonLocalMeansDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.diffusion":(image,p)=>fromRGB(image,anisotropicDiffusion(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.total-variation":(image,p)=>fromRGB(image,totalVariationDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "denoise.chroma":(image,p)=>fromRGB(image,chromaDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "deblur.wiener":(image,p)=>fromRGB(image,wienerDeconvolution(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "deblur.richardson-lucy":(image,p)=>fromRGB(image,richardsonLucy(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "sharpen.unsharp":(image,p)=>fromRGB(image,unsharpMask(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "repair.harmonic":(image,p)=>harmonicInpaint(image,p.mask,p).image,
+ "repair.telea-style":(image,p)=>teleaInpaint(image,p.mask,p).image,
+ "repair.navier-stokes-style":(image,p)=>navierStokesInpaint(image,p.mask,p).image,
+ "repair.exemplar":(image,p)=>exemplarPatchInpaint(image,p.mask,p).image,
+ "document.sauvola":(image,p)=>sauvolaBinarize(image,p),
+ "document.perspective":(image,p)=>{const H=p.homography||estimateHomography(p.from,p.to);return warpPerspective(image,H,p.output||{});}
+};
+export function listClassicalStageOperations(){return Object.keys(methods).map(id=>({id,stage:id.split(".")[0],requiresMask:id.startsWith("repair."),requiresReference:id==="repair.exemplar",automaticCommit:false}));}
+export function runClassicalStage(source,{operation,parameters={},protectedMask=null}={}){assertImage(source);if(!methods[operation])throw new RangeError("Ismeretlen PHR klasszikus művelet: "+operation);const immutableSource=cloneImage(source),protection=copyMask(protectedMask);if(protection)validateMask(protection,source);if(operation.startsWith("repair."))validateMask(parameters.mask,source);if(operation==="repair.exemplar"&&!parameters.sourcePatches)throw new TypeError("Az exemplar javításhoz külön forráspatch szükséges.");const started=Date.now();const candidate=methods[operation](cloneImage(immutableSource),{...parameters,mask:parameters.mask?copyMask(parameters.mask):undefined});const qa=validateOutput(immutableSource,candidate,protection);const sharpening=operation==="sharpen.unsharp"?detectSharpeningArtifacts(interleaveRGB(immutableSource),interleaveRGB(candidate),{channels:3,threshold:parameters.artifactThreshold??24}):null;return {operation,candidate,qa,sharpening,sourceUnchanged:true,durationMs:Date.now()-started,decision:qa.passed?"preview-requires-human-review":"reject-and-rollback",manifest:{schemaVersion:1,engine:"PHR-classical-stage-runner",operation,parameters:{...parameters,mask:parameters.mask?"[mask-reference]":undefined,sourcePatches:parameters.sourcePatches?"[patch-reference]":undefined},aiUsed:false,technicalQa:qa,visualQualityVerified:false,createdAt:new Date().toISOString()}};}
