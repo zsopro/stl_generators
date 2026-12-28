@@ -73,29 +73,33 @@ export function inspectWebGLCapabilities(renderer){
  * Device memory fields are capability hints only; no private process/VRAM counter is assumed.
  */
 export async function benchmarkMeshAsset(sourceAsset,{
- iterations=2,chunkVertices=65536,signal=null,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),
+ iterations=2,chunkVertices=65536,signal=null,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),onProgress=()=>{},
  now=()=>globalThis.performance?.now?.()??Date.now(),navigatorRef=globalThis.navigator,performanceRef=globalThis.performance,rendererRef=null
 }={}){
  if(!sourceAsset?.meshes?.length)throw new TypeError("A source mesh asset is required for device benchmarking.");
  if(!Number.isInteger(iterations)||iterations<1||iterations>10)throw new RangeError("iterations must be in [1,10].");
  if(!Number.isInteger(chunkVertices)||chunkVertices<1024||chunkVertices>1048576)throw new RangeError("chunkVertices must be in [1024,1048576].");
+ if(typeof onProgress!=="function")throw new TypeError("onProgress must be a function.");
  const estimate=estimateMeshWorkingSet(sourceAsset),started=now();let scannedVertices=0,scannedIndices=0,checksum=0;
  const buffers=sourceAsset.meshes.map(mesh=>({positions:mesh.positions,indices:mesh.indices}));
+ const totalVertices=buffers.reduce((sum,mesh)=>sum+mesh.positions.length/3,0)*iterations,totalIndices=buffers.reduce((sum,mesh)=>sum+mesh.indices.length,0)*iterations,totalWork=totalVertices+totalIndices;
+ const progress=(stage,iteration)=>{try{onProgress(Object.freeze({progress:Math.min(1,(scannedVertices+scannedIndices)/Math.max(1,totalWork)),stage,iteration,iterations,scannedVertices,scannedIndices,totalVertices,totalIndices}));}catch(_){}};
  for(let pass=0;pass<iterations;pass++)for(const mesh of buffers){
   for(let start=0;start<mesh.positions.length;start+=chunkVertices*3){
    if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
    const end=Math.min(mesh.positions.length,start+chunkVertices*3);
    for(let i=start;i<end;i++)checksum+=(Number(mesh.positions[i])||0)*(1+(i%17));
-   scannedVertices+=(end-start)/3;
-   await yieldControl();
+   scannedVertices+=(end-start)/3;progress("vertices",pass+1);
+   await yieldControl();if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
   }
   for(let start=0;start<mesh.indices.length;start+=chunkVertices*3){
    if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
    const end=Math.min(mesh.indices.length,start+chunkVertices*3);
    for(let i=start;i<end;i++)checksum+=(Number(mesh.indices[i])||0)*.0001;
-   scannedIndices+=end-start;await yieldControl();
+   scannedIndices+=end-start;progress("indices",pass+1);await yieldControl();if(signal?.aborted)throw new DOMException("Device benchmark aborted.","AbortError");
   }
  }
+ progress("complete",iterations);
  const elapsedMs=Math.max(.001,now()-started),memory=performanceRef?.memory||null;
  return Object.freeze({measurement:"browser-runtime-mesh-scan",iterations,elapsedMs,
   scannedVertices,scannedTriangles:Math.floor(scannedIndices/3),verticesPerSecond:Math.round(scannedVertices/(elapsedMs/1000)),
