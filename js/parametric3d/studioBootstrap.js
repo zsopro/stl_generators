@@ -204,7 +204,7 @@ $("svgExtrusionFile")?.addEventListener("change",async event=>{
   const button=$("svgExtrusionImportBtn");button.disabled=true;
   try{
     if(file.size>5*1024*1024)throw new RangeError("Az SVG fájl legfeljebb 5 MB lehet.");
-    const label=file.name.replace(/\\.svg$/i,"")||"SVG import";
+    const label=file.name.replace(/\.svg$/i,"")||"SVG import";
     const result=await buildSvgExtrusionAsset(await file.text(),{name:label});
     const ids=controller.insertGeneratedMeshes(result.asset.meshes,{namePrefix:label,metadata:{generator:"svg-extrusion-v1",materialGroupCount:result.report.materialGroupCount,sourceObjectCount:result.report.sourceObjectCount}});
     viewport?.home();
