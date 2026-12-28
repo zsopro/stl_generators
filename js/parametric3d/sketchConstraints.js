@@ -64,7 +64,7 @@ const pointKeys={
  angle:["a","b","c","d"],pointOnLine:["a","b","point"],collinear:["a","b","point"],
  symmetric:["a","b","c","d"],concentric:["centerA","centerB"],tangent:["a","b","center","radiusPoint"]
 };
-const numericValues=new Set(["distance","horizontalDistance","verticalDistance","angle","circleRadius","circleDiameter"]);
+const numericValues=new Set(["distance","horizontalDistance","verticalDistance","angle","circleRadius","circleDiameter","analyticCircleRadius","analyticCircleDiameter"]);
 export function addSketchConstraint(sketch,constraint={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const type=constraint.type,keys=pointKeys[type],ids=new Set(sketch.points.map(point=>point.id));
