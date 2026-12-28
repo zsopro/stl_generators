@@ -42,6 +42,8 @@ export function serializeVectorDocumentToSvg(document){
     throw new TypeError("Érvényes Vector Document szükséges az SVG exporthoz.");
   const layerMap=new Map(document.layers.map(layer=>[layer.id,layer]));
   const objects=[...document.objects].sort((a,b)=>document.layers.findIndex(layer=>layer.id===a.layerId)-document.layers.findIndex(layer=>layer.id===b.layerId));
-  const visible=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false);\n  const definitions=visible.map(gradientMarkup).filter(Boolean).join("");\n  const body=visible.map(geometryMarkup).join("");
+  const visible=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false);
+  const definitions=visible.map(gradientMarkup).filter(Boolean).join("");
+  const body=visible.map(geometryMarkup).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${definitions?"<defs>"+definitions+"</defs>":""}${body}</svg>`;
 }
