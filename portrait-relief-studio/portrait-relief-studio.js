@@ -284,7 +284,7 @@ async function generatePortrait3DPreview(){
   const exportBlocked=assessment.status==="blocked"||["invalid","interference"].includes(fit.status);
   $("exportSTL").disabled=exportBlocked;$("export3MF").disabled=exportBlocked;
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
-   reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia."+(colorReliefReport?" Színes anyagok: "+colorReliefReport.colorCount+" · színrégiók: "+colorReliefReport.meshCount+".":"")+" M6 keretillesztés: "+fit.status+
+   reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia."+(colorReliefReport?" Színes anyagok: "+colorReliefReport.colorCount+" · különálló mesh-ek: "+colorReliefReport.meshCount+".":"")+" M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
   $("geometryStatus").dataset.state=fit.status==="fit"?"success":"warning";
  }catch(error){lastGeneratedMesh=null;$("geometryStatus").textContent="3D előállítási hiba: "+error.message;$("geometryStatus").dataset.state="error";}
