@@ -3,7 +3,7 @@
  * This module never auto-commits a visual change: semantic/photographic quality needs task-specific QA.
  */
 import {assertImage,cloneImage} from "../core/contracts.js";
-import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,clahe} from "./toneColor.js";
+import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,maxRgbWhiteBalance,shadesOfGrayWhiteBalance,clahe} from "./toneColor.js";
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise} from "./denoiseAdvanced.js";
 import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
 import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts} from "./deconvolution.js";
@@ -23,7 +23,7 @@ const methods={
  "tone.percentile":(image,p)=>{const planes=[0,1,2].map(c=>percentileStretch(rgbPlane(image,c),p).data);return fromPlanes(image,planes);},
  "tone.gamma":(image,p)=>{const planes=[0,1,2].map(c=>gammaCorrect(rgbPlane(image,c),p.gamma??1));return fromPlanes(image,planes);},
  "tone.clahe":(image,p)=>{const planes=[0,1,2].map(c=>clahe(rgbPlane(image,c),image.width,image.height,p).data);return fromPlanes(image,planes);},
- "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,
+ "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,\n "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p).frame,\n "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p).frame,
  "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p),
  "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p),
  "tone.illumination-flatten":(image,p)=>flattenIllumination(image,p),
