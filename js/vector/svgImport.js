@@ -68,20 +68,70 @@ function parseStylesheets(root,warnings){
    for(const selector of match[1].split(",")){
     const text=selector.trim();
     if(!text)continue;
-    if(!/^(?:\*|[a-zA-Z][\w-]*)?(?:#[\w-]+)?(?:\.[\w-]+)*$/.test(text)){warnings.push("Nem támogatott CSS szelektor: "+text);continue;}
-    const specificity=(text.includes("#")?100:0)+(text.match(/\./g)||[]).length*10+(/^([a-zA-Z])/.test(text)?1:0);
+    if(!/^[\w*#.\-\s>:[\]=~|^$*'"()+]+$/.test(text)){warnings.push("Nem támogatott CSS szelektor: "+text);continue;}
+    const specificity=(text.match(/#[\w-]+/g)||[]).length*100+((text.match(/\.[\w-]+/g)||[]).length+(text.match(/\[[^\]]+\]/g)||[]).length+(text.match(/:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length)*10+(text.match(/(?:^|[\s>])(?:[a-zA-Z][\w-]*)/g)||[]).length;
     rules.push({selector:text,specificity,order:order++,values});
    }
   }
  }
  return rules;
 }
+function splitSelector(selector){
+ const parts=[];let token="",pending=null,brackets=0,quote=null;
+ const flush=()=>{if(!token.trim())return;parts.push({compound:token.trim(),before:parts.length?(pending||" "):null});token="";pending=null;};
+ for(const char of selector){
+  if(quote){token+=char;if(char===quote)quote=null;continue;}
+  if((char==="'"||char==='"')&&brackets){quote=char;token+=char;continue;}
+  if(char==="["){brackets++;token+=char;continue;}
+  if(char==="]"){brackets=Math.max(0,brackets-1);token+=char;continue;}
+  if(!brackets&&char===">"){flush();pending=">";continue;}
+  if(!brackets&&/\s/.test(char)){flush();if(parts.length&&!pending)pending=" ";continue;}
+  token+=char;
+ }
+ flush();return parts;
+}
+function matchesCompound(node,selector){
+ if(!node||node.nodeType!==1)return false;
+ let rest=selector,tag=rest.match(/^([a-zA-Z][\w-]*|\*)/);
+ if(tag){if(tag[1]!=="*"&&node.localName!==tag[1])return false;rest=rest.slice(tag[0].length);}
+ while(rest){
+  let match;
+  if((match=rest.match(/^#([\w-]+)/))){if(node.getAttribute("id")!==match[1])return false;rest=rest.slice(match[0].length);continue;}
+  if((match=rest.match(/^\.([\w-]+)/))){if(!(node.getAttribute("class")||"").split(/\s+/).includes(match[1]))return false;rest=rest.slice(match[0].length);continue;}
+  if((match=rest.match(/^\[\s*([\w:-]+)\s*(?:(~=|\|=|\^=|\$=|\*=|=)\s*(?:"([^"]*)"|'([^']*)'|([^\]]+?))\s*)?\]/))){
+   const actual=node.getAttribute(match[1]),operator=match[2],expected=(match[3]??match[4]??match[5]??"").trim();
+   if(actual===null)return false;
+   if(operator==="="&&actual!==expected)return false;
+   if(operator==="~="&&!actual.split(/\s+/).includes(expected))return false;
+   if(operator==="|="&&actual!==expected&&!actual.startsWith(expected+"-"))return false;
+   if(operator==="^="&&!actual.startsWith(expected))return false;
+   if(operator==="$="&&!actual.endsWith(expected))return false;
+   if(operator==="*="&&!actual.includes(expected))return false;
+   rest=rest.slice(match[0].length);continue;
+  }
+  if((match=rest.match(/^:root/))){if(node.parentElement)return false;rest=rest.slice(match[0].length);continue;}
+  if((match=rest.match(/^:first-child/))){if(node.parentElement?.firstElementChild!==node)return false;rest=rest.slice(match[0].length);continue;}
+  if((match=rest.match(/^:last-child/))){if(node.parentElement?.lastElementChild!==node)return false;rest=rest.slice(match[0].length);continue;}
+  if((match=rest.match(/^:nth-child\((odd|even|\d+)\)/))){
+   const index=[...node.parentElement?.children||[]].indexOf(node)+1,rule=match[1];
+   if(rule==="odd"&&index%2!==1||rule==="even"&&index%2!==0||/^\d+$/.test(rule)&&index!==Number(rule))return false;
+   rest=rest.slice(match[0].length);continue;
+  }
+  if((match=rest.match(/^:not\(([^()]*)\)/))){if(matchesCompound(node,match[1]))return false;rest=rest.slice(match[0].length);continue;}
+  return false;
+ }
+ return true;
+}
 function matchesSelector(node,selector){
- if(selector==="*")return true;
- const tag=selector.match(/^[a-zA-Z][\w-]*/)?.[0];
- const id=selector.match(/#([\w-]+)/)?.[1];
- const classes=[...selector.matchAll(/\.([\w-]+)/g)].map(match=>match[1]);
- return (!tag||node.localName===tag)&&(!id||node.getAttribute("id")===id)&&classes.every(name=>(node.getAttribute("class")||"").split(/\s+/).includes(name));
+ const parts=splitSelector(selector);if(!parts.length)return false;
+ let current=node;
+ if(!matchesCompound(current,parts.at(-1).compound))return false;
+ for(let index=parts.length-1;index>0;index--){
+  const relation=parts[index].before;
+  if(relation===">"){current=current.parentElement;if(!matchesCompound(current,parts[index-1].compound))return false;}
+  else{let ancestor=current.parentElement;while(ancestor&&!matchesCompound(ancestor,parts[index-1].compound))ancestor=ancestor.parentElement;if(!ancestor)return false;current=ancestor;}
+ }
+ return true;
 }
 function styleFor(node,parent,rules){
  const style={};
