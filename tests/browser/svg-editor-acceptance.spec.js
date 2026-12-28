@@ -7,7 +7,6 @@ test("SVG CSS cascade imports editable text and preserves typography through pro
   const {createVectorEngine}=await import("/js/vector/engine.js");
   const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
-  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const source=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><style>.label{fill:tomato;font-size:12px;font-family:Arial;font-weight:400;text-anchor:middle;opacity:.5;fill-opacity:.8;stroke-opacity:.4}#headline{font-weight:700}</style><text id="headline" class="label" x="50" y="30" transform="rotate(10 50 30)" style="font-style:italic">Smuki &amp; family</text></svg>').objects[0];
   const engine=createVectorEngine();engine.createObject(source);
   const restored=parseProject(serializeProject(engine.snapshot()));
