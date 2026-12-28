@@ -1107,3 +1107,28 @@ test("M12 browser Sketch creates, dimensions and extrudes an analytic circle",as
  await expect(page.locator("#objectCount")).toHaveText("1");
  expect(pageErrors).toEqual([]);
 });
+
+test("M12 browser Sketch exposes and solves polygon-circle radius dimensions",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#sketchRectangleBtn").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeVisible();
+ await page.locator("#sketchAddRectangle").click();
+ await page.locator("#sketchContourRole").selectOption("hole");
+ await page.locator("#sketchAddContour").click();
+ await page.locator("#sketchCircleRadius").fill("8");
+ await page.locator("#sketchAddCircle").click();
+ await page.locator("#sketchPointList button").filter({hasText:/^P5/}).click();
+ await page.locator("#sketchPointList button").filter({hasText:/^P6/}).click();
+ await page.locator("#sketchConstraintType").selectOption("circleRadius");
+ await page.locator("#sketchDistance").fill("8");
+ await page.locator("#sketchAddConstraint").click();
+ await expect(page.locator("#sketchConstraintList")).toContainText("Kör sugara");
+ await page.locator("#sketchSolve").click();
+ await expect(page.locator("#sketchExtrude")).toBeEnabled({timeout:30000});
+ await page.locator("#sketchExtrude").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeHidden({timeout:60000});
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
+});
