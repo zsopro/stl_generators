@@ -3,7 +3,7 @@ import {
   paintDepth, paintMask, calculateHistogram
 } from "./core/portraitImageEngine.js";
 import { runPortraitImagePipeline, cancelPortraitProcessing } from "./core/portraitImageWorkerClient.js";
-import { buildPortraitFeatureProtectionMap } from "./core/portraitReferenceOptimizer.js";
+import { buildPortraitFeatureProtectionMap, recommendPortraitReferenceSettings } from "./core/portraitReferenceOptimizer.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
