@@ -126,3 +126,22 @@ test("SVG linear and radial gradients remain editable and survive project/SVG ro
  expect(result.svg).toContain('fill="url(#gradient-v1)"');
  expect(result.parsed.warnings).toEqual([]);
 });
+
+test("SVG user-space clipPath is preserved through editable project and SVG export",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {createVectorEngine}=await import("/js/vector/engine.js");
+  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><clipPath id="window" clipPathUnits="userSpaceOnUse"><rect x="10" y="10" width="20" height="15"/></clipPath></defs><rect x="0" y="0" width="50" height="40" fill="#336699" clip-path="url(#window)"/></svg>';
+  const parsed=parseSvgToVectorObjects(source),engine=createVectorEngine();engine.createObject(parsed.objects[0]);
+  const restored=parseProject(serializeProject(engine.snapshot()));
+  return {parsed,restored,svg:serializeVectorDocumentToSvg(restored)};
+ });
+ expect(result.parsed.objects[0].clipPathData.pathD).toContain("M10");
+ expect(result.restored.objects[0].clipPathData.clipRule).toBe("nonzero");
+ expect(result.svg).toContain("<clipPath");
+ expect(result.svg).toContain('clip-path="url(#clip-v1)"');
+ expect(result.parsed.warnings).toEqual([]);
+});
