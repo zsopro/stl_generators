@@ -4,7 +4,7 @@
  */
 import {assertImage,cloneImage} from "../core/contracts.js";
 import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,maxRgbWhiteBalance,shadesOfGrayWhiteBalance,clahe} from "./toneColor.js";
-import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise} from "./denoiseAdvanced.js";
+import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise,wavelet2DDenoise} from "./denoiseAdvanced.js";
 import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
 import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts,vignetteCorrect,radialDistortionCorrect,chromaticAberrationCorrect,rollingShutterCorrect} from "./deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend,edgeGuidedInpaint} from "./inpaintingAdvanced.js";
@@ -19,6 +19,9 @@ function rgbPlane(image,channel){const out=new Uint8ClampedArray(image.width*ima
 function interleaveRGB(image){const out=new Uint8ClampedArray(image.width*image.height*3);for(let p=0;p<image.width*image.height;p++)out.set(image.data.subarray(p*4,p*4+3),p*3);return out;}
 function fromRGB(source,rgb){const out=cloneImage(source);for(let p=0;p<source.width*source.height;p++)out.data.set([rgb[p*3],rgb[p*3+1],rgb[p*3+2]],p*4);return out;}
 function fromPlanes(source,planes){const out=cloneImage(source);for(let p=0;p<source.width*source.height;p++)for(let c=0;c<3;c++)out.data[p*4+c]=planes[c][p];return out;}
+function flattenIllumination(image,{radius=8,strength=.5}={}){if(!Number.isInteger(radius)||radius<1||radius>64||!Number.isFinite(strength)||strength<0||strength>1)throw new RangeError("Invalid illumination flatten settings");const {width:w,height:h,data}=image,out=cloneImage(image),integrals=[0,1,2].map(c=>{const a=new Float64Array((w+1)*(h+1));for(let y=1;y<=h;y++){let row=0;for(let x=1;x<=w;x++){row+=data[((y-1)*w+x-1)*4+c];a[y*(w+1)+x]=a[(y-1)*(w+1)+x]+row;}}return a;});for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-radius),x1=Math.min(w,x+radius+1),y0=Math.max(0,y-radius),y1=Math.min(h,y+radius+1),n=(x1-x0)*(y1-y0),p=(y*w+x)*4;for(let c=0;c<3;c++){const a=integrals[c],sum=a[y1*(w+1)+x1]-a[y0*(w+1)+x1]-a[y1*(w+1)+x0]+a[y0*(w+1)+x0],local=sum/n;let global=0;for(let q=0;q<w*h;q++)global+=data[q*4+c];global/=w*h;out.data[p+c]=Math.max(0,Math.min(255,Math.round(data[p+c]+(global-local)*strength)));}}return out;}
+function suppressBleedThrough(image,back,{strength=.2}={}){if(!back||back.width!==image.width||back.height!==image.height||back.data?.length!==image.data.length)throw new RangeError("A matching back-side image is required for duplex bleed-through suppression");if(!Number.isFinite(strength)||strength<0||strength>1)throw new RangeError("Bleed-through strength must be 0..1");const out=cloneImage(image),{width:w,height:h}=image;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,bp=(y*w+(w-1-x))*4,front=.299*image.data[p]+.587*image.data[p+1]+.114*image.data[p+2],bleed=.299*back.data[bp]+.587*back.data[bp+1]+.114*back.data[bp+2],artifact=Math.max(0,bleed-128)*strength;if(artifact>0){const target=Math.max(0,front-artifact),scale=front>0?target/front:0;for(let c=0;c<3;c++)out.data[p+c]=Math.max(0,Math.min(255,Math.round(image.data[p+c]*scale)));}}return out;}
+
 const methods={
  "tone.percentile":(image,p)=>{const planes=[0,1,2].map(c=>percentileStretch(rgbPlane(image,c),p).data);return fromPlanes(image,planes);},
  "tone.gamma":(image,p)=>{const planes=[0,1,2].map(c=>gammaCorrect(rgbPlane(image,c),p.gamma??1));return fromPlanes(image,planes);},
@@ -27,7 +30,7 @@ const methods={
  "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p).frame,
  "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p).frame,
  "tone.illumination-flatten":(image,p)=>flattenIllumination(image,p),
- "optics.radial-lens":(image,p)=>radialLensCorrection(image,p),
+ "optics.radial-lens":(image,p)=>radialDistortionCorrect(image,p),
  "denoise.median":(image,p)=>fromRGB(image,medianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.wavelet2d":(image,p)=>fromRGB(image,wavelet2DDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.adaptive-median":(image,p)=>fromRGB(image,adaptiveMedianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
