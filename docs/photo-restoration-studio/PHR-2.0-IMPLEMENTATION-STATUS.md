@@ -386,3 +386,43 @@ Fő kategóriák:
 - Célzott teszt: `tests/photo-restoration-phr16-20.test.js`, a fő PHR tesztparancsba kötve.
 
 **Státusz: RÉSZLEGES.** A fenti modulok alapműveleteket és szerződéseket biztosítanak; nem jelentik a teljes multispektrális kalibráció, teljes forenzikus eredetbizonyítás, éles AI-provider, teljes UI eseményvisszajátszás, Worker/DAG scheduler, teljes E2E és valós képes elfogadás elkészültét. A PHR regresszió jelenleg korábbi tesztbukásokat is tartalmaz; zöld CI nélkül nincs lezárás.
+
+
+## 14. Végrehajtási főkönyv és bizonyítékalapú státusz – 2026-12-28
+
+Ez a fejezet felülírja a korábbi, optimistább státuszértelmezést. A szakasz csak akkor KÉSZ, ha az algoritmus, a tényleges pipeline-integráció, az admin UI, a regresszió, a valós képes validáció, a QA/rollback és a dokumentáció egyaránt igazolt.
+
+### 14.1. Aktuális ellenőrzött állapot
+
+| Szakasz | Kód jelenléte | Pipeline/UI-integráció | Tesztbizonyíték | Valós képes validáció | Végső státusz |
+|---|---|---|---|---|---|
+| 2.0-07 | Részleges adapterek | Részleges | Részleges | Nincs igazolva | RÉSZLEGES |
+| 2.0-08 | Több algoritmuscsalád | Részleges | Célzott tesztek vannak; teljes CI nem zöld | Nincs igazolva | RÉSZLEGES |
+| 2.0-09 | Registry és adaptív planner alapok | Részleges | Részleges | Nincs corpuson igazolva | RÉSZLEGES |
+| 2.0-10 | Több inpainting/dekonvolúciós alapalgoritmus | Részleges | Célzott tesztek vannak | Nincs igazolva | RÉSZLEGES |
+| 2.0-11 | Homográfia, warp, Sauvola, skew | Részleges | Célzott tesztfájl | Nincs igazolva | RÉSZLEGES |
+| 2.0-12 | Negatív, flat-field, scanline, glare | Részleges | Célzott tesztfájl | Nincs igazolva | RÉSZLEGES |
+| 2.0-13 | PSNR, SSIM-közelítés, eltérés | Részleges | Célzott tesztfájl | Nincs kalibrálva | RÉSZLEGES |
+| 2.0-14 | Adaptív ajánló | Részleges | Célzott tesztfájl | Nincs corpuson tanítva/validálva | RÉSZLEGES |
+| 2.0-15 | Transzlációs regisztráció és mediánfúzió | Részleges | Célzott tesztfájl | Nincs valós többképes validáció | RÉSZLEGES |
+| 2.0-16 | Spektrális csatornák, hamis színezés, súrlófény-jelző | Részleges | Célzott teszt hozzáadva; CI újrafutás alatt | Nincs valós multispektrális corpus | RÉSZLEGES |
+| 2.0-17 | Proveniencia-gráf és forenzikus jelzők | Részleges | Célzott teszt hozzáadva; CI újrafutás alatt | Nincs teljes forráslánc-validáció | RÉSZLEGES |
+| 2.0-18 | AI-alkalmassági és hozzájárulási kapu | Részleges | Célzott teszt hozzáadva; CI újrafutás alatt | Nincs provideres integrációs teszt | RÉSZLEGES |
+| 2.0-19 | Esemény-idővonal és állapot-replay | Részleges | Célzott teszt hozzáadva; CI újrafutás alatt | Nincs minden engine műveletre bekötve | RÉSZLEGES |
+| 2.0-20 | Erőforrásbecslés, importlimitek, tranzakcióalap | Részleges | Célzott teszt hozzáadva; CI újrafutás alatt | Nincs böngészős terhelés/rollback elfogadás | RÉSZLEGES |
+
+### 14.2. Legutóbbi CI hiba és javítás
+
+A 2026-12-28-i `52202634132` PHR workflow a `Syntax-check restoration modules` lépésben állt meg. A hiba oka a `core/algorithmSdk.js` fájlba véletlenül literális `\\n` karakterpárként bekerült sortörés volt, nem algoritmus-tesztbukás. A sortörés javítva lett a `82ff18fa47466edc2f3ce10151a76193ba9ca841` commitban. Az új PHR workflow az ellenőrzés pillanatában `52205554097` azonosítóval QUEUED állapotú volt; a javítás sikerét még nem bizonyítja.
+
+### 14.3. Kötelező további végrehajtási tételek
+
+- 2.0-07: valós RAW dekóder és ICC CMS kiválasztása/integrálása; face/landmark/OCR motorok tényleges futtatása; védőmaszk és review UI; licencelt valós képes kalibráció.
+- 2.0-08: hiányzó zajmodellek (Poisson/speckle/filmgrain), BM3D vagy igazolt alternatíva, NLM optimalizálás, chroma denoise, 2D wavelet és csempe-halo seam QA teljes pipeline-bekötése.
+- 2.0-09: minden algoritmus végrehajthatóságának leltára; függőségi DAG; paraméterkeresés és corpuson mért rangsorolás; baseline és rollback összevetés.
+- 2.0-10: inpainting stratégia-választó, maszkhatár és védett forrás-patch garancia, artefaktum/határ QA, valós karc/szakadás/hiányzó felület teszt.
+- 2.0-11–15: deformálható dokumentum-dewarp és bleed-through; filmkalibráció és IR dust workflow; teljes referencia nélküli és full-reference IQA; DAG/worker planner; robusztus multi-image registration, ghost removal és HDR/fókuszstack.
+- 2.0-16–20: UI-műveletek és valós pipeline bekötése; forráscsatorna- és proveniencia-mentés; AI-provider adapter csak explicit consent után; minden engine esemény naplózása; valódi worker erőforrásütemezés és tartós QA/rollback tranzakció.
+- Minden szakaszhoz külön valós képes benchmark, admin elfogadási forgatókönyv és CI zöld futás szükséges.
+
+**Nincs szakasz lezártnak nyilvánítva.** A célzott teszt hozzáadása vagy a modul regiszterbe vétele önmagában nem elfogadási bizonyíték.
