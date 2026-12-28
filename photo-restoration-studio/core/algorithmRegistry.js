@@ -21,6 +21,7 @@ import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
 import {buildEventTimeline,replayEventState} from "./eventTimeline.js";
 import {estimateProcessingBudget,validateImageImport} from "./resourceBudget.js";
 import {runClassicalStage,listClassicalStageOperations} from "../processing/classicalStageRunner.js";
+import {maxRgbWhiteBalance,shadesOfGrayWhiteBalance,flattenIllumination,chromaticAberrationCorrect,radialLensCorrection,connectedComponents,euclideanDistanceTransform,niblackBinarize,wolfBinarize,suppressBleedThrough} from "../processing/phr07to11Extensions.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -142,3 +143,14 @@ bindAdvanced("PHR.INPAINT.EXEMPLAR-PATCH","Exemplar patch inpainting","inpaintin
 
 // Unified preview-only adapters for PHR 2.0-07..11. A technical pass never implies visual-quality approval.
 for(const operation of listClassicalStageOperations())bindAdvanced("PHR.STAGE."+operation.id.toUpperCase().replace(/[^A-Z0-9]+/g,"-"),operation.id,"classical-stage",operation.stage,"processing/classicalStageRunner.js",({input,parameters})=>runClassicalStage(input.image,{operation:operation.id,parameters,protectedMask:input.protectedMask||null}));
+
+bindAdvanced("PHR.COLOR.MAX-RGB","Max-RGB white balance","tone-color","white-balance","processing/phr07to11Extensions.js",({input,parameters})=>maxRgbWhiteBalance(input.image,parameters));
+bindAdvanced("PHR.COLOR.SHADES-OF-GRAY","Shades-of-gray white balance","tone-color","white-balance","processing/phr07to11Extensions.js",({input,parameters})=>shadesOfGrayWhiteBalance(input.image,parameters));
+bindAdvanced("PHR.TONE.ILLUMINATION-FLATTEN","Local illumination flattening","tone-color","illumination","processing/phr07to11Extensions.js",({input,parameters})=>flattenIllumination(input.image,parameters));
+bindAdvanced("PHR.OPTICS.CHROMATIC-ABERRATION","Chromatic aberration channel correction","optics","lens-correction","processing/phr07to11Extensions.js",({input,parameters})=>chromaticAberrationCorrect(input.image,parameters));
+bindAdvanced("PHR.OPTICS.RADIAL-LENS","Radial lens distortion correction","optics","lens-correction","processing/phr07to11Extensions.js",({input,parameters})=>radialLensCorrection(input.image,parameters));
+bindAdvanced("PHR.DAMAGE.CONNECTED-COMPONENTS","Damage connected components","damage","segmentation","processing/phr07to11Extensions.js",({input,parameters})=>connectedComponents(input.mask,input.width,input.height,parameters));
+bindAdvanced("PHR.DAMAGE.DISTANCE-TRANSFORM","Damage distance transform","damage","mask-analysis","processing/phr07to11Extensions.js",({input})=>euclideanDistanceTransform(input.mask,input.width,input.height));
+bindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>niblackBinarize(input.image,parameters));
+bindAdvanced("PHR.DOCUMENT.WOLF","Wolf document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>wolfBinarize(input.image,parameters));
+bindAdvanced("PHR.DOCUMENT.BLEED-THROUGH","Duplex bleed-through suppression","document","cleanup","processing/phr07to11Extensions.js",({input,parameters})=>suppressBleedThrough(input.front,input.back,parameters));
