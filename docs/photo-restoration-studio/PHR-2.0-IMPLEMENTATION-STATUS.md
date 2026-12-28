@@ -453,3 +453,20 @@ Dátum: 2026-12-28. Branch: `feature/multicolor-3mf`.
 
 ### Bizonyíték és korlát
 A GitHub Actions PHR-futtatások az új commitok után elindultak, de az ellenőrzés pillanatában a legfrissebb run `52207837921` QUEUED állapotú volt. Zöld regresszió, böngészős E2E és valós képes elfogadás még nincs igazolva. Az új algoritmusok klasszikus referencia-implementációk, nem állítják magukról, hogy BM3D vagy teljes PatchMatch. A 2.0-07–20 státusz ezért továbbra sem zárható le.
+
+
+## 9. 2026-12-28 – PHR 2.0-07–11 véglegesítési kör
+
+A 2.0-07–11 szakaszokhoz célzott véglegesítési regressziós csomag került a `tests/photo-restoration-phr07-11-finalization.test.js` fájlba, és bekerült a `test:photo-restoration` CI-folyamatba. A csomag ellenőrzi a tónus-/színműveleteket, Retinex és háttérmező kimenetet, zajszűrő-családokat, alfa-megőrzést, általánosított Anscombe transzformáció oda-vissza helyességét, PSF/dekonvolúció operátorokat, klasszikus inpaintinget, védett régiókat, dokumentum-geometriát és az algoritmusregiszter elérhetőségét.
+
+| Szakasz | Ellenőrzött / működő rész | Továbbra is nyitott, ezért nem KÉSZ |
+|---|---|---|
+| 2.0-07 | Tónusgörbe, gamma, percentilis stretch, gray-world, CLAHE, Delta-E 2000, rolling-ball jellegű háttérbecslés, single-scale Retinex; regresszió | Valódi ICC CMS/proofing, teljes chromatic adaptation és gamut mapping, régiószintű bőrtónus-/szövegvédelem, valódi RAW/HDR referencia-kalibráció |
+| 2.0-08 | Median/Gaussian/bilateral/wavelet/NLM alapok, adaptive median, guided, Wiener, anisotropic diffusion, TV, chroma, 2D Haar, Poisson-Gaussian becslés, Anscombe, speckle, grain, patch filter; RGBA alpha tesztek | BM3D/BM4D és TGV/low-rank/sparse/WNNM referenciaimplementációk, valós ISO/szenzorprofil, régiós adaptív arc-/haj-/szövegvédelem, tile seam/halo benchmark |
+| 2.0-09 | Gaussian/motion PSF, Wiener- és Richardson–Lucy iteráció, unsharp mask, élesítési artefaktum-szűrés; regresszió | Vak PSF-becslés, térben változó dekonvolúció, lencsetorzítás/kromatikus aberráció/rolling-shutter korrekció, valós blur benchmark és kernelbizonytalanság |
+| 2.0-10 | Harmonic, Telea-jellegű, Navier–Stokes-jellegű, Poisson és exemplar patch alapmódszerek; explicit maszk, túl nagy maszk elutasítása, védett régió kizárása | Irányított kontúr/structure tensor, PatchMatch, biharmonikus és hierarchikus inpainting, robust PCA/low-rank, multiband/seam optimalizálás, sérülésosztályonkénti valós QA |
+| 2.0-11 | Homográfia, perspektivikus warp, Sauvola, skew-becslés; regresszió | Niblack/Wolf, OCR-megőrzés, bleed-through, dokumentumszegmentálás, nemlineáris papír-/könyvgerinc-dewarp, optical-flow/deformálható regisztráció |
+
+**Kódjavítás:** a Poisson-Gaussian általánosított Anscombe transzformáció gain-skálázása és inverze algebrailag konzisztens lett; a klasszikus inpainting operátorok közös védőmaszkot fogadnak, és a védett pixeleket kizárják a javítási maszkból.
+
+**CI-bizonyíték:** Photo Restoration Studio workflow run `52297417274`, commit `58f619b08b011c3b9bd44522949565a0e6143101`, conclusion: success. Ez a futás az új 2.0-07–11 regressziós tesztcsomag és a teljes meglévő PHR regressziós/benchmark/admin tesztparancs sikerét igazolja. A védőmaszk utólagos szigorítása külön új CI-futást igényel. Szintetikus/egységteszt nem helyettesíti a valós fotókon végzett kalibrációt és böngészős elfogadást.
