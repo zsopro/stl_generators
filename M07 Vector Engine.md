@@ -504,3 +504,13 @@ Kézi elfogadási forgatókönyv: `M07 SVG Editor User Acceptance.md`; a tesztf�
 - A Three.js adapter ShapeGeometry/Line geometriát készít; a compoundPath lyukakat Shape.holes-ként őrzi meg, a nem támogatott text/image elemekre figyelmeztet.
 - Az offsetRing most miter, bevel és round csatlakozást támogat. A round join a külső íveket legfeljebb 15 fokos lépésekre bontja; önmetsző offset továbbra is invalid és nem exportálható automatikusan.
 - A render adapterek és a round offset új Node regressziókat kaptak.
+
+
+## 12. Aktuális M07 audit és lezárási kapuk – 2026-12-28
+
+- A meglévő `js/vector/engine.js` façade a Vector Document, objektum-, réteg-, kijelölés-, transzformáció-, history-, validációs, IO- és toolpath szolgáltatásokat fogja össze; a `js/vector/commands.js` a tranzakciós szerkesztési parancsokat biztosítja.
+- A lézeres editor fő szerkesztési útvonalai Engine/CommandBus tranzakciókat használnak. A dokumentumreferencia kompatibilitási okból továbbra is elérhető; külső közvetlen mutáció nem támogatott szerkesztési API.
+- A célzott M07 workflow a `fe18a18f1b10ada1a42bc7a907ec76aabe84e9d5` HEAD-en sikeres: https://github.com/zsopro/stl_generators/actions/runs/52341681091
+- A jelenlegi automatizált tesztkör tartalmazza a Geometry Core, SVG parser/document/import, Boolean, offset-preflight, toolpath, CommandBus, render adapter és editor-integráció regresszióit.
+- Az SVG import/export kiterjedt, de nem teljes SVG/CSS specifikáció: többek között a gradient/pattern paint server, filter, clipPath/mask kompozitálás és teljes tspan/textPath shaping továbbra is korlátozott. A nem támogatott elemekre nem állítható veszteségmentesség.
+- Külön elfogadási kapu marad a kézi desktop/mobil SVG- és editorhasználat, valamint a fizikai lézergép próba. Ezeket a CI nem helyettesíti.
