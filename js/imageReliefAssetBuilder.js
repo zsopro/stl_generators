@@ -36,6 +36,114 @@ export function buildImageReliefAsset(raster,{
   triangleCount:relief.validation.triangleCount,gridWidth:relief.gridWidth,gridHeight:relief.gridHeight,depthRangeMm:relief.depthRangeMm,
   cutoutDiagnostics:relief.cutoutDiagnostics,validation:relief.validation})});
 }
+
+function buildColorHistogram(rgba,width,height,alphaThreshold){
+ const histogram=new Map(),active=new Uint8Array(width*height);
+ for(let p=0;p<active.length;p++){
+  const at=p*4;if(rgba[at+3]<alphaThreshold)continue;
+  active[p]=1;const r=rgba[at],g=rgba[at+1],b=rgba[at+2],key=((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+  let item=histogram.get(key);if(!item){item={r:0,g:0,b:0,count:0};histogram.set(key,item);}
+  item.r+=r;item.g+=g;item.b+=b;item.count++;
+ }
+ return{colors:[...histogram.values()].map(item=>({r:item.r/item.count,g:item.g/item.count,b:item.b/item.count,count:item.count})),active};
+}
+function medianCutPalette(colors,maxColors){
+ if(!colors.length)return[];
+ const boxes=[colors];
+ while(boxes.length<maxColors){
+  let selected=-1,selectedScore=-1,channel=0;
+  for(let i=0;i<boxes.length;i++){
+   const box=boxes[i];if(box.length<2)continue;
+   const ranges=["r","g","b"].map(key=>Math.max(...box.map(item=>item[key]))-Math.min(...box.map(item=>item[key])));
+   const axis=ranges.indexOf(Math.max(...ranges)),score=ranges[axis]*box.reduce((sum,item)=>sum+item.count,0);
+   if(score>selectedScore){selected=i;selectedScore=score;channel=axis;}
+  }
+  if(selected<0)break;
+  const key=["r","g","b"][channel],box=boxes[selected].slice().sort((a,b)=>a[key]-b[key]);
+  const total=box.reduce((sum,item)=>sum+item.count,0);let accumulated=0,split=1;
+  for(let i=0;i<box.length-1;i++){accumulated+=box[i].count;if(accumulated>=total/2){split=i+1;break;}}
+  boxes.splice(selected,1,box.slice(0,split),box.slice(split));
+ }
+ return boxes.map(box=>{
+  const count=box.reduce((sum,item)=>sum+item.count,0);
+  return{r:Math.round(box.reduce((sum,item)=>sum+item.r*item.count,0)/count),
+   g:Math.round(box.reduce((sum,item)=>sum+item.g*item.count,0)/count),
+   b:Math.round(box.reduce((sum,item)=>sum+item.b*item.count,0)/count),count};
+ });
+}
+const toHex=value=>"#"+[value.r,value.g,value.b].map(channel=>channel.toString(16).padStart(2,"0")).join("").toUpperCase();
+/** Quantized full-color raster → one base mesh plus closed, independently colored relief regions. */
+export function buildColorImageReliefAsset(raster,{
+ id="color-image-relief",name="Color image relief",widthMm=100,heightMm=null,baseThicknessMm=2,
+ layerThicknessMm=.25,joinOverlapMm=.03,reliefDepthMm=1.2,invertRelief=false,
+ backgroundMode="solid",alphaThreshold=16,maxColors=8,maxGridSize=384,maxPixels=1000000,
+ minRegionPixels=4,baseMaterialColor="#FFFFFF"
+}={}){
+ validateRaster(raster);
+ const pixelCount=raster.width*raster.height;
+ if(pixelCount>maxPixels)throw new RangeError("Color relief raster exceeds the configured pixel budget.");
+ if(!Number.isInteger(maxColors)||maxColors<2||maxColors>16)throw new RangeError("maxColors must be an integer in [2,16].");
+ if(!Number.isInteger(alphaThreshold)||alphaThreshold<1||alphaThreshold>255)throw new RangeError("alphaThreshold must be an integer in [1,255].");
+ if(!Number.isInteger(maxGridSize)||maxGridSize<16||maxGridSize>1024)throw new RangeError("maxGridSize must be in [16,1024].");
+ if(!Number.isInteger(minRegionPixels)||minRegionPixels<1)throw new RangeError("minRegionPixels must be a positive integer.");
+ if(!["solid","transparent"].includes(backgroundMode))throw new RangeError("backgroundMode must be solid or transparent.");
+ if(!Number.isFinite(widthMm)||widthMm<=0||heightMm!=null&&(!Number.isFinite(heightMm)||heightMm<=0)||
+  !Number.isFinite(baseThicknessMm)||baseThicknessMm<=0||!Number.isFinite(layerThicknessMm)||layerThicknessMm<=0||
+  !Number.isFinite(joinOverlapMm)||joinOverlapMm<0||joinOverlapMm>=layerThicknessMm||
+  !Number.isFinite(reliefDepthMm)||reliefDepthMm<0)throw new RangeError("Color relief dimensions, layer thickness and join overlap are invalid.");
+ if(!/^#[0-9a-f]{6}$/i.test(baseMaterialColor))throw new TypeError("baseMaterialColor must be a six-digit hexadecimal color.");
+ const {colors,active}=buildColorHistogram(raster.rgba,raster.width,raster.height,alphaThreshold);
+ if(!colors.length)throw new RangeError("The image has no opaque pixels above the alpha threshold.");
+ const palette=medianCutPalette(colors,maxColors),indices=new Uint8Array(pixelCount),pixelCounts=new Uint32Array(palette.length);
+ for(let p=0;p<pixelCount;p++){
+  const at=p*4;if(!active[p]){indices[p]=255;continue;}
+  let best=0,bestDistance=Infinity;
+  for(let i=0;i<palette.length;i++){const color=palette[i],dr=raster.rgba[at]-color.r,dg=raster.rgba[at+1]-color.g,db=raster.rgba[at+2]-color.b,distance=dr*dr+dg*dg+db*db;if(distance<bestDistance){bestDistance=distance;best=i;}}
+  indices[p]=best;pixelCounts[best]++;
+ }
+ const cutout=backgroundMode==="transparent"?Uint8Array.from(active,value=>value?0:255):null;
+ const base=buildPortraitReliefMesh({width:raster.width,height:raster.height,depth:new Uint8Array(pixelCount)},{
+  widthMm,heightMm,baseThicknessMm,depthScaleMm:0,maxGridSize,cutoutMask:cutout
+ });
+ const meshes=[{id:"color-relief-base",name:"Base plate",positions:base.positions,indices:base.indices,normals:base.normals,uvs:base.uvs,
+  materials:[{name:"Base",color:baseMaterialColor.toUpperCase()}],metadata:{role:"base",cutoutDiagnostics:base.cutoutDiagnostics}}];
+ const warnings=[];let skippedRegions=0,totalTriangles=base.indices.length/3;
+ const depth=new Uint8Array(pixelCount);
+ for(let p=0;p<pixelCount;p++){const at=p*4,luma=.2126*raster.rgba[at]+.7152*raster.rgba[at+1]+.0722*raster.rgba[at+2];depth[p]=Math.round(clamp(invertRelief?luma:255-luma,0,255));}
+ for(let colorIndex=0;colorIndex<palette.length;colorIndex++){
+  if(pixelCounts[colorIndex]<minRegionPixels){skippedRegions++;continue;}
+  const mask=new Uint8Array(pixelCount);
+  for(let y=0;y<raster.height;y++)for(let x=0;x<raster.width;x++){
+   const p=y*raster.width+x;if(!active[p]){mask[p]=255;continue;}
+   let belongs=indices[p]===colorIndex;
+   if(!belongs)for(let dy=-1;dy<=1&&!belongs;dy++)for(let dx=-1;dx<=1;dx++){
+    const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<raster.width&&yy<raster.height&&active[yy*raster.width+xx]&&indices[yy*raster.width+xx]===colorIndex){belongs=true;break;}
+   }
+   mask[p]=belongs?0:255;
+  }
+  try{
+   const relief=buildPortraitReliefMesh({width:raster.width,height:raster.height,depth},{
+    widthMm,heightMm,baseThicknessMm:layerThicknessMm,depthScaleMm:reliefDepthMm,maxGridSize,cutoutMask:mask
+   });
+   const positions=Float32Array.from(relief.positions);
+   for(let i=2;i<positions.length;i+=3)positions[i]+=baseThicknessMm-joinOverlapMm;
+   const color=toHex(palette[colorIndex]);
+   meshes.push({id:"color-relief-"+colorIndex,name:"Color region "+color,positions,indices:relief.indices,normals:relief.normals,uvs:relief.uvs,
+    materials:[{name:"Color "+color,color}],metadata:{role:"color-region",paletteIndex:colorIndex,pixelCount:pixelCounts[colorIndex],joinOverlapMm,
+     cutoutDiagnostics:relief.cutoutDiagnostics,depthRangeMm:relief.depthRangeMm}});
+   totalTriangles+=relief.indices.length/3;
+  }catch(error){skippedRegions++;warnings.push("A(z) "+toHex(palette[colorIndex])+" színrégió kimaradt: "+(error.message||String(error)));}
+ }
+ if(meshes.length===1)throw new Error("No color region produced a closed printable mesh.");
+ if(skippedRegions)warnings.push(skippedRegions+" kis vagy nem zárható színrégió kimaradt.");
+ const asset=createGenericAsset({id,name,unit:"mm",source:{type:"color-image-relief",rasterWidth:raster.width,rasterHeight:raster.height},
+  meshes,metadata:{generator:"color-image-relief-v1",widthMm,heightMm,baseThicknessMm,layerThicknessMm,joinOverlapMm,reliefDepthMm,
+   backgroundMode,alphaThreshold,palette:palette.map((color,index)=>({index,color:toHex(color),pixelCount:pixelCounts[index]})),totalTriangles,warnings}});
+ return Object.freeze({asset,report:Object.freeze({status:"pass",meshCount:meshes.length,colorCount:meshes.length-1,
+  palette:asset.metadata.palette,triangleCount:totalTriangles,skippedRegions,warnings:Object.freeze(warnings),
+  limitations:Object.freeze(["Palette is median-cut quantized and limited to maxColors.", "One-pixel region expansion creates a small controlled material overlap at color boundaries.", "Transparent image pixels are omitted from color regions; the base plate follows backgroundMode."])})});
+}
+
 export function rasterizeTextToRgba(text,{fontFamily="sans-serif",fontSizePx=160,fontWeight="700",paddingPx=24,lineHeight=1.2,maxSide=2048,documentRef=globalThis.document}={}){
  if(typeof text!=="string"||!text.trim())throw new TypeError("Text relief requires non-empty text.");
  if(!Number.isFinite(fontSizePx)||fontSizePx<8||fontSizePx>1024||!Number.isFinite(paddingPx)||paddingPx<0||paddingPx>512||!Number.isFinite(lineHeight)||lineHeight<.8||lineHeight>3)throw new RangeError("Text raster dimensions are invalid.");
