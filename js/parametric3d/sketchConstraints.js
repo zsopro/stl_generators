@@ -67,7 +67,10 @@ const numericValues=new Set(["distance","horizontalDistance","verticalDistance",
 export function addSketchConstraint(sketch,constraint={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  const type=constraint.type,keys=pointKeys[type],ids=new Set(sketch.points.map(point=>point.id));
- if(!keys&&type!=="circleRadius"&&type!=="circleDiameter")throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
+ if(!keys&&type!=="circleRadius"&&type!=="circleDiameter"&&type!=="analyticCircleRadius"&&type!=="analyticCircleDiameter")throw new TypeError("M12: nem támogatott kényszertípus: "+type+".");
+ if(type==="analyticCircleRadius"||type==="analyticCircleDiameter"){
+  if(!Array.isArray(sketch.circles)||!sketch.circles.some(circle=>circle.id===String(constraint.circleId)))throw new Error("M12: az analitikus kör nem található.");
+ }
  if(type==="circleRadius"||type==="circleDiameter"){
   if(!ids.has(String(constraint.center)))throw new Error("M12: a kör középpontja nem található.");
   if(!Array.isArray(constraint.pointIds)||constraint.pointIds.length<3||new Set(constraint.pointIds.map(String)).size!==constraint.pointIds.length)throw new Error("M12: a kör méretkényszer legalább három egyedi kerületi pontot igényel.");
@@ -75,6 +78,7 @@ export function addSketchConstraint(sketch,constraint={}) {
  }else for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
  if(type==="circleRadius"||type==="circleDiameter"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
+ else if(type==="analyticCircleRadius"||type==="analyticCircleDiameter")normalized.circleId=String(constraint.circleId);
  else for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
@@ -91,12 +95,13 @@ export function addSketchConstraint(sketch,constraint={}) {
   if(lineLength<1e-9||radius<1e-9)throw new RangeError("M12: az érintő kényszerhez nem degenerált egyenes és körsugár szükséges.");
   normalized.side=constraint.side===-1?-1:constraint.side===1?1:(signed<0?-1:1);
  }
- if((type==="distance"||type==="circleRadius"||type==="circleDiameter")&&normalized.value<=0)throw new RangeError("M12: a távolság, sugár és átmérő legyen pozitív.");
+ if((type==="distance"||type==="circleRadius"||type==="circleDiameter"||type==="analyticCircleRadius"||type==="analyticCircleDiameter")&&normalized.value<=0)throw new RangeError("M12: a távolság, sugár és átmérő legyen pozitív.");
  if(sketch.constraints.some(item=>item.id===normalized.id))throw new Error("M12: duplikált kényszerazonosító.");
  sketch.constraints.push(normalized);return normalized.id;
 }
 function residuals(sketch,vector) {
  const index=new Map(sketch.points.map((point,i)=>[point.id,i*2]));
+ const circleIndex=new Map((sketch.circles||[]).map((circle,i)=>[circle.id,sketch.points.length*2+i*3]));
  const xy=id=>{const i=index.get(id);if(i===undefined)throw new Error("M12: hiányzó pontreferencia: "+id);return [vector[i],vector[i+1]];};
  const segment=(a,b)=>{const p=xy(a),q=xy(b);return [q[0]-p[0],q[1]-p[1]];};
  const length=v=>Math.hypot(v[0],v[1]);
@@ -109,6 +114,7 @@ function residuals(sketch,vector) {
   else if(c.type==="vertical")output.push(xy(c.a)[0]-xy(c.b)[0]);
   else if(c.type==="distance")output.push(length(segment(c.a,c.b))-c.value);
   else if(c.type==="circleRadius"||c.type==="circleDiameter"){const center=xy(c.center),factor=c.type==="circleDiameter"?2:1;for(const pointId of c.pointIds){const point=xy(pointId);output.push(factor*Math.hypot(point[0]-center[0],point[1]-center[1])-c.value);}}
+  else if(c.type==="analyticCircleRadius"||c.type==="analyticCircleDiameter"){const i=circleIndex.get(c.circleId);if(i===undefined)throw new Error("M12: hiányzó analitikus körreferencia: "+c.circleId);output.push((c.type==="analyticCircleDiameter"?2:1)*vector[i+2]-c.value);}
   else if(c.type==="concentric"){const a=xy(c.centerA),b=xy(c.centerB);output.push(a[0]-b[0],a[1]-b[1]);}
   else if(c.type==="tangent"){const a=xy(c.a),line=segment(c.a,c.b),center=xy(c.center),radial=xy(c.radiusPoint),lineLength=length(line);if(lineLength<1e-9)throw new Error("M12: érintő kényszerben az egyenes hossza nulla.");const signed=(line[0]*(center[1]-a[1])-line[1]*(center[0]-a[0]))/lineLength;output.push(signed-c.side*length([radial[0]-center[0],radial[1]-center[1]]));}
   else if(c.type==="fixed"){const p=xy(c.point);output.push(p[0]-c.x,p[1]-c.y);}
@@ -136,13 +142,12 @@ export function solveSketch(source,{maxIterations=160,tolerance=1e-5,damping=1e-
  if(!source||![1,2].includes(source.schemaVersion)||source.unit!=="mm"||!Array.isArray(source.points)||!Array.isArray(source.constraints))throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
  if(!Number.isInteger(maxIterations)||maxIterations<1||maxIterations>2000)throw new RangeError("M12: maxIterations 1 és 2000 közötti egész legyen.");
  if(!Number.isFinite(tolerance)||tolerance<=0||!Number.isFinite(damping)||damping<=0)throw new RangeError("M12: a tolerancia és csillapítás pozitív véges szám legyen.");
- const sketch=clone(source),vector=sketch.points.flatMap(point=>[finite(point.x,"point.x"),finite(point.y,"point.y")]);
+ const sketch=clone(source);
  if(!Array.isArray(sketch.circles))sketch.circles=[];
- if(!vector.length){
-  if(!sketch.circles.length)throw new Error("M12: a vázlat legalább egy pontot vagy analitikus kört tartalmazzon.");
-  for(const circle of sketch.circles){if(!Number.isFinite(circle.cx)||!Number.isFinite(circle.cy)||!Number.isFinite(circle.radius)||circle.radius<=0)throw new Error("M12: hibás analitikus körgeometria.");}
-  return {sketch,solved:true,status:"under-constrained",iterations:0,maxResidual:0,degreesOfFreedom:sketch.circles.length*3,constraintCount:sketch.constraints.length,rank:0};
- }
+ for(const circle of sketch.circles){if(!Number.isFinite(circle.cx)||!Number.isFinite(circle.cy)||!Number.isFinite(circle.radius)||circle.radius<=0)throw new Error("M12: hibás analitikus körgeometria.");}
+ const pointVariableCount=sketch.points.length*2;
+ const vector=[...sketch.points.flatMap(point=>[finite(point.x,"point.x"),finite(point.y,"point.y")]),...sketch.circles.flatMap(circle=>[circle.cx,circle.cy,circle.radius])];
+ if(!vector.length)throw new Error("M12: a vázlat legalább egy pontot vagy analitikus kört tartalmazzon.");
  let current=residuals(sketch,vector),error=Math.max(0,...current.map(Math.abs)),iteration=0,lambda=damping;
  for(;iteration<maxIterations&&error>tolerance;iteration++){
   const jacobian=current.map(()=>Array(vector.length).fill(0)),step=1e-5;
@@ -156,6 +161,7 @@ export function solveSketch(source,{maxIterations=160,tolerance=1e-5,damping=1e-
  const finalJacobian=current.map(()=>Array(vector.length).fill(0)),step=1e-5;
  for(let col=0;col<vector.length;col++){const changed=[...vector];changed[col]+=step;const next=residuals(sketch,changed);for(let row=0;row<current.length;row++)finalJacobian[row][col]=(next[row]-current[row])/step;}
  sketch.points=sketch.points.map((point,i)=>({...point,x:vector[i*2],y:vector[i*2+1]}));
+ sketch.circles=sketch.circles.map((circle,i)=>({...circle,cx:vector[pointVariableCount+i*3],cy:vector[pointVariableCount+i*3+1],radius:vector[pointVariableCount+i*3+2]}));
  const rank=matrixRank(finalJacobian),degreesOfFreedom=Math.max(0,vector.length-rank),solved=error<=tolerance;
  return {sketch,solved,status:solved?(degreesOfFreedom?"under-constrained":"fully-constrained"):"inconsistent",iterations:iteration,maxResidual:error,degreesOfFreedom,constraintCount:sketch.constraints.length,rank};
 }
