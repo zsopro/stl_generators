@@ -1094,3 +1094,14 @@ A bontómotor több algoritmuscsaládot használ, AI nélkül is működő deter
 3. M09: célzott manufacturing regresszió + export/readback + M14 panel E2E; valós slicer és fizikai gép külön felhasználói kapu.
 4. A desktop/mobil kézi teszt és a valós gyártási próba nem számítható bele a GitHub CI sikerébe.
 5. A régi, egymásnak ellentmondó státuszokat az aktuális kódhoz és tesztbizonyítékhoz kell igazítani; a zöld workflow önmagában nem bizonyít hardveres elfogadást.
+
+
+
+## 2026-12-28 – M09 zárt toolpath gyorsjárati hiba javítása
+
+- Kódszintű audit során talált hiba: a `measureToolpathResult()` zárt útvonal után tévesen az utolsó felsorolt csúcsból indította a következő gyorsjáratot.
+- Javítás: zárt útvonalnál a fizikai végpont az első pont; nyitott útvonalnál az utolsó pont marad.
+- Új regresszió: zárt 10×? tesztgeometria helyett 3×4 mm-es négyzet (14 mm kerület), majd 10 mm-re induló nyitott szakasz; elvárt gyorsjárat 10 mm.
+- Érintett közös modul: `js/vector/toolpathMetrics.js`; célzott teszt: `tests/vector-toolpath-metrics.test.js`.
+- A M07, M08, M09 és M14 workflow-k újraindultak a módosított branchen; a futásokat a végleges eredményig külön kell ellenőrizni.
+- Kézi lézergép-próba és tényleges gépidő összevetése továbbra is felhasználói elfogadási feladat.
