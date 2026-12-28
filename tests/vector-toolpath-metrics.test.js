@@ -22,3 +22,12 @@ test("toolpath metrics measure cutting and travel distances separately",()=>{
   assert.deepEqual(result.bounds,{x:0,y:0,w:10,h:4});
   assert.equal(result.byMode.cut,1);assert.equal(result.byMode.fill,1);
 });
+
+test("closed toolpaths finish at their start point when measuring next rapid travel",()=>{
+  const result=measureToolpathResult({paths:[
+    {objectId:"closed",mode:"cut",pass:1,closed:true,points:[{x:0,y:0},{x:3,y:0},{x:3,y:4},{x:0,y:4}]},
+    {objectId:"next",mode:"cut",pass:1,closed:false,points:[{x:10,y:0},{x:11,y:0}]}
+  ],rasters:[]});
+  assert.equal(result.totalPathLengthMm,15);
+  assert.equal(result.travelDistanceMm,10);
+});
