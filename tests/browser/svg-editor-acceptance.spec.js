@@ -91,16 +91,19 @@ test("SVG tspan formatting and textPath anchors remain editable after import",as
   const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60"><defs><path id="baseline" d="M10 40 L90 40"/></defs><text x="5" y="15" font-size="5" fill="#222222">Alap <tspan x="30" y="15" fill="#ff0000" font-weight="700">kiemelt</tspan></text><text font-size="4" fill="#003366"><textPath href="#baseline" startOffset="25%">útvonalon</textPath></text></svg>';
   return parseSvgToVectorObjects(source);
  });
- expect(result.objects).toHaveLength(3);
+ expect(result.objects).toHaveLength(11);
  expect(result.objects[0].text).toBe("Alap ");
  expect(result.objects[1].text).toBe("kiemelt");
  expect(result.objects[1].fill).toBe("#ff0000");
  expect(result.objects[1].fontWeight).toBe("700");
  expect(result.objects[1].y).toBeCloseTo(10,4);
- expect(result.objects[2].text).toBe("útvonalon");
- expect(result.objects[2].x).toBeCloseTo(30,3);
- expect(result.objects[2].y).toBeCloseTo(36,3);
- expect(result.warnings.some(w=>w.includes("teljes görbe menti"))).toBe(true);
+ const pathGlyphs=result.objects.slice(2);
+ expect(pathGlyphs.map(object=>object.text).join("")).toBe("útvonalon");
+ expect(pathGlyphs[0].x).toBeCloseTo(30,3);
+ expect(pathGlyphs[0].y).toBeCloseTo(36,3);
+ expect(pathGlyphs.at(-1).x).toBeCloseTo(48.56,2);
+ expect(pathGlyphs.every(object=>Number.isFinite(object.rotation))).toBe(true);
+ expect(result.warnings.some(w=>w.includes("teljes görbe menti"))).toBe(false);
 });
 
 test("SVG linear and radial gradients remain editable and survive project/SVG round-trip",async({page})=>{
