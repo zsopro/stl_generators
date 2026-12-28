@@ -37,15 +37,15 @@ export function evaluateQuality(source,result,options={}){
  const collateral=outsideMask?regionError(source,result,outsideMask):null;
  const preservationPassed=preservation.accepted;
  const repairSafe= !collateral || collateral.mae <= (options.maxCollateralMae??8);
- const acceptedForExport=preservationPassed&&repairSafe;
+ const qualityEvidencePassed=repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true);\n const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
  const reasons=[...preservation.reasons];
- if(!repairSafe)reasons.push("collateral-change-limit-exceeded");
- if(repairQualityMeasured&&!repairImproved)reasons.push("repair-did-not-improve-reference-error");
+ if(!repairSafe)reasons.push("collateral-change-limit-exceeded");\n if(!qualityEvidencePassed)reasons.push(repairQualityMeasured?"repair-did-not-improve-reference-error":"quality-unverified-human-review-required");
+ 
  return Object.freeze({
   accepted:acceptedForExport,preservationPassed,repairQualityMeasured,repairImproved,acceptedForExport,
   preservation,repair:{measured:repairQualityMeasured,beforeMae:before?.mae??null,afterMae:after?.mae??null,improved:repairImproved,damagePixels:damageMask?damageMask.data.reduce((n,v)=>n+(v>0),0):null},
   collateral:{measured:!!collateral,meanAbsoluteDelta:collateral?.mae??null,passed:repairSafe},
   score:repairQualityMeasured?Math.max(0,Math.min(100,100*(before.mae-after.mae)/Math.max(1,before.mae))):null,
-  reasons,limitations:repairQualityMeasured?[]:["Nincs pixelpontos ground truth és jóváhagyott sérülésmaszk; a javulás nem állítható bizonyítottnak."]
+  reasons,limitations:repairQualityMeasured?[]:["Nincs pixelpontos ground truth és jóváhagyott sérülésmaszk; automatikus exportjóváhagyás helyett emberi értékelés szükséges."]
  });
 }
