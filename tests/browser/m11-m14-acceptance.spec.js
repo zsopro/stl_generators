@@ -1056,3 +1056,25 @@ test("F Parametric 3D Studio imports an SVG as separate colored closed meshes",a
  expect(result.every(item=>item.triangles>0&&item.source==="svg-extrusion-v1")).toBe(true);
  expect(pageErrors).toEqual([]);
 });
+
+test("F Portrait Relief Studio generates and exports multi-material color relief",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/portrait-relief-studio/");
+ const dataUrl=await page.evaluate(()=>{
+  const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+  const context=canvas.getContext("2d");context.fillStyle="#F01818";context.fillRect(0,0,32,64);
+  context.fillStyle="#1830F0";context.fillRect(32,0,32,64);return canvas.toDataURL("image/png");
+ });
+ await page.locator("#portraitFile").setInputFiles({name:"two-color.png",mimeType:"image/png",buffer:Buffer.from(dataUrl.split(",")[1],"base64")});
+ await expect(page.locator("#geometryStatus")).toContainText("M5 háló",{timeout:60000});
+ await page.locator("#colorReliefMaxColors").fill("2");
+ await page.locator("#colorReliefEnabled").check();
+ await page.locator("#generate3DPreview").click();
+ await expect(page.locator("#geometryStatus")).toContainText("Színes anyagok: 2",{timeout:60000});
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#export3MF").click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toMatch(/\.3mf$/i);
+ expect(pageErrors).toEqual([]);
+});
