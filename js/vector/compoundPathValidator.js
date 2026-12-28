@@ -19,8 +19,8 @@ function pointInPolygon(point,points){
  return inside?1:-1;
 }
 function makeSegmentGrid(aPoints,bPoints){
- const all=aPoints.concat(bPoints),xs=all.map(p=>p.x),ys=all.map(p=>p.y);
- const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(const point of aPoints.concat(bPoints)){if(point.x<minX)minX=point.x;if(point.x>maxX)maxX=point.x;if(point.y<minY)minY=point.y;if(point.y>maxY)maxY=point.y;}
  const count=Math.max(1,aPoints.length+bPoints.length),target=Math.max(1,Math.min(256,Math.ceil(Math.sqrt(count))));
  const aspect=Math.max(1e-6,(maxX-minX)/Math.max(EPSILON,maxY-minY));
  const columns=Math.max(1,Math.min(256,Math.round(target*Math.sqrt(aspect))));
