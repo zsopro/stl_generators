@@ -16,12 +16,14 @@ function makeObjectNode(o){
  if(o.type==="bezier"||o.type==="polygon"||o.type==="star"||o.type==="polyline"&&o.closed)return el("path",{d:pathData(o.points,o.closed||o.type==="polygon"||o.type==="star")});
  return el("polyline",{points:(o.points||[]).map(p=>p.x+","+p.y).join(" ")});
 }
-function styleObject(n,o){n.setAttribute("opacity",o.opacity??1);if(o.type!=="image"){if(o.type!=="text")n.setAttribute("fill",o.fillGradient?("url(#gradient-"+o.id+")"):(["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill)));n.setAttribute("fill-opacity",o.fillOpacity??1);n.setAttribute("stroke-opacity",o.strokeOpacity??1);if(o.type!=="text"||o.stroke!=="none"){n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);}n.setAttribute("stroke-linejoin",o.strokeLinejoin||"round");n.setAttribute("stroke-linecap",o.strokeLinecap||"round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
+function styleObject(n,o){n.setAttribute("opacity",o.opacity??1);if(o.type!=="image"){if(o.type!=="text")n.setAttribute("fill",o.fillGradient?("url(#gradient-"+o.id+")"):(["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill)));if(o.clipPathData)n.setAttribute("clip-path","url(#clip-"+o.id+")");n.setAttribute("fill-opacity",o.fillOpacity??1);n.setAttribute("stroke-opacity",o.strokeOpacity??1);if(o.type!=="text"||o.stroke!=="none"){n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);}n.setAttribute("stroke-linejoin",o.strokeLinejoin||"round");n.setAttribute("stroke-linecap",o.strokeLinecap||"round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
 function appendGradientDefs(host,objects){
- const gradients=objects.filter(object=>object.fillGradient);
- if(!gradients.length)return;
+ const definitions=objects.filter(object=>object.fillGradient||object.clipPathData);
+ if(!definitions.length)return;
  const defs=el("defs");
- for(const object of gradients){
+ for(const object of definitions){
+  if(object.clipPathData){const clip=el("clipPath",{id:"clip-"+object.id});clip.append(el("path",{d:object.clipPathData.pathD,"clip-rule":object.clipPathData.clipRule||"nonzero"}));defs.append(clip);}
+  if(!object.fillGradient)continue;
   const gradient=object.fillGradient,attrs=gradient.attributes||{},tag=gradient.type==="radialGradient"?"radialGradient":"linearGradient";
   const allowed=tag==="linearGradient"?["x1","y1","x2","y2","gradientUnits","gradientTransform","spreadMethod"]:["cx","cy","r","fx","fy","fr","gradientUnits","gradientTransform","spreadMethod"];
   const values={id:"gradient-"+object.id};
