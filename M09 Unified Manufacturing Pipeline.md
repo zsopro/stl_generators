@@ -137,3 +137,13 @@ M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, f�
 - A 3D gyártási becslés csak akkor fogadja el a külső slicer riportot, ha a sourceHash pontosan egyezik a jelenlegi Parametric Scene SHA-256 hashével.
 - A Parametric 3D Studio panel JSON-fájl importot ad; import után új előellenőrzés szükséges. A slicer által jelentett idő külön címkézett, nem keverjük össze a geometriai elméleti alsókorláttal.
 - Ez adapter/import szerződés, nem közvetlen PrusaSlicer/Bambu Studio/Cura automatizált szeletelőkapcsolat. A valós szeletelést továbbra is külső slicer végzi.
+
+
+## 9. Aktuális M09 audit és lezárási kapuk – 2026-12-28
+
+- A `npm run test:manufacturing` a job/profil/validáció/export, GRBL/Marlin postprocessor, artifact validator, panel, preflight guard, job store és slicer-estimate adapter tesztjeit futtatja.
+- A jelenlegi HEAD célzott M09 workflow-ja sikeres: https://github.com/zsopro/stl_generators/actions/runs/52341681151
+- A 3D export meglévő Generic Asset → STL/3MF adaptert használja; a lézeres export a Vector Engine/toolpath útvonalra épül. Nem készül új geometriai vagy slicer motor.
+- A Manufacturing Job archívum helyi, korlátozott tároló; nem felhőszinkron és nem gépvezérlő szolgáltatás.
+- A gyártási becslések továbbra is becslések. A külső slicer riport importja nem azonos a beépített sliceléssel.
+- A szoftveres core CI-zöldsége nem jelenti a konkrét nyomtató/szeletelő/lézer fizikai elfogadását. A desktop/mobil UI, valós slicer readback és próbagyártás felhasználói elfogadási kapu marad.
