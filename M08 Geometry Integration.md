@@ -46,18 +46,18 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 
 - Nem készül új triangulátor vagy második Boolean motor. A Manifold CrossSection.evenOdd és a meglévő Manifold kernel az irányadó.
 - A profil első verziója compoundPath objektumokra korlátozott. Nyitott polyline, szöveg és raszter nem adható át zárt testként.
-- Az eredmény mesh snapshot a Parametric Scene-ben; a provenance metadata megőrzi a forrásazonosítókat és a vastagságot. A teljes paraméteres újragenerálás későbbi M08 feladat.
+- Az egyszeri profilátadás mesh snapshotot hoz létre; az élő forráskapcsolatot a meglévő M11 `ProfileMeshBinding` + `ProfileMeshRegenerator` páros biztosítja. Ez két külön felelősség, nem duplikált geometriai motor.
 - A kernel injektálható teszteléshez; a valódi WASM böngészős útvonalat külön ellenőrizni kell.
-- A lézeres editor dokumentum-életciklusa már a VectorEngine façade-on keresztül fut; a pointeres transzformációk a VectorEngine interaction adaptert használják. A node-, layer-, csoport- és műveletmódosítások teljes tranzakciós átállítása, valamint a böngészős elfogadás még hátravan.
-- M07 teljes lezárása továbbra is kiadási előfeltétel; az M08 kód jelenleg integrációs fejlesztési ágon van, nem jelent M07 lezárást.
+- A lézeres editor fő szerkesztési útvonalai Engine/CommandBus tranzakciókat használnak; a maradék közvetlen dokumentum-hozzáférések nem támogatott publikus szerkesztési API-k.
+- Az M08 core automatizált elfogadása a `test:parametric` csomagban és a valós Manifold WASM-et használó M14 Chromium tesztekben történik. A célzott M08 workflow külön CI kaput biztosít.
 
-## 5. Következő lépések
+## 5. Lezárás és külön elfogadási kapuk
 
-1. M07 Engine API és editor tranzakciók teljes integrációja.
-2. Valódi Manifold WASM CrossSection extrude és Boolean browser tesztek.
-3. Több külső sziget, több lyuk, beágyazott kontúrok és degenerált esetek.
-4. Vector Editorből 3D előnézet átadás és visszajelzési UI.
-5. STL/3MF export és független mesh/slicer validáció.
+- M08 core: célzott `test:parametric` regresszió és sikeres M08 CI.
+- Valós Manifold WASM: M14 Playwright Chromium teszt, mock nélkül.
+- Forráskapcsolat: VectorEngine revízió, dirty állapot, mesh-regenerálás és stale eredmény elutasítás ellenőrzése.
+- A Vector Editor → Parametric 3D Studio átadás, a kapcsolt profil frissítése és a mesh újragenerálása automatizált szoftveres elfogadási feladat.
+- Slicerben történő megnyitás, orientáció, támasz, rétegbeállítás és tényleges nyomtatás felhasználói/hardveres elfogadási feladat.
 
 
 ## 6. Valós WASM böngészős smoke teszt – 2026-12-19
