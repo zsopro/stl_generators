@@ -225,3 +225,19 @@ test("M12 rejects mixed polygon and analytic-circle export until compound entity
  assert.throws(()=>commitSketchToVectorEngine(engine,sketch),/vegyes pont- és körentitású/);
  assert.equal(engine.getDocument().objects.length,0);
 });
+
+
+test("M12 exports multiple analytic circles in one atomic VectorEngine history step",()=>{
+ const sketch=createSketch({circles:[
+  {id:"left",x:10,y:12,radius:4},
+  {id:"right",x:30,y:12,radius:7}
+ ]});
+ const engine=createVectorEngine(),result=commitSketchToVectorEngine(engine,sketch,{name:"Circle set"});
+ assert.equal(result.objects.length,2);
+ assert.deepEqual(result.objects.map(item=>item.type),["ellipse","ellipse"]);
+ assert.equal(engine.getDocument().objects.length,2);
+ assert.equal(engine.undo(),true);
+ assert.equal(engine.getDocument().objects.length,0);
+ assert.equal(engine.redo(),true);
+ assert.equal(engine.getDocument().objects.length,2);
+});
