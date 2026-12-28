@@ -172,7 +172,7 @@ export function commitSketchToVectorEngine(engine,source,{objectId=null,name="Sk
  const sketch=result.sketch;
  if(!sketch.points.length&&sketch.circles?.length){
   const objects=[];
-  engine.transact(document=>{for(const circle of sketch.circles){const item=addObject(document,{type:"ellipse",name:sketch.circles.length===1?name:`${name} – ${circle.id}`,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})});if(sketch.circles.length===1&&objectId)item.id=objectId;objects.push(item);}});
+  engine.transact(document=>{for(const circle of sketch.circles){const item=addObject(document,{type:"ellipse",name:sketch.circles.length===1?name:`${name} – ${circle.id}`,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})});item.name=sketch.circles.length===1?name:`${name} – ${circle.id}`;if(sketch.circles.length===1&&objectId)item.id=objectId;objects.push(item);}});
   return {objectId:objects[0].id,object:objects[0],objects,result};
  }
  if(sketch.circles?.length)throw new Error("M12: a vegyes pont- és körentitású Sketch exportja még nem támogatott; a köröket külön kell exportálni.");
