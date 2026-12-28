@@ -4,13 +4,37 @@
  */
 const clone=value=>JSON.parse(JSON.stringify(value));
 const finite=(value,label)=>{const n=Number(value);if(!Number.isFinite(n))throw new TypeError("M12: "+label+" must be finite.");return n;};
-export function createSketch({id="sketch-1",name="Új vázlat",points=[],constraints=[],contours=null}={}) {
- const sketch={schemaVersion:1,id:String(id),name:String(name),unit:"mm",points:[],constraints:[],contours:[]};
+export function createSketch({id="sketch-1",name="Új vázlat",points=[],constraints=[],contours=null,circles=[]}={}) {
+ const sketch={schemaVersion:1,id:String(id),name:String(name),unit:"mm",points:[],constraints:[],contours:[],circles:[]};
  const sourceContours=Array.isArray(contours)&&contours.length?contours:[{id:"outer-1",role:"outer"}];
  for(const contour of sourceContours)addSketchContour(sketch,contour);
  for(const point of points)addSketchPoint(sketch,{...point,contourId:point.construction?null:(point.contourId||sketch.contours[0].id)});
+ for(const circle of circles)addSketchCircle(sketch,circle);
  for(const constraint of constraints)addSketchConstraint(sketch,constraint);
  return sketch;
+}
+
+/** Store a true analytic circle, independent of polygon control points. */
+export function addSketchCircle(sketch,{id,x=0,y=0,radius=1}={}) {
+ if(!sketch||![1,2].includes(sketch.schemaVersion)||sketch.unit!=="mm")throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
+ if(!Array.isArray(sketch.circles))sketch.circles=[];
+ const key=String(id??"").trim();
+ if(!key||sketch.circles.some(circle=>circle.id===key))throw new Error("M12: a kör azonosítója legyen egyedi és nem üres.");
+ const cx=finite(x,"circle.x"),cy=finite(y,"circle.y"),r=finite(radius,"circle.radius");
+ if(r<=0)throw new RangeError("M12: az analitikus kör sugara legyen pozitív.");
+ sketch.circles.push({id:key,type:"circle",cx,cy,radius:r});
+ return key;
+}
+
+export function updateSketchCircle(sketch,id,patch={}) {
+ if(!sketch||!Array.isArray(sketch.circles))throw new TypeError("M12: érvényes Sketch körlista szükséges.");
+ const circle=sketch.circles.find(item=>item.id===String(id));
+ if(!circle)throw new Error("M12: a módosítandó kör nem található.");
+ const next={...circle};
+ if(Object.hasOwn(patch,"x"))next.cx=finite(patch.x,"circle.x");
+ if(Object.hasOwn(patch,"y"))next.cy=finite(patch.y,"circle.y");
+ if(Object.hasOwn(patch,"radius")){next.radius=finite(patch.radius,"circle.radius");if(next.radius<=0)throw new RangeError("M12: az analitikus kör sugara legyen pozitív.");}
+ Object.assign(circle,next);return circle;
 }
 export function addSketchContour(sketch,{id,role="outer",parentContourId=null}={}) {
  if(!sketch||![1,2].includes(sketch.schemaVersion)||sketch.unit!=="mm")throw new TypeError("M12: érvényes Sketch dokumentum szükséges.");
@@ -112,7 +136,12 @@ export function solveSketch(source,{maxIterations=160,tolerance=1e-5,damping=1e-
  if(!Number.isInteger(maxIterations)||maxIterations<1||maxIterations>2000)throw new RangeError("M12: maxIterations 1 és 2000 közötti egész legyen.");
  if(!Number.isFinite(tolerance)||tolerance<=0||!Number.isFinite(damping)||damping<=0)throw new RangeError("M12: a tolerancia és csillapítás pozitív véges szám legyen.");
  const sketch=clone(source),vector=sketch.points.flatMap(point=>[finite(point.x,"point.x"),finite(point.y,"point.y")]);
- if(!vector.length)throw new Error("M12: a vázlat legalább egy pontot tartalmazzon.");
+ if(!Array.isArray(sketch.circles))sketch.circles=[];
+ if(!vector.length){
+  if(!sketch.circles.length)throw new Error("M12: a vázlat legalább egy pontot vagy analitikus kört tartalmazzon.");
+  for(const circle of sketch.circles){if(!Number.isFinite(circle.cx)||!Number.isFinite(circle.cy)||!Number.isFinite(circle.radius)||circle.radius<=0)throw new Error("M12: hibás analitikus körgeometria.");}
+  return {sketch,solved:true,status:"under-constrained",iterations:0,maxResidual:0,degreesOfFreedom:sketch.circles.length*3,constraintCount:sketch.constraints.length,rank:0};
+ }
  let current=residuals(sketch,vector),error=Math.max(0,...current.map(Math.abs)),iteration=0,lambda=damping;
  for(;iteration<maxIterations&&error>tolerance;iteration++){
   const jacobian=current.map(()=>Array(vector.length).fill(0)),step=1e-5;
@@ -132,7 +161,10 @@ export function solveSketch(source,{maxIterations=160,tolerance=1e-5,damping=1e-
 export function commitSketchToVectorEngine(engine,source,{objectId=null,name="Sketch profil",closed=true,layerId}={}) {
  if(!engine||typeof engine.createObject!=="function")throw new TypeError("M12: VectorEngine szükséges.");
  const result=solveSketch(source);if(!result.solved)throw new Error("M12: a kényszerrendszer ellentmondásos (max. maradék "+result.maxResidual+").");
- const sketch=result.sketch,contours=Array.isArray(sketch.contours)&&sketch.contours.length?sketch.contours:[{id:"outer-1",role:"outer",parentContourId:null,pointIds:sketch.points.map(point=>point.id)}];
+ const sketch=result.sketch;
+ if(!sketch.points.length&&sketch.circles?.length===1){const circle=sketch.circles[0];const object=engine.createObject({...(objectId?{id:objectId}:{}),type:"ellipse",name,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})});return {objectId:object.id,object,result};}
+ if(sketch.circles?.length)throw new Error("M12: a vegyes pont- és körentitású Sketch exportja még nem támogatott; a köröket külön kell exportálni.");
+ const contours=Array.isArray(sketch.contours)&&sketch.contours.length?sketch.contours:[{id:"outer-1",role:"outer",parentContourId:null,pointIds:sketch.points.map(point=>point.id)}];
  const byId=new Map(sketch.points.map(point=>[point.id,point]));
  if(!closed){if(contours.length!==1)throw new Error("M12: nyitott Sketch csak egy kontúrt tartalmazhat.");const points=contours[0].pointIds.map(id=>byId.get(id)).filter(Boolean);if(points.length<2)throw new Error("M12: nyitott Sketch legalább két pontot igényel.");return {object:engine.createObject({...(objectId?{id:objectId}:{}),type:"polyline",name,points:points.map(({x,y})=>({x,y})),closed:false,...(layerId?{layerId}:{})}),result};}
  const rings=contours.map((contour,index)=>{const points=contour.pointIds.map(id=>byId.get(id)).filter(Boolean);if(points.length<3)throw new Error("M12: minden zárt kontúr legalább három pontot igényel ("+contour.id+").");return {id:contour.id||"ring-"+(index+1),role:contour.role||"outer",parentRingId:contour.parentContourId??null,points:points.map(({x,y})=>({x,y}))};});
