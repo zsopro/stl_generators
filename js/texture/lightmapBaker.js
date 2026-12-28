@@ -19,6 +19,7 @@ export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directi
  for(const [name,value] of Object.entries({ambient,directional,background}))if(!Number.isFinite(value)||value<0||value>1)throw new RangeError(name+" must be within 0..1.");
  const vertices=mesh.positions.length/3,triangles=mesh.indices.length/3;
  if(mesh.uv2.length!==vertices*2||mesh.indices.length%3)throw new TypeError("Lightmap UV2/index buffer cardinality is invalid.");
+ for(const value of mesh.uv2)if(!Number.isFinite(value)||value< -1e-6||value>1+1e-6)throw new RangeError("Lightmap UV2 coordinates must be finite and inside the 0..1 atlas.");
  for(const index of mesh.indices)if(!Number.isInteger(index)||index<0||index>=vertices)throw new RangeError("Lightmap found invalid triangle index.");
  const direction=normalize(lightDirection),pixels=new Uint8ClampedArray(resolution*resolution*4),coverage=new Uint8Array(resolution*resolution);
  for(let i=0;i<resolution*resolution;i++){const p=i*4;pixels[p]=pixels[p+1]=pixels[p+2]=Math.round(background*255);pixels[p+3]=255;}
