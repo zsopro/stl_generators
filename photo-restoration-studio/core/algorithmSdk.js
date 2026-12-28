@@ -11,7 +11,7 @@ export function defineAlgorithm(definition={}){
  if(typeof definition.run!=="function")throw new TypeError("Az algoritmus run művelete függvény legyen.");
  const inputs=definition.inputs||{},outputs=definition.outputs||{};
  const capabilities=definition.capabilities||{};
- return Object.freeze({...clone({...definition,run:undefined}),run:definition.run,
+ const metadata=Object.fromEntries(Object.entries(definition).filter(([key,value])=>!["run","prepare","estimate","validateOutput"].includes(key)&&typeof value!=="function"));\n return Object.freeze({...clone(metadata),run:definition.run,
   sdkVersion:PHR_ALGORITHM_SDK_VERSION,status:definition.status||"implemented",
   inputs:clone(inputs),outputs:clone(outputs),parameters:clone(definition.parameters||{}),
   prerequisites:[...(definition.prerequisites||[])],contraindications:[...(definition.contraindications||[])],
