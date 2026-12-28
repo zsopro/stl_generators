@@ -6,6 +6,7 @@ import { saveProject, listProjects, loadProject, deleteProject, saveRecovery, lo
 import { ExportManagerUI, mountExportManagerDialog } from "../exportManagerUI.js";
 import { getManifoldKernel } from "./manifoldKernel.js";
 import { extrudeVectorProfileToScene, revolveVectorProfileToScene, createVectorProfile, sweepVectorProfileToScene, loftVectorProfilesToScene } from "./vectorGeometryIntegration.js";
+import {buildSvgExtrusionAsset} from "../svgExtrusionAssetBuilder.js";
 import { createVectorEngine } from "../vector/engine.js";
 import { commitSketchToVectorEngine } from "./sketchConstraints.js";
 import { mountSketchEditor } from "./sketchEditor.js";
@@ -196,6 +197,22 @@ async function runVectorProfileOperation(operation){
  finally{vectorButtons.forEach(id=>$(id).disabled=!pendingVectorHandoff);}
 }
 $("vectorExtrudeBtn").addEventListener("click",()=>runVectorProfileOperation("extrude"));
+$("svgExtrusionImportBtn")?.addEventListener("click",()=>$("svgExtrusionFile")?.click());
+$("svgExtrusionFile")?.addEventListener("change",async event=>{
+  const file=event.target.files?.[0];event.target.value="";
+  if(!file)return;
+  const button=$("svgExtrusionImportBtn");button.disabled=true;
+  try{
+    if(file.size>5*1024*1024)throw new RangeError("Az SVG fájl legfeljebb 5 MB lehet.");
+    const label=file.name.replace(/\\.svg$/i,"")||"SVG import";
+    const result=await buildSvgExtrusionAsset(await file.text(),{name:label});
+    const ids=controller.insertGeneratedMeshes(result.asset.meshes,{namePrefix:label,metadata:{generator:"svg-extrusion-v1",materialGroupCount:result.report.materialGroupCount,sourceObjectCount:result.report.sourceObjectCount}});
+    viewport?.home();
+    toast(ids.length+" színes SVG mesh importálva. "+result.report.triangleCount+" háromszög.");
+    if(result.report.warnings.length)console.warn("SVG extrusion warnings:",result.report.warnings);
+  }catch(error){toast("SVG extrudálás sikertelen: "+(error?.message||String(error)));}
+  finally{button.disabled=false;}
+});
 $("vectorRevolveBtn").addEventListener("click",()=>runVectorProfileOperation("revolve"));
 $("vectorSweepBtn").addEventListener("click",()=>runVectorProfileOperation("sweep"));
 $("vectorLoftBtn").addEventListener("click",()=>runVectorProfileOperation("loft"));
