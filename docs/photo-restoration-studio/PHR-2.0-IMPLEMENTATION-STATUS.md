@@ -498,3 +498,10 @@ Kiegészítő 2.0-10 implementáció: bináris maszk dilatáció, erózió, open
 - A felületen a sikeres technikai QA után is kötelező az emberi vizuális ellenőrzés. A visszautasított művelet nem kap automatikus jelölt-elfogadást.
 - Böngészős E2E, valós képes kalibráció, ICC/RAW külső motor és a 2.0-07–11 teljes algoritmuslista továbbra is nyitott elfogadási kapu.
 \n- 2.0-10 kiegészítés: `edgeGuidedInpaint` kis maszkokra élérzékeny frontterjesztéses interpolációt ad; a nagy vagy egyedi szemantikai hiányok rekonstrukcióját nem állítja. Regiszter- és stage-runner adapter, valamint célzott teszt készült.\n- A legfrissebb PHR workflow-futás a dokumentumfrissítéskor várakozó állapotban van; a teljes CI-siker még nincs igazolva.\n
+
+### 14.3. Minőségkapu szigorítása és regressziós bizonyíték – 2026-12-28
+- A változatlan, byte-azonos no-op jelölt többé nem kaphat automatikus exportjóváhagyást. Kifejezett `no-op-no-restoration-improvement` okkal kerül visszautasításra.
+- Referenciakép nélküli módosított jelölt csak explicit emberi jóváhagyással vagy külön engedélyezett, nem automatikus ellenőrzési móddal léphet tovább.
+- Új regressziós tesztek ellenőrzik a no-op elutasítását, az emberi jóváhagyás szükségességét, valamint azt, hogy az ICC-metaadat-ellenőrzés nem téveszthető össze tényleges CMS-színtranszformációval.
+- Érintett fájlok: `photo-restoration-studio/quality/quality-gate.js`, `tests/photo-restoration-phr07-11-finalization.test.js`.
+- A PHR workflow a legutóbbi kódváltozásokra elindult, de a rögzítés pillanatában még nem adott befejezett eredményt. A 2.0-07–11 státusz továbbra is RÉSZLEGES.
