@@ -23,6 +23,10 @@ function gradientMarkup(object){
  const stops=(gradient.stops||[]).map(stop=>"<stop offset=\""+n(stop.offset)+"\" stop-color=\""+esc(stop.color)+"\" stop-opacity=\""+n(stop.opacity??1)+"\"/>").join("");
  return "<"+tag+" id=\""+esc(id)+"\""+attributes+">"+stops+"</"+tag+">";
 }
+function clipPathMarkup(object){
+ const clip=object.clipPathData;if(!clip)return "";
+ return "<clipPath id=\"clip-"+esc(object.id)+"\"><path d=\""+esc(clip.pathD)+"\" clip-rule=\""+esc(clip.clipRule||"nonzero")+"\"/></clipPath>";
+}
 function geometryMarkup(object){
   const common=style(object),transform=object.rotation?{transform:`rotate(${n(object.rotation)} ${n(object.x+object.w/2)} ${n(object.y+object.h/2)})`}:{};
   const a={...common,...transform};
@@ -43,7 +47,7 @@ export function serializeVectorDocumentToSvg(document){
   const layerMap=new Map(document.layers.map(layer=>[layer.id,layer]));
   const objects=[...document.objects].sort((a,b)=>document.layers.findIndex(layer=>layer.id===a.layerId)-document.layers.findIndex(layer=>layer.id===b.layerId));
   const visible=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false);
-  const definitions=visible.map(gradientMarkup).filter(Boolean).join("");
+  const definitions=visible.map(object=>gradientMarkup(object)+clipPathMarkup(object)).join("");
   const body=visible.map(geometryMarkup).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${definitions?"<defs>"+definitions+"</defs>":""}${body}</svg>`;
 }
