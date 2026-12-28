@@ -6,7 +6,7 @@ A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kény
 ## CAD geometriai eszközök
 - Interaktív pontfelvétel, pontkijelölés, húzás, törlés.
 - Paraméterezett téglalap-generálás szerkeszthető szélesség- és magasságértékkel, automatikus vízszintes/függőleges kényszerekkel.
-- Pontalapú körprofil létrehozása 48 szegmenses poligonális közelítéssel; a középpont konstrukciós pont, a kerületi pontok közös sugár-/átmérőkényszerhez kapcsolódnak.
+- Pontalapú körprofil létrehozása 48 szegmenses poligonális közelítéssel; a középpont konstrukciós pont, a kerületi pontok közös sugár-/átmérőkényszerhez kapcsolódnak. A Sketch Editor a `circleRadius` és `circleDiameter` méretkényszert középpont + kerületi pont kijelölésével, pozitív méretértékkel kezeli.
 - Önálló külső kör analitikus körentitásként tárolható, nem bomlik 48 vezérlőpontra; az analitikus kör középpontja és sugara közvetlenül szerkeszthető, valamint `analyticCircleRadius` és `analyticCircleDiameter` kényszerrel méretezhető.
 - A vegyes pontalapú és analitikus körös Sketch VectorEngine-commitja jelenleg atomikusan elutasított; az analitikus körök külön-külön vagy csoportosan exportálhatók valódi ellipszis objektumként.
 - Több külső kontúr és belső furat; minden furat explicit külső szülőkontúrhoz kötött.
