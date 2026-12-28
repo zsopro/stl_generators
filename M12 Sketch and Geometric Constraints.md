@@ -6,14 +6,15 @@ A Sketch v1 dokumentum milliméteres koordinátákat, pontokat, geometriai kény
 ## CAD geometriai eszközök
 - Interaktív pontfelvétel, pontkijelölés, húzás, törlés.
 - Paraméterezett téglalap-generálás szerkeszthető szélesség- és magasságértékkel, automatikus vízszintes/függőleges kényszerekkel.
-- Körprofil létrehozása 48 szegmenses poligonális közelítéssel, külön külső vagy furatkontúrként; a középpont konstrukciós pontként tárolódik.
-- A kör minden kerületi csúcsa egyetlen `circleRadius` vagy `circleDiameter` méretkényszerhez kapcsolódik, így a sugár és átmérő a megoldóban paraméterként megmarad, nem csak kezdeti generálási érték.
+- Pontalapú körprofil létrehozása 48 szegmenses poligonális közelítéssel; a középpont konstrukciós pont, a kerületi pontok közös sugár-/átmérőkényszerhez kapcsolódnak.
+- Önálló külső kör analitikus körentitásként tárolható, nem bomlik 48 vezérlőpontra; az analitikus kör középpontja és sugara közvetlenül szerkeszthető, valamint `analyticCircleRadius` és `analyticCircleDiameter` kényszerrel méretezhető.
+- A vegyes pontalapú és analitikus körös Sketch VectorEngine-commitja jelenleg atomikusan elutasított; az analitikus körök külön-külön vagy csoportosan exportálhatók valódi ellipszis objektumként.
 - Több külső kontúr és belső furat; minden furat explicit külső szülőkontúrhoz kötött.
 - A zárt Sketch Manifold WASM extrudálása egyetlen polygon vagy compoundPath profilként történik. Nyitott polivonal külön VectorEngine objektumként commitolható a motorból, de 3D tömörtestként nem extrudálható.
 
 ## Támogatott geometriai kényszerek
 - Egybeeső, vízszintes, függőleges, rögzített pont.
-- Távolság, körsugár és körátmérő (az összes körív-ponton), vízszintes méret (ΔX), függőleges méret (ΔY), szög.
+- Távolság, pontalapú körsugár és körátmérő (az összes kerületi ponton), analitikus körsugár és körátmérő, vízszintes méret (ΔX), függőleges méret (ΔY), szög.
 - Felezőpont, egyenesre illesztés, kollinearitás, koncentrikus körközéppontok és egyenes–kör érintő kapcsolat.
 - Egyenlő hossz, párhuzamos, merőleges, tengelyre szimmetrikus szakaszpár.
 - A kényszerek listázhatók és egyenként törölhetők; a numerikus méretek és szögek szerkeszthetők.
@@ -29,4 +30,4 @@ A determinisztikus, csillapított Gauss–Newton megoldó numerikus Jacobi-mátr
 - `tests/browser/m11-m14-acceptance.spec.js`: valós böngészős CAD Sketch és lyukas test elfogadás.
 
 ## Tudatos geometriai korlátok
-A kör továbbra is 48 szegmenses, zárt poligon a Vector Documentben, nem analitikus kör- vagy ív entitás. A sugár- és átmérőkényszer az összes kerületi pontra hat, a koncentrikus és érintő kényszer konstrukciós körközéppontokkal működik. A kör/ív analitikus topológiája (az entitás jelenleg 48 szegmenses poligon), valamint az általános konstrukciós geometriai eszköztár további CAD-bővítést igényel.
+A pontalapú körprofil továbbra is 48 szegmenses poligonális közelítés, míg az önálló külső kör már analitikus körentitásként marad meg a Sketch modellben, és VectorEngine exportkor valódi ellipszis objektummá alakul. Analitikus kör és pontalapú kontúr együttes commitja még nem támogatott. Az általános analitikus ív/topológia és a teljes konstrukciós geometriai eszköztár további CAD-bővítést igényel.
