@@ -11,7 +11,8 @@ test("quality gate separates preservation from measured repair improvement",()=>
  assert.equal(q.preservationPassed,true);
  assert.equal(q.repairQualityMeasured,true);
  assert.equal(q.repairImproved,false);
- assert.equal(q.acceptedForExport,true,"safe unchanged image remains exportable with explicit no-improvement status");
+ assert.equal(q.acceptedForExport,false,"a byte-identical no-op must never be accepted as a repaired export");
+ assert.ok(q.reasons.includes("no-op-no-restoration-improvement"));
 });
 test("quality gate refuses protected-pixel modifications",()=>{
  const f=createGoldenFixture({width:32,height:32,damage:"dust"});
