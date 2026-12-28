@@ -1089,7 +1089,12 @@ test("M12 browser Sketch creates, dimensions and extrudes an analytic circle",as
  await expect(page.locator("#sketchEditorDialog")).toBeVisible();
  await page.locator("#sketchCircleRadius").fill("18");
  await page.locator("#sketchAddCircle").click();
- await expect(page.locator("#sketchEditorCanvas [data-sketch-circle-id='C1']")).toBeVisible();
+ const analyticCircle=page.locator("#sketchEditorCanvas [data-sketch-circle-id='C1']");
+ await expect(analyticCircle).toBeVisible();
+ const circleBefore=Number(await analyticCircle.getAttribute("cx")),circleBounds=await analyticCircle.boundingBox();
+ await page.mouse.move(circleBounds.x+circleBounds.width-1,circleBounds.y+circleBounds.height/2);
+ await page.mouse.down();await page.mouse.move(circleBounds.x+circleBounds.width+9,circleBounds.y+circleBounds.height/2);await page.mouse.up();
+ expect(Number(await analyticCircle.getAttribute("cx"))).toBeGreaterThan(circleBefore);
  await page.locator("#sketchPointList button").filter({hasText:"C1"}).click();
  await page.locator("#sketchConstraintType").selectOption("analyticCircleDiameter");
  await page.locator("#sketchDistance").fill("36");
