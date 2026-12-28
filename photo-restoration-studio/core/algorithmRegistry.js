@@ -13,6 +13,11 @@ import {invertFilmNegative,flatFieldCorrect,correctScanlineBanding,detectGlare} 
 import {calculatePsnr,calculateSsim,buildUncertaintyMap,evaluateReferencePair} from "../quality/advancedQuality.js";
 import {planRestoration} from "./adaptivePlanner.js";
 import {estimateTranslation,translateImage,medianExposureFusion} from "../processing/multiImageRestoration.js";
+import {registerSpectralChannels,createFalseColorComposite,analyzeRakingLight} from "../processing/spectralAnalysis.js";
+import {createProvenanceNode,validateProvenanceGraph,forensicIndicators} from "../forensics/provenance.js";
+import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
+import {buildEventTimeline,replayEventState} from "./eventTimeline.js";
+import {estimateProcessingBudget,validateImageImport} from "./resourceBudget.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -80,7 +85,7 @@ bindD("PHR.DENOISE.ESTIMATE","Noise sigma estimate","diagnostics",({input})=>est
 bindD("PHR.TONE.ROLLING-BALL","Rolling-ball background","background-correction",({input,parameters})=>({data:rollingBallBackground(input.data,input.width,input.height,parameters)}));
 bindD("PHR.TONE.RETINEX","Single-scale Retinex","illumination-correction",({input,parameters})=>({data:singleScaleRetinex(input.data,input.width,input.height,parameters)}));
 
-const bindAdvanced=(id,name,module,task,source,run,parameters={})=>{const definition={id,name,version:"1.0.0",module,task,status:"implemented",source,inputs:{sampleFormats:["uint8","uint16","float32"]},parameters,run};return phrAlgorithmRegistry.has(id)?phrAlgorithmRegistry.replace(definition):phrAlgorithmRegistry.register(definition);};
+const bindAdvanced=(id,name,module,task,source,run,parameters={})=>{const definition={id,name,version:"1.0.0",module,task,status:"implemented",adapter:true,source,inputs:{sampleFormats:["uint8","uint16","float32"]},parameters,run};return phrAlgorithmRegistry.has(id)?phrAlgorithmRegistry.replace(definition):phrAlgorithmRegistry.register(definition);};
 for(const [id,name,fn] of [["PHR.DENOISE.ADAPTIVE-MEDIAN","Adaptive median",adaptiveMedianDenoise],["PHR.DENOISE.GUIDED","Guided filter",guidedDenoise],["PHR.DENOISE.WIENER","Local Wiener",wienerDenoise],["PHR.DENOISE.ANISOTROPIC","Anisotropic diffusion",anisotropicDiffusion],["PHR.DENOISE.TV","Total variation",totalVariationDenoise],["PHR.DENOISE.CHROMA","Chroma denoising",chromaDenoise]])bindAdvanced(id,name,"denoise","denoise","processing/denoiseAdvanced.js",({input,parameters})=>({data:fn(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
 bindAdvanced("PHR.DIAG.NOISE.MODEL","Noise model estimate","diagnostics","noise","processing/denoiseAdvanced.js",({input,parameters})=>estimateNoiseModel(input.data,{channels:parameters.channels??input.channels??1}));
 bindAdvanced("PHR.DECONV.WIENER","Wiener deconvolution","deconvolution","deblur","processing/deconvolution.js",({input,parameters})=>({data:wienerDeconvolution(input.data,input.width,input.height,{...parameters,channels:parameters.channels??input.channels??1})}));
@@ -111,3 +116,15 @@ bindAdvanced("PHR.PLAN.ADAPTIVE","Explainable classical planner","orchestration"
 bindAdvanced("PHR.MULTI.ALIGN-TRANSLATION","Translation registration","multi-image","registration","processing/multiImageRestoration.js",({input,parameters})=>estimateTranslation(input.reference,input.moving,parameters));
 bindAdvanced("PHR.MULTI.TRANSLATE","Translation warp","multi-image","registration","processing/multiImageRestoration.js",({input,parameters})=>translateImage(input.image,parameters.dx,parameters.dy));
 bindAdvanced("PHR.MULTI.MEDIAN-FUSION","Median exposure fusion","multi-image","fusion","processing/multiImageRestoration.js",({input})=>medianExposureFusion(input.images));
+
+bindAdvanced("PHR.SPECTRAL.REGISTER","Spectral channel registration","spectral","registration","processing/spectralAnalysis.js",({input,parameters})=>registerSpectralChannels(input.reference,input.moving,parameters));
+bindAdvanced("PHR.SPECTRAL.FALSE-COLOUR","Measured-channel false colour","spectral","composite","processing/spectralAnalysis.js",({input,parameters})=>createFalseColorComposite(input.channels,parameters));
+bindAdvanced("PHR.SPECTRAL.RAKING-LIGHT","Raking-light surface indicator","spectral","surface-analysis","processing/spectralAnalysis.js",({input,parameters})=>analyzeRakingLight(input.image,parameters));
+bindAdvanced("PHR.PROVENANCE.VALIDATE-GRAPH","Provenance graph validation","forensics","provenance","forensics/provenance.js",({input})=>validateProvenanceGraph(input.nodes));
+bindAdvanced("PHR.FORENSIC.INDICATORS","Forensic technical indicators","forensics","analysis","forensics/provenance.js",({input})=>forensicIndicators(input));
+bindAdvanced("PHR.AI.ELIGIBILITY","AI consent and eligibility gate","ai","policy","ai/hybridPolicy.js",({input})=>evaluateAiEligibility(input));
+bindAdvanced("PHR.AI.PROVENANCE","AI output provenance","ai","provenance","ai/hybridPolicy.js",({input})=>createAiProvenance(input));
+bindAdvanced("PHR.TIMELINE.BUILD","Engine event timeline","runtime","timeline","core/eventTimeline.js",({input})=>buildEventTimeline(input.events));
+bindAdvanced("PHR.TIMELINE.REPLAY","Engine event replay","runtime","timeline","core/eventTimeline.js",({input})=>replayEventState(input.events));
+bindAdvanced("PHR.RESOURCE.BUDGET","Processing resource budget","runtime","resources","core/resourceBudget.js",({input,parameters})=>estimateProcessingBudget({...input,...parameters}));
+bindAdvanced("PHR.IMPORT.LIMITS","Image import limits","import","validation","core/resourceBudget.js",({input,parameters})=>validateImageImport({...input,...parameters}));
