@@ -1068,3 +1068,29 @@ A bontómotor több algoritmuscsaládot használ, AI nélkül is működő deter
 ### 2026-12-27 – M09 slicer estimate adapter
 - A 3D panel forrás-hashhez kötött slicer JSON importot kapott; a külső slicer tényleges ideje külön jelenik meg a geometriai alsókorláttól.
 - Közvetlen vendor slicer API/szeletelés nincs, a forrás a felhasználó által importált slicer riport.
+
+
+## 2026-12-28 – M07–M09 aktuális GitHub-audit és végrehajtási állapot
+
+### Auditált kiindulópont
+- Repository: `zsopro/stl_generators`; célbranch: `feature/multicolor-3mf`.
+- Audit kezdeti HEAD: `fe18a18f1b10ada1a42bc7a907ec76aabe84e9d5`; a `main` branch nem módosítható.
+- Auditált fájlfa: 844 bejegyzés, a GitHub tree válasza nem volt csonkolt.
+- A meglévő Vector Engine, Manifold kernel, Parametric Scene és Manufacturing modulok az újrahasználandó kanonikus implementációk.
+
+### HEAD CI bizonyíték
+- M07 Vector Engine: sikeres – https://github.com/zsopro/stl_generators/actions/runs/52341681091
+- M09 Manufacturing Pipeline: sikeres – https://github.com/zsopro/stl_generators/actions/runs/52341681151
+- M06, 3D generator, QAE, Laser Vector Editor és Platform UI célzott workflow-k: sikeresek.
+- M14 Chromium acceptance: az audit pillanatában még futott – https://github.com/zsopro/stl_generators/actions/runs/52341681157
+
+### M08 CI-megerősítés
+- Új `.github/workflows/m08-geometry-integration.yml` workflow készült; a `test:parametric` és a Vector/Manifold/Scene/Binding modulok szintaxisellenőrzését futtatja.
+- A workflow eredményét csak a GitHub Actions futás lezárulta után szabad sikeresnek minősíteni.
+
+### Valós lezárási szabályok
+1. M07: célzott Node regresszió + M07 CI + M14 browser acceptance; a teljes SVG/CSS specifikáció nem állítható támogatottnak, ha a dokumentált korlátok megmaradnak.
+2. M08: célzott parametrikus regresszió + valós Manifold WASM Chromium acceptance + kapcsolt profil/mesh regenerálás ellenőrzése.
+3. M09: célzott manufacturing regresszió + export/readback + M14 panel E2E; valós slicer és fizikai gép külön felhasználói kapu.
+4. A desktop/mobil kézi teszt és a valós gyártási próba nem számítható bele a GitHub CI sikerébe.
+5. A régi, egymásnak ellentmondó státuszokat az aktuális kódhoz és tesztbizonyítékhoz kell igazítani; a zöld workflow önmagában nem bizonyít hardveres elfogadást.
