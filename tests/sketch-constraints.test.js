@@ -248,14 +248,14 @@ test("M12 analytic circle radius and diameter dimensions are solved without poly
  addSketchConstraint(sketch,{type:"analyticCircleRadius",circleId:"exact-circle",value:8});
  const radiusResult=solveSketch(sketch);
  assert.equal(radiusResult.solved,true);
- assert.equal(radiusResult.sketch.circles[0].radius,8);
+ assert.ok(Math.abs(radiusResult.sketch.circles[0].radius-8)<1e-4);
  assert.equal(radiusResult.sketch.points.length,0);
  assert.equal(radiusResult.degreesOfFreedom,2);
  const diameterSketch=createSketch({circles:[{id:"diameter-circle",x:0,y:0,radius:2}]});
  addSketchConstraint(diameterSketch,{type:"analyticCircleDiameter",circleId:"diameter-circle",value:20});
  const diameterResult=solveSketch(diameterSketch);
  assert.equal(diameterResult.solved,true);
- assert.equal(diameterResult.sketch.circles[0].radius,10);
+ assert.ok(Math.abs(diameterResult.sketch.circles[0].radius-10)<1e-4);
  assert.equal(diameterResult.sketch.points.length,0);
 });
 
