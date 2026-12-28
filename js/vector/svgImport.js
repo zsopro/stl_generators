@@ -309,8 +309,8 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
       const target=href.startsWith("#")?ids.get(href.slice(1)):null,paths=target&&target.localName==="path"?shapePoints(target):null;
       if(!paths?.length){warnings.push("A textPath hivatkozott útvonala nem található vagy nem támogatott: "+href);continue;}
       let pts=flattenPath(paths[0].points);
-      const targetMatrix=multiply(matrix,parseTransform(target.getAttribute("transform")||""));
-      pts=pts.map(p=>point(p,targetMatrix));
+      const targetTransform=parseTransform(target.getAttribute("transform")||"");
+      pts=pts.map(p=>point(p,targetTransform));
       if((child.getAttribute("side")||"left")==="right")pts=pts.slice().reverse();
       const lengths=[];let total=0;
       for(let i=1;i<pts.length;i++){const segmentLength=magnitude(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);lengths.push(segmentLength);total+=segmentLength;}
@@ -329,7 +329,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
        while(index<lengths.length-1&&remaining>lengths[index]){remaining-=lengths[index];index++;}
        const a=pts[index],b=pts[index+1],segment=lengths[index]||1,t=remaining/segment;
        const tangentX=b.x-a.x,tangentY=b.y-a.y;
-       return{x:a.x+tangentX*t,y:a.y+tangentY*t,angle:Math.atan2(matrix[1]*tangentX+matrix[3]*tangentY,matrix[0]*tangentX+matrix[2]*tangentY)*180/Math.PI};
+       const transformedTangent=point({x:tangentX,y:tangentY},[matrix[0],matrix[1],matrix[2],matrix[3],0,0]);return{x:a.x+tangentX*t,y:a.y+tangentY*t,angle:Math.atan2(transformedTangent.y,transformedTangent.x)*180/Math.PI};
       };
       for(let charIndex=0;charIndex<content.length;charIndex++){
        const glyph=content[charIndex],glyphPoint=pointAt(distance+charIndex*advance);
