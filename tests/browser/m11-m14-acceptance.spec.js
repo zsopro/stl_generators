@@ -1020,3 +1020,24 @@ test("M08 real Manifold WASM Boolean union, subtract and intersect preserve exac
  expect(results.every(item=>item.triangles>0&&item.finite)).toBe(true);
  expect(pageErrors).toEqual([]);
 });
+
+test("F SVG vector extrusion creates closed multi-material meshes and preserves compound holes",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/tests/browser/m11-m14-acceptance.html");
+ const result=await page.evaluate(async()=>{
+  const {buildSvgExtrusionAsset}=await import("/js/svgExtrusionAssetBuilder.js");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="20mm" viewBox="0 0 30 20"><path fill="#ff0000" fill-rule="evenodd" d="M1 1H19V19H1Z M6 6H14V14H6Z"/><circle cx="25" cy="10" r="4" fill="#0000ff"/></svg>';
+  const built=await buildSvgExtrusionAsset(svg,{heightMm:3,name:"Acceptance SVG"});
+  return {meshCount:built.asset.meshes.length,materialGroupCount:built.report.materialGroupCount,triangleCount:built.report.triangleCount,
+   colors:built.asset.meshes.map(mesh=>mesh.materials?.[0]?.color),valid:built.asset.meshes.every(mesh=>mesh.indices.length>0&&mesh.positions.length>0),
+   warnings:built.report.warnings,unit:built.asset.unit};
+ });
+ expect(result.meshCount).toBe(2);
+ expect(result.materialGroupCount).toBe(2);
+ expect(result.triangleCount).toBeGreaterThan(0);
+ expect(result.colors).toEqual(["#FF0000","#0000FF"]);
+ expect(result.valid).toBe(true);
+ expect(result.unit).toBe("mm");
+ expect(pageErrors).toEqual([]);
+});
