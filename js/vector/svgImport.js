@@ -9,8 +9,8 @@ import {pointInRing,signedArea,flattenCubicBezier} from "./geometry.js";
 
 const finite=n=>Number.isFinite(n);
 const IDENTITY=[1,0,0,1,0,0];
-const PRESENTATION=["fill","stroke","stroke-width","fill-rule","visibility","display","opacity","fill-opacity","stroke-opacity","stroke-linecap","stroke-linejoin","color","font-family","font-size","font-weight","font-style","text-anchor","dominant-baseline"];
-const INHERITED=new Set(PRESENTATION.filter(key=>!["opacity","display"].includes(key)));
+const PRESENTATION=["fill","stroke","stroke-width","fill-rule","visibility","display","opacity","fill-opacity","stroke-opacity","stroke-linecap","stroke-linejoin","color","font-family","font-size","font-weight","font-style","text-anchor","dominant-baseline","clip-path"];
+const INHERITED=new Set(PRESENTATION.filter(key=>!["opacity","display","clip-path"].includes(key)));
 const multiply=(a,b)=>[
  a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],
  a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],
@@ -223,6 +223,25 @@ function gradientForPaint(value,ids,warnings){
  if(!gradient)warnings.push("A hivatkozott SVG gradient nem található vagy nem támogatott: "+value);
  return gradient;
 }
+function resolveClipPath(value,ids,matrix,warnings){
+ const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
+ if(!match)return null;
+ const node=ids.get(match[1]);
+ if(!node||node.localName!=="clipPath"){warnings.push("A clipPath hivatkozás nem található: "+value);return null;}
+ if((node.getAttribute("clipPathUnits")||"userSpaceOnUse")!=="userSpaceOnUse"){warnings.push("A clipPath objectBoundingBox mértékegysége még nem támogatott.");return null;}
+ const clipMatrix=multiply(matrix,parseTransform(node.getAttribute("transform")||"")),paths=[];
+ for(const child of node.children){
+  const shapes=shapePoints(child);if(!shapes){warnings.push("A clipPath csak alapvető vektor alakzatokból állhat; egy elem kimaradt.");continue;}
+  const childMatrix=multiply(clipMatrix,parseTransform(child.getAttribute("transform")||""));
+  for(const shape of shapes){
+   const points=shape.points.map(p=>point(p,childMatrix));
+   if(points.length<2)continue;
+   paths.push("M"+points.map(p=>p.x.toFixed(5)+" "+p.y.toFixed(5)).join(" L")+(shape.closed?" Z":""));
+  }
+ }
+ if(!paths.length){warnings.push("A clipPath nem tartalmaz exportálható geometriát.");return null;}
+ return{pathD:paths.join(" "),clipRule:node.getAttribute("clip-rule")||"nonzero"};
+}
 function parseSvg(source,warnings){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
@@ -329,10 +348,10 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(!paths){if(!warnUnsupported.has(tag)){warnings.push("Nem támogatott SVG elem: "+tag);warnUnsupported.add(tag);}return;}
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
-  const fillGradient=gradientForPaint(style.fill,ids,warnings);
+  const fillGradient=gradientForPaint(style.fill,ids,warnings),clipPathData=resolveClipPath(style["clip-path"],ids,matrix,warnings);
   const fill=fillGradient?(fillGradient.stops[0]?.color||"#000000"):cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
   if(/^url\(/i.test(style.stroke||"")&&!warnUnsupported.has("stroke-paint-server")){warnings.push("Az SVG stroke gradient/pattern hivatkozás megőrzése még nem támogatott.");warnUnsupported.add("stroke-paint-server");}
-  const shared={layerId,fill,fillGradient,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
+  const shared={layerId,fill,fillGradient,clipPathData,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
    objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,fillRule:style["fill-rule"]||"nonzero",...shared});
