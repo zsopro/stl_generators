@@ -21,7 +21,7 @@ import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
 import {buildEventTimeline,replayEventState} from "./eventTimeline.js";
 import {estimateProcessingBudget,validateImageImport} from "./resourceBudget.js";
 import {runClassicalStage,listClassicalStageOperations} from "../processing/classicalStageRunner.js";
-import {maxRgbWhiteBalance,shadesOfGrayWhiteBalance,flattenIllumination,chromaticAberrationCorrect,radialLensCorrection,connectedComponents,euclideanDistanceTransform,niblackBinarize,wolfBinarize,suppressBleedThrough,dilateMask,erodeMask,openMask,closeMask,detectDirectionalLinearDefects} from "../processing/phr07to11Extensions.js";
+import {flattenIllumination,radialLensCorrection,connectedComponents,euclideanDistanceTransform,suppressBleedThrough,dilateMask,erodeMask,openMask,closeMask,detectDirectionalLinearDefects} from "../processing/phr07to11Extensions.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
