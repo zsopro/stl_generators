@@ -8,7 +8,7 @@ import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorA
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel,wavelet2DDenoise} from "../processing/denoiseAdvanced.js";
 import {gaussianPsf,motionPsf,wienerDeconvolution,richardsonLucy,unsharpMask,detectSharpeningArtifacts} from "../processing/deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "../processing/inpaintingAdvanced.js";
-import {estimateHomography,warpPerspective,sauvolaBinarize,estimateDocumentSkew} from "../processing/documentRestoration.js";
+import {estimateHomography,warpPerspective,sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,estimateDocumentSkew} from "../processing/documentRestoration.js";
 import {invertFilmNegative,flatFieldCorrect,correctScanlineBanding,detectGlare} from "../processing/filmScanner.js";
 import {calculatePsnr,calculateSsim,buildUncertaintyMap,evaluateReferencePair} from "../quality/advancedQuality.js";
 import {planRestoration} from "./adaptivePlanner.js";
@@ -154,3 +154,4 @@ bindAdvanced("PHR.DAMAGE.DISTANCE-TRANSFORM","Damage distance transform","damage
 bindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>niblackBinarize(input.image,parameters));
 bindAdvanced("PHR.DOCUMENT.WOLF","Wolf document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>wolfBinarize(input.image,parameters));
 bindAdvanced("PHR.DOCUMENT.BLEED-THROUGH","Duplex bleed-through suppression","document","cleanup","processing/phr07to11Extensions.js",({input,parameters})=>suppressBleedThrough(input.front,input.back,parameters));
+\nbindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>niblackBinarize(input.image,parameters));\nbindAdvanced("PHR.DOCUMENT.WOLF","Wolf adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>wolfBinarize(input.image,parameters));\nbindAdvanced("PHR.DOCUMENT.BACKGROUND-FLATTEN","Document background flattening","document","background","processing/documentRestoration.js",({input,parameters})=>flattenDocumentBackground(input.image,parameters));\n
