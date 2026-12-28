@@ -192,6 +192,37 @@ function collectIds(root){
  for(const node of root.querySelectorAll("[id]")){const id=node.getAttribute("id");if(id){if(ids.has(id))throw new SyntaxError("Duplikált SVG azonosító: "+id);ids.set(id,node);}}
  return ids;
 }
+function resolveGradient(id,ids,warnings,seen=new Set()){
+ if(seen.has(id)){warnings.push("Ciklikus SVG gradient hivatkozás: #"+id);return null;}
+ const node=ids.get(id);if(!node||!["linearGradient","radialGradient"].includes(node.localName))return null;
+ seen.add(id);
+ const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+ const inherited=href.startsWith("#")?resolveGradient(href.slice(1),ids,warnings,seen):null;
+ const tag=node.localName,attrs={...(inherited?.attributes||{})};
+ for(const key of ["x1","y1","x2","y2","cx","cy","r","fx","fy","fr","gradientUnits","gradientTransform","spreadMethod"])if(node.hasAttribute(key))attrs[key]=node.getAttribute(key);
+ const ownStops=[...node.children].filter(child=>child.localName==="stop");
+ const sourceStops=ownStops.length?ownStops:(inherited?.stops||[]);
+ const stops=ownStops.length?ownStops.map(stop=>{
+  const style={...declarations(stop.getAttribute("style")||{})};
+  const color=cssColor(style["stop-color"]||stop.getAttribute("stop-color")||"black","#000000");
+  const raw=style["stop-opacity"]??stop.getAttribute("stop-opacity")??1;
+  const offsetRaw=stop.getAttribute("offset")||"0",percent=offsetRaw.trim().match(/^([-+]?\d*\.?\d+)%$/);
+  const offset=Math.max(0,Math.min(1,percent?Number(percent[1])/100:Number(offsetRaw)));
+  return{offset,color,opacity:opacity(raw,1)};
+ }):sourceStops;
+ seen.delete(id);
+ if(!stops.length)return null;
+ let previous=0;for(const stop of stops){stop.offset=Math.max(previous,stop.offset);previous=stop.offset;}
+ const defaults=tag==="linearGradient"?{x1:"0%",y1:"0%",x2:"100%",y2:"0%"}:{cx:"50%",cy:"50%",r:"50%",fx:attrs.cx||"50%",fy:attrs.cy||"50%",fr:"0%"};
+ return{type:tag,attributes:{...defaults,...attrs},stops};
+}
+function gradientForPaint(value,ids,warnings){
+ const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
+ if(!match)return null;
+ const gradient=resolveGradient(match[1],ids,warnings);
+ if(!gradient)warnings.push("A hivatkozott SVG gradient nem található vagy nem támogatott: "+value);
+ return gradient;
+}
 function parseSvg(source,warnings){
  const xml=new DOMParser().parseFromString(String(source),"image/svg+xml"),root=xml.documentElement;
  if(xml.querySelector("parsererror")||root?.localName!=="svg")throw new SyntaxError("Nem érvényes SVG dokumentum.");
@@ -298,9 +329,10 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(!paths){if(!warnUnsupported.has(tag)){warnings.push("Nem támogatott SVG elem: "+tag);warnUnsupported.add(tag);}return;}
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
-  const fill=cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
-  if((/^url\(/i.test(style.fill||"")||/^url\(/i.test(style.stroke||""))&&!warnUnsupported.has("paint-server")){warnings.push("A gradient/pattern paint server hivatkozás kimaradt; a geometria szerkeszthető marad.");warnUnsupported.add("paint-server");}
-  const shared={layerId,fill,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
+  const fillGradient=gradientForPaint(style.fill,ids,warnings);
+  const fill=fillGradient?(fillGradient.stops[0]?.color||"#000000"):cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
+  if(/^url\(/i.test(style.stroke||"")&&!warnUnsupported.has("stroke-paint-server")){warnings.push("Az SVG stroke gradient/pattern hivatkozás megőrzése még nem támogatott.");warnUnsupported.add("stroke-paint-server");}
+  const shared={layerId,fill,fillGradient,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
    objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,fillRule:style["fill-rule"]||"nonzero",...shared});
