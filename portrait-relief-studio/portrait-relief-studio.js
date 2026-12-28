@@ -8,6 +8,7 @@ import { savePortraitProject, loadPortraitProject } from "./core/portraitProject
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
 import { buildPortraitReliefMesh } from "./core/portraitReliefMeshBuilder.js";
+import {buildColorImageReliefAsset} from "../js/imageReliefAssetBuilder.js";
 import { buildPortraitFrameMeshes, assessPortraitFrameFit } from "./core/portraitFrameGeometry.js";
 import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
 import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapter.js";
@@ -246,6 +247,18 @@ async function generatePortrait3DPreview(){
   const widthMm=Number($("reliefWidthMm").value),heightMm=Number($("reliefHeightMm").value);
   const baseThicknessMm=Number($("baseThicknessMm").value);
   const reliefMesh=buildPortraitReliefMesh({width:composed.width,height:composed.height,depthMm:composed.depthMm},{widthMm,heightMm,baseThicknessMm,cutoutMask:createEffectiveMask(depthMap.width,depthMap.height)});
+  let colorReliefAsset=null,colorReliefReport=null;
+  if($("colorReliefEnabled")?.checked){
+   if(preparedImage.width!==depthMap.width||preparedImage.height!==depthMap.height)throw new Error("A színes relief és a mélységtérkép képmérete eltér.");
+   const rgba=new Uint8ClampedArray(preparedImage.data),effectiveMask=createEffectiveMask(depthMap.width,depthMap.height);
+   if(effectiveMask)for(let p=0;p<effectiveMask.length;p++)if(effectiveMask[p]>=128)rgba[p*4+3]=0;
+   const colorResult=buildColorImageReliefAsset({width:preparedImage.width,height:preparedImage.height,rgba},{
+    name:"Színes portré dombormű",widthMm,heightMm,baseThicknessMm,layerThicknessMm:.25,joinOverlapMm:.03,
+    reliefDepthMm:state.depthMm,invertRelief:$("invert").checked,backgroundMode:"transparent",
+    maxColors:Number($("colorReliefMaxColors").value),maxGridSize:384
+   });
+   colorReliefAsset=colorResult.asset;colorReliefReport=colorResult.report;
+  }
   const frameOptions={shape:$("frameShape").value,widthMm:Number($("frameWidthMm").value),heightMm:Number($("frameHeightMm").value),
    borderMm:Number($("frameBorderMm").value),thicknessMm:Number($("frameThicknessMm").value),cornerRadiusMm:Number($("frameCornerMm").value)};
   const fit=assessPortraitFrameFit({artWidthMm:widthMm,artHeightMm:heightMm,frameWidthMm:frameOptions.widthMm,frameHeightMm:frameOptions.heightMm,
@@ -263,15 +276,15 @@ async function generatePortrait3DPreview(){
   const findingList=$("qualityFindings");findingList.replaceChildren();
   for(const item of assessment.findings){const li=document.createElement("li");li.textContent="["+item.severity+"] "+item.message;findingList.append(li);}
   $("qualityCoverage").textContent="Elvégzett: "+assessment.coverage.performed.join(", ")+". Nem támogatott: "+assessment.coverage.unsupported.join(", ")+".";
-  const asset=createPortraitViewportAsset({reliefMesh,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
+  const asset=createPortraitViewportAsset({reliefMesh,colorReliefAsset,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
   await portraitViewport.update(asset);
   if(generationToken!==previewGenerationToken)return;
-  lastGeneratedMesh={reliefMesh,...frameMeshes,asset,fit,assessment};
+  lastGeneratedMesh={reliefMesh,colorReliefAsset,colorReliefReport,...frameMeshes,asset,fit,assessment};
   const exportBlocked=assessment.status==="blocked"||["invalid","interference"].includes(fit.status);
   $("exportSTL").disabled=exportBlocked;$("export3MF").disabled=exportBlocked;
   $("geometryStatus").textContent="M5 háló: "+reliefMesh.validation.vertexCount.toLocaleString("hu-HU")+" csúcs, "+
-   reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia. M6 keretillesztés: "+fit.status+
+   reliefMesh.validation.triangleCount.toLocaleString("hu-HU")+" háromszög, zárt topológia."+(colorReliefReport?" Színes anyagok: "+colorReliefReport.colorCount+" · színrégiók: "+colorReliefReport.meshCount+".":"")+" M6 keretillesztés: "+fit.status+
    " (belső nyílás "+fit.innerWidthMm.toFixed(1)+" × "+fit.innerHeightMm.toFixed(1)+" mm).";
   $("geometryStatus").dataset.state=fit.status==="fit"?"success":"warning";
  }catch(error){lastGeneratedMesh=null;$("geometryStatus").textContent="3D előállítási hiba: "+error.message;$("geometryStatus").dataset.state="error";}
