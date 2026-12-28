@@ -844,3 +844,15 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `js/manufacturing/slicerEstimateAdapter.js` – forrás-hashhez kötött külső slicer becslés JSON adapter.
 - `tests/slicer-estimate-adapter.test.js` – schema, számérték, hash és import regressziók.
+
+
+## M07–M09 közös geometriai és gyártási lánc – 2026-12-28 auditfrissítés
+
+- `.github/workflows/m07-vector-engine.yml` – M07 Vector Engine célzott syntax/regressziós CI.
+- `.github/workflows/m08-geometry-integration.yml` – [ÚJ] M08 Geometry Integration célzott syntax és `test:parametric` CI.
+- `.github/workflows/m09-manufacturing.yml` – M09 Manufacturing Pipeline célzott contract/export CI.
+- `js/vector/engine.js`, `js/vector/commands.js`, `js/vector/geometry.js`, `js/vector/renderAdapters.js`, `js/vector/polygonBoolean.js`, `js/vector/toolpathGenerator.js`, `js/vector/routeOptimizer.js` – közös vektoros mag, parancsok, geometria, render és útvonal.
+- `js/parametric3d/vectorGeometryIntegration.js`, `manifoldKernel.js`, `profileMeshBinding.js`, `profileMeshRegenerator.js` – Vector Document → Manifold → Parametric Scene/Generic Asset integráció és élő forrásprofil-kapcsolat.
+- `js/manufacturing/manufacturingJob.js`, `manufacturingProfiles.js`, `manufacturingValidation.js`, `manufacturingEstimates.js`, `manufacturingExport.js`, `manufacturingWorkflow.js`, `manufacturingJobStore.js`, `manufacturingPreflightGuard.js` – egységes gyártási job, profil, preflight, becslés, export és előzmény.
+- A M07/M08/M09 nem vezet be párhuzamos geometriai adatmodellt vagy második Boolean/Manifold motort; a meglévő modulok adapterekkel kapcsolódnak.
+- Automatizált browser acceptance: `tests/browser/m11-m14-acceptance.spec.js`, a külön M14 workflow-ban; kézi és fizikai gyártási elfogadás ettől elkülönül.
