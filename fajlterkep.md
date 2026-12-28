@@ -856,3 +856,8 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/manufacturing/manufacturingJob.js`, `manufacturingProfiles.js`, `manufacturingValidation.js`, `manufacturingEstimates.js`, `manufacturingExport.js`, `manufacturingWorkflow.js`, `manufacturingJobStore.js`, `manufacturingPreflightGuard.js` – egységes gyártási job, profil, preflight, becslés, export és előzmény.
 - A M07/M08/M09 nem vezet be párhuzamos geometriai adatmodellt vagy második Boolean/Manifold motort; a meglévő modulok adapterekkel kapcsolódnak.
 - Automatizált browser acceptance: `tests/browser/m11-m14-acceptance.spec.js`, a külön M14 workflow-ban; kézi és fizikai gyártási elfogadás ettől elkülönül.
+
+
+### M07/M09 útvonal-mérés
+- `js/vector/toolpathMetrics.js` – közös toolpath validálás és geometriai/gyorsjárati metrikák; zárt kontúr után a gyorsjárat a kontúr kezdőpontjáról indul.
+- `tests/vector-toolpath-metrics.test.js` – nyitott és zárt útvonalhossz, gyorsjárati távolság, bounds és mód szerinti összesítés regressziói.
