@@ -372,3 +372,17 @@ Fő kategóriák:
 - A minőségmodulban a PSNR/SSIM csak azonos képpárból és valódi referencia esetén értelmezhető. A jelölt-eltérés nem kalibrált valószínűség.
 - A GitHub Actions teljes PHR regressziójának zöld eredménye és böngészős kézi elfogadási teszt még szükséges. A felület ettől függetlenül a Pages statikus oldalán API nélkül is használható.
 
+
+
+## 2026-12-28 – A/B/C futáscsoportok és 2.0-16–20 első implementációs alap
+
+- Az admin A/B/C generálás minden indításkor egyedi futásazonosítót rögzít a jelöltek paramétereiben; az ismételt generálások külön csoportban jelennek meg, nem keverednek egyetlen jelöltlistába.
+- A változatnézet külön, változatlan referencia-kártyán mutatja az eredeti képet. A régebbi, futásazonosító nélküli jelöltek „Korábbi futások / importált jelöltek” csoportba kerülnek.
+- 2.0-16 első modul: valós forráscsatornák regisztrációja, false-colour kompozit és súrlófény-gradiens jelölt térkép. A hiányzó UV/IR adatot nem szimulálja.
+- 2.0-17 első modul: proveniencia-csomópontok, régióeredet, gráfvalidáció és óvatos forenzikus jelzők. Nem állít hamisítási bizonyosságot.
+- 2.0-18 első modul: AI-alkalmassági kapu explicit hozzájárulással, dokumentált klasszikus próbálkozással és provider-adattal; minden AI-kimenet csak jelölt.
+- 2.0-19 első modul: tényleges motor-események idővonalának normalizálása és visszajátszható állapot-redukciója.
+- 2.0-20 első modul: képpixel-/memória-büdzsé, importkorlát és QA-kötött commit/rollback tranzakció.
+- Célzott teszt: `tests/photo-restoration-phr16-20.test.js`, a fő PHR tesztparancsba kötve.
+
+**Státusz: RÉSZLEGES.** A fenti modulok alapműveleteket és szerződéseket biztosítanak; nem jelentik a teljes multispektrális kalibráció, teljes forenzikus eredetbizonyítás, éles AI-provider, teljes UI eseményvisszajátszás, Worker/DAG scheduler, teljes E2E és valós képes elfogadás elkészültét. A PHR regresszió jelenleg korábbi tesztbukásokat is tartalmaz; zöld CI nélkül nincs lezárás.
