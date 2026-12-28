@@ -93,7 +93,7 @@
 
 A jelenlegi import bővíti a szerkeszthető SVG elemek körét: alapgeometria, minden SVG path-parancs, compound lyukak, egyszerű beágyazott CSS, szöveg, beágyazott raszterkép, helyi `use`/`symbol` hivatkozás, csoporttranszformációk és `viewBox` igazítás.
 
-Nem tekinthető teljes SVG/CSS implementációnak. A külső erőforrások, külső CSS, gradient/pattern paint server, clip/mask/filter effektusok, komplex CSS szelektorok, animációk, valamint a külön formázott `tspan`/`textPath` tipográfiai geometriája nem teljesen szerkeszthető. Ezeket a rendszer figyelmeztetéssel jelzi; nem tölt le külső tartalmat.
+Nem tekinthető teljes SVG/CSS implementációnak. A lineáris/radiális gradient, egyszerű userSpaceOnUse clipPath, részformázott tspan és lokális textPath horgony importja már támogatott; a textPath teljes görbe menti tipográfiai elrendezése és az összetett clipPath még nem. A Pattern, Filter, Mask, összetett CSS szelektorok, külső CSS/erőforrások és animációk támogatása nyitott. Külső tartalom letöltése továbbra sem történik.
 
 
 ## 2026-12-28 – SVG paint és szöveg import bővítése
