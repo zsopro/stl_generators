@@ -110,6 +110,9 @@ test("M11 live binding follows VectorEngine edits, regeneration, scene sync and 
   assert.equal(regenerator.isOutOfDate, true);
   await binding.regenerate();
   const refreshed = scene.getState().scene.objects.find(item => item.id === "live-profile");
+  assert.ok(refreshed, "regeneration must preserve the original scene object");
+  assert.equal(refreshed.id, first.id, "the linked mesh ID must remain stable");
+  assert.equal(scene.getState().scene.objects.length, 1, "regeneration must not insert a duplicate scene object");
   assert.equal(refreshed.metadata.sourceRevision, regenerator.getState().sourceRevision);
   assert.equal(regenerator.isOutOfDate, false);
   assert.equal(engine.undo(), true);
