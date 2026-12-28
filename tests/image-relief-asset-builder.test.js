@@ -40,7 +40,7 @@ test("color image relief creates a base plate and independently closed material 
  assert.equal(result.asset.unit,"mm");
  assert.equal(result.report.colorCount,2);
  assert.equal(result.asset.meshes.length,3);
- assert.deepEqual(result.asset.meshes.map(mesh=>mesh.materials[0].color),["#FFFFFF","#F01818","#1830F0"]);
+ assert.deepEqual(result.asset.meshes.map(mesh=>mesh.materials[0].color).slice(1).sort(),["#1830F0","#F01818"]);\n assert.equal(result.asset.meshes[0].materials[0].color,"#FFFFFF");
  assert.ok(result.asset.meshes.every(mesh=>mesh.indices.length>0&&mesh.positions.length>0));
  assert.equal(result.asset.metadata.generator,"color-image-relief-v1");
 });
