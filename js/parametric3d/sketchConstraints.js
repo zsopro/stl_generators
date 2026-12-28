@@ -162,7 +162,11 @@ export function commitSketchToVectorEngine(engine,source,{objectId=null,name="Sk
  if(!engine||typeof engine.createObject!=="function")throw new TypeError("M12: VectorEngine szükséges.");
  const result=solveSketch(source);if(!result.solved)throw new Error("M12: a kényszerrendszer ellentmondásos (max. maradék "+result.maxResidual+").");
  const sketch=result.sketch;
- if(!sketch.points.length&&sketch.circles?.length===1){const circle=sketch.circles[0];const object=engine.createObject({...(objectId?{id:objectId}:{}),type:"ellipse",name,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})});return {objectId:object.id,object,result};}
+ if(!sketch.points.length&&sketch.circles?.length){
+  const objects=[];
+  engine.transact(document=>{for(const circle of sketch.circles)objects.push(addVectorObject(document,{...(sketch.circles.length===1&&objectId?{id:objectId}:{}),type:"ellipse",name:sketch.circles.length===1?name:`${name} – ${circle.id}`,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})}));});
+  return {objectId:objects[0].id,object:objects[0],objects,result};
+ }
  if(sketch.circles?.length)throw new Error("M12: a vegyes pont- és körentitású Sketch exportja még nem támogatott; a köröket külön kell exportálni.");
  const contours=Array.isArray(sketch.contours)&&sketch.contours.length?sketch.contours:[{id:"outer-1",role:"outer",parentContourId:null,pointIds:sketch.points.map(point=>point.id)}];
  const byId=new Map(sketch.points.map(point=>[point.id,point]));
