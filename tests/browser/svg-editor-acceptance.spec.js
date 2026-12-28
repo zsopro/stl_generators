@@ -30,7 +30,7 @@ test("SVG defs/use and symbol viewBox resolve local references without recursion
  expect(result.objects).toHaveLength(2);expect(result.objects[1].type).toBe("polygon");
  expect(result.objects[1].x).toBeCloseTo(25,5);expect(result.objects[1].y).toBeCloseTo(30,5);
  expect(result.objects[1].w).toBeCloseTo(10,5);expect(result.objects[1].fill).toBe("#f59e0b");expect(result.warnings.some(w=>w.includes("Ciklikus SVG use"))).toBe(true);
- expect(result.warnings.some(w=>w.includes("paint server"))).toBe(true);
+ expect(result.objects[0].fillGradient.type).toBe("linearGradient");expect(result.warnings.some(w=>w.includes("paint server"))).toBe(false);
 });
 test("SVG embedded raster images remain editable and exportable without fetching external resources",async({page})=>{
  await page.goto("/laser-vector.html");
@@ -108,6 +108,7 @@ test("SVG linear and radial gradients remain editable and survive project/SVG ro
  const result=await page.evaluate(async()=>{
   const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
   const {createVectorEngine}=await import("/js/vector/engine.js");
+  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
   const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><linearGradient id="warm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff0000"/><stop offset="100%" stop-color="#0000ff" stop-opacity=".5"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></radialGradient></defs><rect x="5" y="5" width="30" height="20" fill="url(#warm)"/><circle cx="60" cy="20" r="10" fill="url(#glow)"/></svg>';
   const parsed=parseSvgToVectorObjects(source),engine=createVectorEngine();
