@@ -267,8 +267,9 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
       distance=Math.max(0,Math.min(total,distance));let index=0;
       while(index<lengths.length-1&&distance>lengths[index]){distance-=lengths[index];index++;}
       const a=pts[index],b=pts[index+1],segment=lengths[index]||1,t=distance/segment;
-      const pathPoint={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},mapped=point(pathPoint,matrix);
-      const rotation=Math.atan2(matrix[1]*(b.y-a.y)+matrix[3]*(b.y-a.y),matrix[0]*(b.x-a.x)+matrix[2]*(b.y-a.y))*180/Math.PI;
+      const pathPoint={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+      const tangentX=matrix[0]*(b.x-a.x)+matrix[2]*(b.y-a.y),tangentY=matrix[1]*(b.x-a.x)+matrix[3]*(b.y-a.y);
+      const rotation=Math.atan2(tangentY,tangentX)*180/Math.PI;
       emit(child.textContent,childStyle,pathPoint.x,pathPoint.y,1,rotation);
       warnings.push("A textPath szövege a kezdőpozíciónál, érintőirányú forgatással szerkeszthető szöveggé alakult; a teljes görbe menti betűelhelyezés még nem támogatott.");
       continue;
