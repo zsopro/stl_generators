@@ -38,9 +38,8 @@ export function evaluateQuality(source,result,options={}){
  const preservationPassed=preservation.accepted;
  const repairSafe= !collateral || collateral.mae <= (options.maxCollateralMae??8);
  const unchangedNoOp=source.data.every((v,i)=>v===result.data[i]);
- // A byte-identical result is a safe no-op even when a damage mask/reference exists.
- // It is explicitly reported as no improvement; it must not be mistaken for a successful repair.
- const qualityEvidencePassed=!unchangedNoOp&&(repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true));
+ // A byte-identical result is never a successful repair. Unverified export overrides are intentionally not accepted here.
+ const qualityEvidencePassed=!unchangedNoOp&&(repairQualityMeasured?repairImproved===true:options.humanApproved===true);
  const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
  const reasons=[...preservation.reasons];
  if(!repairSafe)reasons.push("collateral-change-limit-exceeded");
