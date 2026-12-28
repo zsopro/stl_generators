@@ -308,20 +308,35 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
       const href=child.getAttribute("href")||child.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
       const target=href.startsWith("#")?ids.get(href.slice(1)):null,paths=target&&target.localName==="path"?shapePoints(target):null;
       if(!paths?.length){warnings.push("A textPath hivatkozott útvonala nem található vagy nem támogatott: "+href);continue;}
-      const pts=paths.flatMap(path=>flattenPath(path.points)),lengths=[];let total=0;
-      for(let i=1;i<pts.length;i++){const length=magnitude(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);lengths.push(length);total+=length;}
+      let pts=flattenPath(paths[0].points);
+      const targetMatrix=multiply(matrix,parseTransform(target.getAttribute("transform")||""));
+      pts=pts.map(p=>point(p,targetMatrix));
+      if((child.getAttribute("side")||"left")==="right")pts=pts.slice().reverse();
+      const lengths=[];let total=0;
+      for(let i=1;i<pts.length;i++){const segmentLength=magnitude(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);lengths.push(segmentLength);total+=segmentLength;}
       if(total<=1e-8){warnings.push("A textPath útvonala nulla hosszúságú.");continue;}
-      let offset=child.getAttribute("startOffset")||"0";
+      const offset=child.getAttribute("startOffset")||"0";
       const percent=String(offset).trim().match(/^([-+]?\d*\.?\d+)%$/);
+      const fontSize=Math.max(.1,fontLength(childStyle["font-size"]||"16")*fontScale);
+      const content=String(child.textContent||"");
+      const advance=fontSize*.58;
       let distance=percent?total*Number(percent[1])/100:coordinate(offset);
-      distance=Math.max(0,Math.min(total,distance));let index=0;
-      while(index<lengths.length-1&&distance>lengths[index]){distance-=lengths[index];index++;}
-      const a=pts[index],b=pts[index+1],segment=lengths[index]||1,t=distance/segment;
-      const pathPoint={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
-      const tangentX=matrix[0]*(b.x-a.x)+matrix[2]*(b.y-a.y),tangentY=matrix[1]*(b.x-a.x)+matrix[3]*(b.y-a.y);
-      const rotation=Math.atan2(tangentY,tangentX)*180/Math.PI;
-      emit(child.textContent,childStyle,pathPoint.x,pathPoint.y,1,rotation);
-      warnings.push("A textPath szövege a kezdőpozíciónál, érintőirányú forgatással szerkeszthető szöveggé alakult; a teljes görbe menti betűelhelyezés még nem támogatott.");
+      const anchor=childStyle["text-anchor"]||"start";
+      if(anchor==="middle")distance-=content.length*advance/2;
+      else if(anchor==="end")distance-=content.length*advance;
+      const pointAt=at=>{
+       let remaining=Math.max(0,Math.min(total,at)),index=0;
+       while(index<lengths.length-1&&remaining>lengths[index]){remaining-=lengths[index];index++;}
+       const a=pts[index],b=pts[index+1],segment=lengths[index]||1,t=remaining/segment;
+       const tangentX=b.x-a.x,tangentY=b.y-a.y;
+       return{x:a.x+tangentX*t,y:a.y+tangentY*t,angle:Math.atan2(matrix[1]*tangentX+matrix[3]*tangentY,matrix[0]*tangentX+matrix[2]*tangentY)*180/Math.PI};
+      };
+      for(let charIndex=0;charIndex<content.length;charIndex++){
+       const glyph=content[charIndex],glyphPoint=pointAt(distance+charIndex*advance);
+       emit(glyph,childStyle,glyphPoint.x,glyphPoint.y,1,glyphPoint.angle);
+      }
+      if(child.getAttribute("method")==="stretch"||child.hasAttribute("spacing")&&child.getAttribute("spacing")!=="exact")
+       warnings.push("A textPath stretch/auto spacing beállítása közelítő karakterközzel lett importálva.");
       continue;
      }
      if(child.localName==="tspan"){walk(child,childStyle,{x,y});continue;}
