@@ -6,7 +6,7 @@ import {assertImage,cloneImage} from "../core/contracts.js";
 import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,maxRgbWhiteBalance,shadesOfGrayWhiteBalance,clahe} from "./toneColor.js";
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise} from "./denoiseAdvanced.js";
 import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
-import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts} from "./deconvolution.js";
+import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts,vignetteCorrect,radialDistortionCorrect,chromaticAberrationCorrect,rollingShutterCorrect} from "./deconvolution.js";
 import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "./inpaintingAdvanced.js";
 import {exemplarPatchInpaint} from "./textureInpainting.js";
 import {sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
@@ -41,6 +41,10 @@ const methods={
  "deblur.wiener":(image,p)=>fromRGB(image,wienerDeconvolution(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "deblur.richardson-lucy":(image,p)=>fromRGB(image,richardsonLucy(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "sharpen.unsharp":(image,p)=>fromRGB(image,unsharpMask(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
+ "optics.vignette":(image,p)=>vignetteCorrect(image,p),
+ "optics.lens-distortion":(image,p)=>radialDistortionCorrect(image,p),
+ "optics.chromatic-aberration":(image,p)=>chromaticAberrationCorrect(image,p),
+ "optics.rolling-shutter":(image,p)=>rollingShutterCorrect(image,p),
  "repair.harmonic":(image,p)=>harmonicInpaint(image,p.mask,p),
  "repair.telea-style":(image,p)=>teleaInpaint(image,p.mask,p),
  "repair.navier-stokes-style":(image,p)=>navierStokesInpaint(image,p.mask,p),
