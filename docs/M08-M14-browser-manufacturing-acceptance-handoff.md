@@ -170,3 +170,36 @@ A Playwright elfogadási teszt frissült: a korábbi egyetlen szövegobjektum é
 **Még korlátozott:** az útvonal első subpath-ja kerül feldolgozásra; a komplex font shaping/ligatúra-kezelés, változó glyph advance, textLength/lengthAdjust és a teljes SVG text layout szabvány minden esete nincs lefedve. A pattern, filter és mask továbbra sem importálható szerkeszthető vektoreffektusként; ezeket nem jelöljük késznek.
 
 **CI:** az új kódra és tesztre a `5353b52f2d4c3ba611487561193551df8a91a12b` commiton új M14 Chromium és Laser Vector workflow-k indultak. E dokumentum frissítésekor ezek még várakoztak/futottak; zöld eredmény csak a lezárult Actions futás alapján rögzíthető.
+
+
+## 13. SVG embedded CSS – selectorkezelés – 2026-12-28
+
+A `js/vector/svgImport.js` CSS-szelektor illesztése bővült, és a `tests/browser/svg-editor-acceptance.spec.js` új Chromium-esetet kapott.
+
+Támogatott szelektorrészhalmaz:
+- elem-, univerzális, ID- és class-szelektor;
+- leszármazott és közvetlen gyermek kombinátor;
+- attribútum jelenlét és `=`, `~=`, `|=`, `^=`, `$=`, `*=` összehasonlítás;
+- `:root`, `:first-child`, `:last-child`, `:nth-child(odd/even/n)`, egyszerű `:not(...)`;
+- a támogatott szabályok specifikusság és forrássorrend szerinti alkalmazása; az inline style továbbra is a szabályok után kerül feldolgozásra.
+
+Ez nem teljes CSS motor. A pseudo-elemek, összetett pseudo-osztályok, testvérkombinátorok, CSS változók, kaszkád-rétegek, média lekérdezések és az `!important` teljes prioritáskezelése nincs megvalósítva. Ezeket nem jelöljük késznek.
+
+A hozzáadott browser teszt a leszármazott/gyermek, attribútum, `:nth-child` és `:not` szabályokat ellenőrzi. A `7c21f31148d36ee4ba9fa384be32a41e50fea8cf` commit M14 Chromium futása a teszt hozzáadásakor még folyamatban volt.
+
+## 14. CI ellenőrzés – 2026-12-28, 21:52 UTC
+
+A `7c21f31148d36ee4ba9fa384be32a41e50fea8cf` kódcommiton sikeres:
+- Laser Vector Editor checks (run `52393305207`): JavaScript syntax, lézeres vektormodell-tesztek, generátor tesztek.
+- M09 Manufacturing Pipeline (run `52393305125`).
+- M06 image analysis (run `52393305258`).
+- M07 Vector Engine (run `52393305434`).
+- M08 Geometry Integration (run `52393305342`).
+- Platform UI (run `52393305200`).
+
+Még futott:
+- M14 Chromium browser acceptance (run `52393305263`).
+- 3D generator regression (run `52393305274`).
+- GitHub Pages build/deployment (run `52393302932`).
+
+A futó tesztek eredményét nem szabad sikeresnek tekinteni a lezárásukig. A Photo Restoration Studio workflow a friss pushok között nem indult el; a korábbi átadásban szereplő sikertelen PHR futás ezért még nem tekinthető újraellenőrzöttnek.
