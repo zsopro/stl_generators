@@ -75,7 +75,7 @@ export function addSketchConstraint(sketch,constraint={}) {
   if(!ids.has(String(constraint.center)))throw new Error("M12: a kör középpontja nem található.");
   if(!Array.isArray(constraint.pointIds)||constraint.pointIds.length<3||new Set(constraint.pointIds.map(String)).size!==constraint.pointIds.length)throw new Error("M12: a kör méretkényszer legalább három egyedi kerületi pontot igényel.");
   for(const pointId of constraint.pointIds)if(!ids.has(String(pointId))||String(pointId)===String(constraint.center))throw new Error("M12: a kör kerületi pontja nem található vagy hibás.");
- }else for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
+ }else if(keys)for(const key of keys)if(!ids.has(String(constraint[key])))throw new Error("M12: a(z) "+key+" pont nem található.");
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
  if(type==="circleRadius"||type==="circleDiameter"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
  else if(type==="analyticCircleRadius"||type==="analyticCircleDiameter")normalized.circleId=String(constraint.circleId);
