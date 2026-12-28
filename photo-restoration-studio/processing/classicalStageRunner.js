@@ -23,7 +23,9 @@ const methods={
  "tone.percentile":(image,p)=>{const planes=[0,1,2].map(c=>percentileStretch(rgbPlane(image,c),p).data);return fromPlanes(image,planes);},
  "tone.gamma":(image,p)=>{const planes=[0,1,2].map(c=>gammaCorrect(rgbPlane(image,c),p.gamma??1));return fromPlanes(image,planes);},
  "tone.clahe":(image,p)=>{const planes=[0,1,2].map(c=>clahe(rgbPlane(image,c),image.width,image.height,p).data);return fromPlanes(image,planes);},
- "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,\n "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p).frame,\n "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p).frame,
+ "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,
+ "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p).frame,
+ "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p).frame,
  "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p),
  "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p),
  "tone.illumination-flatten":(image,p)=>flattenIllumination(image,p),
@@ -53,7 +55,10 @@ const methods={
  "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},
  "document.niblack":(image,p)=>niblackBinarize(image,p),
  "document.wolf":(image,p)=>wolfBinarize(image,p),
- "document.bleed-through":(image,p)=>suppressBleedThrough(image,p.back,p),\n "document.niblack":(image,p)=>niblackBinarize(image,p),\n "document.wolf":(image,p)=>wolfBinarize(image,p),\n "document.flatten-background":(image,p)=>flattenDocumentBackground(image,p),
+ "document.bleed-through":(image,p)=>suppressBleedThrough(image,p.back,p),
+ "document.niblack":(image,p)=>niblackBinarize(image,p),
+ "document.wolf":(image,p)=>wolfBinarize(image,p),
+ "document.flatten-background":(image,p)=>flattenDocumentBackground(image,p),
  "document.perspective":(image,p)=>{const H=p.homography||estimateHomography(p.from,p.to);return warpPerspective(image,H,p.output||{});}
 };
 export function listClassicalStageOperations(){return Object.keys(methods).map(id=>({id,stage:id.split(".")[0],requiresMask:id.startsWith("repair."),requiresReference:id==="repair.exemplar",automaticCommit:false}));}
