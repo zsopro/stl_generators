@@ -41,7 +41,7 @@ export function measureToolpathResult(result){
     byMode[path.mode]=(byMode[path.mode]||0)+1;
     byObject[path.objectId]=(byObject[path.objectId]||0)+length;
     if(previousEnd)travelDistanceMm+=Math.hypot(points[0].x-previousEnd.x,points[0].y-previousEnd.y);
-    previousEnd=points.at(-1);
+    previousEnd=path.closed===true?points[0]:points.at(-1);
     const b=boundsOfPoints(points);minX=Math.min(minX,b.minX);minY=Math.min(minY,b.minY);maxX=Math.max(maxX,b.maxX);maxY=Math.max(maxY,b.maxY);
   }
   return {
