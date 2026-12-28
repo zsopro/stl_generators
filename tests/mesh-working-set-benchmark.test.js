@@ -21,8 +21,8 @@ test("working-set estimator validates multipliers and formats readable byte unit
 
 test("browser device benchmark measures mesh throughput and reports optional capabilities",async()=>{
  const {benchmarkMeshAsset}=await import("../js/meshWorkingSetBenchmark.js");
- let clock=0,yields=0;
- const result=await benchmarkMeshAsset(asset(),{iterations:1,chunkVertices:1024,now:()=>{clock+=2;return clock;},yieldControl:async()=>{yields++;},
+ let clock=0,yields=0;const progress=[];
+ const result=await benchmarkMeshAsset(asset(),{iterations:1,chunkVertices:1024,now:()=>{clock+=2;return clock;},yieldControl:async()=>{yields++;},onProgress:item=>progress.push(item),
   navigatorRef:{hardwareConcurrency:8,deviceMemory:4},performanceRef:{memory:{usedJSHeapSize:1000,jsHeapSizeLimit:4000}}});
  assert.equal(result.measurement,"browser-runtime-mesh-scan");
  assert.equal(result.scannedVertices,3);
@@ -31,6 +31,8 @@ test("browser device benchmark measures mesh throughput and reports optional cap
  assert.equal(result.device.deviceMemoryGiB,4);
  assert.equal(result.device.jsHeapUsedBytes,1000);
  assert.ok(yields>=2);
+ assert.ok(progress.length>=3);assert.equal(progress.at(-1).progress,1);assert.equal(progress.at(-1).stage,"complete");
+ assert.ok(progress.every((item,index)=>index===0||item.progress>=progress[index-1].progress));
 });
 test("browser device benchmark supports cancellation and validates settings",async()=>{
  const {benchmarkMeshAsset}=await import("../js/meshWorkingSetBenchmark.js");
