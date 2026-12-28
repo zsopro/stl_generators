@@ -147,3 +147,12 @@ A szoftveres M09 core akkor tekinthető lezártnak, ha a profilkezelő és gyár
 - A Manufacturing Job archívum helyi, korlátozott tároló; nem felhőszinkron és nem gépvezérlő szolgáltatás.
 - A gyártási becslések továbbra is becslések. A külső slicer riport importja nem azonos a beépített sliceléssel.
 - A szoftveres core CI-zöldsége nem jelenti a konkrét nyomtató/szeletelő/lézer fizikai elfogadását. A desktop/mobil UI, valós slicer readback és próbagyártás felhasználói elfogadási kapu marad.
+
+
+
+## 10. M09 lézeres gyorsjárati mérés javítása – 2026-12-28
+
+- Javítva a `js/vector/toolpathMetrics.js`: zárt útvonal után a következő gyorsjárat a kontúr kezdőpontjától indul, nem az utolsó felsorolt csúcstól.
+- Ez a lézeres becsült utazási távolságot és az ebből számított időt teszi geometriailag helyessé zárt vágások után.
+- Célzott regresszió: `tests/vector-toolpath-metrics.test.js` – zárt négyzet (14 mm vágás) után a következő útvonal 10 mm gyorsjárati távolsága ellenőrzött.
+- A fizikai gép gyorsulása, lassulása, sarokdinamikája és vezérlő look-ahead továbbra sincs modellezve; a becslés nem gép által mért idő.
