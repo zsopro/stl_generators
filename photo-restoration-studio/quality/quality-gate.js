@@ -37,9 +37,11 @@ export function evaluateQuality(source,result,options={}){
  const collateral=outsideMask?regionError(source,result,outsideMask):null;
  const preservationPassed=preservation.accepted;
  const repairSafe= !collateral || collateral.mae <= (options.maxCollateralMae??8);
- const qualityEvidencePassed=repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true);\n const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
+ const qualityEvidencePassed=repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true);
+ const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
  const reasons=[...preservation.reasons];
- if(!repairSafe)reasons.push("collateral-change-limit-exceeded");\n if(!qualityEvidencePassed)reasons.push(repairQualityMeasured?"repair-did-not-improve-reference-error":"quality-unverified-human-review-required");
+ if(!repairSafe)reasons.push("collateral-change-limit-exceeded");
+ if(!qualityEvidencePassed)reasons.push(repairQualityMeasured?"repair-did-not-improve-reference-error":"quality-unverified-human-review-required");
  
  return Object.freeze({
   accepted:acceptedForExport,preservationPassed,repairQualityMeasured,repairImproved,acceptedForExport,
