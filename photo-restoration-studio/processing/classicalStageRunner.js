@@ -24,6 +24,11 @@ const methods={
  "tone.gamma":(image,p)=>{const planes=[0,1,2].map(c=>gammaCorrect(rgbPlane(image,c),p.gamma??1));return fromPlanes(image,planes);},
  "tone.clahe":(image,p)=>{const planes=[0,1,2].map(c=>clahe(rgbPlane(image,c),image.width,image.height,p).data);return fromPlanes(image,planes);},
  "tone.white-balance":(image,p)=>grayWorldWhiteBalance(image,p).frame,
+ "tone.max-rgb":(image,p)=>maxRgbWhiteBalance(image,p),
+ "tone.shades-of-gray":(image,p)=>shadesOfGrayWhiteBalance(image,p),
+ "tone.illumination-flatten":(image,p)=>flattenIllumination(image,p),
+ "optics.chromatic-aberration":(image,p)=>chromaticAberrationCorrect(image,p),
+ "optics.radial-lens":(image,p)=>radialLensCorrection(image,p),
  "denoise.median":(image,p)=>fromRGB(image,medianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.adaptive-median":(image,p)=>fromRGB(image,adaptiveMedianDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
  "denoise.bilateral":(image,p)=>fromRGB(image,bilateralDenoise(interleaveRGB(image),image.width,image.height,{...p,channels:3})),
@@ -40,7 +45,10 @@ const methods={
  "repair.telea-style":(image,p)=>teleaInpaint(image,p.mask,p),
  "repair.navier-stokes-style":(image,p)=>navierStokesInpaint(image,p.mask,p),
  "repair.exemplar":(image,p)=>exemplarPatchInpaint(image,p.mask,p),
- "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},\n "document.niblack":(image,p)=>niblackBinarize(image,p),\n "document.wolf":(image,p)=>wolfBinarize(image,p),\n "document.flatten-background":(image,p)=>flattenDocumentBackground(image,p),
+ "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},
+ "document.niblack":(image,p)=>niblackBinarize(image,p),
+ "document.wolf":(image,p)=>wolfBinarize(image,p),
+ "document.bleed-through":(image,p)=>suppressBleedThrough(image,p.back,p),\n "document.niblack":(image,p)=>niblackBinarize(image,p),\n "document.wolf":(image,p)=>wolfBinarize(image,p),\n "document.flatten-background":(image,p)=>flattenDocumentBackground(image,p),
  "document.perspective":(image,p)=>{const H=p.homography||estimateHomography(p.from,p.to);return warpPerspective(image,H,p.output||{});}
 };
 export function listClassicalStageOperations(){return Object.keys(methods).map(id=>({id,stage:id.split(".")[0],requiresMask:id.startsWith("repair."),requiresReference:id==="repair.exemplar",automaticCommit:false}));}
