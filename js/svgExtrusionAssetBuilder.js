@@ -38,8 +38,8 @@ export async function buildSvgExtrusionAsset(svgText,{
  if(pointCount>maxProfilePoints)throw new RangeError("SVG profile point count exceeds the configured limit.");
  const groups=new Map(),warnings=[...(parsed.warnings||[])],skipped=[];
  for(const object of parsed.objects){
-  if(!isClosedFilled(object)){skipped.push(object.id||object.type);continue;}
-  const alpha=colorAndAlpha(object.fill||"#000000");
+  if(!isClosedFilled(object)||!object.fill||object.fill==="none"){skipped.push(object.id||object.type);continue;}
+  const alpha=colorAndAlpha(object.fill);
   const opacity=Math.max(0,Math.min(1,(Number(object.opacity)||0)*(Number(object.fillOpacity??1)||0)*alpha.alpha));
   if(opacity<=0)continue;
   if(opacity<.999)warnings.push("SVG átlátszóság egyszerűsítve: "+(object.id||object.type)+" teljes fedettségű anyagként kerül ki.");
