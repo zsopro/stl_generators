@@ -81,7 +81,9 @@ export function buildColorImageReliefAsset(raster,{
 }={}){
  validateRaster(raster);
  const pixelCount=raster.width*raster.height;
+ if(!Number.isInteger(maxPixels)||maxPixels<1)throw new RangeError("maxPixels must be a positive integer.");
  if(pixelCount>maxPixels)throw new RangeError("Color relief raster exceeds the configured pixel budget.");
+ for(let i=0;i<raster.rgba.length;i++){const value=Number(raster.rgba[i]);if(!Number.isFinite(value)||value<0||value>255)throw new RangeError("RGBA channels must be finite values in [0,255].");}
  if(!Number.isInteger(maxColors)||maxColors<2||maxColors>16)throw new RangeError("maxColors must be an integer in [2,16].");
  if(!Number.isInteger(alphaThreshold)||alphaThreshold<1||alphaThreshold>255)throw new RangeError("alphaThreshold must be an integer in [1,255].");
  if(!Number.isInteger(maxGridSize)||maxGridSize<16||maxGridSize>1024)throw new RangeError("maxGridSize must be in [16,1024].");
