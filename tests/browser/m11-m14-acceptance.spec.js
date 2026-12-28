@@ -1078,3 +1078,26 @@ test("F Portrait Relief Studio generates and exports multi-material color relief
  expect(download.suggestedFilename()).toMatch(/\.3mf$/i);
  expect(pageErrors).toEqual([]);
 });
+
+
+test("M12 browser Sketch creates, dimensions and extrudes an analytic circle",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#sketchRectangleBtn").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeVisible();
+ await page.locator("#sketchCircleRadius").fill("18");
+ await page.locator("#sketchAddCircle").click();
+ await expect(page.locator("#sketchEditorCanvas [data-sketch-circle-id='C1']")).toBeVisible();
+ await page.locator("#sketchPointList button").filter({hasText:"C1"}).click();
+ await page.locator("#sketchConstraintType").selectOption("analyticCircleDiameter");
+ await page.locator("#sketchDistance").fill("36");
+ await page.locator("#sketchAddConstraint").click();
+ await expect(page.locator("#sketchConstraintList")).toContainText("Analitikus kör átmérője");
+ await page.locator("#sketchSolve").click();
+ await expect(page.locator("#sketchExtrude")).toBeEnabled();
+ await page.locator("#sketchExtrude").click();
+ await expect(page.locator("#sketchEditorDialog")).toBeHidden({timeout:60000});
+ await expect(page.locator("#objectCount")).toHaveText("1");
+ expect(pageErrors).toEqual([]);
+});
