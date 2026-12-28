@@ -38,6 +38,7 @@ test("browser device benchmark supports cancellation and validates settings",asy
  const {benchmarkMeshAsset}=await import("../js/meshWorkingSetBenchmark.js");
  const controller=new AbortController();controller.abort();
  await assert.rejects(benchmarkMeshAsset(asset(),{signal:controller.signal,chunkVertices:1024}),{name:"AbortError"});
+ const midRun=new AbortController();await assert.rejects(benchmarkMeshAsset(asset(),{signal:midRun.signal,chunkVertices:1024,yieldControl:async()=>midRun.abort()}),{name:"AbortError"});
  await assert.rejects(benchmarkMeshAsset(asset(),{iterations:0}),/iterations/);
 });
 
