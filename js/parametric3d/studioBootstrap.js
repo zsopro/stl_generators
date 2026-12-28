@@ -251,11 +251,12 @@ const sketchEditor=mountSketchEditor({
  addRectangleButton:$("sketchAddRectangle"),addCircleButton:$("sketchAddCircle"),constraintList:$("sketchConstraintList"),addConstraintButton:$("sketchAddConstraint"),
  rectangleWidthInput:$("sketchRectangleWidth"),rectangleHeightInput:$("sketchRectangleHeight"),circleRadiusInput:$("sketchCircleRadius"),
  onExtrude:async(sketch,depthMm)=>{
-  if(sketch.points.length<3)throw new Error("A zárt profil legalább három pontot igényel.");
+  if(sketch.points.length<3&&!(sketch.points.length===0&&(sketch.circles||[]).length>0))throw new Error("A zárt profil legalább három pontot vagy egy analitikus kört igényel.");
   const engine=createVectorEngine();
   const committed=commitSketchToVectorEngine(engine,sketch,{name:"Interaktív Sketch profil"});
-  const converted=convertVectorObjectsToCompoundProfiles(engine.getDocument(),{objectIds:[committed.objectId]});
-  const profile=createVectorProfile(converted.document,{objectIds:[committed.objectId],name:"Interaktív Sketch profil"});
+  const objectIds=committed.objects?.map(object=>object.id)||[committed.objectId];
+  const converted=convertVectorObjectsToCompoundProfiles(engine.getDocument(),{objectIds});
+  const profile=createVectorProfile(converted.document,{objectIds,name:"Interaktív Sketch profil"});
   const kernel=await getManifoldKernel(),geometry=await kernel.extrudeProfile(profile,{heightMm:depthMm});
   controller.insertGeneratedMesh(geometry,{name:"Sketch extrudálás · "+depthMm+" mm",
    metadata:{derivation:"sketch-profile",sourceObjectId:committed.objectId,sketchSchemaVersion:sketch.schemaVersion,
