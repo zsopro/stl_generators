@@ -79,7 +79,7 @@ export function addSketchConstraint(sketch,constraint={}) {
  const normalized={id:String(constraint.id||"constraint-"+(sketch.constraints.length+1)),type};
  if(type==="circleRadius"||type==="circleDiameter"){normalized.center=String(constraint.center);normalized.pointIds=constraint.pointIds.map(String);}
  else if(type==="analyticCircleRadius"||type==="analyticCircleDiameter")normalized.circleId=String(constraint.circleId);
- else for(const key of keys)normalized[key]=String(constraint[key]);
+ else if(keys)for(const key of keys)normalized[key]=String(constraint[key]);
  if(numericValues.has(type))normalized.value=finite(constraint.value,type);
  if(type==="fixed"){normalized.x=finite(constraint.x,"fixed.x");normalized.y=finite(constraint.y,"fixed.y");}
  if(type==="concentric"){
