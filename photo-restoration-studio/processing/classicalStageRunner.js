@@ -7,7 +7,7 @@ import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,maxRgbWhiteBalance,
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise} from "./denoiseAdvanced.js";
 import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
 import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts,vignetteCorrect,radialDistortionCorrect,chromaticAberrationCorrect,rollingShutterCorrect} from "./deconvolution.js";
-import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "./inpaintingAdvanced.js";
+import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend,edgeGuidedInpaint} from "./inpaintingAdvanced.js";
 import {exemplarPatchInpaint} from "./textureInpainting.js";
 import {sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
 
@@ -48,6 +48,7 @@ const methods={
  "repair.harmonic":(image,p)=>harmonicInpaint(image,p.mask,p),
  "repair.telea-style":(image,p)=>teleaInpaint(image,p.mask,p),
  "repair.navier-stokes-style":(image,p)=>navierStokesInpaint(image,p.mask,p),
+ "repair.edge-guided":(image,p)=>edgeGuidedInpaint(image,p.mask,p),
  "repair.exemplar":(image,p)=>exemplarPatchInpaint(image,p.mask,p),
  "document.sauvola":(image,p)=>{const out=sauvolaBinarize(image,p);for(let i=3;i<image.data.length;i+=4)out.data[i]=image.data[i];return out;},
  "document.niblack":(image,p)=>niblackBinarize(image,p),
