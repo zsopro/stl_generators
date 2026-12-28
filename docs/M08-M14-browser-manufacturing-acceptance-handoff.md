@@ -151,3 +151,22 @@ A CI során javított további regressziók:
 - Maszkolt Poisson-blending: Jacobi iterációs, képméretet és védett régiókat megőrző megvalósítás.
 - Euclidean distance transform: aktív maszkpixelek a seedek; az üres maszk külön kezelése.
 - A PHR változatlan kimenetű no-op állapot exportálható, de kifejezetten nem-javult eredményként marad megjelölve.
+
+
+## 12. SVG import – textPath karakterpozicionálás – 2026-12-28
+
+A `5353b52f2d4c3ba611487561193551df8a91a12b` HEAD-hez tartozó fejlesztés a korábbi, teljes szöveget egyetlen kezdőpontra helyező `textPath` importot karakterenkénti útvonal-pozicionálásra cserélte.
+
+- A szöveg karakterei külön szerkeszthető text objektumként kerülnek be.
+- A karakterek pozíciója a teljes, lapított útvonal mentén számolódik.
+- A `startOffset` abszolút és százalékos értékét kezeli.
+- A `text-anchor` start/middle/end igazítását figyelembe veszi.
+- A `side="right"` útvonalirány-fordítást alkalmaz.
+- A karakterek az útvonal érintőjének irányába fordulnak.
+- A stretch/auto spacing beállítás közelítő karakterközt használ, és erről figyelmeztetést ad.
+
+A Playwright elfogadási teszt frissült: a korábbi egyetlen szövegobjektum és „teljes görbe menti elhelyezés nem támogatott” figyelmeztetés helyett a karakterek teljes útvonal menti elhelyezését ellenőrzi.
+
+**Még korlátozott:** az útvonal első subpath-ja kerül feldolgozásra; a komplex font shaping/ligatúra-kezelés, változó glyph advance, textLength/lengthAdjust és a teljes SVG text layout szabvány minden esete nincs lefedve. A pattern, filter és mask továbbra sem importálható szerkeszthető vektoreffektusként; ezeket nem jelöljük késznek.
+
+**CI:** az új kódra és tesztre a `5353b52f2d4c3ba611487561193551df8a91a12b` commiton új M14 Chromium és Laser Vector workflow-k indultak. E dokumentum frissítésekor ezek még várakoztak/futottak; zöld eredmény csak a lezárult Actions futás alapján rögzíthető.
