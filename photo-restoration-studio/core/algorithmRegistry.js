@@ -13,6 +13,8 @@ import {invertFilmNegative,flatFieldCorrect,correctScanlineBanding,detectGlare} 
 import {calculatePsnr,calculateSsim,buildUncertaintyMap,evaluateReferencePair} from "../quality/advancedQuality.js";
 import {planRestoration} from "./adaptivePlanner.js";
 import {estimateTranslation,translateImage,medianExposureFusion} from "../processing/multiImageRestoration.js";
+import {estimatePoissonGaussianNoise,anscombeTransform,inverseAnscombe,speckleDenoise,filmGrainDenoise,collaborativePatchDenoise} from "../processing/noiseModels.js";
+import {exemplarPatchInpaint} from "../processing/textureInpainting.js";
 import {registerSpectralChannels,createFalseColorComposite,analyzeRakingLight} from "../processing/spectralAnalysis.js";
 import {createProvenanceNode,validateProvenanceGraph,forensicIndicators} from "../forensics/provenance.js";
 import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
@@ -128,3 +130,11 @@ bindAdvanced("PHR.TIMELINE.BUILD","Engine event timeline","runtime","timeline","
 bindAdvanced("PHR.TIMELINE.REPLAY","Engine event replay","runtime","timeline","core/eventTimeline.js",({input})=>replayEventState(input.events));
 bindAdvanced("PHR.RESOURCE.BUDGET","Processing resource budget","runtime","resources","core/resourceBudget.js",({input,parameters})=>estimateProcessingBudget({...input,...parameters}));
 bindAdvanced("PHR.IMPORT.LIMITS","Image import limits","import","validation","core/resourceBudget.js",({input,parameters})=>validateImageImport({...input,...parameters}));
+
+bindAdvanced("PHR.NOISE.POISSON-GAUSSIAN-ESTIMATE","Poisson-Gaussian noise estimate","noise","model","processing/noiseModels.js",({input,parameters})=>estimatePoissonGaussianNoise(input.data,parameters));
+bindAdvanced("PHR.NOISE.ANSCOMBE","Anscombe variance stabilization","noise","transform","processing/noiseModels.js",({input,parameters})=>anscombeTransform(input.data,parameters));
+bindAdvanced("PHR.NOISE.INVERSE-ANSCOMBE","Inverse Anscombe transform","noise","transform","processing/noiseModels.js",({input,parameters})=>inverseAnscombe(input.data,parameters));
+bindAdvanced("PHR.NOISE.SPECKLE","Speckle denoising","noise","denoise","processing/noiseModels.js",({input,parameters})=>speckleDenoise(input.data,input.width,input.height,parameters));
+bindAdvanced("PHR.NOISE.FILM-GRAIN","Film grain denoising","noise","denoise","processing/noiseModels.js",({input,parameters})=>filmGrainDenoise(input.data,input.width,input.height,parameters));
+bindAdvanced("PHR.NOISE.COLLABORATIVE-PATCH","Collaborative patch denoising","noise","denoise","processing/noiseModels.js",({input,parameters})=>collaborativePatchDenoise(input.data,input.width,input.height,parameters));
+bindAdvanced("PHR.INPAINT.EXEMPLAR-PATCH","Exemplar patch inpainting","inpainting","repair","processing/textureInpainting.js",({input,parameters})=>exemplarPatchInpaint(input.image,input.mask,parameters));
