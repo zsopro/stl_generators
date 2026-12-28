@@ -94,3 +94,13 @@
 A jelenlegi import bővíti a szerkeszthető SVG elemek körét: alapgeometria, minden SVG path-parancs, compound lyukak, egyszerű beágyazott CSS, szöveg, beágyazott raszterkép, helyi `use`/`symbol` hivatkozás, csoporttranszformációk és `viewBox` igazítás.
 
 Nem tekinthető teljes SVG/CSS implementációnak. A külső erőforrások, külső CSS, gradient/pattern paint server, clip/mask/filter effektusok, komplex CSS szelektorok, animációk, valamint a külön formázott `tspan`/`textPath` tipográfiai geometriája nem teljesen szerkeszthető. Ezeket a rendszer figyelmeztetéssel jelzi; nem tölt le külső tartalmat.
+
+
+## 2026-12-28 – SVG paint és szöveg import bővítése
+- A lineáris és radiális gradient definíciók lokális `url(#id)` hivatkozással beolvashatók; a stop színek, offsetek, opacity és a gradient fő attribútumai megmaradnak.
+- A gradient adatok a Vector Document normalizálásán, projektmentésen és SVG exporton keresztül is megmaradnak; az editor SVG renderelője a gradient definíciókat is kirajzolja.
+- A `tspan` szövegrészek külön szerkeszthető text objektumként kerülnek importálásra, megőrizve a részformázást és a lokális x/y pozíciót.
+- A `textPath` lokális útvonal-hivatkozása feloldódik; a szöveg a megadott startOffset környezetében, az útvonal érintőjéhez forgatva szerkeszthető szövegobjektummá alakul. A betűk teljes görbe menti elrendezése még nem marad meg.
+- A `clipPath` egyszerű, userSpaceOnUse alapgeometriája importálható, a szerkesztői SVG renderben és exportban megmarad. Az objectBoundingBox, összetett clipPath-csoportok és minden lehetséges clipPath alakzat még nincs teljesen támogatva.
+- Böngészős elfogadási tesztek: `tests/browser/svg-editor-acceptance.spec.js`.
+- Nyitott: Pattern, Filter, Mask, teljes CSS kaszkád/összetett szelektorok, teljes görbe menti textPath és összetett clipPath.
