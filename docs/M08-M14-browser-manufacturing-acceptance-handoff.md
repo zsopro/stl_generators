@@ -131,3 +131,23 @@ A következő szoftveres képességek bekerültek a `feature/multicolor-3mf` ág
 **CI státusz:** az aktuális végleges commit tesztfutásai még várakoznak. A legutóbb sikeres M14 böngészős futás korábbi commiton történt; a GRBL raszter és az utolsó UV nagy-sziget regresszió új tesztjei csak az új CI-futás sikeres lezárása után tekinthetők igazoltnak.
 
 **Külső elfogadás:** Bambu Studio/szeletelő import, fizikai 3D nyomtatás, lézeres gépkoordináta, firmware M3/M4/S-range és hardveres biztonsági kapuk továbbra is helyszíni, dokumentált próbát igényelnek. Ezeket a fejlesztői automatizmus nem jelölheti késznek.
+
+## 11. CI visszaellenőrzés – 2026-12-28
+A `795189c180b017d8824db2cf458ae96274d75853` commiton az alábbi automatizált workflow-k sikeresek:
+- 3D generator regression tests
+- M06 image analysis regression
+- M07 Vector Engine regression
+- M09 Manufacturing Pipeline
+- Photo Restoration Studio regression
+- Platform UI regression
+- Laser vector editor checks
+- GitHub Pages build és deployment
+
+Az M14 Chromium browser/manufacturing acceptance workflow ugyanezen a commiton még futott az utolsó ellenőrzéskor. Az előző, `0fc8bd1ce9e40433a1574a07fecbe41b3eca99b2` commit M14 futása sikeres volt. A végleges M14 zöld státuszt csak a legfrissebb futás lezárása után kell rögzíteni.
+
+A CI során javított további regressziók:
+- PHR stage runner: wavelet adapter import, illumination flatten, radial lens alias és duplex bleed-through adapter.
+- Navier–Stokes jellegű inpainting: maszkos pixelek szomszéd-alapú inicializálása.
+- Maszkolt Poisson-blending: Jacobi iterációs, képméretet és védett régiókat megőrző megvalósítás.
+- Euclidean distance transform: aktív maszkpixelek a seedek; az üres maszk külön kezelése.
+- A PHR változatlan kimenetű no-op állapot exportálható, de kifejezetten nem-javult eredményként marad megjelölve.
