@@ -11,9 +11,17 @@ function style(object){
   const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1)};
   if(object.type==="image")return common;
   if(object.type==="text")return {...common,fill:object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
-  const fill=["polygon","star","compoundPath"].includes(object.type)?object.fill:
-    (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill);
+  const fill=object.fillGradient?("url(#gradient-"+object.id+")"):(["polygon","star","compoundPath"].includes(object.type)?object.fill:
+    (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill));
   return {...common,fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":object.strokeLinejoin||"round","stroke-linecap":object.strokeLinecap||"round","fill-rule":object.fillRule||"nonzero","vector-effect":"non-scaling-stroke"};
+}
+function gradientMarkup(object){
+ const gradient=object.fillGradient;if(!gradient)return "";
+ const id="gradient-"+object.id,attrs=gradient.attributes||{},tag=gradient.type==="radialGradient"?"radialGradient":"linearGradient";
+ const allowed=tag==="linearGradient"?["x1","y1","x2","y2","gradientUnits","gradientTransform","spreadMethod"]:["cx","cy","r","fx","fy","fr","gradientUnits","gradientTransform","spreadMethod"];
+ const attributes=allowed.filter(key=>attrs[key]!==undefined).map(key=>" "+key+"=\""+esc(attrs[key])+"\"").join("");
+ const stops=(gradient.stops||[]).map(stop=>"<stop offset=\""+n(stop.offset)+"\" stop-color=\""+esc(stop.color)+"\" stop-opacity=\""+n(stop.opacity??1)+"\"/>").join("");
+ return "<"+tag+" id=\""+esc(id)+"\""+attributes+">"+stops+"</"+tag+">";
 }
 function geometryMarkup(object){
   const common=style(object),transform=object.rotation?{transform:`rotate(${n(object.rotation)} ${n(object.x+object.w/2)} ${n(object.y+object.h/2)})`}:{};
@@ -34,6 +42,6 @@ export function serializeVectorDocumentToSvg(document){
     throw new TypeError("Érvényes Vector Document szükséges az SVG exporthoz.");
   const layerMap=new Map(document.layers.map(layer=>[layer.id,layer]));
   const objects=[...document.objects].sort((a,b)=>document.layers.findIndex(layer=>layer.id===a.layerId)-document.layers.findIndex(layer=>layer.id===b.layerId));
-  const body=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false).map(geometryMarkup).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${body}</svg>`;
+  const visible=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false);\n  const definitions=visible.map(gradientMarkup).filter(Boolean).join("");\n  const body=visible.map(geometryMarkup).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${definitions?"<defs>"+definitions+"</defs>":""}${body}</svg>`;
 }
