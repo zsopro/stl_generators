@@ -3,6 +3,7 @@ import { addObject as addVectorObject } from "../vector/engine.js";
  * M12 – CAD Sketch v1 model with multi-contour CAD extensions and deterministic geometric constraint solver.
  * Coordinates are millimetres. VectorEngine remains the persistent 2D owner.
  */
+import {addObject} from "../vector/objectModel.js";
 const clone=value=>JSON.parse(JSON.stringify(value));
 const finite=(value,label)=>{const n=Number(value);if(!Number.isFinite(n))throw new TypeError("M12: "+label+" must be finite.");return n;};
 export function createSketch({id="sketch-1",name="Új vázlat",points=[],constraints=[],contours=null,circles=[]}={}) {
@@ -171,7 +172,7 @@ export function commitSketchToVectorEngine(engine,source,{objectId=null,name="Sk
  const sketch=result.sketch;
  if(!sketch.points.length&&sketch.circles?.length){
   const objects=[];
-  engine.transact(document=>{for(const circle of sketch.circles)objects.push(addVectorObject(document,{...(sketch.circles.length===1&&objectId?{id:objectId}:{}),type:"ellipse",name:sketch.circles.length===1?name:`${name} – ${circle.id}`,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})}));});
+  engine.transact(document=>{for(const circle of sketch.circles){const item=addObject(document,{type:"ellipse",name:sketch.circles.length===1?name:`${name} – ${circle.id}`,x:circle.cx-circle.radius,y:circle.cy-circle.radius,w:circle.radius*2,h:circle.radius*2,rotation:0,closed:true,...(layerId?{layerId}:{})});if(sketch.circles.length===1&&objectId)item.id=objectId;objects.push(item);}});
   return {objectId:objects[0].id,object:objects[0],objects,result};
  }
  if(sketch.circles?.length)throw new Error("M12: a vegyes pont- és körentitású Sketch exportja még nem támogatott; a köröket külön kell exportálni.");
