@@ -235,17 +235,51 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
    useStack.delete(id);return;
   }
   if(tag==="text"||tag==="tspan"){
-   if(tag==="tspan"){warnings.push("A külön formázott tspan részszöveg összevonva került importálásra.");return;}
-   const rawText=node.textContent||"";
-   if(node.querySelector("tspan,textPath"))warnings.push("Az SVG tspan/textPath részformázása és útvonalhoz igazítása egyszerű szöveggé összevonva importálódott.");
-   if(!rawText.trim())return;
+   if(tag==="tspan")return;
    const fontScale=Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]));
-   const fontSize=Math.max(.1,fontLength(style["font-size"]||"16")*fontScale);
-   const x=coordinate(node.getAttribute("x")),y=coordinate(node.getAttribute("y"));
-   const anchor=style["text-anchor"]||"start",textWidth=Math.max(fontSize*.25,rawText.length*fontSize*.58);
-   const baseline=point({x,y},matrix),rotation=Math.atan2(matrix[1],matrix[0])*180/Math.PI;
-   const fill=cssColor(style.fill,cssColor(style.color,"#000000"));
-   objects.push({type:"text",x:baseline.x,y:baseline.y-fontSize,w:textWidth,h:fontSize*1.25,rotation,layerId,text:rawText,fontSize,fontFamily:style["font-family"]||"Arial",fontWeight:style["font-weight"]||"normal",fontStyle:style["font-style"]||"normal",textAnchor:["start","middle","end"].includes(anchor)?anchor:"start",dominantBaseline:style["dominant-baseline"]||"alphabetic",fill,stroke:cssColor(style.stroke,"none"),strokeWidth:Math.max(0,coordinate(style["stroke-width"],.5)*fontScale),opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1)});
+   const rootX=coordinate(node.getAttribute("x")),rootY=coordinate(node.getAttribute("y"));
+   const emit=(textNode,textStyle,x,y,extraOpacity=1,rotationOverride=null)=>{
+    const rawText=textNode;if(!String(rawText).trim())return;
+    const fontSize=Math.max(.1,fontLength(textStyle["font-size"]||"16")*fontScale);
+    const anchor=textStyle["text-anchor"]||"start",textWidth=Math.max(fontSize*.25,String(rawText).length*fontSize*.58);
+    const baseline=point({x,y},matrix),rotation=rotationOverride??Math.atan2(matrix[1],matrix[0])*180/Math.PI;
+    const fill=cssColor(textStyle.fill,cssColor(textStyle.color,"#000000"));
+    objects.push({type:"text",x:baseline.x,y:baseline.y-fontSize,w:textWidth,h:fontSize*1.25,rotation,layerId,text:String(rawText),fontSize,fontFamily:textStyle["font-family"]||"Arial",fontWeight:textStyle["font-weight"]||"normal",fontStyle:textStyle["font-style"]||"normal",textAnchor:["start","middle","end"].includes(anchor)?anchor:"start",dominantBaseline:textStyle["dominant-baseline"]||"alphabetic",fill,stroke:cssColor(textStyle.stroke,"none"),strokeWidth:Math.max(0,coordinate(textStyle["stroke-width"],.5)*fontScale),opacity:totalOpacity*extraOpacity,fillOpacity:opacity(textStyle["fill-opacity"],1),strokeOpacity:opacity(textStyle["stroke-opacity"],1)});
+   };
+   const walk=(container,containerStyle,position)=>{
+    let x=position.x,y=position.y;
+    for(const child of container.childNodes){
+     if(child.nodeType===3){emit(child.nodeValue,containerStyle,x,y);continue;}
+     if(child.nodeType!==1)continue;
+     const childStyle=styleFor(child,containerStyle,rules),dx=coordinate(child.getAttribute("dx")),dy=coordinate(child.getAttribute("dy"));
+     x=child.hasAttribute("x")?coordinate(child.getAttribute("x")):x+dx;
+     y=child.hasAttribute("y")?coordinate(child.getAttribute("y")):y+dy;
+     if(child.localName==="textPath"){
+      const href=child.getAttribute("href")||child.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+      const target=href.startsWith("#")?ids.get(href.slice(1)):null,paths=target&&target.localName==="path"?shapePoints(target):null;
+      if(!paths?.length){warnings.push("A textPath hivatkozott útvonala nem található vagy nem támogatott: "+href);continue;}
+      const pts=paths.flatMap(path=>flattenPath(path.points)),lengths=[];let total=0;
+      for(let i=1;i<pts.length;i++){const length=magnitude(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);lengths.push(length);total+=length;}
+      if(total<=1e-8){warnings.push("A textPath útvonala nulla hosszúságú.");continue;}
+      let offset=child.getAttribute("startOffset")||"0";
+      const percent=String(offset).trim().match(/^([-+]?\d*\.?\d+)%$/);
+      let distance=percent?total*Number(percent[1])/100:coordinate(offset);
+      distance=Math.max(0,Math.min(total,distance));let index=0;
+      while(index<lengths.length-1&&distance>lengths[index]){distance-=lengths[index];index++;}
+      const a=pts[index],b=pts[index+1],segment=lengths[index]||1,t=distance/segment;
+      const pathPoint={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},mapped=point(pathPoint,matrix);
+      const rotation=Math.atan2(matrix[1]*(b.y-a.y)+matrix[3]*(b.y-a.y),matrix[0]*(b.x-a.x)+matrix[2]*(b.y-a.y))*180/Math.PI;
+      emit(child.textContent,childStyle,pathPoint.x,pathPoint.y,1,rotation);
+      warnings.push("A textPath szövege a kezdőpozíciónál, érintőirányú forgatással szerkeszthető szöveggé alakult; a teljes görbe menti betűelhelyezés még nem támogatott.");
+      continue;
+     }
+     if(child.localName==="tspan"){walk(child,childStyle,{x,y});continue;}
+     if(child.localName==="textPath")continue;
+     if(child.textContent)emit(child.textContent,childStyle,x,y);
+    }
+   };
+   if(node.children.length||node.childNodes.length>1)walk(node,style,{x:rootX,y:rootY});
+   else emit(node.textContent||"",style,rootX,rootY);
    return;
   }
   if(tag==="image"){
