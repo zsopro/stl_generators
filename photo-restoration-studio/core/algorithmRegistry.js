@@ -21,7 +21,7 @@ import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
 import {buildEventTimeline,replayEventState} from "./eventTimeline.js";
 import {estimateProcessingBudget,validateImageImport} from "./resourceBudget.js";
 import {runClassicalStage,listClassicalStageOperations} from "../processing/classicalStageRunner.js";
-import {maxRgbWhiteBalance,shadesOfGrayWhiteBalance,flattenIllumination,chromaticAberrationCorrect,radialLensCorrection,connectedComponents,euclideanDistanceTransform,niblackBinarize,wolfBinarize,suppressBleedThrough} from "../processing/phr07to11Extensions.js";
+import {maxRgbWhiteBalance,shadesOfGrayWhiteBalance,flattenIllumination,chromaticAberrationCorrect,radialLensCorrection,connectedComponents,euclideanDistanceTransform,niblackBinarize,wolfBinarize,suppressBleedThrough,dilateMask,erodeMask,openMask,closeMask,detectDirectionalLinearDefects} from "../processing/phr07to11Extensions.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -159,3 +159,9 @@ bindAdvanced("PHR.OPTICS.VIGNETTE","Vignette correction","optics","correction","
 bindAdvanced("PHR.OPTICS.LENS-DISTORTION","Radial/tangential lens correction","optics","correction","processing/deconvolution.js",({input,parameters})=>radialDistortionCorrect(input.image,parameters));
 bindAdvanced("PHR.OPTICS.CHROMATIC-ABERRATION","Chromatic aberration correction","optics","correction","processing/deconvolution.js",({input,parameters})=>chromaticAberrationCorrect(input.image,parameters));
 bindAdvanced("PHR.OPTICS.ROLLING-SHUTTER","Rolling shutter correction","optics","correction","processing/deconvolution.js",({input,parameters})=>rollingShutterCorrect(input.image,parameters));
+
+bindAdvanced("PHR.MASK.DILATE","Mask dilation","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>dilateMask(input.mask,input.width,input.height,parameters));
+bindAdvanced("PHR.MASK.ERODE","Mask erosion","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>erodeMask(input.mask,input.width,input.height,parameters));
+bindAdvanced("PHR.MASK.OPEN","Mask opening","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>openMask(input.mask,input.width,input.height,parameters));
+bindAdvanced("PHR.MASK.CLOSE","Mask closing","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>closeMask(input.mask,input.width,input.height,parameters));
+bindAdvanced("PHR.DAMAGE.DIRECTIONAL-LINE","Directional linear defect candidates","damage","detection","processing/phr07to11Extensions.js",({input,parameters})=>detectDirectionalLinearDefects(input.image,parameters));
