@@ -1,4 +1,3 @@
-import { addObject as addVectorObject } from "../vector/engine.js";
 /**
  * M12 – CAD Sketch v1 model with multi-contour CAD extensions and deterministic geometric constraint solver.
  * Coordinates are millimetres. VectorEngine remains the persistent 2D owner.
