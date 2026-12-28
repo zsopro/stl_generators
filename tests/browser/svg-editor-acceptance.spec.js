@@ -7,6 +7,7 @@ test("SVG CSS cascade imports editable text and preserves typography through pro
   const {createVectorEngine}=await import("/js/vector/engine.js");
   const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
   const source=parseSvgToVectorObjects('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><style>.label{fill:tomato;font-size:12px;font-family:Arial;font-weight:400;text-anchor:middle;opacity:.5;fill-opacity:.8;stroke-opacity:.4}#headline{font-weight:700}</style><text id="headline" class="label" x="50" y="30" transform="rotate(10 50 30)" style="font-style:italic">Smuki &amp; family</text></svg>').objects[0];
   const engine=createVectorEngine();engine.createObject(source);
   const restored=parseProject(serializeProject(engine.snapshot()));
@@ -112,8 +113,8 @@ test("SVG linear and radial gradients remain editable and survive project/SVG ro
   const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><linearGradient id="warm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff0000"/><stop offset="100%" stop-color="#0000ff" stop-opacity=".5"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></radialGradient></defs><rect x="5" y="5" width="30" height="20" fill="url(#warm)"/><circle cx="60" cy="20" r="10" fill="url(#glow)"/></svg>';
   const parsed=parseSvgToVectorObjects(source),engine=createVectorEngine();
   for(const object of parsed.objects)engine.createObject(object);
-  const snapshot=engine.snapshot(),svg=serializeVectorDocumentToSvg(snapshot);
-  return {parsed,snapshot,svg};
+  const snapshot=engine.snapshot(),project=serializeProject(snapshot),restored=parseProject(project),svg=serializeVectorDocumentToSvg(restored);
+  return {parsed,snapshot:restored,svg};
  });
  expect(result.parsed.objects).toHaveLength(2);
  expect(result.parsed.objects[0].fillGradient.type).toBe("linearGradient");
