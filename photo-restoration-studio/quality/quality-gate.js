@@ -37,7 +37,8 @@ export function evaluateQuality(source,result,options={}){
  const collateral=outsideMask?regionError(source,result,outsideMask):null;
  const preservationPassed=preservation.accepted;
  const repairSafe= !collateral || collateral.mae <= (options.maxCollateralMae??8);
- const unchangedNoOp=!damageMask&&source.data.every((v,i)=>v===result.data[i]);\n const qualityEvidencePassed=repairQualityMeasured?repairImproved===true:(unchangedNoOp||options.humanApproved===true||options.allowUnverifiedExport===true);
+ const unchangedNoOp=!damageMask&&source.data.every((v,i)=>v===result.data[i]);
+ const qualityEvidencePassed=repairQualityMeasured?repairImproved===true:(unchangedNoOp||options.humanApproved===true||options.allowUnverifiedExport===true);
  const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
  const reasons=[...preservation.reasons];
  if(!repairSafe)reasons.push("collateral-change-limit-exceeded");
