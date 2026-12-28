@@ -39,7 +39,7 @@ export async function buildSvgExtrusionAsset(svgText,{
  const groups=new Map(),warnings=[...(parsed.warnings||[])],skipped=[];
  for(const object of parsed.objects){
   if(!isClosedFilled(object)||!object.fill||object.fill==="none"){skipped.push(object.id||object.type);continue;}
-  const alpha=colorAndAlpha(object.fill);
+  let alpha;try{alpha=colorAndAlpha(object.fill);}catch(error){skipped.push(object.id||object.type);warnings.push("Nem támogatott SVG kitöltés kimaradt: "+(object.id||object.type)+" ("+(error.message||String(error))+").");continue;}
   const opacity=Math.max(0,Math.min(1,(Number(object.opacity)||0)*(Number(object.fillOpacity??1)||0)*alpha.alpha));
   if(opacity<=0)continue;
   if(opacity<.999)warnings.push("SVG átlátszóság egyszerűsítve: "+(object.id||object.type)+" teljes fedettségű anyagként kerül ki.");
