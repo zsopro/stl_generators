@@ -301,6 +301,7 @@ async function exportPortrait(format){
    const validation=await validateThreeMFBlob(result.blob);
    if(!validation.valid)throw new Error("A 3MF csomag ellenőrzése nem sikerült.");
    if(validation.triangleCount!==result.metadata.triangleCount)throw new Error("A 3MF ellenőrzött háromszögszáma eltér az export eredményétől.");
+   if(lastGeneratedMesh.colorReliefReport&&validation.materialCount<lastGeneratedMesh.colorReliefReport.colorCount+1)throw new Error("A 3MF fájlból hiányzik egy vagy több színanyag-hozzárendelés.");
   }
   const url=URL.createObjectURL(result.blob),anchor=document.createElement("a");
   anchor.href=url;anchor.download=result.filename||("portre-dombormu."+format);anchor.hidden=true;
