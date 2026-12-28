@@ -126,6 +126,21 @@ export class ParametricSceneController{
     this.selectedId=objectId;this.selectedIds=[objectId];this.emit("generated-mesh-insert");
     return objectId;
   }
+  insertGeneratedMeshes(meshes,{namePrefix="Generált geometria",metadata={}}={}) {
+    if(!Array.isArray(meshes)||!meshes.length)throw new TypeError("Legalább egy generált mesh szükséges.");
+    const objects=meshes.map((mesh,index)=>{
+      const geometry={positions:Array.from(mesh?.positions||[]),indices:Array.from(mesh?.indices||[])};
+      validateClosedTriangleMesh(geometry);
+      const id="generated-"+Date.now().toString(36)+"-"+index.toString(36)+"-"+Math.random().toString(36).slice(2,6);
+      return {id,name:String(mesh.name||namePrefix+" "+(index+1)),type:"mesh",parameters:{},meshData:geometry,
+        transform:{position:[0,0,0],rotationDeg:[0,0,0],scale:[1,1,1]},visible:true,locked:false,
+        color:mesh.materials?.[0]?.color||"#60A5FA",metadata:{...clone(metadata),...(mesh.metadata||{}),sourceMeshId:mesh.id||null}};
+    });
+    this.checkpoint();
+    let next=this.scene;for(const object of objects)next=addParametricObject(next,object);
+    this.scene=next;this.selectedIds=objects.map(object=>object.id);this.selectedId=objects.length===1?objects[0].id:null;
+    this.emit("generated-meshes-insert");return this.selectedIds.slice();
+  }
   insertDerivedProfileMesh(regenerator,{id="profile-derived-mesh",name="Profilból generált mesh",color="#B7C94A"}={}) {
     if(!regenerator||typeof regenerator.toParametricMeshObject!=="function")throw new TypeError("Érvényes ProfileMeshRegenerator szükséges.");
     const object=regenerator.toParametricMeshObject({id,name,color});
