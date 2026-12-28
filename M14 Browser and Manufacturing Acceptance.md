@@ -44,3 +44,10 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A Playwright konfiguráció már tartalmazza a `dxf-to-svg-acceptance.spec.js` tesztet: fájlfeltöltés, konverzió, előnézet, SVG-letöltés és hibás fájl elutasítása.
 - Az SVG → DXF konverter regressziós tesztjei kiterjednek a valódi köbös SPLINE és SOLID HATCH exportjára.
 - A teljes M14 és M09 CI futás a legutóbbi ellenőrzéskor sorban állt; sikeres vagy sikertelen végállapot még nem igazolt.
+
+
+## 2026-12-28 – SVG szerkesztő import/export kiterjesztés
+- A tspan és textPath tesztek bekerültek az SVG böngészős elfogadási csomagba.
+- A lineáris/radiális gradient teszt projektmentést és újratöltést, valamint SVG exportot ellenőriz.
+- A userSpaceOnUse clipPath teszt az importot, projekt-normalizálást és SVG exportot ellenőrzi.
+- A legújabb CI futások az új teszteket tartalmazó commiton még sorban állnak; elfogadási eredmény csak a futások befejezése után állítható.
