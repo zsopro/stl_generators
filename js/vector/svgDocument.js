@@ -8,7 +8,7 @@ const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;"
 const n=value=>{if(!finite(Number(value)))throw new TypeError("Az SVG dokumentum nem véges geometriai értéket tartalmaz.");const v=Number(Number(value).toFixed(6));return Object.is(v,-0)?"0":String(v);};
 const attrs=values=>Object.entries(values).filter(([,v])=>v!==undefined&&v!==null).map(([key,value])=>` ${key}="${esc(value)}"`).join("");
 function style(object){
-  const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1)};
+  const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1),...(object.clipPathData?{"clip-path":"url(#clip-"+object.id+")"}:{})};
   if(object.type==="image")return common;
   if(object.type==="text")return {...common,fill:object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
   const fill=object.fillGradient?("url(#gradient-"+object.id+")"):(["polygon","star","compoundPath"].includes(object.type)?object.fill:
