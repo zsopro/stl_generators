@@ -20,6 +20,7 @@ import {createProvenanceNode,validateProvenanceGraph,forensicIndicators} from ".
 import {evaluateAiEligibility,createAiProvenance} from "../ai/hybridPolicy.js";
 import {buildEventTimeline,replayEventState} from "./eventTimeline.js";
 import {estimateProcessingBudget,validateImageImport} from "./resourceBudget.js";
+import {runClassicalStage,listClassicalStageOperations} from "../processing/classicalStageRunner.js";
 export const phrAlgorithmRegistry=createAlgorithmRegistry();
 const entries=[
  ["PHR.CORE.IMAGE-DOCUMENT","ImageDocument contract","core","document","implemented","imageDocument.js"],
@@ -138,3 +139,6 @@ bindAdvanced("PHR.NOISE.SPECKLE","Speckle denoising","noise","denoise","processi
 bindAdvanced("PHR.NOISE.FILM-GRAIN","Film grain denoising","noise","denoise","processing/noiseModels.js",({input,parameters})=>filmGrainDenoise(input.data,input.width,input.height,parameters));
 bindAdvanced("PHR.NOISE.COLLABORATIVE-PATCH","Collaborative patch denoising","noise","denoise","processing/noiseModels.js",({input,parameters})=>collaborativePatchDenoise(input.data,input.width,input.height,parameters));
 bindAdvanced("PHR.INPAINT.EXEMPLAR-PATCH","Exemplar patch inpainting","inpainting","repair","processing/textureInpainting.js",({input,parameters})=>exemplarPatchInpaint(input.image,input.mask,parameters));
+
+// Unified preview-only adapters for PHR 2.0-07..11. A technical pass never implies visual-quality approval.
+for(const operation of listClassicalStageOperations())bindAdvanced("PHR.STAGE."+operation.id.toUpperCase().replace(/[^A-Z0-9]+/g,"-"),operation.id,"classical-stage",operation.stage,"processing/classicalStageRunner.js",({input,parameters})=>runClassicalStage(input.image,{operation:operation.id,parameters,protectedMask:input.protectedMask||null}));
