@@ -51,3 +51,6 @@ test("lightmap reports UV2 texel overlaps between disconnected charts",()=>{
  assert.ok(result.report.overlapTexelCount>0);
  assert.equal(result.report.bleedSafe,false);
 });
+test("lightmap rejects UV2 coordinates outside the atlas instead of clipping them",()=>{
+ assert.throws(()=>bakeDirectionalLightmap({...triangle,uv2:[-.1,0,1,0,0,1]}),/inside the 0..1 atlas/);
+});
