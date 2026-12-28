@@ -12,7 +12,7 @@ export function defineAlgorithm(definition={}){
  const inputs=definition.inputs||{},outputs=definition.outputs||{};
  const capabilities=definition.capabilities||{};
  const metadata=Object.fromEntries(Object.entries(definition).filter(([key,value])=>!["run","prepare","estimate","validateOutput"].includes(key)&&typeof value!=="function"));
- return Object.freeze({...clone(metadata),run:definition.run,
+ return Object.freeze({...clone(metadata),run:definition.run,prepare:definition.prepare,estimate:definition.estimate,validateOutput:definition.validateOutput,
   sdkVersion:PHR_ALGORITHM_SDK_VERSION,status:definition.status||"implemented",
   inputs:clone(inputs),outputs:clone(outputs),parameters:clone(definition.parameters||{}),
   prerequisites:[...(definition.prerequisites||[])],contraindications:[...(definition.contraindications||[])],
