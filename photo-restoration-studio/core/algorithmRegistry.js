@@ -7,7 +7,7 @@ import {medianDenoise,gaussianDenoise,bilateralDenoise,waveletDenoise,nonLocalMe
 import {rollingBallBackground,singleScaleRetinex} from "../processing/toneColorAdvanced.js";
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,anisotropicDiffusion,totalVariationDenoise,chromaDenoise,estimateNoiseModel,wavelet2DDenoise} from "../processing/denoiseAdvanced.js";
 import {gaussianPsf,motionPsf,wienerDeconvolution,richardsonLucy,unsharpMask,detectSharpeningArtifacts,vignetteCorrect,radialDistortionCorrect,chromaticAberrationCorrect,rollingShutterCorrect} from "../processing/deconvolution.js";
-import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend} from "../processing/inpaintingAdvanced.js";
+import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend,edgeGuidedInpaint} from "../processing/inpaintingAdvanced.js";
 import {estimateHomography,warpPerspective,sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,estimateDocumentSkew} from "../processing/documentRestoration.js";
 import {invertFilmNegative,flatFieldCorrect,correctScanlineBanding,detectGlare} from "../processing/filmScanner.js";
 import {calculatePsnr,calculateSsim,buildUncertaintyMap,evaluateReferencePair} from "../quality/advancedQuality.js";
@@ -165,4 +165,4 @@ bindAdvanced("PHR.MASK.ERODE","Mask erosion","mask","morphology","processing/phr
 bindAdvanced("PHR.MASK.OPEN","Mask opening","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>openMask(input.mask,input.width,input.height,parameters));
 bindAdvanced("PHR.MASK.CLOSE","Mask closing","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>closeMask(input.mask,input.width,input.height,parameters));
 bindAdvanced("PHR.DAMAGE.DIRECTIONAL-LINE","Directional linear defect candidates","damage","detection","processing/phr07to11Extensions.js",({input,parameters})=>detectDirectionalLinearDefects(input.image,parameters));
-\nbindAdvanced("PHR.MASK.DISTANCE-TRANSFORM","Chamfer distance transform","mask","distance","processing/maskOps.js",({input,parameters})=>distanceTransform(input.mask,parameters));\nbindAdvanced("PHR.MASK.UNCERTAINTY-BAND","Damage uncertainty band","mask","uncertainty","processing/maskOps.js",({input,parameters})=>uncertaintyBand(input.mask,parameters));\n
+\nbindAdvanced("PHR.MASK.DISTANCE-TRANSFORM","Chamfer distance transform","mask","distance","processing/maskOps.js",({input,parameters})=>distanceTransform(input.mask,parameters));\nbindAdvanced("PHR.MASK.UNCERTAINTY-BAND","Damage uncertainty band","mask","uncertainty","processing/maskOps.js",({input,parameters})=>uncertaintyBand(input.mask,parameters));\n\nbindAdvanced("PHR.INPAINT.EDGE-GUIDED","Edge-guided inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>edgeGuidedInpaint(input.image,input.mask,parameters));\n
