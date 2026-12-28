@@ -304,16 +304,16 @@ $("deviceBenchmarkButton").addEventListener("click",async()=>{
  if(!sourceAsset||busy||deviceBenchmarkController)return;
  const button=$("deviceBenchmarkButton");button.disabled=true;$("cancelDeviceBenchmarkButton").disabled=false;busy=true;
  for(const id of ["optimizeButton","decimateButton","lodButton","impostorButton","openExportManagerBtn"])$(id).disabled=true;
- deviceBenchmarkController=new AbortController();setStatus("Valós eszközteszt: CPU mesh-pufferek mérése, megszakítható részletekben…");
+ deviceBenchmarkController=new AbortController();$("optimizerProgressWrap").hidden=false;$("optimizerProgress").value=0;$("optimizerProgressLabel").textContent="Eszközteszt előkészítése";setStatus("Valós eszközteszt: CPU mesh-pufferek mérése, megszakítható részletekben…");
  try{
-  const result=await benchmarkMeshAsset(sourceAsset,{iterations:2,signal:deviceBenchmarkController.signal,rendererRef:renderer});
+  const result=await benchmarkMeshAsset(sourceAsset,{iterations:2,signal:deviceBenchmarkController.signal,rendererRef:renderer,onProgress:item=>{$("optimizerProgress").value=Math.round(item.progress*100);$("optimizerProgressLabel").textContent="Eszközteszt "+Math.round(item.progress*100)+"% · "+item.scannedVertices.toLocaleString("hu-HU")+" csúcs";}});
   const host=$("optimizerReport"),panel=document.createElement("section");panel.className="optimizer-report";
   const values=[["Mérési idő",result.elapsedMs.toFixed(1)+" ms"],["Csúcsfeldolgozás",result.verticesPerSecond.toLocaleString("hu-HU")+"/s"],["Háromszögindex",result.trianglesPerSecond.toLocaleString("hu-HU")+"/s"],["Logikai szálak",result.device.hardwareConcurrency??"n/a"],["Eszközmemória-jelzés",result.device.deviceMemoryGiB==null?"n/a":result.device.deviceMemoryGiB+" GiB"],["JS heap használat",result.device.jsHeapUsedBytes==null?"n/a":formatWorkingSetBytes(result.device.jsHeapUsedBytes)],["GPU max. textúra",result.gpu.maxTextureSize??"n/a"],["GPU max. renderbuffer",result.gpu.maxRenderbufferSize??"n/a"],["Renderer geometriák",result.gpu.allocatedGeometryCount??"n/a"],["Renderer textúrák",result.gpu.allocatedTextureCount??"n/a"],["Becsült GPU mesh puffer",formatWorkingSetBytes(result.estimatedWorkingSet.gpuUploadBytes)]];
   for(const [label,value] of values){const item=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value;item.append(small,strong);panel.append(item);}
   const note=document.createElement("p");note.textContent="A WebGL-képességek és renderer-allokációs számlálók valós böngészős mérések. A GPU pufferméret becslés; a VRAM bájtszintű használata böngészőből nem olvasható.";panel.append(note);
   host.append(panel);setStatus("Eszközteszt kész. "+result.scannedVertices.toLocaleString("hu-HU")+" csúcs és "+result.scannedTriangles.toLocaleString("hu-HU")+" háromszögindex feldolgozva. CPU-terhelési mérés + WebGL-képesség és renderer-allokációs számlálók. A VRAM bájtszintű használata böngészőből nem olvasható.");
  }catch(error){setStatus(error.name==="AbortError"?"Az eszközteszt megszakítva.":"Eszközteszt hiba: "+(error.message||String(error)),error.name!=="AbortError");}
- finally{deviceBenchmarkController=null;busy=false;button.disabled=!sourceAsset;$("cancelDeviceBenchmarkButton").disabled=true;
+ finally{deviceBenchmarkController=null;busy=false;button.disabled=!sourceAsset;$("cancelDeviceBenchmarkButton").disabled=true;$("optimizerProgressWrap").hidden=true;
   $("optimizeButton").disabled=!sourceAsset;$("decimateButton").disabled=!sourceAsset;$("lodButton").disabled=!sourceAsset;$("impostorButton").disabled=!sourceAsset;$("openExportManagerBtn").disabled=!optimizedAsset;
  }
 });
