@@ -154,7 +154,14 @@ bindAdvanced("PHR.DAMAGE.DISTANCE-TRANSFORM","Damage distance transform","damage
 bindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>niblackBinarize(input.image,parameters));
 bindAdvanced("PHR.DOCUMENT.WOLF","Wolf document binarization","document","binarize","processing/phr07to11Extensions.js",({input,parameters})=>wolfBinarize(input.image,parameters));
 bindAdvanced("PHR.DOCUMENT.BLEED-THROUGH","Duplex bleed-through suppression","document","cleanup","processing/phr07to11Extensions.js",({input,parameters})=>suppressBleedThrough(input.front,input.back,parameters));
-\nbindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>niblackBinarize(input.image,parameters));\nbindAdvanced("PHR.DOCUMENT.WOLF","Wolf adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>wolfBinarize(input.image,parameters));\nbindAdvanced("PHR.DOCUMENT.BACKGROUND-FLATTEN","Document background flattening","document","background","processing/documentRestoration.js",({input,parameters})=>flattenDocumentBackground(input.image,parameters));\n\nbindAdvanced("PHR.COLOR.MAX-RGB-WB","Max-RGB white balance","color","white-balance","processing/toneColor.js",({input,parameters})=>maxRgbWhiteBalance(input.image,parameters));\nbindAdvanced("PHR.COLOR.SHADES-OF-GRAY-WB","Shades-of-gray white balance","color","white-balance","processing/toneColor.js",({input,parameters})=>shadesOfGrayWhiteBalance(input.image,parameters));\n
+
+bindAdvanced("PHR.DOCUMENT.NIBLACK","Niblack adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>niblackBinarize(input.image,parameters));
+bindAdvanced("PHR.DOCUMENT.WOLF","Wolf adaptive binarization","document","binarize","processing/documentRestoration.js",({input,parameters})=>wolfBinarize(input.image,parameters));
+bindAdvanced("PHR.DOCUMENT.BACKGROUND-FLATTEN","Document background flattening","document","background","processing/documentRestoration.js",({input,parameters})=>flattenDocumentBackground(input.image,parameters));
+
+bindAdvanced("PHR.COLOR.MAX-RGB-WB","Max-RGB white balance","color","white-balance","processing/toneColor.js",({input,parameters})=>maxRgbWhiteBalance(input.image,parameters));
+bindAdvanced("PHR.COLOR.SHADES-OF-GRAY-WB","Shades-of-gray white balance","color","white-balance","processing/toneColor.js",({input,parameters})=>shadesOfGrayWhiteBalance(input.image,parameters));
+
 bindAdvanced("PHR.OPTICS.VIGNETTE","Vignette correction","optics","correction","processing/deconvolution.js",({input,parameters})=>vignetteCorrect(input.image,parameters));
 bindAdvanced("PHR.OPTICS.LENS-DISTORTION","Radial/tangential lens correction","optics","correction","processing/deconvolution.js",({input,parameters})=>radialDistortionCorrect(input.image,parameters));
 bindAdvanced("PHR.OPTICS.CHROMATIC-ABERRATION","Chromatic aberration correction","optics","correction","processing/deconvolution.js",({input,parameters})=>chromaticAberrationCorrect(input.image,parameters));
@@ -165,4 +172,8 @@ bindAdvanced("PHR.MASK.ERODE","Mask erosion","mask","morphology","processing/phr
 bindAdvanced("PHR.MASK.OPEN","Mask opening","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>openMask(input.mask,input.width,input.height,parameters));
 bindAdvanced("PHR.MASK.CLOSE","Mask closing","mask","morphology","processing/phr07to11Extensions.js",({input,parameters})=>closeMask(input.mask,input.width,input.height,parameters));
 bindAdvanced("PHR.DAMAGE.DIRECTIONAL-LINE","Directional linear defect candidates","damage","detection","processing/phr07to11Extensions.js",({input,parameters})=>detectDirectionalLinearDefects(input.image,parameters));
-\nbindAdvanced("PHR.MASK.DISTANCE-TRANSFORM","Chamfer distance transform","mask","distance","processing/maskOps.js",({input,parameters})=>distanceTransform(input.mask,parameters));\nbindAdvanced("PHR.MASK.UNCERTAINTY-BAND","Damage uncertainty band","mask","uncertainty","processing/maskOps.js",({input,parameters})=>uncertaintyBand(input.mask,parameters));\n\nbindAdvanced("PHR.INPAINT.EDGE-GUIDED","Edge-guided inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>edgeGuidedInpaint(input.image,input.mask,parameters));\n
+
+bindAdvanced("PHR.MASK.DISTANCE-TRANSFORM","Chamfer distance transform","mask","distance","processing/maskOps.js",({input,parameters})=>distanceTransform(input.mask,parameters));
+bindAdvanced("PHR.MASK.UNCERTAINTY-BAND","Damage uncertainty band","mask","uncertainty","processing/maskOps.js",({input,parameters})=>uncertaintyBand(input.mask,parameters));
+
+bindAdvanced("PHR.INPAINT.EDGE-GUIDED","Edge-guided inpainting","inpainting","repair","processing/inpaintingAdvanced.js",({input,parameters})=>edgeGuidedInpaint(input.image,input.mask,parameters));\n
