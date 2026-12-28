@@ -11,6 +11,16 @@ export const createDocument=()=>({
 const num=v=>Number.isFinite(+v)?+v:0;
 const clamp=(v,a,b,f)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:f));
 const safeColor=(v,f)=>typeof v==="string"&&(/^(#[0-9a-f]{3,8}|none|transparent)$/i.test(v))?v:f;
+function normalizeGradient(value){
+  if(!value||typeof value!=="object"||!["linearGradient","radialGradient"].includes(value.type))return null;
+  const allowed=value.type==="linearGradient"?["x1","y1","x2","y2","gradientUnits","gradientTransform","spreadMethod"]:["cx","cy","r","fx","fy","fr","gradientUnits","gradientTransform","spreadMethod"];
+  const attributes={};
+  for(const key of allowed){const raw=value.attributes?.[key];if(typeof raw==="string"&&raw.length<=128&&!/[<>]/.test(raw))attributes[key]=raw;}
+  const stops=Array.isArray(value.stops)?value.stops.slice(0,32).map(stop=>({
+    offset:clamp(stop.offset,0,1,0),color:safeColor(stop.color,"#000000"),opacity:clamp(stop.opacity,0,1,1)
+  })):[];
+  return stops.length>=2?{type:value.type,attributes,stops}:null;
+}
 function normalizeAnalysisSource(value){
   if(!value||typeof value!=="object"||value.kind!=="m06-image-analysis")return null;
   const finite=(v,min,max,fallback)=>Number.isFinite(+v)?Math.max(min,Math.min(max,+v)):fallback;
@@ -55,7 +65,7 @@ export function normalizeDocument(data){
     x:num(o.x),y:num(o.y),w:num(o.w),h:num(o.h),rotation:clamp(o.rotation,-36000,36000,0),
     points:Array.isArray(o.points)?o.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],
     rings:Array.isArray(o.rings)?o.rings.map((ring,index)=>({id:String(ring.id||index+1),role:ring.role==="hole"?"hole":"outer",parentRingId:ring.parentRingId??null,points:Array.isArray(ring.points)?ring.points.filter(p=>Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(normalizePoint):[],analysisSource:ring.analysisSource&&typeof ring.analysisSource==="object"?{...ring.analysisSource}:null})):[],
-    fill:safeColor(o.fill,"none"),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),fillRule:o.fillRule==="evenodd"?"evenodd":o.fillRule==="nonzero"?"nonzero":o.type==="compoundPath"?"evenodd":"nonzero",opacity:clamp(o.opacity,0,1,1),fillOpacity:clamp(o.fillOpacity,0,1,1),strokeOpacity:clamp(o.strokeOpacity,0,1,1),strokeLinecap:["butt","round","square"].includes(o.strokeLinecap)?o.strokeLinecap:"round",strokeLinejoin:["miter","round","bevel"].includes(o.strokeLinejoin)?o.strokeLinejoin:"round",
+    fill:safeColor(o.fill,"none"),fillGradient:normalizeGradient(o.fillGradient),stroke:safeColor(o.stroke,"#111827"),strokeWidth:clamp(o.strokeWidth,0,20,.5),fillRule:o.fillRule==="evenodd"?"evenodd":o.fillRule==="nonzero"?"nonzero":o.type==="compoundPath"?"evenodd":"nonzero",opacity:clamp(o.opacity,0,1,1),fillOpacity:clamp(o.fillOpacity,0,1,1),strokeOpacity:clamp(o.strokeOpacity,0,1,1),strokeLinecap:["butt","round","square"].includes(o.strokeLinecap)?o.strokeLinecap:"round",strokeLinejoin:["miter","round","bevel"].includes(o.strokeLinejoin)?o.strokeLinejoin:"round",
     visible:o.visible!==false,groupId:o.groupId?String(o.groupId):null,closed:o.closed===true,
     layerId:validLayerIds.has(String(o.layerId||""))?String(o.layerId):d.layers[0].id,
     operation:normalizeOperation(o.operation),analysisSource:normalizeAnalysisSource(o.analysisSource),
