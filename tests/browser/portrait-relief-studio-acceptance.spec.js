@@ -38,7 +38,8 @@ test("M9 mobile layout remains within the viewport and image previews update liv
   await expect(page.locator("#autoReferenceQuality")).toBeEnabled();
   await page.locator("#autoReferenceQuality").click();
   await expect(page.locator("#autoReferenceSummary")).toContainText("Alkalmazva", { timeout: 45000 });
-  await expect(page.locator("#spikeSuppression")).not.toHaveValue("0");\n  await expect(page.locator("#detailProtection")).toHaveValue("82");
+  await expect(page.locator("#spikeSuppression")).not.toHaveValue("0");
+  await expect(page.locator("#detailProtection")).toHaveValue("82");
   await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
 
   const dimensions = await page.evaluate(() => {
