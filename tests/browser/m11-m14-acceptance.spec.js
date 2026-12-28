@@ -1041,3 +1041,18 @@ test("F SVG vector extrusion creates closed multi-material meshes and preserves 
  expect(result.unit).toBe("mm");
  expect(pageErrors).toEqual([]);
 });
+
+test("F Parametric 3D Studio imports an SVG as separate colored closed meshes",async({page})=>{
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("/parametric-3d-studio.html");
+ await page.waitForFunction(()=>typeof window.parametric3DStudio?.getScene==="function",{timeout:60000});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="20mm" viewBox="0 0 30 20"><path fill="#ff0000" fill-rule="evenodd" d="M1 1H19V19H1Z M6 6H14V14H6Z"/><circle cx="25" cy="10" r="4" fill="#0000ff"/></svg>';
+ await page.locator("#svgExtrusionFile").setInputFiles({name:"multi-color.svg",mimeType:"image/svg+xml",buffer:Buffer.from(svg)});
+ await expect(page.locator("#objectCount")).toHaveText("2",{timeout:60000});
+ const result=await page.evaluate(()=>window.parametric3DStudio.getScene().objects.map(object=>({color:object.color,triangles:object.meshData.indices.length/3,source:object.metadata.generator})));
+ expect(result).toHaveLength(2);
+ expect(result.map(item=>item.color)).toEqual(["#FF0000","#0000FF"]);
+ expect(result.every(item=>item.triangles>0&&item.source==="svg-extrusion-v1")).toBe(true);
+ expect(pageErrors).toEqual([]);
+});
