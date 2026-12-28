@@ -40,11 +40,11 @@ export function evaluateQuality(source,result,options={}){
  const unchangedNoOp=source.data.every((v,i)=>v===result.data[i]);
  // A byte-identical result is a safe no-op even when a damage mask/reference exists.
  // It is explicitly reported as no improvement; it must not be mistaken for a successful repair.
- const qualityEvidencePassed=unchangedNoOp||(repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true));
+ const qualityEvidencePassed=!unchangedNoOp&&(repairQualityMeasured?repairImproved===true:(options.humanApproved===true||options.allowUnverifiedExport===true));
  const acceptedForExport=preservationPassed&&repairSafe&&qualityEvidencePassed;
  const reasons=[...preservation.reasons];
  if(!repairSafe)reasons.push("collateral-change-limit-exceeded");
- if(!qualityEvidencePassed)reasons.push(repairQualityMeasured?"repair-did-not-improve-reference-error":"quality-unverified-human-review-required");
+ if(!qualityEvidencePassed)reasons.push(unchangedNoOp?"no-op-no-restoration-improvement":repairQualityMeasured?"repair-did-not-improve-reference-error":"quality-unverified-human-review-required");
  
  return Object.freeze({
   accepted:acceptedForExport,preservationPassed,repairQualityMeasured,repairImproved,acceptedForExport,
