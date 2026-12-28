@@ -134,6 +134,8 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="reliefWidthMm">Dombormű szélessége (mm)</label><input id="reliefWidthMm" type="number" min="10" max="300" step="1" value="100"></div>
         <div class="prs-control"><label for="reliefHeightMm">Dombormű magassága (mm)</label><input id="reliefHeightMm" type="number" min="10" max="300" step="1" value="150"></div>
         <div class="prs-control"><label for="baseThicknessMm">Alapvastagság (mm)</label><input id="baseThicknessMm" type="number" min="0.8" max="20" step="0.2" value="2"></div>
+        <label class="prs-check"><input id="colorReliefEnabled" type="checkbox"> Színes, többanyagú relief (külön színű, zárt mesh-ek)</label>
+        <div class="prs-control"><label for="colorReliefMaxColors">Színpaletta mérete</label><input id="colorReliefMaxColors" type="number" min="2" max="16" step="1" value="8"></div>
         <h3 class="prs-subheading">Keret méretezése</h3>
         <label class="prs-control" for="frameShape">Keret alakja<select id="frameShape"><option value="rect">Téglalap</option><option value="rounded-rect">Lekerekített</option><option value="oval">Ovális</option><option value="custom">Egyedi kontúr</option></select></label>
         <div class="prs-control"><label for="frameWidthMm">Keret szélessége (mm)</label><input id="frameWidthMm" type="number" min="10" max="350" value="110"></div>
