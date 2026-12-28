@@ -432,3 +432,24 @@ A 2026-12-28-i `52202634132` PHR workflow a `Syntax-check restoration modules` l
 - `core/algorithmSdk.js`: a normalizált algoritmusdefinícióból korábban kimaradtak a `prepare`, `estimate` és `validateOutput` végrehajtható hookok. Ezeket a normalizált szerződés most megtartja; így a QA-elutasítás ténylegesen végrehajtódik.
 - `tests/photo-restoration-phr07.test.js`: a védett pixel alfa-csatornájának ellenőrzése rossz indexre hivatkozott. Az ellenőrzés a ténylegesen védett első pixel alfa-indexére került.
 - A következő PHR workflow `52205660688` a módosítások után QUEUED állapotban indult. Eredményét külön ellenőrizni kell; a javítás önmagában még nem zöld tesztbizonyíték.
+
+
+## 15. Végrehajtási napló – admin-integráció és algoritmus-kiegészítések
+
+Dátum: 2026-12-28. Branch: `feature/multicolor-3mf`.
+
+### Tényleges módosítások
+- Gray-world fehéregyensúly: ha nincs legalább 16 nem védett minta/csatorna, a művelet biztonságosan változatlan képet ad vissza; ez megakadályozza, hogy egyetlen képpontból hibás színkorrekció készüljön.
+- Új `processing/noiseModels.js`: Poisson–Gaussian zajbecslés, Anscombe/inverz Anscombe, speckle és filmgrain szűrés, kollaboratív patch zajcsökkentés.
+- Új `processing/textureInpainting.js`: forráspatch-alapú exemplar rekonstrukció, maszkméret-korlát és védett régió támogatás.
+- Az új algoritmusok bekerültek az algoritmusregiszterbe; célzott teszt: `tests/photo-restoration-phr08-10-completion.test.js`.
+- Learning Repository: tartós `recordEvent` művelet került be.
+- Admin: A/B/C futások started/progress/complete/error eseményei naplózódnak; a tanulási nézet az esemény-idővonalat mutatja.
+- Admin: 2.0-16 súrlófény-elemzés, 2.0-17 proveniencia/forenzikus jelzők, 2.0-18 AI-hozzájárulási kapu, 2.0-20 erőforrásbecslés megjelenik a speciális laborban.
+- Admin: patch-alapú, speckle és filmgrain zajcsökkentés, Richardson–Lucy dekonvolúció és exemplar patch javítás külön jelöltként futtatható.
+- Minden mentett restaurálási jelölthöz forrásból és algoritmusműveletből álló proveniencia-gráf kerül a diagnosztikai metaadatba.
+- Import pixelkorlátot és restaurálás előtti memória-büdzsét ellenőriz.
+- A package tesztparancs szintaxisellenőrzésbe bevonja az új modulokat és az admin kódot.
+
+### Bizonyíték és korlát
+A GitHub Actions PHR-futtatások az új commitok után elindultak, de az ellenőrzés pillanatában a legfrissebb run `52207837921` QUEUED állapotú volt. Zöld regresszió, böngészős E2E és valós képes elfogadás még nincs igazolva. Az új algoritmusok klasszikus referencia-implementációk, nem állítják magukról, hogy BM3D vagy teljes PatchMatch. A 2.0-07–20 státusz ezért továbbra sem zárható le.
