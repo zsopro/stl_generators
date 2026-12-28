@@ -339,3 +339,36 @@ A státusz csak a jelenlegi kódra és a hozzáadott tesztekre vonatkozik. A CI-
 - `package.json`: az új szintaxis- és regressziós tesztek bekerültek a PHR tesztparancsba.
 
 **Fontos korlát:** a fenti tesztfájlok hozzáadása nem bizonyít sikeres CI-t. A 2.0-08–10 szakasz egyikét sem jelöljük KÉSZ-nek a valós képes benchmark, teljes algoritmusleltár, teljes regresszió és CI zöld eredménye nélkül.
+
+
+## 13. Admin restaurálási labor és PHR 2.0-11–15 – 2026-12-28
+
+### 13.1. Admin felület – tesztelhető munkafolyamat
+A `photo-restoration-studio/admin/diagnostic-validation.html` oldal újratervezett, közvetlenül használható laborfelület. A korábbi API-bejelentkezési kapu eltávolításra került, mert a GitHub Pages statikus hoszt nem futtatja a szerveroldali API-t, és a felhasználó kérésére most a fejlesztési/tesztelési munkafolyamat az elsődleges. A felület egyértelműen jelzi: nem szerveroldali védelem, az esetek az adott böngészőprofil IndexedDB-jében maradnak.
+
+Fő kategóriák:
+- Képtár: többképes import, keresés, státuszszűrés, SHA-256, eredeti előnézet, eset törlése.
+- Diagnosztika: luminancia, kontraszt, élenergia, dinamika, clipping, telítettség, heurisztikus sérülésjelölt-térkép.
+- Restaurálás: A/B/C klasszikus variánsok, tónusnormalizálás opt-in, részletmód és opcionális heurisztikus színezés.
+- Összehasonlítás és QA: előtte/utána wipe csúszka, jelöltmetrikák, emberi jóváhagyás/elutasítás/továbbjavítás/nem értékelhető.
+- Tanulási adatok: kézi sérüléscímkék, esetállapot, eseménynapló.
+- Adatkezelés: teljes tanulási backup/restore, aktív eset export, helyi adatbázis törlése.
+- Speciális labor: Sauvola binarizálás, negatív invertálás, glare jelölt-térkép, adaptív terv, jelölt-eltérés térkép, többképes transzlációs illesztés és mediánfúzió.
+
+### 13.2. PHR 2.0-11–15 kódállapot
+| Szakasz | Implementált első algoritmuscsomag | Állapot | Hiányzó teljes képességek |
+|---|---|---|---|
+| 2.0-11 | Homográfia becslés 4 pontból, perspektivikus warp, Sauvola binarizálás, projekciós deskew becslés | RÉSZLEGES | Deformálható mesh dewarp, optical flow, lokális regisztráció, bleed-through, tintaszétválasztás, OCR-konzisztencia és könyvgerinc-korrekció. |
+| 2.0-12 | Negatív invertálás, flat-field korrekció, scanline banding korrekció, glare-jelölt maszk | RÉSZLEGES | Film base/orange mask kalibráció, IR dust removal, több expozíciós/HDR-fúzió, valódi scanner profil és film/papír corpus. |
+| 2.0-13 | PSNR, blokkos SSIM-közelítés, jelölt-eltérés térkép, full-reference párértékelés | RÉSZLEGES | MS-SSIM, FSIM, LPIPS, NIQE/BRISQUE/PIQE, confidence interval, OOD és emberileg kalibrált küszöbök, valódi Golden Corpus. |
+| 2.0-14 | Diagnosztika-alapú, magyarázható klasszikus algoritmus-javaslat, erőforrásfigyelmeztetés, kötelező emberi jóváhagyás | RÉSZLEGES | Teljes függőségi DAG, paraméterkeresés, worker/GPU ütemező, corpuson tanult rangsorolás és fix baseline-nal összehasonlítás. |
+| 2.0-15 | Transzlációs regisztráció, eltoláskorrekció, pixel-medián fúzió | RÉSZLEGES | Rotáció/skála/deformálható regisztráció, robust exposure fusion/HDR, ghost removal, mozgásmaszk, fókuszstack és bizonytalansági modell. |
+
+### 13.3. Korlátok és tesztelési állapot
+- A speciális admin műveletek előnézetet és külön jelöltet készítenek; az eredeti képet nem írják felül.
+- A heurisztikus glare/sérülésmaszk nem ground truth, és nem jogosít fel automatikus javításra.
+- A filmnegatív invertálás nem tartalmaz kalibrált narancsmaszk-eltávolítást.
+- A többképes fúzió azonos méretű képeket és transzlációs illesztést támogat; parallaxist/rotációt nem kezel teljesen.
+- A minőségmodulban a PSNR/SSIM csak azonos képpárból és valódi referencia esetén értelmezhető. A jelölt-eltérés nem kalibrált valószínűség.
+- A GitHub Actions teljes PHR regressziójának zöld eredménye és böngészős kézi elfogadási teszt még szükséges. A felület ettől függetlenül a Pages statikus oldalán API nélkül is használható.
+
