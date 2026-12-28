@@ -7,7 +7,7 @@ import {percentileStretch,gammaCorrect,grayWorldWhiteBalance,maxRgbWhiteBalance,
 import {adaptiveMedianDenoise,guidedDenoise,wienerDenoise,chromaDenoise,anisotropicDiffusion,totalVariationDenoise,wavelet2DDenoise} from "./denoiseAdvanced.js";
 import {medianDenoise,bilateralDenoise,nonLocalMeansDenoise} from "./denoise.js";
 import {wienerDeconvolution,richardsonLucy,unsharpMask,gaussianPsf,motionPsf,detectSharpeningArtifacts,vignetteCorrect,radialDistortionCorrect,chromaticAberrationCorrect,rollingShutterCorrect} from "./deconvolution.js";
-import {harmonicInpaint,teleaInpaint,navierStokesInpaint,poissonBlend,edgeGuidedInpaint} from "./inpaintingAdvanced.js";
+import {harmonicInpaint,teleaInpaint,navierStokesInpaint,edgeGuidedInpaint} from "./inpaintingAdvanced.js";
 import {exemplarPatchInpaint} from "./textureInpainting.js";
 import {sauvolaBinarize,niblackBinarize,wolfBinarize,flattenDocumentBackground,warpPerspective,estimateHomography,estimateDocumentSkew} from "./documentRestoration.js";
 
