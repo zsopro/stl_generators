@@ -102,3 +102,26 @@ test("SVG tspan formatting and textPath anchors remain editable after import",as
  expect(result.objects[2].y).toBeCloseTo(36,3);
  expect(result.warnings.some(w=>w.includes("teljes görbe menti"))).toBe(true);
 });
+
+test("SVG linear and radial gradients remain editable and survive project/SVG round-trip",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {createVectorEngine}=await import("/js/vector/engine.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80"><defs><linearGradient id="warm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff0000"/><stop offset="100%" stop-color="#0000ff" stop-opacity=".5"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></radialGradient></defs><rect x="5" y="5" width="30" height="20" fill="url(#warm)"/><circle cx="60" cy="20" r="10" fill="url(#glow)"/></svg>';
+  const parsed=parseSvgToVectorObjects(source),engine=createVectorEngine();
+  for(const object of parsed.objects)engine.createObject(object);
+  const snapshot=engine.snapshot(),svg=serializeVectorDocumentToSvg(snapshot);
+  return {parsed,snapshot,svg};
+ });
+ expect(result.parsed.objects).toHaveLength(2);
+ expect(result.parsed.objects[0].fillGradient.type).toBe("linearGradient");
+ expect(result.parsed.objects[0].fillGradient.stops).toHaveLength(2);
+ expect(result.parsed.objects[1].fillGradient.type).toBe("radialGradient");
+ expect(result.snapshot.objects[0].fillGradient.stops[1].opacity).toBe(.5);
+ expect(result.svg).toContain("<linearGradient");
+ expect(result.svg).toContain("<radialGradient");
+ expect(result.svg).toContain('fill="url(#gradient-v1)"');
+ expect(result.parsed.warnings).toEqual([]);
+});
