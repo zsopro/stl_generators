@@ -426,3 +426,9 @@ A 2026-12-28-i `52202634132` PHR workflow a `Syntax-check restoration modules` l
 - Minden szakaszhoz külön valós képes benchmark, admin elfogadási forgatókönyv és CI zöld futás szükséges.
 
 **Nincs szakasz lezártnak nyilvánítva.** A célzott teszt hozzáadása vagy a modul regiszterbe vétele önmagában nem elfogadási bizonyíték.
+
+
+### 14.4. Regressziós hibák javítása a 2026-12-28-i újrafuttatás előtt
+- `core/algorithmSdk.js`: a normalizált algoritmusdefinícióból korábban kimaradtak a `prepare`, `estimate` és `validateOutput` végrehajtható hookok. Ezeket a normalizált szerződés most megtartja; így a QA-elutasítás ténylegesen végrehajtódik.
+- `tests/photo-restoration-phr07.test.js`: a védett pixel alfa-csatornájának ellenőrzése rossz indexre hivatkozott. Az ellenőrzés a ténylegesen védett első pixel alfa-indexére került.
+- A következő PHR workflow `52205660688` a módosítások után QUEUED állapotban indult. Eredményét külön ellenőrizni kell; a javítás önmagában még nem zöld tesztbizonyíték.
