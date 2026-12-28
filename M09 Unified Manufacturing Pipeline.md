@@ -66,7 +66,7 @@ A tesztek a `npm run test:manufacturing` paranccsal futnak; a teljes `npm test` 
 
 ## 6. Lezárási feltételek
 
-M09 csak a profilkezelő és gyártás-előkészítő UI, teljes E2E tesztek, független STL/3MF és lézeres exportellenőrzés, valamint desktop/mobil és valós gépes elfogadás után tekinthető lezártnak.
+A szoftveres M09 core akkor tekinthető lezártnak, ha a profilkezelő és gyártás-előkészítő UI, a teljes automatizált E2E, valamint a független STL/3MF és lézeres export-readback ellenőrzés sikeres. A desktop/mobil kézi teszt, a külső slicerben végzett ellenőrzés és a valós gépes próbagyártás ettől elkülönített felhasználói elfogadási kapu; ezek hiánya nem nevezhető CI-hibának, de fizikai gyártási elfogadást sem állíthatunk nélkülük.
 
 
 ## 7. CI állapot – 2026-12-19
