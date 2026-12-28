@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildImageReliefAsset} from "../js/imageReliefAssetBuilder.js";
+import {buildImageReliefAsset,buildColorImageReliefAsset} from "../js/imageReliefAssetBuilder.js";
 
 function raster(width,height,paint){
  const rgba=new Uint8ClampedArray(width*height*4);
@@ -30,4 +30,21 @@ test("image relief validates raster channels and physical dimensions",()=>{
  assert.throws(()=>buildImageReliefAsset({width:2,height:2,rgba:new Uint8Array(4)}),/RGBA buffer/);
  assert.throws(()=>buildImageReliefAsset(raster(8,8),{widthMm:0}),/dimensions/);
  assert.throws(()=>buildImageReliefAsset(raster(8,8),{backgroundMode:"magic"}),/backgroundMode/);
+});
+test("color image relief creates a base plate and independently closed material regions",()=>{
+ const source=raster(24,24,(rgba,w,h)=>{
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(x<12){rgba[i]=240;rgba[i+1]=24;rgba[i+2]=24;}else{rgba[i]=24;rgba[i+1]=48;rgba[i+2]=240;}}
+ });
+ const result=buildColorImageReliefAsset(source,{widthMm:48,baseThicknessMm:2,layerThicknessMm:.25,joinOverlapMm:.03,reliefDepthMm:.8,maxColors:4,maxGridSize:64});
+ assert.equal(result.report.status,"pass");
+ assert.equal(result.asset.unit,"mm");
+ assert.equal(result.report.colorCount,2);
+ assert.equal(result.asset.meshes.length,3);
+ assert.deepEqual(result.asset.meshes.map(mesh=>mesh.materials[0].color),["#FFFFFF","#F01818","#1830F0"]);
+ assert.ok(result.asset.meshes.every(mesh=>mesh.indices.length>0&&mesh.positions.length>0));
+ assert.equal(result.asset.metadata.generator,"color-image-relief-v1");
+});
+test("color image relief validates palette and image budgets",()=>{
+ assert.throws(()=>buildColorImageReliefAsset(raster(8,8),{maxColors:1}),/maxColors/);
+ assert.throws(()=>buildColorImageReliefAsset(raster(8,8),{maxPixels:32}),/pixel budget/);
 });
