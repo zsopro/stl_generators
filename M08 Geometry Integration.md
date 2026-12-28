@@ -84,3 +84,22 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - A Vector Editor → Parametric 3D Studio handoff, a kapcsolt forrásprofil-szerkesztés és a mesh újragenerálás UI-ja elkészült.
 - A M09 panelen keresztül STL/3MF export érhető el; a readback-validáció a fájlstruktúrát és a háló topológiáját ellenőrzi.
 - A kód és automatizált elfogadás kész; a konkrét nyomtató, anyag és slicer valós próbagyártása felhasználói/hardveres elfogadási feladat, nem állítjuk CI-vel elvégzettnek.
+
+
+## 9. Aktuális audit és CI – 2026-12-28
+
+- A branch auditált kiinduló HEAD-je: `fe18a18f1b10ada1a42bc7a907ec76aabe84e9d5`.
+- A `js/parametric3d/vectorGeometryIntegration.js`, `manifoldKernel.js`, `sceneDocument.js`, `assetAdapter.js`, `profileMeshBinding.js` és `profileMeshRegenerator.js` meglévő implementációit újrahasználjuk; új geometriai/Boolean motort nem vezetünk be.
+- Az egyszeri profilátadás mesh snapshotot hoz létre; az élő forráskapcsolatot a meglévő M11 `ProfileMeshBinding` + `ProfileMeshRegenerator` páros biztosítja. Ez két külön felelősség, nem duplikált geometriai motor.
+- A `npm run test:parametric` tartalmazza az M08 integrációs, Manifold/Boolean, profilregenerálási, Sketch és Sweep/Loft regressziókat.
+- Új célzott workflow: `.github/workflows/m08-geometry-integration.yml`; a workflow első futásának eredményét a GitHub Actions külön igazolja.
+- A jelenlegi HEAD M07 és M09 célzott workflow-ja sikeres. Az M14 Chromium browser acceptance az audit idején még futott.
+- A slicer- és fizikai nyomtatási próba nem CI-állítás: felhasználói elfogadási kapu marad.
+
+## 10. Szoftveres lezárási feltételek és külön elfogadási kapuk
+
+- M08 core: célzott `test:parametric` regresszió és sikeres M08 CI.
+- Valós Manifold WASM: M14 Playwright Chromium teszt, mock nélkül.
+- Forráskapcsolat: VectorEngine revízió, dirty állapot, mesh-regenerálás és stale eredmény elutasítás ellenőrzése.
+- A Vector Editor → Parametric 3D Studio átadás, a kapcsolt profil frissítése és a mesh újragenerálása automatizált szoftveres elfogadási feladat.
+- Slicerben történő megnyitás, orientáció, támasz, rétegbeállítás és tényleges nyomtatás felhasználói/hardveres elfogadási feladat.
