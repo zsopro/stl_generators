@@ -1,0 +1,30 @@
+name: M08 Geometry Integration regression
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  geometry-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check shared geometry modules
+        run: |
+          node --check js/vector/engine.js
+          node --check js/vector/vectorToCompoundProfile.js
+          node --check js/parametric3d/vectorGeometryIntegration.js
+          node --check js/parametric3d/manifoldKernel.js
+          node --check js/parametric3d/sceneDocument.js
+          node --check js/parametric3d/assetAdapter.js
+          node --check js/parametric3d/profileMeshRegenerator.js
+          node --check js/parametric3d/profileMeshBinding.js
+          node --check js/parametric3d/sceneController.js
+      - name: Run parametric and M08 integration regressions
+        run: npm run test:parametric
