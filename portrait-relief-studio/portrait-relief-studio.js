@@ -466,7 +466,7 @@ $("autoReferenceQuality").addEventListener("click",()=>{
       recommendation.analysis.highFrequencyResidual.toFixed(1)+"."+warningText;
     $("autoReferenceSummary").dataset.state=recommendation.warnings.length?"warning":"success";
     setStatus("Referencia-minőségű beállítások alkalmazva. Ellenőrizd az arcot és a szemeket az élő előnézeten.");
-  } catch(error){setStatus("Automatikus minőségbeállítási hiba: "+error.message);}
+  } catch(error){const message="Automatikus minőségbeállítási hiba: "+(error?.message||String(error));$("autoReferenceSummary").textContent=message;$("autoReferenceSummary").dataset.state="error";setStatus(message);}
 });
 
 fileInput.addEventListener("change",async()=>{
