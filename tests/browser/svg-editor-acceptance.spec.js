@@ -83,3 +83,22 @@ test("Laser Vector Editor imports SVG as one undoable transaction and exports th
  const svgOutput=Buffer.concat(chunks).toString("utf8");expect(svgOutput).toContain("<text");expect(svgOutput).toContain("User acceptance");
  expect(pageErrors).toEqual([]);
 });
+
+test("SVG tspan formatting and textPath anchors remain editable after import",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const source='<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60"><defs><path id="baseline" d="M10 40 L90 40"/></defs><text x="5" y="15" font-size="5" fill="#222222">Alap <tspan x="30" y="15" fill="#ff0000" font-weight="700">kiemelt</tspan></text><text font-size="4" fill="#003366"><textPath href="#baseline" startOffset="25%">útvonalon</textPath></text></svg>';
+  return parseSvgToVectorObjects(source);
+ });
+ expect(result.objects).toHaveLength(3);
+ expect(result.objects[0].text).toBe("Alap ");
+ expect(result.objects[1].text).toBe("kiemelt");
+ expect(result.objects[1].fill).toBe("#ff0000");
+ expect(result.objects[1].fontWeight).toBe("700");
+ expect(result.objects[1].y).toBeCloseTo(10,4);
+ expect(result.objects[2].text).toBe("útvonalon");
+ expect(result.objects[2].x).toBeCloseTo(30,3);
+ expect(result.objects[2].y).toBeCloseTo(36,3);
+ expect(result.warnings.some(w=>w.includes("teljes görbe menti"))).toBe(true);
+});
