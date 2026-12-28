@@ -1072,9 +1072,10 @@ test("F Portrait Relief Studio generates and exports multi-material color relief
  await page.locator("#colorReliefEnabled").check();
  await page.locator("#generate3DPreview").click();
  await expect(page.locator("#geometryStatus")).toContainText("Színes anyagok: 2",{timeout:60000});
- const downloadPromise=page.waitForEvent("download");
+ const downloadPromise=page.waitForEvent("download",{timeout:30000}).catch(()=>null);
  await page.locator("#export3MF").click();
  const download=await downloadPromise;
+ if(!download)throw new Error("Color relief 3MF export did not download: "+(await page.locator("#processingStatus").textContent()));
  expect(download.suggestedFilename()).toMatch(/\.3mf$/i);
  expect(pageErrors).toEqual([]);
 });
