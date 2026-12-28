@@ -241,3 +241,26 @@ test("M12 exports multiple analytic circles in one atomic VectorEngine history s
  assert.equal(engine.redo(),true);
  assert.equal(engine.getDocument().objects.length,2);
 });
+
+
+test("M12 analytic circle radius and diameter dimensions are solved without polygon vertices",()=>{
+ const sketch=createSketch({circles:[{id:"exact-circle",x:7,y:9,radius:3}]});
+ addSketchConstraint(sketch,{type:"analyticCircleRadius",circleId:"exact-circle",value:8});
+ const radiusResult=solveSketch(sketch);
+ assert.equal(radiusResult.solved,true);
+ assert.equal(radiusResult.sketch.circles[0].radius,8);
+ assert.equal(radiusResult.sketch.points.length,0);
+ assert.equal(radiusResult.degreesOfFreedom,2);
+ const diameterSketch=createSketch({circles:[{id:"diameter-circle",x:0,y:0,radius:2}]});
+ addSketchConstraint(diameterSketch,{type:"analyticCircleDiameter",circleId:"diameter-circle",value:20});
+ const diameterResult=solveSketch(diameterSketch);
+ assert.equal(diameterResult.solved,true);
+ assert.equal(diameterResult.sketch.circles[0].radius,10);
+ assert.equal(diameterResult.sketch.points.length,0);
+});
+
+test("M12 analytic circle dimensions reject missing entities and non-positive values",()=>{
+ const sketch=createSketch({circles:[{id:"c",radius:5}]});
+ assert.throws(()=>addSketchConstraint(sketch,{type:"analyticCircleRadius",circleId:"missing",value:4}),/nem található/);
+ assert.throws(()=>addSketchConstraint(sketch,{type:"analyticCircleDiameter",circleId:"c",value:0}),/pozitív/);
+});
