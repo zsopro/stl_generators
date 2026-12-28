@@ -29,7 +29,7 @@ export function evaluateQuality(source,result,options={}){
  if(reference&&(reference.width!==source.width||reference.height!==source.height))throw new RangeError("Reference image dimensions must match source");
  const preservation=evaluateRestoration(source,result,{protectedMask,maxProtectedMeanDelta:0,maxProtectedChangedRatio:0,requireSameAlpha:true});
  const sameCanvas=preservation.geometry?.sameCanvas===true;
- const before=damageMask?regionError(source,source,damageMask):null;
+ const before=damageMask?regionError(source,source,damageMask,reference):null;
  const after=damageMask?regionError(source,result,damageMask,reference):null;
  const repairQualityMeasured=!!(damageMask&&reference);
  const repairImproved=repairQualityMeasured?after.mae+1e-9<before.mae:null;
