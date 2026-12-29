@@ -5,7 +5,8 @@ on:
       - feature/multicolor-3mf
     paths:
       - "quality_assessment_engine/**"
-      - "tests/browser/m11-m14-acceptance.spec.js"
+      - "tests/browser/**"
+      - "playwright.config.js"
       - "css/parametric3d/qae-dashboard.css"
       - "parametric-3d-studio.html"
       - "js/parametric3d/studioBootstrap.js"
@@ -60,5 +61,9 @@ jobs:
           node-version: 22
       - name: Install pinned project dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for browser acceptance
+        run: npx playwright install --with-deps chromium
       - name: Run complete project regression and export validation
         run: npm run test:qae && npm test && npm run validate:exports
+      - name: Run M11–M14 browser acceptance
+        run: npx playwright test tests/browser/m11-m14-acceptance.spec.js
