@@ -114,6 +114,12 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="detailEnhance">Részletkiemelés <output id="detailEnhanceValue">0%</output></label><input id="detailEnhance" type="range" min="0" max="100" value="0"></div>
         <div class="prs-control"><label for="spikeSuppression">Izolált tüskék elnyomása <output id="spikeSuppressionValue">0%</output></label><input id="spikeSuppression" type="range" min="0" max="100" value="0"></div>
         <div class="prs-control"><label for="detailProtection">Képi részletek védelme <output id="detailProtectionValue">0%</output></label><input id="detailProtection" type="range" min="0" max="100" value="0"></div>
+        <div class="prs-control"><label for="skinSmoothing">Adaptív bőrfelület-simítás <output id="skinSmoothingValue">0%</output></label><input id="skinSmoothing" type="range" min="0" max="100" value="0"></div>
+        <p class="prs-hint">A bőrszegmentálás klasszikus YCbCr-színtérben történik. A simítás csak a bőrmaszkban dolgozik; a kontrasztos élek és a kézzel védett részek kimaradnak.</p>
+        <div class="prs-button-row"><button id="detectPortraitFeatures" type="button" disabled>Arcjelöltek és arcpontok becslése</button></div>
+        <p id="faceDetectionSummary" class="prs-statusline" role="status">A becslés a kép betöltése után indítható. A landmarkok heurisztikusak, nem biometrikus vagy orvosi pontosságúak.</p>
+        <label class="prs-check"><input id="manualProtectionEnabled" type="checkbox"> Kézi részletvédő ecset aktiválása</label>
+        <label class="prs-control" for="manualProtectionMode">Ecset mód<select id="manualProtectionMode"><option value="protect">Részlet védelme</option><option value="erase">Védelem törlése</option></select></label>
         <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel. A tüskeelnyomás csak izolált kiugrásokat csillapít. A képi részletvédelem a kontrasztos éleknél – például szem-, száj- és hajvonalaknál – csökkenti a simítást; ez élvédelem, nem arcfelismerés. Az automatikus profil nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
       <section class="prs-group prs-layer-group">
