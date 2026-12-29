@@ -7,6 +7,7 @@ import { buildPortraitFeatureProtectionMap, recommendPortraitReferenceSettings }
 import { detectPortraitFacialLandmarks } from "./core/portraitFaceLandmarkDetector.js";
 import { paintPortraitProtectionStroke } from "./core/portraitManualProtection.js";
 import { comparePortraitProcessing } from "./core/portraitDetailMetrics.js";
+import { createPortraitCalibrationCorpus, addPortraitGoldenCase, recordPortraitCalibrationAttempt, findBestPortraitCalibration, exportPortraitCalibrationCorpus, importPortraitCalibrationCorpus, fingerprintPortraitImage } from "./core/portraitCalibrationCorpus.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
@@ -26,7 +27,7 @@ const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
 const depthCtx = depthCanvas.getContext("2d", { willReadFrequently: true });
 const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.getContext("2d");
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
-let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null;
+let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null, lastDetailMetrics = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
 let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, manualProtectionPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, previewGenerationToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
 
@@ -401,6 +402,7 @@ async function render({ useWorker = true } = {}) {
     preparedImage = pipeline.result.prepared;
     depthMap = pipeline.result.depthMap;
     const detailMetrics=comparePortraitProcessing(cropped,preparedImage);
+    lastDetailMetrics=detailMetrics;
     $("detailMetricsSummary").textContent="Kontrasztmegőrzés: "+(detailMetrics.retention.contrast===null?"n/a":(detailMetrics.retention.contrast*100).toFixed(1)+"%")+" · élmegőrzés: "+(detailMetrics.retention.edgeStrength===null?"n/a":(detailMetrics.retention.edgeStrength*100).toFixed(1)+"%")+" · finomrészlet-megőrzés: "+(detailMetrics.retention.highFrequencyDetail===null?"n/a":(detailMetrics.retention.highFrequencyDetail*100).toFixed(1)+"%")+" · RMSE: "+detailMetrics.rootMeanSquareError.toFixed(2);
     for(let p=0;p<depthMap.depth.length;p++) {
       if(effectiveMask?.[p]>=128) {
@@ -466,6 +468,52 @@ $("detectPortraitFeatures").addEventListener("click",()=>{
     $("faceDetectionSummary").textContent=summary+" · "+result.diagnostics.method+" (becslés, nem biometrikus azonosítás).";
     state.faceLandmarkAnalysis={candidates:result.candidates,method:result.diagnostics.method};
   } catch(error){$("faceDetectionSummary").textContent="Elemzési hiba: "+error.message;}
+});
+$("recordCalibrationAttempt").addEventListener("click",async()=>{
+  if(!rawImage||!preparedImage||!lastDetailMetrics)return;
+  try{
+    const fingerprint=await fingerprintPortraitImage(getCroppedImage());
+    if(!state.calibrationCorpus)state.calibrationCorpus=createPortraitCalibrationCorpus();
+    let item=state.calibrationCorpus.cases.find(entry=>entry.sourceFingerprint===fingerprint);
+    if(!item)item=addPortraitGoldenCase(state.calibrationCorpus,{caseId:"source-"+fingerprint.replace(/[^a-z0-9]/gi,"").slice(-24),sourceFingerprint:fingerprint,tags:["portrait-relief-studio"]});
+    const attemptId="attempt-"+Date.now()+"-"+item.attempts.length;
+    const settings=Object.fromEntries(["brightness","contrast","gamma","localContrast","noiseReduction","skinSmoothing","depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","detailProtection","depthMm","invertDepth"].map(key=>[key,state[key]??0]));
+    recordPortraitCalibrationAttempt(state.calibrationCorpus,{caseId:item.caseId,attemptId,settings,
+      metrics:{edgeRetention:lastDetailMetrics.retention.edgeStrength??1,detailRetention:lastDetailMetrics.retention.highFrequencyDetail??1,
+        contrastRetention:lastDetailMetrics.retention.contrast??1,rmse:lastDetailMetrics.rootMeanSquareError},
+      outcome:$("calibrationOutcome").value,note:$("calibrationNote").value});
+    const best=findBestPortraitCalibration(state.calibrationCorpus,fingerprint);
+    $("calibrationSummary").textContent="Kalibrációs próbálkozás mentve · "+item.attempts.length+" próbálkozás · "+(best?"sikeres beállítás visszakereshető":"még nincs igazolt sikeres beállítás");
+    $("applyBestCalibration").disabled=!best;
+  }catch(error){$("calibrationSummary").textContent="Kalibrációs mentési hiba: "+error.message;}
+});
+$("applyBestCalibration").addEventListener("click",async()=>{
+  if(!rawImage)return;
+  try{
+    const fingerprint=await fingerprintPortraitImage(getCroppedImage());
+    const best=findBestPortraitCalibration(state.calibrationCorpus,fingerprint);
+    if(!best){$("calibrationSummary").textContent="Ehhez a forrásképhez nincs igazolt sikeres beállítás.";return;}
+    mutate("Sikeres kalibráció alkalmazása",()=>{Object.assign(state,best.settings);syncControls();});
+    $("calibrationSummary").textContent="Sikeres beállítás alkalmazva · pontszám "+best.score.toFixed(3)+" · "+best.attemptId;
+  }catch(error){$("calibrationSummary").textContent="Kalibrációs visszakeresési hiba: "+error.message;}
+});
+$("exportCalibrationCorpus").addEventListener("click",()=>{
+  try{
+    const corpus=state.calibrationCorpus||createPortraitCalibrationCorpus();
+    const blob=new Blob([exportPortraitCalibrationCorpus(corpus)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="portrait-calibration-corpus.json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    $("calibrationSummary").textContent="A helyi kalibrációs korpusz JSON-exportja elkészült.";
+  }catch(error){$("calibrationSummary").textContent="Korpuszexport-hiba: "+error.message;}
+});
+$("importCalibrationCorpus").addEventListener("change",async()=>{
+  const file=$("importCalibrationCorpus").files?.[0];if(!file)return;
+  try{
+    const corpus=importPortraitCalibrationCorpus(await file.text());
+    state.calibrationCorpus=corpus;
+    $("calibrationSummary").textContent="Korpusz betöltve · "+corpus.cases.length+" referenciaeset.";
+    $("applyBestCalibration").disabled=true;
+  }catch(error){$("calibrationSummary").textContent="Korpuszimport-hiba: "+error.message;}
 });
 $("autoReferenceQuality").addEventListener("click",()=>{
   if(!rawImage){setStatus("Az automatikus referencia-beállításhoz előbb tölts be egy portrét.");return;}
