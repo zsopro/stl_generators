@@ -9,7 +9,7 @@ function point(mesh,index){const i=index*3,p=mesh.positions,m=mesh.transform,x=p
 function normalizeHex(value){const match=String(value||"").match(/^#?([0-9a-f]{6})$/i);return match?("#"+match[1].toUpperCase()):"#B8C0CC";}
 function vertexColor(mesh,index){const colors=mesh.vertexColors;if(!colors)return null;const count=mesh.positions.length/3,channels=colors.length===count*4?4:3,at=index*channels;return "#"+[0,1,2].map(c=>Math.max(0,Math.min(255,Math.round(colors[at+c]))).toString(16).padStart(2,"0")).join("").toUpperCase();}
 export async function exportGenericAssetTo3MF(asset,{filename=`${safeName(asset.name)}.3mf`}={}){
-  const materials=[],materialMap=new Map(),objects=[],buildItems=[],paletteId=asset.meshes.length+1;
+  const materials=[],materialMap=new Map(),objects=[],buildItems=[],paletteId=1_000_000+asset.meshes.length;
   const addMaterial=(name,color)=>{const key=normalizeHex(color);if(materialMap.has(key))return materialMap.get(key);const id=materials.length;materials.push({name:String(name||("Material "+(id+1))),color:key});materialMap.set(key,id);return id;};
   for(const [mi,mesh] of asset.meshes.entries()){
     if(!mesh.positions?.length||!mesh.indices?.length||mesh.indices.length%3)throw new Error(`3MF: a(z) ${mesh.name||mi+1} mesh üres vagy hiányos.`);
