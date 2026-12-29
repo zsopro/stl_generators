@@ -138,6 +138,17 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
           }
         }
         if(!crossSection||crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("Az egyesített extrudálási profil üres vagy nulla területű.");
+        // Manifold 4.x CrossSection booleans can retain near-collinear micro-edges.
+        // Such edges may collapse when the resulting mesh is serialized at the
+        // manufacturing pipeline's five-decimal millimeter topology precision.
+        // Simplify at 10 nm in model units: far below practical laser/print
+        // resolution, while removing vertices that cannot survive 3MF welding.
+        if(typeof crossSection.simplify==="function"){
+          const simplified=crossSection.simplify(1e-5);
+          if(simplified!==crossSection)crossSection.delete?.();
+          crossSection=simplified;
+        }
+        if(crossSection.isEmpty?.()||!(crossSection.area?.()>0))throw new Error("A profil tisztítása után üres vagy nulla területű geometria maradt.");
         result=crossSection.extrude(height,nDivisions,twistDegrees,scaleValues,center===true);
         if(zOffset!==0){const shifted=result.translate([0,0,zOffset]);if(shifted!==result)result.delete?.();result=shifted;}
         assertStatus(wasm,result,"extrudálás");
@@ -163,6 +174,12 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         for(const group of groups){const part=makeCrossSection(wasm,group.contours,group.roles);if(part.isEmpty?.()||!(part.area?.()>0)){part.delete?.();throw new Error("A forgatási profil üres vagy nulla területű.");}
           if(!section)section=part;else{const merged=section.add(part);if(merged!==section)section.delete?.();if(merged!==part)part.delete?.();section=merged;}}
         if(!section||section.isEmpty?.()||!(section.area?.()>0))throw new Error("Az egyesített forgatási profil üres.");
+        if(typeof section.simplify==="function"){
+          const simplified=section.simplify(1e-5);
+          if(simplified!==section)section.delete?.();
+          section=simplified;
+        }
+        if(section.isEmpty?.()||!(section.area?.()>0))throw new Error("A forgatási profil tisztítása után üres geometria maradt.");
         result=section.revolve(quality,revolveDegrees);if(zOffsetMm!==0){const shifted=result.translate([0,0,zOffsetMm]);if(shifted!==result)result.delete?.();result=shifted;}
         assertStatus(wasm,result,"forgatás");
         return {...extractManifoldMesh(result,"Profil forgatás"),profileAreaMm2:section.area(),revolveDegrees,quality};
