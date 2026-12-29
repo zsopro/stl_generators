@@ -369,3 +369,7 @@ A részletes, kézzel végrehajtható ellenőrzőlista:
 
 A fejlesztői automatizált kör:
 `npm run test:qae`, `npm test`, `npm run validate:exports` és a Playwright M11–M14 acceptance tesztek. A tényleges CI-futás eredménye és a felhasználói tesztelés külön lezárási kapu.
+
+### Studio monitoring panel
+
+A Parametric 3D Studio QAE párbeszédablakában a monitoring panel a munkamenet státuszösszesítését és az IndexedDB-ben tárolt utolsó öt eseményt mutatja. Ez az M08 Studio felület része; nem központi szerveroldali dashboard, és nem helyettesít operációs monitorozó rendszert.
