@@ -610,9 +610,11 @@ function updateRoi(point) {
 sourceCanvas.addEventListener("pointerdown",event=>{
   if(!preparedImage)return;
   if($("faceCorrectionEnabled").checked) {
-    const target=$("faceLandmarkTarget").value,point=canvasPoint(event,sourceCanvas);
-    beginEdit();state.faceLandmarkOverrides={...(state.faceLandmarkOverrides||{}),[target]:{...point,confidence:1,source:"manual"}};
-    state.faceLandmarkGeometryKey=makeMaskGeometryKey(preparedImage.width,preparedImage.height);
+    const target=$("faceLandmarkTarget").value,point=canvasPoint(event,sourceCanvas),geometryKey=makeMaskGeometryKey(preparedImage.width,preparedImage.height);
+    beginEdit();
+    if(state.faceLandmarkGeometryKey!==geometryKey){state.faceLandmarkAnalysis={candidates:[],method:"manual-correction"};state.faceLandmarkOverrides={};}
+    state.faceLandmarkOverrides={...(state.faceLandmarkOverrides||{}),[target]:{...point,confidence:1,source:"manual"}};
+    state.faceLandmarkGeometryKey=geometryKey;
     manualLandmarkPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);renderFaceLandmarkOverlay();return;
   }
   if($("manualProtectionEnabled").checked) {
