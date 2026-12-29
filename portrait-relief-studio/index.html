@@ -118,6 +118,7 @@ initializePlatformHeader("parametric3d");
         <p class="prs-hint">A bőrszegmentálás klasszikus YCbCr-színtérben történik. A simítás csak a bőrmaszkban dolgozik; a kontrasztos élek és a kézzel védett részek kimaradnak.</p>
         <div class="prs-button-row"><button id="detectPortraitFeatures" type="button" disabled>Arcjelöltek és arcpontok becslése</button></div>
         <p id="faceDetectionSummary" class="prs-statusline" role="status">A becslés a kép betöltése után indítható. A landmarkok heurisztikusak, nem biometrikus vagy orvosi pontosságúak.</p>
+        <p id="detailMetricsSummary" class="prs-statusline" role="status">A részletmegőrzési mérőszámok a kép feldolgozása után jelennek meg.</p>
         <label class="prs-check"><input id="manualProtectionEnabled" type="checkbox"> Kézi részletvédő ecset aktiválása</label>
         <label class="prs-control" for="manualProtectionMode">Ecset mód<select id="manualProtectionMode"><option value="protect">Részlet védelme</option><option value="erase">Védelem törlése</option></select></label>
         <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel. A tüskeelnyomás csak izolált kiugrásokat csillapít. A képi részletvédelem a kontrasztos éleknél – például szem-, száj- és hajvonalaknál – csökkenti a simítást; ez élvédelem, nem arcfelismerés. Az automatikus profil nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
