@@ -2,7 +2,7 @@
 
 ## Geometriai motor
 A `js/parametric3d/sweepLoft.js` zárt háromszöghálót épít:
-- Sweep: egy compoundPath keresztmetszet végigvezetése 3D töröttvonalon, párhuzamosan szállított lokális koordinátakerettel.
+- Sweep: egy compoundPath keresztmetszet végigvezetése 3D töröttvonalon, párhuzamosan szállított lokális koordinátakerettel. A nem szomszédos útvonalszakaszok 3D távolságvizsgálata a középvonal önmetszését és érintkezését még a hálóépítés előtt elutasítja.
 - Loft: legalább két, külön Vector Document objektumból kiválasztott keresztmetszeti profil közötti átmenet.
 - Eltérő pontszámú, de azonos kontúrtopológiájú gyűrűk ívhossz szerint újramintavételezhetők.
 - Több, egymástól független külső gyűrű is támogatott; minden furat explicit `parentRingId` alapján egy külső kontúrhoz tartozik.
