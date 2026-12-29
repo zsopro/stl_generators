@@ -23,3 +23,9 @@
 .qae-feedback-actions{display:flex;gap:8px;flex-wrap:wrap}
 .qae-feedback-actions button:disabled{opacity:.55;cursor:wait}
 #qaeFeedbackHistory{margin:0;padding-left:20px;color:#cbd5e1;font-size:.85rem}
+
+.qae-monitoring-panel{display:grid;gap:8px;margin:12px 0;padding:14px;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:rgba(30,41,59,.4)}
+.qae-monitoring-panel h3,.qae-monitoring-panel p{margin:0}
+#qaeMonitoringSummary{color:#cbd5e1;font-variant-numeric:tabular-nums}
+#qaeMonitoringHistory{margin:0;padding-left:20px;color:#cbd5e1;font-size:.85rem}
+#qaeMonitoringHistory li{overflow-wrap:anywhere;margin:3px 0}
