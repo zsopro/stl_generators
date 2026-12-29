@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createPortraitCalibrationCorpus,addPortraitGoldenCase,recordPortraitCalibrationAttempt,findBestPortraitCalibration,exportPortraitCalibrationCorpus,importPortraitCalibrationCorpus} from "../portrait-relief-studio/core/portraitCalibrationCorpus.js";
+import {fingerprintPortraitImage,createPortraitCalibrationCorpus,addPortraitGoldenCase,recordPortraitCalibrationAttempt,findBestPortraitCalibration,exportPortraitCalibrationCorpus,importPortraitCalibrationCorpus} from "../portrait-relief-studio/core/portraitCalibrationCorpus.js";
+test("M10.7: fingerprints identical source pixels consistently",async()=>{
+ const image={width:2,height:2,data:new Uint8Array(16).fill(127)};
+ const a=await fingerprintPortraitImage(image),b=await fingerprintPortraitImage(image);
+ assert.equal(a,b);assert.match(a,/^(sha256|fnv1a32):/);
+});
 test("M10.7: creates golden cases without storing image bytes",()=>{
  const c=createPortraitCalibrationCorpus();addPortraitGoldenCase(c,{caseId:"portrait-a",sourceFingerprint:"sha256:0123456789abcdef",referenceMetrics:{edgeRetention:1}});
  assert.equal(c.cases.length,1);assert.equal("image" in c.cases[0],false);
