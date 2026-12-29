@@ -169,3 +169,16 @@
 - S12: az API adapter-regiszterből deklaratív adapterlistát is futtathat.
 - A vector QA már nem hagyja ki csendben a nem támogatott dokumentumobjektumokat: a teljes dokumentum kiválasztása esetén konverziós hiba incomplete eredményt ad.
 - A GitHub Actions QAE futások továbbra is queued állapotúak; zöld teszteredmény még nem igazolt.
+
+
+## 2026-12-29 – QAE branch audit és dashboard pontszám-megjelenítési javítás
+
+- A `feature/multicolor-3mf` ágon újraellenőriztük a QAE README-t, S0 M06–M09 auditot, adapter-regisztert, orchestrátort, M06/M07/M08/M09 adaptereket, Mesh Repair adaptercsaládot, IndexedDB persistence-t, dashboardot, feedbacket, monitoringot, AI route-ot, M13 Loft regressziós teszteket és a QAE workflow konfigurációját.
+- A dashboard modell eddig minden esetben `score: null` / `not-calculated` értéket adott, még akkor is, ha a QAE eredmény érvényes, kalibrált score-t tartalmazott. Javítva: csak teljes coverage, `scoreStatus: calculated`, 0–100 közötti véges score és scoring breakdown mellett jeleníti meg a pontszámot; hiányos vagy kalibrálatlan esetben továbbra is rejtve marad.
+- Új regressziós teszt ellenőrzi a kalibrált score megjelenítését és a hiányos coverage miatti elrejtését.
+- A módosított dashboard és teszt fájl GitHub-visszaolvasással ellenőrizve. Commitok: `76fc4b9b7aec93861835d93655423384e8756c9e`, `b30fa7f8dc6388dd79d285b94df3b291567c86e3`.
+- **Tesztállapot:** ebben a munkamenetben helyi Node/Playwright tesztfuttatás nem történt. A módosítások utáni GitHub Actions futásokra és commit státuszokra lekérdezés nem adott vissza futást/státuszellenőrzést; ezért CI-siker nem állítható.
+- **Biztonsági megállapítás:** az `api/qae/interpret.js` szerveroldali API-kulcsot használ, minimális finding-adatot küld és validálja az AI-választ, de a route-ban nincs felhasználói hitelesítés vagy rate limit. Ezt a host/auth middleware rétegben kötelező pótolni; puszta Origin ellenőrzés nem elegendő.
+- **Dashboard/monitoring:** a Parametric 3D Studio M08 jelenetvizsgálata bekötött; az IndexedDB feedback és minimális eseménynapló kódja jelen van. A teljes többdomaines, központi dashboard és a tartós eseményretenció/riasztás éles környezeti validációja még nyitott.
+- **Kalibráció:** a korpusz-szerződés és tanúsítványkapu jelen van, de valós, reprezentatív, emberileg címkézett M06–M09 adatkészletet és reviewer-jóváhagyást nem találtunk; score aktiválás nem engedélyezett.
+- **M13/M14:** a Loft tesztforrás kiterjedt két-/többállomásos, több külső kontúros, lyukas és eltérő csúcspontszámú esetekre; a tesztforrás megléte nem bizonyít futási sikert. A teljes M13 export és M14 Playwright elfogadás friss CI-eredmény nélkül nyitott.
