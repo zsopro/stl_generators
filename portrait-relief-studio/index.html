@@ -121,6 +121,12 @@ initializePlatformHeader("parametric3d");
         <p id="detailMetricsSummary" class="prs-statusline" role="status">A részletmegőrzési mérőszámok a kép feldolgozása után jelennek meg.</p>
         <label class="prs-check"><input id="manualProtectionEnabled" type="checkbox"> Kézi részletvédő ecset aktiválása</label>
         <label class="prs-control" for="manualProtectionMode">Ecset mód<select id="manualProtectionMode"><option value="protect">Részlet védelme</option><option value="erase">Védelem törlése</option></select></label>
+        <h3 class="prs-subheading">Golden Corpus · kalibráció</h3>
+        <label class="prs-control" for="calibrationOutcome">Próbálkozás eredménye<select id="calibrationOutcome"><option value="unverified">Még nincs ellenőrizve</option><option value="success">Sikeres – felhasználó által igazolt</option><option value="failed">Sikertelen</option></select></label>
+        <label class="prs-control" for="calibrationNote">Megjegyzés<textarea id="calibrationNote" rows="2" placeholder="Például: szem- és szájrészletek megfelelőek, szeletelés ellenőrizve."></textarea></label>
+        <div class="prs-button-row"><button id="recordCalibrationAttempt" type="button">Próbálkozás rögzítése</button><button id="applyBestCalibration" type="button" disabled>Legjobb sikeres beállítás alkalmazása</button></div>
+        <div class="prs-button-row"><button id="exportCalibrationCorpus" type="button">Korpusz exportálása (JSON)</button><label class="prs-upload" for="importCalibrationCorpus">Korpusz importálása<input id="importCalibrationCorpus" type="file" accept="application/json,.json"></label></div>
+        <p id="calibrationSummary" class="prs-statusline" role="status">A korpusz helyben tárolja a referencia-azonosítókat, beállításokat, mérőszámokat és a felhasználó által megadott eredményt; képfájlokat nem tölt fel.</p>
         <p class="prs-hint">Az élmegőrző szűrés a tónusugrásoknál visszafogja az átlagolást. A részletkiemelés lokális kontrasztot növel. A tüskeelnyomás csak izolált kiugrásokat csillapít. A képi részletvédelem a kontrasztos éleknél – például szem-, száj- és hajvonalaknál – csökkenti a simítást; ez élvédelem, nem arcfelismerés. Az automatikus profil nem végez arcfelismerést vagy valódi 3D rekonstrukciót.</p>
       </section>
       <section class="prs-group prs-layer-group">
