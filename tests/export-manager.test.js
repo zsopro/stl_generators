@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGenericAsset } from "../js/genericAssetCore.js";
+import { exportGenericAssetTo3MF } from "../js/threeMFGenericExporter.js";
 import { exportGenericAsset, getExportCapabilities, getExportFormat, listExportFormats, planExport, registerExporter, unregisterExporter } from "../js/exportManager.js";
 
 function sampleAsset() {
@@ -152,4 +153,21 @@ test("glTF export plan reports UV2 as a separate required capability",()=>{
  assert.equal(caps.hasUv2,true);
  const plan=planExport(asset,"glb");
  assert.ok(!plan.warnings.some(item=>item.includes("TEXCOORD_1")));
+});
+
+const closedCubePositions=[0,0,0,1,0,0,1,1,0,0,1,0,0,0,1,1,0,1,1,1,1,0,1,1];
+const closedCubeIndices=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];
+test("generic 3MF keeps overlapping multi-material meshes as separate objects",async()=>{
+ const asset=createGenericAsset({id:"overlapping-color-shells",name:"Overlapping color shells",meshes:[
+  {id:"red-shell",name:"Red shell",positions:closedCubePositions,indices:closedCubeIndices,materials:[{name:"Red",color:"#FF0000"}]},
+  {id:"blue-shell",name:"Blue shell",positions:closedCubePositions,indices:closedCubeIndices,materials:[{name:"Blue",color:"#0000FF"}]}
+ ]});
+ const result=await exportGenericAssetTo3MF(asset);
+ assert.equal(result.blob.type,"model/3mf");
+ assert.deepEqual(result.metadata,{meshCount:2,objectCount:2,vertexCount:16,triangleCount:24,materialCount:2,coordinateUnit:"mm"});
+});
+test("generic 3MF rejects invalid triangle indices",async()=>{
+ const asset=sampleAsset();
+ asset.meshes[0].indices[0]=99;
+ await assert.rejects(()=>exportGenericAssetTo3MF(asset),/érvénytelen index/i);
 });
