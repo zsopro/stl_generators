@@ -190,3 +190,12 @@
 - A `lezaro_teszteloi_lista.md` új B/2 szakasza ellenőrzi a tiszta és önmetsző útvonalakat, valamint azt, hogy az elutasított művelet nem hagy részleges mesh objektumot.
 - Commitok: `38cc767c36490b0443061c9cc5f63ee39a8d23d5` (teszt), `ff39818b0c9203aeb5b14f282a96cf615e36a106` (tesztelői lista).
 - **CI:** a 3D generator, M08, M06, M07, M09 és M14 futások lekérdezéskor queued állapotúak; sikeres tesztfutás nem állítható.
+
+
+## 2026-12-29 – IndexedDB monitoring és feedback retention korlát
+
+- A `createIndexedDbAssessmentPersistence()` új `maxEventRecords` és `maxFeedbackRecords` beállítást kapott; alapértékük 5000, megengedett tartományuk 1–100000.
+- Új rekord hozzáadásakor a tároló kulcsai alapján a legrégebbi rekordok törlése ugyanabban az IndexedDB tranzakcióban történik. A listázási limit ezután is külön olvasási korlát.
+- A persistence teszt a hibás retention konfigurációt és az érvényes beállítás elfogadását ellenőrzi.
+- Commitok: `a70e86a1aa638e48a056fc494589f2f2a6da647f` (implementáció), `3d76342c9efeee6ff49a89aebb50dbf471adf8b0` (teszt), `b28ff9f95dae317f320dadcaf0b1d78b8c9d4a94` (teszt assertion javítás).
+- A retention funkciót böngészőben és valós IndexedDB környezetben még ellenőrizni kell; sikeres tesztfutást nem állítunk.
