@@ -114,6 +114,20 @@ A GitHub Pages önmagában nem futtatja az `/api/qae/interpret` végpontot. Ezt 
 - [ ] Hiányos coverage esetén az AI nem állít teljes megfelelést.
 - [ ] Ellenőrizd a szolgáltatói költségkeretet, naplózást, rate limitet és hozzáférés-védelmet a host környezetében.
 
+### E/2. AI végpont hozzáférés-védelme – telepítési blokkoló kapu
+
+A forráskód jelenlegi `api/qae/interpret.js` végpontja a szerveroldali OpenAI-kulcsot védi, minimalizálja az átadott adatokat és validálja a válasz bizonyíték-hivatkozásait, de önmagában nem valósít meg felhasználói hitelesítést vagy rate limitet. A következő pontokat csak akkor lehet sikeresnek jelölni, ha a telepítési réteg ezt ténylegesen biztosítja:
+
+- [ ] A végpont csak hitelesített alkalmazásmunkamenetből érhető el.
+- [ ] A szerver ellenőrzi a jogosultságot (nem elég az Origin/Referer ellenőrzés).
+- [ ] Szerveroldali, felhasználónkénti és IP-alapú rate limit működik.
+- [ ] A kérés törzsmérete és a párhuzamos kérések száma korlátozott.
+- [ ] A naplózás nem rögzít API-kulcsot, teljes képet, mesh-t vagy szükségtelen személyes adatot.
+- [ ] A jogosulatlan kérés 401/403 választ kap; a limit túllépése 429 választ ad.
+- [ ] A korlátozás több példányos/serverless telepítésben is érvényesül, nem csak folyamatmemóriában.
+
+**Amíg ezek nincsenek bizonyítva, az AI végpont nem tekinthető éles, nyilvános használatra biztonságosan telepítettnek.**
+
 ## F. Valós kalibráció – emberi címkézés szükséges
 
 - [ ] Profilonként külön referencia-korpusz készül.
