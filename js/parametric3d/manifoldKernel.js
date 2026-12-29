@@ -12,8 +12,9 @@ function signedArea(contour) {
   return area/2;
 }
 function makeCrossSection(wasm,contours,roles=null) {
-  if(typeof wasm.CrossSection?.evenOdd==="function")return wasm.CrossSection.evenOdd(contours);
   if(typeof wasm.CrossSection!=="function")throw new Error("A Manifold WASM build nem exportál használható CrossSection konstruktort.");
+  // Use explicit outer/hole winding when source topology already carries ring roles.
+  // The static evenOdd helper can over-triangulate some SVG-derived compound paths.
   const oriented=contours.map((contour,index)=>{
     const role=roles?.[index]||(index===0?"outer":"hole"),area=signedArea(contour);
     if(Math.abs(area)<1e-12)throw new Error("A Manifold profilkontúr területe nulla.");
