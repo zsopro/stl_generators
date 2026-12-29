@@ -7,6 +7,11 @@ on:
     paths:
       - "portrait-relief-studio/**"
       - "tests/portrait-relief-studio.test.js"
+      - "tests/portrait-face-landmark-detector.test.js"
+      - "tests/portrait-manual-protection.test.js"
+      - "tests/portrait-skin-smoothing.test.js"
+      - "tests/portrait-detail-metrics.test.js"
+      - "tests/portrait-calibration-corpus.test.js"
       - "tests/browser/portrait-relief-studio-acceptance.spec.js"
       - "playwright.portrait.config.js"
       - "package.json"
@@ -47,8 +52,13 @@ jobs:
           node --check portrait-relief-studio/core/portraitProjectStore.js
           node --check portrait-relief-studio/core/portraitImageWorker.js
           node --check portrait-relief-studio/core/portraitImageWorkerClient.js
+          node --check portrait-relief-studio/core/portraitFaceLandmarkDetector.js
+          node --check portrait-relief-studio/core/portraitManualProtection.js
+          node --check portrait-relief-studio/core/portraitSkinSmoothing.js
+          node --check portrait-relief-studio/core/portraitDetailMetrics.js
+          node --check portrait-relief-studio/core/portraitCalibrationCorpus.js
       - name: Run portrait engine tests
-        run: node --test tests/portrait-relief-studio.test.js
+        run: node --test tests/portrait-relief-studio.test.js tests/portrait-face-landmark-detector.test.js tests/portrait-manual-protection.test.js tests/portrait-skin-smoothing.test.js tests/portrait-detail-metrics.test.js tests/portrait-calibration-corpus.test.js
 
       - name: Install browser test dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
