@@ -29,7 +29,7 @@ const histogramCanvas = $("histogramCanvas"), histogramCtx = histogramCanvas.get
 const MAX_FILE_BYTES = 30 * 1024 * 1024, MAX_SIDE = 2048, HISTORY_LIMIT = 20;
 let sourceBlob = null, rawImage = null, preparedImage = null, depthMap = null, portraitViewport = null, lastGeneratedMesh = null, lastDetailMetrics = null;
 let state = createDefaultEditState(), history = [], redo = [], pendingSnapshot = null;
-let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, manualProtectionPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, previewGenerationToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
+let maskToolValue = 255, maskPointerActive = false, layerMaskPointerActive = false, manualProtectionPointerActive = false, manualLandmarkPointerActive = false, depthPointerActive = false, roiPointerActive = false, roiStart = null, renderToken = 0, previewGenerationToken = 0, maskGeometryKey = "", selectedLayerId = "portrait", renderTimer = 0, previewTimer = 0;
 
 const controls = ["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights","depth","depthMapping","depthGamma","edgePreserve","detailEnhance","spikeSuppression","detailProtection","skinSmoothing","invert","cropLeft","cropTop","cropRight","cropBottom"];
 function clone(value) {
@@ -415,6 +415,7 @@ async function render({ useWorker = true } = {}) {
     sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
     if ($("maskEnabled").checked) renderMaskOverlay(preparedImage);
     renderManualProtectionOverlay();
+    renderFaceLandmarkOverlay();
     drawRoiOverlay();
     depthCanvas.width=depthMap.width; depthCanvas.height=depthMap.height;
     depthCtx.putImageData(new ImageData(new Uint8ClampedArray(depthMap.imageData.data),depthMap.width,depthMap.height),0,0);
@@ -467,6 +468,9 @@ $("detectPortraitFeatures").addEventListener("click",()=>{
       : "Nem talált megbízható arcjelöltet. Próbálj meg jobb megvilágítású, szemből készült képet.";
     $("faceDetectionSummary").textContent=summary+" · "+result.diagnostics.method+" (becslés, nem biometrikus azonosítás).";
     state.faceLandmarkAnalysis={candidates:result.candidates,method:result.diagnostics.method};
+    state.faceLandmarkOverrides={};
+    state.faceLandmarkGeometryKey=makeMaskGeometryKey(result.width,result.height);
+    renderFaceLandmarkOverlay();
   } catch(error){$("faceDetectionSummary").textContent="Elemzési hiba: "+error.message;}
 });
 $("recordCalibrationAttempt").addEventListener("click",async()=>{
@@ -584,6 +588,19 @@ function renderManualProtectionOverlay() {
   for(let p=0;p<state.manualProtectionMask.length;p++)if(state.manualProtectionMask[p]>0){const i=p*4;image.data[i]=Math.round(image.data[i]*.55+60*.45);image.data[i+1]=Math.round(image.data[i+1]*.55+190*.45);image.data[i+2]=Math.round(image.data[i+2]*.55+255*.45);}
   sourceCtx.putImageData(image,0,0);
 }
+function renderFaceLandmarkOverlay() {
+  if(!preparedImage||state.faceLandmarkGeometryKey!==makeMaskGeometryKey(preparedImage.width,preparedImage.height))return;
+  const candidate=state.faceLandmarkAnalysis?.candidates?.[0],landmarks={...(candidate?.landmarks||{}),...(state.faceLandmarkOverrides||{})};
+  const labels={leftEye:"Bal szem",rightEye:"Jobb szem",nose:"Orr",mouth:"Száj"};
+  sourceCtx.save();sourceCtx.lineWidth=Math.max(1,preparedImage.width/500);sourceCtx.font=Math.max(10,preparedImage.width/90)+"px sans-serif";
+  for(const [key,point] of Object.entries(landmarks)){
+    if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y))continue;
+    sourceCtx.strokeStyle=point.source==="manual"?"#f59e0b":"#22c1a6";sourceCtx.fillStyle=sourceCtx.strokeStyle;
+    sourceCtx.beginPath();sourceCtx.arc(point.x,point.y,Math.max(3,preparedImage.width/140),0,Math.PI*2);sourceCtx.stroke();
+    sourceCtx.fillText(labels[key]||key,point.x+5,point.y-5);
+  }
+  sourceCtx.restore();
+}
 function updateRoi(point) {
   const x=Math.max(0,Math.min(preparedImage.width,point.x)),y=Math.max(0,Math.min(preparedImage.height,point.y));
   const x0=Math.min(roiStart.x,x),y0=Math.min(roiStart.y,y);
@@ -591,6 +608,12 @@ function updateRoi(point) {
 }
 sourceCanvas.addEventListener("pointerdown",event=>{
   if(!preparedImage)return;
+  if($("faceCorrectionEnabled").checked) {
+    const target=$("faceLandmarkTarget").value,point=canvasPoint(event,sourceCanvas);
+    beginEdit();state.faceLandmarkOverrides={...(state.faceLandmarkOverrides||{}),[target]:{...point,confidence:1,source:"manual"}};
+    state.faceLandmarkGeometryKey=makeMaskGeometryKey(preparedImage.width,preparedImage.height);
+    manualLandmarkPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);renderFaceLandmarkOverlay();return;
+  }
   if($("manualProtectionEnabled").checked) {
     manualProtectionPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
     paintManualProtection(canvasPoint(event,sourceCanvas));return;
@@ -618,12 +641,14 @@ sourceCanvas.addEventListener("pointermove",event=>{
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointerup",()=>{
+  if(manualLandmarkPointerActive){manualLandmarkPointerActive=false;commitEdit("Kézi arcpont-korrekció");return;}
   if(manualProtectionPointerActive){manualProtectionPointerActive=false;commitEdit("Kézi részletvédelem festése");return;}
   if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");return;}
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
 sourceCanvas.addEventListener("pointercancel",()=>{
+  if(manualLandmarkPointerActive){manualLandmarkPointerActive=false;commitEdit("Kézi arcpont-korrekció");return;}
   if(manualProtectionPointerActive){manualProtectionPointerActive=false;commitEdit("Kézi részletvédelem festése");return;}
   if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");}
