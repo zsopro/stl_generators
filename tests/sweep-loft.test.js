@@ -159,8 +159,12 @@ test("M13 loft rejects missing or mismatched parent contour identities",()=>{
 test("M13 sweep rejects non-adjacent 3D path segments that cross or touch",()=>{
   const crossing=[[0,0,0],[10,10,0],[0,10,0],[10,0,0]];
   const touching=[[0,0,0],[4,0,0],[4,4,0],[0,0,0]];
+  const collinearOverlap=[[0,0,0],[5,0,0],[4,0,0],[1,0,0]];
+  const tinyCrossing=[[0,0,0],[1e-6,1e-6,0],[0,1e-6,0],[1e-6,0,0]];
   assert.throws(()=>buildSweepMesh(square(),crossing),/self-intersects or touches/);
   assert.throws(()=>buildSweepMesh(square(),touching),/self-intersects or touches/);
+  assert.throws(()=>buildSweepMesh(square(),collinearOverlap),/self-intersects or touches/);
+  assert.throws(()=>buildSweepMesh(square(1e-4),tinyCrossing),/self-intersects or touches/);
 });
 
 test("M13 sweep accepts spatially separated non-adjacent path segments",()=>{
