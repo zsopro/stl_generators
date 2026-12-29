@@ -443,6 +443,24 @@ const qaeFeedbackStore=qaePersistence?createAssessmentFeedbackStore({append:qaeP
 const qaeInterpreter=createAssessmentInterpreter({provider:createOpenAIAssessmentProvider()});
 let latestQaeAssessment=null,latestQaeInterpretation=null;
 const qaeDialog=$("qaeAssessmentDialog"),qaeDashboard=$("qaeAssessmentDashboard");
+async function renderQaeMonitoring(){
+  const summary=$("qaeMonitoringSummary"),history=$("qaeMonitoringHistory");
+  if(!summary||!history)return;
+  const snapshot=qaeMonitor.snapshot();
+  summary.textContent=`Munkamenet eseményei: ${snapshot.eventCount} · PASS: ${snapshot.byStatus.pass} · Figyelmeztetés: ${snapshot.byStatus.warning} · Blokkolt: ${snapshot.byStatus.blocked} · Hiányos: ${snapshot.byStatus.incomplete}`;
+  if(!qaePersistence){history.replaceChildren();return;}
+  try{
+    const events=await qaePersistence.listEvents({limit:5});
+    history.replaceChildren(...events.slice().reverse().map(item=>{
+      const row=document.createElement("li");
+      row.textContent=`${item.generatedAt||"Időpont nélkül"} · ${item.status} · ${item.domain} · ${item.assessmentId}`;
+      return row;
+    }));
+  }catch(error){
+    history.replaceChildren();
+    summary.textContent+=" · A tartós eseménylista nem olvasható: "+(error?.message||String(error));
+  }
+}
 $("qaeAssessBtn")?.addEventListener("click",async()=>{
   if(!qaeDialog||!qaeDashboard)return;
   if(!qaeDialog.open)qaeDialog.showModal();
@@ -456,6 +474,7 @@ $("qaeAssessBtn")?.addEventListener("click",async()=>{
     latestQaeAssessment=assessment;latestQaeInterpretation=null;
     $("qaeFeedbackPanel")?.setAttribute("hidden","");
     renderAssessmentDashboard(qaeDashboard,assessment);
+    await renderQaeMonitoring();
     status.textContent="Vizsgálat kész · "+assessment.status+" · "+assessment.findings.length+" megállapítás.";
   }catch(error){
     status.textContent="A QAE vizsgálat nem fejeződött be: "+(error?.message||String(error));
