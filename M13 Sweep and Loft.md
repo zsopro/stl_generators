@@ -23,6 +23,7 @@ A Loft szakaszai külön-külön kapják meg a `documentOrEngine` és `objectIds
 
 ## Elfogadási kritériumok
 - Sweep legalább két érvényes, nem degenerált útvonalponttal készít zárt testet.
+- Az egymást nem követő 3D útvonalszakaszok keresztezése, érintkezése és kollineáris átfedése a mesh létrehozása előtt elutasított; a távolságvizsgálat a kis koordinátaléptékeket is kezeli.
 - Loft minden állomásnál külön forrásprofilt használhat.
 - Egy állomás több külső kontúrt és azokhoz rendelt furatokat is tartalmazhat.
 - Az azonos kontúrtopológia, a furatok és a zárt háló épsége megmarad.
@@ -36,3 +37,7 @@ A Loft szakaszai külön-külön kapják meg a `documentOrEngine` és `objectIds
 - `js/parametric3d/vectorGeometryIntegration.js`
 - `tests/sweep-loft.test.js`
 - `tests/browser/m11-m14-acceptance.spec.js`
+
+
+## Tudatos korlát
+A Sweep ellenőrzése a középvonal pontos önmetszését és érintkezését vizsgálja. A keresztmetszet szélessége miatt egymáshoz túl közel futó, de egymást nem metsző útvonalrészekből származó teljes swept-volume ütközésvizsgálat még nem része ennek a változatnak; ezt a geometriai QA és a fizikai gyártási próba külön ellenőrzi.
