@@ -185,14 +185,22 @@ export function validatePortraitMesh(mesh){
     const ux=bx-ax,uy=by-ay,uz=bz-az;
     const vx=mesh.positions[c*3]-ax,vy=mesh.positions[c*3+1]-ay,vz=mesh.positions[c*3+2]-az;
     if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<1e-10)degenerateTriangles++;
-    for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+","+v:v+","+u;edges.set(key,(edges.get(key)||0)+1);}
+    for(const [u,v] of [[a,b],[b,c],[c,a]]) {
+      const key=u<v?u+","+v:v+","+u,entry=edges.get(key)||{count:0,direction:0};
+      entry.count++;entry.direction+=u<v?1:-1;edges.set(key,entry);
+    }
   }
-  let boundaryEdges=0,nonManifoldEdges=0;const nonManifoldEdgeSamples=[];
-  for(const [key,n] of edges){if(n===1)boundaryEdges++;else if(n!==2){nonManifoldEdges++;if(nonManifoldEdgeSamples.length<8){const [a,b]=key.split(",").map(Number);nonManifoldEdgeSamples.push({count:n,a:[mesh.positions[a*3],mesh.positions[a*3+1],mesh.positions[a*3+2]],b:[mesh.positions[b*3],mesh.positions[b*3+1],mesh.positions[b*3+2]]});}}}
+  let boundaryEdges=0,nonManifoldEdges=0,inconsistentEdges=0;const nonManifoldEdgeSamples=[],inconsistentEdgeSamples=[];
+  for(const [key,entry] of edges){
+    if(entry.count===1)boundaryEdges++;
+    else if(entry.count!==2){nonManifoldEdges++;if(nonManifoldEdgeSamples.length<8){const [a,b]=key.split(",").map(Number);nonManifoldEdgeSamples.push({count:entry.count,a:[mesh.positions[a*3],mesh.positions[a*3+1],mesh.positions[a*3+2]],b:[mesh.positions[b*3],mesh.positions[b*3+1],mesh.positions[b*3+2]]});}}
+    if(entry.count===2&&entry.direction!==0){inconsistentEdges++;if(inconsistentEdgeSamples.length<8){const [a,b]=key.split(",").map(Number);inconsistentEdgeSamples.push({a,b,direction:entry.direction});}}
+  }
   if(degenerateTriangles)errors.push("Degenerált háromszögek: "+degenerateTriangles);
   if(boundaryEdges)errors.push("Nyitott élek: "+boundaryEdges);
   if(nonManifoldEdges)errors.push("Nem-manifold élek: "+nonManifoldEdges);
+  if(inconsistentEdges)errors.push("Inkonzisztens élirányok: "+inconsistentEdges);
   const signedVolume=signedVolume6/6;
   if(signedVolume<=1e-10)errors.push("A mesh normáliránya nem kifelé mutat vagy a térfogata nulla.");
-  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,nonManifoldEdgeSamples,degenerateTriangles,signedVolume};
+  return {valid:errors.length===0,errors,vertexCount,triangleCount:indices.length/3,edgeCount:edges.size,boundaryEdges,nonManifoldEdges,inconsistentEdges,nonManifoldEdgeSamples,inconsistentEdgeSamples,degenerateTriangles,signedVolume};
 }
