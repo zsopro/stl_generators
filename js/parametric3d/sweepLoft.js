@@ -206,14 +206,15 @@ function segmentDistanceSquared3D(p1,q1,p2,q2){
   const d1=sub(q1,p1),d2=sub(q2,p2),r=sub(p1,p2);
   const a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,r);
   let s=0,t=0;
-  if(a<=EPS&&e<=EPS)return dot(r,r);
-  if(a<=EPS)t=clamp01(f/e);
+  const squaredEpsilon=EPS*EPS;
+  if(a<=squaredEpsilon&&e<=squaredEpsilon)return dot(r,r);
+  if(a<=squaredEpsilon)t=clamp01(f/e);
   else{
     const c=dot(d1,r);
-    if(e<=EPS)s=clamp01(-c/a);
+    if(e<=squaredEpsilon)s=clamp01(-c/a);
     else{
       const b=dot(d1,d2),denominator=a*e-b*b;
-      s=denominator>EPS*EPS?clamp01((b*f-c*e)/denominator):0;
+      s=denominator>Number.EPSILON*a*e?clamp01((b*f-c*e)/denominator):0;
       t=(b*s+f)/e;
       if(t<0){t=0;s=clamp01(-c/a);}
       else if(t>1){t=1;s=clamp01((b-c)/a);}
