@@ -32,7 +32,13 @@ function runMainThread(image, imageSettings, depthSettings, requestId) {
     });
     prepared = { width: prepared.width, height: prepared.height, data: smoothed.data };
   }
-  const depthMap = buildAdvancedDepthMap(prepared, depthSettings);
+  let effectiveDepthSettings=depthSettings;
+  if(depthSettings?.manualProtectionMask){
+    const combined=new Uint8Array(depthSettings.manualProtectionMask);
+    if(depthSettings.featureProtectionMap)for(let i=0;i<combined.length;i++)combined[i]=Math.max(combined[i],depthSettings.featureProtectionMap[i]||0);
+    effectiveDepthSettings={...depthSettings,featureProtectionMap:combined};
+  }
+  const depthMap = buildAdvancedDepthMap(prepared, effectiveDepthSettings);
   return Promise.resolve({
     result: { prepared, depthMap },
     durationMs: (globalThis.performance?.now?.() ?? Date.now()) - started,
