@@ -182,3 +182,11 @@
 - **Dashboard/monitoring:** a Parametric 3D Studio M08 jelenetvizsgálata bekötött; az IndexedDB feedback és minimális eseménynapló kódja jelen van. A teljes többdomaines, központi dashboard és a tartós eseményretenció/riasztás éles környezeti validációja még nyitott.
 - **Kalibráció:** a korpusz-szerződés és tanúsítványkapu jelen van, de valós, reprezentatív, emberileg címkézett M06–M09 adatkészletet és reviewer-jóváhagyást nem találtunk; score aktiválás nem engedélyezett.
 - **M13/M14:** a Loft tesztforrás kiterjedt két-/többállomásos, több külső kontúros, lyukas és eltérő csúcspontszámú esetekre; a tesztforrás megléte nem bizonyít futási sikert. A teljes M13 export és M14 Playwright elfogadás friss CI-eredmény nélkül nyitott.
+
+
+## 2026-12-29 – M13 Sweep centerline regressziós kapu
+
+- A legfrissebb M13 sweep centerline-önmetszés elleni ellenőrzéshez új célzott teszt került a `tests/sweep-loft.test.js` fájlba: két nem szomszédos 3D útvonalszakasz metszése esetén a builder elutasítja a Sweep műveletet.
+- A `lezaro_teszteloi_lista.md` új B/2 szakasza ellenőrzi a tiszta és önmetsző útvonalakat, valamint azt, hogy az elutasított művelet nem hagy részleges mesh objektumot.
+- Commitok: `38cc767c36490b0443061c9cc5f63ee39a8d23d5` (teszt), `ff39818b0c9203aeb5b14f282a96cf615e36a106` (tesztelői lista).
+- **CI:** a 3D generator, M08, M06, M07, M09 és M14 futások lekérdezéskor queued állapotúak; sikeres tesztfutás nem állítható.
