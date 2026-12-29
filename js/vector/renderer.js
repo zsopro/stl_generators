@@ -8,7 +8,7 @@ export function pathData(points,closed=false){return svgPathData(points,{closed}
 function makeObjectNode(o){
  if(o.type==="image"&&(o.imageData||o.imageSource)){const node=el("image",{x:o.x,y:o.y,width:o.w,height:o.h,href:o.imageData||o.imageSource,preserveAspectRatio:o.imagePreserveAspectRatio||"xMidYMid meet"});if(o.rotation)node.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);return node;}
  if(o.type==="compoundPath"){const rings=o.rings||[];return el("path",{d:rings.map(ring=>pathData(ring.points,true)).join(" "), "fill-rule":o.fillRule||"evenodd"});}
- if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial","font-weight":o.fontWeight||"normal","font-style":o.fontStyle||"normal","text-anchor":o.textAnchor||"start","dominant-baseline":o.dominantBaseline||"alphabetic",fill:o.fillGradient?("url(#gradient-"+o.id+")"):o.fill==="none"?o.stroke:o.fill,stroke:o.stroke==="none"?"none":o.stroke,"stroke-width":o.strokeWidth});if(o.rotation)n.setAttribute("transform",`rotate(${o.rotation} ${o.x} ${o.y+o.fontSize})`);n.textContent=o.text||"";return n;}
+ if(o.type==="text"){const n=el("text",{x:o.x,y:o.y+o.fontSize,"font-size":o.fontSize,"font-family":o.fontFamily||"Arial","font-weight":o.fontWeight||"normal","font-style":o.fontStyle||"normal","text-anchor":o.textAnchor||"start","dominant-baseline":o.dominantBaseline||"alphabetic",fill:o.fillPattern?("url(#pattern-"+o.id+")"):o.fillGradient?("url(#gradient-"+o.id+")"):o.fill==="none"?o.stroke:o.fill,stroke:o.stroke==="none"?"none":o.stroke,"stroke-width":o.strokeWidth});if(o.rotation)n.setAttribute("transform",`rotate(${o.rotation} ${o.x} ${o.y+o.fontSize})`);n.textContent=o.text||"";return n;}
  if(o.type==="rect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h});
  if(o.type==="roundedRect")return el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2),ry:Math.min(o.cornerRadius||4,Math.abs(o.w)/2,Math.abs(o.h)/2)});
  if(o.type==="ellipse")return el("ellipse",{cx:o.x+o.w/2,cy:o.y+o.h/2,rx:Math.abs(o.w/2),ry:Math.abs(o.h/2)});
@@ -16,13 +16,15 @@ function makeObjectNode(o){
  if(o.type==="bezier"||o.type==="polygon"||o.type==="star"||o.type==="polyline"&&o.closed)return el("path",{d:pathData(o.points,o.closed||o.type==="polygon"||o.type==="star")});
  return el("polyline",{points:(o.points||[]).map(p=>p.x+","+p.y).join(" ")});
 }
-function styleObject(n,o){n.setAttribute("opacity",o.opacity??1);if(o.type!=="image"){if(o.type!=="text")n.setAttribute("fill",o.fillGradient?("url(#gradient-"+o.id+")"):(["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill)));if(o.clipPathData)n.setAttribute("clip-path","url(#clip-"+o.id+")");n.setAttribute("fill-opacity",o.fillOpacity??1);n.setAttribute("stroke-opacity",o.strokeOpacity??1);if(o.type!=="text"||o.stroke!=="none"){n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);}n.setAttribute("stroke-linejoin",o.strokeLinejoin||"round");n.setAttribute("stroke-linecap",o.strokeLinecap||"round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
+function styleObject(n,o){n.setAttribute("opacity",o.opacity??1);if(o.type!=="image"){if(o.type!=="text")n.setAttribute("fill",o.fillPattern?("url(#pattern-"+o.id+")"):o.fillGradient?("url(#gradient-"+o.id+")"):(["polygon","star","compoundPath"].includes(o.type)?o.fill:(["line","polyline","freehand","bezier"].includes(o.type)?"none":o.fill)));if(o.clipPathData)n.setAttribute("clip-path","url(#clip-"+o.id+")");n.setAttribute("fill-opacity",o.fillOpacity??1);n.setAttribute("stroke-opacity",o.strokeOpacity??1);if(o.type!=="text"||o.stroke!=="none"){n.setAttribute("stroke",o.stroke);n.setAttribute("stroke-width",o.strokeWidth);}n.setAttribute("stroke-linejoin",o.strokeLinejoin||"round");n.setAttribute("stroke-linecap",o.strokeLinecap||"round");n.setAttribute("vector-effect","non-scaling-stroke");}return n;}
+function appendPatternNode(parent,item){const node=el(item.tag,item.attributes||{});for(const child of item.children||[])appendPatternNode(node,child);parent.append(node);}
 function appendGradientDefs(host,objects){
- const definitions=objects.filter(object=>object.fillGradient||object.clipPathData);
+ const definitions=objects.filter(object=>object.fillGradient||object.fillPattern||object.clipPathData);
  if(!definitions.length)return;
  const defs=el("defs");
  for(const object of definitions){
   if(object.clipPathData){const clip=el("clipPath",{id:"clip-"+object.id});clip.append(el("path",{d:object.clipPathData.pathD,"clip-rule":object.clipPathData.clipRule||"nonzero"}));defs.append(clip);}
+  if(object.fillPattern){const pattern=object.fillPattern,node=el("pattern",{id:"pattern-"+object.id,...(pattern.attributes||{})});for(const child of pattern.children||[])appendPatternNode(node,child);defs.append(node);}
   if(!object.fillGradient)continue;
   const gradient=object.fillGradient,attrs=gradient.attributes||{},tag=gradient.type==="radialGradient"?"radialGradient":"linearGradient";
   const allowed=tag==="linearGradient"?["x1","y1","x2","y2","gradientUnits","gradientTransform","spreadMethod"]:["cx","cy","r","fx","fy","fr","gradientUnits","gradientTransform","spreadMethod"];

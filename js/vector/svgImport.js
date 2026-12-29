@@ -273,6 +273,47 @@ function gradientForPaint(value,ids,warnings){
  if(!gradient)warnings.push("A hivatkozott SVG gradient nem található vagy nem támogatott: "+value);
  return gradient;
 }
+function patternChild(node,parentStyle,rules,warnings){
+ const tag=node.localName,allowed=new Set(["g","rect","circle","ellipse","line","path","polygon","polyline"]);
+ if(!allowed.has(tag)){warnings.push("A mintázat nem támogatott eleme kimaradt: "+tag);return null;}
+ const style=styleFor(node,parentStyle,rules);if(style.display==="none"||style.__hidden)return null;
+ const attributes={};
+ for(const key of ["x","y","width","height","rx","ry","cx","cy","r","x1","y1","x2","y2","points","d","transform"])if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
+ for(const key of ["fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","fill-rule","opacity","fill-opacity","stroke-opacity"]){
+  if(style[key]===undefined)continue;
+  let value=style[key];
+  if((key==="fill"||key==="stroke")&&/^url\(/i.test(String(value))){warnings.push("Beágyazott mintázat/gradient hivatkozás a pattern tartalmában kimaradt.");value="none";}
+  else if(key==="fill"||key==="stroke")value=cssColor(value,key==="fill"?"#000000":"none");
+  attributes[key]=String(value);
+ }
+ const children=tag==="g"?[...node.children].map(child=>patternChild(child,style,rules,warnings)).filter(Boolean):[];
+ return {tag,attributes,children};
+}
+function resolvePattern(id,ids,rules,warnings,seen=new Set()){
+ if(seen.has(id)){warnings.push("Ciklikus SVG pattern hivatkozás: #"+id);return null;}
+ const node=ids.get(id);if(!node||node.localName!=="pattern")return null;
+ seen.add(id);
+ const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+ const inherited=href.startsWith("#")?resolvePattern(href.slice(1),ids,rules,warnings,seen):null;
+ const attributes={...(inherited?.attributes||{})};
+ for(const key of ["x","y","width","height","patternUnits","patternContentUnits","patternTransform","viewBox","preserveAspectRatio"])if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
+ attributes.patternUnits=attributes.patternUnits||"objectBoundingBox";
+ attributes.patternContentUnits=attributes.patternContentUnits||"userSpaceOnUse";
+ const own=[...node.children].filter(child=>!["title","desc","metadata","style"].includes(child.localName));
+ const baseStyle={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero",color:"black",opacity:"1"};
+ const children=own.length?own.map(child=>patternChild(child,baseStyle,rules,warnings)).filter(Boolean):(inherited?.children||[]);
+ seen.delete(id);
+ if(!attributes.width||!attributes.height||!children.length){warnings.push("Az SVG pattern hiányos vagy nem tartalmaz támogatott vektorelemet: #"+id);return null;}
+ if(!["objectBoundingBox","userSpaceOnUse"].includes(attributes.patternUnits)||!["objectBoundingBox","userSpaceOnUse"].includes(attributes.patternContentUnits)){warnings.push("Az SVG pattern mértékegysége nem támogatott: #"+id);return null;}
+ return {attributes,children};
+}
+function patternForPaint(value,ids,rules,warnings){
+ const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
+ if(!match)return null;
+ const pattern=resolvePattern(match[1],ids,rules,warnings);
+ if(!pattern)warnings.push("A hivatkozott SVG pattern nem található vagy nem támogatott: "+value);
+ return pattern;
+}
 function resolveClipPath(value,ids,matrix,warnings){
  const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
  if(!match)return null;
@@ -413,10 +454,10 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
   if(!paths){if(!warnUnsupported.has(tag)){warnings.push("Nem támogatott SVG elem: "+tag);warnUnsupported.add(tag);}return;}
   const transformed=paths.map(path=>({...path,points:path.points.map(p=>{const out=point(p,matrix),copy={...out};if(p.in)copy.in=point(p.in,matrix);if(p.out)copy.out=point(p.out,matrix);return copy;})}));
   const strokeWidth=Math.max(0,coordinate(style["stroke-width"],.5)*Math.sqrt(Math.abs(matrix[0]*matrix[3]-matrix[1]*matrix[2])));
-  const fillGradient=gradientForPaint(style.fill,ids,warnings),clipPathData=resolveClipPath(style["clip-path"],ids,matrix,warnings);
-  const fill=fillGradient?(fillGradient.stops[0]?.color||"#000000"):cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
+  const fillGradient=gradientForPaint(style.fill,ids,warnings),fillPattern=patternForPaint(style.fill,ids,rules,warnings),clipPathData=resolveClipPath(style["clip-path"],ids,matrix,warnings);
+  const fill=fillPattern?"#000000":fillGradient?(fillGradient.stops[0]?.color||"#000000"):cssColor(style.fill,cssColor(style.color,"#000000")),stroke=cssColor(style.stroke,"none");
   if(/^url\(/i.test(style.stroke||"")&&!warnUnsupported.has("stroke-paint-server")){warnings.push("Az SVG stroke gradient/pattern hivatkozás megőrzése még nem támogatott.");warnUnsupported.add("stroke-paint-server");}
-  const shared={layerId,fill,fillGradient,clipPathData,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
+  const shared={layerId,fill,fillGradient,fillPattern,clipPathData,stroke,strokeWidth,opacity:totalOpacity,fillOpacity:opacity(style["fill-opacity"],1),strokeOpacity:opacity(style["stroke-opacity"],1),strokeLinecap:style["stroke-linecap"]||"butt",strokeLinejoin:style["stroke-linejoin"]||"miter"};
   if(tag==="path"&&transformed.length>1&&transformed.every(path=>path.closed)){
    const rings=compoundFromClosedPaths(transformed),allPoints=rings.flatMap(ring=>ring.points),b=box(allPoints);
    objects.push({type:"compoundPath",x:b.x,y:b.y,w:b.w,h:b.h,rings,fillRule:style["fill-rule"]||"nonzero",...shared});
@@ -429,7 +470,7 @@ export function parseSvgToVectorObjects(source,{layerId="l1"}={}){
  const base={fill:"black",stroke:"none","stroke-width":"0.5","fill-rule":"nonzero",color:"black","font-size":"16"};
  const rootStyle=styleFor(root,base,rules),rootOpacity=opacity(rootStyle.opacity,1);
  if(rootStyle.display!=="none")for(const child of root.children)visit(child,rootMatrix,rootStyle,rootOpacity);
- const advanced=["pattern","filter","mask"];
- for(const tag of advanced)if(root.querySelector(tag))warnings.push("Az SVG "+tag+" effektusai nem szerkeszthető vektorként, hanem figyelmeztetéssel kimaradnak.");
+ if(root.querySelector("filter"))warnings.push("Az SVG filter effektusai nem szerkeszthető vektorként kerülnek importálásra; a filter hatás kimarad.");
+ if(root.querySelector("mask"))warnings.push("Az SVG mask effektusai nem szerkeszthető vektorként kerülnek importálásra; a maszkhatás kimarad.");
  return {width,height,objects,warnings};
 }

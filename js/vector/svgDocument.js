@@ -10,8 +10,8 @@ const attrs=values=>Object.entries(values).filter(([,v])=>v!==undefined&&v!==nul
 function style(object){
   const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1),...(object.clipPathData?{"clip-path":"url(#clip-"+object.id+")"}:{})};
   if(object.type==="image")return common;
-  if(object.type==="text")return {...common,fill:object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
-  const fill=object.fillGradient?("url(#gradient-"+object.id+")"):(["polygon","star","compoundPath"].includes(object.type)?object.fill:
+  if(object.type==="text")return {...common,fill:object.fillPattern?("url(#pattern-"+object.id+")"):object.fillGradient?("url(#gradient-"+object.id+")"):object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
+  const fill=object.fillPattern?("url(#pattern-"+object.id+")"):object.fillGradient?("url(#gradient-"+object.id+")"):(["polygon","star","compoundPath"].includes(object.type)?object.fill:
     (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill));
   return {...common,fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":object.strokeLinejoin||"round","stroke-linecap":object.strokeLinecap||"round","fill-rule":object.fillRule||"nonzero","vector-effect":"non-scaling-stroke"};
 }
@@ -23,6 +23,8 @@ function gradientMarkup(object){
  const stops=(gradient.stops||[]).map(stop=>"<stop offset=\""+n(stop.offset)+"\" stop-color=\""+esc(stop.color)+"\" stop-opacity=\""+n(stop.opacity??1)+"\"/>").join("");
  return "<"+tag+" id=\""+esc(id)+"\""+attributes+">"+stops+"</"+tag+">";
 }
+function patternNodeMarkup(node){const allowed=new Set(["g","rect","circle","ellipse","line","path","polygon","polyline"]);if(!node||!allowed.has(node.tag))return "";return "<"+node.tag+attrs(node.attributes||{})+">"+(node.children||[]).map(patternNodeMarkup).join("")+"</"+node.tag+">";}
+function patternMarkup(object){const pattern=object.fillPattern;if(!pattern)return "";const allowed=["x","y","width","height","patternUnits","patternContentUnits","patternTransform","viewBox","preserveAspectRatio"],values={id:"pattern-"+object.id};for(const key of allowed)if(pattern.attributes?.[key]!==undefined)values[key]=pattern.attributes[key];return "<pattern"+attrs(values)+">"+(pattern.children||[]).map(patternNodeMarkup).join("")+"</pattern>";}
 function clipPathMarkup(object){
  const clip=object.clipPathData;if(!clip)return "";
  return "<clipPath id=\"clip-"+esc(object.id)+"\"><path d=\""+esc(clip.pathD)+"\" clip-rule=\""+esc(clip.clipRule||"nonzero")+"\"/></clipPath>";
@@ -47,7 +49,7 @@ export function serializeVectorDocumentToSvg(document){
   const layerMap=new Map(document.layers.map(layer=>[layer.id,layer]));
   const objects=[...document.objects].sort((a,b)=>document.layers.findIndex(layer=>layer.id===a.layerId)-document.layers.findIndex(layer=>layer.id===b.layerId));
   const visible=objects.filter(object=>object.visible!==false&&layerMap.get(object.layerId)?.visible!==false);
-  const definitions=visible.map(object=>gradientMarkup(object)+clipPathMarkup(object)).join("");
+  const definitions=visible.map(object=>gradientMarkup(object)+patternMarkup(object)+clipPathMarkup(object)).join("");
   const body=visible.map(geometryMarkup).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(document.width)}mm" height="${n(document.height)}mm" viewBox="0 0 ${n(document.width)} ${n(document.height)}">${definitions?"<defs>"+definitions+"</defs>":""}${body}</svg>`;
 }

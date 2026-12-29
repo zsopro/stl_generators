@@ -203,3 +203,19 @@ Még futott:
 - GitHub Pages build/deployment (run `52393302932`).
 
 A futó tesztek eredményét nem szabad sikeresnek tekinteni a lezárásukig. A Photo Restoration Studio workflow a friss pushok között nem indult el; a korábbi átadásban szereplő sikertelen PHR futás ezért még nem tekinthető újraellenőrzöttnek.
+
+
+## 15. SVG pattern paint – szerkeszthető import és SVG round-trip – 2026-12-29
+
+A Vector Document adatmodellje `fillPattern` paint-definíciót tárol. Az SVG-import feloldja a belső `<pattern>` hivatkozásokat. Támogatott részkészlet:
+- `patternUnits`: `objectBoundingBox` és `userSpaceOnUse`;
+- `patternContentUnits`: `objectBoundingBox` és `userSpaceOnUse`;
+- `x/y/width/height`, `patternTransform`, `viewBox`, `preserveAspectRatio`;
+- beágyazott `g`, `rect`, `circle`, `ellipse`, `line`, `path`, `polygon`, `polyline`;
+- a támogatott gyermekek alapvető geometriai és festési attribútumai, meglévő CSS-kaszkád mellett.
+
+A Vector Editor natív SVG `<pattern>` definícióként jeleníti meg a mintázatot; az SVG-export megőrzi a pattern definíciót és gyermekelemeit. Chromium elfogadási teszt ellenőrzi az importot, renderelést és export round-tripet.
+
+Korlátozások: külső erőforrások, összetett pattern-hivatkozási láncok, beágyazott gradient/pattern festések, filter/mask/clipPath a mintázat gyermekelemein és a teljes SVG pattern viewport/transform szabvány nem teljes körű. A 3D extrudáló adapter a mintázott objektumot szándékosan kihagyja, figyelmeztetéssel; nem exportál hamis egyszínű tömör testet.
+
+A Chromium elfogadási teszt a friss commit után futtatandó. Zöld CI eredményig a funkció implementáltnak, de még nem elfogadottnak tekintendő.

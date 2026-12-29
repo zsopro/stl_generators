@@ -162,3 +162,30 @@ test("SVG embedded CSS supports descendant, child, attribute and structural sele
  expect(result.objects[2].stroke).toBe("none");
  expect(result.warnings).toEqual([]);
 });
+
+test("SVG pattern fill survives editable import, editor rendering and SVG export",async({page})=>{
+ await page.goto("/laser-vector.html");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {render}=await import("/js/vector/renderer.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="30mm" viewBox="0 0 40 30"><defs><pattern id="dots" x="0" y="0" width=".25" height=".25" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox"><rect x="0" y="0" width=".12" height=".12" fill="#ff0000"/><circle cx=".18" cy=".18" r=".04" fill="#0000ff"/></pattern></defs><rect x="2" y="2" width="30" height="20" fill="url(#dots)" stroke="#111111"/></svg>';
+  const parsed=parseSvgToVectorObjects(svg);parsed.objects[0].id="v1";
+  const doc={version:9,width:parsed.width,height:parsed.height,layers:[{id:"l1",visible:true}],objects:parsed.objects};
+  const art=document.createElementNS("http://www.w3.org/2000/svg","g"),selection=document.createElementNS("http://www.w3.org/2000/svg","g");
+  render(doc,art,selection);
+  const exported=serializeVectorDocumentToSvg(doc),roundTrip=new DOMParser().parseFromString(exported,"image/svg+xml");
+  const pattern=art.querySelector("defs pattern"),painted=art.querySelector("rect");
+  return {warnings:parsed.warnings,fillPattern:parsed.objects[0].fillPattern,paint:painted?.getAttribute("fill"),patternUnits:pattern?.getAttribute("patternUnits"),
+   patternChildren:[...pattern?.children||[]].map(n=>n.localName),exportPattern:roundTrip.querySelector("pattern")?.getAttribute("id"),
+   exportChildren:[...roundTrip.querySelector("pattern")?.children||[]].map(n=>n.localName)};
+ });
+ expect(result.warnings).toEqual([]);
+ expect(result.fillPattern.attributes.patternUnits).toBe("objectBoundingBox");
+ expect(result.fillPattern.children.map(item=>item.tag)).toEqual(["rect","circle"]);
+ expect(result.paint).toBe("url(#pattern-v1)");
+ expect(result.patternUnits).toBe("objectBoundingBox");
+ expect(result.patternChildren).toEqual(["rect","circle"]);
+ expect(result.exportPattern).toBe("pattern-v1");
+ expect(result.exportChildren).toEqual(["rect","circle"]);
+});
