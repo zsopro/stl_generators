@@ -110,6 +110,9 @@ A Parametric 3D Studio oldalon:
 - [ ] Ellenőrizd az IndexedDB `assessment-feedback` tárolóját, a döntést, a megjegyzést és az assessment azonosítót.
 - [ ] IndexedDB tiltás vagy privát böngészőmód esetén a felület jelezze, hogy tartós mentés nem érhető el.
 - [ ] Blocked/incomplete eredménynél jelenjen meg a figyelmeztetés; pass eredménynél ne legyen téves riasztás.
+- [ ] A monitoring panelen helyes legyen a munkamenet PASS/warning/blocked/incomplete számláló.
+- [ ] Az utolsó öt tartós esemény időpontja, státusza, domainje és assessment ID-ja helyesen jelenjen meg.
+- [ ] IndexedDB olvasási hiba esetén a panel jelezze a problémát, és ne jelenítsen meg kitalált eseményt.
 
 ## E. AI Interpreter – csak telepített szerveren
 
