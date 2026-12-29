@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAssessmentResult } from "../quality_assessment_engine/core/assessmentResult.js";
-import { createIndexedDbAssessmentPersistence, createPersistentAssessmentMonitor } from "../quality_assessment_engine/core/assessmentPersistence.js";
+import { createIndexedDbAssessmentPersistence, createPersistentAssessmentMonitor, pruneOldestAssessmentRecords } from "../quality_assessment_engine/core/assessmentPersistence.js";
 
 const assessment = status => createAssessmentResult({
   assessmentId: "persist-test-" + status,
@@ -56,4 +56,15 @@ test("IndexedDB persistence validates bounded retention limits", () => {
   assert.throws(() => createIndexedDbAssessmentPersistence({ indexedDB, maxEventRecords: 0 }), /maxEventRecords/);
   assert.throws(() => createIndexedDbAssessmentPersistence({ indexedDB, maxFeedbackRecords: 100001 }), /maxFeedbackRecords/);
   assert.doesNotThrow(() => createIndexedDbAssessmentPersistence({ indexedDB, maxEventRecords: 20, maxFeedbackRecords: 30 }));
+});
+
+
+test("IndexedDB retention removes only the oldest excess records", () => {
+  const deleted = [];
+  const store = { delete(key) { deleted.push(key); } };
+  assert.equal(pruneOldestAssessmentRecords(store, [11, 12, 13, 14, 15], 3), 2);
+  assert.deepEqual(deleted, [11, 12]);
+  deleted.length = 0;
+  assert.equal(pruneOldestAssessmentRecords(store, [21, 22], 3), 0);
+  assert.deepEqual(deleted, []);
 });
