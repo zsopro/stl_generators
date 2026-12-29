@@ -33,3 +33,11 @@ test("exports cubic Bézier segments as real degree-three SPLINE entities",()=>{
  assert.match(out.content,/0\nSPLINE\n/);assert.match(out.content,/71\n3\n/);assert.match(out.content,/72\n8\n/);
  assert.equal(out.validation.valid,true);assert.equal(out.validation.physicalSizePreserved,true);
 });
+
+test("blocks pattern-filled SVG objects instead of exporting a misleading solid HATCH",()=>{
+ const source={widthMm:10,heightMm:10,objectCount:1,
+  warningDetails:[{code:"SVG_PATTERN_UNSUPPORTED",element:"polygon",message:"SVG pattern kitöltés nem őrizhető meg DXF-ben."}],
+  reviewWarnings:[],
+  objects:[{type:"polygon",closed:true,fill:"#000000",fillPattern:{attributes:{width:".25",height:".25"},children:[]},points:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}]};
+ assert.throws(()=>convertVectorAnalysisToDxf(source),error=>error.code==="DXF_PREFLIGHT_FAILED"&&error.issues.some(issue=>issue.code==="SVG_PATTERN_UNSUPPORTED"));
+});
