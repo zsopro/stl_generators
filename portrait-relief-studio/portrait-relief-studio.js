@@ -412,6 +412,7 @@ async function render({ useWorker = true } = {}) {
     sourceCanvas.width=preparedImage.width; sourceCanvas.height=preparedImage.height;
     sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
     if ($("maskEnabled").checked) renderMaskOverlay(preparedImage);
+    renderManualProtectionOverlay();
     drawRoiOverlay();
     depthCanvas.width=depthMap.width; depthCanvas.height=depthMap.height;
     depthCtx.putImageData(new ImageData(new Uint8ClampedArray(depthMap.imageData.data),depthMap.width,depthMap.height),0,0);
@@ -530,6 +531,7 @@ function paintManualProtection(point) {
 }
 function renderManualProtectionOverlay() {
   if(!preparedImage||!state.manualProtectionMask)return;
+  sourceCtx.putImageData(new ImageData(new Uint8ClampedArray(preparedImage.data),preparedImage.width,preparedImage.height),0,0);
   const image=sourceCtx.getImageData(0,0,preparedImage.width,preparedImage.height);
   for(let p=0;p<state.manualProtectionMask.length;p++)if(state.manualProtectionMask[p]>0){const i=p*4;image.data[i]=Math.round(image.data[i]*.55+60*.45);image.data[i+1]=Math.round(image.data[i+1]*.55+190*.45);image.data[i+2]=Math.round(image.data[i+2]*.55+255*.45);}
   sourceCtx.putImageData(image,0,0);
