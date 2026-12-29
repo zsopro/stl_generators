@@ -24,7 +24,9 @@ export function paintPortraitProtectionStroke(mask,width,height,points,options={
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) {
       const d=Math.hypot(x-cx,y-cy); if(d>radius) continue;
       const t=1-d/radius, falloff=hardness+(1-hardness)*t;
-      const amount=strength*falloff, index=y*width+x, before=mask[index];
+      // Erasing is intentionally coverage-based: a full-strength erase clears
+      // the complete protected footprint, while protect strokes retain soft falloff.
+      const amount=strength*(mode==="erase"?1:falloff), index=y*width+x, before=mask[index];
       const after=Math.round(before+(target-before)*amount);
       if(after!==before) {if(!changed.has(index)) changed.set(index,before);mask[index]=after;}
     }
