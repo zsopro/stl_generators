@@ -125,3 +125,37 @@ portrait-relief-studio/
 - M10 tesztek: `tests/vector-to-compound-profile.test.js`; a részletes mérföldkőleírás a `M07 Vector Engine.md` végén található.
 
 | `core/portraitReferenceOptimizer.js` | M10 referenciaalapú automatikus portréminőség-elemzés, részletvédő térkép és beállításajánló |
+
+
+## 2026-12-29 – M10.3–M10.8 fejlesztési bővítés
+
+### Új core modulok
+| Útvonal | Felelősség |
+|---|---|
+| `core/portraitFaceLandmarkDetector.js` | Klasszikus CV-alapú arcjelölt és szem/orr/száj landmark becslés; konfidencia és visszautasítás |
+| `core/portraitManualProtection.js` | Visszafordítható lokális részletvédő/törlő ecset, delta-alapú Undo/Redo |
+| `core/portraitSkinSmoothing.js` | YCbCr bőrmaszk és adaptív, élvédő bőrfelület-simítás |
+| `core/portraitDetailMetrics.js` | Eredeti/feldolgozott kép kontraszt-, él-, finomrészlet- és RMSE összehasonlítása |
+| `core/portraitCalibrationCorpus.js` | Golden Corpus séma, kép-ujjlenyomat, próbálkozásnapló, JSON import/export, igazolt sikeres beállítások visszakeresése |
+
+### UI és feldolgozási integráció
+- `portrait-relief-studio.js`: M10.3 arcpont-becslés, kézi landmark-áthelyezés, védőecset, bőrsimítás, minőségmérők és kalibrációs folyamat.
+- `index.html`: új M10 vezérlők és Golden Corpus panel.
+- `core/portraitImageWorker.js` és `core/portraitImageWorkerClient.js`: bőrsimítás Worker és főszálas fallback útvonalon; automatikus és kézi védőmaszk továbbítása.
+- `core/portraitImageEngine.js`: bőrsimítás és kézi védelmi állapot.
+
+### Új tesztek
+- `tests/portrait-face-landmark-detector.test.js`
+- `tests/portrait-manual-protection.test.js`
+- `tests/portrait-skin-smoothing.test.js`
+- `tests/portrait-detail-metrics.test.js`
+- `tests/portrait-calibration-corpus.test.js`
+- `tests/browser/portrait-relief-studio-acceptance.spec.js`: M10.3–M10.8 böngészős integrációs lefedettség.
+- `tests/image-relief-asset-builder.test.js`: 64×64 színes relief mesh zártság és élirány ellenőrzés.
+
+### Státusz és korlátok
+- M10.3 jelenlegi algoritmusa klasszikus bőrszín/geometria/kontraszt heurisztika; nem validált, univerzális arcfelismerő vagy biometrikus landmark-detektor.
+- M10.4 négy alap landmark kézi áthelyezését és részletvédő ecsetet biztosít; pont hozzáadás/törlés és teljes anatómiai arckorrekció még hiányzik.
+- M10.7–M10.8 infrastruktúra rendelkezésre áll, de a hiteles Golden Corpus referencia-képek és szakértőileg ellenőrzött kalibrációs eredmények feltöltése/ellenőrzése még hátra van.
+- A dedikált Portrait CI-t frissítettük, hogy az új M10 unit teszteket is futtassa.
+- M14 korábban dokumentált hibái: SVG compound extrusion degenerált Manifold háromszögek, SVG import emiatt nem hoz létre objektumokat, színes portré 3MF élirány-validáció, M12 pontválasztó túl széles P5/P50–P53 illesztése. A P5/P6 teszt-szelektor pontosítva; a többi javítás CI-igazolása függőben van.
