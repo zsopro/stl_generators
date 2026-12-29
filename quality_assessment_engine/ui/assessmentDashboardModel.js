@@ -7,11 +7,14 @@ export function buildAssessmentDashboardModel(assessment, interpretation = null)
   }
   const interpretationValidation = interpretation ? validateAssessmentInterpretation(interpretation, assessment) : { valid: false };
   const safeInterpretation = interpretationValidation.valid && interpretation.assessmentId === assessment.assessmentId ? interpretation : null;
+  const scoreIsValid = assessment.scoreStatus === "calculated" &&
+    Number.isFinite(assessment.score) && assessment.score >= 0 && assessment.score <= 100 &&
+    assessment.coverage?.complete === true && assessment.scoring && typeof assessment.scoring === "object";
   const findingsBySeverity = Object.fromEntries(SEVERITY_ORDER.map(level => [level, []]));
   for (const finding of assessment.findings) (findingsBySeverity[finding.severity] ?? findingsBySeverity.unknown).push(finding);
   return Object.freeze({
     assessmentId: assessment.assessmentId, domain: assessment.domain, profile: assessment.profile,
-    status: assessment.status, score: null, scoreStatus: "not-calculated",
+    status: assessment.status, score: scoreIsValid ? assessment.score : null, scoreStatus: scoreIsValid ? "calculated" : "not-calculated",
     coverage: Object.freeze({ ...assessment.coverage }),
     findingsBySeverity: Object.freeze(Object.fromEntries(SEVERITY_ORDER.map(level => [level, Object.freeze([...findingsBySeverity[level]])]))),
     findingCounts: Object.freeze(Object.fromEntries(SEVERITY_ORDER.map(level => [level, findingsBySeverity[level].length]))),
