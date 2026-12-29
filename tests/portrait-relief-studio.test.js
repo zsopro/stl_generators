@@ -167,6 +167,20 @@ test("M1 worker client falls back to deterministic main-thread processing",async
   assert.equal(result.result.depthMap.depth.length,16);
 });
 
+test("M10.4 manual protection mask blocks adaptive skin smoothing in main-thread fallback",async()=>{
+  const width=20,height=20,data=new Uint8ClampedArray(width*height*4);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const i=(y*width+x)*4,offset=(x+y)%2?18:-18;
+    data[i]=190+offset;data[i+1]=132+offset;data[i+2]=100+offset;data[i+3]=255;
+  }
+  const image={width,height,data},manualMask=new Uint8Array(width*height).fill(255);
+  const protectedRun=await runPortraitImagePipeline(image,{skinSmoothing:100},{manualProtectionMask:manualMask},{useWorker:false});
+  const normalRun=await runPortraitImagePipeline(image,{skinSmoothing:100},{},{useWorker:false});
+  assert.deepEqual(protectedRun.result.prepared.data,data);
+  assert.notDeepEqual(normalRun.result.prepared.data,data);
+  assert.equal(protectedRun.workerUsed,false);
+});
+
 test("M1 medium portrait raster performance smoke test",()=>{
   const width=1024,height=768,data=new Uint8ClampedArray(width*height*4);
   for(let p=0;p<width*height;p++){
