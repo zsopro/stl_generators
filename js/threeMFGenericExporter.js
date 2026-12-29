@@ -26,7 +26,7 @@ export async function exportGenericAssetTo3MF(asset,{filename=`${safeName(asset.
       if(!Number.isInteger(materialId))throw new Error(`3MF: érvénytelen anyaghivatkozás a(z) ${mesh.name||mi+1} meshben.`);
       triangles.push({v:ids,pid:materialId});
     }
-    const objectId=mi+1;
+    const objectId=3+mi; // Resource ID 2 is reserved for the base-material palette.
     const vertexXml=vertices.map(p=>`<vertex x="${p[0].toFixed(6)}" y="${p[1].toFixed(6)}" z="${p[2].toFixed(6)}"/>`).join("");
     const triangleXml=triangles.map(t=>`<triangle v1="${t.v[0]}" v2="${t.v[1]}" v3="${t.v[2]}" pid="${paletteId}" p1="${t.pid}"/>`).join("");
     objects.push(`<object id="${objectId}" name="${xml(mesh.name||("Mesh "+objectId))}" type="model" pid="${paletteId}"><mesh><vertices>${vertexXml}</vertices><triangles>${triangleXml}</triangles></mesh></object>`);
