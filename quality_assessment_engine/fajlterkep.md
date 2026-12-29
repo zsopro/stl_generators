@@ -264,3 +264,11 @@ A teszt bekerült a `npm run test:qae` parancsba. Ez az S1 alapozó része, nem 
 - `core/assessmentOrchestrator.js`: adapteralapú kérés, kalibrált pontozás és opcionális monitoring integrálva.
 - `ui/assessmentDashboardModel.js`: általános dashboard modell és biztonságos DOM-renderer.
 - `core/assessmentFeedback.js`: visszajelzési rekord ellenőrzése a persistence határán.
+
+
+## 9. 2026-12-29 audit és lezárási dokumentumok
+
+- `qae_2026-12-29_audit.md` – a QAE teljes branch-forráskód auditja, M06–M09 adapterleltár, AI Interpreter biztonsági megállapítások, CI/kalibráció/M13/M14 állapot és nyitott lezárási kapuk.
+- `lezaro_teszteloi_lista.md` – kibővítve az AI Interpreter deployment hitelesítési, jogosultsági, rate-limit és request-size elfogadási kapuival.
+- `README.md` – dokumentálja a dashboard score megjelenítésének fail-closed szabályát.
+- `modositasi_naplo.md` – rögzíti a 2026-12-29 branch auditot, a dashboard score javítást és a még nem igazolt CI/UAT állapotot.
