@@ -169,16 +169,20 @@ test("SVG pattern fill survives editable import, editor rendering and SVG export
   const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
   const {render}=await import("/js/vector/renderer.js");
   const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const {analyzeSvgForDxf,convertVectorAnalysisToDxf}=await import("/js/conversion/svgToDxf.js");
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="30mm" viewBox="0 0 40 30"><defs><pattern id="dots" x="0" y="0" width=".25" height=".25" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox"><rect x="0" y="0" width=".12" height=".12" fill="#ff0000"/><circle cx=".18" cy=".18" r=".04" fill="#0000ff"/></pattern></defs><rect x="2" y="2" width="30" height="20" fill="url(#dots)" stroke="#111111"/></svg>';
   const parsed=parseSvgToVectorObjects(svg);parsed.objects[0].id="v1";
   const doc={version:9,width:parsed.width,height:parsed.height,layers:[{id:"l1",visible:true}],objects:parsed.objects};
   const art=document.createElementNS("http://www.w3.org/2000/svg","g"),selection=document.createElementNS("http://www.w3.org/2000/svg","g");
   render(doc,art,selection);
   const exported=serializeVectorDocumentToSvg(doc),roundTrip=new DOMParser().parseFromString(exported,"image/svg+xml");
+  const dxfAnalysis=analyzeSvgForDxf(svg);let dxfErrorCode=null;
+  try{convertVectorAnalysisToDxf(dxfAnalysis);}catch(error){dxfErrorCode=error.code;}
   const pattern=art.querySelector("defs pattern"),painted=art.lastElementChild;
   return {warnings:parsed.warnings,fillPattern:parsed.objects[0].fillPattern,paint:painted?.getAttribute("fill"),patternUnits:pattern?.getAttribute("patternUnits"),
    patternChildren:[...pattern?.children||[]].map(n=>n.localName),exportPattern:roundTrip.querySelector("pattern")?.getAttribute("id"),
-   exportChildren:[...roundTrip.querySelector("pattern")?.children||[]].map(n=>n.localName)};
+   exportChildren:[...roundTrip.querySelector("pattern")?.children||[]].map(n=>n.localName),
+   dxfPatternWarning:dxfAnalysis.warningDetails.some(item=>item.code==="SVG_PATTERN_UNSUPPORTED"),dxfErrorCode};
  });
  expect(result.warnings).toEqual([]);
  expect(result.fillPattern.attributes.patternUnits).toBe("objectBoundingBox");
@@ -188,4 +192,6 @@ test("SVG pattern fill survives editable import, editor rendering and SVG export
  expect(result.patternChildren).toEqual(["rect","circle"]);
  expect(result.exportPattern).toBe("pattern-v1");
  expect(result.exportChildren).toEqual(["rect","circle"]);
+ expect(result.dxfPatternWarning).toBe(true);
+ expect(result.dxfErrorCode).toBe("DXF_PREFLIGHT_FAILED");
 });
