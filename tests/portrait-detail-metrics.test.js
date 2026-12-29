@@ -18,3 +18,8 @@ test("M10.6: validates dimensions and masks",()=>{
  assert.throws(()=>comparePortraitProcessing(image(),image(1),{regionMask:new Uint8Array(3)}),TypeError);
  assert.throws(()=>comparePortraitProcessing(image(),{...image(),width:11}),RangeError);
 });
+test("M10.6: dimension mismatch takes precedence over a stale pixel buffer",()=>{
+ const a=image(),b={...image(),width:11};
+ assert.throws(()=>comparePortraitProcessing(a,b),RangeError);
+ assert.throws(()=>comparePortraitProcessing(a,{...image(),data:new Uint8Array(8)}),TypeError);
+});
