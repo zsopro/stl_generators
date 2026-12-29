@@ -85,6 +85,13 @@ test("M10.3–M10.5 face analysis, manual protection and skin smoothing integrat
   await expect(page.locator("#detectPortraitFeatures")).toBeEnabled();
   await page.locator("#detectPortraitFeatures").click();
   await expect(page.locator("#faceDetectionSummary")).toContainText("classical-cv-heuristic");
+  await page.locator("#faceCorrectionEnabled").check();
+  await page.locator("#faceLandmarkTarget").selectOption("nose");
+  const faceCanvas = page.locator("#sourceCanvas");
+  const faceRect = await faceCanvas.boundingBox();
+  await page.mouse.click(faceRect.x + faceRect.width * 0.52, faceRect.y + faceRect.height * 0.56);
+  await expect(page.locator("#undoBtn")).toBeEnabled();
+  await page.locator("#undoBtn").click();
 
   await page.locator("#skinSmoothing").evaluate(node => {
     node.value = "45";
