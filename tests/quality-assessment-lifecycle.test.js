@@ -52,6 +52,25 @@ test("S10 dashboard distinguishes status, findings, coverage and uncalculated sc
  assert.equal(model.coverage.complete,true);
 });
 
+test("S10 dashboard exposes only a validated calculated score with complete coverage",()=>{
+ const calibrated=createAssessmentResult({
+  domain:"geometry.mesh",profileId:"mesh.calibrated",status:"pass",score:87,
+  scoreStatus:"calculated",scoring:{baseScore:100,penalty:13},
+  coverage:{complete:true,performed:["topology"]}
+ });
+ const model=buildAssessmentDashboardModel(calibrated);
+ assert.equal(model.score,87);
+ assert.equal(model.scoreStatus,"calculated");
+ const incomplete=createAssessmentResult({
+  domain:"geometry.mesh",profileId:"mesh.calibrated",status:"incomplete",score:87,
+  scoreStatus:"calculated",scoring:{baseScore:100,penalty:13},
+  coverage:{complete:false,performed:["topology"],skipped:["wall-thickness"]}
+ });
+ const guarded=buildAssessmentDashboardModel(incomplete);
+ assert.equal(guarded.score,null);
+ assert.equal(guarded.scoreStatus,"not-calculated");
+});
+
 test("S11 monitor aggregates bounded events without external telemetry",()=>{
  const monitor=createAssessmentMonitor({maxEvents:2});
  monitor.record(assessment());
