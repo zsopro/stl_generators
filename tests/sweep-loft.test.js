@@ -173,3 +173,31 @@ test("M13 sweep accepts spatially separated non-adjacent path segments",()=>{
   assert.equal(mesh.validation.valid,true);
   assert.equal(mesh.pathPointCount,path.length);
 });
+
+test("M13 sweep preserves an internal hole through a straight 3D path",()=>{
+ const mesh=buildSweepMesh(withHole(),[[0,0,0],[0,0,5]]);
+ assert.equal(mesh.validation.valid,true);
+ assert.ok(Math.abs(mesh.volumeMm3-160)<1e-4);
+ assert.equal(validateClosedTriangleMesh(mesh).valid,true);
+});
+
+test("M13 sweep preserves multiple independent outer contours and their assigned holes",()=>{
+ const profile={rings:[
+  {id:"outer-left",role:"outer",points:[[-6,-2],[-2,-2],[-2,2],[-6,2]]},
+  {id:"outer-right",role:"outer",points:[[2,-2],[6,-2],[6,2],[2,2]]},
+  {id:"hole-left",role:"hole",parentRingId:"outer-left",points:[[-5,-1],[-5,1],[-3,1],[-3,-1]]},
+  {id:"hole-right",role:"hole",parentRingId:"outer-right",points:[[3,-1],[3,1],[5,1],[5,-1]]}
+ ]};
+ const mesh=buildSweepMesh(profile,[[0,0,0],[0,0,8]]);
+ assert.equal(mesh.validation.valid,true);
+ assert.ok(Math.abs(mesh.volumeMm3-192)<1e-4);
+ assert.equal(validateClosedTriangleMesh(mesh).valid,true);
+});
+
+test("M13 sweep rejects intersecting or nested independent outer contours",()=>{
+ const invalid={rings:[
+  {id:"outer-a",role:"outer",points:[[0,0],[4,0],[4,4],[0,4]]},
+  {id:"outer-b",role:"outer",points:[[2,2],[6,2],[6,6],[2,6]]}
+ ]};
+ assert.throws(()=>buildSweepMesh(invalid,[[0,0,0],[0,0,5]]),/independent outer contours/);
+});
