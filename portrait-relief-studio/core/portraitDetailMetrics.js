@@ -4,9 +4,12 @@
  */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lum=(d,i)=>.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
-function validate(image,label){
+function validateShape(image,label){
  if(!image||!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width<1||image.height<1||
- !ArrayBuffer.isView(image.data)||image.data.length!==image.width*image.height*4)throw new TypeError("Érvénytelen "+label+" RGBA kép.");
+ !ArrayBuffer.isView(image.data))throw new TypeError("Érvénytelen "+label+" RGBA kép.");
+}
+function validatePixels(image,label){
+ if(image.data.length!==image.width*image.height*4)throw new TypeError("Érvénytelen "+label+" RGBA képpuffer méret.");
 }
 function gradient(values,w,h,x,y){
  const at=(px,py)=>values[Math.max(0,Math.min(h-1,py))*w+Math.max(0,Math.min(w-1,px))];
@@ -15,8 +18,9 @@ function gradient(values,w,h,x,y){
  return Math.hypot(gx,gy)/4;
 }
 export function comparePortraitProcessing(reference,processed,options={}){
- validate(reference,"referencia");validate(processed,"feldolgozott");
+ validateShape(reference,"referencia");validateShape(processed,"feldolgozott");
  if(reference.width!==processed.width||reference.height!==processed.height)throw new RangeError("Az összehasonlított képek mérete eltér.");
+ validatePixels(reference,"referencia");validatePixels(processed,"feldolgozott");
  const {width,height}=reference,n=width*height,mask=options.regionMask;
  if(mask&&mask.length!==n)throw new TypeError("A régiómaszk mérete nem egyezik a képpel.");
  const a=new Float32Array(n),b=new Float32Array(n);
