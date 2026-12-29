@@ -266,3 +266,9 @@ M10 – Portré referencia-minőségű automatikus finomhangolás
 - Következő M10 alfeladat: arcpontok/arcmaszk alapú részletvédelem (szem, szemöldök, orr, száj), kézi korrekciós lehetőséggel és színes/szürke tesztkészlettel.
 - A Vector Engine meglévő M10 profilkonverziós mérföldköve változatlan; ez a Portré Relief Studio saját M10 munkacsomagja.
 \n\n### M10.2 – Képi részletvédelem\n\n- Új `buildPortraitFeatureProtectionMap()` Sobel-gradiens alapú, kompakt Uint8 részletvédő térképet készít a betöltött színes vagy szürkeárnyalatos képből.\n- A térkép a nagy kontrasztú éleknél csökkenti a mélységsimítást és védi a karakteres kontúrokat a tüskeszűrőtől. Ez általános élvédelem, nem szem-/száj-felismerés vagy anatómiai arcpont-detektálás.\n- Új „Képi részletek védelme” vezérlő; az automatikus referencia-profil 82%-os védelmi szintet alkalmaz.\n- A részletvédő térkép a projektállapotban menthető, Undo/Redo-kompatibilis; képforgatás/kivágás után a rendszer újraszámolja a képkivágásra.\n- Worker feldolgozás a meglévő pipeline-on keresztül, külön új feldolgozó motor nélkül.\n
+
+## 2026-12-29 regressziós javítások
+- A portré-részletmérő előbb ellenőrzi a referencia és feldolgozott kép dimenzióinak egyezését, és csak ezután a képpuffer pontos RGBA hosszát. Így a méreteltérés RangeError, a hibás puffer TypeError.
+- A kézi védőmaszk radírja teljes erősségnél a teljes ecsetlenyomatot törli; részleges erősségnél az érintett védelmi értéket egyenletesen csökkenti. Az undo/redo delta-visszaállítás byte-pontos marad.
+- A két regressziós esethez új automatizált tesztek kerültek a portrait-detail-metrics és portrait-manual-protection tesztcsomagba.
+- A CI-futások a javítások után még várakoznak; zöld eredményig a javítások automatizált elfogadása függőben van.
