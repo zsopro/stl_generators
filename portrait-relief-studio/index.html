@@ -117,6 +117,9 @@ initializePlatformHeader("parametric3d");
         <div class="prs-control"><label for="skinSmoothing">Adaptív bőrfelület-simítás <output id="skinSmoothingValue">0%</output></label><input id="skinSmoothing" type="range" min="0" max="100" value="0"></div>
         <p class="prs-hint">A bőrszegmentálás klasszikus YCbCr-színtérben történik. A simítás csak a bőrmaszkban dolgozik; a kontrasztos élek és a kézzel védett részek kimaradnak.</p>
         <div class="prs-button-row"><button id="detectPortraitFeatures" type="button" disabled>Arcjelöltek és arcpontok becslése</button></div>
+        <label class="prs-check"><input id="faceCorrectionEnabled" type="checkbox"> Kézi arcpont-korrekció aktiválása</label>
+        <label class="prs-control" for="faceLandmarkTarget">Módosítandó arcpont<select id="faceLandmarkTarget"><option value="leftEye">Bal szem</option><option value="rightEye">Jobb szem</option><option value="nose">Orr</option><option value="mouth">Száj</option></select></label>
+        <p class="prs-hint">Aktiválás után kattints a képen a kiválasztott arcpont új helyére. A korrekció a projektben mentődik, és visszavonható.</p>
         <p id="faceDetectionSummary" class="prs-statusline" role="status">A becslés a kép betöltése után indítható. A landmarkok heurisztikusak, nem biometrikus vagy orvosi pontosságúak.</p>
         <p id="detailMetricsSummary" class="prs-statusline" role="status">A részletmegőrzési mérőszámok a kép feldolgozása után jelennek meg.</p>
         <label class="prs-check"><input id="manualProtectionEnabled" type="checkbox"> Kézi részletvédő ecset aktiválása</label>
