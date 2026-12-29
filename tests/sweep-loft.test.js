@@ -150,3 +150,17 @@ test("M13 loft rejects missing or mismatched parent contour identities",()=>{
   const invalid=structuredClone(first);invalid.rings[1].parentRingId="missing";
   assert.throws(()=>buildLoftMesh([invalid,{...invalid,position:[0,0,5]}]),/existing outer ring/);
 });
+
+test("M13 sweep rejects non-adjacent 3D path segments that cross or touch",()=>{
+  const crossing=[[0,0,0],[10,10,0],[0,10,0],[10,0,0]];
+  const touching=[[0,0,0],[4,0,0],[4,4,0],[0,0,0]];
+  assert.throws(()=>buildSweepMesh(square(),crossing),/self-intersects or touches/);
+  assert.throws(()=>buildSweepMesh(square(),touching),/self-intersects or touches/);
+});
+
+test("M13 sweep accepts spatially separated non-adjacent path segments",()=>{
+  const path=[[0,0,0],[0,0,5],[5,0,10],[5,5,15],[10,5,20]];
+  const mesh=buildSweepMesh(square(0.5),path);
+  assert.equal(mesh.validation.valid,true);
+  assert.equal(mesh.pathPointCount,path.length);
+});
