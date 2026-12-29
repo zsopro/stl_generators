@@ -19,6 +19,7 @@ import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapte
 import { PORTRAIT_SCORE_PROFILE } from "./core/portraitQualityScoringProfile.js";
 import { exportGenericAsset } from "../js/exportManager.js";
 import { validateThreeMFBlob } from "../js/threeMFValidator.js";
+import { validateClosedTriangleMesh } from "../js/parametric3d/geometryValidation.js";
 
 const $ = id => document.getElementById(id);
 const fileInput = $("portraitFile");
@@ -283,6 +284,7 @@ async function generatePortrait3DPreview(){
   for(const item of assessment.findings){const li=document.createElement("li");li.textContent="["+item.severity+"] "+item.message;findingList.append(li);}
   $("qualityCoverage").textContent="Elvégzett: "+assessment.coverage.performed.join(", ")+". Nem támogatott: "+assessment.coverage.unsupported.join(", ")+".";
   const asset=createPortraitViewportAsset({reliefMesh,colorReliefAsset,frameMesh:frameMeshes.frameMesh,frameProfileMesh:frameMeshes.profileMesh});
+  for(const [index,mesh] of asset.meshes.entries())validateClosedTriangleMesh(mesh);
   if(!portraitViewport)portraitViewport=new PortraitViewportAdapter($("portrait3DViewport"));
   await portraitViewport.update(asset);
   if(generationToken!==previewGenerationToken)return;
