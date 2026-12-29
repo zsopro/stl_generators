@@ -1,5 +1,6 @@
 import { prepareImage } from "./portraitImageEngine.js";
 import { buildAdvancedDepthMap } from "./portraitDepthEngine.js";
+import { buildPortraitSkinMask, smoothPortraitSkin } from "./portraitSkinSmoothing.js";
 
 let activeWorker = null;
 let activeReject = null;
@@ -21,7 +22,16 @@ export function cancelPortraitProcessing() {
 
 function runMainThread(image, imageSettings, depthSettings, requestId) {
   const started = globalThis.performance?.now?.() ?? Date.now();
-  const prepared = prepareImage(image, imageSettings);
+  let prepared = prepareImage(image, imageSettings);
+  if (Number(imageSettings?.skinSmoothing) > 0) {
+    const skinMask = buildPortraitSkinMask(prepared);
+    const smoothed = smoothPortraitSkin(prepared, {
+      skinMask, strength: imageSettings.skinSmoothing,
+      featureProtectionMap: depthSettings?.featureProtectionMap,
+      manualProtectionMask: depthSettings?.manualProtectionMask
+    });
+    prepared = { width: prepared.width, height: prepared.height, data: smoothed.data };
+  }
   const depthMap = buildAdvancedDepthMap(prepared, depthSettings);
   return Promise.resolve({
     result: { prepared, depthMap },
@@ -49,6 +59,8 @@ export function runPortraitImagePipeline(image, imageSettings = {}, depthSetting
     const started = globalThis.performance?.now?.() ?? Date.now();
     const imageData = new Uint8ClampedArray(image.data);
     const mask = depthSettings.backgroundMask ? new Uint8Array(depthSettings.backgroundMask) : null;
+    const featureMap = depthSettings.featureProtectionMap ? new Uint8Array(depthSettings.featureProtectionMap) : null;
+    const manualMask = depthSettings.manualProtectionMask ? new Uint8Array(depthSettings.manualProtectionMask) : null;
     const payload = {
       requestId,
       image: { width: image.width, height: image.height, data: imageData },
@@ -57,12 +69,14 @@ export function runPortraitImagePipeline(image, imageSettings = {}, depthSetting
         gamma:imageSettings.gamma, localContrast:imageSettings.localContrast,
         noiseReduction:imageSettings.noiseReduction,
         toneShadows:imageSettings.toneShadows, toneMidtones:imageSettings.toneMidtones,
-        toneHighlights:imageSettings.toneHighlights
+        toneHighlights:imageSettings.toneHighlights, skinSmoothing:imageSettings.skinSmoothing
       },
-      depthSettings: { ...depthSettings, backgroundMask: mask }
+      depthSettings: { ...depthSettings, backgroundMask: mask, featureProtectionMap: featureMap, manualProtectionMask: manualMask }
     };
     const transfer = [imageData.buffer];
     if (mask) transfer.push(mask.buffer);
+    if (featureMap) transfer.push(featureMap.buffer);
+    if (manualMask) transfer.push(manualMask.buffer);
     const finish = () => {
       if (activeWorker === worker) activeWorker = null;
       if (activeReject === reject) activeReject = null;
