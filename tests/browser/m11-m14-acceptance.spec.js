@@ -1132,3 +1132,27 @@ test("M12 browser Sketch exposes and solves polygon-circle radius dimensions",as
  await expect(page.locator("#objectCount")).toHaveText("1");
  expect(pageErrors).toEqual([]);
 });
+
+test("M13 browser Sweep blocks a self-intersecting 3D centerline before scene insertion",async({page})=>{
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.addInitScript(handoff=>{if(!sessionStorage.getItem("stlGenerators.vectorStudioHandoff.v1"))sessionStorage.setItem("stlGenerators.vectorStudioHandoff.v1",JSON.stringify(handoff));},profileHandoff());
+ await page.goto("/parametric-3d-studio.html");
+ await expect(page.locator("#parametricViewport canvas")).toBeVisible({timeout:60000});
+ await page.locator("#vectorSweepBtn").click();
+ await expect(page.locator("#m13EditorDialog")).toBeVisible();
+ const canvas=page.locator("#m13PathCanvas"),bounds=await canvas.boundingBox();
+ await page.locator("#m13AddPathPoint").click();
+ for(const [x,y] of [[.458,.542],[.542,.458],[.458,.458],[.542,.542]])
+  await page.mouse.click(bounds.x+bounds.width*x,bounds.y+bounds.height*y);
+ await expect(page.locator("#m13PathPoints .m13-point-row")).toHaveCount(4);
+ const zInputs=page.locator("#m13PathPoints input");
+ for(const index of [2,5,8,11]){
+  await zInputs.nth(index).fill("0");
+  await zInputs.nth(index).evaluate(node=>node.dispatchEvent(new Event("change",{bubbles:true})));
+ }
+ await page.locator("#m13EditorSave").click();
+ await expect(page.locator("#m13EditorStatus")).toContainText("self-intersects or touches");
+ await expect(page.locator("#m13EditorDialog")).toBeVisible();
+ await expect(page.locator("#objectCount")).toHaveText("0");
+ expect(pageErrors).toEqual([]);
+});
