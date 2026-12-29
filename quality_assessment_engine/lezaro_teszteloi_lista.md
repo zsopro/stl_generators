@@ -103,6 +103,8 @@ A Parametric 3D Studio oldalon:
 - [ ] Futtass hiányos/hibás bemenettel vizsgálatot; jelenjen meg a figyelmeztetés.
 - [ ] Ellenőrizd, hogy az esemény a böngésző IndexedDB `stl-generators-qae` adatbázisának `assessment-events` tárolójába kerül.
 - [ ] Frissítsd az oldalt; a korábbi események maradjanak meg.
+- [ ] Teszteld, hogy a megőrzési limit feletti új eseményeknél a legrégebbi rekordok törlődnek, és az új esemény megmarad.
+- [ ] Ellenőrizd, hogy a feedback store saját limitje független az event store limitjétől.
 - [ ] Nyomj AI értelmezést konfigurált szerveren; csak valódi választ tekints sikernek.
 - [ ] Próbáld ki az **Elfogadom**, **Módosítást igényel**, **Elutasítom** visszajelzéseket.
 - [ ] Ellenőrizd az IndexedDB `assessment-feedback` tárolóját, a döntést, a megjegyzést és az assessment azonosítót.
