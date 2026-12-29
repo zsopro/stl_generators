@@ -459,6 +459,7 @@ async function loadSource(blob,name) {
   $("detectPortraitFeatures").disabled=false;
   syncControls(); updateHistoryButtons(); await render();
 }
+$("manualProtectionStrength").addEventListener("input",()=>{$("manualProtectionStrengthValue").textContent=$("manualProtectionStrength").value+"%";});
 $("detectPortraitFeatures").addEventListener("click",()=>{
   if(!rawImage)return;
   try {
@@ -578,7 +579,7 @@ function canvasPoint(event,canvas) {
 }
 function paintManualProtection(point) {
   const mode=$("manualProtectionMode").value;
-  paintPortraitProtectionStroke(state.manualProtectionMask,preparedImage.width,preparedImage.height,[point],{radius:Number($("maskBrush").value),strength:1,hardness:.72,mode});
+  paintPortraitProtectionStroke(state.manualProtectionMask,preparedImage.width,preparedImage.height,[point],{radius:Number($("maskBrush").value),strength:Number($("manualProtectionStrength").value)/100,hardness:.72,mode});
   renderManualProtectionOverlay();
 }
 function renderManualProtectionOverlay() {
