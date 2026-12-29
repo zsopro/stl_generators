@@ -84,7 +84,7 @@ function syncControls() {
     if (id === "invert") node.checked = Boolean(state.invertDepth);
     else if (id === "depth") node.value = String(state.depthMm);
     else if (id === "depthMapping") node.value = state.depthMapping || "linear";
-    else if (["depthGamma","edgePreserve","detailEnhance","spikeSuppression","detailProtection"].includes(id)) node.value = String(state[id] ?? (id === "depthGamma" ? 1 : 0));
+    else if (["depthGamma","edgePreserve","detailEnhance","spikeSuppression","detailProtection","skinSmoothing"].includes(id)) node.value = String(state[id] ?? (id === "depthGamma" ? 1 : 0));
     else if (["brightness","contrast","gamma","localContrast","noiseReduction","toneShadows","toneMidtones","toneHighlights"].includes(id)) node.value = String(state[id] ?? 0);
   }
   $("cropLeft").value = String(state.cropLeft ?? 0); $("cropTop").value = String(state.cropTop ?? 0);
