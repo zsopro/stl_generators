@@ -160,6 +160,10 @@ A `core/referenceDataset.js` a kalibrációhoz külön, provenance-alapú korpus
 
 Az adatstruktúra részletes sablonja: `calibration/reference-corpus-template.md`. A validátor a teljességet ellenőrzi, nem igazolja a reviewer személyazonosságát vagy a címkék szakmai helyességét. Ezek emberi felelősségűek maradnak.
 
+### Dashboard pontszám-megjelenítés
+
+A dashboard csak akkor jelenít meg számszerű pontszámot, ha az assessment `scoreStatus: "calculated"`, a score véges és 0–100 közötti, a scoring breakdown jelen van, és a vizsgálati lefedettség teljes. Minden más esetben `score: null` / `not-calculated` jelenik meg. Ez UI-védőkorlát; nem helyettesíti a profilregiszter kalibrációs tanúsítványának ellenőrzését.
+
 ## AI kimeneti ellenőrzés és telepítési biztonság
 
 A szerveroldali Interpreter végpont korlátozza az átadott findingok számát és a normalizált adatméretet, levágja a túl hosszú szövegeket, nem továbbítja a nyers evidence objektumokat, és a szolgáltatói választ még a kliens előtt ellenőrzi. Az ismeretlen finding ID-ra hivatkozó vagy hibás confidence/uncertainty mezőjű állítás 502 választ kap. A kliensoldali QAE értelmezési validáció ettől függetlenül megmarad.
