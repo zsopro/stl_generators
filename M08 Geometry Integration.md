@@ -103,3 +103,9 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - Forráskapcsolat: VectorEngine revízió, dirty állapot, mesh-regenerálás és stale eredmény elutasítás ellenőrzése.
 - A Vector Editor → Parametric 3D Studio átadás, a kapcsolt profil frissítése és a mesh újragenerálása automatizált szoftveres elfogadási feladat.
 - Slicerben történő megnyitás, orientáció, támasz, rétegbeállítás és tényleges nyomtatás felhasználói/hardveres elfogadási feladat.
+
+## 11. 3MF pontossági regresszió – 2026-12-29
+- Az SVG-ből származó compound profiloknál a Manifold CrossSection egyszerűsítési toleranciája 1e-4 mm (0,1 µm) lett. Ez tízszerese az 5 tizedes mm-es 3MF topológiai összeolvasztási kvantumnak, de a gyakorlati nyomtatási és lézervágási felbontásnál nagyságrendekkel kisebb.
+- A cél a közel kollineáris mikroszegmensek eltávolítása még az extrudálás előtt, hogy a triangulált kimenetben ne keletkezzen olyan háromszög, amelynek csúcsai 3MF pontosságra kerekítve összeesnek.
+- A validateClosedTriangleMesh szigorú ellenőrzése változatlanul megmarad: a hibás hálót nem fogadjuk el és nem rejtjük el a validáció lazításával.
+- Az M14 Chromium teszt F SVG vector extrusion creates closed multi-material meshes and preserves compound holes a valós WASM útvonalon ellenőrzi a javítást. A sikeres CI-futásig ez a javítás nem tekinthető elfogadottnak.
