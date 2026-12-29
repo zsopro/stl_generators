@@ -1119,8 +1119,8 @@ test("M12 browser Sketch exposes and solves polygon-circle radius dimensions",as
  await page.locator("#sketchAddContour").click();
  await page.locator("#sketchCircleRadius").fill("8");
  await page.locator("#sketchAddCircle").click();
- await page.locator("#sketchPointList button").filter({hasText:/^P5/}).click();
- await page.locator("#sketchPointList button").filter({hasText:/^P6/}).click();
+ await page.locator("#sketchPointList button").filter({hasText:/^P5\s·/}).click();
+ await page.locator("#sketchPointList button").filter({hasText:/^P6\s·/}).click();
  await page.locator("#sketchConstraintType").selectOption("circleRadius");
  await page.locator("#sketchDistance").fill("8");
  await page.locator("#sketchAddConstraint").click();
