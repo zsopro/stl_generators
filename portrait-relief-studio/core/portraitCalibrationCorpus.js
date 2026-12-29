@@ -3,7 +3,7 @@
  * A modul nem tölt fel képet: csak azonosítót, mérőszámokat és beállításokat tárol.
  */
 const VERSION=1,MAX_CASES=5000,MAX_ATTEMPTS_PER_CASE=200;
-const finite=(v)=>Number.isFinite(Number(v));
+const finite=(v)=>typeof v==="number"&&Number.isFinite(v);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number(v)));
 const clone=value=>JSON.parse(JSON.stringify(value));
 function validateCorpus(corpus){
@@ -12,10 +12,21 @@ function validateCorpus(corpus){
  if(corpus.cases.length>MAX_CASES)throw new RangeError("A kalibrációs korpusz túl nagy.");
  const ids=new Set();
  for(const item of corpus.cases){
-  if(!item||typeof item.caseId!=="string"||!item.caseId.trim()||ids.has(item.caseId))throw new TypeError("Hibás vagy ismétlődő korpusz-eset azonosító.");
+  if(!item||typeof item.caseId!=="string"||!item.caseId.trim()||item.caseId.length>128||ids.has(item.caseId))throw new TypeError("Hibás vagy ismétlődő korpusz-eset azonosító.");
   ids.add(item.caseId);
+  if(typeof item.sourceFingerprint!=="string"||item.sourceFingerprint.length<8||item.sourceFingerprint.length>256)throw new TypeError("Hibás forráskép-ujjlenyomat.");
+  if(!item.referenceMetrics||typeof item.referenceMetrics!=="object"||Array.isArray(item.referenceMetrics))throw new TypeError("Hibás referencia-mérőszámok.");
+  if(!Array.isArray(item.tags)||item.tags.length>30||item.tags.some(tag=>typeof tag!=="string"||tag.length>64))throw new TypeError("Hibás Golden Corpus címkék.");
   if(!Array.isArray(item.attempts)||item.attempts.length>MAX_ATTEMPTS_PER_CASE)throw new TypeError("Hibás kalibrációs próbálkozáslista.");
-  for(const a of item.attempts)if(!a||typeof a.attemptId!=="string"||!a.settings||!a.metrics||!["success","failed","unverified"].includes(a.outcome))throw new TypeError("Hibás kalibrációs próbálkozás.");
+  const attemptIds=new Set();
+  for(const a of item.attempts){
+   if(!a||typeof a.attemptId!=="string"||!a.attemptId.trim()||a.attemptId.length>128||attemptIds.has(a.attemptId)||
+      !a.settings||typeof a.settings!=="object"||Array.isArray(a.settings)||
+      !a.metrics||typeof a.metrics!=="object"||Array.isArray(a.metrics)||
+      !["success","failed","unverified"].includes(a.outcome)||
+      (a.score!==null&&a.score!==undefined&&!finite(a.score)))throw new TypeError("Hibás kalibrációs próbálkozás.");
+   attemptIds.add(a.attemptId);
+  }
  }
  return corpus;
 }
