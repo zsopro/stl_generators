@@ -141,10 +141,12 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         // Manifold 4.x CrossSection booleans can retain near-collinear micro-edges.
         // Such edges may collapse when the resulting mesh is serialized at the
         // manufacturing pipeline's five-decimal millimeter topology precision.
-        // Simplify at 10 nm in model units: far below practical laser/print
-        // resolution, while removing vertices that cannot survive 3MF welding.
+        // Simplify at 0.1 micrometer in model units: ten times the 3MF
+        // five-decimal millimeter weld quantum, but still far below practical
+        // laser/print resolution. This removes near-collinear micro-edges that
+        // otherwise collapse into degenerate triangles after 3MF quantization.
         if(typeof crossSection.simplify==="function"){
-          const simplified=crossSection.simplify(1e-5);
+          const simplified=crossSection.simplify(1e-4);
           if(simplified!==crossSection)crossSection.delete?.();
           crossSection=simplified;
         }
@@ -175,7 +177,7 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
           if(!section)section=part;else{const merged=section.add(part);if(merged!==section)section.delete?.();if(merged!==part)part.delete?.();section=merged;}}
         if(!section||section.isEmpty?.()||!(section.area?.()>0))throw new Error("Az egyesített forgatási profil üres.");
         if(typeof section.simplify==="function"){
-          const simplified=section.simplify(1e-5);
+          const simplified=section.simplify(1e-4);
           if(simplified!==section)section.delete?.();
           section=simplified;
         }
