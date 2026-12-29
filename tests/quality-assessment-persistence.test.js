@@ -55,5 +55,5 @@ test("IndexedDB persistence validates bounded retention limits", () => {
   const indexedDB = { open() { throw new Error("open must not be called during option validation"); } };
   assert.throws(() => createIndexedDbAssessmentPersistence({ indexedDB, maxEventRecords: 0 }), /maxEventRecords/);
   assert.throws(() => createIndexedDbAssessmentPersistence({ indexedDB, maxFeedbackRecords: 100001 }), /maxFeedbackRecords/);
-  assert.throws(() => createIndexedDbAssessmentPersistence({ indexedDB, maxEventRecords: 20, maxFeedbackRecords: 30 }), /open must not be called/);
+  assert.doesNotThrow(() => createIndexedDbAssessmentPersistence({ indexedDB, maxEventRecords: 20, maxFeedbackRecords: 30 }));
 });
