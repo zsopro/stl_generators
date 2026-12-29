@@ -4,6 +4,17 @@ import { createAssessmentMonitor } from "./assessmentMonitor.js";
 const STORE_EVENTS = "assessment-events";
 const STORE_FEEDBACK = "assessment-feedback";
 
+/** Delete oldest auto-increment keys when a persisted store exceeds its retention cap. */
+export function pruneOldestAssessmentRecords(store, keys, limit) {
+  if (!store || typeof store.delete !== "function" || !Array.isArray(keys) ||
+      !Number.isSafeInteger(limit) || limit < 1) {
+    throw new TypeError("Valid store, key list and positive retention limit are required.");
+  }
+  const excess = Math.max(0, keys.length - limit);
+  for (let index = 0; index < excess; index++) store.delete(keys[index]);
+  return excess;
+}
+
 function requestResult(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -78,8 +89,7 @@ export function createIndexedDbAssessmentPersistence({
       const id = await requestResult(store.add({ ...record }));
       const limit = storeName === STORE_EVENTS ? maxEventRecords : maxFeedbackRecords;
       const keys = await requestResult(store.getAllKeys());
-      const excess = keys.length - limit;
-      for (let index = 0; index < excess; index++) store.delete(keys[index]);
+      pruneOldestAssessmentRecords(store, keys, limit);
       await completion;
       return id;
     } catch (error) {
