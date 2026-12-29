@@ -80,16 +80,23 @@ function applyObjectTransform(solid,object) {
   } catch(error) { current.delete?.();throw error; }
 }
 function extractManifoldMesh(result,operationLabel) {
-  if(result.isEmpty())throw new Error("A geometriai művelet üres eredményt adott.");
-  const output=result.getMesh(),stride=output.numProp||3,positions=[];
-  for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
-  const geometry=buildPrimitiveGeometry("mesh",{positions,indices:Array.from(output.triVerts)});
-  const verification=validateClosedTriangleMesh(geometry);
-  const bounds=result.boundingBox(),volume=result.volume();
-  if(!Number.isFinite(volume)||volume<=0)throw new Error(`${operationLabel}: az eredmény térfogata nem érvényes.`);
-  if(Math.abs(verification.volumeMm3-volume)>Math.max(1e-5,volume*1e-4))throw new Error(`${operationLabel}: a független térfogat-ellenőrzés eltér a kernel eredményétől.`);
-  return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,triangleCount:geometry.triangleCount,
-    bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
+  // Manifold 4.x intentionally retains some degenerate faces for speed.
+  // Clean the result before exporting it to the stricter manufacturing mesh validator.
+  const cleaned=typeof result.removeDegenerates==="function"?result.removeDegenerates():result;
+  try {
+    if(cleaned.isEmpty())throw new Error("A geometriai művelet üres eredményt adott.");
+    const output=cleaned.getMesh(),stride=output.numProp||3,positions=[];
+    for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
+    const geometry=buildPrimitiveGeometry("mesh",{positions,indices:Array.from(output.triVerts)});
+    const verification=validateClosedTriangleMesh(geometry);
+    const bounds=cleaned.boundingBox(),volume=cleaned.volume();
+    if(!Number.isFinite(volume)||volume<=0)throw new Error(`${operationLabel}: az eredmény térfogata nem érvényes.`);
+    if(Math.abs(verification.volumeMm3-volume)>Math.max(1e-5,volume*1e-4))throw new Error(`${operationLabel}: a független térfogat-ellenőrzés eltér a kernel eredményétől.`);
+    return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,triangleCount:geometry.triangleCount,
+      bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
+  } finally {
+    if(cleaned!==result)cleaned.delete?.();
+  }
 }
 export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
   let wasmPromise;
