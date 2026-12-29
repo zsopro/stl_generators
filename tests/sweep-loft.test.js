@@ -31,6 +31,11 @@ test("M13 loft preserves internal holes across all stations",()=>{
   assert.ok(Math.abs(mesh.volumeMm3-160)<1e-4);
 });
 
+test("M13 sweep rejects a self-intersecting non-adjacent centerline",()=>{
+  const crossingPath=[[0,0,0],[4,0,0],[4,4,0],[0,4,0],[2,-1,0]];
+  assert.throws(()=>buildSweepMesh(square(),crossingPath),/self-intersects or touches a non-adjacent segment/);
+});
+
 test("M13 sweep follows a 3D polyline and returns a closed manifold",()=>{
   const mesh=buildSweepMesh(square(),[[0,0,0],[0,0,5],[5,0,10]]);
   assert.equal(mesh.operation,"sweep");
