@@ -75,6 +75,38 @@ test("M9 mobile layout remains within the viewport and image previews update liv
   expect(errors).toEqual([]);
 });
 
+test("M10.3–M10.5 face analysis, manual protection and skin smoothing integrate in Chromium", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/portrait-relief-studio/index.html");
+  await makePortraitFixture(page);
+
+  await expect(page.locator("#detectPortraitFeatures")).toBeEnabled();
+  await page.locator("#detectPortraitFeatures").click();
+  await expect(page.locator("#faceDetectionSummary")).toContainText("classical-cv-heuristic");
+
+  await page.locator("#skinSmoothing").evaluate(node => {
+    node.value = "45";
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+    node.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.locator("#processingStatus")).toContainText("Kész", { timeout: 45000 });
+  await expect(page.locator("#skinSmoothing")).toHaveValue("45");
+
+  await page.locator("#manualProtectionEnabled").check();
+  const canvas = page.locator("#sourceCanvas");
+  const rect = await canvas.boundingBox();
+  await page.mouse.move(rect.x + rect.width * 0.5, rect.y + rect.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width * 0.55, rect.y + rect.height * 0.52, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator("#undoBtn")).toBeEnabled();
+  await page.locator("#undoBtn").click();
+  await expect(page.locator("#redoBtn")).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
 test("M9 portrait save/restore, upright mesh coordinates and STL/3MF exports pass in Chromium", async ({ page }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
