@@ -19,6 +19,21 @@ function validateCorpus(corpus){
  }
  return corpus;
 }
+export async function fingerprintPortraitImage(image){
+ if(!image||!Number.isInteger(image.width)||!Number.isInteger(image.height)||!ArrayBuffer.isView(image.data)||image.data.length!==image.width*image.height*4)
+  throw new TypeError("Érvénytelen RGBA kép az ujjlenyomat-képzéshez.");
+ const header=new TextEncoder().encode(image.width+"x"+image.height+":");
+ const bytes=new Uint8Array(header.length+image.data.length);bytes.set(header);bytes.set(image.data,header.length);
+ if(globalThis.crypto?.subtle?.digest){
+  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+  return "sha256:"+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+ }
+ // Deterministic fallback for non-secure or test environments; not cryptographic.
+ let hash=2166136261;
+ const stride=Math.max(1,Math.ceil(bytes.length/250000));
+ for(let i=0;i<bytes.length;i+=stride){hash^=bytes[i];hash=Math.imul(hash,16777619);}
+ return "fnv1a32:"+((hash>>>0).toString(16).padStart(8,"0"))+":"+bytes.length;
+}
 export function createPortraitCalibrationCorpus(metadata={}){
  return {schema:"portrait-relief.calibration-corpus",version:VERSION,createdAt:metadata.createdAt??new Date().toISOString(),
   description:String(metadata.description??"Helyi, klasszikus algoritmusú portré-kalibrációs referenciaadatok").slice(0,500),cases:[]};
