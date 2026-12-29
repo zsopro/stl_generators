@@ -124,6 +124,7 @@ initializePlatformHeader("parametric3d");
         <p id="detailMetricsSummary" class="prs-statusline" role="status">A részletmegőrzési mérőszámok a kép feldolgozása után jelennek meg.</p>
         <label class="prs-check"><input id="manualProtectionEnabled" type="checkbox"> Kézi részletvédő ecset aktiválása</label>
         <label class="prs-control" for="manualProtectionMode">Ecset mód<select id="manualProtectionMode"><option value="protect">Részlet védelme</option><option value="erase">Védelem törlése</option></select></label>
+        <div class="prs-control"><label for="manualProtectionStrength">Védőecset erőssége <output id="manualProtectionStrengthValue">100%</output></label><input id="manualProtectionStrength" type="range" min="1" max="100" value="100"></div>
         <h3 class="prs-subheading">Golden Corpus · kalibráció</h3>
         <label class="prs-control" for="calibrationOutcome">Próbálkozás eredménye<select id="calibrationOutcome"><option value="unverified">Még nincs ellenőrizve</option><option value="success">Sikeres – felhasználó által igazolt</option><option value="failed">Sikertelen</option></select></label>
         <label class="prs-control" for="calibrationNote">Megjegyzés<textarea id="calibrationNote" rows="2" placeholder="Például: szem- és szájrészletek megfelelőek, szeletelés ellenőrizve."></textarea></label>
