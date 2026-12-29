@@ -207,3 +207,12 @@
 - A QAE persistence teszt most ellenőrzi, hogy túllépéskor pontosan a legrégebbi kulcsok törlődnek, limit alatti tárolónál pedig nincs törlés.
 - Commitok: `5158ce7f9ae929af64371a8dfccb4a91b804af92` (helper), `7454a654038e1f66e8fd06c44ab29df34c0c934f` (regressziós teszt).
 - Ez célzott logikai teszt; a valós böngészős IndexedDB tranzakció és teljes CI továbbra is futtatandó.
+
+
+## 2026-12-29 – CI-hibák részletes visszakeresése
+
+- A korábbi QAE Mesh Quality futás (`52628485794`) és a 3D generator regression futás (`52628485778`) nem zöld: mindkettőben ugyanaz a két portré-almodul teszt bukott.
+- `M10.6: validates dimensions and masks`: az akkori `portraitDetailMetrics.js` a képméret-eltérés ellenőrzése előtt a hibás RGBA bufferhosszt vizsgálta, ezért a szerződés szerinti `RangeError` helyett `TypeError` keletkezett.
+- `M10.4: erase and undo/redo restore exact mask bytes`: az akkori kézi maszk ecset az erase módban is a protect falloff értéket használta, így a teljes erősségű törlés után maradhattak védelmi értékek.
+- A jelenlegi branch-forrásban a két érintett modul már módosított: az M10.6 shape/dimenzió ellenőrzése különválik a pixelbuffer-validációtól; az M10.4 teljes erősségű erase a teljes ecsetlenyomatot törli, és külön részleges erősségű teszt is szerepel.
+- A friss QAE és generator workflow futások a javításokat tartalmazó commitokon még queued állapotúak voltak az ellenőrzéskor. A régi futás hibáját nem tekintjük megoldottnak, amíg az új futás zöld eredménye nem igazolja.
