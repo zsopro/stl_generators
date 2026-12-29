@@ -170,7 +170,7 @@ test("M1 worker client falls back to deterministic main-thread processing",async
 test("M10.4 manual protection mask blocks adaptive skin smoothing in main-thread fallback",async()=>{
   const width=20,height=20,data=new Uint8ClampedArray(width*height*4);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=(y*width+x)*4,offset=(x+y)%2?18:-18;
+    const i=(y*width+x)*4,offset=(x+y)%2?5:-5;
     data[i]=190+offset;data[i+1]=132+offset;data[i+2]=100+offset;data[i+3]=255;
   }
   const image={width,height,data},manualMask=new Uint8Array(width*height).fill(255);
