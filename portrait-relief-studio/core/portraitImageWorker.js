@@ -1,5 +1,6 @@
 import { prepareImage } from "./portraitImageEngine.js";
 import { buildAdvancedDepthMap } from "./portraitDepthEngine.js";
+import { buildPortraitSkinMask, smoothPortraitSkin } from "./portraitSkinSmoothing.js";
 
 self.onmessage = event => {
   const { requestId, image, imageSettings, depthSettings } = event.data || {};
@@ -14,7 +15,13 @@ self.onmessage = event => {
       });
       prepared = { width: prepared.width, height: prepared.height, data: smoothed.data };
     }
-    const depthMap = buildAdvancedDepthMap(prepared, depthSettings);
+    let effectiveDepthSettings=depthSettings;
+    if(depthSettings?.manualProtectionMask){
+      const combined=new Uint8Array(depthSettings.manualProtectionMask);
+      if(depthSettings.featureProtectionMap)for(let i=0;i<combined.length;i++)combined[i]=Math.max(combined[i],depthSettings.featureProtectionMap[i]||0);
+      effectiveDepthSettings={...depthSettings,featureProtectionMap:combined};
+    }
+    const depthMap = buildAdvancedDepthMap(prepared, effectiveDepthSettings);
     const transfer = [prepared.data.buffer, depthMap.depth.buffer, depthMap.imageData.data.buffer];
     self.postMessage({ requestId, result: { prepared, depthMap } }, transfer);
   } catch (error) {
