@@ -41,3 +41,8 @@ A Loft szakaszai külön-külön kapják meg a `documentOrEngine` és `objectIds
 
 ## Tudatos korlát
 A Sweep ellenőrzése a középvonal pontos önmetszését és érintkezését vizsgálja. A keresztmetszet szélessége miatt egymáshoz túl közel futó, de egymást nem metsző útvonalrészekből származó teljes swept-volume ütközésvizsgálat még nem része ennek a változatnak; ezt a geometriai QA és a fizikai gyártási próba külön ellenőrzi.
+
+## Kiegészítő Sweep topológiai regresszió – 2026-12-29
+- A Sweep regressziós csomag külön ellenőrzi a belső furatot tartalmazó keresztmetszetet és a több, egymástól független külső kontúrt a hozzájuk rendelt furatokkal.
+- Az új esetek egyenes 3D útvonalon ellenőrzik a zárt hálót, a független topológiai validációt és az analitikusan számítható térfogatot.
+- Az egymást metsző vagy egymásba ágyazott független külső kontúrok elutasítása külön regressziós tesztet kapott.
