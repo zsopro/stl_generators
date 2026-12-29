@@ -580,8 +580,8 @@ function canvasPoint(event,canvas) {
 function paintManualProtection(point) {
   const mode=$("manualProtectionMode").value;
   paintPortraitProtectionStroke(state.manualProtectionMask,preparedImage.width,preparedImage.height,[point],{radius:Number($("maskBrush").value),strength:Number($("manualProtectionStrength").value)/100,hardness:.72,mode});
-  renderManualProtectionOverlay();
   if($("maskEnabled").checked)renderMaskOverlay(preparedImage);
+  renderManualProtectionOverlay({reset:false});
   renderFaceLandmarkOverlay();
   drawRoiOverlay();
 }
