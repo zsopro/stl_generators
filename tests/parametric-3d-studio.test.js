@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createParametricScene, addParametricObject, updateParametricObject, removeParametricObject, validateParametricScene, migrateParametricScene } from "../js/parametric3d/sceneDocument.js";
 import { buildPrimitiveGeometry } from "../js/parametric3d/primitiveGeometry.js";
 
@@ -49,4 +50,15 @@ test("schema migration gate normalizes current documents and rejects unknown ver
  assert.equal(migrated.schemaVersion,1);
  assert.equal(migrated.objects[0].color,"#B7C94A");
  assert.throws(()=>migrateParametricScene({...scene,schemaVersion:99}),/no migration path/);
+});
+
+
+test("QAE dashboard exposes persisted monitoring summary and event history", async () => {
+  const html = await readFile(new URL("../parametric-3d-studio.html", import.meta.url), "utf8");
+  const bootstrap = await readFile(new URL("../js/parametric3d/studioBootstrap.js", import.meta.url), "utf8");
+  assert.match(html, /id="qaeMonitoringSummary"/);
+  assert.match(html, /id="qaeMonitoringHistory"/);
+  assert.match(bootstrap, /async function renderQaeMonitoring\(\)/);
+  assert.match(bootstrap, /qaePersistence\.listEvents\(\{limit:5\}\)/);
+  assert.match(bootstrap, /await renderQaeMonitoring\(\)/);
 });
