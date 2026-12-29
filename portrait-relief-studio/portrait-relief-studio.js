@@ -6,6 +6,7 @@ import { runPortraitImagePipeline, cancelPortraitProcessing } from "./core/portr
 import { buildPortraitFeatureProtectionMap, recommendPortraitReferenceSettings } from "./core/portraitReferenceOptimizer.js";
 import { detectPortraitFacialLandmarks } from "./core/portraitFaceLandmarkDetector.js";
 import { paintPortraitProtectionStroke } from "./core/portraitManualProtection.js";
+import { comparePortraitProcessing } from "./core/portraitDetailMetrics.js";
 import { savePortraitProject, loadPortraitProject } from "./core/portraitProjectStore.js";
 import { measurePortraitCustomization } from "./core/portraitCustomizationMetrics.js";
 import { createPortraitLayer, createPortraitLayerStack, composePortraitLayers, paintPortraitLayerMask, featherPortraitLayerMask } from "./core/portraitLayerComposer.js";
@@ -399,6 +400,8 @@ async function render({ useWorker = true } = {}) {
     if (token !== renderToken) return;
     preparedImage = pipeline.result.prepared;
     depthMap = pipeline.result.depthMap;
+    const detailMetrics=comparePortraitProcessing(cropped,preparedImage);
+    $("detailMetricsSummary").textContent="Kontrasztmegőrzés: "+(detailMetrics.retention.contrast===null?"n/a":(detailMetrics.retention.contrast*100).toFixed(1)+"%")+" · élmegőrzés: "+(detailMetrics.retention.edgeStrength===null?"n/a":(detailMetrics.retention.edgeStrength*100).toFixed(1)+"%")+" · finomrészlet-megőrzés: "+(detailMetrics.retention.highFrequencyDetail===null?"n/a":(detailMetrics.retention.highFrequencyDetail*100).toFixed(1)+"%")+" · RMSE: "+detailMetrics.rootMeanSquareError.toFixed(2);
     for(let p=0;p<depthMap.depth.length;p++) {
       if(effectiveMask?.[p]>=128) {
         depthMap.depth[p]=0;state.depthTouched[p]=0;state.depthCorrections[p]=0;
