@@ -34,9 +34,13 @@ function runMainThread(image, imageSettings, depthSettings, requestId) {
   }
   let effectiveDepthSettings=depthSettings;
   if(depthSettings?.manualProtectionMask){
-    const combined=new Uint8Array(depthSettings.manualProtectionMask);
-    if(depthSettings.featureProtectionMap)for(let i=0;i<combined.length;i++)combined[i]=Math.max(combined[i],depthSettings.featureProtectionMap[i]||0);
-    effectiveDepthSettings={...depthSettings,featureProtectionMap:combined};
+    const manual=depthSettings.manualProtectionMask,automatic=depthSettings.featureProtectionMap;
+    let hasManual=false;for(let i=0;i<manual.length;i++)if(manual[i]>0){hasManual=true;break;}
+    if(hasManual){
+      const combined=new Uint8Array(manual.length),autoEnabled=Number(depthSettings.detailProtection)>0;
+      for(let i=0;i<combined.length;i++)combined[i]=Math.max(manual[i],autoEnabled?(automatic?.[i]||0):0);
+      effectiveDepthSettings={...depthSettings,featureProtectionMap:combined,detailProtection:100};
+    }
   }
   const depthMap = buildAdvancedDepthMap(prepared, effectiveDepthSettings);
   return Promise.resolve({
