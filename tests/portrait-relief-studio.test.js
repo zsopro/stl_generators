@@ -179,8 +179,8 @@ test("M10.4 manual protection mask blocks adaptive skin smoothing in main-thread
   assert.deepEqual(protectedRun.result.prepared.data,data);
   assert.notDeepEqual(normalRun.result.prepared.data,data);
   assert.equal(protectedRun.workerUsed,false);
-  const protectedDepth=await runPortraitImagePipeline(image,{edgePreserve:100},{manualProtectionMask:manualMask,detailProtection:100},{useWorker:false});
-  const unprotectedDepth=await runPortraitImagePipeline(image,{edgePreserve:100},{detailProtection:100},{useWorker:false});
+  const protectedDepth=await runPortraitImagePipeline(image,{},{edgePreserve:100,manualProtectionMask:manualMask,detailProtection:100},{useWorker:false});
+  const unprotectedDepth=await runPortraitImagePipeline(image,{},{edgePreserve:100,detailProtection:100},{useWorker:false});
   assert.notDeepEqual(protectedDepth.result.depthMap.depth,unprotectedDepth.result.depthMap.depth);
 });
 
