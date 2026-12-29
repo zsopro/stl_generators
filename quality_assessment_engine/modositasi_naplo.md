@@ -199,3 +199,11 @@
 - A persistence teszt a hibás retention konfigurációt és az érvényes beállítás elfogadását ellenőrzi.
 - Commitok: `a70e86a1aa638e48a056fc494589f2f2a6da647f` (implementáció), `3d76342c9efeee6ff49a89aebb50dbf471adf8b0` (teszt), `b28ff9f95dae317f320dadcaf0b1d78b8c9d4a94` (teszt assertion javítás).
 - A retention funkciót böngészőben és valós IndexedDB környezetben még ellenőrizni kell; sikeres tesztfutást nem állítunk.
+
+
+## 2026-12-29 – Retention pruning célzott regressziós teszt
+
+- A régi IndexedDB rekordok törlési algoritmusát `pruneOldestAssessmentRecords()` tiszta, exportált helperbe emeltem.
+- A QAE persistence teszt most ellenőrzi, hogy túllépéskor pontosan a legrégebbi kulcsok törlődnek, limit alatti tárolónál pedig nincs törlés.
+- Commitok: `5158ce7f9ae929af64371a8dfccb4a91b804af92` (helper), `7454a654038e1f66e8fd06c44ab29df34c0c934f` (regressziós teszt).
+- Ez célzott logikai teszt; a valós böngészős IndexedDB tranzakció és teljes CI továbbra is futtatandó.
