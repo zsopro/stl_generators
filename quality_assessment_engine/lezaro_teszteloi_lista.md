@@ -92,6 +92,8 @@ Mindegyik tesztet a valódi modulból származó bemenettel végezd, ne csak ké
 
 ## D. Dashboard, monitoring és visszajelzés – böngésző
 
+**Megőrzési korlát:** alapértelmezésben legfeljebb 5000 assessment event és 5000 feedback rekord marad meg IndexedDB-ben. A régebbi rekordok automatikusan törlődnek. A teszt során ezt ne tekintsd szerveroldali backupnak vagy központi monitoringnak.
+
 A Parametric 3D Studio oldalon:
 
 - [ ] Nyisd meg a **Minőségvizsgálat · QAE** panelt.
