@@ -269,6 +269,8 @@ function resolveGradient(id,ids,warnings,seen=new Set()){
 function gradientForPaint(value,ids,warnings){
  const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
  if(!match)return null;
+ const target=ids.get(match[1]);
+ if(!target||!["linearGradient","radialGradient"].includes(target.localName))return null;
  const gradient=resolveGradient(match[1],ids,warnings);
  if(!gradient)warnings.push("A hivatkozott SVG gradient nem található vagy nem támogatott: "+value);
  return gradient;
@@ -310,6 +312,8 @@ function resolvePattern(id,ids,rules,warnings,seen=new Set()){
 function patternForPaint(value,ids,rules,warnings){
  const match=String(value||"").trim().match(/^url\(\s*['"]?#([\w:.-]+)['"]?\s*\)$/i);
  if(!match)return null;
+ const target=ids.get(match[1]);
+ if(!target||target.localName!=="pattern")return null;
  const pattern=resolvePattern(match[1],ids,rules,warnings);
  if(!pattern)warnings.push("A hivatkozott SVG pattern nem található vagy nem támogatott: "+value);
  return pattern;
