@@ -175,7 +175,7 @@ test("SVG pattern fill survives editable import, editor rendering and SVG export
   const art=document.createElementNS("http://www.w3.org/2000/svg","g"),selection=document.createElementNS("http://www.w3.org/2000/svg","g");
   render(doc,art,selection);
   const exported=serializeVectorDocumentToSvg(doc),roundTrip=new DOMParser().parseFromString(exported,"image/svg+xml");
-  const pattern=art.querySelector("defs pattern"),painted=art.querySelector("rect");
+  const pattern=art.querySelector("defs pattern"),painted=art.lastElementChild;
   return {warnings:parsed.warnings,fillPattern:parsed.objects[0].fillPattern,paint:painted?.getAttribute("fill"),patternUnits:pattern?.getAttribute("patternUnits"),
    patternChildren:[...pattern?.children||[]].map(n=>n.localName),exportPattern:roundTrip.querySelector("pattern")?.getAttribute("id"),
    exportChildren:[...roundTrip.querySelector("pattern")?.children||[]].map(n=>n.localName)};
