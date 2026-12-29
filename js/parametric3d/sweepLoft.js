@@ -201,6 +201,35 @@ function rotateAround(vector,axis,angle) {
   const c=Math.cos(angle),s=Math.sin(angle);
   return add(add(mul(vector,c),mul(cross(axis,vector),s)),mul(axis,dot(axis,vector)*(1-c)));
 }
+function clamp01(value){return Math.max(0,Math.min(1,value));}
+function segmentDistanceSquared3D(p1,q1,p2,q2){
+  const d1=sub(q1,p1),d2=sub(q2,p2),r=sub(p1,p2);
+  const a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,r);
+  let s=0,t=0;
+  if(a<=EPS&&e<=EPS)return dot(r,r);
+  if(a<=EPS)t=clamp01(f/e);
+  else{
+    const c=dot(d1,r);
+    if(e<=EPS)s=clamp01(-c/a);
+    else{
+      const b=dot(d1,d2),denominator=a*e-b*b;
+      s=denominator>EPS*EPS?clamp01((b*f-c*e)/denominator):0;
+      t=(b*s+f)/e;
+      if(t<0){t=0;s=clamp01(-c/a);}
+      else if(t>1){t=1;s=clamp01((b-c)/a);}
+    }
+  }
+  const separation=add(r,sub(mul(d1,s),mul(d2,t)));
+  return dot(separation,separation);
+}
+function assertSimpleSweepPath(path){
+  for(let i=0;i<path.length-1;i++)for(let j=i+2;j<path.length-1;j++){
+    const firstLength=norm(sub(path[i+1],path[i])),secondLength=norm(sub(path[j+1],path[j]));
+    const tolerance=EPS*Math.max(1,firstLength,secondLength);
+    if(segmentDistanceSquared3D(path[i],path[i+1],path[j],path[j+1])<=tolerance*tolerance)
+      throw new Error("M13: sweep path self-intersects or touches a non-adjacent segment.");
+  }
+}
 function pathFrames(path) {
   const tangents=path.map((point,i)=>{
     const direction=i===0?sub(path[1],point):i===path.length-1?sub(point,path[i-1]):add(unit(sub(point,path[i-1]),"path segment"),unit(sub(path[i+1],point),"path segment"));
@@ -225,6 +254,7 @@ export function buildSweepMesh(sourceProfile,pathPoints) {
     return point.map((v,j)=>finite(v,`path ${i+1} coordinate ${j}`));
   });
   for(let i=1;i<path.length;i++)if(norm(sub(path[i],path[i-1]))<EPS)throw new Error("M13: path contains a zero-length segment.");
+  assertSimpleSweepPath(path);
   const section=matchSections([sourceProfile,sourceProfile])[0],frames=pathFrames(path);
   const layers=path.map((origin,i)=>({rings:section.rings.map(ring=>({...ring,points:ring.points.map(([x,y])=>add(origin,add(mul(frames[i].normal,x),mul(frames[i].binormal,y))))})),groups:section.groups}));
   return buildSolid(layers,{operation:"sweep",pathPointCount:path.length});
