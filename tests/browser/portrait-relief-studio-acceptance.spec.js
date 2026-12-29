@@ -104,6 +104,17 @@ test("M10.3–M10.5 face analysis, manual protection and skin smoothing integrat
   await expect(page.locator("#undoBtn")).toBeEnabled();
   await page.locator("#undoBtn").click();
   await expect(page.locator("#redoBtn")).toBeEnabled();
+  await expect(page.locator("#detailMetricsSummary")).toContainText("RMSE");
+  await page.locator("#calibrationOutcome").selectOption("success");
+  await page.locator("#calibrationNote").fill("Chromium integrációs tesztben ellenőrizve.");
+  await page.locator("#recordCalibrationAttempt").click();
+  await expect(page.locator("#calibrationSummary")).toContainText("sikeres beállítás visszakereshető");
+  await expect(page.locator("#applyBestCalibration")).toBeEnabled();
+  await page.locator("#applyBestCalibration").click();
+  await expect(page.locator("#calibrationSummary")).toContainText("Sikeres beállítás alkalmazva");
+  const corpusDownload = page.waitForEvent("download");
+  await page.locator("#exportCalibrationCorpus").click();
+  expect((await corpusDownload).suggestedFilename()).toBe("portrait-calibration-corpus.json");
   expect(errors).toEqual([]);
 });
 
