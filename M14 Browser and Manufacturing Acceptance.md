@@ -54,6 +54,7 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 
 ## 2026-12-29 – M13 Sweep útvonalbiztonsági regresszió
 - A Sweep hálóépítés előtt ellenőrzi a nem szomszédos 3D útvonalszakaszok minimális távolságát; önmetsző vagy érintkező középvonal esetén a művelet elutasított.
-- Új tests/sweep-loft.test.js regresszió fedi a keresztező, érintkező és térben elkülönülő szakaszokat.
+- A tests/sweep-loft.test.js regresszió fedi a keresztező, érintkező, kollineárisan átfedő, kis léptékű és térben elkülönülő szakaszokat.
+- A Chromium elfogadási csomag külön ellenőrzi, hogy az önmetsző Sweep középvonal elutasítása nem hoz létre részleges jelenetobjektumot.
 - A npm run test:parametric tartalmazza a Sweep/Loft regressziót; az új commiton a GitHub Actions eredményét külön ellenőrizni kell.
 - A fizikai slicer- és nyomtatási próba ettől független manuális elfogadási kapu.
