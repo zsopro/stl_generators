@@ -16,10 +16,10 @@ test("M10.6: detects changes and computes deterministic local-region metrics",()
 test("M10.6: validates dimensions and masks",()=>{
  assert.throws(()=>comparePortraitProcessing(image(),image().data),TypeError);
  assert.throws(()=>comparePortraitProcessing(image(),image(1),{regionMask:new Uint8Array(3)}),TypeError);
- assert.throws(()=>comparePortraitProcessing(image(),{...image(),width:11}),RangeError);
+ assert.throws(()=>comparePortraitProcessing(image(),{...image(),width:11,data:new Uint8ClampedArray(11*12*4)}),RangeError);
 });
 test("M10.6: dimension mismatch takes precedence over a stale pixel buffer",()=>{
- const a=image(),b={...image(),width:11};
+ const a=image(),b={...image(),width:11,data:new Uint8ClampedArray(11*12*4)};
  assert.throws(()=>comparePortraitProcessing(a,b),RangeError);
  assert.throws(()=>comparePortraitProcessing(a,{...image(),data:new Uint8Array(8)}),TypeError);
 });
