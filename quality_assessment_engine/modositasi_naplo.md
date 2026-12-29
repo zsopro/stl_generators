@@ -216,3 +216,14 @@
 - `M10.4: erase and undo/redo restore exact mask bytes`: az akkori kézi maszk ecset az erase módban is a protect falloff értéket használta, így a teljes erősségű törlés után maradhattak védelmi értékek.
 - A jelenlegi branch-forrásban a két érintett modul már módosított: az M10.6 shape/dimenzió ellenőrzése különválik a pixelbuffer-validációtól; az M10.4 teljes erősségű erase a teljes ecsetlenyomatot törli, és külön részleges erősségű teszt is szerepel.
 - A friss QAE és generator workflow futások a javításokat tartalmazó commitokon még queued állapotúak voltak az ellenőrzéskor. A régi futás hibáját nem tekintjük megoldottnak, amíg az új futás zöld eredménye nem igazolja.
+
+
+## 2026-12-29 – QAE Studio monitoring UI
+
+- A Parametric 3D Studio QAE párbeszédablakába bekerült a monitoring összefoglaló és az utolsó öt tartós assessment esemény listája.
+- A felület megjeleníti a munkamenet eseményszámát és a PASS / warning / blocked / incomplete eloszlást; a tartós eseményeket az IndexedDB `assessment-events` store-ból olvassa.
+- A megjelenítés textContent-et használ, és olvasási hibánál jelzi a tartós lista elérhetetlenségét.
+- Új statikus integrációs regressziós teszt ellenőrzi a HTML célpontokat és a bootstrap bekötést.
+- Commitok: `a9ff6b1c23d08ccbd4bae42a75e1217adbcd3b1b` (HTML), `d8c43dca465f8e990c7ce48888a410fff043d22a` (bootstrap), `80026e2af1e908e46d43840798bca693afa7c239` (CSS), `ab5d113764151af215f9da9854e05d4d52f206d7` (regressziós teszt).
+- A monitoring UI jelenleg a Parametric 3D Studio M08 felületén érhető el; nem állítjuk, hogy külön, központi M06/M07/M08/M09 dashboard alkalmazás készült.
+- A változtatásokhoz tartozó GitHub Actions futások létrejöttek, de a lekérdezéskor queued állapotúak voltak.
