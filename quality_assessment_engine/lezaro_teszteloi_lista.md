@@ -50,6 +50,13 @@ A korábbi három regresszió célzott újraellenőrzése:
 - [ ] `tests/sweep-loft.test.js` – korábbi station contour IDs/counts differencia nem tér vissza.
 - [ ] `tests/sweep-loft.test.js` – korábbi invalid vertex index 32 hiba nem tér vissza.
 
+### B/2 – M13 Sweep centerline biztonsági eset
+
+- [ ] Adj meg legalább öt pontból álló, önmagát nem keresztező útvonalat; a Sweep készítsen érvényes, zárt testet.
+- [ ] Adj meg olyan útvonalat, ahol két nem szomszédos szakasz keresztezi vagy érinti egymást; a Sweep utasítsa vissza.
+- [ ] Ellenőrizd, hogy az elutasított művelet nem hagy részleges mesh objektumot a Parametric Scene-ben.
+- [ ] Undo/redo és export után se maradjon hibás vagy részleges geometria.
+
 ## C. M06–M09 tényleges modulintegráció
 
 Mindegyik tesztet a valódi modulból származó bemenettel végezd, ne csak kézzel gyártott QAE objektummal.
