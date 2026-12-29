@@ -22,7 +22,9 @@ function transactionDone(transaction) {
 export function createIndexedDbAssessmentPersistence({
   indexedDB = globalThis.indexedDB,
   databaseName = "stl-generators-qae",
-  version = 1
+  version = 1,
+  maxEventRecords = 5000,
+  maxFeedbackRecords = 5000
 } = {}) {
   if (!indexedDB || typeof indexedDB.open !== "function") {
     throw new Error("IndexedDB is unavailable; QAE persistence cannot be initialized.");
@@ -32,6 +34,11 @@ export function createIndexedDbAssessmentPersistence({
   }
   if (!Number.isSafeInteger(version) || version < 1) {
     throw new RangeError("The QAE database version must be a positive integer.");
+  }
+  for (const [name, value] of [["maxEventRecords", maxEventRecords], ["maxFeedbackRecords", maxFeedbackRecords]]) {
+    if (!Number.isSafeInteger(value) || value < 1 || value > 100000) {
+      throw new RangeError(`${name} must be an integer between 1 and 100000.`);
+    }
   }
 
   let databasePromise;
@@ -67,7 +74,12 @@ export function createIndexedDbAssessmentPersistence({
     const transaction = db.transaction(storeName, "readwrite");
     const completion = transactionDone(transaction);
     try {
-      const id = await requestResult(transaction.objectStore(storeName).add({ ...record }));
+      const store = transaction.objectStore(storeName);
+      const id = await requestResult(store.add({ ...record }));
+      const limit = storeName === STORE_EVENTS ? maxEventRecords : maxFeedbackRecords;
+      const keys = await requestResult(store.getAllKeys());
+      const excess = keys.length - limit;
+      for (let index = 0; index < excess; index++) store.delete(keys[index]);
       await completion;
       return id;
     } catch (error) {
