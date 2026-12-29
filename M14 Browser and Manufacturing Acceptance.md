@@ -58,3 +58,9 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A Chromium elfogadási csomag külön ellenőrzi, hogy az önmetsző Sweep középvonal elutasítása nem hoz létre részleges jelenetobjektumot.
 - A npm run test:parametric tartalmazza a Sweep/Loft regressziót; az új commiton a GitHub Actions eredményét külön ellenőrizni kell.
 - A fizikai slicer- és nyomtatási próba ettől független manuális elfogadási kapu.
+
+## 2026-12-29 regressziós követés
+- A valós Manifold WASM SVG-extrudálási útvonalán talált 3MF pontossági hibára a CrossSection egyszerűsítési tolerancia 1e-4 mm értékre emelkedett; a szigorú hálóvalidáció változatlan.
+- A portré-részletmérő és a kézi védőmaszk két korábban elbukott regressziós tesztjének gyökérokát javítottuk és új tesztekkel lefedtük.
+- Az M13 Sweep regresszió külön teszteli a furatos, valamint a több külső régiót és önálló furatokat tartalmazó keresztmetszeteket.
+- A 2026-12-29-i CI-futások queued állapotúak; az elfogadási státuszt csak befejezett, sikeres futás után lehet megadni.
