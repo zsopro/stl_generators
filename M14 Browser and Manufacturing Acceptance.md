@@ -51,3 +51,9 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A lineáris/radiális gradient teszt projektmentést és újratöltést, valamint SVG exportot ellenőriz.
 - A userSpaceOnUse clipPath teszt az importot, projekt-normalizálást és SVG exportot ellenőrzi.
 - A legújabb CI futások az új teszteket tartalmazó commiton még sorban állnak; elfogadási eredmény csak a futások befejezése után állítható.
+
+## 2026-12-29 – M13 Sweep útvonalbiztonsági regresszió
+- A Sweep hálóépítés előtt ellenőrzi a nem szomszédos 3D útvonalszakaszok minimális távolságát; önmetsző vagy érintkező középvonal esetén a művelet elutasított.
+- Új tests/sweep-loft.test.js regresszió fedi a keresztező, érintkező és térben elkülönülő szakaszokat.
+- A npm run test:parametric tartalmazza a Sweep/Loft regressziót; az új commiton a GitHub Actions eredményét külön ellenőrizni kell.
+- A fizikai slicer- és nyomtatási próba ettől független manuális elfogadási kapu.
