@@ -30,9 +30,14 @@
 - [ ] Arc-/bőrterület maszkolása és adaptív simítása; szem, szemöldök, orrkontúr, ajak és haj részletei nem mosódnak el.
 - [ ] Landmark nélküli, profilból készült, részben takart és többarcú képeknél az algoritmus bizonytalanságot jelez, nem talál ki anatómiai pontokat.
 - [ ] Referenciakép és feldolgozott kép összehasonlítása mérőszámokkal; az eredmény reprodukálható.
-- [ ] Golden Corpus tiszta/sérült párokon kalibráció; a változás mérhető, a tesztadatok és küszöbértékek dokumentáltak.
+- [ ] Kézi részletvédő ecset mérete és erőssége állítható; védő/törlő mód, lokális maszk, Undo/Redo és projektmentés ellenőrzése.
+- [ ] Arcpont-becslés futtatása színes és szürkeárnyalatos, frontális és profilképeken; a bizonytalan eredmény visszautasítása.
+- [ ] Kézi landmark-korrekció: bal szem, jobb szem, orr és száj pontjainak áthelyezése kattintással; Undo/Redo és projektmentés.
+- [ ] Bőrmaszk és adaptív simítás erősségének változtatása; kézi és automatikus élvédelmi maszk mellett is ellenőrizd a részletek megőrzését.
+- [ ] Eredeti/feldolgozott kép összehasonlító mérőszámai: kontraszt, Sobel-él, finomrészlet, RMSE; nulla változásnál 100%-os megőrzés.
+- [ ] Golden Corpus eset létrehozása, próbálkozás mentése sikeres/sikertelen/nem ellenőrzött státusszal, JSON export/import és legjobb sikeres beállítás visszakeresése.
 
-**M10 státusz megjegyzés:** a jelenlegi Sobel-alapú védelem általános képi éleket véd, nem anatómiai arcfelismerés. Ezt a blokkot csak valódi landmark-funkció és validált kalibráció után lehet teljesítettnek jelölni.
+**M10 státusz megjegyzés:** az M10.3 jelenlegi arcjelölt- és landmarkbecslése klasszikus bőrszín/geometria/kontraszt heurisztika, nem teljes értékű, minden arctípuson validált arcfelismerő. A kézi landmark funkció jelenleg a négy alap-pont áthelyezését támogatja, nem pont hozzáadását/törlését. Az M10.7–M10.8 Golden Corpus infrastruktúra elkészült, de hiteles referencia-kép párok és kalibrációs eredmények még szükségesek. Az M10 teljes lezárásához ezek a korlátok és a kézi tesztpontok rendezendők.
 
 ## 2. M11 – Forrásprofil és 3D mesh kapcsolat
 - [ ] Vektorprofil átadása a Parametric 3D Studio számára; forrásdokumentum- és objektumazonosító megmarad.
