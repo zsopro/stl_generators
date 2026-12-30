@@ -19,6 +19,8 @@ function gradient(values,w,h,x,y){
 }
 export function comparePortraitProcessing(reference,processed,options={}){
  validateShape(reference,"referencia");validateShape(processed,"feldolgozott");
+ // Compare declared image dimensions before checking backing-buffer lengths: a stale
+ // pixel buffer must not mask the more fundamental reference/processed size mismatch.
  if(reference.width!==processed.width||reference.height!==processed.height)throw new RangeError("Az összehasonlított képek mérete eltér.");
  validatePixels(reference,"referencia");validatePixels(processed,"feldolgozott");
  const {width,height}=reference,n=width*height,mask=options.regionMask;
