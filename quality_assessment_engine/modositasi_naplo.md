@@ -227,3 +227,10 @@
 - Commitok: `a9ff6b1c23d08ccbd4bae42a75e1217adbcd3b1b` (HTML), `d8c43dca465f8e990c7ce48888a410fff043d22a` (bootstrap), `80026e2af1e908e46d43840798bca693afa7c239` (CSS), `ab5d113764151af215f9da9854e05d4d52f206d7` (regressziós teszt).
 - A monitoring UI jelenleg a Parametric 3D Studio M08 felületén érhető el; nem állítjuk, hogy külön, központi M06/M07/M08/M09 dashboard alkalmazás készült.
 - A változtatásokhoz tartozó GitHub Actions futások létrejöttek, de a lekérdezéskor queued állapotúak voltak.
+
+## 2026-12-30 – CI futtatókörnyezet és SVG extrudálási regresszió javítása
+
+- A legfrissebb QAE futás (`52628884923`) nem tesztbukás miatt állt meg: a Playwright 1.56.1 nem tudott Chromium függőségeket telepíteni az Ubuntu 26.04 runnerre. A QAE workflow-t Ubuntu 24.04-re rögzítettem (`fc1fa73818a37e635382f865f2cda47c65dd5121`).
+- Az M14 browser acceptance futás (`52628884995`) 68 sikeres teszt mellett két SVG multi-material extrudálási esetben bukott. A Manifold CrossSection 1 µm-es egyszerűsítési toleranciája után is maradtak sliver/degenerált háromszögek. Az extrudálási profil tisztítási toleranciáját 10 µm-re emeltem, a kódkommentben rögzítve a gyártási pontossági indokot (`2d6aa4811298a31de766b119a02e8f7124db6168`).
+- A javítások utáni workflow-eredmény a dokumentálás pillanatában még nem állt rendelkezésre; zöld CI-t és SVG hibajavítási sikert nem állítunk.
+- Az AI Interpreter route ellenőrzése megerősítette: a `api/qae/interpret.js` nem tartalmaz session hitelesítést, jogosultság-ellenőrzést vagy rate limitet. A host/deployment auth réteg és szolgáltatói konfiguráció hiányában az AI éles nyilvános telepítése továbbra is blokkolt.
