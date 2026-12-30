@@ -212,6 +212,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `js/vector/history.js` – Különálló, korlátozott méretű dokumentum-pillanatkép előzménykezelő.
 - `js/vector/projectIO.js` – Projekt JSON/.lvp szerializálása és validált, verziómigrációt végző betöltése.
 - `js/vector/renderer.js` – Rétegsorrend szerinti SVG-megjelenítés, rejtett rétegek kihagyása és réteg-láthatóságot figyelembe vevő SVG-export.
+- `js/vector/paint.js` – Közös kitöltési szabály (zárt/nyitott alakzat, gradiens, mintázat) és a pattern-definíciók ellenőrzése; a szerkesztő, az SVG-import/-export, a Canvas adapter és a projektbetöltés használja.
 - `js/vector/editor.js` – Az UI eseményeinek összekötése a fenti modulokkal; az editor már nem tartalmazza közvetlenül a réteg-, előzmény-, transzformációs és projektkezelési logikát.
 - A munkafelület valódi rétegpanelt és külön objektumlistát tartalmaz. Rétegek létrehozhatók, átnevezhetők, törölhetők (az utolsó réteg megtartásával), színezhetők, elrejthetők, zárolhatók és sorrendezhetők. Az objektumok másik rétegbe helyezhetők.
 - A rejtett rétegek nem jelennek meg az előnézetben és az SVG-exportban; a zárolt réteg objektumai nem módosíthatók. A rejtett objektumok az objektumlistából továbbra is kijelölhetők és visszakapcsolhatók.

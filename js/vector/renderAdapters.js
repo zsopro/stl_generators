@@ -3,6 +3,7 @@
  * renderers. Geometry remains in Vector Document coordinates (millimeters).
  * Image resolution is injected; this module never fetches external resources.
  */
+import {hasFillArea} from "./paint.js";
 const REQUIRED_ADAPTER_METHODS = ["render", "clear", "dispose"];
 
 export function validateVectorRenderAdapter(adapter) {
@@ -113,7 +114,7 @@ export function createCanvas2DRenderAdapter({imageResolver=null}={}) {
               if(points.length<2){warnings.push({objectId:object.id,code:"geometry.unsupported"});continue;}
               context.beginPath();drawPath2D(context,points,closed);
             }
-            paintCanvasPath(context,object,{fill:object.type!=="line"&&!["polyline","freehand","bezier"].includes(object.type)||object.closed,stroke:true});
+            paintCanvasPath(context,object,{fill:hasFillArea(object),stroke:true});
             rendered++;
           }finally{context.restore();}
         }

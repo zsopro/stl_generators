@@ -3,6 +3,7 @@
  * No DOM/XMLSerializer dependency; supported document geometry remains editable SVG.
  */
 import {svgPathData,compoundPathData} from "./svgPath.js";
+import {objectFillPaint,PATTERN_ATTRIBUTES,PATTERN_NODE_TAGS} from "./paint.js";
 const finite=value=>Number.isFinite(value);
 const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
 const n=value=>{if(!finite(Number(value)))throw new TypeError("Az SVG dokumentum nem véges geometriai értéket tartalmaz.");const v=Number(Number(value).toFixed(6));return Object.is(v,-0)?"0":String(v);};
@@ -10,10 +11,8 @@ const attrs=values=>Object.entries(values).filter(([,v])=>v!==undefined&&v!==nul
 function style(object){
   const common={opacity:n(object.opacity??1),"fill-opacity":n(object.fillOpacity??1),"stroke-opacity":n(object.strokeOpacity??1),...(object.clipPathData?{"clip-path":"url(#clip-"+object.id+")"}:{})};
   if(object.type==="image")return common;
-  if(object.type==="text")return {...common,fill:object.fillPattern?("url(#pattern-"+object.id+")"):object.fillGradient?("url(#gradient-"+object.id+")"):object.fill==="none"?object.stroke:object.fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
-  const fill=object.fillPattern?("url(#pattern-"+object.id+")"):object.fillGradient?("url(#gradient-"+object.id+")"):(["polygon","star","compoundPath"].includes(object.type)?object.fill:
-    (["line","polyline","freehand","bezier"].includes(object.type)?"none":object.fill));
-  return {...common,fill,stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":object.strokeLinejoin||"round","stroke-linecap":object.strokeLinecap||"round","fill-rule":object.fillRule||"nonzero","vector-effect":"non-scaling-stroke"};
+  if(object.type==="text")return {...common,fill:objectFillPaint(object),stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5)};
+  return {...common,fill:objectFillPaint(object),stroke:object.stroke,"stroke-width":n(object.strokeWidth??.5),"stroke-linejoin":object.strokeLinejoin||"round","stroke-linecap":object.strokeLinecap||"round","fill-rule":object.fillRule||"nonzero","vector-effect":"non-scaling-stroke"};
 }
 function gradientMarkup(object){
  const gradient=object.fillGradient;if(!gradient)return "";
@@ -23,8 +22,8 @@ function gradientMarkup(object){
  const stops=(gradient.stops||[]).map(stop=>"<stop offset=\""+n(stop.offset)+"\" stop-color=\""+esc(stop.color)+"\" stop-opacity=\""+n(stop.opacity??1)+"\"/>").join("");
  return "<"+tag+" id=\""+esc(id)+"\""+attributes+">"+stops+"</"+tag+">";
 }
-function patternNodeMarkup(node){const allowed=new Set(["g","rect","circle","ellipse","line","path","polygon","polyline"]);if(!node||!allowed.has(node.tag))return "";return "<"+node.tag+attrs(node.attributes||{})+">"+(node.children||[]).map(patternNodeMarkup).join("")+"</"+node.tag+">";}
-function patternMarkup(object){const pattern=object.fillPattern;if(!pattern)return "";const allowed=["x","y","width","height","patternUnits","patternContentUnits","patternTransform","viewBox","preserveAspectRatio"],values={id:"pattern-"+object.id};for(const key of allowed)if(pattern.attributes?.[key]!==undefined)values[key]=pattern.attributes[key];return "<pattern"+attrs(values)+">"+(pattern.children||[]).map(patternNodeMarkup).join("")+"</pattern>";}
+function patternNodeMarkup(node){if(!node||!PATTERN_NODE_TAGS.includes(node.tag))return "";return "<"+node.tag+attrs(node.attributes||{})+">"+(node.children||[]).map(patternNodeMarkup).join("")+"</"+node.tag+">";}
+function patternMarkup(object){const pattern=object.fillPattern;if(!pattern)return "";const values={id:"pattern-"+object.id};for(const key of PATTERN_ATTRIBUTES)if(pattern.attributes?.[key]!==undefined)values[key]=pattern.attributes[key];return "<pattern"+attrs(values)+">"+(pattern.children||[]).map(patternNodeMarkup).join("")+"</pattern>";}
 function clipPathMarkup(object){
  const clip=object.clipPathData;if(!clip)return "";
  return "<clipPath id=\"clip-"+esc(object.id)+"\"><path d=\""+esc(clip.pathD)+"\" clip-rule=\""+esc(clip.clipRule||"nonzero")+"\"/></clipPath>";

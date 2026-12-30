@@ -57,7 +57,8 @@
 - [ ] Importáld az `svg-edge-cases.svg` fájlt.
 - [ ] A ciklikus `use` hivatkozás nem okoz végtelen ciklust.
 - [ ] A külső kép nem töltődik le és figyelmeztetést ad.
-- [ ] A gradient effektus kimarad, és a felület ezt egyértelműen jelzi.
+- [ ] A bal felső téglalap lineáris színátmenete (balról jobbra fehérből feketébe) megjelenik, és a felület nem ad rá figyelmeztetést.
+- [ ] A színátmenet `.lvp` mentés és újranyitás, valamint SVG-export és visszaimportálás után is megmarad.
 - [ ] Egy hibás SVG nem hagy félkész vagy részben módosított dokumentumot.
 - [ ] A hiba után egy érvényes SVG továbbra is importálható.
 
@@ -93,7 +94,7 @@
 
 A jelenlegi import bővíti a szerkeszthető SVG elemek körét: alapgeometria, minden SVG path-parancs, compound lyukak, egyszerű beágyazott CSS, szöveg, beágyazott raszterkép, helyi `use`/`symbol` hivatkozás, csoporttranszformációk és `viewBox` igazítás.
 
-Nem tekinthető teljes SVG/CSS implementációnak. A lineáris/radiális gradient, egyszerű userSpaceOnUse clipPath, részformázott tspan és lokális textPath horgony importja már támogatott; a textPath teljes görbe menti tipográfiai elrendezése és az összetett clipPath még nem. A Pattern, Filter, Mask, összetett CSS szelektorok, külső CSS/erőforrások és animációk támogatása nyitott. Külső tartalom letöltése továbbra sem történik.
+Nem tekinthető teljes SVG/CSS implementációnak. A lineáris/radiális gradient, egyszerű userSpaceOnUse clipPath, részformázott tspan és lokális textPath horgony importja már támogatott; a textPath teljes görbe menti tipográfiai elrendezése és az összetett clipPath még nem. A belső `<pattern>` kitöltések alapvető részkészlete szintén támogatott. A Filter, Mask, összetett CSS szelektorok, külső CSS/erőforrások és animációk támogatása nyitott. Külső tartalom letöltése továbbra sem történik.
 
 
 ## 2026-12-28 – SVG paint és szöveg import bővítése
@@ -104,3 +105,9 @@ Nem tekinthető teljes SVG/CSS implementációnak. A lineáris/radiális gradien
 - A `clipPath` egyszerű, userSpaceOnUse alapgeometriája importálható, a szerkesztői SVG renderben és exportban megmarad. Az objectBoundingBox, összetett clipPath-csoportok és minden lehetséges clipPath alakzat még nincs teljesen támogatva.
 - Böngészős elfogadási tesztek: `tests/browser/svg-editor-acceptance.spec.js`.
 - Nyitott: Pattern, Filter, Mask, teljes CSS kaszkád/összetett szelektorok, teljes görbe menti textPath és összetett clipPath.
+
+## 2026-12-30 – Kitöltés, lekerekített sarok és mintázat javítása
+- A zárt görbék kitöltése a szerkesztőben és az SVG-exportban is megjelenik; korábban csak a körvonaluk látszott, és exportkor a színük elveszett.
+- Az importált lekerekített téglalap mind a négy sarka szabályos; korábban a jobb alsó sarok torzult.
+- A pattern kitöltés megmarad `.lvp` mentés és újranyitás után is.
+- A közös kitöltési szabály és a pattern-ellenőrzés helye: `js/vector/paint.js`; a lekerekített téglalapé: `js/vector/geometry.js`. Regresszió: `tests/vector-paint.test.js`.

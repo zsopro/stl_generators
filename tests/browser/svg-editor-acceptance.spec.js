@@ -195,3 +195,24 @@ test("SVG pattern fill survives editable import, editor rendering and SVG export
  expect(result.dxfPatternWarning).toBe(true);
  expect(result.dxfErrorCode).toBe("DXF_PREFLIGHT_FAILED");
 });
+
+test("SVG acceptance fixture keeps curve fills and rounded corners through project and SVG round-trip",async({page})=>{
+ await page.goto("/laser-vector.html");
+ await page.locator("#svgFile").setInputFiles("tests/browser/fixtures/svg-user-acceptance.svg");
+ await expect(page.locator("#objectCount")).toContainText("6 objektum");
+ const result=await page.evaluate(async()=>{
+  const {parseSvgToVectorObjects}=await import("/js/vector/svgImport.js");
+  const {serializeProject,parseProject}=await import("/js/vector/projectIO.js");
+  const {serializeVectorDocumentToSvg}=await import("/js/vector/svgDocument.js");
+  const doc=window.laserVectorEditor.getDocument();
+  const rendered=doc.objects.map(o=>[...document.querySelectorAll('[data-id="'+o.id+'"]')].find(n=>!n.dataset.hitTarget).getAttribute("fill"));
+  const restored=parseProject(serializeProject(doc));
+  const reimported=parseSvgToVectorObjects(serializeVectorDocumentToSvg(restored)).objects;
+  return {rendered,reimported:reimported.map(o=>o.fill),corners:doc.objects[2].points.map(p=>[p.x,p.y])};
+ });
+ const fills=["#dbeafe","#bbf7d0","#fce7f3","#e0e7ff","#f59e0b","#7c3aed"];
+ expect(result.rendered).toEqual(fills);
+ expect(result.reimported).toEqual(fills);
+ expect(result.corners).toHaveLength(8);
+ expect(result.corners.some(([x,y])=>Math.abs(x-145)<1e-6&&Math.abs(y-30)<1e-6)).toBe(true);
+});

@@ -5,7 +5,8 @@
  * External resources and advanced paint/filter effects are never fetched.
  */
 import {parseSvgPathData} from "./svgPathParser.js";
-import {pointInRing,signedArea,flattenCubicBezier} from "./geometry.js";
+import {pointInRing,signedArea,flattenCubicBezier,roundedRectBezierPoints} from "./geometry.js";
+import {PATTERN_ATTRIBUTES,PATTERN_NODE_TAGS,PATTERN_GEOMETRY_ATTRIBUTES,PATTERN_STYLE_ATTRIBUTES} from "./paint.js";
 
 const finite=n=>Number.isFinite(n);
 const IDENTITY=[1,0,0,1,0,0];
@@ -178,18 +179,7 @@ function shapePoints(node){
   const x=coordinate(a("x")),y=coordinate(a("y")),w=coordinate(a("width")),h=coordinate(a("height"));
   if(w<=0||h<=0)throw new SyntaxError("Az SVG téglalap mérete pozitív legyen.");
   const rx=Math.min(coordinate(a("rx")),w/2),ry=Math.min(coordinate(a("ry"),rx),h/2);
-  if(rx>0||ry>0){const k=.5522847498307936,xx=rx||ry,yy=ry||rx;
-   return [{closed:true,points:[
-    {x:x+xx,y,in:{x:x+xx-k*xx,y},out:{x:x+xx+k*xx,y}},
-    {x:x+w-xx,y,in:{x:x+w-xx-k*xx,y},out:{x:x+w-xx+k*xx,y}},
-    {x:x+w,y:y+yy,in:{x:x+w,y:y+yy-k*yy},out:{x:x+w,y:y+yy+k*yy}},
-    {x:x+w-xx,y:y+h,in:{x:x+w-xx+k*xx,y:y+h},out:{x:x+w-xx-k*xx,y:y+h}},
-    {x:x+xx,y:y+h,in:{x:x+xx+k*xx,y:y+h},out:{x:x+xx-k*xx,y:y+h}},
-    {x,y:y+h-yy,in:{x,y:y+h-yy+k*yy},out:{x,y:y+h-yy-k*yy}},
-    {x:x,y:y+yy,in:{x:x,y:y+yy+k*yy},out:{x:x,y:y+yy-k*yy}},
-    {x:x+xx,y,in:{x:x+xx-k*xx,y},out:{x:x+xx+k*xx,y}}
-   ]}];
-  }
+  if(rx>0||ry>0)return [{closed:true,points:roundedRectBezierPoints(x,y,w,h,rx||ry,ry||rx)}];
   return [{closed:true,points:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]}];
  }
  if(tag==="circle"||tag==="ellipse"){
@@ -276,12 +266,12 @@ function gradientForPaint(value,ids,warnings){
  return gradient;
 }
 function patternChild(node,parentStyle,rules,warnings){
- const tag=node.localName,allowed=new Set(["g","rect","circle","ellipse","line","path","polygon","polyline"]);
- if(!allowed.has(tag)){warnings.push("A mintázat nem támogatott eleme kimaradt: "+tag);return null;}
+ const tag=node.localName,allowed=PATTERN_NODE_TAGS;
+ if(!allowed.includes(tag)){warnings.push("A mintázat nem támogatott eleme kimaradt: "+tag);return null;}
  const style=styleFor(node,parentStyle,rules);if(style.display==="none"||style.__hidden)return null;
  const attributes={};
- for(const key of ["x","y","width","height","rx","ry","cx","cy","r","x1","y1","x2","y2","points","d","transform"])if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
- for(const key of ["fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","fill-rule","opacity","fill-opacity","stroke-opacity"]){
+ for(const key of PATTERN_GEOMETRY_ATTRIBUTES)if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
+ for(const key of PATTERN_STYLE_ATTRIBUTES){
   if(style[key]===undefined)continue;
   let value=style[key];
   if((key==="fill"||key==="stroke")&&/^url\(/i.test(String(value))){warnings.push("Beágyazott mintázat/gradient hivatkozás a pattern tartalmában kimaradt.");value="none";}
@@ -298,7 +288,7 @@ function resolvePattern(id,ids,rules,warnings,seen=new Set()){
  const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
  const inherited=href.startsWith("#")?resolvePattern(href.slice(1),ids,rules,warnings,seen):null;
  const attributes={...(inherited?.attributes||{})};
- for(const key of ["x","y","width","height","patternUnits","patternContentUnits","patternTransform","viewBox","preserveAspectRatio"])if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
+ for(const key of PATTERN_ATTRIBUTES)if(node.hasAttribute(key))attributes[key]=node.getAttribute(key);
  attributes.patternUnits=attributes.patternUnits||"objectBoundingBox";
  attributes.patternContentUnits=attributes.patternContentUnits||"userSpaceOnUse";
  const own=[...node.children].filter(child=>!["title","desc","metadata","style"].includes(child.localName));

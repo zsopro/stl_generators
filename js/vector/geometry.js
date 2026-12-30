@@ -291,3 +291,21 @@ export function offsetRing(ring,distanceMm,{join="miter",miterLimit=4,tolerance=
   }
   return {valid:errors.length===0,errors,points:normalized,area,orientation:area>0?"counterclockwise":"clockwise",bounds:boundsOfPoints(normalized),intersections,offsetMm:distanceMm,join};
 }
+
+/** Closed cubic Bézier outline of a rounded rectangle; coincident nodes are merged. */
+export function roundedRectBezierPoints(x,y,w,h,rx,ry=rx){
+  const k=.5522847498307936,cx=k*rx,cy=k*ry,r=x+w,b=y+h;
+  const nodes=[
+    {x:x+rx,y,in:{x:x+rx-cx,y}},{x:r-rx,y,out:{x:r-rx+cx,y}},
+    {x:r,y:y+ry,in:{x:r,y:y+ry-cy}},{x:r,y:b-ry,out:{x:r,y:b-ry+cy}},
+    {x:r-rx,y:b,in:{x:r-rx+cx,y:b}},{x:x+rx,y:b,out:{x:x+rx-cx,y:b}},
+    {x,y:b-ry,in:{x,y:b-ry+cy}},{x,y:y+ry,out:{x,y:y+ry-cy}}
+  ];
+  const result=[];
+  for(let i=0;i<nodes.length;i+=2){
+    const start=nodes[i],end=nodes[i+1];
+    if(Math.hypot(end.x-start.x,end.y-start.y)<1e-9)result.push({...start,out:end.out});
+    else result.push(start,end);
+  }
+  return result;
+}
