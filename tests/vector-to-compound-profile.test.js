@@ -32,6 +32,7 @@ test("M10 flattens closed Bezier profiles within configured tolerance",()=>{
   {x:0,y:0,out:{x:0,y:10}},{x:10,y:10,in:{x:10,y:0}},{x:10,y:0}
  ]}]),{curveTolerance:.5});
  assert.ok(result.document.objects[0].rings[0].points.length>=4);
+ assert.ok(result.document.objects[0].rings[0].points.length<100,"curveTolerance must bound adaptive subdivision instead of falling back to maximum recursion depth");
 });
 
 
