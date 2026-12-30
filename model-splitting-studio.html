@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2">
 <link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2">
 <link rel="stylesheet" href="./css/platform-brand.css?v=platform-brand-20261213-3">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","earcut":"https://cdn.jsdelivr.net/npm/earcut@3.0.2/+esm"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -52,6 +52,8 @@ body{margin:0;background:var(--ms-bg);color:#edf2fa}.ms-shell{width:100%;max-wid
 <h2>Bontási munkamód</h2>
 <div class="ms-tools" role="group" aria-label="Bontási mód"><button class="ms-btn active" data-mode="geometry" type="button">Geometriai bontás</button><button class="ms-btn" data-mode="color" type="button">Színalapú bontás</button></div>
 <div class="ms-tools"><button id="suggest" class="ms-btn primary" disabled>Automatikus javaslat</button><button id="makeRegion" class="ms-btn" disabled>Kijelölés alkatrésszé</button></div>
+<div class="ms-grid"><label class="ms-field">Színhatár lezárása<select id="partitionStrategy" class="ms-select"><option value="auto">Automatikus</option><option value="cut">Átmenő vágás</option><option value="inlay">Betét adott mélységgel</option></select></label><label class="ms-field">Betét mélysége (mm)<input id="inlayDepth" type="number" value="1.2" min="0.1" step="0.1" class="ms-input"></label></div>
+<p class="ms-muted">Színalapú módban a színhatárok belső felületet kapnak, így minden szín külön zárt test lesz.</p>
 <h3>Alkatrészek</h3><div id="regions" class="ms-regions"><p class="ms-muted">A bontási javaslat itt jelenik meg.</p></div>
 <div class="ms-tools"><button id="exportAllStl" class="ms-btn" disabled>Alkatrészek STL exportja</button><button id="exportAll3mf" class="ms-btn" disabled>Alkatrészek 3MF exportja</button></div>
 <hr style="border-color:var(--ms-line);margin:18px 0">
@@ -73,5 +75,5 @@ body{margin:0;background:var(--ms-bg);color:#edf2fa}.ms-shell{width:100%;max-wid
 <section class="ms-panel"><h2>Gyárthatósági előellenőrzés</h2><button id="assess" class="ms-btn" disabled>Háló ellenőrzése</button><ul id="assessment" class="ms-list"><li>Még nincs vizsgált modell.</li></ul></section>
 </main>
 <script>const initialMode=new URLSearchParams(location.search).get("mode")==="color"?"color":"geometry";document.querySelectorAll("[data-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mode===initialMode));</script>
-<script type="module" src="./model-splitting-studio.js?v=model-splitting-import-fix-20261226-2"></script>
+<script type="module" src="./model-splitting-studio.js?v=model-splitting-color-solids-20261230-1"></script>
 </body></html>

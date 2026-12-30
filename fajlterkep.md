@@ -812,6 +812,9 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 
 - `model-splitting-studio.html` / `model-splitting-studio.js`: két külön Háló-kategóriás belépési mód közös munkafelülettel.
 - `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus topológia, régiónövesztés, geometriai/szín szerinti régiók, manuális kijelölés, vágásisík-klippelés, kötésterv, kalibráció, exploded transzform, alkatrészkinyerés és assembly manifest.
+- `js/meshLoopCaps.js`: közös kontúrkövetés és hézagmentes kontúrháromszögelés.
+- `js/regionSolidPartition.js`: közös, régióhatár menti zárt térfogati felosztás (átmenő vágás / betét).
+- `tests/region-solid-partition.test.js`: a térfogati felosztás tesztjei.
 - `model-splitting-studio/core/ModelSplittingController.js`: közös módvezérlés, brush, Undo/Redo, alkatrész- és összeállítási műveletek.
 - `js/genericAssetAdapters.js`: importált hálók generikus adatmodellre alakítása.
 - `js/threeViewport.js`: Generic Asset face-picking és nem destruktív kijelölési overlay.

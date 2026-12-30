@@ -11,7 +11,7 @@ export function validateClosedTriangleMesh({positions,indices}, {areaEpsilon=1e-
   // to six decimals and welded at five decimals before edge closure is assessed.
   const weldedVertexIds=new Map();
   const topologyVertexIds=Array.from({length:vertexCount},(_,index)=>{
-    const at=index*3,key=[0,1,2].map(axis=>Number(positions[at+axis]).toFixed(5)).join(",");
+    const at=index*3,key=[0,1,2].map(axis=>Number(positions[at+axis]).toFixed(5).replace("-0.00000","0.00000")).join(",");
     if(!weldedVertexIds.has(key))weldedVertexIds.set(key,weldedVertexIds.size);
     return weldedVertexIds.get(key);
   });

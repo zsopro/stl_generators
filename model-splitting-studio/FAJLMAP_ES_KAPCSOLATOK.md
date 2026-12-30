@@ -125,3 +125,12 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - modelSplittingCore.js: vágási kontúrhurkok követése, belső hurkok kezelése, earcut trianguláció, zártság/non-manifold/degenerált ellenőrzés, integrált round-pin csap és vakfurat geometria.
 - model-splitting-studio.js: kötésterv tárolása és átadása a következő vágásnak; zárt vágott felek STL/3MF exportja csak sikeres topológiai ellenőrzés után.
 - tests/model-splitting-core.test.js: zárt kocka két félre vágása, nyitott forráskontúr elutasítása, tényleges csap/vakfurat és zárt topológia regressziós tesztje.
+
+
+## Színhatár menti belső felületek
+
+- `js/meshLoopCaps.js` (közös): kontúrkövetés, beágyazás, kontúrpont-megőrző háromszögelés; használja a síkvágás és a színfelosztás.
+- `js/regionSolidPartition.js` (közös): tetszőleges felületi régiók zárt testekre bontása átmenő vágással vagy betéttel.
+- `quality_assessment_engine/adapters/meshSelfIntersectionAdapter.js`: `findFocusedIntersections()` az újonnan generált lapokhoz.
+- `model-splitting-studio/core/modelSplittingCore.js`: `extractSplitPlanParts()` nyitott színrégiónál a közös felosztót hívja.
+- `tests/region-solid-partition.test.js`: geometriai, hibaági és színmegőrzési tesztek.

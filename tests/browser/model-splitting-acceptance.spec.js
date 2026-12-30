@@ -96,3 +96,28 @@ test("3MF import accepts mixed explicit and default face materials", async ({ pa
   await expect(page.locator("#status")).toContainText("1 használt anyag/szín");
   await expect(page.locator("#viewer canvas")).toBeAttached();
 });
+
+function twoColorCube3mf() {
+  const rels='<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+  const ring=[[0,0],[10,0],[10,10],[0,10]],v=[0,5,10].flatMap(z=>ring.map(([x,y])=>[x,y,z]));
+  const t=[[0,2,1,0],[0,3,2,0],[8,9,10,1],[8,10,11,1]];
+  for(const [base,color] of [[0,0],[4,1]])for(let i=0;i<4;i++){const n=(i+1)%4;t.push([base+i,base+n,base+4+n,color],[base+i,base+4+n,base+4+i,color]);}
+  const model='<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="1"><base name="Red" displaycolor="#FF0000"/><base name="Blue" displaycolor="#0000FF"/></basematerials><object id="2" type="model" pid="1" pindex="0"><mesh><vertices>'+v.map(([x,y,z])=>`<vertex x="${x}" y="${y}" z="${z}"/>`).join("")+'</vertices><triangles>'+t.map(([a,b,c,m])=>`<triangle v1="${a}" v2="${b}" v3="${c}" pid="1" p1="${m}"/>`).join("")+'</triangles></mesh></object></resources><build><item objectid="2"/></build></model>';
+  return storedZip({"_rels/.rels":rels,"3D/3dmodel.model":model});
+}
+
+test("connected two-color shell exports as closed color solids", async ({ page }) => {
+  await page.goto("/model-splitting-studio.html?mode=color");
+  await page.locator("#modelFile").setInputFiles({name:"two-color.3mf",mimeType:"model/3mf",buffer:twoColorCube3mf()});
+  await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
+  await page.locator("#suggest").click();
+  await expect(page.locator("#regions .ms-region")).toHaveCount(2);
+  const downloads=[];page.on("download",item=>downloads.push(item.suggestedFilename()));
+  await page.locator("#exportAllStl").click();
+  await expect(page.locator("#status")).toContainText("átmenő belső felülettel");
+  await expect.poll(()=>downloads.length).toBe(2);
+  await page.locator("#partitionStrategy").selectOption("inlay");
+  await page.locator("#explode").fill("50");
+  await expect(page.locator("#status")).toContainText("2 zárt alkatrész");
+  await expect(page.locator("#status")).toContainText("mélységű betétként");
+});

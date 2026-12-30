@@ -7,6 +7,11 @@ on:
       - "model-splitting-studio/**"
       - "tests/model-splitting-*.test.js"
       - "js/genericAssetCore.js"
+      - "js/meshLoopCaps.js"
+      - "js/regionSolidPartition.js"
+      - "js/parametric3d/geometryValidation.js"
+      - "quality_assessment_engine/adapters/meshSelfIntersectionAdapter.js"
+      - "tests/region-solid-partition.test.js"
       - "package.json"
       - ".github/workflows/model-splitting-core.yml"
   pull_request:
@@ -14,6 +19,11 @@ on:
       - "model-splitting-studio/**"
       - "tests/model-splitting-*.test.js"
       - "js/genericAssetCore.js"
+      - "js/meshLoopCaps.js"
+      - "js/regionSolidPartition.js"
+      - "js/parametric3d/geometryValidation.js"
+      - "quality_assessment_engine/adapters/meshSelfIntersectionAdapter.js"
+      - "tests/region-solid-partition.test.js"
       - "package.json"
   workflow_dispatch:
 

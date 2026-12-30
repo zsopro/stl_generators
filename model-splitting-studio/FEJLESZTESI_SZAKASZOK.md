@@ -249,3 +249,15 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - A validáció eredménye az alkatrész metadata és a visszaadott alkatrészrekord része.
 - Új regressziós esetek: nyitott színrégió exportblokkolása és zárt, egyszínű kockahéj elfogadása.
 - **Korlát:** ez a lépés a már különálló, zárt színes héjak biztonságos szétválasztását támogatja. Egyetlen összefüggő, több színű külső felületből még nem generál térfogati színválaszfalakat; ehhez a színhatár menti belső felületek robusztus generálása és önmetszés-ellenőrzés szükséges.
+
+
+### F5 – színhatár menti belső felületek (2026-12-30)
+
+- Egyetlen összefüggő, többszínű zárt héj színrégiói most külön zárt testekké bonthatók. A szomszédos testek ugyanazt a belső felületet kapják ellentétes körüljárással, ezért hézag és átfedés nélkül illeszkednek, és az össztérfogatuk egyezik a forráséval.
+- **Átmenő vágás:** a régiópár határhurkait feszítő felület; egy síkban fekvő, egymásba ágyazott hurkoknál gyűrű alakú (pl. cső).
+- **Betét:** a szín megadott mélységű test (alapérték 1,2 mm), az alaptest zsebet kap. Az alap összefüggő testenként a legnagyobb felületű szín. Sík felületre festett minta, görbült felület kis foltja és három szín találkozása is kezelhető.
+- **Automatikus:** átvágás, ha érvényes, és minden alkatrész térfogat/színfelület aránya eléri a betétmélység felét; különben betét.
+- **Ellenőrzés:** zártság, élirány, elfajult lapok, pozitív térfogat, az új lapok önmetszése (koplanáris és közös csúcsú párokkal), térfogategyezés. Hiba esetén az export blokkolt marad.
+- **Közös kód:** `js/meshLoopCaps.js` (a síkvágásból kiemelve, a síkvágás is ezt használja), `js/regionSolidPartition.js`, `validateClosedTriangleMesh()`, a QAE önmetszés-adapter új `findFocusedIntersections()` függvénye.
+- **Mellékjavítások:** az earcut elfajult vagy kihagyott kontúrpontjainak kezelése; `-0.00000` és `0.00000` azonos csúcs a zártságvizsgálatban; a széthúzott nézet hiányos (15 elemű) transzformációs mátrixa.
+- **Korlátok:** az egyetlen csúcsban érintkező azonos színű foltok és a részletekhez képest túl nagy mélység hibaüzenettel leáll. Belső üregnél csak a betét használható, egyetlen külső testtel. A szín a háromszögekhez kötött: textúrán belüli színhatárt nem követ. A kivont testek UV-t és csúcsnormált nem visznek tovább. Szeletelős és nyomtatási elfogadás még nem történt.

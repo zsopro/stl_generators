@@ -1,9 +1,10 @@
-import earcut from "earcut";
 /**
  * Deterministic, format-independent model splitting core.
  * No AI, browser globals, or Three.js dependency.
  */
 import { createGenericAsset, validateGenericAsset } from "../../js/genericAssetCore.js";
+import { pointInPolygon2D, traceCutLoops, buildCapGroups, triangulateRings } from "../../js/meshLoopCaps.js";
+import { partitionMeshIntoSolids } from "../../js/regionSolidPartition.js";
 
 const EPS = 1e-9;
 const vec = (p, i) => [Number(p[i*3]), Number(p[i*3+1]), Number(p[i*3+2])];
@@ -250,7 +251,7 @@ export function buildSplitPlan(asset,options={}) {
     const regions=options.mode==="color"?colors:options.mode==="combined"?combineRegions(geometry,colors):geometry;
     plans.push({meshId:mesh.id,regions:regions.map((r,i)=>({...r,number:i+1,color:palette(i)}))});
   }
-  return {assetId:asset.id,sourceRevision:options.sourceRevision||0,mode:options.mode||"geometry",validation,meshes:plans,createdAt:new Date().toISOString()};
+  return {assetId:asset.id,sourceRevision:options.sourceRevision||0,mode:options.mode||"geometry",partition:options.partition||null,validation,meshes:plans,createdAt:new Date().toISOString()};
 }
 function palette(i){return ["#8B5CF6","#06B6D4","#22C55E","#F59E0B","#EF4444","#3B82F6","#EC4899","#84CC16"][i%8];}
 
@@ -266,24 +267,57 @@ export function generateCutPlaneCandidates(mesh,options={}) {
   return candidates.sort((a,b)=>b.score-a.score);
 }
 
+function regionColorHex(mesh,faces){
+  if(!mesh.vertexColors)return null;
+  const stride=mesh.vertexColors.length/(mesh.positions.length/3),sum=[0,0,0];
+  for(const f of faces)for(let c=0;c<3;c++)for(let k=0;k<3;k++)sum[k]+=Number(mesh.vertexColors[mesh.indices[f*3+c]*stride+k]);
+  return "#"+sum.map(v=>Math.round(v/(faces.length*3)).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+/** Zárt test asset a közös térfogati felosztás egy részéből; a belső lapok a régió színét kapják. */
+function createSolidPartAsset(mesh,solid,strategy){
+  const label=solid.region.label||solid.region.id,hex=regionColorHex(mesh,solid.sourceFaces),triangleCount=solid.indices.length/3;
+  let materials=mesh.materials||[],triangleMaterials=null;
+  if(hex){materials=[{name:label,color:hex}];triangleMaterials=Array(triangleCount).fill(0);}
+  else if(materials.length){
+    const surface=solid.sourceFaces.map(f=>mesh.triangleMaterials?.[f]??0),inner=solid.region.material??surface[0];
+    triangleMaterials=[...surface,...Array(triangleCount-surface.length).fill(inner)];
+  }
+  return createGenericAsset({name:label,source:{type:"model-splitting",sourceMeshId:mesh.id||null,sourceFaces:solid.sourceFaces},unit:"mm",
+    meshes:[{id:"part-mesh",name:label,positions:solid.positions,indices:solid.indices,materials,triangleMaterials,transform:mesh.transform,
+      metadata:{partition:{strategy,innerTriangleCount:solid.innerTriangleCount,volumeMm3:solid.volumeMm3}}}]});
+}
+
 export function extractSplitPlanParts(asset,plan) {
   validateGenericAsset(asset);
   if(plan.assetId!==asset.id)throw new Error("Split plan belongs to a different source asset.");
-  const parts=[];
+  const parts=[],isClosed=q=>q.boundaryEdgeCount===0&&q.nonManifoldEdgeCount===0&&q.degenerateFaceCount===0;
   for(const meshPlan of plan.meshes){
     const mesh=asset.meshes.find(m=>m.id===meshPlan.meshId);if(!mesh)throw new Error("Split plan references a missing mesh.");
-    for(const region of meshPlan.regions){
-      const part=extractFaceSubmesh(mesh,region.faces,region.label||region.id);
-      const quality=assessPartManufacturability(part.meshes[0]);
-      const closed=quality.boundaryEdgeCount===0&&quality.nonManifoldEdgeCount===0&&quality.degenerateFaceCount===0;
-      // A color label is only a surface classification. In color mode, accept it
-      // as a printable solid only when the extracted region is already a closed
-      // two-manifold shell; never cap arbitrary color boundaries implicitly.
-      if(plan.mode==="color"&&!closed){
-        throw new Error("A(z) "+(region.label||region.id)+" színrégió nem zárt térfogati alkatrész (határélek: "+quality.boundaryEdgeCount+", non-manifold élek: "+quality.nonManifoldEdgeCount+", degenerált lapok: "+quality.degenerateFaceCount+"). A színfelületek automatikus térfogati lezárása ehhez a geometriához nem biztonságos; a régió exportja blokkolva.");
+    let entries=meshPlan.regions.map(region=>{
+      const part=extractFaceSubmesh(mesh,region.faces,region.label||region.id),quality=assessPartManufacturability(part.meshes[0]);
+      return {region,part,quality,sourceFaces:[...region.faces],partition:null};
+    });
+    // A color label is only a surface classification. Open color regions become
+    // solids through shared, verified internal surfaces, or the export is blocked.
+    if((plan.mode==="color"||(plan.mode==="combined"&&plan.partition))&&entries.some(e=>!isClosed(e.quality))){
+      let result;
+      try{result=partitionMeshIntoSolids(mesh,meshPlan.regions,plan.partition||{});}
+      catch(error){
+        const open=entries.find(e=>!isClosed(e.quality));
+        throw new Error("A(z) "+(open.region.label||open.region.id)+" színrégió nem zárt térfogati alkatrész, és belső felülettel sem zárható le biztonságosan; az export blokkolva. "+error.message);
       }
-      part.metadata={...part.metadata,splitRegionId:region.id,splitNumber:region.number??parts.length+1,sourceAssetId:asset.id,sourceMeshId:mesh.id,sourceRevision:plan.sourceRevision,manufacturing:{closed,quality}};
-      parts.push({id:region.id,number:region.number??parts.length+1,label:region.label||region.id,color:region.color||null,asset:part,sourceFaces:[...region.faces],manufacturing:{closed,quality}});
+      entries=result.parts.map(solid=>{
+        const part=createSolidPartAsset(mesh,solid,result.strategy);
+        return {region:solid.region,part,quality:assessPartManufacturability(part.meshes[0]),sourceFaces:solid.sourceFaces,
+          partition:{strategy:result.strategy,volumeMm3:solid.volumeMm3,warnings:result.warnings}};
+      });
+      const bad=entries.find(e=>!isClosed(e.quality));
+      if(bad)throw new Error("A(z) "+(bad.region.label||bad.region.id)+" színrégió lezárás után sem zárt térfogati alkatrész; az export blokkolva.");
+    }
+    for(const {region,part,quality,sourceFaces,partition} of entries){
+      const closed=isClosed(quality),number=region.number??parts.length+1;
+      part.metadata={...part.metadata,splitRegionId:region.id,splitNumber:number,sourceAssetId:asset.id,sourceMeshId:mesh.id,sourceRevision:plan.sourceRevision,manufacturing:{closed,quality,partition}};
+      parts.push({id:region.id,number,label:region.label||region.id,color:region.color||null,asset:part,sourceFaces,manufacturing:{closed,quality,partition}});
     }
   }
   return parts;
@@ -334,69 +368,6 @@ function clipPolygonByPlane(vertices,normal,offset,keepPositive) {
  * The result is deliberately marked open: cap triangulation is a separate,
  * explicit manufacturing step and must not be silently implied.
  */
-
-function pointInPolygon2D(point, polygon) {
-  let inside=false;
-  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
-    const a=polygon[i],b=polygon[j];
-    if(((a[1]>point[1])!==(b[1]>point[1])) &&
-      point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1]||EPS)+a[0]) inside=!inside;
-  }
-  return inside;
-}
-function polygonArea2D(points){
-  let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1];}
-  return area/2;
-}
-function traceCutLoops(segments,tolerance){
-  const key=p=>p.map(v=>Math.round(v/tolerance)).join(",");
-  const vertices=new Map(),edges=new Map();
-  for(const [a,b] of segments){
-    const ka=key(a),kb=key(b);if(ka===kb)continue;
-    vertices.set(ka,a);vertices.set(kb,b);
-    const ek=ka<kb?ka+"|"+kb:kb+"|"+ka;
-    edges.set(ek,[ka,kb]);
-  }
-  const adjacency=new Map();
-  for(const [a,b] of edges.values()){
-    if(!adjacency.has(a))adjacency.set(a,[]);if(!adjacency.has(b))adjacency.set(b,[]);
-    adjacency.get(a).push(b);adjacency.get(b).push(a);
-  }
-  for(const [k,links] of adjacency)if(links.length!==2)throw new Error("A vágási kontúr nem zárt vagy elágazó; a vágósík pontosan egy meglévő élre eshet. Mozgasd kissé a vágósíkot.");
-  const unused=new Set(edges.keys()),loops=[];
-  while(unused.size){
-    const first=[...unused][0],edge=edges.get(first),loop=[edge[0]];
-    let previous=edge[0],current=edge[1];unused.delete(first);
-    while(current!==loop[0]){
-      loop.push(current);
-      const nexts=adjacency.get(current),next=nexts[0]===previous?nexts[1]:nexts[0];
-      const ek=current<next?current+"|"+next:next+"|"+current;
-      if(!unused.has(ek)){if(next!==loop[0])throw new Error("A vágási kontúr követése megszakadt.");break;}
-      unused.delete(ek);previous=current;current=next;
-      if(loop.length>edges.size+1)throw new Error("A vágási kontúr követése ciklushibába futott.");
-    }
-    if(loop.length<3)throw new Error("A vágási kontúr háromnál kevesebb pontból áll.");
-    loops.push(loop.map(k=>vertices.get(k)));
-  }
-  return loops;
-}
-function buildCapGroups(loops,origin,u,v){
-  const projected=loops.map(points=>points.map(p=>{const d=sub(p,origin);return [dot(d,u),dot(d,v)];}));
-  const parents=projected.map((poly,i)=>{
-    const sample=poly[0];let parent=-1,parentArea=Infinity;
-    for(let j=0;j<projected.length;j++)if(i!==j&&Math.abs(polygonArea2D(projected[j]))>Math.abs(polygonArea2D(poly))&&pointInPolygon2D(sample,projected[j])){
-      const area=Math.abs(polygonArea2D(projected[j]));if(area<parentArea){parent=j;parentArea=area;}
-    }
-    return parent;
-  });
-  const depth=projected.map((_,i)=>{let d=0,p=parents[i],guard=0;while(p!==-1&&guard++<projected.length){d++;p=parents[p];}return d;});
-  const groups=[];
-  for(let i=0;i<loops.length;i++)if(depth[i]%2===0){
-    const holes=[];for(let j=0;j<loops.length;j++)if(parents[j]===i&&depth[j]===depth[i]+1)holes.push(j);
-    groups.push({outer:i,holes});
-  }
-  return {projected,groups};
-}
 
 /**
  * Plane split with contour tracing and planar cap triangulation.
@@ -508,14 +479,7 @@ export function splitMeshByPlane(mesh,plane) {
         if(sideIndex===0)jointWorldCenter=circle3.reduce((s,p)=>s.map((x,k)=>x+p[k]/circle3.length),[0,0,0]);
         else if(!jointWorldCenter)jointWorldCenter=circle3.reduce((s,p)=>s.map((x,k)=>x+p[k]/circle3.length),[0,0,0]);
       }
-      const flat=[],holeIndices=[],contourPoints=[];
-      for(let r=0;r<ringPolys.length;r++){
-        if(r>0)holeIndices.push(flat.length/2);
-        const poly=ringPolys[r],world=ringWorld[r];
-        for(let k=0;k<poly.length;k++){flat.push(poly[k][0],poly[k][1]);contourPoints.push(world[k]);}
-      }
-      const triangles=earcut(flat,holeIndices,2);
-      if(!triangles.length)throw new Error("Cap triangulation failed for a cut contour.");
+      const contourPoints=ringWorld.flat(),triangles=triangulateRings(ringPolys);
       capTriangleCount+=triangles.length/3;
       for(let t=0;t<triangles.length;t+=3){
         let ids=[triangles[t],triangles[t+1],triangles[t+2]];
