@@ -1,6 +1,6 @@
 # D – Textúra és UV fejlesztési állapot
 
-Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
+Frissítve: 2026-12-30. Aktív ág: `feature/multicolor-3mf`.
 
 ## Elkészült első implementációk
 
@@ -20,8 +20,8 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - A chart unwrap síkbeli vetítéses közelítés, nem conformal/LSCM megoldás; erősen görbült felületeken kisebb chartok vagy fejlettebb solver szükséges.
 - A packing axis-aligned bounding rectangle shelf algoritmus, nem polygon packing; a helykihasználás nem optimális, a forgatás nincs bekapcsolva.
 - A mip-safe gutter csak a beállított mipLevels tartományra garantál helyet; a renderernek ehhez kell korlátoznia a mip-láncot. A teljes mip-piramisra nem lehet korlátlan szigetfüggetlenséget garantálni.
-- Az AO lightmap külön bake-elhető; az UV2 generálás önmagában nem indít automatikus bake-et. A teljes texture bleeding vizsgálat és a mip-szintek tényleges GPU-s vizuális ellenőrzése még hiányzik.
-- Az export OBJ + MTL ZIP-csomag; az OBJ a geometria, normál, UV és anyag-hozzárendelések megőrzésére szolgál. Textúrafájlok automatikus csomagolása továbbra nincs teljesen kezelve.
+- Az AO lightmap külön bake-elhető; az UV2 generálás önmagában nem indít automatikus bake-et. A mip-bleeding auditot lásd lent.
+- Az export OBJ + MTL ZIP-csomag; az OBJ a geometria, normál, UV és anyag-hozzárendelések megőrzésére szolgál. Egy base-color textúra csomagolható (`map_Kd`); importált MTL/glTF textúrák képadatai továbbra sem töltődnek be.
 - Nagy hálókra vonatkozó memória- és browser benchmark még szükséges.
 
 ## Tesztek
@@ -37,7 +37,7 @@ Frissítve: 2026-12-26. Aktív ág: `feature/multicolor-3mf`.
 - `tests/export-manager.test.js`: UV2 capability planning
 - A `test:texture` script szintaxisellenőrzést és az UV, chart unwrap, atlasz, lightmap és AO regressziós teszteket futtatja.
 
-A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor unit/regressziós tesztekkel rendelkezik; a tényleges GPU mip-level vizuális ellenőrzés, teljes bleeding audit és nagy hálós benchmark még hiányzik.
+A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor unit/regressziós tesztekkel rendelkezik; a Bambu Studio elfogadási próba és a nagy hálós benchmark még hiányzik.
 
 ## UV distortion audit
 - `auditUvDistortion(mesh)` összehasonlítja a 3D háromszögek és az UV-háromszögek sarokszögeit, területarányait és a charton belüli relatív terület-skálázás szórását.
@@ -56,4 +56,23 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - A `uvIslandPacker.js` és a `chartUvUnwrap.js` nagy hálók esetén nem használ argumentum-spread alapú tömbminimumot/-maximumot; a UV-sziget- és atlaszhatár-mérések iteratívak. Regresszió: 42 000 háromszögből álló összefüggő UV-sziget.
 - `uv-inspector.html` kapott külön „LSCM konformális unwrap · disk” műveletet; a `uvInspectorStudio.js` minden mesh-re tranzakciósan futtatja a disk-LSCM-et, majd a szöghiba-auditot is megjeleníti.
 - Ha egy mesh zárt, több peremhurkos vagy több komponensű, az LSCM nem módosítja az eredeti assetet; egyértelműen visszautasítja, és a felhasználó a meglévő chart/per-face unwrap módot használhatja.
-- A mip-safe padding továbbra is szoftveres UV2 atlasz clamp és dilation ellenőrzés. Valós GPU-driver/mipmap bleeding vizsgálat és Bambu Studio textúraimport elfogadási teszt még külön célhardveres validáció.
+- A mip-safe padding továbbra is szoftveres UV2 atlasz clamp és dilation ellenőrzés. A Bambu Studio textúraimport elfogadási tesztje még hátravan.
+
+## GPU mip-bleeding audit (2026-12-30)
+- `js/texture/mipBleedAudit.js`: a chartazonosítókat 0/255 bitsíkokként írja az atlaszba, majd a háromszögélek mentén legfeljebb fél texelenként mér. Az eltérés az idegen vagy üres texelek súlya. `js/texture/gpuMipSampler.js` ugyanezt a mintalistát a driver saját `generateMipmap` és bilineáris szűrésével olvassa; a CPU-referencia összehasonlítási alap. Szoftveres renderer nem számít valós GPU-nak.
+- Javított hiba: a „Fény bake” nem adta át a `mipLevels` értéket, ezért a gutter csak 4 texel volt.
+- Javított hiba: a bakerek `resolution-1` skálával raszterizáltak, ami legfeljebb 1 texeles eltolást okozott a GPU texelközéppontjaihoz képest.
+- Mérés Intel HD Graphics (0x0A16, D3D11) GPU-n, 6 chartos dobozon, irányított fény bake-kel: helyes gutterrel 256 és 1024 px-en minden vizsgált mip-szinten 0 szennyezett minta; a régi beállítással a 3. szinten 56,9% legnagyobb idegen súly. Ez a mérés a sampler beágyazott, egyenértékű változatával és a `7c422d2` bakerével futott, tehát a texelközéppont-javítás és az AO bake előtti állapottal. Az UV Inspector „GPU mip-ellenőrzés” gombja a végleges kódot méri.
+- Az audit a lightmap atlaszt vizsgálja. A renderernek továbbra is a `mipLevels` értékre kell korlátoznia a mip-láncot.
+
+## Bambu Studio textúraimport
+- A Bambu Studio 2.7.1-től OBJ, glTF, GLB és FBX textúrát alakít színfestéssé; egyetlen textúra ajánlott. 3MF nincs a támogatott textúraformátumok között. Forrás: https://wiki.bambulab.com/en/software/bambu-studio/texture-to-color
+- `js/texture/materialTexture.js`: `material.baseColorTexture = {filename, mimeType, data}`. Az OBJ-exporter ezt `map_Kd` hivatkozással és kísérőfájlként írja ki; a `weldPositions` opció az UV-varratoknál is zárt hálót ad. A glTF/GLB és a 3MF export a textúrát egyelőre kihagyja, és figyelmeztet.
+- `js/texture/textureAcceptanceModel.js`: 40×30×20 mm-es zárt tesztdoboz hat színnel és aszimmetrikus F jelekkel. Az UV Inspectorból letölthető.
+- Első kézi próba (2026-12-30): a textúra, az UV-kiosztás és az F-ek iránya a látott oldalakon helyes. Az oldalanként 2 háromszögből álló dobozon viszont a színhatár fűrészfogas lett, „196 szín” kevert átmenettel, és a 6-os színszám kevés volt a 7 színhez. Következtetés a képből: a Bambu háromszögenként egy színt vesz fel. Ezért a tesztdoboz most 24×24-es rácsú oldalakat kapott, a színhatárokra eső élekkel.
+- **Nyitott:** az új tesztdoboz próbája 7 színnel, és tetszőleges textúránál a háló színhatár menti felosztása. Elvárt: 40×30×20 mm, nincs hálóhiba, felül piros, alul fehér, elöl kék, hátul zöld, jobbra sárga, balra lila, minden F olvasható.
+
+## Ismert hiba
+- Az `unwrapUvCharts` csak a szomszédos lapok szögét nézi, ezért egy 24 oldalú henger palástját egy chartba vonja. A síkvetítés átfed, és az UV2 atlasz hibával leáll. Kerülő megoldás: kisebb `angleThresholdDegrees`.
+
+További tesztek: `tests/mip-bleed-audit.test.js`, `tests/texture-export.test.js`, `tests/browser/uv-gpu-texture-acceptance.spec.js`.

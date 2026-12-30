@@ -1,3 +1,4 @@
+import {triangleChartIds} from "./uvChartIds.js";
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
@@ -91,22 +92,23 @@ export function bakeAmbientOcclusionLightmap(mesh,{resolution=256,samples=16,max
   if(!complete)break;
  }
  const data=new Uint8ClampedArray(resolution*resolution*4),coverage=new Uint8Array(resolution*resolution);
+ const charts=triangleChartIds(mesh.indices),chartOwners=new Int32Array(resolution*resolution);chartOwners.fill(-1);
  for(let i=0;i<resolution*resolution;i++)data[i*4+3]=255;
  let rasterized=0;
  for(let face=0;face<faceCount;face++){
-  const ids=faces[face],uv=ids.map(id=>[mesh.uv2[id*2]*(resolution-1),(1-mesh.uv2[id*2+1])*(resolution-1)]);
+  const ids=faces[face],uv=ids.map(id=>[mesh.uv2[id*2]*resolution,(1-mesh.uv2[id*2+1])*resolution]);
   const minX=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[0])))),maxX=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[0]))));
   const minY=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[1])))),maxY=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[1]))));
   const edge=(a,b,p)=>(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]),area=edge(uv[0],uv[1],uv[2]);if(Math.abs(area)<1e-10)continue;
   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const p=[x+.5,y+.5],w0=edge(uv[1],uv[2],p)/area,w1=edge(uv[2],uv[0],p)/area,w2=1-w0-w1;if(w0< -1e-7||w1< -1e-7||w2< -1e-7)continue;
-   const value=Math.round(Math.max(0,Math.min(1,ao[ids[0]]*w0+ao[ids[1]]*w1+ao[ids[2]]*w2))*255),at=(y*resolution+x)*4;data[at]=data[at+1]=data[at+2]=value;coverage[y*resolution+x]=1;
+   const value=Math.round(Math.max(0,Math.min(1,ao[ids[0]]*w0+ao[ids[1]]*w1+ao[ids[2]]*w2))*255),at=(y*resolution+x)*4;data[at]=data[at+1]=data[at+2]=value;coverage[y*resolution+x]=1;chartOwners[y*resolution+x]=charts.ids[face];
   }rasterized++;
  }
  let dilatedTexels=0;
  if(paddingPixels>0){const distance=new Int16Array(coverage.length);distance.fill(-1);const queue=new Int32Array(coverage.length);let head=0,tail=0;for(let i=0;i<coverage.length;i++)if(coverage[i]){distance[i]=0;queue[tail++]=i;}
-  while(head<tail){const i=queue[head++],d=distance[i];if(d>=effectivePaddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;dilatedTexels++;}}}
+  while(head<tail){const i=queue[head++],d=distance[i];if(d>=effectivePaddingPixels)continue;const x=i%resolution,y=Math.floor(i/resolution);for(const j of [x?i-1:-1,x+1<resolution?i+1:-1,y?i-resolution:-1,y+1<resolution?i+resolution:-1]){if(j<0||distance[j]!==-1)continue;distance[j]=d+1;queue[tail++]=j;if(!coverage[j]){data.set(data.slice(i*4,i*4+4),j*4);coverage[j]=2;chartOwners[j]=chartOwners[i];dilatedTexels++;}}}
  }
  const coveredTexels=coverage.reduce((sum,v)=>sum+(v===1?1:0),0);
- return Object.freeze({width:resolution,height:resolution,data,coverage,report:Object.freeze({status:complete?"complete":"incomplete",complete,processedVertices,unprocessedVertices:count-processedVertices,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,bvhNodeCount:bvh.nodeCount,bvhLeafSize,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,mipLevels,effectivePaddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling accelerated by a deterministic triangle BVH; not a physically complete path tracer.",
+ return Object.freeze({width:resolution,height:resolution,data,coverage,chartOwners,report:Object.freeze({status:complete?"complete":"incomplete",complete,processedVertices,unprocessedVertices:count-processedVertices,resolution,vertexCount:count,triangleCount:faceCount,samplesPerVertex:samples,rayTriangleTests:tests,rayCount,bvhNodeCount:bvh.nodeCount,bvhLeafSize,rasterizedTriangleCount:rasterized,coveredTexels,dilatedTexels,paddingPixels,mipLevels,effectivePaddingPixels,coverageRatio:coveredTexels/(resolution*resolution),limitations:["Bounded hemisphere ray sampling accelerated by a deterministic triangle BVH; not a physically complete path tracer.",
  "AO dilation is sized for the requested mipLevels; clamp the renderer mip chain to this maximum level.","No material albedo or multiple-bounce indirect illumination.","Budget exhaustion returns incomplete; unprocessed vertices retain neutral AO=1 and are explicitly counted.","UV2 overlaps are last-triangle-wins; validate UV2 first."]})});
 }

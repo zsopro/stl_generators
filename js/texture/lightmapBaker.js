@@ -1,11 +1,6 @@
+import {triangleChartIds} from "./uvChartIds.js";
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
-function triangleChartIds(indices){
- const count=indices.length/3,parent=Array.from({length:count},(_,i)=>i),find=value=>{let root=value;while(parent[root]!==root)root=parent[root];while(parent[value]!==value){const next=parent[value];parent[value]=root;value=next;}return root;};
- const join=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;},edges=new Map();
- for(let face=0;face<count;face++)for(let edge=0;edge<3;edge++){const a=indices[face*3+edge],b=indices[face*3+(edge+1)%3],key=a<b?a+":"+b:b+":"+a,other=edges.get(key);if(other===undefined)edges.set(key,face);else join(face,other);}
- const ids=new Int32Array(count),mapping=new Map();let next=0;for(let face=0;face<count;face++){const root=find(face);if(!mapping.has(root))mapping.set(root,next++);ids[face]=mapping.get(root);}return{ids,count:next};
-}
 /** CPU lightmap baker: UV2 rasterization with ambient + one directional Lambert light.
  * This is deterministic and deliberately does not claim shadow/AO baking.
  */
@@ -26,7 +21,7 @@ export function bakeDirectionalLightmap(mesh,{resolution=256,ambient=.25,directi
  const charts=triangleChartIds(mesh.indices),chartOwners=new Int32Array(resolution*resolution);chartOwners.fill(-1);let rasterized=0,overlapTexels=0;
  for(let face=0;face<triangles;face++){
   const ids=[mesh.indices[face*3],mesh.indices[face*3+1],mesh.indices[face*3+2]];
-  const uv=ids.map(id=>[mesh.uv2[id*2]*(resolution-1),(1-mesh.uv2[id*2+1])*(resolution-1)]);
+  const uv=ids.map(id=>[mesh.uv2[id*2]*resolution,(1-mesh.uv2[id*2+1])*resolution]);
   if(!uv.flat().every(Number.isFinite))throw new TypeError("Lightmap UV2 contains non-finite values.");
   const minX=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[0])))),maxX=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[0]))));
   const minY=Math.max(0,Math.floor(Math.min(...uv.map(p=>p[1])))),maxY=Math.min(resolution-1,Math.ceil(Math.max(...uv.map(p=>p[1]))));

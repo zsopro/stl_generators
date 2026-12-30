@@ -14,7 +14,7 @@ import { createThreeGltfExporters } from "./gltfExporter.js";
 
 const FORMAT_DEFINITIONS = [
   { id: "stl", label: "STL", family: "mesh", extensions: ["stl"], capabilities: ["geometry"], status: "planned", limitations: ["No color, material, or scene hierarchy support."] },
-  { id: "obj", label: "OBJ", family: "mesh", extensions: ["obj"], capabilities: ["geometry", "normals", "uv", "materials"], status: "planned", limitations: ["Material libraries and texture packaging depend on exporter support."] },
+  { id: "obj", label: "OBJ", family: "mesh", extensions: ["obj"], capabilities: ["geometry", "normals", "uv", "materials", "textures"], status: "planned", limitations: ["Keep the MTL and texture files next to the OBJ file."] },
   { id: "ply", label: "PLY", family: "mesh", extensions: ["ply"], capabilities: ["geometry", "normals", "vertex-color"], status: "planned", limitations: ["Texture maps and scene hierarchy are not represented."] },
   { id: "3mf", label: "3MF", family: "manufacturing", extensions: ["3mf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
   { id: "amf", label: "AMF", family: "manufacturing", extensions: ["amf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
@@ -100,7 +100,7 @@ export function getExportCapabilities(asset) {
     hasVertexColors: meshes.some(mesh => mesh.vertexColors != null),
     hasTransforms: meshes.some(mesh => mesh.transform != null),
     hasSceneHierarchy: meshes.length > 1,
-    hasTextures: false,
+    hasTextures: meshes.some(mesh => mesh.materials?.some(material => material.baseColorTexture)),
     hasNativeCadData: false
   };
 }
@@ -115,7 +115,8 @@ export function planExport(asset, formatId) {
   if (format.capabilities.includes("materials") && !capabilities.hasMaterials) missing.push("Material definitions are absent.");
   if (format.capabilities.includes("colors") && !capabilities.hasMaterials) missing.push("Color/material assignments are absent.");
   if (format.capabilities.includes("vertex-color") && !capabilities.hasVertexColors) missing.push("Per-vertex RGB/RGBA color data is absent.");
-  if (format.capabilities.includes("textures") && !capabilities.hasTextures) missing.push("Texture images are not present in the Generic Asset contract yet.");
+  if (format.capabilities.includes("textures") && !capabilities.hasTextures) missing.push("Texture images are absent.");
+  if (capabilities.hasTextures && format.id !== "obj") missing.push("Base-color textures are currently written only by the OBJ exporter; this format omits them.");
   if (format.capabilities.includes("cad-brep") && !capabilities.hasNativeCadData) missing.push("The asset contains triangle meshes, not native CAD B-rep geometry.");
   if (format.capabilities.includes("cad-native") && !capabilities.hasNativeCadData) missing.push("Native CAD feature data is not present.");
   if (format.capabilities.includes("assembly") && !capabilities.hasSceneHierarchy) missing.push("No multi-part assembly structure is available.");
