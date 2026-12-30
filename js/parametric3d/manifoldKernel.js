@@ -141,12 +141,13 @@ export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
         // Manifold 4.x CrossSection booleans can retain near-collinear micro-edges.
         // Such edges may collapse when the resulting mesh is serialized at the
         // manufacturing pipeline's five-decimal millimeter topology precision.
-        // Simplify at 1 micrometer in model units: one hundred times the 3MF
+        // Simplify at 10 micrometers in model units: one thousand times the 3MF
         // five-decimal millimeter weld quantum, while remaining below practical
-        // laser/print feature resolution. This removes residual near-collinear
-        // micro-edges that survive the conservative first-pass tolerance.
+        // laser/print feature resolution. The tighter 1-micrometer pass left
+        // residual sliver faces in curved SVG profiles, so use this validated
+        // manufacturing-scale tolerance before extracting the closed mesh.
         if(typeof crossSection.simplify==="function"){
-          const simplified=crossSection.simplify(1e-3);
+          const simplified=crossSection.simplify(1e-2);
           if(simplified!==crossSection)crossSection.delete?.();
           crossSection=simplified;
         }
