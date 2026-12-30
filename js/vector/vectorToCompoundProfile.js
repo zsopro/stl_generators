@@ -23,7 +23,7 @@ function bezierPoints(object,tolerance){
  const out=[];
  for(let i=0;i<source.length;i++){
   const a=source[i],b=source[(i+1)%source.length];
-  const segment=a.out||b.in?flattenCubicBezier(a,a.out||a,b.in||b,b,{tolerance}):[a,b];
+  const segment=a.out||b.in?flattenCubicBezier(a,a.out||a,b.in||b,b,{linear:tolerance}):[a,b];
   out.push(...segment.slice(0,-1).map(p=>({x:p.x,y:p.y})));
  }
  return out;
