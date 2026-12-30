@@ -202,3 +202,14 @@ Tesztkörnyezet:
 - Képernyőkép vagy pontos hibaüzenet:
 
 **Lezárási feltétel:** a CI zöld, az exportvalidáció zöld, a kézi M06–M09/M13/M14 tesztek sikeresek, az AI csak telepített szerveren igazolt, a kalibráció pedig csak valós korpusz és emberi jóváhagyás után tekinthető lezártnak.
+
+### G/2 – SVG extrudálás és többanyagú import regresszió
+
+- [ ] Az M14 CI-ben a `F SVG vector extrusion creates closed multi-material meshes and preserves compound holes` teszt sikeres.
+- [ ] Az SVG tesztben a piros külső kontúr és a belső lyuk, valamint a kék kör két külön színű, zárt mesh-ként jön létre.
+- [ ] Ellenőrizd, hogy a piros kontúr belső lyuka valóban üres marad, nem töltődik be a 10 µm-es geometriai egyszerűsítés miatt.
+- [ ] Az `F Parametric 3D Studio imports an SVG as separate colored closed meshes` tesztben az objektumszám 2, a színek `#FF0000` és `#0000FF`.
+- [ ] Ellenőrizd a kis SVG részleteket és a szűk kontúrokat is: nem tűnhetnek el és nem olvadhatnak össze.
+- [ ] A létrejött mesh-ek zártak, nem tartalmaznak degenerált vagy duplikált háromszöget; STL/3MF export és visszaimport után is érvényesek.
+
+**CI környezet:** a QAE workflow Ubuntu 24.04-re van rögzítve a Playwright 1.56.1 Chromium telepítési kompatibilitása miatt. A javítás utáni zöld CI futást külön kell igazolni.
