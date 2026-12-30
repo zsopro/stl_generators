@@ -81,11 +81,22 @@ function applyObjectTransform(solid,object) {
   } catch(error) { current.delete?.();throw error; }
 }
 function extractManifoldMesh(result,operationLabel) {
-  // Manifold 4.x intentionally retains some degenerate faces for speed.
-  // Clean the result before exporting it to the stricter manufacturing mesh validator.
-  const cleaned=typeof result.removeDegenerates==="function"?result.removeDegenerates():result;
+  // Manifold 4.x may retain degenerate faces when source-face provenance is
+  // preserved. Reset the derived solid's face ancestry first, then collapse
+  // degenerates and redundant coplanar edges before strict export validation.
+  // This is a geometry-kernel cleanup, not a relaxation of mesh validation.
+  const owned=[];
+  let source=result;
+  if(typeof source.asOriginal==="function"){
+    const reset=source.asOriginal();
+    if(reset!==source){owned.push(reset);source=reset;}
+  }
+  const cleaned=typeof source.removeDegenerates==="function"?source.removeDegenerates():source;
+  if(cleaned!==source)owned.push(cleaned);
   try {
     if(cleaned.isEmpty())throw new Error("A geometriai művelet üres eredményt adott.");
+    const residual=typeof cleaned.numDegenerateTris==="function"?cleaned.numDegenerateTris():0;
+    if(residual>0)throw new Error(`${operationLabel}: a Manifold ${residual} degenerált háromszöget hagyott a tisztítás után.`);
     const output=cleaned.getMesh(),stride=output.numProp||3,positions=[];
     for(let i=0;i<output.vertProperties.length;i+=stride)positions.push(output.vertProperties[i],output.vertProperties[i+1],output.vertProperties[i+2]);
     const geometry=buildPrimitiveGeometry("mesh",{positions,indices:Array.from(output.triVerts)});
@@ -96,7 +107,7 @@ function extractManifoldMesh(result,operationLabel) {
     return {positions:Array.from(geometry.positions),indices:Array.from(geometry.indices),volumeMm3:volume,triangleCount:geometry.triangleCount,
       bounds:{min:[bounds.min[0],bounds.min[1],bounds.min[2]],max:[bounds.max[0],bounds.max[1],bounds.max[2]]}};
   } finally {
-    if(cleaned!==result)cleaned.delete?.();
+    for(const item of new Set(owned))item.delete?.();
   }
 }
 export function createManifoldKernel({moduleFactory=loadDefaultModule}={}) {
