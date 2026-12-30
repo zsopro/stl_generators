@@ -1029,11 +1029,13 @@ test("F SVG vector extrusion creates closed multi-material meshes and preserves 
   const {buildSvgExtrusionAsset}=await import("/js/svgExtrusionAssetBuilder.js");
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="20mm" viewBox="0 0 30 20"><path fill="#ff0000" fill-rule="evenodd" d="M1 1H19V19H1Z M6 6H14V14H6Z"/><circle cx="25" cy="10" r="4" fill="#0000ff"/></svg>';
   const built=await buildSvgExtrusionAsset(svg,{heightMm:3,name:"Acceptance SVG"});
-  return {meshCount:built.asset.meshes.length,materialGroupCount:built.report.materialGroupCount,triangleCount:built.report.triangleCount,
+  return {meshCount:built.asset.meshes.length,materialGroupCount:built.report.materialGroupCount,triangleCount:built.report.triangleCount,extrudedObjectCount:built.report.extrudedObjectCount,
    colors:built.asset.meshes.map(mesh=>mesh.materials?.[0]?.color),valid:built.asset.meshes.every(mesh=>mesh.indices.length>0&&mesh.positions.length>0),
    warnings:built.report.warnings,unit:built.asset.unit};
  });
  expect(result.meshCount).toBe(2);
+ expect(result.extrudedObjectCount).toBe(2);
+ expect(result.warnings).toEqual([]);
  expect(result.materialGroupCount).toBe(2);
  expect(result.triangleCount).toBeGreaterThan(0);
  expect(result.colors).toEqual(["#FF0000","#0000FF"]);
