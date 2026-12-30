@@ -43,7 +43,7 @@ export function render(doc,art,selection,selectedIds=[],activeNode=null){
  appendGradientDefs(art,doc.objects||[]);
  const objects=[...doc.objects].sort((a,b)=>(layerMap.get(a.layerId)?.index??0)-(layerMap.get(b.layerId)?.index??0));
  for(const o of objects){
-  const layer=layerMap.get(o.layerId);if(!o.visible||layer?.visible===false)continue;
+  const layer=layerMap.get(o.layerId);if(o.visible===false||layer?.visible===false)continue;
   const n=styleObject(makeObjectNode(o),o);if(o.rotation)n.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);n.dataset.id=o.id;n.dataset.layerId=o.layerId||"";if(layer?.locked)n.setAttribute("opacity",".55");art.append(n);
   if(hitLayer){
    const hit=["image","text"].includes(o.type)?el("rect",{x:o.x,y:o.y,width:Math.max(.01,Math.abs(o.w||0)),height:Math.max(.01,Math.abs(o.h||0))}):makeObjectNode(o);if(o.rotation)hit.setAttribute("transform",`rotate(${o.rotation} ${o.x+o.w/2} ${o.y+o.h/2})`);
