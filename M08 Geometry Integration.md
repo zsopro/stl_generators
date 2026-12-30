@@ -104,8 +104,9 @@ A Vector Document v9 compoundPath geometriáját a meglévő Parametric Scene v1
 - A Vector Editor → Parametric 3D Studio átadás, a kapcsolt profil frissítése és a mesh újragenerálása automatizált szoftveres elfogadási feladat.
 - Slicerben történő megnyitás, orientáció, támasz, rétegbeállítás és tényleges nyomtatás felhasználói/hardveres elfogadási feladat.
 
-## 11. 3MF pontossági regresszió – 2026-12-29
-- Az SVG-ből származó compound profiloknál a Manifold CrossSection egyszerűsítési toleranciája 1e-4 mm (0,1 µm) lett. Ez tízszerese az 5 tizedes mm-es 3MF topológiai összeolvasztási kvantumnak, de a gyakorlati nyomtatási és lézervágási felbontásnál nagyságrendekkel kisebb.
-- A cél a közel kollineáris mikroszegmensek eltávolítása még az extrudálás előtt, hogy a triangulált kimenetben ne keletkezzen olyan háromszög, amelynek csúcsai 3MF pontosságra kerekítve összeesnek.
-- A validateClosedTriangleMesh szigorú ellenőrzése változatlanul megmarad: a hibás hálót nem fogadjuk el és nem rejtjük el a validáció lazításával.
-- Az M14 Chromium teszt F SVG vector extrusion creates closed multi-material meshes and preserves compound holes a valós WASM útvonalon ellenőrzi a javítást. A sikeres CI-futásig ez a javítás nem tekinthető elfogadottnak.
+## 11. SVG/3MF pontossági regresszió – 2026-12-30
+- Az SVG-ből származó compound profiloknál a Manifold CrossSection egyszerűsítési toleranciája jelenleg 1e-2 mm (10 µm). Ez az 5 tizedes mm-es 3MF topológiai összeolvasztási kvantum 1000-szerese, ugyanakkor a tipikus nyomtatási és lézervágási felbontás alatt marad. A tolerancia csak a profil egyszerűsítésére vonatkozik; a kis részletek elvesztését célzott regressziós esetekkel kell figyelni.
+- A 2026-12-29-i M14 futásban az extrudált SVG háló 20 degenerált háromszöget tartalmazott a Manifold `removeDegenerates()` hívása után is. A második SVG-import teszt ennek következtében nem hozott létre objektumokat.
+- A javítás a `js/parametric3d/manifoldKernel.js` kimeneti útvonalán először `asOriginal()` hívással normalizálja a származtatott Manifold face/provenance állapotát, majd `removeDegenerates()` művelettel újra tisztítja a hálót. A maradék degenerált háromszögszámot a `numDegenerateTris()` külön ellenőrzi.
+- A `validateClosedTriangleMesh` szigorú ellenőrzése változatlan: a hibás hálót nem fogadjuk el és nem rejtjük el a validáció lazításával.
+- Az M14 Chromium teszt F SVG vector extrusion creates closed multi-material meshes and preserves compound holes a valós WASM útvonalon ellenőrzi a javítást; az elfogadáshoz a teljes M14 workflow zöld futása szükséges. A slicer- és fizikai gyártási próba ettől külön felhasználói elfogadási kapu.
