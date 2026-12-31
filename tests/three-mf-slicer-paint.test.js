@@ -144,6 +144,20 @@ test("az import elutasítja a 16 filamentnél nagyobb festési állapotot", asyn
     /túllépi a 16 filamentet/);
 });
 
+test("a festett export visszaolvasva megtartja a modell anyagszíneit, nem az alapértelmezett palettát", async () => {
+  // Saját exportunk nem ír Metadata/project_settings.config-ot, ezért a filament
+  // színe csak a csomag basematerials palettájából vezethető le. Enélkül az import
+  // az alapértelmezett filament-palettára esne vissza, és az exportVisszaolvasás
+  // („Anyagszínek: N eltérő háromszög”) minden festett exportnál figyelmeztetne.
+  const expected = ["#FF0000", "#0000FF", "#0000FF", "#0000FF"];
+  for (const target of ["generic", "bambu", "prusa"]) {
+    const exported = buildAssembly3MFPackage(twoColourAssembly(), ["test"], { slicerTarget: target });
+    const imported = await import3DModel(new File([exported.blob], `colour-${target}.3mf`));
+    const colours = Array.from(imported.mesh.triangleMaterials).map(index => imported.mesh.materials[index].color);
+    assert.deepEqual(colours, expected, `${target}: a háromszögek színei megmaradnak`);
+  }
+});
+
 // A csomag újraépítése a javított modell-XML-lel, a termelési ZIP-íróval.
 function rebuildPackage(files, modelXml) {
   const patched = { ...files, "3D/3dmodel.model": modelXml };

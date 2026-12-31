@@ -396,8 +396,23 @@ async function read3MFStructured(blob, metadata, limits, tolerant = false) {
   // A szeletelő festés filamentjei akkor is anyagot jelentenek, ha a
   // 3MF core resources nem tartalmaz hozzájuk basematerials bejegyzést.
   const filamentMaterialIndex = new Map();
+  // project_settings.config nélkül (pl. saját exportunk) az anyagpaletta színét vesszük át,
+  // de csak akkor, ha az adott filament minden háromszöge ugyanazt a színt hivatkozza.
+  const faceColours = new Map();
+  for (const object of objects.values()) for (const face of object.triangles || []) {
+    if (!face.filament) continue;
+    const at = face.pid && face.p1 !== null ? materialLookup.get(face.pid + ":" + face.p1) : undefined;
+    if (!faceColours.has(face.filament)) faceColours.set(face.filament, new Set());
+    faceColours.get(face.filament).add(at === undefined ? null : materials[at].color);
+  }
+  const paletteColourFor = filament => {
+    const own = faceColours.get(filament);
+    if (own?.size !== 1) return null;
+    const [colour] = own;
+    return [...faceColours].some(([other, set]) => other !== filament && set.has(colour)) ? null : colour;
+  };
   for (const filament of [...slicerPaint.filaments].sort((a, b) => a - b)) {
-    const colour = filamentColours[filament - 1] || DEFAULT_FILAMENT_COLOURS[(filament - 1) % DEFAULT_FILAMENT_COLOURS.length];
+    const colour = filamentColours[filament - 1] || paletteColourFor(filament) || DEFAULT_FILAMENT_COLOURS[(filament - 1) % DEFAULT_FILAMENT_COLOURS.length];
     filamentMaterialIndex.set(filament, materials.length);
     materials.push({ id: "filament-" + filament, type: "filament", name: "Filament " + filament, color: colour, filament });
   }
