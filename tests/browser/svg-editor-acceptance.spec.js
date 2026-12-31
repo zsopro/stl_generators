@@ -178,8 +178,8 @@ test("SVG pattern fill survives editable import, editor rendering and SVG export
   const exported=serializeVectorDocumentToSvg(doc),roundTrip=new DOMParser().parseFromString(exported,"image/svg+xml");
   const dxfAnalysis=analyzeSvgForDxf(svg);let dxfErrorCode=null;
   try{convertVectorAnalysisToDxf(dxfAnalysis);}catch(error){dxfErrorCode=error.code;}
-  const pattern=art.querySelector("defs pattern"),painted=art.lastElementChild;
-  return {warnings:parsed.warnings,fillPattern:parsed.objects[0].fillPattern,paint:painted?.getAttribute("fill"),patternUnits:pattern?.getAttribute("patternUnits"),
+  const pattern=art.querySelector("defs pattern"),painted=art.querySelector('[data-id="v1"]');
+  return {warnings:parsed.warnings,fillPattern:parsed.objects[0].fillPattern,renderedNode:painted?.localName||null,paint:painted?.getAttribute("fill"),patternUnits:pattern?.getAttribute("patternUnits"),
    patternChildren:[...pattern?.children||[]].map(n=>n.localName),exportPattern:roundTrip.querySelector("pattern")?.getAttribute("id"),
    exportChildren:[...roundTrip.querySelector("pattern")?.children||[]].map(n=>n.localName),
    dxfPatternWarning:dxfAnalysis.warningDetails.some(item=>item.code==="SVG_PATTERN_UNSUPPORTED"),dxfErrorCode};
