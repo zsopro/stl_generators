@@ -1,30 +1,34 @@
-import {convertDxfToSvg} from "./dxfToSvg.js";
-const fileInput=document.getElementById("dxfFile"),convertButton=document.getElementById("convertDxf"),downloadButton=document.getElementById("downloadSvg");
-const status=document.getElementById("dxfStatus"),warnings=document.getElementById("dxfWarnings"),preview=document.getElementById("dxfPreview");
-let source="",result=null,previewUrl=null;
-function setStatus(message){status.textContent=message;}
-function clearPreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.replaceChildren();}
-fileInput.addEventListener("change",()=>{
- source="";result=null;convertButton.disabled=!fileInput.files?.[0];downloadButton.disabled=true;warnings.textContent="";clearPreview();
- const file=fileInput.files?.[0];if(!file){setStatus("Válassz ki egy ASCII DXF fájlt.");return;}
- if(file.size>10*1024*1024){convertButton.disabled=true;setStatus("A fájl meghaladja a 10 MiB méretkorlátot.");return;}
- if(!/\.dxf$/i.test(file.name)){convertButton.disabled=true;setStatus("Csak .dxf kiterjesztésű fájl fogadható el.");return;}
- setStatus(file.name+" – "+file.size+" byte, készen áll a konvertálásra.");
+import { convertDxfToSvg } from "./dxfToSvg.js";
+import { decodeDxfBytes } from "./dxfText.js";
+import { bindFilePicker,createStatus,createSvgPreview,nextPaint,renderReport,replaceExtension } from "./converterUi.js";
+import { downloadBlob } from "../core/downloadBlob.js";
+const $=id=>document.getElementById(id);
+const status=createStatus($("dxfStatus")),preview=createSvgPreview([$("dxfPreview")],"DXF-ből konvertált SVG előnézet");
+let source="",fileName="",result=null,revision=0;
+const report=items=>renderReport($("dxfWarnings"),items,{emptyMessage:"Nincs ismert importfigyelmeztetés.",fallbackElement:"DXF"});
+function updateDownload(){$("downloadSvg").disabled=!result||(result.warnings.length>0&&!$("acceptDxfLoss").checked);}
+function clearResult(){revision++;result=null;preview.clear();$("dxfWarnings").replaceChildren();$("dxfConsentWrap").hidden=true;$("acceptDxfLoss").checked=false;updateDownload();}
+bindFilePicker({
+ button:$("openDxf"),input:$("dxfFile"),maxMiB:10,
+ accepts:file=>/\.dxf$/i.test(file.name),rejectMessage:"Csak .dxf kiterjesztésű fájl fogadható el.",
+ read:async file=>decodeDxfBytes(await file.arrayBuffer()),
+ onSelect(file){clearResult();source="";fileName=file.name;$("dxfFileName").textContent=file.name;$("convertDxf").disabled=true;status("Fájl beolvasása…");},
+ onLoad(text,file){source=text;$("convertDxf").disabled=false;status("A fájl betöltődött ("+Math.max(1,Math.round(file.size/1024)).toLocaleString("hu-HU")+" KiB), készen áll a konvertálásra.");},
+ onError(error){status(error.message,"error");}
 });
-convertButton.addEventListener("click",async()=>{
- const file=fileInput.files?.[0];if(!file)return;
- convertButton.disabled=true;downloadButton.disabled=true;setStatus("DXF feldolgozása…");warnings.textContent="";
+$("convertDxf").addEventListener("click",async()=>{
+ clearResult();const current=revision;$("convertDxf").disabled=true;status("DXF feldolgozása…");await nextPaint();if(current!==revision)return;
  try{
-  source=await file.text();result=convertDxfToSvg(source,{title:file.name});
-  const blob=new Blob([result.svg],{type:"image/svg+xml"});previewUrl=URL.createObjectURL(blob);
-  const image=document.createElement("img");image.alt="DXF-ből konvertált SVG előnézet";image.src=previewUrl;preview.replaceChildren(image);
-  setStatus("Sikeres konverzió: "+result.entityCount+" entitás, "+result.layerCount+" réteg. Egység: "+result.units+". Méret: "+result.boundsMm.width.toFixed(2)+" × "+result.boundsMm.height.toFixed(2)+" mm.");
-  warnings.textContent=result.warnings.length?result.warnings.map(item=>item.message).join("\n"):"Nincs ismert importfigyelmeztetés.";
-  downloadButton.disabled=false;
- }catch(error){result=null;clearPreview();setStatus("A konverzió nem sikerült: "+(error?.message||String(error)));}
- finally{convertButton.disabled=false;}
+  result=convertDxfToSvg(source,{title:fileName});preview.show(result.svg);
+  const lossy=result.warnings.length>0;
+  report(result.warnings.map(item=>({severity:"review",code:item.code,element:item.entity,message:item.message,action:"Ellenőrizd a forrásrajzban, és csak akkor töltsd le az SVG-t, ha az eltérés elfogadható."})));
+  $("dxfConsentWrap").hidden=!lossy;updateDownload();
+  status("Sikeres konverzió: "+result.entityCount+" entitás, "+result.layerCount+" réteg. Méret: "+result.boundsMm.width.toFixed(2)+" × "+result.boundsMm.height.toFixed(2)+" mm."+(lossy?" A letöltéshez hagyd jóvá a jelentésben felsorolt eltéréseket.":""),lossy?"":"success");
+ }catch(error){
+  clearResult();const message=error?.message||String(error);
+  report([{severity:"blocking",code:error?.name||"DXF_IMPORT_ERROR",element:"DXF",message,action:"Ellenőrizd a DXF szerkezetét és mértékegységét ($INSUNITS), vagy mentsd újra ASCII DXF formátumban."}]);
+  status("A konverzió nem sikerült: "+message,"error");
+ }finally{$("convertDxf").disabled=false;}
 });
-downloadButton.addEventListener("click",()=>{
- if(!result)return;const blob=new Blob([result.svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),anchor=document.createElement("a");
- anchor.href=url;anchor.download=(fileInput.files?.[0]?.name||"drawing").replace(/\.dxf$/i,"")+".svg";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+$("acceptDxfLoss").addEventListener("change",updateDownload);
+$("downloadSvg").addEventListener("click",()=>{if(result)downloadBlob(new Blob([result.svg],{type:"image/svg+xml;charset=utf-8"}),replaceExtension(fileName,/\.dxf$/i,".svg"));});

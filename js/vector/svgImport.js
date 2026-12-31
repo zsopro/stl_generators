@@ -5,7 +5,7 @@
  * External resources and advanced paint/filter effects are never fetched.
  */
 import {parseSvgPathData} from "./svgPathParser.js";
-import {pointInRing,signedArea,flattenCubicBezier,roundedRectBezierPoints} from "./geometry.js";
+import {pointInRing,signedArea,flattenCubicBezier,roundedRectBezierPoints,boundsOfPoints} from "./geometry.js";
 import {PATTERN_ATTRIBUTES,PATTERN_NODE_TAGS,PATTERN_GEOMETRY_ATTRIBUTES,PATTERN_STYLE_ATTRIBUTES} from "./paint.js";
 
 const finite=n=>Number.isFinite(n);
@@ -161,9 +161,9 @@ function cssColor(value,fallback="none"){
 function fontLength(value){const raw=String(value??"16").trim();return /^[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?$/i.test(raw)?Number(raw):length(raw);}
 function opacity(value,fallback=1){const n=Number(value);return finite(n)?Math.max(0,Math.min(1,n)):fallback;}
 function box(points){
- const xs=points.flatMap(p=>[p.x,p.in?.x,p.out?.x].filter(finite)),ys=points.flatMap(p=>[p.y,p.in?.y,p.out?.y].filter(finite));
- if(!xs.length||!ys.length)return{x:0,y:0,w:1e-6,h:1e-6};
- const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+ const extents=boundsOfPoints(points.flatMap(p=>[p,p.in,p.out]).filter(p=>p&&finite(p.x)&&finite(p.y)));
+ if(!extents)return{x:0,y:0,w:1e-6,h:1e-6};
+ const {x,y,w,h}=extents;
  return{x,y,w:Math.max(w,1e-6),h:Math.max(h,1e-6)};
 }
 function shapePoints(node){

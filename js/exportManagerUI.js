@@ -1,4 +1,5 @@
 /** Shared Export Manager UI. Legacy manufacturing exporters remain available on the classic studio. */
+import { downloadBlob } from "./core/downloadBlob.js";
 import { listExportFormats, planExport, exportGenericAsset, registerThreeGltfExporters } from "./exportManager.js";
 import { startOperation } from "./operationFeedback.js";
 import { packageFilesAsZip } from "./zipPackager.js";
@@ -26,13 +27,6 @@ export function getExportUiFormats({ genericOnly = false } = {}) {
   return genericOnly ? available : [...LEGACY_FORMATS.map(item => ({ ...item, status: "available", legacy: true })), ...available];
 }
 
-function triggerDownload(blob, filename) {
-  if (!(blob instanceof Blob)) throw new TypeError("Az exportáló nem adott vissza letölthető Blob objektumot.");
-  const url = URL.createObjectURL(blob), anchor = document.createElement("a");
-  anchor.href = url; anchor.download = filename || "modell"; anchor.hidden = true;
-  document.body.appendChild(anchor); anchor.click(); anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 function safeBaseName(value) {
   return String(value || "modell").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "modell";
 }
@@ -136,8 +130,8 @@ export class ExportManagerUI {
       const companions=result.companionFiles||[];
       if(companions.length){
         const packaged=await packageFilesAsZip([{filename:result.filename||`${base}.${id}`,blob:result.blob},...companions],{filename:`${base}_export.zip`});
-        triggerDownload(packaged.blob,packaged.filename);
-      } else triggerDownload(result.blob,result.filename||`${base}.${id}`);
+        downloadBlob(packaged.blob,packaged.filename);
+      } else downloadBlob(result.blob,result.filename||`${base}.${id}`);
       operation.complete({title:"Export elkészült",detail:companions.length?"A ZIP-csomag letöltése elindult.":"A böngésző letöltése elindult."});
       this.showInlineMessage(`Sikeres export: ${companions.length?`${base}_export.zip`:result.filename||id.toUpperCase()}.`);
     } catch(error) {

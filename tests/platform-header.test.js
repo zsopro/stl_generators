@@ -33,7 +33,9 @@ test("all migrated subpages mount the shared header and retain page-specific con
     ["parametric-3d-studio.html", "parametric3d"],
     ["testlab.html", "testlab"],
     ["mesh-optimizer.html", "meshOptimizer"],
-    ["uv-inspector.html", "uvInspector"]
+    ["uv-inspector.html", "uvInspector"],
+    ["svg-to-dxf.html", "svgDxfConverter"],
+    ["dxf-to-svg.html", "dxfSvgConverter"]
   ];
   for (const [path, configId] of pages) {
     const html = await readFile(new URL("../" + path, import.meta.url), "utf8");

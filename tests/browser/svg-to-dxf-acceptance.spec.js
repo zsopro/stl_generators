@@ -63,3 +63,17 @@ test("alpha transparency loss is disclosed and requires acknowledgement",async({
  await expect(page.locator("#report")).toContainText("SVG_TRANSPARENCY_LOSS");
  await expect(page.locator("#export")).toBeDisabled();
 });
+test("gradient, clipping and two-node curve fills are never lost silently",async({page})=>{
+ await page.goto("/svg-to-dxf.html");
+ const run=body=>page.evaluate(async source=>{
+  const {analyzeSvgForDxf,convertVectorAnalysisToDxf}=await import("/js/conversion/svgToDxf.js"),analysis=analyzeSvgForDxf(source);
+  let hatch=false;try{hatch=/\nHATCH\n/.test(convertVectorAnalysisToDxf(analysis,{acceptLossy:true}).content);}catch{}
+  return{blocking:analysis.warningDetails.map(w=>w.code),review:analysis.reviewWarnings.map(w=>w.code),hatch};
+ },'<svg xmlns="http://www.w3.org/2000/svg" width="10mm" height="10mm" viewBox="0 0 10 10">'+body+"</svg>");
+ const gradient=await run('<defs><linearGradient id="g"><stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient></defs><rect x="1" y="1" width="8" height="8" fill="url(#g)"/>');
+ expect(gradient.review).toContain("SVG_GRADIENT_FLATTENED");
+ const clipped=await run('<defs><clipPath id="c"><rect width="4" height="4"/></clipPath></defs><rect x="1" y="1" width="8" height="8" fill="none" stroke="#000" clip-path="url(#c)"/>');
+ expect(clipped.blocking).toContain("SVG_CLIP_UNSUPPORTED");
+ const curve=await run('<path d="M1 5C1 1 9 1 9 5" fill="#f00" stroke="#000"/>');
+ expect(curve.review).toContain("SVG_FILL_TO_HATCH");expect(curve.hatch).toBe(true);
+});

@@ -8,6 +8,8 @@ A felület minden hibát vagy veszteségi figyelmeztetést konkrét üzenettel j
 | SVG_FEATURE_NOT_PRESERVED | blokkoló | Nem támogatott SVG-elem, külső kép, nem feloldható hivatkozás vagy nem megőrizhető effektus | A jelentésben megnevezett elemet alakítsd támogatott vektorelemmé vagy távolítsd el. |
 | SVG_IMAGE_UNSUPPORTED | blokkoló | Raszterkép nem exportálható vektoros entitásként | Vektorizáld a képet vagy távolítsd el. |
 | SVG_FILL_TO_OUTLINE | jóváhagyás szükséges | A kitöltésből csak kontúr készül, HATCH kitöltés nem | Csak akkor engedélyezd, ha a kontúrként export megfelelő. |
+| SVG_GRADIENT_FLATTENED | jóváhagyás szükséges | A színátmenet egyszínű kitöltéssé egyszerűsödik | Csak akkor engedélyezd, ha az egyszínű kitöltés elfogadható. |
+| SVG_CLIP_UNSUPPORTED | blokkoló | A clipPath vágás nem vihető át, a levágott részek megjelennének | Végezd el a vágást a forrásgeometrián, majd távolítsd el a clipPath-t. |
 | SVG_TRANSPARENCY_LOSS | jóváhagyás szükséges | R2000 nem őrzi meg az SVG átlátszóságát | Csak akkor engedélyezd, ha a teljes fedettség elfogadható. |
 | SVG_TEXT_STYLE_FALLBACK | jóváhagyás szükséges | A forrás betűtípusa/stílusa STANDARD DXF szövegstílusra eshet vissza | Ellenőrizd a szöveget a cél CAD-programban. |
 | SVG_INVISIBLE_OBJECT | blokkoló | A forrásban nem látható objektum DXF-geometriaként megjelenne | Tedd láthatóvá vagy távolítsd el az objektumot. |
@@ -24,5 +26,14 @@ A felület minden hibát vagy veszteségi figyelmeztetést konkrét üzenettel j
 | DXF_GEOMETRY_EXTENTS_UNAVAILABLE | blokkoló | A fizikai kiterjedés nem mérhető vissza a DXF-ből | Ne használd a fájlt; ellenőrizd a geometriát és próbáld újra. |
 | DXF_GEOMETRY_EXTENTS_MISMATCH | blokkoló | A visszaolvasott geometriai kiterjedés eltér a forrástól | A letöltés blokkolva marad; ellenőrizd a transzformációkat és mértékegységeket. |
 | DXF_VALIDATION_FAILED | blokkoló | Az elkészült DXF nem ment át az export utáni ellenőrzésen | A mellékelt hibakódok szerint javítsd a forrást vagy jelezd a hibát. |
+
+## DXF → SVG
+
+| Kód | Súlyosság | Ok | Felhasználói teendő |
+|---|---|---|---|
+| SyntaxError | blokkoló | Hibás vagy bináris DXF, nem támogatott $INSUNITS, vagy nincs átvihető geometria | Mentsd újra ASCII DXF-ként, megadott mértékegységgel. |
+| DXF_ENTITY_UNSUPPORTED | jóváhagyás szükséges | Az entitástípus kimarad az SVG-ből | Alakítsd vonallá vagy polivonallá a forrásprogramban. |
+| DXF_HATCH_EDGE_UNSUPPORTED / DXF_HATCH_PATTERN_NOT_RENDERED | jóváhagyás szükséges | Nem polivonalas határ, illetve mintázott kitöltés | Ellenőrizd a kitöltést a forrásrajzban. |
+| DXF_BLOCK_MISSING / DXF_BLOCK_CYCLE | jóváhagyás szükséges | Hiányzó vagy ciklikus blokkhivatkozás | Bontsd fel a blokkot a forrásprogramban. |
 
 A felület nem enged letöltést blokkoló hiba esetén. A jóváhagyást igénylő veszteségeket külön jelzi, és az exportgomb csak az explicit hozzájárulás után aktiválható.

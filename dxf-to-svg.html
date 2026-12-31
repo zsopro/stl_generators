@@ -1,37 +1,11 @@
 <!doctype html>
-<html lang="hu">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DXF → SVG konverter</title>
-<link rel="stylesheet" href="styles.css">
-<style>
-.dxf-workspace{max-width:1180px;margin:2rem auto;padding:1rem;display:grid;gap:1rem}
-.dxf-panel{background:var(--panel,#fff);border:1px solid var(--border,#d8dee8);border-radius:14px;padding:1rem}
-.dxf-toolbar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
-.dxf-preview{min-height:320px;background:repeating-conic-gradient(#eef1f6 0 25%,#fff 0 50%) 50%/24px 24px;border-radius:10px;display:grid;place-items:center;overflow:auto}
-.dxf-preview img{max-width:100%;max-height:620px;object-fit:contain}
-.dxf-status{white-space:pre-wrap;overflow-wrap:anywhere}
-.dxf-warnings{color:#9a5b00}
-.dxf-button{padding:.65rem 1rem;border-radius:9px;border:1px solid #64748b;background:#172554;color:#fff;cursor:pointer}
-.dxf-button:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:600px){.dxf-workspace{margin:.5rem auto;padding:.5rem}.dxf-preview{min-height:220px}}
-</style>
-</head>
-<body>
-<main class="dxf-workspace">
-<header><nav><a href="svg-to-dxf.html">SVG → DXF konverter</a> · <a href="category.html?category=convert">Konvertálás</a></nav><h1>DXF → SVG konverter</h1><p>ASCII DXF rajz importálása, mm-re normalizálás, előnézet és szerkeszthető SVG export.</p></header>
-<section class="dxf-panel">
-<div class="dxf-toolbar">
-<label for="dxfFile">DXF fájl</label><input id="dxfFile" type="file" accept=".dxf,application/dxf,text/plain">
-<button id="convertDxf" class="dxf-button" type="button" disabled>Konvertálás</button>
-<button id="downloadSvg" class="dxf-button" type="button" disabled>SVG letöltése</button>
-</div>
-<p id="dxfStatus" class="dxf-status" role="status" aria-live="polite">Válassz ki egy ASCII DXF fájlt.</p>
-<p id="dxfWarnings" class="dxf-status dxf-warnings"></p>
-</section>
-<section class="dxf-panel">
-<h2>Előnézet</h2><div id="dxfPreview" class="dxf-preview"><span>Az SVG előnézete itt jelenik meg.</span></div>
-</section>
-</main>
-<script type="module" src="js/conversion/dxfToSvgStudio.js"></script>
-</body></html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>DXF → SVG konverter · 3D és Lézer Stúdió</title>
+<link rel="stylesheet" href="./css/design-tokens.css?v=ds-20261212-2"><link rel="stylesheet" href="./css/ui-components.css?v=ds-20261212-2"><link rel="stylesheet" href="./css/platform-shell.css?v=ds-20261212-2"><link rel="stylesheet" href="./css/studioHeader.css?v=studio-header-2"><link rel="stylesheet" href="./css/studioTheme.css?v=studio-theme-2"><link rel="stylesheet" href="./css/platform-brand.css?v=platform-brand-20261213-3"><link rel="stylesheet" href="./css/svgDxfConverter.css?v=sdx-07">
+<script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script></head>
+<body class="studio-app" data-category="convert"><header data-platform-header class="studio-site-header"><a class="studio-brand" href="./projects.html" aria-label="Vissza a műhelyhez"><span class="studio-brand-mark">⬡</span><span class="studio-brand-title">3D és Lézer Stúdió</span></a><a class="studio-parent-back" href="./category.html?category=convert">← Konvertálás</a><a class="studio-parent-back" href="./svg-to-dxf.html">SVG → DXF</a></header>
+<script type="module">import { initializePlatformHeader } from "./js/core/ui/headerBootstrap.js"; initializePlatformHeader("dxfSvgConverter");</script>
+<main class="sdx-page"><section class="sdx-intro"><span class="sdx-kicker">KONVERTÁLÁS · DXF → SVG</span><h1>DXF → SVG konverter</h1><a class="sdx-switch" href="./svg-to-dxf.html">Fordított irány: SVG → DXF</a><p>ASCII DXF rajz importálása, mm-re normalizálás, előnézet és szerkeszthető SVG export.</p></section>
+<section class="sdx-card"><div class="sdx-toolbar"><button class="sdx-button primary" type="button" id="openDxf">DXF-fájl kiválasztása</button><input id="dxfFile" type="file" accept="*/*" hidden><span class="sdx-file" id="dxfFileName">Nincs kiválasztott fájl</span><button class="sdx-button" type="button" id="convertDxf" disabled>Konvertálás</button><button class="sdx-button primary" type="button" id="downloadSvg" disabled>SVG letöltése</button></div><label id="dxfConsentWrap" class="sdx-consent" hidden><input id="acceptDxfLoss" type="checkbox"><span>Elfogadom, hogy a jelentésben felsorolt elemek kimaradnak vagy eltérően jelennek meg az SVG-ben.</span></label><div id="dxfStatus" class="sdx-status" role="status" aria-live="polite">Válassz ki egy ASCII DXF fájlt.</div></section>
+<section class="sdx-card"><h2>Előnézet</h2><div id="dxfPreview" class="sdx-viewer sdx-viewer--light"><span class="sdx-muted">Az SVG előnézete itt jelenik meg.</span></div></section>
+<section class="sdx-card sdx-results"><h2>Importjelentés</h2><ul id="dxfWarnings" class="sdx-report"><li>A konvertálás eredménye itt jelenik meg.</li></ul></section></main>
+<script type="module" src="./js/conversion/dxfToSvgStudio.js?v=sdx-07"></script></body></html>

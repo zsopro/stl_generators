@@ -358,6 +358,14 @@
           "group": "2D és vektoros konverzió"
         },
         {
+          "id": "convert-dxf-svg",
+          "label": "DXF → SVG konverter",
+          "desc": "ASCII DXF rajzok importálása, mm-re normalizálása, előnézete és szerkeszthető SVG exportja.",
+          "status": "live",
+          "href": "dxf-to-svg.html",
+          "group": "2D és vektoros konverzió"
+        },
+        {
           "id": "convert-raster-vector",
           "label": "Raszter ↔ vektor",
           "desc": "PNG/JPG képek vektorizálása és raszterizálása.",

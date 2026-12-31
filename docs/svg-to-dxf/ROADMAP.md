@@ -22,7 +22,7 @@
 | SDX-04 | R2000 ASCII DXF, inch-koordináták, rétegek, R2000 ACI színközelítés, vonalvastagság, szöveg és polivonal entitások | Kész – az alábbi korlátokkal |
 | SDX-05 | R2000 fejléc/egység, entitásstruktúra, réteg, handle/owner, polivonal-pontszám, véges koordináták és geometriai kiterjedés validálása | Kész |
 | SDX-06 | Validált fájl letöltése, strukturált hibák, konkrét javítási javaslat, veszteséges konverzió explicit jóváhagyása | Kész |
-| SDX-07 | További mobil- és regressziós finomítások | Külön következő szakasz |
+| SDX-07 | További mobil- és regressziós finomítások mindkét irányban, közös modulokra építve | Kész – Androidos és CAD-programos kézi ellenőrzés nyitott |
 
 ## Exportált geometria és ismert korlátok
 - Az egyszerű vonalak LWPOLYLINE/LINE entitásokként kerülnek át. A köbös Bézier-szakaszok valódi R2000 SPLINE (3. fok, 4 kontrollpont, clamped knot vector) entitásként exportálódnak; a görbe visszaolvasásos ellenőrzése mintavételezett geometriát hasonlít össze.
@@ -73,3 +73,41 @@ Az SVG-import `input[type=file]` vezérlője korábban `.svg,image/svg+xml` acce
 - A DXF-validátor visszaolvassa a SPLINE kontrollpontokat és mintavételezi a görbét; HATCH esetén a polivonalas határpontokat is ellenőrzi.
 - DXF → SVG: `js/conversion/dxfToSvg.js`, `dxf-to-svg.html`; browser UI elfogadási teszt: `tests/browser/dxf-to-svg-acceptance.spec.js`.
 - Még nyitott: SVG csoporthierarchia DXF BLOCK/INSERT struktúrává alakítása; mintázott HATCH; ellipszis és dimenzió entitások; független CAD-alkalmazásban történő visszaolvasás.
+
+
+## SDX-07 – mobil- és regressziós finomítások – 2026-12-30
+
+### Közös modulok
+- `js/core/downloadBlob.js`: közös fájlletöltés, a 3D exportkezelő korábbi belső függvényéből kiemelve; mindkét konverter és az exportkezelő használja.
+- `js/conversion/converterUi.js`: fájlválasztás, állapotsor, előnézet és összevont hibajelentés mindkét konverteroldalhoz.
+- `js/conversion/dxfColors.js`, `js/conversion/dxfText.js`: ACI-színek, illetve DXF szöveg- és kódlapkezelés mindkét irányhoz.
+- Az ívek és görbék befoglaló méretét a meglévő `svgPathParser.js` és `geometry.js` számolja; új geometriai motor nem készült.
+
+### Mobil
+- 320 px-től nincs vízszintes kilógás hosszú fájlnévnél sem; a vezérlők érintési magassága legalább 44 px.
+- Telefonon a jelentés közvetlenül a műveletek alatt áll, az azonos figyelmeztetések darabszámmal összevonva jelennek meg.
+- Ugyanaz a fájl javítás után újra kiválasztható; egy lassan beolvasott korábbi fájl nem írja felül az újabbat.
+- A DXF → SVG oldal a közös fejlécet, stílust és Android-kompatibilis fájlválasztót használja, és megjelent a Konvertálás menüben.
+
+### Javított hibák, SVG → DXF
+- 224-nél több színréteg ismétlődő handle-t és blokkolt exportot okozott.
+- Nagyon sok pontból álló rajznál a méretszámítás veremtúlcsordulással leállt (az SVG-importban is).
+- Az ékezetes szöveg UTF-8-ként került a kódlapfüggő R2000 fájlba; most `\U+XXXX` alakban, ASCII-ként kerül át.
+- A színátmenet elvesztése jóváhagyáshoz kötött, a clipPath vágás blokkolja az exportot; korábban mindkettő jelzés nélkül veszett el.
+- A kétpontos, kitöltött görbe kitöltése is átkerül.
+- Azonos forrásból ismételt export bájtra azonos fájlt ad.
+
+### Javított hibák, DXF → SVG
+- A vonalak láthatatlanok, a zárt alakzatok feketével kitöltöttek voltak; most rétegszínű, valós vonalvastagságú kontúrok.
+- A körök és ívek kimaradtak a méretszámításból, ezért a rajz levágva jelent meg.
+- A szöveg fejjel lefelé, rossz helyre került; a blokkok bázispontja nem számított bele az elhelyezésbe.
+- A HATCH magpontjai kontúrpontként torzították a kitöltést.
+- Az ELLIPSE, POINT, SOLID, 3DFACE, DIMENSION, LEADER és ATTRIB elemek jelzés nélkül maradtak ki; most jelentés készül róluk, és a letöltés jóváhagyáshoz kötött.
+- Régi kódlapú (például ANSI_1250) DXF ékezetei helyesen olvasódnak be; a bináris DXF konkrét hibaüzenetet kap.
+
+### Tesztek
+- `tests/svg-dxf-regression.test.js` (a `test:conversion` része) és `tests/browser/converter-mobile-regression.spec.js` (a `test:browser` része).
+
+### Nyitott
+- Kézi próba valódi Android-készüléken és az exportált DXF megnyitása független CAD-programban.
+- SVG-csoportok BLOCK/INSERT leképezése, mintázott HATCH, ELLIPSE és DIMENSION importja.
