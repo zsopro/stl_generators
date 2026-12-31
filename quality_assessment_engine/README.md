@@ -373,3 +373,10 @@ A fejlesztői automatizált kör:
 ### Studio monitoring panel
 
 A Parametric 3D Studio QAE párbeszédablakában a monitoring panel a munkamenet státuszösszesítését és az IndexedDB-ben tárolt utolsó öt eseményt mutatja. Ez az M08 Studio felület része; nem központi szerveroldali dashboard, és nem helyettesít operációs monitorozó rendszert.
+
+
+## 2026-12-31 – platformszintű hiánylista
+
+A QAE alapmotor és a domain adapterek léteznek, de a teljes platformintegráció még nem zárt. A központi M06–M09 dashboard, minden aktív Studio adapter-lefedettsége, valós referencia-korpusz, böngészős IndexedDB tranzakciós teszt, egységes resource budget, drift/confidence mérés és az AI route éles autentikációja még nyitott.
+
+A részletes, prioritásos hiánylista és elfogadási kapuk: [QAE gap analysis – 2026-12-31](../docs/qae-gap-analysis-2026-12-31.md).
