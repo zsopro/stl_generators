@@ -7,6 +7,7 @@ on:
     paths:
       - "package.json"
       - "package-lock.json"
+      - ".github/workflows/npm-dependency-health.yml"
       - "js/parametric3d/**"
       - "tests/parametric-*.test.js"
       - "tests/sketch-constraints.test.js"
@@ -17,6 +18,7 @@ on:
     paths:
       - "package.json"
       - "package-lock.json"
+      - ".github/workflows/npm-dependency-health.yml"
       - "js/parametric3d/**"
       - "tests/parametric-*.test.js"
       - "tests/sketch-constraints.test.js"
@@ -32,16 +34,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: feature/multicolor-3mf
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Require committed lockfile
         run: |
-          test -f package-lock.json || {
-            echo "package-lock.json is missing. Run the manual npm lockfile bootstrap workflow first."
+          test -s package-lock.json || {
+            echo "package-lock.json is missing. Run the npm lockfile bootstrap workflow first."
             exit 1
           }
 
