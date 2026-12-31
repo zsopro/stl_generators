@@ -29,6 +29,8 @@ function partitionNote(parts){
  const info=parts.find(p=>p.manufacturing?.partition)?.manufacturing.partition;if(!info)return "";
  return " A színhatárok "+(info.strategy==="cut"?"átmenő belső felülettel":$("inlayDepth").value+" mm mélységű betétként")+" lezárva."+(info.warnings.length?" "+info.warnings.join(" "):"");
 }
+/** A 3MF exporthoz választott szeletelő-festési cél. */
+function selectedSlicerTarget(){return $("slicerTarget")?.value||"bambu";}
 function active(){return !!controller;}
 function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf","exportAssembly3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("exportAllStl").disabled=!active()||(!cutResult&&!controller.regions.length);$("exportAll3mf").disabled=!active()||(!cutResult&&!controller.regions.length);$("exportAssembly3mf").disabled=$("exportAll3mf").disabled;$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
 function refresh(){
@@ -94,19 +96,19 @@ $("exportAllStl").addEventListener("click",()=>{
  if(!controller)return;try{let parts;if(cutResult){parts=[{label:"A-fél",number:1,asset:cutResult.positive},{label:"B-fél",number:2,asset:cutResult.negative}];}else{parts=currentParts();}for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}for(const p of parts){const out=exportGenericAssetToSTL(p.asset,{filename:sourceName+"_"+p.number+".stl"});download(out.blob,out.filename);}status("Az ellenőrzött alkatrészek külön STL-fájlként letöltődnek."+partitionNote(parts),"ms-good");}catch(e){status(e.message,"ms-warning");}
 });
 $("exportAll3mf").addEventListener("click",async()=>{
- if(!controller)return;try{let parts;if(cutResult){parts=[{label:"A-fél",number:1,asset:cutResult.positive},{label:"B-fél",number:2,asset:cutResult.negative}];}else{parts=currentParts();}for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az ellenőrzött alkatrészek külön 3MF-fájlként letöltődnek."+partitionNote(parts),"ms-good");}catch(e){status(e.message,"ms-warning");}
+ if(!controller)return;try{let parts;if(cutResult){parts=[{label:"A-fél",number:1,asset:cutResult.positive},{label:"B-fél",number:2,asset:cutResult.negative}];}else{parts=currentParts();}for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}const warnings=new Set();for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf",slicerTarget:selectedSlicerTarget()});download(out.blob,out.filename);out.warnings.forEach(w=>warnings.add(w));}status("Az ellenőrzött alkatrészek külön 3MF-fájlként letöltődnek."+partitionNote(parts)+[...warnings].map(w=>" "+w).join(""),"ms-good");}catch(e){status(e.message,"ms-warning");}
 });
 $("exportAssembly3mf").addEventListener("click",async()=>{
  if(!controller)return;
  try{
   const parts=currentParts();
   for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}
-  const out=await exportGenericAssetTo3MF(createAssemblyAsset(parts,{name:asset.name}),{filename:sourceName+"_osszeillesztett.3mf",assembly:true});
+  const out=await exportGenericAssetTo3MF(createAssemblyAsset(parts,{name:asset.name}),{filename:sourceName+"_osszeillesztett.3mf",assembly:true,slicerTarget:selectedSlicerTarget()});
   // Visszaolvasás: hibás csomagot nem adunk ki gyártásra.
   let checked="";
   if(typeof DOMParser==="function"){const summary=await validateThreeMFBlob(out.blob);checked=" A visszaolvasott csomag ellenőrizve: "+summary.objectCount+" objektum, "+summary.componentCount+" komponens, "+summary.materialCount+" szín.";}
   download(out.blob,out.filename);
-  status("Az összeillesztett, többszínű 3MF letöltődik; az alkatrészek egy modellként, helyükön maradnak."+checked+partitionNote(parts),"ms-good");
+  status("Az összeillesztett, többszínű 3MF letöltődik; az alkatrészek egy modellként, helyükön maradnak."+checked+partitionNote(parts)+(out.warnings.length?" "+out.warnings.join(" "):""),"ms-good");
  }catch(e){status("Összeillesztett export hiba: "+e.message,"ms-warning");}
 });
 $("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),maleCompensation:Number($("maleCompensation").value),femaleCompensation:Number($("femaleCompensation").value),depth:Number($("jointDepth").value)});jointPlan=result;$("jointResult").textContent=JSON.stringify({...result,geometryGeneration:result.type==="round_pin"?"A következő vágásnál integrált csap és vakfurat készül.":"Ez a kötéstípus jelenleg méretezési tervként érhető el; a vágási geometriába integrálása még nincs implementálva."},null,2);}catch(e){$("jointResult").textContent=e.message;}});

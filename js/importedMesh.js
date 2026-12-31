@@ -49,6 +49,8 @@ export function makeMesh(positions, indices, metadata = {}, limits = MESH_IMPORT
     triangleMaterials: metadata.triangleMaterials ? Uint32Array.from(metadata.triangleMaterials) : null,
     vertexColors: floats(metadata.vertexColors), uvs: floats(metadata.uvs), normals: floats(metadata.normals),
     importWarnings: metadata.importWarnings || [], partial: metadata.partial === true,
-    assemblyParts: metadata.assemblyParts || null
+    assemblyParts: metadata.assemblyParts || null,
+    slicerPaint: metadata.slicerPaint || null,
+    recovery: metadata.recovery || null
   };
 }

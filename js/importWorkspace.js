@@ -198,7 +198,21 @@ function showMetadata(result){
   const m=result.mesh;$("fileName").textContent=m.sourceName;$("fileFormat").textContent=m.format.toUpperCase();$("formatChip").textContent=m.format.toUpperCase();
   $("vertexCount").textContent=fmt(m.vertexCount);$("triangleCount").textContent=fmt(m.triangleCount);$("bounds").textContent=m.bounds.size.map(v=>v.toFixed(2)).join(" × ")+" "+({micron:"µm",centimeter:"cm",inch:"in",foot:"ft",meter:"m"}[m.unit]||"mm");
   $("materials").textContent=m.materials.length?fmt(m.materials.length):"Nincs beágyazott anyagadat";$("previewMeta").textContent=fmt(m.triangleCount)+" háromszög";
-  const warnings=[...result.warnings],host=$("warnings");host.hidden=!warnings.length;host.replaceChildren();
+  // A részleges vagy veszteséges import adatvesztését külön is kiírjuk:
+  // a sikeres geometriai helyreállítás nem jelent veszteségmentes importot.
+  const warnings=[...result.warnings];
+  const recovery=m.recovery;
+  if(recovery&&!recovery.lossless){
+    const lostLabels={objectHierarchy:"objektumhierarchia",buildTransforms:"build-transzformációk",materials:"anyagok és színek",textures:"textúrák",slicerPaint:"szeletelő-festés"};
+    const lost=Object.entries(lostLabels).filter(([key])=>recovery.lost?.[key]).map(([,label])=>label);
+    const details=[];
+    if(recovery.declaredObjectCount>recovery.recoveredObjectCount)details.push(recovery.recoveredObjectCount+"/"+recovery.declaredObjectCount+" objektum olvasható be");
+    if(recovery.skippedVertices||recovery.skippedTriangles)details.push(recovery.skippedVertices+" csúcs és "+recovery.skippedTriangles+" háromszög kimaradt");
+    if(lost.length)details.push("elveszett adatok: "+lost.join(", "));
+    if(recovery.lost?.unsupportedResources?.length)details.push("nem támogatott erőforrások: "+recovery.lost.unsupportedResources.join(", "));
+    if(details.length)warnings.unshift("Nem veszteségmentes import ("+recovery.mode+"): "+details.join("; ")+".");
+  }
+  const host=$("warnings");host.hidden=!warnings.length;host.replaceChildren();
   if(warnings.length){const ul=document.createElement("ul");for(const w of warnings){const li=document.createElement("li");li.textContent=w;ul.append(li);}host.append(ul);}
 }
 function renderChecks(checks,summary){
@@ -220,9 +234,11 @@ async function loadFile(file,companionFiles=[]){
     imported.assembly=assemblyResult.assembly;
     assemblySelectorView=mountAssemblySelector(assemblyHost,{assembly:assemblyResult.assembly,router:assemblyRouter,
       onSelectionChange:({ids})=>{assemblyHighlightIds=ids;updateAssemblyHighlight();},
-      onExport:async({assembly,components})=>{
-        const result=await exportAssemblyTo3MF(assembly,components.map(item=>item.id),{download:true});
-        setStatus("3MF export kész: "+result.objectCount+" objektum · "+result.triangleCount.toLocaleString("hu-HU")+" háromszög.");
+      onExport:async({assembly,components,slicerTarget})=>{
+        const result=await exportAssemblyTo3MF(assembly,components.map(item=>item.id),{download:true,slicerTarget:slicerTarget||"bambu"});
+        const paint=result.slicerPaint&&result.slicerPaint.target!=="generic"
+          ? " · szeletelő-festés: "+result.slicerPaint.target+" ("+result.slicerPaint.paintedTriangles+" festett háromszög)" : "";
+        setStatus("3MF export kész: "+result.objectCount+" objektum · "+result.triangleCount.toLocaleString("hu-HU")+" háromszög"+paint+".");
         if(result.warnings?.length)setStatus(result.warnings.join(" "));
       }});
     assemblyHost.hidden=false;

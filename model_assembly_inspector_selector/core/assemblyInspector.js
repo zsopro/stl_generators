@@ -42,7 +42,9 @@ export async function inspectImportedAssembly(file, imported, options={}) {
     ...(format==="3mf"?{id:String(index)}:{})}));
   const textures=(mesh.textures||[]).map(item=>({...item,blob:imported.textureBlobs?.[item.id]||null}));
   const assembly=createAssemblyDocument({name:file.name,source:{name:file.name,format,sizeBytes:file.size,unit:mesh.unit,coordinateSystem:mesh.coordinateSystem,upAxis:mesh.upAxis,handedness:mesh.handedness,capabilities:{nativeHierarchy:["3mf","gltf","glb","obj","amf"].includes(format)&&(components.some(item=>item.parentId)||components.length>1),preservesTransforms:["3mf","gltf","glb","amf"].includes(format),preservesMaterials:materials.length>0,preservesTextures:textures.length>0&&textures.every(item=>item.blob),supportsInstances:false}},
-    components,geometries:mesh.geometries||[],materials,textures,warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null}});
+    components,geometries:mesh.geometries||[],materials,textures,warnings,metadata:{partial:mesh.partial===true,unitWarning:mesh.unitWarning||null,
+      // A szeletelőből származó festési adatok (Bambu/Prusa) megmaradnak.
+      slicerPaint:mesh.slicerPaint||null}});
   return {assembly,source:file,mesh,warnings,adapterStatus:format==="stl"||(format==="ply"&&components.length>1)?"connected-components":mesh.assemblyParts?.length?"native-scene-assembly":"combined-mesh"};
 }
 export async function inspectAssembly(file, options={}) {

@@ -35,10 +35,10 @@ function safeBaseName(value) {
 export function mountExportManagerDialog() {
   if (document.getElementById("exportManagerDialog")) return;
   const style=document.createElement("style");
-  style.textContent=`.export-manager-dialog{width:min(620px,calc(100vw - 20px));max-width:620px;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #40516a;border-radius:18px;padding:0;background:#172235;color:#eef3fb;box-shadow:0 24px 80px #0009}.export-manager-dialog::backdrop{background:#070b12b8;backdrop-filter:blur(4px)}.export-manager-dialog .modal-card{padding:20px}.export-manager-dialog .modal-header{display:flex;justify-content:space-between;gap:12px}.export-manager-dialog h3{margin:0 0 5px}.export-manager-dialog p{color:#aab8ca;font-size:.84rem}.export-manager-dialog .modal-body{display:grid;gap:12px}.export-manager-dialog label{font-size:.8rem;font-weight:700}.export-manager-dialog select{width:100%;padding:11px;border:1px solid #40516a;border-radius:9px;background:#101a2a;color:#eef3fb}.export-manager-dialog .export-manager-info{padding:12px;border:1px solid #40516a;border-radius:10px;font-size:.8rem}.export-manager-dialog .export-manager-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.export-manager-dialog button{padding:10px 14px;border:1px solid #536781;border-radius:9px;background:#263a54;color:#fff}.export-manager-dialog #runExportButton{background:#e78342;border-color:#e78342;font-weight:800}.export-manager-dialog .export-manager-warning-list{padding-left:20px}.export-manager-dialog .export-manager-ready{color:#78d8aa}.export-manager-dialog .is-error{color:#ff8585}@media(max-width:600px){.export-manager-dialog .export-manager-footer{align-items:stretch;flex-direction:column}}`;
+  style.textContent=`.export-manager-dialog{width:min(620px,calc(100vw - 20px));max-width:620px;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #40516a;border-radius:18px;padding:0;background:#172235;color:#eef3fb;box-shadow:0 24px 80px #0009}.export-manager-dialog::backdrop{background:#070b12b8;backdrop-filter:blur(4px)}.export-manager-dialog .modal-card{padding:20px}.export-manager-dialog .modal-header{display:flex;justify-content:space-between;gap:12px}.export-manager-dialog h3{margin:0 0 5px}.export-manager-dialog p{color:#aab8ca;font-size:.84rem}.export-manager-dialog .modal-body{display:grid;gap:12px}.export-manager-dialog label{font-size:.8rem;font-weight:700}.export-manager-dialog select{width:100%;padding:11px;border:1px solid #40516a;border-radius:9px;background:#101a2a;color:#eef3fb}.export-manager-dialog .export-manager-info{padding:12px;border:1px solid #40516a;border-radius:10px;font-size:.8rem}.export-manager-dialog .export-manager-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.export-manager-dialog button{padding:10px 14px;border:1px solid #536781;border-radius:9px;background:#263a54;color:#fff}.export-manager-dialog #runExportButton{background:#e78342;border-color:#e78342;font-weight:800}.export-manager-dialog .export-manager-warning-list{padding-left:20px}.export-manager-dialog .export-manager-ready{color:#78d8aa}.export-manager-dialog .export-manager-hint{margin:4px 0 0;font-size:.74rem}.export-manager-dialog .is-error{color:#ff8585}@media(max-width:600px){.export-manager-dialog .export-manager-footer{align-items:stretch;flex-direction:column}}`;
   document.head.append(style);
   const dialog=document.createElement("dialog");dialog.id="exportManagerDialog";dialog.className="export-manager-dialog";
-  dialog.innerHTML=`<div class="modal-card"><div class="modal-header"><div><small>3D STUDIO / EXPORT</small><h3>Export Manager</h3><p>Válaszd ki a kimeneti fájlformátumot.</p></div><button type="button" id="closeExportManagerBtn" aria-label="Bezárás">✕</button></div><div class="modal-body"><label for="exportFormatSelect">Kimeneti formátum</label><select id="exportFormatSelect"></select><div id="exportManagerWarnings" class="export-manager-info" aria-live="polite"></div><div id="plyEncodingRow"><label for="plyEncodingSelect">PLY kódolás</label><select id="plyEncodingSelect"><option value="binary">Bináris little-endian</option><option value="ascii">ASCII</option></select></div><div class="export-manager-footer"><span>Az elérhető formátumok a modell adataihoz igazodnak.</span><button type="button" id="runExportButton">Exportálás indítása</button></div></div></div>`;
+  dialog.innerHTML=`<div class="modal-card"><div class="modal-header"><div><small>3D STUDIO / EXPORT</small><h3>Export Manager</h3><p>Válaszd ki a kimeneti fájlformátumot.</p></div><button type="button" id="closeExportManagerBtn" aria-label="Bezárás">✕</button></div><div class="modal-body"><label for="exportFormatSelect">Kimeneti formátum</label><select id="exportFormatSelect"></select><div id="exportManagerWarnings" class="export-manager-info" aria-live="polite"></div><div id="plyEncodingRow"><label for="plyEncodingSelect">PLY kódolás</label><select id="plyEncodingSelect"><option value="binary">Bináris little-endian</option><option value="ascii">ASCII</option></select></div><div id="slicerTargetRow"><label for="slicerTargetSelect">3MF szeletelő-festés</label><select id="slicerTargetSelect"><option value="bambu">Bambu Studio / OrcaSlicer (paint_color)</option><option value="prusa">PrusaSlicer (mmu_segmentation)</option><option value="generic">Általános 3MF (csak anyagszínek)</option></select><p class="export-manager-hint">A festés a filamenteket a modell színeihez rendeli; a tényleges hozzárendelést a szeletelőben ellenőrizd.</p></div><div class="export-manager-footer"><span>Az elérhető formátumok a modell adataihoz igazodnak.</span><button type="button" id="runExportButton">Exportálás indítása</button></div></div></div>`;
   document.body.append(dialog);
 }
 
@@ -50,6 +50,7 @@ export class ExportManagerUI {
     this.genericOnly = options.genericOnly === true;
     this.dialog = null; this.formatSelect = null; this.warningHost = null;
     this.exportButton = null; this.encodingRow = null;
+    this.slicerTargetRow = null; this.slicerTargetSelect = null;
   }
   bind() {
     this.dialog = document.getElementById("exportManagerDialog");
@@ -57,11 +58,19 @@ export class ExportManagerUI {
     this.warningHost = document.getElementById("exportManagerWarnings");
     this.exportButton = document.getElementById("runExportButton");
     this.encodingRow = document.getElementById("plyEncodingRow");
+    this.slicerTargetRow = document.getElementById("slicerTargetRow");
+    this.slicerTargetSelect = document.getElementById("slicerTargetSelect");
     document.getElementById("openExportManagerBtn")?.addEventListener("click", () => this.open());
     document.getElementById("closeExportManagerBtn")?.addEventListener("click", () => this.dialog?.close());
     this.formatSelect?.addEventListener("change", () => this.renderFormatDetails());
     this.exportButton?.addEventListener("click", () => this.runExport());
     this.dialog?.addEventListener("click", event => { if (event.target === this.dialog) this.dialog.close(); });
+  }
+  /** A 3MF exporthoz választott szeletelő-festési cél. */
+  selectedSlicerTarget() {
+    const value = this.slicerTargetSelect?.value
+      || (typeof document !== "undefined" ? document.getElementById("slicerTargetSelect")?.value : null);
+    return value === "prusa" || value === "generic" ? value : "bambu";
   }
   async resolveAsset() {
     if (this.getAsset) return await this.getAsset();
@@ -89,6 +98,7 @@ export class ExportManagerUI {
     const id = this.formatSelect?.value || "3mf";
     const format = getExportUiFormats({ genericOnly: this.genericOnly }).find(item => item.id === id);
     if (this.encodingRow) this.encodingRow.hidden = id !== "ply";
+    if (this.slicerTargetRow) this.slicerTargetRow.hidden = id !== "3mf";
     if (!this.warningHost) return;
     this.warningHost.replaceChildren();
     if (format?.description) { const p=document.createElement("p");p.className="export-manager-description";p.textContent=format.description;this.warningHost.appendChild(p); }
@@ -121,11 +131,11 @@ export class ExportManagerUI {
         result=exportSolidModelToBinarySTL(model,`${base}.stl`,{download:false});
       } else if (!this.getAsset && id==="3mf") {
         const {exportSolidModelTo3MF}=await import("./threeMFExporter.js");
-        result=await exportSolidModelTo3MF(model,`${base}.3mf`,"bambu","color",{download:false});
+        result=await exportSolidModelTo3MF(model,`${base}.3mf`,this.selectedSlicerTarget(),"color",{download:false});
       } else {
         const asset=await this.resolveAsset();
         operation.update({detail:`${id.toUpperCase()} exportáló futtatása és az eredmény ellenőrzése.`});
-        result=await exportVerifiedAsset(asset,id,{filename:`${base}.${id}`,encoding:document.getElementById("plyEncodingSelect")?.value||"binary",binary:true});
+        result=await exportVerifiedAsset(asset,id,{filename:`${base}.${id}`,encoding:document.getElementById("plyEncodingSelect")?.value||"binary",binary:true,slicerTarget:this.selectedSlicerTarget()});
       }
       if(!result.readback){
         const {buildStudioMesh}=await import("./studioCore.js");
@@ -138,7 +148,9 @@ export class ExportManagerUI {
         downloadBlob(packaged.blob,packaged.filename);
       } else downloadBlob(result.blob,result.filename||`${base}.${id}`);
       operation.complete({title:"Export elkészült",detail:companions.length?"A ZIP-csomag letöltése elindult.":"A böngésző letöltése elindult."});
-      this.showInlineMessage(`Sikeres export: ${companions.length?`${base}_export.zip`:result.filename||id.toUpperCase()}. ${[result.readback.status==="skipped"?"":"A fájl visszaolvasva, a geometria egyezik.",...result.readback.warnings].filter(Boolean).join(" ")}`);
+      const paintNote=result.slicerPaint&&result.slicerPaint.target!=="generic"
+        ? ` Szeletelő-festés: ${result.slicerPaint.target}, ${result.slicerPaint.paintedTriangles} festett háromszög.` : "";
+      this.showInlineMessage(`Sikeres export: ${companions.length?`${base}_export.zip`:result.filename||id.toUpperCase()}. ${[result.readback.status==="skipped"?"":"A fájl visszaolvasva, a geometria egyezik.",...result.readback.warnings].filter(Boolean).join(" ")}${paintNote}`);
     } catch(error) {
       console.error("Export Manager error:",error);operation.fail(error,{title:"Az exportálás nem sikerült"});
       this.showInlineMessage(error?.message||"Ismeretlen exporthiba.",true);

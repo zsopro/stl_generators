@@ -55,6 +55,7 @@ body{margin:0;background:var(--ms-bg);color:#edf2fa}.ms-shell{width:100%;max-wid
 <div class="ms-grid"><label class="ms-field">Színhatár lezárása<select id="partitionStrategy" class="ms-select"><option value="auto">Automatikus</option><option value="cut">Átmenő vágás</option><option value="inlay">Betét adott mélységgel</option></select></label><label class="ms-field">Betét mélysége (mm)<input id="inlayDepth" type="number" value="1.2" min="0.1" step="0.1" class="ms-input"></label></div>
 <p class="ms-muted">Színalapú módban a színhatárok belső felületet kapnak, így minden szín külön zárt test lesz.</p>
 <h3>Alkatrészek</h3><div id="regions" class="ms-regions"><p class="ms-muted">A bontási javaslat itt jelenik meg.</p></div>
+<div class="ms-grid"><label class="ms-field">3MF szeletelő-festés<select id="slicerTarget" class="ms-select"><option value="bambu">Bambu Studio / OrcaSlicer</option><option value="prusa">PrusaSlicer</option><option value="generic">Általános 3MF (csak anyagszínek)</option></select></label></div>
 <div class="ms-tools"><button id="exportAllStl" class="ms-btn" disabled>Alkatrészek STL exportja</button><button id="exportAll3mf" class="ms-btn" disabled>Alkatrészek 3MF exportja</button><button id="exportAssembly3mf" class="ms-btn" disabled>Összeillesztett 3MF (egy fájl)</button></div>
 <p class="ms-muted">Az összeillesztett 3MF egyetlen fájl: az alkatrészek egy modellként, saját színükkel és eredeti helyükön kerülnek a szeletelőbe.</p>
 <hr style="border-color:var(--ms-line);margin:18px 0">
@@ -76,5 +77,5 @@ body{margin:0;background:var(--ms-bg);color:#edf2fa}.ms-shell{width:100%;max-wid
 <section class="ms-panel"><h2>Gyárthatósági előellenőrzés</h2><button id="assess" class="ms-btn" disabled>Háló ellenőrzése</button><ul id="assessment" class="ms-list"><li>Még nincs vizsgált modell.</li></ul></section>
 </main>
 <script>const initialMode=new URLSearchParams(location.search).get("mode")==="color"?"color":"geometry";document.querySelectorAll("[data-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mode===initialMode));</script>
-<script type="module" src="./model-splitting-studio.js?v=model-splitting-assembly-3mf-20261231-1"></script>
+<script type="module" src="./model-splitting-studio.js?v=model-splitting-assembly-3mf-20261231-2"></script>
 </body></html>

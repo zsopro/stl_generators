@@ -167,7 +167,9 @@ test("generic 3MF keeps overlapping multi-material meshes as separate objects",a
  ]});
  const result=await exportGenericAssetTo3MF(asset);
  assert.equal(result.blob.type,"model/3mf");
- assert.deepEqual(result.metadata,{meshCount:2,objectCount:2,partObjectCount:2,vertexCount:16,triangleCount:24,materialCount:2,coordinateUnit:"mm",assembly:null});
+ assert.deepEqual(result.metadata,{meshCount:2,objectCount:2,partObjectCount:2,vertexCount:16,triangleCount:24,materialCount:2,coordinateUnit:"mm",slicerTarget:"generic",assembly:null});
+ assert.equal(result.slicerPaint.paintedTriangles,0);
+ assert.deepEqual(result.warnings,[]);
 });
 test("generic 3MF rejects invalid triangle indices",async()=>{
  const asset=sampleAsset();

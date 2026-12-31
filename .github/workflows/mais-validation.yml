@@ -13,9 +13,17 @@ on:
       - "tests/mais-3mf-export.test.js"
       - "tests/mais-3mf-zip.test.js"
       - "tests/mais-companion-import.test.js"
+      - "tests/slicer-paint-encoding.test.js"
+      - "tests/three-mf-slicer-paint.test.js"
+      - "tests/three-mf-recovery-report.test.js"
+      - "tests/helpers/**"
       - "tests/mesh-import-adapters.test.js"
       - "js/importWorkspace.js"
       - "js/threeMFExporter.js"
+      - "js/threeMFGenericExporter.js"
+      - "js/threeMFValidator.js"
+      - "js/slicerPaintEncoding.js"
+      - "js/zipStore.js"
       - "js/meshComponents.js"
       - "js/companionFiles.js"
       - "js/materialLibrary.js"
@@ -38,9 +46,16 @@ on:
       - "tests/mais-3mf-export.test.js"
       - "tests/mais-3mf-zip.test.js"
       - "tests/mais-companion-import.test.js"
+      - "tests/slicer-paint-encoding.test.js"
+      - "tests/three-mf-slicer-paint.test.js"
+      - "tests/three-mf-recovery-report.test.js"
+      - "tests/helpers/**"
       - "tests/mesh-import-adapters.test.js"
       - "js/importWorkspace.js"
       - "js/threeMFExporter.js"
+      - "js/threeMFGenericExporter.js"
+      - "js/slicerPaintEncoding.js"
+      - "js/zipStore.js"
       - "js/threeMFValidator.js"
       - "js/meshComponents.js"
       - "js/companionFiles.js"
@@ -73,3 +88,15 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run MAIS validation
         run: npm run test:mais
+      - name: Check 3MF and slicer modules syntax
+        run: |
+          node --check js/slicerPaintEncoding.js
+          node --check js/zipStore.js
+          node --check js/threeMFExporter.js
+          node --check js/threeMFGenericExporter.js
+          node --check js/threeMFValidator.js
+          node --check js/meshImport.js
+          node --check js/meshImportAdapters.js
+          node --check tests/slicer-paint-encoding.test.js
+          node --check tests/three-mf-slicer-paint.test.js
+          node --check tests/three-mf-recovery-report.test.js

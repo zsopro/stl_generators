@@ -56,3 +56,35 @@ test("MAIS keeps a single-object PLY selectable and retains its geometry attribu
   assert.equal(component.triangleCount,1);
   assert.deepEqual(Array.from(component.geometry.indices),[0,1,2]);
 });
+
+test("MAIS megőrzi a Bambu festési adatokat és a kijelölés exportjához továbbadja",async()=>{
+  const { createAssemblyDocument } = await import("../model_assembly_inspector_selector/core/assemblyDataContract.js");
+  const { buildAssembly3MFPackage } = await import("../js/threeMFExporter.js");
+  const bounds={min:[0,0,0],max:[10,10,10],size:[10,10,10]};
+  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const source=createAssemblyDocument({
+    name:"Festett test",
+    source:{format:"3mf",unit:"millimeter",upAxis:"Z",handedness:"right"},
+    materials:[{id:"piros",name:"Piros",baseColor:[1,0,0,1]},{id:"kek",name:"Kék",baseColor:[0,0,1,1]}],
+    components:[{id:"test",name:"Test",kind:"mesh",bounds,transform:{worldMatrix:identity},
+      geometry:{positions:[0,0,0,10,0,0,0,10,0,0,0,10],indices:[0,2,1,0,1,3,0,3,2,1,2,3]},
+      materialIds:["piros","kek"],metadata:{triangleMaterialIndices:[0,1,1,1]}}]
+  });
+  const exported=buildAssembly3MFPackage(source,["test"],{slicerTarget:"bambu"});
+  const file=new File([exported.blob],"festett.3mf");
+  const result=await inspectAssembly(file);
+  assert.equal(result.assembly.metadata.slicerPaint.paintedTriangles,1);
+  assert.deepEqual(result.assembly.metadata.slicerPaint.filaments,[1,2]);
+  assert.equal(result.assembly.metadata.slicerPaint.objectExtruders,1);
+  const filaments=result.assembly.materials.filter(material=>material.type==="filament");
+  assert.equal(filaments.length,2,"mindkét filament anyagként jelenik meg a kijelölőben");
+});
+
+test("MAIS kijelölőfelület szeletelő-festési célt ad át az exportnak",async()=>{
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../model_assembly_inspector_selector/ui/assemblySelector.js", import.meta.url), "utf8");
+  assert.match(source, /maisSlicerTarget/);
+  assert.match(source, /slicerTarget:slicerSelect\.value\|\|"bambu"/);
+  const workspace = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
+  assert.match(workspace, /exportAssemblyTo3MF\(assembly,components\.map\(item=>item\.id\),\{download:true,slicerTarget:slicerTarget\|\|"bambu"\}\)/);
+});

@@ -78,6 +78,17 @@ export function mountAssemblySelector(host,{assembly,onOpen,onExport,router,onSe
   const invert=el("button","mais-secondary","Kijelölés megfordítása");invert.type="button";
   const open=el("button","mais-primary","Kiválasztott modellek megnyitása");open.type="button";
   const exportButton=el("button","mais-secondary","Kijelölés exportálása 3MF-be");exportButton.type="button";
+++ b/model_assembly_inspector_selector/ui/assemblySelector.js
+  // A 3MF export szeletelő-festési célja: a Bambu/Prusa festés a filamenteket
+  // a kiválasztott részek anyagszíneihez rendeli.
+  const slicerRow=el("div","mais-slicer-row");
+  const slicerLabel=el("label","mais-slicer-label","3MF szeletelő-festés");
+  const slicerSelect=el("select","mais-filter");slicerSelect.id="maisSlicerTarget";slicerSelect.setAttribute("aria-label","3MF szeletelő-festés");
+  for(const [value,label] of [["bambu","Bambu Studio / OrcaSlicer"],["prusa","PrusaSlicer"],["generic","Általános 3MF (csak anyagszínek)"]]){
+    const option=el("option","",label);option.value=value;slicerSelect.append(option);
+  }
+  slicerLabel.htmlFor=slicerSelect.id;
+  slicerRow.append(slicerLabel,slicerSelect);
   const render=({ids,count:n})=>{
     count.textContent=`${n} kiválasztva`;all.textContent=n===assembly.components.filter(x=>x.selectable).length?"Kijelölés megszüntetése":"Összes kijelölése";
     open.disabled=n===0||(!onOpen&&!router);exportButton.disabled=n===0||!onExport;
@@ -109,8 +120,8 @@ export function mountAssemblySelector(host,{assembly,onOpen,onExport,router,onSe
   all.addEventListener("click",()=>selection.count===assembly.components.filter(x=>x.selectable).length?selection.clear():selection.selectAll());
   invert.addEventListener("click",()=>selection.invert());
   open.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length)return;const payload={assembly,components:chosen,selection:selection.snapshot()};open.disabled=true;try{if(onOpen)await onOpen(payload);else if(router)await router.open("mesh-repair",payload);}catch(error){const notice=el("p","mais-route-error",error.message||String(error));root.append(notice);}finally{open.disabled=selection.count===0||(!onOpen&&!router);}});
-  exportButton.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length||!onExport)return;exportButton.disabled=true;try{await onExport({assembly,components:chosen,selection:selection.snapshot()});}catch(error){root.append(el("p","mais-route-error",error.message||String(error)));}finally{exportButton.disabled=selection.count===0||!onExport;}});
-  footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open,exportButton);
+  exportButton.addEventListener("click",async()=>{const chosen=selection.selected;if(!chosen.length||!onExport)return;exportButton.disabled=true;try{await onExport({assembly,components:chosen,selection:selection.snapshot(),slicerTarget:slicerSelect.value||"bambu"});}catch(error){root.append(el("p","mais-route-error",error.message||String(error)));}finally{exportButton.disabled=selection.count===0||!onExport;}});
+  footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open,slicerRow,exportButton);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
   root.insertBefore(search,list);root.insertBefore(filters,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
   let destroyed=false;

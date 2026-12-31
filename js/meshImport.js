@@ -10,6 +10,10 @@
  * - STL-nél a mértékegység nem állapítható meg a fájlból; az eredmény mm-ként kezelt, de ezt jelzi.
  */
 
+import {
+  DEFAULT_FILAMENT_COLOURS, MAX_SLICER_FILAMENTS, decodeTrianglePaint,
+  parseBambuFilamentColours, parseBambuModelSettings, readTrianglePaintAttribute
+} from "./slicerPaintEncoding.js";
 import { MESH_IMPORT_LIMITS, assertLimit, makeMesh } from "./importedMesh.js";
 import { millimetersPerUnit } from "./lengthUnits.js";
 import { parseXmlTree } from "./xmlScanner.js";
@@ -133,7 +137,29 @@ function salvage3MFModel(xml, metadata, limits) {
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   const warnings = ["Részleges 3MF-helyreállítás: sérült XML-ből történt adatkinyerés; a build-transzformációk és anyag-hozzárendelések nem garantáltak."];
   if (skippedVertices || skippedTriangles) warnings.push("Kihagyott elemek: " + skippedVertices + " hibás csúcs, " + skippedTriangles + " hibás vagy érvénytelen csúcsra hivatkozó háromszög.");
-  return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true, importWarnings:warnings });
+  // A sikeres részleges import nem veszteségmentes helyreállítás: a mesh-en
+  // kívüli adatok elvesztését külön, strukturáltan is jelezzük.
+  const declaredObjects = (sourceXml.match(/<object\b/gi) || []).length;
+  const recovery = Object.freeze({
+    mode: "salvaged-xml",
+    lossless: false,
+    declaredObjectCount: declaredObjects,
+    recoveredObjectCount: 1,
+    skippedVertices, skippedTriangles,
+    lost: Object.freeze({
+      objectHierarchy: declaredObjects > 1,
+      buildTransforms: /<build\b/i.test(sourceXml),
+      materials: /<basematerials\b|<colorgroup\b/i.test(sourceXml),
+      textures: /<texture2d\b/i.test(sourceXml),
+      slicerPaint: /\s(?:paint_color|(?:slic3rpe:)?mmu_segmentation)=/i.test(sourceXml)
+    })
+  });
+  const lostNames = Object.entries(recovery.lost).filter(([, value]) => value).map(([key]) => ({
+    objectHierarchy: "objektumhierarchia", buildTransforms: "build-transzformációk",
+    materials: "anyagok és színek", textures: "textúrák", slicerPaint: "szeletelő-festés"
+  })[key]);
+  if (lostNames.length) warnings.push("A helyreállítás során elveszett adatok: " + lostNames.join(", ") + ". A geometrián kívüli adatok nem rekonstruálhatók ebből a fájlból.");
+  return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true, importWarnings:warnings, recovery });
 }
 function xmlDocument(entries, path) {
   const data = entries.get(path);
@@ -144,7 +170,9 @@ function xmlDocument(entries, path) {
     if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF csomagban: " + path);
     return doc;
   }
-  return parseXmlTree(xml);
+  // A DOMParser nélküli (worker/Node) útvonal ugyanazt a 3MF-hibaüzenetet adja.
+  try { return parseXmlTree(xml); }
+  catch (error) { throw new Error("Hibás XML a 3MF csomagban: " + path + " (" + error.message + ")"); }
 }
 function children(node, name) { return node?.children ? Array.from(node.children).filter(child => child.localName === name) : []; }
 /**
@@ -177,7 +205,23 @@ function transformDeterminant(m) {
     - m[1] * (m[3] * m[8] - m[5] * m[6])
     + m[2] * (m[3] * m[7] - m[4] * m[6]);
 }
+/**
+ * Toleráns módban a szerkezeti elemzés bármely hibája után megpróbáljuk a
+ * nyers modell-XML-ből kinyerni a hálót; a veszteséget a recovery jelentés írja le.
+ */
 async function read3MF(blob, metadata, limits, tolerant = false) {
+  try { return await read3MFStructured(blob, metadata, limits, tolerant); }
+  catch (error) {
+    if (!tolerant) throw error;
+    let entries;
+    try { entries = await readZip(blob, limits, true); } catch { throw error; }
+    const candidate = [...entries.entries()].find(([name]) => /(^|\/)3dmodel\.model$/i.test(name));
+    if (!candidate) throw error;
+    return salvage3MFModel(probeDecoder.decode(candidate[1]), metadata, limits);
+  }
+}
+
+async function read3MFStructured(blob, metadata, limits, tolerant = false) {
   const entries = await readZip(blob, limits, tolerant);
   let rels;
   try { rels = xmlDocument(entries, "_rels/.rels"); }
@@ -211,7 +255,22 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const queuedPaths = new Set([modelPath]);
   const referencedPath = node => (node.getAttribute("p:path") || node.getAttribute("path") || "").replace(/^\//, "");
   const scopedId = (path, id) => id === null || path === modelPath ? id : path + "#" + id;
+  // Bambu Studio / PrusaSlicer többanyagú festés: a csomagszintű objektum-extruderek
+  // és filament-színek; a háromszögenkénti festést a readResources olvassa.
+  const objectSettings = entries.has("Metadata/model_settings.config")
+    ? parseBambuModelSettings(probeDecoder.decode(entries.get("Metadata/model_settings.config"))) : new Map();
+  const filamentColours = entries.has("Metadata/project_settings.config")
+    ? parseBambuFilamentColours(probeDecoder.decode(entries.get("Metadata/project_settings.config"))) : [];
+  const slicerPaint = { paintedTriangles: 0, subdividedTriangles: 0, filaments: new Set(), objectExtruders: objectSettings.size };
+  // A veszteségjelentés minden modellrészt (Production Extension) figyelembe vesz.
+  const unsupportedFound = new Set();
+  let declaredObjectCount = 0, hasTextures = false;
   const readResources = (resources, path, unitScale) => {
+    declaredObjectCount += children(resources, "object").length;
+    if (children(resources, "texture2dgroup").length) hasTextures = true;
+    for (const name of ["compositematerials", "multiproperties", "pbspeculardisplayproperties", "pbmetallicdisplayproperties"]) {
+      if (children(resources, name).length) unsupportedFound.add(name);
+    }
     const scoped = id => scopedId(path, id);
     const reference = (node, id) => {
       const target = referencedPath(node) || path;
@@ -251,6 +310,8 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       const objectDefaultValid = objectPid && objectPindex !== null &&
         Number.isInteger(objectPindex) && objectPindex >= 0 &&
         materialGroups.has(objectPid) && objectPindex < materialGroups.get(objectPid).length;
+      // A model_settings.config a fájl saját (nem hatókörözött) objektumazonosítóit használja.
+      const objectExtruder = objectSettings.get(id)?.extruder || null;
       assertLimit(vertexNodes.length, limits.maxVertices, "A 3MF objektum csúcsszáma");
       assertLimit(triangleNodes.length, limits.maxTriangles, "A 3MF objektum háromszögszáma");
       const vertices = vertexNodes.map((node, index) => {
@@ -289,7 +350,25 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
             skippedTriangles++; continue;
           }
         }
-        triangles.push({ ids, pid, p1: p1 === null ? null : Number(p1) });
+        let filament = objectExtruder;
+        const paintRaw = readTrianglePaintAttribute(node);
+        if (paintRaw) {
+          let decoded = null;
+          try { decoded = decodeTrianglePaint(paintRaw); }
+          catch (error) {
+            if (!tolerant) throw new Error(`Érvénytelen szeletelő festés: objektum ${id}, háromszög ${index} (${error.message}).`);
+            skippedTriangles++; continue;
+          }
+          if (decoded.leaves.some(leaf => leaf.state > MAX_SLICER_FILAMENTS)) {
+            if (!tolerant) throw new Error(`A szeletelő festés túllépi a ${MAX_SLICER_FILAMENTS} filamentet: objektum ${id}, háromszög ${index}.`);
+            skippedTriangles++; continue;
+          }
+          slicerPaint.paintedTriangles++;
+          if (decoded.subdivided) slicerPaint.subdividedTriangles++;
+          if (decoded.dominantState > 0) filament = decoded.dominantState;
+        }
+        if (filament) slicerPaint.filaments.add(filament);
+        triangles.push({ ids, pid, p1: p1 === null ? null : Number(p1), filament: filament || null });
       }
       objects.set(scoped(id), { type: "mesh", sourceId: id, name: object.getAttribute("name") || `Object ${id}`, vertices, triangles, skippedVertices, skippedTriangles });
     }
@@ -314,10 +393,20 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   // other triangles in the same model use base/color groups. Generic Asset
   // requires every triangle material index to reference a real material.
   // Add a neutral fallback entry instead of leaking the 0xFFFFFFFF sentinel.
-  const hasUnassignedMaterial=[...objects.values()].some(object=>object.type==="mesh"&&object.triangles.some(face=>{
-    const key=face.pid&&face.p1!==null?face.pid+":"+face.p1:null;
-    return !key||!materialLookup.has(key);
-  }));
+  // A szeletelő festés filamentjei akkor is anyagot jelentenek, ha a
+  // 3MF core resources nem tartalmaz hozzájuk basematerials bejegyzést.
+  const filamentMaterialIndex = new Map();
+  for (const filament of [...slicerPaint.filaments].sort((a, b) => a - b)) {
+    const colour = filamentColours[filament - 1] || DEFAULT_FILAMENT_COLOURS[(filament - 1) % DEFAULT_FILAMENT_COLOURS.length];
+    filamentMaterialIndex.set(filament, materials.length);
+    materials.push({ id: "filament-" + filament, type: "filament", name: "Filament " + filament, color: colour, filament });
+  }
+  const materialIndexForFace = face => {
+    if (face.filament && filamentMaterialIndex.has(face.filament)) return filamentMaterialIndex.get(face.filament);
+    const key = face.pid && face.p1 !== null ? face.pid + ":" + face.p1 : null;
+    return key && materialLookup.has(key) ? materialLookup.get(key) : -1;
+  };
+  const hasUnassignedMaterial=[...objects.values()].some(object=>object.type==="mesh"&&object.triangles.some(face=>materialIndexForFace(face)<0));
   const defaultMaterialIndex=hasUnassignedMaterial?materials.length:-1;
   if(hasUnassignedMaterial)materials.push({id:"default",type:"default",name:"Default",color:"#E2E8F0"});
   const assemblyParts = [];
@@ -357,8 +446,8 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       const [a,b,d]=face.ids.map(index=>vertexMap[index]);
       if([a,b,d].some(value=>value<0))continue;
       localIndices.push(a,b,d);
-      const key=face.pid&&face.p1!==null?face.pid+":"+face.p1:null;
-      const materialIndex=key&&materialLookup.has(key)?materialLookup.get(key):defaultMaterialIndex;
+      const faceIndex=materialIndexForFace(face);
+      const materialIndex=faceIndex>=0?faceIndex:defaultMaterialIndex;
       if(materialIndex>=0)materialIds.add(String(materialIndex));
       localMaterialIndices.push(materialIndex);
     }
@@ -386,8 +475,8 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       if ([a,b,cc].some(value => value < 0)) { if (!tolerant) throw new Error("A 3MF háromszög hibás csúcsra hivatkozik."); object.skippedTriangles++; continue; }
       if (reverse) indices.push(a, cc, b);
       else indices.push(a, b, cc);
-      const materialKey = face.pid && face.p1 !== null ? face.pid + ":" + face.p1 : null;
-      triangleMaterials.push(materialKey && materialLookup.has(materialKey) ? materialLookup.get(materialKey) : defaultMaterialIndex);
+      const faceMaterial = materialIndexForFace(face);
+      triangleMaterials.push(faceMaterial >= 0 ? faceMaterial : defaultMaterialIndex);
     }
     assertLimit(positions.length / 3, limits.maxVertices, "A 3MF összesített csúcsszáma");
     assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF összesített háromszögszáma");
@@ -400,10 +489,33 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const skippedVertices = [...objects.values()].reduce((sum, object) => sum + object.skippedVertices, 0);
   const skippedTriangles = [...objects.values()].reduce((sum, object) => sum + object.skippedTriangles, 0);
   const partialWarnings = skippedVertices || skippedTriangles ? ["Részleges 3MF-import: " + skippedVertices + " hibás csúcs és " + skippedTriangles + " hibás háromszög kimaradt. A beolvasott érvényes geometria megmaradt."] : [];
+  const unsupportedResources = [...unsupportedFound];
+  const recovery = Object.freeze({
+    mode: partialWarnings.length ? "partial" : "complete",
+    lossless: !partialWarnings.length && !unsupportedResources.length && !hasTextures,
+    declaredObjectCount,
+    recoveredObjectCount: objects.size,
+    skippedVertices, skippedTriangles,
+    lost: Object.freeze({
+      objectHierarchy: false,
+      buildTransforms: false,
+      materials: false,
+      textures: hasTextures,
+      slicerPaint: false,
+      unsupportedResources: Object.freeze(unsupportedResources)
+    })
+  });
   return makeMesh(positions, indices, {
     ...metadata, format: "3mf", unit: "millimeter", coordinateSystem:"right-handed",upAxis:"Z",handedness:"right",partial: partialWarnings.length > 0,
-    materials, triangleMaterials: materials.length ? triangleMaterials : null, assemblyParts,
-    importWarnings: [...partialWarnings, ...(children(resources, "texture2dgroup").length ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
+    materials, triangleMaterials: materials.length ? triangleMaterials : null, assemblyParts, recovery,
+    slicerPaint: slicerPaint.paintedTriangles || slicerPaint.objectExtruders
+      ? { paintedTriangles: slicerPaint.paintedTriangles, subdividedTriangles: slicerPaint.subdividedTriangles,
+          objectExtruders: slicerPaint.objectExtruders, filaments: [...slicerPaint.filaments].sort((a, b) => a - b) }
+      : null,
+    importWarnings: [...partialWarnings,
+      ...(unsupportedResources.length ? ["A 3MF a következő, még nem támogatott erőforrástípusokat tartalmazza: " + unsupportedResources.join(", ") + ". Ezek megjelenítési tulajdonságai kimaradtak, a geometria beolvasásra került."] : []),
+      ...(slicerPaint.subdividedTriangles ? ["A szeletelő festés " + slicerPaint.subdividedTriangles + " háromszöget részterületekre oszt; az import a domináns filamentet rendeli a teljes háromszöghöz, ezért a színhatár kissé eltérhet a szeletelőben látottól."] : []),
+      ...(hasTextures ? ["A 3MF textúra-alapú anyagok importja még nem támogatott; a textúrák nem jelennek meg, de a geometria beolvasásra került."] : [])]
   });
 }
 

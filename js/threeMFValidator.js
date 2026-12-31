@@ -4,6 +4,8 @@
  * Nem helyettesíti a Bambu Studio / OrcaSlicer / PrusaSlicer kompatibilitási próbát.
  */
 
+import { MAX_SLICER_FILAMENTS, decodeTrianglePaint, parseBambuModelSettings, readTrianglePaintAttribute } from "./slicerPaintEncoding.js";
+
 const decoder = new TextDecoder();
 const crcTable = (() => {
   const table = new Uint32Array(256);
@@ -210,9 +212,19 @@ export async function validateThreeMFBlob(blob) {
     materialResources.set(id, localChildren(palette, "base").length);
   }
 
+  // Szeletelő-specifikus festés (Bambu paint_color / Prusa mmu_segmentation):
+  // a festés dekódolható, legfeljebb 16 filamentet használ, és ugyanaz az
+  // anyagindex mindig ugyanarra a filamentre képeződik le.
+  const modelSettings = entries.has("Metadata/model_settings.config")
+    ? parseBambuModelSettings(decoder.decode(entries.get("Metadata/model_settings.config"))) : new Map();
+  const usesSlicerPaint = modelSettings.size > 0 || /\s(?:paint_color|(?:slic3rpe:)?mmu_segmentation)=/.test(decoder.decode(entries.get("3D/3dmodel.model")));
+  const paintByMaterial = new Map();
+  let paintedTriangles = 0, subdividedPaintTriangles = 0, maxFilament = 0;
+
   let totalVertices = 0, totalTriangles = 0, totalMaterials = 0;
   for (const object of objects) {
     const objectId = object.getAttribute("id");
+    const objectExtruder = modelSettings.get(objectId)?.extruder || 1;
     const mesh = localChildren(object, "mesh")[0];
     if (!mesh) continue;
     const vertexContainer = localChildren(mesh, "vertices")[0];
@@ -283,6 +295,25 @@ export async function validateThreeMFBlob(blob) {
           throw new Error("Érvénytelen háromszög-anyaghivatkozás a(z) " + index + ". háromszögnél, objektum: " + objectId);
         }
       }
+      const paintRaw = readTrianglePaintAttribute(triangle);
+      let filament = objectExtruder, decoded = null;
+      if (paintRaw !== null && paintRaw !== "") {
+        try { decoded = decodeTrianglePaint(paintRaw); }
+        catch (error) { throw new Error("Érvénytelen szeletelő festés a(z) " + index + ". háromszögnél, objektum: " + objectId + " (" + error.message + ")"); }
+        if (decoded.leaves.some(leaf => leaf.state > MAX_SLICER_FILAMENTS)) throw new Error("A szeletelő festés több mint " + MAX_SLICER_FILAMENTS + " filamentre hivatkozik, objektum: " + objectId);
+        paintedTriangles++;
+        if (decoded.subdivided) subdividedPaintTriangles++;
+        if (decoded.dominantState > 0) filament = decoded.dominantState;
+      }
+      maxFilament = Math.max(maxFilament, filament);
+      if (usesSlicerPaint && materialIndexRaw !== null && !decoded?.subdivided) {
+        const key = pid + ":" + (materialIndexRaw.trim() === "" ? 0 : Number(materialIndexRaw));
+        const known = paintByMaterial.get(key);
+        if (known !== undefined && known !== filament) {
+          throw new Error("A szeletelő festés nem egyezik az anyag-hozzárendeléssel: a(z) " + key + " anyag egyszer a(z) " + known + ", máskor a(z) " + filament + ". filamentre kerül (objektum: " + objectId + ").");
+        }
+        paintByMaterial.set(key, filament);
+      }
     }
     for (const [edge, use] of edgeUse) {
       if (use.count !== 2 || use.direction !== 0) {
@@ -306,6 +337,13 @@ export async function validateThreeMFBlob(blob) {
     triangleCount: totalTriangles,
     materialCount: totalMaterials,
     manifold: true,
-    degenerateTriangleCount: 0
+    degenerateTriangleCount: 0,
+    slicerPaint: {
+      paintedTriangles,
+      subdividedPaintTriangles,
+      maxFilament: usesSlicerPaint ? maxFilament : 0,
+      objectSettings: modelSettings.size,
+      materialFilamentMap: Object.fromEntries(paintByMaterial)
+    }
   };
 }

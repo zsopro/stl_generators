@@ -5,6 +5,9 @@ on:
     branches: [feature/multicolor-3mf]
     paths:
       - "model-splitting-studio/**"
+      - "model-splitting-studio.js"
+      - "model-splitting-studio.html"
+      - "js/slicerPaintEncoding.js"
       - "tests/model-splitting-*.test.js"
       - "js/genericAssetCore.js"
       - "js/threeMFGenericExporter.js"
@@ -20,6 +23,9 @@ on:
   pull_request:
     paths:
       - "model-splitting-studio/**"
+      - "model-splitting-studio.js"
+      - "model-splitting-studio.html"
+      - "js/slicerPaintEncoding.js"
       - "tests/model-splitting-*.test.js"
       - "js/genericAssetCore.js"
       - "js/threeMFGenericExporter.js"
