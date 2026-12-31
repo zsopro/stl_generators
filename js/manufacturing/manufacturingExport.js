@@ -12,6 +12,8 @@ import { validateLaserGcodeArtifact } from "./postprocessors/grblGcodeValidator.
 import { validateThreeMFBlob } from "../threeMFValidator.js";
 import { parseSvgToVectorObjects } from "../vector/svgImport.js";
 import { postprocessMarlinLaser } from "./postprocessors/marlinLaserPostprocessor.js";
+import { createLaserDryRun } from "./postprocessors/laserDryRun.js";
+import { measureToolpathResult } from "../vector/toolpathMetrics.js";
 import { decodeGrblRasterPayloads } from "./postprocessors/grblRasterDecoder.js";
 
 export async function validateBinarySTLBlob(blob) {
@@ -45,6 +47,33 @@ async function sha256(blob) {
 function textArtifact(content,filename,mimeType) {
   return {blob:new Blob([content],{type:mimeType}),content,filename,mimeType};
 }
+const LASER_GCODE_FORMATS=["grbl.gcode","marlin.gcode","dryrun-frame.gcode","dryrun-path.gcode"];
+async function createLaserGcodeArtifact({job,machineProfile,payload,format,postprocessorOptions,programName}) {
+  const dryRunMode=/^dryrun-(frame|path)\.gcode$/.exec(format)?.[1]??null,configured=machineProfile.postprocessor;
+  if(dryRunMode&&!configured)throw new Error("A szárazpróbához a gépprofilban meg kell adni a vezérlőt és az S-maximumot.");
+  const isMarlin=dryRunMode?configured.id==="marlin-laser-v1":format==="marlin.gcode",adapterId=isMarlin?"marlin-laser-v1":"grbl-laser-v1",label=isMarlin?"Marlin":"GRBL";
+  const input={job,document:payload.document,machineProfile,programName,sMax:postprocessorOptions.sMax??(configured?.id===adapterId?configured.sMax:undefined)};
+  const generated=isMarlin?postprocessMarlinLaser({...input,toolpaths:payload.toolpaths})
+    :postprocessGrblLaser({...input,toolpaths:await decodeGrblRasterPayloads(payload.toolpaths)});
+  const check=(content,options={})=>{
+    const report=validateLaserGcodeArtifact(content,{machineProfile,sMax:generated.metadata.sMax,...options});
+    if(!report.valid)throw new Error(label+" G-code read-back validation failed: "+report.errors.map(item=>item.message).join(" "));
+    return report;
+  };
+  let program=generated,readback=check(generated.content);
+  if(!payload.toolpaths.rasters?.length) {
+    const expected=measureToolpathResult(payload.toolpaths).totalPathLengthMm;
+    if(Math.abs(readback.linearLengthMm-expected)>.01+.001*readback.linearCount)
+      throw new Error(label+" G-code read-back validation failed: working length "+readback.linearLengthMm.toFixed(3)+" mm differs from the toolpath length "+expected.toFixed(3)+" mm.");
+  }
+  if(dryRunMode) {
+    program=createLaserDryRun({content:generated.content,machineProfile,mode:dryRunMode,programName});
+    readback=check(program.content,{requireLaserOff:true});
+  }
+  const result=textArtifact(program.content,program.filename,"text/x.gcode");
+  result.metadata={...program.metadata,readbackValidation:readback};
+  return result;
+}
 export async function exportManufacturingArtifact({job,machineProfile,materialProfile,payload={},format,postprocessorOptions={}}={}) {
   const validation=validateManufacturingPackage({job,machineProfile,materialProfile,payload});
   if(!validation.valid) {
@@ -65,16 +94,9 @@ export async function exportManufacturingArtifact({job,machineProfile,materialPr
     } else if(format==="svg") {
       const content=exportSvg(payload.document);
       result=textArtifact(content,`${base}.svg`,"image/svg+xml");
-    } else if(format==="grbl.gcode"||format==="marlin.gcode") {
-      const isMarlin=format==="marlin.gcode";
-      const generated=isMarlin
-        ?postprocessMarlinLaser({job,document:payload.document,toolpaths:payload.toolpaths,machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="marlin-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base})
-        :postprocessGrblLaser({job,document:payload.document,toolpaths:await decodeGrblRasterPayloads(payload.toolpaths),machineProfile,sMax:postprocessorOptions.sMax??(machineProfile.postprocessor?.id==="grbl-laser-v1"?machineProfile.postprocessor.sMax:undefined),programName:job.name||base});
-      const readback=validateLaserGcodeArtifact(generated.content,{machineProfile,sMax:generated.metadata.sMax});
-      if(!readback.valid)throw new Error((isMarlin?"Marlin":"GRBL")+" G-code read-back validation failed: "+readback.errors.map(item=>item.message).join(" "));
-      result=textArtifact(generated.content,generated.filename,"text/x.gcode");
-      result.metadata={...generated.metadata,readbackValidation:readback};
-    } else throw new TypeError("M09: laser export supports svg, toolpath.json, grbl.gcode and marlin.gcode.");
+    } else if(LASER_GCODE_FORMATS.includes(format)) {
+      result=await createLaserGcodeArtifact({job,machineProfile,payload,format,postprocessorOptions,programName:job.name||base});
+    } else throw new TypeError("M09: laser export supports svg, toolpath.json, "+LASER_GCODE_FORMATS.join(", ")+".");
   } else {
     validateGenericAsset(payload.asset);
     if(format==="stl")result=exportGenericAssetToSTL(payload.asset,{filename:`${base}.stl`});

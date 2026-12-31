@@ -865,3 +865,9 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 ### M07/M09 útvonal-mérés
 - `js/vector/toolpathMetrics.js` – közös toolpath validálás és geometriai/gyorsjárati metrikák; zárt kontúr után a gyorsjárat a kontúr kezdőpontjáról indul.
 - `tests/vector-toolpath-metrics.test.js` – nyitott és zárt útvonalhossz, gyorsjárati távolság, bounds és mód szerinti összesítés regressziói.
+
+### M09 gépprofil-ellenőrzés és szárazpróba
+- `js/manufacturing/postprocessors/gcodeShared.js` – közös G-code alapok az adaptereknek, a visszaolvasónak és a szárazpróbának.
+- `js/manufacturing/postprocessors/laserDryRun.js` – lézer nélküli keret- és útvonalpróba.
+- `js/manufacturing/laserProfileReadiness.js` – gépprofil összevetése a GRBL `$$` beállításaival.
+- `tests/laser-dry-run.test.js`, `tests/laser-profile-readiness.test.js` – a fentiek regressziói.

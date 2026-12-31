@@ -1,9 +1,7 @@
 /** GRBL laser postprocessor. Emits controller-neutral XY G-code only after explicit S-range configuration.
  * The caller must complete the manufacturing preflight and operator safety confirmations first.
  */
-const finite=n=>Number.isFinite(Number(n));
-const clean=value=>String(value??"").replace(/[\r\n;()]/g," ").replace(/[^\x20-\x7E]/g," ").trim().slice(0,120);
-const fmt=value=>{if(!finite(value))throw new TypeError("G-code coordinate or setting is not finite.");return Number(Number(value).toFixed(4)).toString();};
+import {isFiniteNumber as finite,cleanGcodeComment as clean,formatGcodeNumber as fmt,gcodeFilename,motionPoints,programEndCommands} from "./gcodeShared.js";
 function validateInputs({job,document,toolpaths,machineProfile,sMax}){
  if(job?.process!=="laser")throw new TypeError("GRBL postprocessor accepts laser jobs only.");
  if(!Number.isInteger(sMax)||sMax<1||sMax>1000000)throw new RangeError("An explicit GRBL S maximum in [1, 1000000] is required; controller defaults are never guessed.");
@@ -56,7 +54,7 @@ export function postprocessGrblLaser({job,document,toolpaths,machineProfile,sMax
  const rasterObjectIds=new Set((toolpaths.rasters||[]).map(raster=>raster.objectId));
  const vectorPaths=toolpaths.paths.filter(path=>!(path.mode==="image"&&rasterObjectIds.has(path.objectId)));
  for(const path of vectorPaths){
-  const op=operations.get(path.objectId),points=path.points;
+  const op=operations.get(path.objectId),points=motionPoints(path);
   const power=Math.round(Number(op.power)/100*sMax),feed=Number(op.speed);
   lines.push("; "+clean(objects.get(path.objectId)?.name||path.objectId)+" · "+clean(path.mode)+" · pass "+path.pass);
   lines.push("M5");
@@ -101,6 +99,6 @@ export function postprocessGrblLaser({job,document,toolpaths,machineProfile,sMax
    lines.push("M5");rasterScanLines++;
   }
  }
- lines.push("M5","G0 X0 Y0","M30");
- return Object.freeze({content:lines.join("\n")+"\n",filename:(clean(programName).replace(/[^a-z0-9_-]+/gi,"-")||"laser-job")+".gcode",metadata:Object.freeze({postprocessor:"grbl-laser-v1",sMax,units:"mm",absoluteCoordinates:true,pathCount:vectorPaths.length,rasterCount:(toolpaths.rasters||[]).length,rasterScanLines,laserOffAtEnd:true})});
+ lines.push(...programEndCommands("grbl-laser-v1"));
+ return Object.freeze({content:lines.join("\n")+"\n",filename:gcodeFilename(programName),metadata:Object.freeze({postprocessor:"grbl-laser-v1",sMax,units:"mm",absoluteCoordinates:true,pathCount:vectorPaths.length,rasterCount:(toolpaths.rasters||[]).length,rasterScanLines,laserOffAtEnd:true})});
 }

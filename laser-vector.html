@@ -55,6 +55,11 @@
 <div class="two"><label>Munkaterület szélessége (mm)<input id="mfgWorkWidth" type="number" min="1" value="400"></label><label>Munkaterület magassága (mm)<input id="mfgWorkHeight" type="number" min="1" value="400"></label></div>
 <div class="two"><label>Max. sebesség (mm/perc)<input id="mfgMaxSpeed" type="number" min="1" value="12000"></label><label>Gyorsjárat (mm/perc)<input id="mfgRapidSpeed" type="number" min="1" value="18000"></label></div>
 <label>Max. teljesítmény (%)<input id="mfgMaxPower" type="number" min="0" max="100" value="100"></label>
+<label>Vezérlő<select id="mfgController"><option value="">Nincs megadva (nincs G-code export)</option><option value="grbl-laser-v1">GRBL</option><option value="marlin-laser-v1">Marlin</option></select></label>
+<label>Vezérlő S-maximuma (GRBL: $30)<input id="mfgSMax" type="number" min="1" max="1000000" step="1"></label>
+<label><input id="mfgDynamicMode" type="checkbox"> Dinamikus lézermód (M4, GRBL $32=1)</label>
+<label>GRBL beállítások ($$ kimenete)<textarea id="mfgGrblSettings" rows="4" placeholder="$30=…"></textarea></label>
+<button type="button" id="mfgCheckProfileBtn">Gépprofil ellenőrzése</button>
 </details>
 <details><summary>Anyagprofil</summary>
 <div class="mfg-profile-picker"><select id="mfgMaterialProfileSelect" aria-label="Mentett lézer anyagprofil"><option value="">Nincs mentett profil</option></select><button type="button" id="mfgNewMaterialProfileBtn">Új anyagprofil</button><button type="button" id="mfgDeleteMaterialProfileBtn">Profil törlése</button></div>
@@ -63,11 +68,11 @@
 </details>
 <fieldset class="mfg-safety-checklist"><legend>Kötelező kezelői biztonsági ellenőrzés</legend><p class="muted">Ezek kézi visszaigazolások, nem gépszenzor-adatok. A szoftver nem érzékeli és nem vezérli a fizikai lézer biztonsági rendszereit.</p><label><input id="mfgSafetyEnclosure" type="checkbox"> A burkolat és a védőajtó zárva van.</label><label><input id="mfgSafetyExhaust" type="checkbox"> Az elszívás működik.</label><label><input id="mfgSafetyMaterial" type="checkbox"> Az anyag lézeres megmunkálhatóságát ellenőriztem.</label><label><input id="mfgSafetyFireWatch" type="checkbox"> A felügyelet és a tűzvédelmi készenlét biztosított.</label></fieldset>
 <div class="manufacturing-actions"><button type="button" id="mfgSaveProfilesBtn">Profilok mentése</button><button type="button" class="primary" id="mfgPreflightBtn">Gyártási előellenőrzés</button></div>
-<label>Export formátum<select id="mfgExportFormat"><option value="toolpath.json">Gépfüggetlen toolpath JSON</option><option value="svg">SVG</option></select></label>
+<label>Export formátum<select id="mfgExportFormat"><option value="toolpath.json">Gépfüggetlen toolpath JSON</option><option value="svg">SVG</option><option value="dryrun-frame.gcode">Szárazpróba: befoglaló keret (lézer ki)</option><option value="dryrun-path.gcode">Szárazpróba: teljes útvonal (lézer ki)</option><option value="grbl.gcode">GRBL G-code</option><option value="marlin.gcode">Marlin G-code</option></select></label>
 <button type="button" id="mfgExportBtn" disabled>Előellenőrzés és export</button>
 <p id="mfgStatus" class="muted" role="status" aria-live="polite">Mentsd a profilokat, majd futtasd az előellenőrzést.</p>
 <p id="mfgJobHistoryStatus" class="muted" role="status" aria-live="polite">Nincs mentett gyártási feladat.</p>
 <ul id="mfgIssues" class="operation-plan"></ul>
 </section></aside>
-</div><script type="module" src="./js/vector/editor.js?v=m09-panel-20261219-1"></script><script type="module" src="./js/manufacturing/laserManufacturingPanel.js?v=m09-panel-20261219-1"></script><script type="module" src="./js/workshopNavigation.js?v=workshop-2"></script>
+</div><script type="module" src="./js/vector/editor.js?v=m09-panel-20261219-1"></script><script type="module" src="./js/manufacturing/laserManufacturingPanel.js?v=m09-panel-20261230-1"></script><script type="module" src="./js/workshopNavigation.js?v=workshop-2"></script>
 </body></html>

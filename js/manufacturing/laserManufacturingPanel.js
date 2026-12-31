@@ -3,6 +3,7 @@ import {createManufacturingProfileStore} from "./manufacturingProfileStore.js";
 import {isManufacturingPreflightFresh} from "./manufacturingPreflightGuard.js";
 import {createManufacturingJob} from "./manufacturingJob.js";
 import {manufacturingWorkflow} from "./manufacturingWorkflow.js";
+import {assessLaserProfileReadiness} from "./laserProfileReadiness.js";
 import {createManufacturingJobStore} from "./manufacturingJobStore.js";
 
 const $=id=>document.getElementById(id);
@@ -26,7 +27,8 @@ function readMachineProfile(id=activeMachineProfileId||"laser-machine-default"){
   workAreaMm:{width:+$("mfgWorkWidth").value,height:+$("mfgWorkHeight").value},
   maxSpeedMmPerMin:+$("mfgMaxSpeed").value,rapidSpeedMmPerMin:+$("mfgRapidSpeed").value,
   minPowerPercent:0,maxPowerPercent:+$("mfgMaxPower").value,maxPasses:100,
-  supportedModes:["cut","line","fill","image"]});
+  supportedModes:["cut","line","fill","image"],
+  postprocessor:$("mfgController").value?{id:$("mfgController").value,sMax:+$("mfgSMax").value,dynamicLaserMode:$("mfgDynamicMode").checked}:null});
 }
 function readMaterialProfile(id=activeMaterialProfileId||"laser-material-default"){
  return normalizeMaterialProfile({id,version:"1.0",type:"laser-material",name:$("mfgMaterialName").value,
@@ -43,6 +45,8 @@ function fillMachine(profile){
  activeMachineProfileId=profile.id;$("mfgMachineName").value=profile.name;$("mfgWorkWidth").value=profile.workAreaMm.width;
  $("mfgWorkHeight").value=profile.workAreaMm.height;$("mfgMaxSpeed").value=profile.maxSpeedMmPerMin;
  $("mfgRapidSpeed").value=profile.rapidSpeedMmPerMin;$("mfgMaxPower").value=profile.maxPowerPercent;
+ $("mfgController").value=profile.postprocessor?.id||"";$("mfgSMax").value=profile.postprocessor?.sMax??"";
+ $("mfgDynamicMode").checked=profile.postprocessor?.dynamicLaserMode===true;$("mfgGrblSettings").value="";
 }
 function fillMaterial(profile){
  if(!profile)return;
@@ -141,6 +145,11 @@ $("mfgDeleteMaterialProfileBtn").addEventListener("click",()=>{
  profileStore.deleteMaterialProfile(activeMaterialProfileId);const next=profileStore.getActiveMaterialProfile("laser-material");if(next)fillMaterial(next);else activeMaterialProfileId=null;
  renderProfileSelects();invalidatePreflight("Anyagprofil törölve.");
 });
+$("mfgCheckProfileBtn").addEventListener("click",()=>{
+ try{const report=assessLaserProfileReadiness(readMachineProfile(),{grblSettingsText:$("mfgGrblSettings").value});renderIssues({validation:report});
+  status(!report.ready?"A gépprofil hibás. Javítsd a listázott pontokat.":report.controllerVerified?"A gépprofil egyezik a vezérlő beállításaival.":"A gépprofil kitöltött, de a vezérlővel nincs összevetve.");
+ }catch(error){status("Gépprofil-hiba: "+error.message);}
+});
 $("mfgPreflightBtn").addEventListener("click",async()=>{
  const button=$("mfgPreflightBtn");button.disabled=true;status("Gyártási előellenőrzés folyamatban…");
  try{latestInput=await buildInput();latestPrepared=await manufacturingWorkflow.prepare(latestInput);renderIssues(latestPrepared);
@@ -169,7 +178,7 @@ $("mfgExportBtn").addEventListener("click",async()=>{
  }catch(error){status("Exporthiba: "+error.message);if(error.preflight){latestPrepared=error.preflight;renderIssues(latestPrepared);}}
  finally{button.disabled=!latestPrepared?.readyForExport;}
 });
-for(const id of ["mfgMachineName","mfgWorkWidth","mfgWorkHeight","mfgMaxSpeed","mfgRapidSpeed","mfgMaxPower"])
+for(const id of ["mfgMachineName","mfgWorkWidth","mfgWorkHeight","mfgMaxSpeed","mfgRapidSpeed","mfgMaxPower","mfgController","mfgSMax","mfgDynamicMode"])
  $(id).addEventListener("input",()=>{machineDirty=true;if(latestPrepared)invalidatePreflight("A gépprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});
 for(const id of ["mfgMaterialName","mfgMaterialThickness","mfgMaterialPower"])
  $(id).addEventListener("input",()=>{materialDirty=true;if(latestPrepared)invalidatePreflight("Az anyagprofil módosult. Mentsd, majd futtasd újra az előellenőrzést.");});

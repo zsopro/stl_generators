@@ -52,6 +52,16 @@ A visszaigazolások nem szenzoradatok. Nincs közvetlen gépvezérlés, hardvere
 ## Marlin lézer postprocessor – első integrált adapter
 - Új adapter: `js/manufacturing/postprocessors/marlinLaserPostprocessor.js`.
 - Külön `marlin-laser-v1` gépprofil-azonosító és explicit S-tartomány szükséges; a normalizált gépprofil és a manufacturing export ismeri az adaptert.
-- A `marlin.gcode` export a közös, független G-code visszaolvasó validátoron megy át. A program végén M5, biztonságos XY visszaállás és M30 szerepel.
+- A `marlin.gcode` export a közös, független G-code visszaolvasó validátoron megy át. A program végén M5 és XY visszaállás szerepel; M30 nem, mert az Marlinban SD-fájlt töröl.
 - A teszt: `tests/marlin-laser-postprocessor.test.js`; a `test:manufacturing` része.
 - Korlát: Marlin firmware-változatok eltérhetnek. M3/M5, S-range, tengelyirány, origin, homing, air-assist és hardveres biztonsági reteszek konkrét gépen ellenőrzendők. A generált fájl nem bizonyít firmware-kompatibilitást, és nem vezérel gépet.
+
+## Gépprofil-ellenőrzés és szárazpróba – 2026-12-30
+- Közös G-code alapok: `js/manufacturing/postprocessors/gcodeShared.js` (formázás, szóelemzés, kontúrzárás, programvég); a két adapter, a visszaolvasó és a szárazpróba is ezt használja.
+- Javítva: a zárt kontúrok záró szakasza kimaradt a GRBL- és Marlin-kimenetből. Vektoros exportnál a visszaolvasás már a megmunkálási hosszt is összeveti a toolpath hosszával.
+- `js/manufacturing/laserProfileReadiness.js` a gépprofilt a GRBL `$$` listájával veti össze ($20, $22, $30, $32, $110, $111, $130, $131). Lista nélkül, illetve Marlinnál a profil nem számít ellenőrzöttnek.
+- `js/manufacturing/postprocessors/laserDryRun.js` lézer nélküli programot készít (`dryrun-frame.gcode`, `dryrun-path.gcode`): M3, M4 és S nélkül, a visszaolvasó `requireLaserOff` módjával ellenőrizve.
+- A gyártási panelen megadható a vezérlő, az S-maximum és a dinamikus mód, és elérhető a G-code- és szárazpróba-export.
+- Nyitott: az Y tengely iránya. A G-code a dokumentum lefelé növő Y koordinátáit írja ki, ezért bal alsó nullpontú gépen a minta tükröződik.
+- Regresszió: `tests/laser-dry-run.test.js`, `tests/laser-profile-readiness.test.js`.
+- Fizikai szárazpróba és kis energiájú próba még nem történt; ezek a `docs/laser-physical-acceptance-checklist.md` szerint végzendők.

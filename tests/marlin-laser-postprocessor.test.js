@@ -8,7 +8,7 @@ const toolpaths={paths:[{objectId:"cut",mode:"cut",pass:1,points:[{x:5,y:5},{x:2
 test("Marlin adapter emits explicit M3 power, M5 shutdown and safe rapid moves",()=>{
  const out=postprocessMarlinLaser({job,document,toolpaths,machineProfile:machine,sMax:1000});
  assert.match(out.content,/G21\nG90\nG17\nG94\nM5/);assert.match(out.content,/M3 S350/);
- assert.match(out.content,/M5\nG0 X0 Y0\nM30/);assert.equal(out.metadata.postprocessor,"marlin-laser-v1");
+ assert.match(out.content,/M5\nG0 X0 Y0\n$/);assert.doesNotMatch(out.content,/M30/);assert.equal(out.metadata.postprocessor,"marlin-laser-v1");
 });
 test("Marlin adapter requires declared profile, S range and bounded vector toolpaths",()=>{
  assert.throws(()=>postprocessMarlinLaser({job,document,toolpaths,machineProfile:{...machine,postprocessor:{id:"grbl-laser-v1"}},sMax:1000}),/Marlin laser machine profile/);
