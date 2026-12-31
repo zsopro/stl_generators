@@ -88,3 +88,53 @@ test("MAIS kijelölőfelület szeletelő-festési célt ad át az exportnak",asy
   const workspace = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
   assert.match(workspace, /exportAssemblyTo3MF\(assembly,components\.map\(item=>item\.id\),\{download:true,slicerTarget:slicerTarget\|\|"bambu"\}\)/);
 });
+
+test("MAIS kijelölő ténylegesen felépül, és a választott szeletelő-cél eljut az exportig", async () => {
+  // Ez viselkedési teszt, nem forrásszöveg-grep. A korábbi grep-alapú teszt zöld maradt
+  // akkor is, amikor a mountAssemblySelector futtatáskor azonnal kivételt dobott
+  // (beragadt diff-fejléc a forrásban: `++ b/...`, ami érvényes kifejezés, ezért a
+  // node --check átengedte). Csak a böngészős elfogadási teszt bukott el tőle.
+  const { withStubDom } = await import("./helpers/domStub.js");
+  const { mountAssemblySelector } = await import("../model_assembly_inspector_selector/ui/assemblySelector.js");
+  const { createAssemblyDocument } = await import("../model_assembly_inspector_selector/core/assemblyDataContract.js");
+  const bounds = { min: [0, 0, 0], max: [1, 1, 1], size: [1, 1, 1] };
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const assembly = createAssemblyDocument({
+    name: "Kijelölő teszt",
+    source: { format: "3mf", unit: "millimeter", upAxis: "Z", handedness: "right" },
+    materials: [{ id: "piros", name: "Piros", baseColor: [1, 0, 0, 1] }],
+    components: [{
+      id: "alap", name: "Alap", kind: "mesh", bounds, transform: { worldMatrix: identity },
+      geometry: { positions: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], indices: [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3] },
+      materialIds: ["piros"], metadata: { triangleMaterialIndices: [0, 0, 0, 0] }
+    }]
+  });
+
+  await withStubDom(async ({ root }) => {
+    const exportCalls = [];
+    const view = mountAssemblySelector(root, {
+      assembly,
+      onOpen: async () => {},
+      onExport: async payload => { exportCalls.push(payload); }
+    });
+
+    // A felület felépült: van kártya és szeletelő-választó.
+    assert.equal(root.querySelectorAll(".mais-card").length, 1, "a kijelölő kártyát rajzol");
+    const slicerSelect = root.querySelectorAll("SELECT").find(node => node.id === "maisSlicerTarget");
+    assert.ok(slicerSelect, "a szeletelő-festési választó bekerül a DOM-ba");
+    assert.deepEqual(slicerSelect.children.map(option => option.value), ["bambu", "prusa", "generic"]);
+
+    // Kijelölés után az export gomb továbbadja a választott célt.
+    view.selection.selectAll();
+    slicerSelect.value = "prusa";
+    const exportButton = root.querySelectorAll("BUTTON").find(node => node.textContent.includes("Kijelölés exportálása"));
+    assert.ok(exportButton, "van export gomb");
+    await exportButton.click();
+
+    assert.equal(exportCalls.length, 1, "az export pontosan egyszer hívódik");
+    assert.equal(exportCalls[0].slicerTarget, "prusa", "a választott szeletelő-cél jut el az exportig");
+    assert.deepEqual(exportCalls[0].components.map(item => item.id), ["alap"]);
+
+    view.destroy();
+  });
+});

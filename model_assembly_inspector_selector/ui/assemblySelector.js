@@ -78,7 +78,6 @@ export function mountAssemblySelector(host,{assembly,onOpen,onExport,router,onSe
   const invert=el("button","mais-secondary","Kijelölés megfordítása");invert.type="button";
   const open=el("button","mais-primary","Kiválasztott modellek megnyitása");open.type="button";
   const exportButton=el("button","mais-secondary","Kijelölés exportálása 3MF-be");exportButton.type="button";
-++ b/model_assembly_inspector_selector/ui/assemblySelector.js
   // A 3MF export szeletelő-festési célja: a Bambu/Prusa festés a filamenteket
   // a kiválasztott részek anyagszíneihez rendeli.
   const slicerRow=el("div","mais-slicer-row");
