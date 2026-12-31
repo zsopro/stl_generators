@@ -16,7 +16,7 @@ test("tool directory has unique category and tool identifiers", () => {
 test("texture and optimization tools share one discoverable category with truthful readiness", () => {
   const category = categories.get("textures");
   assert.ok(category, "missing unified texture and optimization category");
-  for (const id of ["uv-tools", "baked-lighting", "texture-atlas-tools", "impostor-generator", "lod-generator", "mesh-decimator", "mesh-optimizer", "scene-profiler", "asset-optimizer"]) {
+  for (const id of ["texture-optimization-workflow", "uv-tools", "baked-lighting", "texture-atlas-tools", "impostor-generator", "lod-generator", "mesh-decimator", "mesh-optimizer", "scene-profiler", "asset-optimizer"]) {
     assert.ok(category.items.some((entry) => entry.id === id), `missing texture/optimization tool: ${id}`);
   }
   for (const id of ["impostor-generator", "lod-generator", "mesh-decimator", "mesh-optimizer"]) {
@@ -27,6 +27,15 @@ test("texture and optimization tools share one discoverable category with truthf
   for (const id of ["scene-profiler", "asset-optimizer"]) {
     assert.equal(category.items.find((entry) => entry.id === id).status, "planned");
   }
+});
+
+test("unified texture and optimization workflow has a real browser entry point", () => {
+  const item = categories.get("textures")?.items.find((entry) => entry.id === "texture-optimization-workflow");
+  assert.ok(item);
+  assert.equal(item.status, "live");
+  assert.equal(item.href, "texture-optimization.html");
+  const page = read("../texture-optimization.html");
+  for (const route of ["uv-inspector.html", "mesh-optimizer.html", "batch-converter.html"]) assert.ok(page.includes(route));
 });
 
 test("conservative mesh optimizer is a live tool with a real browser entry point", () => {
