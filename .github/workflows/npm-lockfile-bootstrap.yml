@@ -1,13 +1,8 @@
 name: Bootstrap npm lockfile
 
-# A workflow_dispatch önmagában nem volt hívható: a GitHub csak akkor engedi
-# kézzel indítani, ha a fájl a default branchen (main) is ott van, azt viszont
-# a CLAUDE.md tiltja módosítani. Ezért a fejlesztési ágon push-trigger indítja.
-#
-# Visszacsatolás nincs: a lockfile-t a GITHUB_TOKEN-nel pusholjuk, és a
-# GITHUB_TOKEN által kiváltott események definíció szerint nem indítanak új
-# workflow-futást. Ráadásul a paths-szűrő sem illeszkedne a bot commitjára,
-# mert az kizárólag a package-lock.json fájlt érinti.
+# Manual dispatch is available from the default branch. Select
+# feature/multicolor-3mf as the target branch when dispatching.
+# Push is also supported so the workflow can bootstrap without a manual dispatch.
 on:
   workflow_dispatch:
   push:
@@ -28,7 +23,7 @@ jobs:
   bootstrap:
     if: github.ref == 'refs/heads/feature/multicolor-3mf'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout active development branch
         uses: actions/checkout@v4
@@ -40,9 +35,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Generate package lockfile on GitHub runner
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify generated lockfile
+        run: |
+          test -s package-lock.json
+          node -e "const p=require('./package-lock.json'); if (!p.lockfileVersion || !p.packages || !p.packages['']) process.exit(1); console.log('Valid npm lockfile:', p.lockfileVersion)"
 
       - name: Install dependencies from generated lockfile
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -54,26 +55,17 @@ jobs:
       - name: Run parametric geometry regression
         run: npm run test:parametric
 
-      - name: Run vector engine regression including boolean operations
+      - name: Run vector engine regression
         run: npm run test:vector-engine
 
       - name: Commit lockfile to development branch
         run: |
-          # A korábbi őrfeltétel `git diff --quiet -- package-lock.json` volt.
-          # A `git diff` csak a KÖVETETT fájlokat vizsgálja, a frissen generált
-          # lockfile viszont követetlen, ezért a parancs eltérés nélkül tért
-          # vissza, a lépés „already current” üzenettel kilépett, és a lockfile
-          # soha nem került commitba — miközben a futás sikeresnek látszott.
-          # Ezért előbb stage-eljük, és az indexhez hasonlítunk.
-          test -f package-lock.json || {
-            echo "package-lock.json was not generated; failing instead of reporting success."
-            exit 1
-          }
+          test -s package-lock.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- package-lock.json
           if git diff --cached --quiet -- package-lock.json; then
-            echo "package-lock.json is already committed and current; no commit is needed."
+            echo "package-lock.json is already committed and current."
             exit 0
           fi
           git commit -m "chore: add reproducible npm dependency lockfile"
