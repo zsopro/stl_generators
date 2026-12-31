@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "categories": [
     {
       "id": "ai",
@@ -41,7 +41,7 @@
         {
           "id": "photo-restoration-studio",
           "label": "Képjavító Studio",
-          "desc": "Régi és sérült fényképek helyreállításának előkészített munkafelülete. PHR-00: felület és architektúra alapozása; a tényleges javító algoritmus a következő szakaszban készül.",
+          "desc": "PHR 2.0 Képjavító Studio: képelemzés, klasszikus zaj- és tónusjavítás, sérülésjelölés, lokális javítás, összehasonlítás és kísérleti adaptív feldolgozási elemek. A teljes RAW/ICC, valós képes kalibráció, arc/OCR védelem és minden PHR-00–27 elfogadási kapu még nem teljes.",
           "status": "live",
           "href": "photo-restoration-studio/index.html"
         }
@@ -138,7 +138,7 @@
     },
     {
       "id": "textures",
-      "label": "Textúrák",
+      "label": "Textúra és optimalizálás",
       "icon": "◉",
       "items": [
         {
@@ -157,8 +157,8 @@
         },
         {
           "id": "uv-tools",
-          "label": "UV diagnosztika",
-          "desc": "UV0 koordináták, tartományok, degenerált háromszögek és UV-háromszög-átfedések vizsgálata. Az UV unwrap és atlaszcsomagolás külön fejlesztés.",
+          "label": "UV és textúra munkafolyamat",
+          "desc": "UV0/UV2 diagnosztika, planar/chart/LSCM unwrap, UV-szigetcsomagolás, mip-biztos atlasz, lightmap és AO bake, GPU mip-bleeding audit, OBJ/MTL export és textúra-elfogadási teszt.",
           "status": "live",
           "href": "uv-inspector.html",
           "group": "UV és textúrák"
@@ -172,43 +172,40 @@
         },
         {
           "id": "baked-lighting",
-          "label": "Fény- és árnyéksütés",
-          "desc": "Előre számított megvilágítás és árnyékinformációk textúrába sütése, atlaszokkal és mobilbarát felbontáskezeléssel.",
-          "status": "planned",
-          "group": "Fény és árnyék"
+          "label": "Fény- és AO-bake",
+          "desc": "UV2-alapú irányított lightmap és bounded hemisphere-ray ambient occlusion bake; PNG/JSON export és mip-gutter védelem.",
+          "status": "live",
+          "group": "Fény és árnyék",
+          "href": "uv-inspector.html"
         },
         {
           "id": "texture-atlas-tools",
-          "label": "Textúra-atlasz készítő",
-          "desc": "UV-alapú atlaszok, mipmap-biztos szélső kitöltés, albedo-, normál- és mélységi térképek kezelése.",
-          "status": "planned",
-          "group": "UV és textúrák"
-        }
-      ]
-    },
-    {
-      "id": "optimization",
-      "label": "3D optimalizálás",
-      "icon": "⬡",
-      "items": [
+          "label": "UV-atlasz és unwrap eszközök",
+          "desc": "Chart-alapú és LSCM unwrap, UV-szigetcsomagolás, UV2 atlasz, torzítás- és átfedésvizsgálat.",
+          "status": "live",
+          "group": "UV és textúrák",
+          "href": "uv-inspector.html"
+        },
         {
           "id": "impostor-generator",
           "label": "Impostor generátor",
-          "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása.",
-          "status": "planned",
-          "group": "Megjelenítés-optimalizálás"
+          "desc": "Több nézőpontból sütött sprite-atlasz, metaadat és megjelenítő shader generálása a 3D optimalizáló munkafelületen.",
+          "status": "live",
+          "group": "Megjelenítés-optimalizálás",
+          "href": "mesh-optimizer.html"
         },
         {
           "id": "lod-generator",
           "label": "LOD generátor",
-          "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése.",
-          "status": "planned",
-          "group": "Geometriaoptimalizálás"
+          "desc": "Távolságfüggő részletességi szintek készítése és ellenőrzése a 3D optimalizáló munkafelületen.",
+          "status": "live",
+          "group": "Geometriaoptimalizálás",
+          "href": "mesh-optimizer.html"
         },
         {
           "id": "mesh-optimizer",
-          "label": "3D eszközoptimalizáló",
-          "desc": "Attribútumkímélő hálótisztítás: duplikált csúcsok és háromszögek, degenerált lapok és nem használt csúcsok kezelése. A geometriai decimálás és LOD külön fejlesztés.",
+          "label": "Hálódiagnosztika és tisztítás",
+          "desc": "Attribútumkímélő hálótisztítás: duplikált csúcsok és háromszögek, degenerált lapok és nem használt csúcsok kezelése.",
           "status": "live",
           "href": "mesh-optimizer.html",
           "group": "Geometriaoptimalizálás"
@@ -216,9 +213,10 @@
         {
           "id": "mesh-decimator",
           "label": "Poligonszám-optimalizáló",
-          "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel.",
-          "status": "planned",
-          "group": "Geometriaoptimalizálás"
+          "desc": "Hálóegyszerűsítés geometriai hibakorláttal és attribútummegőrzéssel a 3D optimalizáló munkafelületen.",
+          "status": "live",
+          "group": "Geometriaoptimalizálás",
+          "href": "mesh-optimizer.html"
         },
         {
           "id": "scene-profiler",
@@ -336,17 +334,10 @@
       "items": [
         {
           "id": "convert-3d-batch",
-          "label": "Kötegelt 3D konvertáló",
-          "desc": "Több STL, 3MF, OBJ, PLY, AMF, glTF vagy GLB modell kötegelt importja és konvertálása támogatott exportformátumokba, folyamatjelzéssel és attribútumvesztési jelentéssel.",
+          "label": "3D fájlkonvertáló",
+          "desc": "Kötegelt 3D konverzió a regiszterben ténylegesen támogatott STL, 3MF, OBJ, PLY, glTF/GLB és AMF útvonalakon; a kimenet képessége és vesztesége formátumonként ellenőrzött.",
           "status": "live",
           "href": "batch-converter.html",
-          "group": "3D fájlkonverzió"
-        },
-        {
-          "id": "convert-3d",
-          "label": "3D fájlkonverter",
-          "desc": "STL, OBJ, 3MF, GLB/glTF és PLY formátumok.",
-          "status": "planned",
           "group": "3D fájlkonverzió"
         },
         {
