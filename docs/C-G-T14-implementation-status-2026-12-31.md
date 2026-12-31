@@ -36,7 +36,8 @@ Előzmény: `docs/C-G-T14-implementation-status-2026-12-28.md`
 ### GitHub Actions – megtekintett futások
 - „M07 Vector Engine regression”: sikeres a `327a97c` és az `e49ff616` commiton; a log parancsában szerepel a `tests/vector-boolean-operations.test.js`, a csomag `# pass 117 / # fail 0`.
 - Az `npm ci` átállás után (`e49ff616`) sikeres: 3D generator regression, M06, M07, M08, M09, MAIS validation, Model splitting core, Platform UI, Photo Restoration, Laser vector editor, Portrait Relief.
-- A `9c842737` commit CI-eredménye a dokumentum írásakor **nem ellenőrzött**.
+- A `9c842737` commiton megtekintett futások: **sikeres** a 3D generator regression, M06 image analysis, M07 Vector Engine, M08 Geometry Integration, M09 Manufacturing Pipeline, MAIS validation, Model splitting core, Model splitting browser acceptance, Platform UI, Photo Restoration, Laser vector editor, Portrait Relief, pages build, `Bootstrap npm lockfile` és **`npm dependency health`** (ez utóbbi a lockfile felkerülése óta fut zölden; korábban a hiányzó lockfile miatt elbukott). A „QAE Mesh Quality” és az „M14 browser and manufacturing acceptance” a dokumentum írásakor még futott – ezek eredménye **nem ellenőrzött**.
+- A `9c842737` commit üzenete `test:mais 85/0`-t ír; a tényleges, futásból vett érték **86/0** (a commit üzenete a két új regressziós teszt egyikével eggyel elmarad). Force push tilos, ezért a commit üzenete nem lett utólag javítva.
 
 ## 4. Manuálisan ellenőrzendő
 
