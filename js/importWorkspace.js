@@ -1,5 +1,8 @@
 let THREE = null, OrbitControls = null;
 import { importMeshInWorker } from "./meshImportWorkerClient.js";
+import { partitionModelFiles } from "./companionFiles.js";
+import { createTriangleOverlay, disposeOverlay } from "./viewport/triangleOverlay.js";
+import { collectWorldTrianglePositions } from "../model_assembly_inspector_selector/core/reassembly.js";
 import { inspectImportedAssembly } from "../model_assembly_inspector_selector/core/assemblyInspector.js";
 import { mountAssemblySelector } from "../model_assembly_inspector_selector/ui/assemblySelector.js";
 import { createDefaultAssemblyEditorRouter } from "../model_assembly_inspector_selector/core/editorRouter.js";
@@ -30,6 +33,7 @@ import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js"
 const $ = id => document.getElementById(id);
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[], importController=null;
 let repairSession=null, repairPreview=null, repairGuidance=null, viewerTools=null, knowledgeBase=null, knowledgePersistence="memory", currentPatternAnalysis=null, repairDeltaGroup=null;
+let assemblyHighlight=null, assemblyHighlightIds=[], redrawFallback=null;
 const preview=$("preview");
 const assemblyHost=document.createElement("section");
 assemblyHost.id="maisAssemblyHost";assemblyHost.className="mais-workspace-host";assemblyHost.hidden=true;
@@ -75,19 +79,39 @@ function drawFallbackMesh(mesh){
     const scale=Math.min((w-36)/Math.max(maxX-minX,1e-6),(h-36)/Math.max(maxY-minY,1e-6))*zoom,ox=w/2-(minX+maxX)/2*scale,oy=h/2+(minY+maxY)/2*scale;
     ctx.strokeStyle="#cbd5e1";ctx.globalAlpha=.48;ctx.lineWidth=.65;ctx.beginPath();
     for(let i=0;i<idx.length;i+=3*step){const a=pts[idx[i]],b=pts[idx[i+1]],c0=pts[idx[i+2]];if(!a||!b||!c0)continue;ctx.moveTo(ox+a[0]*scale,oy-a[1]*scale);ctx.lineTo(ox+b[0]*scale,oy-b[1]*scale);ctx.lineTo(ox+c0[0]*scale,oy-c0[1]*scale);ctx.closePath();}
-    ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle="#9aa9bd";ctx.font="12px system-ui";ctx.fillText("Egyszerűsített 2D előnézet · húzással forgatható",12,h-12);
+    ctx.stroke();
+    const marked=selectedAssemblyTriangles();
+    if(marked){
+      ctx.fillStyle=ASSEMBLY_HIGHLIGHT_COLOR;ctx.globalAlpha=.55;ctx.beginPath();
+      const markedStep=Math.max(1,Math.ceil(marked.length/9/20000));
+      for(let i=0;i<marked.length;i+=9*markedStep)for(let j=0;j<3;j++){
+        const x=marked[i+j*3],y=marked[i+j*3+1],z=marked[i+j*3+2],sx=ox+(x*cy-z*sy)*scale,sy2=oy-(y*c-(x*sy+z*cy)*s)*scale;
+        if(j)ctx.lineTo(sx,sy2);else ctx.moveTo(sx,sy2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.fillStyle="#9aa9bd";ctx.font="12px system-ui";ctx.fillText("Egyszerűsített 2D előnézet · húzással forgatható",12,h-12);
   };
   canvas.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-lastX)*.009;rx+=(e.clientY-lastY)*.009;lastX=e.clientX;lastY=e.clientY;render();});
   canvas.addEventListener("pointerup",()=>drag=false);canvas.addEventListener("pointercancel",()=>drag=false);
   canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.2,Math.min(8,zoom*(e.deltaY<0?1.12:.89)));render();},{passive:false});
-  render();return canvas;
+  redrawFallback=render;render();return canvas;
 }
 function clearRepairDeltaOverlay(){
-  if(!repairDeltaGroup)return;
-  scene?.remove(repairDeltaGroup);
-  repairDeltaGroup.traverse?.(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});
-  repairDeltaGroup=null;
+  repairDeltaGroup=disposeOverlay(repairDeltaGroup);
+}
+const ASSEMBLY_HIGHLIGHT_COLOR="#f59e0b";
+function selectedAssemblyTriangles(){
+  // Javítási jelölt előnézetekor nem az eredeti háló látszik, ezért ott nincs kijelöléskiemelés.
+  if(!imported?.assembly||activeMesh!==imported.mesh||!assemblyHighlightIds.length)return null;
+  return collectWorldTrianglePositions(imported.assembly,assemblyHighlightIds);
+}
+function updateAssemblyHighlight(){
+  assemblyHighlight=disposeOverlay(assemblyHighlight);
+  if(!modelObject){redrawFallback?.();return;}
+  assemblyHighlight=createTriangleOverlay(THREE,selectedAssemblyTriangles(),{color:ASSEMBLY_HIGHLIGHT_COLOR,opacity:.6,name:"mais-selection-highlight",renderOrder:5});
+  if(assemblyHighlight){assemblyHighlight.position.copy(modelObject.position);scene.add(assemblyHighlight);}
 }
 function showRepairDeltaOverlay(sourceMesh,candidateMesh){
   clearRepairDeltaOverlay();
@@ -96,12 +120,8 @@ function showRepairDeltaOverlay(sourceMesh,candidateMesh){
   repairDeltaGroup=new THREE.Group();repairDeltaGroup.name="repair-candidate-delta";
   repairDeltaGroup.position.copy(modelObject.position);
   const addSurface=(positions,color,opacity)=>{
-    if(!positions.length)return;
-    const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
-    geometry.computeVertexNormals();
-    const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-    const surface=new THREE.Mesh(geometry,material);surface.renderOrder=10;repairDeltaGroup.add(surface);
+    const surface=createTriangleOverlay(THREE,positions,{color,opacity,renderOrder:10});
+    if(surface)repairDeltaGroup.add(surface);
   };
   addSurface(delta.removedPositions,0xff5364,.9);
   addSurface(delta.addedPositions,0x39e6a1,.9);
@@ -109,7 +129,7 @@ function showRepairDeltaOverlay(sourceMesh,candidateMesh){
   return delta;
 }
 function showMesh(mesh,{keepView=false}={}){
-  activeMesh=mesh;
+  activeMesh=mesh;redrawFallback=null;
   clearRepairDeltaOverlay();
   if(modelObject&&renderer){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}
   if(!renderer){drawFallbackMesh(mesh);return;}
@@ -125,10 +145,10 @@ function showMesh(mesh,{keepView=false}={}){
     if(!keepView){
     controls.target.set(0,0,targetZ);camera.position.set(distance,-distance,targetZ+distance*.78);
     }
-    camera.updateProjectionMatrix();controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();
+    camera.updateProjectionMatrix();controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();updateAssemblyHighlight();
   }catch(error){if(modelObject){scene.remove(modelObject);modelObject=null;}drawFallbackMesh(mesh);setStatus("A WebGL előnézet nem indult el; egyszerűsített nézet látható. "+error.message,true);}
 }
-function showEmptyPreview(){clearRepairDeltaOverlay();if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
+function showEmptyPreview(){clearRepairDeltaOverlay();assemblyHighlight=disposeOverlay(assemblyHighlight);redrawFallback=null;if(modelObject){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}activeMesh=null;if(renderer){preview.replaceChildren(renderer.domElement);return;}preview.replaceChildren();const empty=document.createElement("div");empty.className="iw-empty";empty.innerHTML='<div class="iw-cube">◇</div><strong>Itt jelenik meg a modelled</strong><span>Forgatás: húzás · Nagyítás: görgetés vagy kétujjas mozdulat</span>';preview.append(empty);}
 function setStatus(message,error=false){$("status").textContent=message;$("status").dataset.error=String(error);}
 function setImportProgress(progress,stage="",detail=""){const wrap=$("importProgressWrap");if(!wrap)return;wrap.hidden=progress===null;const cancel=$("cancelImport");if(cancel)cancel.hidden=progress===null||!busy;if(progress!==null){$("importProgress").value=Math.max(0,Math.min(100,progress));$("importProgressLabel").textContent=[stage,detail].filter(Boolean).join(" · ");}}
 function setGuidanceButtonsEnabled(enabled){
@@ -159,7 +179,7 @@ function setGuidanceMode(mode){
 }
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
-   assemblySelectorView?.destroy();assemblySelectorView=null;assemblyHost.hidden=true;assemblyHost.replaceChildren();
+   assemblySelectorView?.destroy();assemblySelectorView=null;assemblyHighlightIds=[];assemblyHost.hidden=true;assemblyHost.replaceChildren();
    setImportProgress(null);
   imported=null;repaired=null;lastChecks=[];repairSession=null;repairPreview=null;repairGuidance=null;currentPatternAnalysis=null;
   viewerTools?.setMode("none");viewerTools?.setVisible(false);setGuidanceButtonsEnabled(false);renderGuidanceStatus(null);
@@ -175,7 +195,7 @@ function resetResults(){
 }
 function showMetadata(result){
   const m=result.mesh;$("fileName").textContent=m.sourceName;$("fileFormat").textContent=m.format.toUpperCase();$("formatChip").textContent=m.format.toUpperCase();
-  $("vertexCount").textContent=fmt(m.vertexCount);$("triangleCount").textContent=fmt(m.triangleCount);$("bounds").textContent=m.bounds.size.map(v=>v.toFixed(2)).join(" × ")+" mm";
+  $("vertexCount").textContent=fmt(m.vertexCount);$("triangleCount").textContent=fmt(m.triangleCount);$("bounds").textContent=m.bounds.size.map(v=>v.toFixed(2)).join(" × ")+" "+({micron:"µm",centimeter:"cm",inch:"in",foot:"ft",meter:"m"}[m.unit]||"mm");
   $("materials").textContent=m.materials.length?fmt(m.materials.length):"Nincs beágyazott anyagadat";$("previewMeta").textContent=fmt(m.triangleCount)+" háromszög";
   const warnings=[...result.warnings],host=$("warnings");host.hidden=!warnings.length;host.replaceChildren();
   if(warnings.length){const ul=document.createElement("ul");for(const w of warnings){const li=document.createElement("li");li.textContent=w;ul.append(li);}host.append(ul);}
@@ -190,14 +210,15 @@ function renderChecks(checks,summary){
     list.append(li);}
   $("diagnosticSummary").textContent=summary||`${pass} sikeres · ${data} adat · ${warn} figyelmeztetés · ${fail} hiba`;
 }
-async function loadFile(file){
+async function loadFile(file,companionFiles=[]){
   if(!file||busy)return;
   resetResults();busy=true;importController=new AbortController();$("modelFile").disabled=true;setStatus("Háttérszálas fájlbeolvasás előkészítése…");setImportProgress(0,"Fájl ellenőrzése",file.name);
   try{
-    const result=await importMeshInWorker(file,{tolerant:true},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;
+    const result=await importMeshInWorker(file,{tolerant:true,companionFiles},{signal:importController.signal,onProgress:progress=>{setImportProgress(progress.progress,progress.stage,progress.detail);setStatus(progress.stage+" ("+progress.progress+"%)"+(progress.detail?" · "+progress.detail:""));}});imported=result;
     const assemblyResult=await inspectImportedAssembly(file,result);
     imported.assembly=assemblyResult.assembly;
     assemblySelectorView=mountAssemblySelector(assemblyHost,{assembly:assemblyResult.assembly,router:assemblyRouter,
+      onSelectionChange:({ids})=>{assemblyHighlightIds=ids;updateAssemblyHighlight();},
       onExport:async({assembly,components})=>{
         const result=await exportAssemblyTo3MF(assembly,components.map(item=>item.id),{download:true});
         setStatus("3MF export kész: "+result.objectCount+" objektum · "+result.triangleCount.toLocaleString("hu-HU")+" háromszög.");
@@ -493,13 +514,21 @@ $("exportStl").addEventListener("click",async()=>{
 $("cancelImport").addEventListener("click",()=>{if(importController&&!importController.signal.aborted){$("cancelImport").disabled=true;setStatus("Import megszakítása folyamatban…");importController.abort();}});
 const modelFileInput=$("modelFile");
 modelFileInput.addEventListener("change",()=>{
-  const file=modelFileInput.files?.[0]||null;
+  // Másolat kell: a value törlése az élő FileList-et is kiüríti.
+  const files=[...(modelFileInput.files||[])];
   modelFileInput.value="";
-  if(file)void loadFile(file);
+  openModelFiles(files);
 });
+function openModelFiles(files){
+  if(busy)return;
+  try{
+    const {model:file,companions}=partitionModelFiles(files);
+    if(file)void loadFile(file,companions);
+  }catch(error){setStatus(error.message||String(error),true);}
+}
 const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="#f08a45";});
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
-dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
+dz.addEventListener("drop",e=>openModelFiles([...(e.dataTransfer.files||[])]));
 $("runDiagnostics").addEventListener("click",runDiagnostics);
 $("repairMesh").addEventListener("click",generateRepairCandidatesUI);
 $("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Modell importálása és javítása",checks:lastChecks,context:"3D STL Stúdió – Modell importálása és javítása"}));

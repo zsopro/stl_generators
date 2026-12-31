@@ -1,5 +1,6 @@
 import { ThreeViewport } from "./js/threeViewport.js";
 import { createAssetFromImportedMesh } from "./js/genericAssetAdapters.js";
+import { importMeshInWorker } from "./js/meshImportWorkerClient.js";
 import { createGenericAsset } from "./js/genericAssetCore.js";
 import { ModelSplittingController } from "./model-splitting-studio/core/ModelSplittingController.js";
 import { planJoint, calibrateFit, extractSplitPlanParts, assessPartManufacturability, createExplodedTransforms } from "./model-splitting-studio/core/modelSplittingCore.js";
@@ -9,24 +10,8 @@ import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
 let asset=null,controller=null,cutResult=null,jointPlan=null,sourceName="modell",selectedMode=new URLSearchParams(location.search).get("mode")==="color"?"color":"geometry";
-let importWorkerSequence=0;
 function importModelInBackground(file){
- if(typeof Worker!=="function")return Promise.reject(new Error("Ez a böngésző nem támogatja a háttérszálas modellimportot. Frissítsd a böngészőt."));
- const worker=new Worker(new URL("./js/meshImportWorker.js",import.meta.url),{type:"module"});
- const id=++importWorkerSequence;
- return new Promise((resolve,reject)=>{
-  const finish=()=>worker.terminate();
-  worker.onmessage=event=>{
-   const message=event.data||{};if(message.id!==id)return;
-   if(message.type==="progress"){
-    const detail=message.detail?" · "+message.detail:"";
-    status("Háttérimport · "+message.stage+detail,"ms-progress");
-   }else if(message.type==="result"){finish();resolve(message.result);}
-   else if(message.type==="error"){finish();reject(new Error(message.message));}
-  };
-  worker.onerror=event=>{finish();reject(new Error(event.message||"A háttérimport hibát jelzett."));};
-  worker.postMessage({id,file});
- });
+ return importMeshInWorker(file,{}, {onProgress:message=>status("Háttérimport · "+message.stage+(message.detail?" · "+message.detail:""),"ms-progress")});
 }
 function status(message,kind=""){ $("status").textContent=message;$("status").className="ms-status "+kind; }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

@@ -13,6 +13,27 @@ export function createSelectedAssembly(source,selectedIds,{name}={}){
 }
 
 
+/**
+ * A kijelölt alkatrészek háromszögei forrás-világkoordinátában (egység- és tengelykonverzió nélkül),
+ * vagyis ugyanabban a térben, mint az importált összevont háló. 3D kiemeléshez használható.
+ */
+export function collectWorldTrianglePositions(source,ids){
+ const selected=new Set([...ids].map(String)),geometryById=new Map((source.geometries||[]).map(item=>[String(item.id),item])),parts=[];
+ let length=0;
+ for(const component of source.components){
+  if(!selected.has(component.id))continue;
+  const geometry=component.geometry||geometryById.get(String(component.geometryId||""));
+  if(!geometry?.indices?.length)continue;
+  parts.push({geometry,matrix:component.transform.worldMatrix});length+=geometry.indices.length*3;
+ }
+ const out=new Float32Array(length);let at=0;
+ for(const {geometry:{positions:p,indices},matrix:m} of parts)for(const index of indices){
+  const x=p[index*3],y=p[index*3+1],z=p[index*3+2];
+  out[at++]=m[0]*x+m[4]*y+m[8]*z+m[12];out[at++]=m[1]*x+m[5]*y+m[9]*z+m[13];out[at++]=m[2]*x+m[6]*y+m[10]*z+m[14];
+ }
+ return out;
+}
+
 /** Build a single editor-ready mesh from selected local geometries using world transforms. */
 export function buildSelectedMesh(source,componentsOrIds){
  const requested=Array.isArray(componentsOrIds)?componentsOrIds:[];

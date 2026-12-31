@@ -30,8 +30,8 @@
       <span class="iw-version">Első kipróbálható változat</span>
     </section>
     <section class="iw-upload" id="dropZone">
-      <div class="iw-upload-icon">⇧</div><div><strong>Húzd ide a 3D fájlt, vagy válassz a készülékedről</strong><small>STL · 3MF · OBJ · PLY · glTF · GLB · legfeljebb 256 MB</small></div>
-      <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" accept=".stl,.3mf,.obj,.ply,.gltf,.glb,model/stl,model/obj,model/ply,model/gltf-binary,model/gltf+json,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
+      <div class="iw-upload-icon">⇧</div><div><strong>Húzd ide a 3D fájlt, vagy válassz a készülékedről</strong><small>STL · 3MF · OBJ · PLY · glTF · GLB · legfeljebb 256 MB<br>OBJ-hez az MTL- és textúrafájlt, glTF-hez a .bin- és képfájlt is jelöld ki a modellel együtt.</small></div>
+      <label class="iw-button iw-primary">Fájl kiválasztása<input id="modelFile" type="file" multiple accept=".mtl,.bin,.png,.jpg,.jpeg,.webp,.bmp,.stl,.3mf,.obj,.ply,.gltf,.glb,model/stl,model/obj,model/ply,model/gltf-binary,model/gltf+json,application/vnd.ms-package.3dmanufacturing-3dmodel+zip" hidden></label>
     </section>
     <p class="iw-status" id="status" role="status" aria-live="polite">Még nincs betöltött modell.</p>
     <div class="iw-progress-wrap" id="importProgressWrap" hidden><progress id="importProgress" max="100" value="0" aria-label="Modellimport előrehaladása"></progress><span id="importProgressLabel" aria-live="polite"></span><button id="cancelImport" class="iw-button iw-secondary" type="button" hidden>Import megszakítása</button></div>
@@ -101,6 +101,6 @@
       <p class="iw-disclaimer">Fontos: ez az ellenőrzés nem bizonyítja minden esetben a nyomtathatóságot. A jelenlegi automatikus javítás nem rekonstruál tetszőleges hiányzó felületet. A nyitott élek megmaradása javítási hibaként jelenik meg, és letiltja a letöltést.</p>
     </section>
   </main>
-  <script type="module" src="./js/importWorkspace.js?v=mesh-import-components-20261215-1"></script>
+  <script type="module" src="./js/importWorkspace.js?v=mais-companions-highlight-20261230-1"></script>
 </body>
 </html>

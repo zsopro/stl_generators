@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("import workspace connects file-picker changes to loadFile", async () => {
   const source = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
   assert.match(source, /modelFileInput\.addEventListener\(["']change["']/);
-  assert.match(source, /if\s*\(file\)\s*void\s+loadFile\(file\)/);
+  assert.match(source, /if\s*\(file\)\s*void\s+loadFile\(file,companions\)/);
 });
 
 test("mesh import navigation and page use the agreed Hungarian labels", async () => {

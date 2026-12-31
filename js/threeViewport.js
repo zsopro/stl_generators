@@ -11,6 +11,7 @@ import { buildStudioThreeGeometry } from "./studioCore.js";
 import { validateGenericAsset } from "./genericAssetCore.js";
 import { createLodDistanceThresholds, createLodScreenSpaceDistances } from "./meshLodRuntime.js";
 import { isPointInShape } from "./shapeMask.js";
+import { createTriangleOverlay, disposeOverlay } from "./viewport/triangleOverlay.js";
 
 function getMaterialColorHex(preset) {
   return ({ pla_white: "#E2E8F0", silk_white: "#F8FAFC", gold: "#EAB308", marble: "#D8DCE3", bronze: "#B45309" })[preset] || "#E2E8F0";
@@ -441,7 +442,7 @@ export class ThreeViewport {
   /** Render selected source faces as a non-destructive overlay. */
   setFaceSelectionOverlay(meshId, faceIndices, color="#8B5CF6") {
     if(!this.meshGroup||!this.lastGenericAsset)return false;
-    if(this.selectionOverlay){this.meshGroup.remove(this.selectionOverlay);this.selectionOverlay.geometry?.dispose();this.selectionOverlay.material?.dispose();this.selectionOverlay=null;}
+    this.selectionOverlay=disposeOverlay(this.selectionOverlay);
     const source=this.lastGenericAsset.meshes.find(mesh=>mesh.id===meshId);
     if(!source||!faceIndices?.length)return false;
     const positions=[];
@@ -450,13 +451,7 @@ export class ThreeViewport {
       for(let corner=0;corner<3;corner++){const id=source.indices[face*3+corner];positions.push(source.positions[id*3],source.positions[id*3+1],source.positions[id*3+2]);}
     }
     if(!positions.length)return false;
-    const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
-    geometry.computeVertexNormals();
-    const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.48,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-    this.selectionOverlay=new THREE.Mesh(geometry,material);
-    this.selectionOverlay.name="model-splitting-selection-overlay";
-    this.selectionOverlay.userData.nonExportable=true;
+    this.selectionOverlay=createTriangleOverlay(THREE,positions,{color,name:"model-splitting-selection-overlay"});
     this.meshGroup.add(this.selectionOverlay);
     return true;
   }

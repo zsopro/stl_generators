@@ -24,17 +24,19 @@ function inspectSTL(bytes,fileSize) {
     return {format:"stl",kind:"ascii-stl",confidence:"strong"};
   return null;
 }
-function inspectText(bytes) {
+function inspectText(bytes,truncated) {
   const sample=decode(bytes.subarray(0,Math.min(bytes.length,65536))).replace(/^\uFEFF/,"").trimStart();
   if(/^ply\s*\r?\nformat\s+(ascii|binary_little_endian|binary_big_endian)\s+1\.[01]/i.test(sample))
     return {format:"ply",kind:"ply",confidence:"strong"};
-  const firstLines=sample.split(/\r?\n/).slice(0,300).map(line=>line.trim());
-  if(firstLines.some(line=>/^v\s+[-+\d.eE]+\s+[-+\d.eE]+\s+[-+\d.eE]+(?:\s|$)/.test(line))
-    &&firstLines.some(line=>/^f\s+\S+\s+\S+\s+\S+/.test(line)))
+  // Valós OBJ-ben az összes csúcs megelőzheti az első lapot, ezért csonka mintánál a lapsor nem követelhető meg.
+  if(/^[ \t]*v[ \t]+[-+\d.eE]+[ \t]+[-+\d.eE]+[ \t]+[-+\d.eE]+/m.test(sample)
+    &&(truncated||/^[ \t]*f[ \t]+\S+[ \t]+\S+[ \t]+\S+/m.test(sample)))
     return {format:"obj",kind:"obj-text",confidence:"probable"};
   if(sample.startsWith("{")){
     const header=sample.slice(0,Math.min(sample.length,65536));
-    if(/"asset"\s*:\s*\{[^}]*"version"\s*:/s.test(header)
+    // A beágyazott pufferek az asset/meshes blokkokat a mintán kívülre tolhatják.
+    const gltfKeys=new Set(header.match(/"(?:asset|scenes?|nodes|meshes|accessors|bufferViews|buffers|materials)"\s*:/g)||[]);
+    if((truncated&&gltfKeys.size>=1)||/"asset"\s*:\s*\{[^}]*"version"\s*:/s.test(header)
       &&(/"meshes"\s*:\s*\[/.test(header)||/"nodes"\s*:\s*\[/.test(header)))
       return {format:"gltf",kind:"gltf-json",confidence:"probable"};
   }
@@ -55,7 +57,7 @@ export async function detectAssemblyFileFormat(file) {
     detected={format:"3mf",kind:"zip-container",confidence:"container-only",
       note:"ZIP signature confirmed; the 3MF package structure must still be validated by the 3MF importer."};
   }else{
-    detected=inspectSTL(bytes,file.size)||inspectText(bytes);
+    detected=inspectSTL(bytes,file.size)||inspectText(bytes,file.size>bytes.length);
   }
   if(!detected)throw new Error("The file content does not match a supported 3D format signature.");
   if(extension&&extension!==detected.format)

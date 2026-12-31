@@ -212,6 +212,7 @@ export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
     objects.push(`<object id="${id}" name="${xmlEscape(component.name)}" type="model"><mesh><vertices>${vertices.join("")}</vertices><triangles>${triangles.join("")}</triangles></mesh></object>`);
     buildItems.push(`<item objectid="${id}"/>`);
     totalTriangles+=triangles.length;
+    if(geometry.colors?.length&&!component.materialIds?.length)warnings.push("A(z) "+component.name+" csúcsszínei nem kerülnek át a 3MF exportba.");
     if(component.materialIds?.some(id=>materials.find(m=>String(m.id)===String(id))?.textureIds?.length))warnings.push("A(z) "+component.name+" textúrái nem kerültek beágyazásra a 3MF exportba.");
   }
   if(!buildItems.length)throw new Error("A kijelölt assembly nem tartalmaz exportálható mesh geometriát.");

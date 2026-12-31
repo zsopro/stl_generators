@@ -22,7 +22,7 @@ Mintafájlok nevei: ______________________________________________
 
 ## 2. Import és formátumfelismerés
 
-Minden formátumnál jelöld az eredményt.
+Minden formátumnál jelöld az eredményt. OBJ esetén az OBJ-, MTL- és képfájlokat egyszerre jelöld ki a fájlválasztóban.
 
 | Formátum | Import sikerült | Nevek/helyes darabszám | Geometria helyes | Megjegyzés |
 |---|---|---|---|---|

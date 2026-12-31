@@ -1,6 +1,6 @@
 # MAIS – M0–M9 fejlesztési terv és megvalósítási napló
 
-Utolsó frissítés: 2026-12-26
+Utolsó frissítés: 2026-12-30
 Repository: `zsopro/stl_generators`
 Branch: `feature/multicolor-3mf`
 
@@ -36,9 +36,9 @@ Branch: `feature/multicolor-3mf`
 - [x] 3MF components hierarchia és komponens/build transzformációk megőrzése.
 - [x] glTF/GLB scene/node/mesh/primitive leképezése, lokális és világmátrixokkal.
 - [x] OBJ object/group határok és per-face material group hivatkozások megőrzése.
-- [ ] Külső MTL fájlok és textúrák automatikus betöltése.
+- [x] MTL- és textúrafájlok betöltése a modellel együtt kiválasztott fájlokból (hálózati letöltés nincs).
 - [x] PLY vertex/face és vertex color beolvasása az adapterben.
-- [ ] PLY több objektumos kiterjesztések és attribútumok teljes leképezése.
+- [x] PLY több objektum: tárolt azonosító (pl. `object_id`) vagy különálló héjak alapján; normál, UV és csúcsszín megőrzése.
 
 ## M3 – Assembly és hierarchia
 - [x] Contract szintű parent/child és transzformációs mezők.
@@ -57,14 +57,15 @@ Branch: `feature/multicolor-3mf`
 - [x] glTF PBR anyagok, textúra-hivatkozások, UV/normál/vertex color attribútumok.
 - [x] OBJ per-part UV/normál és anyagcsoport hivatkozások.
 - [x] PLY vertex color megőrzése a közös mesh metaadatban.
-- [ ] Külső textúra payloadok és MTL tartalmak teljes beolvasása.
+- [x] OBJ/MTL és glTF textúrák eredeti képadata az assembly `textures[].blob` mezőjében.
 
 ## M5 – Előnézet
 - [x] Helyi canvas-alapú kártya-előnézet.
 - [x] Anyag-/színhelyes miniatűrök.
 - [x] Nagy hálóknál mintavételezett canvas előnézet (max. 1500 háromszög/kártya).
-- [ ] Textúra-képek megjelenítése és háttérszálas preview pipeline.
-- [ ] Kijelölt alkatrész 3D nézetben kiemelése.
+- [x] Textúra- és csúcsszínek megjelenítése a kártyák előnézetén.
+- [ ] Textúrázott 3D nézet és háttérszálas preview pipeline.
+- [x] Kijelölt alkatrész kiemelése a 3D nézetben (WebGL és egyszerűsített 2D nézet).
 
 ## M6 – Kiválasztó
 - [x] Egyedi/többszörös kijelölés, összes kijelölése/törlése, snapshot.
@@ -143,3 +144,24 @@ Egy szakasz csak akkor jelölhető késznek, ha az implementáció, integráció
 - [ ] OBJ MTL és képi textúra teljes adatmegőrzése, PLY több önálló objektumra bontása, 3D viewport selection highlight és nagy fájlos mobil teljesítményteszt még nincs igazoltan kész.
 
 **Állapot:** a ZIP-kompatibilitási és validációs fejlesztés bekerült a feature branchbe; M0–M9 teljes lezárása a friss CI és a felhasználói átvételi teszt sikeréig nem jelenthető ki.
+
+
+## 2026-12-30 Átvételi próba szintetikus fájlokkal (Chromium) és javítások
+
+Talált és javított hibák:
+- [x] GLB/glTF import a böngészőben nem működött: a Web Workerben nincs importmap, ezért a `three` nem töltődött be. A worker most a főszálra adja vissza ezt a két formátumot.
+- [x] A 300 sornál hosszabb csúcslistával kezdődő OBJ-t a formátumfelismerés elutasította.
+- [x] A héjbontás nem kötötte össze a háromszögek sarkait, ezért egyetlen zárt test is több „alkatrészre” esett.
+- [x] A 3MF forgatási mátrixa transzponálva került alkalmazásra; nem mm egységnél az összevont háló eltolása sem volt átváltva.
+- [x] Több 3MF anyagcsoport ütköző azonosítója megakasztotta az assembly létrehozását.
+- [x] 3MF Production Extension (`p:path`, Bambu Studio/OrcaSlicer) külön modellfájljainak feloldása.
+- [x] A kiválasztó címe és másodlagos gombjai olvashatatlanok voltak a sötét témán.
+
+Új közös modulok: `js/meshComponents.js`, `js/companionFiles.js`, `js/materialLibrary.js`, `js/viewport/triangleOverlay.js`, `js/texture/textureSampler.js`.
+Tesztek: `tests/mais-companion-import.test.js`, `tests/browser/mais-import-acceptance.spec.js`.
+
+Nyitott:
+- [ ] Friss CI-eredmény, valós fájlok, valódi mobil eszköz és Bambu Studio próba.
+- [x] A modellbontó stúdió a közös importkliensre váltott; mind a 4 böngészős tesztje sikeres.
+- [ ] Textúra és PLY csúcsszín beágyazása a 3MF exportba (jelenleg figyelmeztetés jelzi).
+- [ ] Bambu Studio objektumnevek és filamentszínek olvasása a `Metadata/` fájlokból.

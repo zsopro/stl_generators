@@ -1,7 +1,8 @@
 /** Accessible, framework-free card selector. Preview thumbnails are generated locally. */
 import { AssemblySelection } from "../core/assemblySelection.js";
-function thumbnail(component,assembly) {
-  const canvas=document.createElement("canvas");canvas.width=180;canvas.height=140;
+import { createTextureSampler } from "../../js/texture/textureSampler.js";
+function thumbnail(component,assembly,samplers=new Map(),canvas=document.createElement("canvas")) {
+  canvas.width=180;canvas.height=140;
   const ctx=canvas.getContext("2d");ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,180,140);
   const p=component.geometry?.positions,idx=component.geometry?.indices;
   if(!p?.length||!idx?.length){ctx.fillStyle="#64748b";ctx.font="14px sans-serif";ctx.fillText("Nincs előnézet",12,72);return canvas;}
@@ -16,6 +17,8 @@ function thumbnail(component,assembly) {
     if(typeof material?.color==="string"&&/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(material.color))return material.color;
     return "#d1d5db";
   };
+  const vertexColors=component.geometry.colors,channels=vertexColors?vertexColors.length/(p.length/3):0;
+  const vertexColorFor=(index,at)=>vertexColors?.length?"rgb("+[0,1,2].map(c=>Math.round([0,1,2].reduce((sum,j)=>sum+vertexColors[index[at+j]*channels+c],0)/3*255)).join(",")+")":null;
   const perTriangle=component.metadata?.triangleMaterialIds||component.metadata?.triangleMaterialIndices;
   const step=Math.max(1,Math.ceil((idx.length/3)/1500));
   for(let i=0;i<idx.length;i+=3*step){
@@ -25,12 +28,27 @@ function thumbnail(component,assembly) {
       :component.metadata?.triangleMaterialIndices
         ?(Number.isInteger(Number(materialRef))&&Number(materialRef)>=0?assembly.materials?.[Number(materialRef)]:null)
         :materials.get(String(component.materialIds?.[0]||""));
-    ctx.fillStyle=colorFor(material);ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
+    const sampler=samplers.get(material?.metadata?.baseColorTextureId),uvs=component.geometry.uvs;
+    if(sampler&&uvs?.length){
+      let u=0,v=0;for(let j=0;j<3;j++){u+=uvs[idx[i+j]*2]/3;v+=uvs[idx[i+j]*2+1]/3;}
+      const [r,g,b]=sampler(u,v);ctx.fillStyle=`rgb(${r},${g},${b})`;
+    }else ctx.fillStyle=vertexColorFor(idx,i)||colorFor(material);
+    ctx.strokeStyle="#64748b";ctx.lineWidth=.65;
     ctx.beginPath();
     for(let j=0;j<3;j++){const v=idx[i+j],x=p[v*3]-p[v*3+1]*.45,y=p[v*3+2]+p[v*3+1]*.25,sx=90+(x-cx)*scale,sy=70-(y-cy)*scale;if(j===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}
     ctx.closePath();ctx.fill();ctx.stroke();
   }
   return canvas;
+}
+/** A ténylegesen használt alapszín-textúrák mintavevői; hibás kép nem akasztja meg a listát. */
+async function loadSamplers(assembly){
+  const used=new Set((assembly.materials||[]).map(item=>item.metadata?.baseColorTextureId).filter(Boolean)),samplers=new Map(),failed=[];
+  for(const texture of assembly.textures||[]){
+    if(!used.has(texture.id)||!texture.blob)continue;
+    try{samplers.set(texture.id,await createTextureSampler(texture.blob,{uvOrigin:texture.metadata?.uvOrigin}));}
+    catch{failed.push(texture.name||texture.id);}
+  }
+  return {samplers,failed};
 }
 function colorKey(material){
   const value=material?.baseColor;
@@ -95,5 +113,14 @@ export function mountAssemblySelector(host,{assembly,onOpen,onExport,router,onSe
   footer.append(count,all,invert);root.append(heading,subtitle,list,footer,open,exportButton);
   if(assembly.warnings.length){const warnings=el("ul","mais-warnings");for(const warning of assembly.warnings)warnings.append(el("li","",warning));root.append(warnings);}
   root.insertBefore(search,list);root.insertBefore(filters,list);host.replaceChildren(root);const unsubscribe=selection.subscribe(render);render({ids:[],count:0});
-  return {selection,destroy(){unsubscribe();host.replaceChildren();}};
+  let destroyed=false;
+  if(assembly.textures?.some(item=>item.blob))void loadSamplers(assembly).then(({samplers,failed})=>{
+    if(destroyed)return;
+    if(samplers.size)for(const card of list.children){
+      const component=assembly.components.find(item=>item.id===card.dataset.componentId);
+      if(component.geometry)thumbnail(component,assembly,samplers,card.querySelector("canvas"));
+    }
+    if(failed.length)root.append(el("p","mais-route-error","Nem olvasható textúrakép: "+failed.join(", ")));
+  });
+  return {selection,destroy(){destroyed=true;unsubscribe();host.replaceChildren();}};
 }

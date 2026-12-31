@@ -16,6 +16,7 @@ const DEFAULT_LIMITS = Object.freeze({
   maxVertices: 5_000_000,
   maxTriangles: 5_000_000
 });
+const UNIT_TO_MILLIMETERS = Object.freeze({ micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 });
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
 const probeDecoder = new TextDecoder("utf-8");
 const CRC_TABLE = (() => {
@@ -295,7 +296,7 @@ function salvage3MFModel(xml, metadata, limits) {
   }
   if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült érvényes csúcsokból álló teljes háromszöghálót kinyerni.");
   const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(sourceXml);
-  const scale = ({micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000})[unitMatch?.[1] || "millimeter"];
+  const scale = UNIT_TO_MILLIMETERS[unitMatch?.[1] || "millimeter"];
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   const warnings = ["Részleges 3MF-helyreállítás: sérült XML-ből történt adatkinyerés; a build-transzformációk és anyag-hozzárendelések nem garantáltak."];
   if (skippedVertices || skippedTriangles) warnings.push("Kihagyott elemek: " + skippedVertices + " hibás csúcs, " + skippedTriangles + " hibás vagy érvénytelen csúcsra hivatkozó háromszög.");
@@ -337,11 +338,16 @@ function xmlDocument(entries, path) {
   return parseXmlWithoutDom(xml);
 }
 function children(node, name) { return node?.children ? Array.from(node.children).filter(child => child.localName === name) : []; }
-function parseTransform(raw) {
+/**
+ * 3MF mátrix: sorvektoros konvenció (x' = m00·x + m10·y + m20·z + m30), forrásegységben.
+ * A visszaadott belső alak soronként az x', y', z' együtthatóit, majd az mm-re váltott eltolást tartalmazza.
+ */
+function parseTransform(raw, unitScale = 1) {
   if (!raw) return [1,0,0,0,1,0,0,0,1,0,0,0];
   const values = raw.trim().split(/\s+/).map(Number);
   if (values.length !== 12 || !values.every(Number.isFinite)) throw new Error("A 3MF build transzformációja érvénytelen.");
-  return values;
+  const [a,b,c, d,e,f, g,h,i, x,y,z] = values;
+  return [a,d,g, b,e,h, c,f,i, x*unitScale,y*unitScale,z*unitScale];
 }
 function transformPoint(point, m) {
   const [x,y,z] = point;
@@ -382,7 +388,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const root = doc.documentElement;
   if (root.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem model.");
   const unitName = root.getAttribute("unit") || "millimeter";
-  const unitScale = ({ micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 })[unitName];
+  const unitScale = UNIT_TO_MILLIMETERS[unitName];
   if (!unitScale) throw new Error("A 3MF nem támogatott vagy ismeretlen mértékegységet használ: " + unitName);
   const resources = children(root, "resources")[0], build = children(root, "build")[0];
   if (!resources || !build) throw new Error("A 3MF modellből hiányzik a resources vagy build elem.");
@@ -392,79 +398,103 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     const value=String(raw||"");
     return /^#?[0-9a-f]{8}$/i.test(value)&&value.slice(-2).toUpperCase()==="FF"?value.slice(0,-2):value||null;
   };
-  for (const group of children(resources, "basematerials")) {
-    const id = group.getAttribute("id");
-    materialGroups.set(id, children(group, "base").map((base, index) => ({ id: index, type: "base", name: base.getAttribute("name") || "", color: normalize3MFColor(base.getAttribute("displaycolor")) })));
-  }
-  for (const group of children(resources, "colorgroup")) {
-    const id = group.getAttribute("id");
-    materialGroups.set(id, children(group, "color").map((color, index) => ({ id: index, type: "color", name: "", color: normalize3MFColor(color.getAttribute("color")) })));
-  }
-  for (const object of children(resources, "object")) {
-    const id = object.getAttribute("id"), mesh = children(object, "mesh")[0], componentsNode = children(object, "components")[0];
-    if (!id) throw new Error("A 3MF objektum azonosítója hiányzik.");
-    if (!mesh && !componentsNode) continue;
-    if (mesh && componentsNode) throw new Error("A 3MF objektum egyszerre tartalmaz mesh és components geometriát; ez a kevert szerkezet jelenleg nem támogatott.");
-    if (componentsNode) {
-      const components = children(componentsNode, "component").map(component => {
-        const objectid = component.getAttribute("objectid");
-        if (!objectid) throw new Error("A 3MF komponens objektumazonosítója hiányzik.");
-        return { objectid, transform: parseTransform(component.getAttribute("transform")) };
-      });
-      objects.set(id, { type: "components", name: object.getAttribute("name") || `Object ${id}`, components, skippedVertices: 0, skippedTriangles: 0 });
-      continue;
+  // Production Extension (Bambu Studio, OrcaSlicer): a komponens és a build item külön modellfájlra mutathat (p:path).
+  const queuedPaths = new Set([modelPath]);
+  const referencedPath = node => (node.getAttribute("p:path") || node.getAttribute("path") || "").replace(/^\//, "");
+  const scopedId = (path, id) => id === null || path === modelPath ? id : path + "#" + id;
+  const readResources = (resources, path, unitScale) => {
+    const scoped = id => scopedId(path, id);
+    const reference = (node, id) => {
+      const target = referencedPath(node) || path;
+      if (target.includes("\\") || target.split("/").includes("..")) throw new Error("A 3MF komponens modellútvonala érvénytelen.");
+      queuedPaths.add(target);
+      return scopedId(target, id);
+    };
+    for (const group of children(resources, "basematerials")) {
+      const id = group.getAttribute("id");
+      materialGroups.set(scoped(id), children(group, "base").map((base, index) => ({ id: index, type: "base", name: base.getAttribute("name") || "", color: normalize3MFColor(base.getAttribute("displaycolor")) })));
     }
-    const vertexNodes = children(children(mesh, "vertices")[0] || {}, "vertex");
-    const triangleNodes = children(children(mesh, "triangles")[0] || {}, "triangle");
-    // 3MF object-level properties are defaults inherited by triangles that
-    // do not declare their own pid/p1 pair.
-    const objectPid = object.getAttribute("pid");
-    const objectPindexRaw = object.getAttribute("pindex");
-    const objectPindex = objectPindexRaw === null ? null : Number(objectPindexRaw);
-    const objectDefaultValid = objectPid && objectPindex !== null &&
-      Number.isInteger(objectPindex) && objectPindex >= 0 &&
-      materialGroups.has(objectPid) && objectPindex < materialGroups.get(objectPid).length;
-    assertLimit(vertexNodes.length, limits.maxVertices, "A 3MF objektum csúcsszáma");
-    assertLimit(triangleNodes.length, limits.maxTriangles, "A 3MF objektum háromszögszáma");
-    const vertices = vertexNodes.map((node, index) => {
-      const point = ["x","y","z"].map(axis => {
-        const raw = node.getAttribute(axis);
-        return raw === null || raw.trim() === "" ? NaN : Number(raw);
+    for (const group of children(resources, "colorgroup")) {
+      const id = group.getAttribute("id");
+      materialGroups.set(scoped(id), children(group, "color").map((color, index) => ({ id: index, type: "color", name: "", color: normalize3MFColor(color.getAttribute("color")) })));
+    }
+    for (const object of children(resources, "object")) {
+      const id = object.getAttribute("id"), mesh = children(object, "mesh")[0], componentsNode = children(object, "components")[0];
+      if (!id) throw new Error("A 3MF objektum azonosítója hiányzik.");
+      if (!mesh && !componentsNode) continue;
+      if (mesh && componentsNode) throw new Error("A 3MF objektum egyszerre tartalmaz mesh és components geometriát; ez a kevert szerkezet jelenleg nem támogatott.");
+      if (componentsNode) {
+        const components = children(componentsNode, "component").map(component => {
+          const objectid = component.getAttribute("objectid");
+          if (!objectid) throw new Error("A 3MF komponens objektumazonosítója hiányzik.");
+          return { objectid: reference(component, objectid), transform: parseTransform(component.getAttribute("transform"), unitScale) };
+        });
+        objects.set(scoped(id), { type: "components", sourceId: id, name: object.getAttribute("name") || `Object ${id}`, components, skippedVertices: 0, skippedTriangles: 0 });
+        continue;
+      }
+      const vertexNodes = children(children(mesh, "vertices")[0] || {}, "vertex");
+      const triangleNodes = children(children(mesh, "triangles")[0] || {}, "triangle");
+      // 3MF object-level properties are defaults inherited by triangles that
+      // do not declare their own pid/p1 pair.
+      const objectPid = scoped(object.getAttribute("pid"));
+      const objectPindexRaw = object.getAttribute("pindex");
+      const objectPindex = objectPindexRaw === null ? null : Number(objectPindexRaw);
+      const objectDefaultValid = objectPid && objectPindex !== null &&
+        Number.isInteger(objectPindex) && objectPindex >= 0 &&
+        materialGroups.has(objectPid) && objectPindex < materialGroups.get(objectPid).length;
+      assertLimit(vertexNodes.length, limits.maxVertices, "A 3MF objektum csúcsszáma");
+      assertLimit(triangleNodes.length, limits.maxTriangles, "A 3MF objektum háromszögszáma");
+      const vertices = vertexNodes.map((node, index) => {
+        const point = ["x","y","z"].map(axis => {
+          const raw = node.getAttribute(axis);
+          return raw === null || raw.trim() === "" ? NaN : Number(raw);
+        });
+        if (!point.every(Number.isFinite)) {
+          if (!tolerant) throw new Error(`Érvénytelen 3MF csúcskoordináta: objektum ${id}, csúcs ${index}.`);
+          return null;
+        }
+        return point.map(value => value * unitScale);
       });
-      if (!point.every(Number.isFinite)) {
-        if (!tolerant) throw new Error(`Érvénytelen 3MF csúcskoordináta: objektum ${id}, csúcs ${index}.`);
-        return null;
-      }
-      return point.map(value => value * unitScale);
-    });
-    let skippedVertices = vertices.filter(vertex => vertex === null).length;
-    let skippedTriangles = 0;
-    const triangles = [];
-    for (let index = 0; index < triangleNodes.length; index++) {
-      const node = triangleNodes[index];
-      const ids = ["v1","v2","v3"].map(key => {
-        const raw = node.getAttribute(key), value = raw === null || raw.trim() === "" ? NaN : Number(raw);
-        return Number.isInteger(value) ? value : -1;
-      });
-      if (ids.some(value => value < 0 || value >= vertices.length || vertices[value] === null)) {
-        if (!tolerant) throw new Error(`Érvénytelen 3MF háromszögindex: objektum ${id}, háromszög ${index}.`);
-        skippedTriangles++; continue;
-      }
-      let pid = node.getAttribute("pid"), p1 = node.getAttribute("p1");
-      if (pid === null && p1 === null && objectDefaultValid) {
-        pid = objectPid;
-        p1 = String(objectPindex);
-      }
-      if (pid && p1 !== null && materialGroups.has(pid)) {
-        const materialIndex = Number(p1);
-        if (!Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialGroups.get(pid).length) {
-          if (!tolerant) throw new Error("Érvénytelen 3MF anyagindex.");
+      let skippedVertices = vertices.filter(vertex => vertex === null).length;
+      let skippedTriangles = 0;
+      const triangles = [];
+      for (let index = 0; index < triangleNodes.length; index++) {
+        const node = triangleNodes[index];
+        const ids = ["v1","v2","v3"].map(key => {
+          const raw = node.getAttribute(key), value = raw === null || raw.trim() === "" ? NaN : Number(raw);
+          return Number.isInteger(value) ? value : -1;
+        });
+        if (ids.some(value => value < 0 || value >= vertices.length || vertices[value] === null)) {
+          if (!tolerant) throw new Error(`Érvénytelen 3MF háromszögindex: objektum ${id}, háromszög ${index}.`);
           skippedTriangles++; continue;
         }
+        let pid = scoped(node.getAttribute("pid")), p1 = node.getAttribute("p1");
+        if (pid === null && p1 === null && objectDefaultValid) {
+          pid = objectPid;
+          p1 = String(objectPindex);
+        }
+        if (pid && p1 !== null && materialGroups.has(pid)) {
+          const materialIndex = Number(p1);
+          if (!Number.isInteger(materialIndex) || materialIndex < 0 || materialIndex >= materialGroups.get(pid).length) {
+            if (!tolerant) throw new Error("Érvénytelen 3MF anyagindex.");
+            skippedTriangles++; continue;
+          }
+        }
+        triangles.push({ ids, pid, p1: p1 === null ? null : Number(p1) });
       }
-      triangles.push({ ids, pid, p1: p1 === null ? null : Number(p1) });
+      objects.set(scoped(id), { type: "mesh", sourceId: id, name: object.getAttribute("name") || `Object ${id}`, vertices, triangles, skippedVertices, skippedTriangles });
     }
-    objects.set(id, { type: "mesh", name: object.getAttribute("name") || `Object ${id}`, vertices, triangles, skippedVertices, skippedTriangles });
+    return reference;
+  };
+  const referenceFromRoot = readResources(resources, modelPath, unitScale);
+  const buildItems = children(build, "item").map(item => ({ objectId: referenceFromRoot(item, item.getAttribute("objectid")), item }));
+  // A Set bejárása a közben felvett útvonalakra is kiterjed.
+  for (const path of queuedPaths) {
+    if (path === modelPath) continue;
+    const partRoot = xmlDocument(entries, path).documentElement, partUnit = partRoot.getAttribute("unit") || "millimeter";
+    if (!UNIT_TO_MILLIMETERS[partUnit]) throw new Error("A 3MF nem támogatott vagy ismeretlen mértékegységet használ: " + partUnit);
+    const partResources = children(partRoot, "resources")[0];
+    if (partResources) readResources(partResources, path, UNIT_TO_MILLIMETERS[partUnit]);
   }
   const positions = [], indices = [], triangleMaterials = [], materials = [];
   const materialLookup = new Map();
@@ -486,7 +516,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const toMatrix4 = matrix => [
     matrix[0],matrix[3],matrix[6],0, matrix[1],matrix[4],matrix[7],0,
     matrix[2],matrix[5],matrix[8],0,
-    matrix[9]*unitScale,matrix[10]*unitScale,matrix[11]*unitScale,1
+    matrix[9],matrix[10],matrix[11],1
   ];
   const boundsForPart = points => {
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
@@ -503,7 +533,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     if (object.type === "components") {
       assemblyParts.push({id:instanceId,name:object.name,kind:"group",parentId,
         transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},bounds:{min:[0,0,0],max:[0,0,0],size:[0,0,0]},triangleCount:0,vertexCount:0,selectable:false,
-        sourceRef:{objectId:String(objectId)}});
+        sourceRef:{objectId:String(object.sourceId)}});
       const nextAncestry = [...ancestry, objectId];
       for (const component of object.components) {
         const world = composeTransform(matrix, component.transform);
@@ -519,7 +549,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       if([a,b,d].some(value=>value<0))continue;
       localIndices.push(a,b,d);
       const key=face.pid&&face.p1!==null?face.pid+":"+face.p1:null;
-      const materialIndex=key&&materialLookup.has(key)?materialLookup.get(key):-1;
+      const materialIndex=key&&materialLookup.has(key)?materialLookup.get(key):defaultMaterialIndex;
       if(materialIndex>=0)materialIds.add(String(materialIndex));
       localMaterialIndices.push(materialIndex);
     }
@@ -527,7 +557,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
       transform:{localMatrix:toMatrix4(localMatrix),worldMatrix:toMatrix4(matrix)},
       geometry:{positions:Float32Array.from(localPositions),indices:Uint32Array.from(localIndices)},
       bounds:boundsForPart(localPositions),triangleCount:localIndices.length/3,vertexCount:localPositions.length/3,
-      materialIds:[...materialIds],selectable:localIndices.length>0,sourceRef:{objectId:String(objectId)},metadata:{triangleMaterialIndices:localMaterialIndices}});
+      materialIds:[...materialIds],selectable:localIndices.length>0,sourceRef:{objectId:String(object.sourceId)},metadata:{triangleMaterialIndices:localMaterialIndices}});
     const base = positions.length / 3, vertexMapForWorld = new Array(object.vertices.length).fill(-1);
     for (let vertexIndex = 0; vertexIndex < object.vertices.length; vertexIndex++) {
       const vertex = object.vertices[vertexIndex];
@@ -553,11 +583,9 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     assertLimit(positions.length / 3, limits.maxVertices, "A 3MF összesített csúcsszáma");
     assertLimit(indices.length / 3, limits.maxTriangles, "A 3MF összesített háromszögszáma");
   };
-  const items = children(build, "item");
-  if (!items.length) throw new Error("A 3MF build elem nem tartalmaz nyomtatható item elemet.");
-  for (const item of items) {
-    const objectId = item.getAttribute("objectid");
-    const transform = parseTransform(item.getAttribute("transform"));
+  if (!buildItems.length) throw new Error("A 3MF build elem nem tartalmaz nyomtatható item elemet.");
+  for (const { objectId, item } of buildItems) {
+    const transform = parseTransform(item.getAttribute("transform"), unitScale);
     appendObject(objectId, transform, [], null, transform);
   }
   const skippedVertices = [...objects.values()].reduce((sum, object) => sum + object.skippedVertices, 0);

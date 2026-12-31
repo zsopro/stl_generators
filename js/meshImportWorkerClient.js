@@ -26,6 +26,10 @@ export function importMeshInWorker(file,options={}, {onProgress=()=>{},signal}={
    const message=event.data||{};
    if(message.id!==id)return;
    if(message.type==="progress"){onProgress(message);return;}
+   if(message.type==="main-thread-required"){
+    worker.onmessage=null;worker.terminate();worker=null;
+    fallback("A glTF/GLB betöltő a főszálon fut.").then(result=>finish(null,result),failure=>finish(failure));return;
+   }
    if(message.type==="result")finish(null,message.result);
    else finish(message.name==="AbortError"?abortError(message.message):new Error(message.message||"A háttérszálas import sikertelen."));
   };

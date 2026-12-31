@@ -5,6 +5,8 @@
  */
 import { import3DModel as importCoreModel, MESH_IMPORT_LIMITS } from "./meshImport.js";
 import { MESH_FORMAT_INFO, detectMeshFormatFromContent } from "./conversion/formatRegistry.js";
+import { createCompanionResolver, imageMimeType } from "./companionFiles.js";
+import { parseMTL } from "./materialLibrary.js";
 
 const FORMAT_INFO = MESH_FORMAT_INFO;
 
@@ -44,7 +46,44 @@ function makeMesh(positions, indices, metadata = {}) {
   };
 }
 
-async function readOBJ(file) {
+/** Az OBJ-ben használt anyagnevekhez MTL-adatot és textúrát rendel a kísérőfájlokból. */
+async function resolveOBJMaterials(materialNames,libraries,companionFiles) {
+  const resolve=createCompanionResolver(companionFiles),definitions=new Map(),textures=[],textureIds=new Map(),warnings=[];
+  const missingLibraries=[],missingTextures=new Set();
+  for(const raw of libraries){
+    // Az mtllib több fájlt is felsorolhat, de egyetlen, szóközös fájlnevet is jelenthet.
+    const whole=resolve(raw),names=whole?[raw]:raw.split(/\s+/);
+    for(const name of names){
+      const library=whole||resolve(name);
+      if(!library){missingLibraries.push(name);continue;}
+      for(const item of parseMTL(await library.text()))if(!definitions.has(item.name))definitions.set(item.name,item);
+    }
+  }
+  const materials=materialNames.map((name,index)=>{
+    const item=definitions.get(name);
+    if(!item)return {id:String(index),name};
+    const {maps,...rest}=item,ids=[];let baseColorTextureId=null;
+    for(const {field,uri,options} of maps){
+      let id=textureIds.get(uri);
+      if(!id){
+        const image=resolve(uri);id="obj-texture-"+(textures.length+1);textureIds.set(uri,id);
+        if(!image)missingTextures.add(uri);
+        textures.push({id,name:uri.split(/[\\/]/).pop(),uri,mimeType:image?.type||imageMimeType(uri),blob:image||null,sizeBytes:image?.size??null,
+          metadata:{field,uvOrigin:"bottom-left",options}});
+      }
+      if(!ids.includes(id))ids.push(id);
+      if(field==="map")baseColorTextureId=id;
+    }
+    return {...rest,id:String(index),name,textureIds:ids,metadata:{...rest.metadata,baseColorTextureId}};
+  });
+  if(missingLibraries.length)warnings.push("Hiányzó MTL-fájl: "+missingLibraries.join(", ")+". Az anyagszínekhez válaszd ki az OBJ-vel együtt.");
+  if(missingTextures.size)warnings.push("Hiányzó textúra: "+[...missingTextures].join(", ")+". A képekhez válaszd ki őket az OBJ-vel együtt.");
+  const undefinedNames=libraries.length&&!missingLibraries.length?materialNames.filter((name,index)=>index&&!definitions.has(name)):[];
+  if(undefinedNames.length)warnings.push("Az MTL nem tartalmazza ezeket az anyagokat: "+undefinedNames.join(", ")+".");
+  return {materials,textures,warnings};
+}
+async function readOBJ(file,{companionFiles=[]}={}) {
+  const libraries=[];
   const text=await file.text(),positions=[],texcoords=[],normals=[],outP=[],outUv=[],outN=[],indices=[];
   const vertexMap=new Map();let activeMaterial="Default",activeObject="",activeGroup="";
   const materialNames=["Default"],materialMap=new Map([["Default",0]]),triangleMaterials=[],assemblyParts=[];
@@ -83,6 +122,7 @@ async function readOBJ(file) {
     else if(tag==="vn"){const p=values.slice(0,3).map(Number);if(p.length!==3||!p.every(Number.isFinite))throw new Error("Az OBJ hibás normáladatot tartalmaz.");normals.push(...p);}
     else if(tag==="o"){finishPart();activeObject=values.join(" ")||"Object";activeGroup="";}
     else if(tag==="g"){finishPart();activeGroup=values.join(" ")||"Group";}
+    else if(tag==="mtllib"){const name=line.slice(tag.length).trim();if(name&&!libraries.includes(name))libraries.push(name);}
     else if(tag==="usemtl"){activeMaterial=values.join(" ")||"Default";if(!materialMap.has(activeMaterial)){materialMap.set(activeMaterial,materialNames.length);materialNames.push(activeMaterial);}}
     else if(tag==="f"){
       if(values.length<3)throw new Error("Az OBJ hibás lapot tartalmaz.");
@@ -100,9 +140,10 @@ async function readOBJ(file) {
   }
   finishPart();
   if(!positions.length||!indices.length)throw new Error("Az OBJ nem tartalmaz feldolgozható háromszöghálót.");
-  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials:materialNames.map((name,index)=>({id:String(index),name})),
+  const {materials,textures,warnings}=await resolveOBJMaterials(materialNames,libraries,companionFiles);
+  return makeMesh(outP,indices,{format:"obj",sourceName:file.name,materials,textures,
     triangleMaterials,uvs:texcoords.length?outUv:null,normals:normals.length?outN:null,assemblyParts,
-    importWarnings:["Az OBJ object/group határok és anyag-hozzárendelések megőrződnek. Külső MTL- és textúrafájlok automatikus beolvasása még nem történik meg."]});
+    importWarnings:warnings});
 }
 function parsePLYHeader(bytes) {
   const decoder=new TextDecoder("ascii");let end=-1,header="";
@@ -117,42 +158,106 @@ function parsePLYHeader(bytes) {
   return {format,elements,dataOffset:end};
 }
 const PLY_TYPES={char:["getInt8",1],int8:["getInt8",1],uchar:["getUint8",1],uint8:["getUint8",1],short:["getInt16",2],int16:["getInt16",2],ushort:["getUint16",2],uint16:["getUint16",2],int:["getInt32",4],int32:["getInt32",4],uint:["getUint32",4],uint32:["getUint32",4],float:["getFloat32",4],float32:["getFloat32",4],double:["getFloat64",8],float64:["getFloat64",8]};
+// Szegmentált PLY-kban elterjedt, objektumot azonosító lap- vagy csúcstulajdonságok.
+const PLY_GROUP_PROPERTIES=["object_id","object_index","objectid","object","part_id","part","group_id","group","component_id","component","instance_id","segment_id","label"];
 async function readPLY(file) {
   const bytes=new Uint8Array(await file.arrayBuffer()),header=parsePLYHeader(bytes),vertex=header.elements.find(e=>e.name==="vertex"),faces=header.elements.find(e=>e.name==="face");
   if(!vertex||!faces)throw new Error("A PLY-hez vertex és face elem szükséges.");
   if(vertex.count>5_000_000||faces.count>5_000_000)throw new Error("A PLY túllépi a biztonsági elemszámkorlátot.");
-  const positions=[],colors=[],indices=[];const hasAlpha=vertex.properties.some(property=>property[property.length-1]==="alpha");let offset=header.dataOffset;
-  const ascii=header.format==="ascii",view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-  const readScalar=(type)=>{
+  const ascii=header.format==="ascii",littleEndian=header.format==="binary_little_endian",view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let offset=header.dataOffset,tokens=null,cursor=0;
+  if(ascii)tokens=new TextDecoder("utf-8",{fatal:true}).decode(bytes.subarray(offset)).split(/\s+/).filter(Boolean);
+  const readScalar=type=>{
     const def=PLY_TYPES[type];if(!def)throw new Error("Nem támogatott PLY adattípus: "+type);
-    if(ascii)return null;
+    if(ascii){if(cursor>=tokens.length)throw new Error("A PLY adatai hiányosak.");return Number(tokens[cursor++]);}
     if(offset+def[1]>bytes.length)throw new Error("A PLY bináris adatcsonka.");
-    const value=view[def[0]](offset,header.format==="binary_little_endian");offset+=def[1];return value;
+    const value=view[def[0]](offset,littleEndian);offset+=def[1];return value;
   };
-  if(ascii){
-    const body=new TextDecoder("utf-8",{fatal:true}).decode(bytes.slice(offset)).split(/\r?\n/);let cursor=0;
-    for(let i=0;i<vertex.count;i++){const p=(body[cursor++]||"").trim().split(/\s+/).map(Number);const names=vertex.properties.map(x=>x[x.length-1]);for(const axis of ["x","y","z"]){const v=p[names.indexOf(axis)];if(!Number.isFinite(v))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(v);}const rgba=["red","green","blue",...(hasAlpha?["alpha"]:[])].map(k=>p[names.indexOf(k)]);if(rgba.slice(0,3).every(Number.isFinite)&&(!hasAlpha||Number.isFinite(rgba[3])))colors.push(...rgba.map(v=>v/255));}
-    for(let i=0;i<faces.count;i++){const p=(body[cursor++]||"").trim().split(/\s+/).map(Number),list=p.slice(1,1+p[0]);if(!Number.isInteger(p[0])||p[0]<3||list.length!==p[0]||list.some(v=>!Number.isInteger(v)||v<0||v>=vertex.count))throw new Error("A PLY hibás lapindexet tartalmaz.");for(let j=1;j<list.length-1;j++)indices.push(list[0],list[j],list[j+1]);}
-  }else{
-    for(let i=0;i<vertex.count;i++){const row={};for(const prop of vertex.properties){if(prop[0]==="list")throw new Error("PLY vertex list property nem támogatott.");row[prop[1]]=readScalar(prop[0]);}for(const axis of ["x","y","z"]){if(!Number.isFinite(row[axis]))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");positions.push(row[axis]);}if(["red","green","blue"].every(k=>Number.isFinite(row[k]))&&(!hasAlpha||Number.isFinite(row.alpha)))colors.push(row.red/255,row.green/255,row.blue/255,...(hasAlpha?[row.alpha/255]:[]));}
-    for(let i=0;i<faces.count;i++){let list=null;for(const prop of faces.properties){if(prop[0]==="list"){const count=readScalar(prop[1]);if(count<3||count>100000)throw new Error("Hibás PLY lapméret.");const values=[];for(let j=0;j<count;j++)values.push(readScalar(prop[2]));if(prop[3]==="vertex_indices"||prop[3]==="vertex_index")list=values;}else readScalar(prop[0]);}if(!list||list.some(v=>!Number.isInteger(v)||v<0||v>=vertex.count))throw new Error("A PLY hibás vagy hiányzó lapindexet tartalmaz.");for(let j=1;j<list.length-1;j++)indices.push(list[0],list[j],list[j+1]);}
+  const readProperty=property=>{
+    if(property[0]!=="list")return readScalar(property[0]);
+    const count=readScalar(property[1]);
+    if(!Number.isInteger(count)||count<0||count>100000)throw new Error("Hibás PLY listaméret.");
+    return Array.from({length:count},()=>readScalar(property[2]));
+  };
+  const propertyName=property=>property[property.length-1];
+  const findProperty=(element,names)=>names.map(name=>element.properties.findIndex(property=>property[0]!=="list"&&propertyName(property).toLowerCase()===name)).find(index=>index>=0)??-1;
+  const findAll=(element,variants)=>variants.map(names=>names.map(name=>findProperty(element,[name]))).find(list=>list.every(index=>index>=0))||null;
+  const xyz=findAll(vertex,[["x","y","z"]]),rgb=findAll(vertex,[["red","green","blue"],["diffuse_red","diffuse_green","diffuse_blue"]]);
+  const alpha=findProperty(vertex,["alpha"]),normal=findAll(vertex,[["nx","ny","nz"]]),uv=findAll(vertex,[["s","t"],["u","v"],["texture_u","texture_v"]]);
+  if(!xyz)throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");
+  const colorIndices=rgb?[...rgb,...(alpha>=0?[alpha]:[])]:[];
+  // Egész típusú színcsatorna a típus maximumára, lebegőpontos változatlanul 0..1 tartományra értendő.
+  const colorScales=colorIndices.map(index=>({uchar:255,uint8:255,ushort:65535,uint16:65535})[vertex.properties[index][0]]||1);
+  const faceList=faces.properties.findIndex(property=>property[0]==="list"&&["vertex_indices","vertex_index"].includes(propertyName(property)));
+  if(faceList<0)throw new Error("A PLY hibás vagy hiányzó lapindexet tartalmaz.");
+  const faceGroup=findProperty(faces,PLY_GROUP_PROPERTIES),vertexGroup=faceGroup<0?findProperty(vertex,PLY_GROUP_PROPERTIES):-1;
+  const positions=[],colors=[],normals=[],uvs=[],indices=[],vertexGroups=[],triangleGroups=[];
+  // Az elemeket a fejléc sorrendjében kell olvasni, a nem ismert elemeket átlépve.
+  for(const element of header.elements)for(let i=0;i<element.count;i++){
+    const row=element.properties.map(readProperty);
+    if(element===vertex){
+      const point=xyz.map(index=>row[index]);
+      if(!point.every(Number.isFinite))throw new Error("A PLY hibás csúcskoordinátát tartalmaz.");
+      positions.push(...point);
+      colorIndices.forEach((index,c)=>colors.push(row[index]/colorScales[c]));
+      if(normal)for(const index of normal)normals.push(row[index]);
+      if(uv)for(const index of uv)uvs.push(row[index]);
+      if(vertexGroup>=0)vertexGroups.push(row[vertexGroup]);
+    }else if(element===faces){
+      const list=row[faceList];
+      if(list.length<3||list.some(v=>!Number.isInteger(v)||v<0||v>=vertex.count))throw new Error("A PLY hibás lapindexet tartalmaz.");
+      for(let j=1;j<list.length-1;j++){
+        indices.push(list[0],list[j],list[j+1]);
+        if(faceGroup>=0)triangleGroups.push(row[faceGroup]);
+      }
+    }
   }
-  return makeMesh(positions,indices,{format:"ply",sourceName:file.name,vertexColors:colors.length===vertex.count*(hasAlpha?4:3)?colors:null});
+  // Csúcsszintű azonosítónál a lap az első csúcsának csoportjába tartozik.
+  if(vertexGroup>=0)for(let i=0;i<indices.length;i+=3)triangleGroups.push(vertexGroups[indices[i]]);
+  const finite=values=>values.length&&values.every(Number.isFinite)?values:null;
+  const mesh=makeMesh(positions,indices,{format:"ply",sourceName:file.name,vertexColors:finite(colors),normals:finite(normals),uvs:finite(uvs)});
+  if(triangleGroups.length){
+    mesh.triangleGroups=triangleGroups;
+    mesh.triangleGroupProperty=propertyName(faceGroup>=0?faces.properties[faceGroup]:vertex.properties[vertexGroup]);
+  }
+  return mesh;
 }
 
-async function readGLTF(file) {
+/** glTF textúra eredeti, beágyazott vagy kísérőfájlból származó képadata. */
+async function readGLTFTextureImage(gltf,texture,resolve) {
+  const json=gltf.parser?.json,index=gltf.parser?.associations?.get(texture)?.textures,definition=json?.textures?.[index];
+  const image=json?.images?.[definition?.source??definition?.extensions?.EXT_texture_webp?.source];
+  if(!image)return {};
+  if(image.bufferView!==undefined){
+    const blob=new Blob([await gltf.parser.getDependency("bufferView",image.bufferView)],{type:image.mimeType||""});
+    return {blob,mimeType:image.mimeType||null,sizeBytes:blob.size,uri:null};
+  }
+  if(/^data:/i.test(image.uri||"")){const blob=await (await fetch(image.uri)).blob();return {blob,mimeType:blob.type,sizeBytes:blob.size,uri:null};}
+  const file=resolve(image.uri);
+  return {blob:file||null,mimeType:file?.type||image.mimeType||imageMimeType(image.uri),sizeBytes:file?.size??null,uri:image.uri||null};
+}
+async function readGLTF(file,{companionFiles=[]}={}) {
   const THREE=await import("three");
   const { GLTFLoader }=await import("three/addons/loaders/GLTFLoader.js");
-  const loader=new GLTFLoader(),buffer=await file.arrayBuffer();
-  const gltf=await new Promise((resolve,reject)=>{
-    if(file.name.toLowerCase().endsWith(".glb"))loader.parse(buffer,"",resolve,reject);
-    else loader.parse(new TextDecoder().decode(buffer),new URL(".",location.href).href,resolve,reject);
+  // Külső .bin/kép csak a felhasználó által átadott fájlból töltődhet; más cím hálózati kérés nélkül hibára fut.
+  const resolve=createCompanionResolver(companionFiles),objectUrls=[],missing=new Set(),manager=new THREE.LoadingManager();
+  manager.setURLModifier(url=>{
+    if(/^(?:data|blob):/i.test(url))return url;
+    const companion=resolve(url);
+    if(!companion){missing.add(url);return "data:,";}
+    const objectUrl=URL.createObjectURL(companion);objectUrls.push(objectUrl);return objectUrl;
   });
+  const loader=new GLTFLoader(manager),buffer=await file.arrayBuffer();
+  const gltf=await new Promise((accept,reject)=>{
+    if(file.name.toLowerCase().endsWith(".glb"))loader.parse(buffer,"",accept,reject);
+    else loader.parse(new TextDecoder().decode(buffer),"",accept,reject);
+  }).catch(error=>{throw missing.size?new Error("Hiányzó glTF-kísérőfájl: "+[...missing].join(", ")+". Válaszd ki a modellel együtt."):error;})
+    .finally(()=>objectUrls.forEach(url=>URL.revokeObjectURL(url)));
   const scene=gltf.scene||gltf.scenes?.[0];
   if(!scene)throw new Error("A glTF fájl nem tartalmaz megjeleníthető jelenetet.");
   scene.updateMatrixWorld(true);
   const positions=[],indices=[],materials=[],textures=[],triangleMaterials=[],vertexColors=[],uvs=[],normals=[],assemblyParts=[];
-  const materialIds=new Map(),textureIds=new Map();
+  const materialIds=new Map(),textureIds=new Map(),textureSources=[];
   let hasVertexColors=false,hasUvs=false,hasNormals=false;
   const getMaterialId=material=>{
     if(!material)return null;
@@ -164,8 +269,9 @@ async function readGLTF(file) {
         const texture=material[field];if(!texture)continue;
         if(!textureIds.has(texture.uuid)){
           const textureId="gltf-texture-"+(textures.length+1);textureIds.set(texture.uuid,textureId);
+          textureSources.push(texture);
           textures.push({id:textureId,name:texture.name||field,mimeType:texture.userData?.mimeType||null,
-            sourceRef:{uuid:texture.uuid},metadata:{field,channel:texture.channel??0,mapping:texture.mapping}});
+            sourceRef:{uuid:texture.uuid},metadata:{field,uvOrigin:"top-left",channel:texture.channel??0,mapping:texture.mapping}});
         }
         const textureId=textureIds.get(texture.uuid);if(!textureRefs.includes(textureId))textureRefs.push(textureId);
       }
@@ -173,7 +279,7 @@ async function readGLTF(file) {
         metallicFactor:Number.isFinite(material.metalness)?material.metalness:null,
         roughnessFactor:Number.isFinite(material.roughness)?material.roughness:null,textureIds:textureRefs,
         opacity:Number.isFinite(material.opacity)?material.opacity:1,
-        metadata:{transparent:Boolean(material.transparent),side:material.side}});
+        metadata:{transparent:Boolean(material.transparent),side:material.side,baseColorTextureId:textureIds.get(material.map?.uuid)||null}});
     }
     return materialIds.get(material.uuid);
   };
@@ -236,9 +342,10 @@ async function readGLTF(file) {
   };
   walk(scene,null);
   if(!indices.length)throw new Error("A glTF/GLB fájl nem tartalmaz háromszöghálót.");
+  for(let i=0;i<textures.length;i++)textures[i]={...textures[i],...await readGLTFTextureImage(gltf,textureSources[i],resolve)};
   return makeMesh(positions,indices,{format:file.name.toLowerCase().endsWith(".glb")?"glb":"gltf",sourceName:file.name,unit:"meter",coordinateSystem:"right-handed",upAxis:"Y",handedness:"right",
     materials,textures,triangleMaterials,vertexColors:hasVertexColors?vertexColors:null,uvs:hasUvs?uvs:null,normals:hasNormals?normals:null,
-    assemblyParts,importWarnings:["A glTF/GLB scene-, node-, mesh-, primitive- és lokális/world transzformációs adatok megőrzésre kerültek. Külső erőforrások, textúraképek és csontozott animációk teljes round-trip támogatása külön feladat."]});
+    assemblyParts,importWarnings:["A glTF/GLB scene-, node-, mesh-, primitive- és lokális/world transzformációs adatok megőrzésre kerültek. A csontozott animációk nem kerülnek át.",...(missing.size?["Hiányzó textúra: "+[...missing].join(", ")+". Válaszd ki a modellel együtt."]:[])]});
 }
 export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
@@ -247,9 +354,12 @@ export async function importAny3DModel(file, options={}) {
   if(!format)throw new Error("Nem támogatott fájlkiterjesztés. Támogatott: STL, 3MF, OBJ, PLY, glTF és GLB.");
   if(format==="stl"||format==="3mf")return importCoreModel(file,options);
   let mesh;
-  if(format==="obj")mesh=await readOBJ(file);
+  if(format==="obj")mesh=await readOBJ(file,options);
   else if(format==="ply")mesh=await readPLY(file);
-  else if(format==="gltf"||format==="glb")mesh=await readGLTF(file);
+  else if(format==="gltf"||format==="glb")mesh=await readGLTF(file,options);
   else throw new Error(format.toUpperCase()+" import adapter még nincs aktiválva.");
-  return {mesh,source:file,warnings:[...(mesh.unitWarning?[mesh.unitWarning]:[]),...(mesh.importWarnings||[])]};
+  // A háló csak sima adatot tartalmazhat (lásd meshClone.js), ezért a képfájlok azon kívül kerülnek átadásra.
+  const textureBlobs={};
+  mesh.textures=mesh.textures.map(({blob,...texture})=>{if(blob)textureBlobs[texture.id]=blob;return texture;});
+  return {mesh,source:file,textureBlobs,warnings:[...(mesh.unitWarning?[mesh.unitWarning]:[]),...(mesh.importWarnings||[])]};
 }
