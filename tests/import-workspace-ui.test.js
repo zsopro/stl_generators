@@ -34,7 +34,8 @@ test("import workspace runs QAE automatically after a verified candidate is appl
     readFile(new URL("../import.html", import.meta.url), "utf8"),
     readFile(new URL("../css/importWorkspace.css", import.meta.url), "utf8")
   ]);
-  assert.match(source, /applyCandidateWithAssessment\(\{session:repairSession,candidateId:candidate\.id\}\)/);
+  // The assessment runs in a Web Worker, so the apply flow injects that assessor.
+  assert.match(source, /applyCandidateWithAssessment\(\{session:repairSession,candidateId:candidate\.id,assess:assessMeshRepairRunInWorker\}\)/);
   assert.match(source, /renderMeshQualityDiagnosticPanel\(\$\("meshQualityAssessmentPanel"\),applied\.assessment\)/);
   assert.match(source, /assessmentError/);
   assert.match(html, /id="meshQualityAssessmentPanel"/);
@@ -58,7 +59,8 @@ test("M05 strategy comparison is wired into the live repair candidate UI", async
 
 test("initial mesh inspection renders detailed QAE baseline results without mutating the source", async () => {
   const source = await readFile(new URL("../js/importWorkspace.js", import.meta.url), "utf8");
-  assert.match(source, /const baseline=assessMeshRepairRun\(\{sourceMesh:imported\.mesh,candidateMesh:imported\.mesh/);
+  assert.match(source, /const baseline=await assessMeshRepairRunInWorker\(\{sourceMesh:imported\.mesh,candidateMesh:imported\.mesh/);
+  assert.match(source, /A részletes QAE vizsgálat háttérszálon fut/);
   assert.match(source, /renderMeshQualityDiagnosticPanel\(qaePanel,baseline\)/);
   assert.match(source, /A részletes QAE vizsgálat nem fejeződött be/);
   assert.match(source, /qaePanel\.hidden=false/);

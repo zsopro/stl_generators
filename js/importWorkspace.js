@@ -12,7 +12,7 @@ import { buildRepairReport } from "./intelligentMeshRepair/repairReport.js";
 import { RepairSession } from "./intelligentMeshRepair/repairSession.js";
 import { applyCandidateWithAssessment } from "../quality_assessment_engine/core/meshRepairAssessmentWorkflow.js";
 import { renderMeshQualityDiagnosticPanel } from "../quality_assessment_engine/ui/meshQualityDiagnosticPanel.js";
-import { assessMeshRepairRun } from "../quality_assessment_engine/adapters/meshRepairAssessmentAdapter.js";
+import { assessMeshRepairRunInWorker } from "../quality_assessment_engine/workers/meshRepairAssessmentWorkerClient.js";
 import { compareRepairStrategies } from "../quality_assessment_engine/results/repairStrategyComparison.js";
 import { generateRepairCandidates } from "./intelligentMeshRepair/repairCandidateGenerator.js";
 import { verifyRepairCandidate } from "./intelligentMeshRepair/repairVerifier.js";
@@ -32,6 +32,9 @@ import { registerThreeGltfExporters } from "./threeGltfAdapter.js";
 import { ExportManagerUI, mountExportManagerDialog } from "./exportManagerUI.js";
 
 const $ = id => document.getElementById(id);
+// Bumped whenever a newer QAE run starts, so a slow background result
+// cannot overwrite the panel of the run that replaced it.
+let qaeToken=0;
 let imported=null, activeMesh=null, repaired=null, scene, camera, renderer, controls, modelObject=null, busy=false, lastChecks=[], importController=null;
 let repairSession=null, repairPreview=null, repairGuidance=null, viewerTools=null, knowledgeBase=null, knowledgePersistence="memory", currentPatternAnalysis=null, repairDeltaGroup=null;
 let assemblyHighlight=null, assemblyHighlightIds=[], redrawFallback=null;
@@ -248,24 +251,33 @@ async function loadFile(file,companionFiles=[]){
   }catch(error){resetResults();$("formatChip").textContent=error?.name==="AbortError"?"Megszakítva":"Hibás fájl";setStatus(error.message||"A fájl beolvasása nem sikerült.",true);}
   finally{busy=false;setImportProgress(null);$("modelFile").disabled=false;}
 }
-function runDiagnostics(){
+function qaeNote(host,text){
+  host.replaceChildren();
+  const note=document.createElement("p");note.className="iw-muted";note.textContent=text;host.append(note);
+  host.hidden=false;
+}
+async function runDiagnostics(){
   if(!imported||busy)return;
   repaired=null;repairSession=null;repairPreview=null;viewerTools?.setVisible(true);$("candidatePanel").hidden=true;$("meshQualityAssessmentPanel").hidden=true;$("meshQualityAssessmentPanel").replaceChildren();$("repairMesh").disabled=false;$("repairMesh").textContent="Javítási lehetőségek keresése";$("repairMesh").className="iw-button iw-repair-action";$("exportStl").disabled=true;$("openExportManagerBtn").disabled=true;
   const checks=inspectStudioMesh(imported.mesh);showMesh(imported.mesh);renderChecks(checks,"Eredeti háló ellenőrzése kész");
   const qaePanel=$("meshQualityAssessmentPanel");
   if(qaePanel){
+    const token=++qaeToken;
+    qaeNote(qaePanel,"A részletes QAE vizsgálat háttérszálon fut…");
+    setStatus("Az alapdiagnosztika lefutott; a háló nem módosult. A részletes QAE a háttérben dolgozik, a javaslatokat közben is kérheted a Javítási lehetőségek keresése gombbal.");
     try{
-      const baseline=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:imported.mesh,options:{subjectId:imported.mesh.sourceName||null,sourceFormat:imported.mesh.format||null}});
+      const baseline=await assessMeshRepairRunInWorker({sourceMesh:imported.mesh,candidateMesh:imported.mesh,options:{subjectId:imported.mesh.sourceName||null,sourceFormat:imported.mesh.format||null}});
+      if(token!==qaeToken)return;
       renderMeshQualityDiagnosticPanel(qaePanel,baseline);
+      qaePanel.hidden=false;
+      setStatus("Ellenőrzés kész. Az alapdiagnosztika és a részletes QAE lefutott; a háló nem módosult. A javítási javaslatokhoz használd a Javítási lehetőségek keresése gombot.");
     }catch(error){
-      qaePanel.replaceChildren();
-      const note=document.createElement("p");note.className="iw-muted";
-      note.textContent="A részletes QAE vizsgálat nem fejeződött be; az eredmény nem teljes, ezért pozitív minősítés nem adható. "+(error.message||String(error));
-      qaePanel.append(note);
+      if(token!==qaeToken)return;
+      qaeNote(qaePanel,"A részletes QAE vizsgálat nem fejeződött be; az eredmény nem teljes, ezért pozitív minősítés nem adható. "+(error.message||String(error)));
     }
-    qaePanel.hidden=false;
+    return;
   }
-  setStatus("Ellenőrzés kész. Az alapdiagnosztika és a részletes QAE lefutott; a háló nem módosult. A javítási javaslatokhoz használd a Javítási lehetőségek keresése gombot.");
+  setStatus("Ellenőrzés kész. Az alapdiagnosztika lefutott; a háló nem módosult. A javítási javaslatokhoz használd a Javítási lehetőségek keresése gombot.");
 }
 
 async function initializeKnowledgeBase(){
@@ -348,21 +360,27 @@ function candidateStrategyLabel(strategyId){
     "legacy.conservative.planar-cap.v1":"Tisztítás és síkbeli lezárás"
   })[strategyId]||strategyId;
 }
-function renderRepairStrategyAssessment(){
+async function renderRepairStrategyAssessment(){
   const host=$("repairStrategyAssessment");
   if(!host)return;
   host.replaceChildren();
   if(!repairSession||!imported)return;
+  const token=++qaeToken;
   try{
     const candidates=repairSession.getCandidates().filter(item=>!["rejected","failed"].includes(item.status));
     if(!candidates.length){host.textContent="Még nincs összehasonlítható javítási jelölt.";return;}
-    const assessed=candidates.map(candidate=>{
-      const assessment=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:candidate.getMesh()});
-      return {candidateId:candidate.id,strategyId:candidate.strategyId,label:candidateStrategyLabel(candidate.strategyId),
+    host.textContent="A stratégiák minőségi összehasonlítása háttérszálon készül…";
+    const assessed=[];
+    for(const candidate of candidates){
+      const assessment=await assessMeshRepairRunInWorker({sourceMesh:imported.mesh,candidateMesh:candidate.getMesh()});
+      if(token!==qaeToken)return;
+      assessed.push({candidateId:candidate.id,strategyId:candidate.strategyId,label:candidateStrategyLabel(candidate.strategyId),
         assessment:assessment.after,verificationStatus:candidate.getVerification()?.status??"not-provided",candidateStatus:candidate.status,
-        comparison:assessment.comparison};
-    });
-    const baseline=assessMeshRepairRun({sourceMesh:imported.mesh,candidateMesh:imported.mesh}).before;
+        comparison:assessment.comparison});
+    }
+    const baseline=(await assessMeshRepairRunInWorker({sourceMesh:imported.mesh,candidateMesh:imported.mesh})).before;
+    if(token!==qaeToken)return;
+    host.replaceChildren();
     const result=compareRepairStrategies({baseline,candidates:assessed});
     const ranked=new Map(result.rankedCandidateIds.map((id,index)=>[id,index+1]));
     const heading=document.createElement("h4");heading.textContent="Javítási stratégiák minőségi összehasonlítása";host.append(heading);
@@ -380,6 +398,8 @@ function renderRepairStrategyAssessment(){
     host.append(list);
     const limitation=document.createElement("small");limitation.textContent=result.limitations.join(" ");host.append(limitation);
   }catch(error){
+    if(token!==qaeToken)return;
+    host.replaceChildren();
     const message=document.createElement("p");message.className="iw-muted";message.textContent="A stratégia-összehasonlítás nem érhető el: "+(error.message||String(error));host.append(message);
   }
 }
@@ -469,7 +489,10 @@ async function applyActiveCandidate(){
   if(!candidate||candidate.status!=="verified")return;
   busy=true;$("candidateApply").disabled=true;
   try{
-    const applied=await applyCandidateWithAssessment({session:repairSession,candidateId:candidate.id});
+    ++qaeToken;
+    $("meshQualityAssessmentPanel").hidden=false;
+    qaeNote($("meshQualityAssessmentPanel"),"A javítás utáni QAE értékelés háttérszálon fut…");
+    const applied=await applyCandidateWithAssessment({session:repairSession,candidateId:candidate.id,assess:assessMeshRepairRunInWorker});
     repaired=applied.mesh;
     if(applied.assessment){
       renderMeshQualityDiagnosticPanel($("meshQualityAssessmentPanel"),applied.assessment);

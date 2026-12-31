@@ -62,4 +62,4 @@ Tesztek: `tests/browser/mesh-repair-acceptance.spec.js`, `tests/mesh-boundary.te
 | 202 050 | 1,1 s | 1,1 s | 1,8 s | 2,0 s | 1,5 s |
 | 999 000 | 8,1 s | 7,9 s | 11,8 s | 10,2 s | 9,0 s |
 
-A részletes QAE (`assessMeshRepairRun`) 6–48 ezer háromszögnél is 11–17 s, és a főszálon fut: ezt érdemes elsőként háttérszálra tenni.
+A részletes QAE (`assessMeshRepairRun`) 6–48 ezer háromszögnél is 11–17 s volt a főszálon. **Ez 2026-12-31 óta Web Workerben fut** (`quality_assessment_engine/workers/`, közös protokoll: `js/workerTask.js`), így a felület az értékelés alatt is használható. A fenti IMR-lépések (elemzés, jelöltek, irányított javítás, delta, ellenőrzés) továbbra is a főszálon futnak; ezek áthelyezése a következő teljesítményfeladat.

@@ -156,6 +156,7 @@ Minden új fájl létrehozásakor, áthelyezésekor vagy törlésekor ezt a tér
 
 ## 8. Újonnan létrehozott QAE integrációs fájlok
 
+- `workers/meshRepairAssessmentWorker.js`, `workers/meshRepairAssessmentWorkerClient.js` – a Mesh Repair QAE értékelés Web Worker futtatása a közös `js/workerTask.js` protokollal; worker hiányában főszálas tartalék, azonos eredménysémával.
 - `core/meshRepairAssessmentWorkflow.js` – a sikeresen, függetlenül ellenőrzött Mesh Repair jelölt alkalmazása után automatikusan lefuttatja az előtte/utána QAE értékelést; az IMR életciklusát nem módosítja.
 - `ui/meshQualityDiagnosticPanel.js` – DOM-alapú, hozzáférhető diagnosztikai panel és tesztelhető view-model; megjeleníti az előtte/utána metrikákat, findingokat, változásokat és korlátozásokat.
 - `../tests/quality-assessment-diagnostic-panel.test.js` – view-model és utóértékelési munkafolyamat integrációs tesztjei.

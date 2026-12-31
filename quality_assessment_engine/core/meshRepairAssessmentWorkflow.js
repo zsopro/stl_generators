@@ -1,7 +1,8 @@
 /** QAE utóértékelés az alkalmazott Mesh Repair jelöltekhez. */
 import { assessMeshRepairRun } from "../adapters/meshRepairAssessmentAdapter.js";
 
-export async function applyCandidateWithAssessment({ session, candidateId } = {}) {
+/** `assess` may be an async assessor (such as the Web Worker client) with the same result shape. */
+export async function applyCandidateWithAssessment({ session, candidateId, assess = assessMeshRepairRun } = {}) {
   if (!session || typeof session.getSourceMesh !== "function" || typeof session.applyCandidate !== "function") throw new TypeError("Érvényes Mesh Repair munkamenet szükséges.");
   const candidate = session.getCandidate?.(candidateId);
   if (!candidate) throw new Error("A javítási jelölt nem található.");
@@ -10,7 +11,7 @@ export async function applyCandidateWithAssessment({ session, candidateId } = {}
   const appliedMesh = await session.applyCandidate(candidateId);
   let assessment = null, assessmentError = null;
   try {
-    assessment = assessMeshRepairRun({ sourceMesh, candidateMesh: appliedMesh, options: { subjectId: session.id, sourceFormat: session.getSourceMetadata?.()?.format ?? null } });
+    assessment = await assess({ sourceMesh, candidateMesh: appliedMesh, options: { subjectId: session.id, sourceFormat: session.getSourceMetadata?.()?.format ?? null } });
   } catch (error) {
     // The IMR application has already succeeded. A diagnostic failure must not
     // misreport or roll back that lifecycle transition.

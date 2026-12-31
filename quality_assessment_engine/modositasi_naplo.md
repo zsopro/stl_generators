@@ -234,3 +234,14 @@
 - Az M14 browser acceptance futás (`52628884995`) 68 sikeres teszt mellett két SVG multi-material extrudálási esetben bukott. A Manifold CrossSection 1 µm-es egyszerűsítési toleranciája után is maradtak sliver/degenerált háromszögek. Az extrudálási profil tisztítási toleranciáját 10 µm-re emeltem, a kódkommentben rögzítve a gyártási pontossági indokot (`2d6aa4811298a31de766b119a02e8f7124db6168`).
 - A javítások utáni workflow-eredmény a dokumentálás pillanatában még nem állt rendelkezésre; zöld CI-t és SVG hibajavítási sikert nem állítunk.
 - Az AI Interpreter route ellenőrzése megerősítette: a `api/qae/interpret.js` nem tartalmaz session hitelesítést, jogosultság-ellenőrzést vagy rate limitet. A host/deployment auth réteg és szolgáltatói konfiguráció hiányában az AI éles nyilvános telepítése továbbra is blokkolt.
+
+## 2026-12-31 – A Mesh Repair QAE értékelés háttérszálra került
+
+- A részletes QAE (`assessMeshRepairRun`) eddig a főszálon futott, ezért az import utáni alapértékelés, a stratégia-összehasonlítás és az alkalmazás utáni utóértékelés alatt a felület nem válaszolt. Mérés (Node 22, gömb háló): 6 240 háromszögnél ~10,9 s, ebből a wall thickness és a printability adapter a meghatározó.
+- Új `quality_assessment_engine/workers/meshRepairAssessmentWorker.js` és `meshRepairAssessmentWorkerClient.js`: a vizsgálat Web Workerben fut, a kliens csak az adapterek által olvasott mezőket küldi át (positions, indices, vertexCount, triangleCount, unit, format, sourceName).
+- Worker nélküli böngészőben, illetve ha a worker nem indul, ugyanaz az értékelés a főszálon fut le; az eredmény sémája változatlan (`qae-mesh-repair-assessment-v5`).
+- `core/meshRepairAssessmentWorkflow.js`: az `applyCandidateWithAssessment` mostantól `assess` paraméterrel kap értékelőt (alapértelmezés a szinkron adapter), és megvárja az aszinkron eredményt. Az IMR életciklusa és a független verifier szerepe változatlan: a QAE továbbra sem engedélyez javítást.
+- A közös worker-protokoll a `js/workerTask.js` modulba került (kérésazonosító, folyamatjelzés, megszakítás, főszálas tartalék), így más modulok is használhatják.
+- Böngészős ellenőrzés (Chromium, 6 320 háromszögű háló): a worker elindult, a 10,8 s-os értékelés alatt 630 képkocka rendereződött, a leghosszabb képkocka 42 ms volt; korábban ez az idő teljes főszálas blokkolás volt.
+- Tesztek: `tests/worker-task.test.js` (protokoll, megszakítás, tartalék, hasznos adat szűkítése, aszinkron értékelő), a `tests/import-workspace-ui.test.js` QAE bekötési ellenőrzései frissítve.
+
