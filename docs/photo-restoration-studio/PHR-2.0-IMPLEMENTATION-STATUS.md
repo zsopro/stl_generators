@@ -5,6 +5,39 @@ Ez a fájl kizárólag bizonyítékkal alátámasztott készültséget rögzíth
 Utolsó állapotfelvétel: 2026-12-27.
 Kapcsolódó terv: PHR-2.0-ROADMAP.md.
 
+## 2026-12-31 – állapotszinkron és dokumentációs helyesbítés
+
+Ez a szakasz felülírja a 2026-12-27-i „induló állapot” táblázatokat, amelyek a későbbi kódmódosítások után már nem tekinthetők aktuális státusznak. A korábbi táblázatok történeti auditként maradnak meg; a végleges készültséghez a kód, teszt és valós képes elfogadás együtt szükséges.
+
+| Terület | Aktuális állapot | Bizonyíték / nyitott korlát |
+|---|---|---|
+| PHR-00 Studio shell és alap UI | KÉSZ – alap | oldal és közös belépési felület létezik; teljes mobil/böngészős elfogadás külön kapu |
+| ImageDocument / repository | RÉSZLEGES | verziózott képadatmodell és IndexedDB repository van; teljes asset-DAG, migrációs és cloud sync nincs |
+| Algoritmus SDK és registry | RÉSZLEGES | SDK, registry és stage-runner létezik; teljes PHR-00–27 algoritmusleltár lefedettsége még nem bizonyított |
+| Diagnosztika és sérülésdetektálás | RÉSZLEGES | heurisztikus sérüléskomponensek vannak; valós corpuson osztályonkénti precision/recall hiányzik |
+| Klasszikus zajcsökkentés és tónus/szín | RÉSZLEGES | több zajmodell, denoise, tone/color és stage-runner adapter létezik; RAW és teljes ICC/CMS nincs |
+| Inpainting és lokális javítás | RÉSZLEGES | local, patch és texture exemplar alapok vannak; PatchMatch, fejlett többskálás textúraszintézis és valós referencia-elfogadás hiányzik |
+| Dekonvolúció és optikai korrekció | RÉSZLEGES | Richardson–Lucy és PSF-alapú prototípusok vannak; valódi PSF-becslés és reprezentatív blur corpus hiányzik |
+| Többképes / multispektrális / forenzikus | RÉSZLEGES vagy ELŐKÉSZÍTETT | kódelemek és dokumentált szerződések vannak; valódi regisztrációs, VIS/UV/IR és provenance validáció nem teljes |
+| Adaptív algoritmusválasztó | RÉSZLEGES | adaptive planner létezik; teljes diagnosztikai coverage, valós adatokon döntési minőség és reprodukálható benchmark még hiányzik |
+| QA, tranzakció és rollback | RÉSZLEGES | QA/gate, transaction és event timeline modulok vannak; minden módosító útvonal teljes körű, romlásbiztos commit/rollback lefedettsége nincs igazolva |
+| Golden Corpus és valós kalibráció | BLOKKOLT | szintetikus tesztkorpusz és kalibrációs keret létezik; licencelt valós képek, ground truth és emberi review hiányzik |
+| AI és admin-only Diagnostic Validation | RÉSZLEGES / TELEPÍTÉSFÜGGŐ | consent/provider/admin kód és auth teszt létezik; éles telepítés valódi auth providerrel, rate limittel és szerveroldali jogosultsággal külön ellenőrzendő |
+
+### PHR menü és felület státusza
+
+A Képjavító Studio menüpont elérhető, de a menüben a „live” kizárólag azt jelenti, hogy a Studio oldal megnyitható. Nem jelenti a PHR 2.0 teljes készültségét. A leírásban ezért külön szerepelnie kell a részleges algoritmusoknak és a hiányzó RAW/ICC, valós kalibráció, arc/OCR védelem és elfogadási kapuknak.
+
+### Kanonikus állapotforrások
+
+1. `PHR-00-27-CODE-AUDIT.md` – kódszintű leltár és korlátok.
+2. Ez a fájl – bizonyítékalapú implementációs állapot.
+3. `2.0 szakaszok.md` – végrehajtási sorrend és kötelező algoritmuskészlet.
+4. `PHR-2.0-ROADMAP.md` – teljes célkövetelmény és algoritmusjegyzék.
+
+A négy dokumentum nem állíthat egymásnak ellentmondó készültséget. Ha új kód vagy CI bizonyíték érkezik, mind a státusztáblát, mind a roadmap megfeleltetését frissíteni kell.
+
+
 ## 1. Státuszok
 - KÉSZ – 100%: implementálva, célzott teszt sikeres, regresszióban ellenőrzött; valós képes vizsgálatot külön kell jelölni.
 - RÉSZLEGES – n%: működő rész van, ismert hiányossággal.
