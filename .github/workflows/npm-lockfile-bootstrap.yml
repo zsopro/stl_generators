@@ -1,0 +1,72 @@
+name: Bootstrap npm lockfile
+
+# Manual dispatch is available from the default branch. Select
+# feature/multicolor-3mf as the target branch when dispatching.
+# The job is deliberately restricted to the development branch.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/multicolor-3mf
+    paths:
+      - "package.json"
+      - ".github/workflows/npm-lockfile-bootstrap.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: npm-lockfile-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: github.ref == 'refs/heads/feature/multicolor-3mf'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout active development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/multicolor-3mf
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Generate package lockfile on GitHub runner
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify generated lockfile
+        run: |
+          test -s package-lock.json
+          node -e "const p=require('./package-lock.json'); if (!p.lockfileVersion || !p.packages || !p.packages['']) process.exit(1); console.log('Valid npm lockfile:', p.lockfileVersion)"
+
+      - name: Install dependencies from generated lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Verify geometry dependency imports
+        run: |
+          node --input-type=module -e "await import('polygon-clipping'); await import('earcut'); console.log('polygon-clipping and earcut imports: OK')"
+
+      - name: Run parametric geometry regression
+        run: npm run test:parametric
+
+      - name: Run vector engine regression
+        run: npm run test:vector-engine
+
+      - name: Commit lockfile to development branch
+        run: |
+          test -s package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- package-lock.json
+          if git diff --cached --quiet -- package-lock.json; then
+            echo "package-lock.json is already committed and current."
+            exit 0
+          fi
+          git commit -m "chore: add reproducible npm dependency lockfile"
+          git push origin HEAD:feature/multicolor-3mf
