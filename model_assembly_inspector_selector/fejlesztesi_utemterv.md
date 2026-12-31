@@ -165,3 +165,5 @@ Nyitott:
 - [x] A modellbontó stúdió a közös importkliensre váltott; mind a 4 böngészős tesztje sikeres.
 - [ ] Textúra és PLY csúcsszín beágyazása a 3MF exportba (jelenleg figyelmeztetés jelzi).
 - [ ] Bambu Studio objektumnevek és filamentszínek olvasása a `Metadata/` fájlokból.
+  - Részben implementálva (2026-12-31): a saját Bambu export `Metadata/model_settings.config` fájlba írja az objektumneveket és alap-extrudereket; az import az extrudert olvassa és alkalmazza. A nevet a parser kiolvassa, de az import nem használja. A `project_settings.config` filamentszíneit az import olvassa, de ezt a fájlt semmi nem írja, és integrációs teszt nincs rá. A `<part>` szintű extruderek nem olvasódnak be, ezért valódi, több részes Production Extension fájlnál az alapszín hibás (semleges) lehet. Valódi Bambu Studio fájllal nem ellenőrzött.
+  - A beágyazott 3MF textúra (`m:texture2d`) elhalasztva; nem implementált.

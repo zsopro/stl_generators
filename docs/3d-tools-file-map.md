@@ -75,3 +75,16 @@ Minden új modulnál frissíteni kell ezt a fájlt, a tesztleírást és a fejle
 | docs/muhely-navigation-terv.md | [MÓDOSÍTOTT] | A kétlépcsős navigáció és almenücsoportok működésének dokumentálása. |
 
 A kategóriacsoportok nem hoznak létre új főmenüpontokat. A főmenü továbbra is a központi katalógus fő kategóriáit jeleníti meg; a csoportok csak a kiválasztott kategóriaoldalon láthatók.
+
+## 2026-12-31 – 3MF festés és M06 3D export
+
+| Fájl | Jelölés | Feladat |
+|---|---|---|
+| `js/slicerPaintEncoding.js` | [ÚJ] | Bambu/Prusa háromszögfestés kódolása és dekódolása, `model_settings.config`, 16 filamentes terv. |
+| `js/zipStore.js` | [ÚJ] | Közös STORE ZIP-író. |
+| `js/imageAnalysisExtrusionBuilder.js` | [ÚJ] | M06 régiók közvetlen extrudálása Generic Assetté. |
+| `js/threeMFExporter.js`, `js/threeMFGenericExporter.js` | [MÓDOSÍTOTT] | Szeletelő-cél szerinti festés (`bambu`/`prusa`/`generic`). |
+| `js/threeMFValidator.js` | [MÓDOSÍTOTT] | Festés és filament-hozzárendelés ellenőrzése. |
+| `js/meshImport.js` | [MÓDOSÍTOTT] | Festés és filament-anyagok importja, `recovery` jelentés. |
+
+Külső szeletelős ellenőrzés még nem történt; a korlátok: `docs/C-G-T14-implementation-status-2026-12-31.md`.

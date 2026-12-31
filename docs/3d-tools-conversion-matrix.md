@@ -67,7 +67,7 @@ A `js/conversion/formatRegistry.js` lett a 3D hálóformátumok közös képess�
 | Formátum | Import | Export | Megjegyzés |
 |---|---|---|---|
 | STL | Elérhető | Elérhető | A szabványos STL nem őriz anyag-/UV-/jelenethierarchiát. |
-| 3MF | Elérhető | Elérhető | Szín- és build-adatok támogatottak; `assembly` opcióval az alkatrészek egyetlen, komponensekből álló összeállításként exportálhatók. Textúrák teljes round-tripje korlátozott. |
+| 3MF | Elérhető | Elérhető | Szín- és build-adatok támogatottak; `assembly` opcióval az alkatrészek egyetlen, komponensekből álló összeállításként exportálhatók. Textúrák teljes round-tripje korlátozott: beágyazott 3MF textúra export/import nincs. Szeletelő-specifikus festés (Bambu/Prusa) a 8. szakasz szerint; valódi szeletelőben nem ellenőrzött. |
 | OBJ | Elérhető | Tervezett | A forrásfájl attribútumai és MTL-erőforrásai fájlonként eltérhetnek. |
 | PLY | Elérhető | Tervezett | Attribútumkiosztás fájlonként változhat. |
 | glTF | Elérhető | Adapter rendelkezésre áll | A jelenet- és animációs adatok teljes round-tripje még nem garantált. |
@@ -77,3 +77,24 @@ A `js/conversion/formatRegistry.js` lett a 3D hálóformátumok közös képess�
 | IGES | Tervezett | Tervezett | B-rep CAD kernel és tesszellációs szabály szükséges. |
 
 Az „adapter rendelkezésre áll” nem egyenlő a teljes konvertáló UI-val vagy veszteségmentes round-trippel. A katalógus és a felület csak a ténylegesen ellenőrzött útvonalakat kínálhatja fel.
+
+## 8. 3MF szeletelő-festés – kiterjesztésenkénti állapot (2026-12-31)
+
+„Igen” = implementálva és Node-tesztekkel fedett fájlszinten. Bambu Studio / OrcaSlicer / PrusaSlicer egyetlen festett exportot sem nyitott meg.
+
+| Kiterjesztés / csomagelem | Export | Import | Validálás | Korlát |
+|---|---|---|---|---|
+| `basematerials` (3MF Core) | Igen, minden célnál | Igen | Igen (anyagindexek) | Vizuális színadat, nem filament-profil. |
+| `paint_color` (Bambu/Orca) | Igen (`bambu` cél) | Igen; osztott háromszögnél a domináns filament | Igen (bitfolyam, 16 filament, anyag–filament egyezés) | Szeletelőben nem igazolt. |
+| `slic3rpe:mmu_segmentation` (PrusaSlicer) | Igen (`prusa` cél), alap-extruder 1 | Igen, ugyanazzal a megkötéssel | Igen | Szeletelőben nem igazolt. |
+| `Metadata/model_settings.config` | Igen (`bambu`): objektumnév, alap-extruder | Részben: az extrudert használja az import; a nevet a parser kiolvassa, de az import nem alkalmazza; a `<part>` blokkok kimaradnak | Részben (a festés ellenőrzéséhez) | Production Extension fájloknál lásd alább. |
+| `Metadata/project_settings.config` | Nem | Igen (filamentszínek), integrációs teszt nélkül | Nem | Teljes Bambu nyomtatási profil; csonk változat szándékosan nem készül. |
+| `Metadata/Slic3r_PE_model.config` | Nem | Nem | Nem | A Prusa export csak festés, alap-extruder 1. |
+| `m:texture2d`, `m:texture2dgroup` | Nem | Nem (a textúra jelenléte figyelmeztetést ad) | Nem | Elhalasztva; Bambuhoz a textúrázott OBJ+MTL+PNG út használható. |
+
+Az `exportGenericAssetTo3MF()` és az assembly-export alapértéke `generic`; az érintett felületek választója alapból `bambu`.
+
+Ismert korlátok:
+- Valódi, több részes Production Extension 3MF-nél a `model_settings.config` a gyökér build item azonosítójához kötött (`<part id>` gyerekekkel), az import viszont mesh-objektumonként, hatókör nélküli azonosítóval keres. Az alap-extruderes felület semleges alapszínnel érkezhet. Nincs rá teszt; a saját exportjaink nem érintettek.
+- Festett fájl importjakor a filament-anyagok a `basematerials` bejegyzések mellé kerülnek, ezért a round-trip nagyjából dupla anyagszámot mutat (megjelenítési probléma, adatvesztés nélkül).
+- 16-nál több anyagnál a többlet a legközelebbi színre olvad; az összevont filament színe az alapértelmezett palettára eshet, és visszaolvasási színfigyelmeztetés maradhat. Nem tesztelt.

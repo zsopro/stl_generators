@@ -879,3 +879,21 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `js/manufacturing/postprocessors/laserDryRun.js` – lézer nélküli keret- és útvonalpróba.
 - `js/manufacturing/laserProfileReadiness.js` – gépprofil összevetése a GRBL `$$` beállításaival.
 - `tests/laser-dry-run.test.js`, `tests/laser-profile-readiness.test.js` – a fentiek regressziói.
+
+## 2026-12-31 – 3MF szeletelő-festés, M06 3D export, LOD és npm lockfile
+
+- `js/slicerPaintEncoding.js` – [ÚJ] Bambu `paint_color` és PrusaSlicer `slic3rpe:mmu_segmentation` TriangleSelector-bitfolyam kódolása és visszafejtése, `Metadata/model_settings.config` írása és olvasása, `project_settings.config` filamentszín-olvasó, 16 filamentes összevonási terv.
+- `js/zipStore.js` – [ÚJ] Közös, tömörítés nélküli (STORE) ZIP-író, a `threeMFExporter.js`-ből kiemelve.
+- `js/imageAnalysisExtrusionBuilder.js` – [ÚJ] M06 régiókontúrokból közvetlenül (SVG-kerülőút nélkül) zárt, színhelyes, extrudált Generic Asset.
+- `js/threeMFExporter.js` – [MÓDOSÍTOTT] A `target` / `slicerTarget` (`bambu` | `prusa` | `generic`) tényleges, szeletelőfüggő exportbeállítás a Studio- és az assembly-exportban.
+- `js/threeMFGenericExporter.js` – [MÓDOSÍTOTT] `slicerTarget` opció (alapérték `generic`); összeillesztett (`assembly`) Bambu exportnál az alap-extruder 1, az eltérő filamentek explicit festést kapnak.
+- `js/threeMFValidator.js` – [MÓDOSÍTOTT] A festési bitfolyam, a filamentkorlát és az anyag–filament egyezés ellenőrzése.
+- `js/meshImport.js` – [MÓDOSÍTOTT] Filament-anyagok, háromszögenkénti filament-hozzárendelés, strukturált `recovery` adatvesztés-jelentés.
+- `js/exportManagerUI.js`, `js/importWorkspace.js`, `model_assembly_inspector_selector/ui/assemblySelector.js`, `model-splitting-studio.js`, `model-splitting-studio.html` – [MÓDOSÍTOTT] Szeletelő-cél választó, illetve annak átadása az exportnak.
+- `js/imageAnalysisUI.js`, `css/layout.css` – [MÓDOSÍTOTT] „Régiók 3D exportja (3MF)” vezérlők.
+- `js/imageSvgExtrusionBuilder.js` – [MÓDOSÍTOTT] Kontúr-körüljárás normalizálása (külső CCW, lyuk CW) és kollineáris pontok szűrése; az ellentétes körüljárású lyuk korábban nyitott hálót adott.
+- `js/meshLodRuntime.js`, `js/threeViewport.js` – [MÓDOSÍTOTT] LOD-váltási hiszterézis (`createLodHysteresis`); a képernyő-alapú távolságok csak viewport/fov/sugár változáskor számolódnak újra (`lodDistancesNeedRefresh`).
+- `package-lock.json` – [ÚJ] Verziókezelt lockfile; `.github/workflows/npm-lockfile-bootstrap.yml` – [MÓDOSÍTOTT].
+- Tesztek: `tests/slicer-paint-encoding.test.js`, `tests/three-mf-slicer-paint.test.js`, `tests/three-mf-recovery-report.test.js`, `tests/image-analysis-extrusion.test.js`, `tests/mesh-lod-runtime.test.js`, `tests/svg-contour-extrusion.test.js` (bővítve).
+- `docs/slicer-and-print-acceptance-checklist.md` – [ÚJ] Kitöltendő szeletelő- és nyomtatási elfogadási jegyzőkönyv.
+- `docs/C-G-T14-implementation-status-2026-12-31.md` – [ÚJ] Végrehajtási állapot és átadás.

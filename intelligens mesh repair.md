@@ -294,3 +294,19 @@ Mindhárom csomag a `npm run test:export` része. A később felmerült, külön
 
 
 **Kiegészítő CI-javítás:** a Parametric Studio többkijelölési fejlesztése közben három fájlba (`sceneController.js`, `sceneDocument.js`, `studioBootstrap.js`) véletlenül szó szerinti `\\n` karakterpárok kerültek tényleges sortörés helyett; ezek szintaktikai hibát okoztak. A jelenséget a `node --check` és a teljes 3D workflow jelezte. A hibás sorokat valódi sortörésekre javítottuk. Az import workspace új jelöltkezelő változatában ugyanez a karakterezési hiba egyszer előfordult, azt is javítottuk. A jelenlegi 3D workflow már minden tesztet, export artifact ellenőrzést és syntax checket sikeresen teljesít.
+
+## 17. 3MF adatvesztés-jelentés az importban (`recovery`), 2026-12-31
+
+A 3. szakasz „Fontos 3MF-korlát” pontjához kapcsolódóan a `js/meshImport.js` a 3MF importhoz strukturált jelentést ad:
+
+- `mode`: `complete`, `partial` vagy `salvaged-xml`;
+- `lossless`: csak akkor igaz, ha nincs kihagyott elem, nem támogatott erőforrás vagy textúra, és `declaredObjectCount === recoveredObjectCount`;
+- `declaredObjectCount`, `recoveredObjectCount`, `skippedVertices`, `skippedTriangles`;
+- `lost`: tételes jelzők (objektumhierarchia, build-transzformációk, anyagok és színek, textúrák, szeletelő-festés), illetve `unsupportedResources`;
+- `cause`: mentett (`salvaged-xml`) importnál az eredeti szerkezeti hiba üzenete.
+
+Ha maga a mentés is sikertelen (jellemzően Production Extension csomagnál, ahol a gyökér modellben nincs mesh), az eredeti szerkezeti hiba jut a felhasználóhoz. Az import felület nem veszteségmentes importnál kiírja az összesítést; a `cause` mező a jelentésben elérhető, de a felület nem jeleníti meg.
+
+Automatizált teszt: `tests/three-mf-recovery-report.test.js` (a `test:mais` része). Manuálisan ellenőrzendő: valós sérült és Production Extension 3MF fájlok böngészőben. A Node teszt-DOM (`tests/helpers/xmlDomParser.js`) az attribútumokat helyi név alapján is illeszti, a böngészős `DOMParser` nem; a validátor XML-jólformáltsági elutasítása ezért csak böngészőben érhető el, Node-tesztből nem.
+
+A jelentés nem javít és nem rekonstruál hiányzó adatot.

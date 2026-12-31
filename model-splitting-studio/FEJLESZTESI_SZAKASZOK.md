@@ -272,3 +272,12 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - Közös kód: `createAssemblyAsset()` a bontómagban egyetlen Generic Assetbe fűzi az alkatrészeket, és ugyanezt használja a széthúzott nézet is (a korábbi, hiányos mátrixot építő UI-kód helyett).
 - Teszt: `tests/export-manager.test.js` (komponensszerkezet, alapértelmezett viselkedés, hibás komponenshivatkozások), `tests/model-splitting-core.test.js` (összeállítás-asset és színbontás → összeillesztett 3MF visszaolvasással), `tests/browser/model-splitting-acceptance.spec.js` (letöltés és ellenőrzés a felületen). A Node-tesztek a közös `tests/helpers/xmlDomParser.js` segédmodult használják, amely a portré-stúdió tesztjéből lett kiemelve.
 - **Korlát:** a szeletelős elfogadás továbbra is hátravan; a 3MF nem tartalmaz gyártói (Bambu/Orca) specifikus beállításokat, csak szabványos Core komponenseket és alapanyagszíneket.
+
+### F11 – szeletelő-cél választó a 3MF exportban (2026-12-31)
+
+Az előző F11 bejegyzés „nem tartalmaz gyártói (Bambu/Orca) specifikus beállításokat” korlátja az alábbiak szerint módosult.
+
+- A stúdió „3MF szeletelő-festés” választója: **Bambu Studio / OrcaSlicer** (alapérték; `paint_color` + `Metadata/model_settings.config`), **PrusaSlicer** (`mmu_segmentation`), **Általános 3MF** (csak anyagszínek). Az összeillesztett és az alkatrészenkénti 3MF exportra is vonatkozik.
+- Összeillesztett Bambu exportnál az alap-extruder minden alkatrésznél 1, és minden ettől eltérő háromszög explicit festést kap, mert a komponens-burkolón át hivatkozott objektum extrudere nem feltétlenül érvényesül.
+- Automatizáltan tesztelve (helyben): `test:model-splitting` 47/0, `test:export` 152/0. A `test:browser` helyben blokkolt (Playwright nem telepíthető).
+- **Manuálisan ellenőrzendő:** komponenseken lévő festés, filament-hozzárendelés és szeletelés valódi szeletelőben (`docs/slicer-and-print-acceptance-checklist.md`). Szeletelős elfogadás nem történt.

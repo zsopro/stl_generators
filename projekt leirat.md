@@ -30,10 +30,12 @@ A stl_generators egy böngészőben futó, képből 3D nyomtatható litofán- é
 
 **[TISZTÁZANDÓ]** A „színes, fehér háttérrel” elnevezés mögötti pontos nyomtatási koncepció. A jelenlegi menüpont önmagában nem bizonyítja, hogy külön fehér hordozótest, fehér filamentréteg vagy 2D háttérnyomat készül.
 
+**[MEGVALÓSÍTOTT, AUTOMATIZÁLTAN TESZTELT, SZELETELŐBEN NEM ELLENŐRZÖTT]** (2026-12-31) A 3MF export a választott cél szerint Bambu `paint_color` festést és `Metadata/model_settings.config` objektum-extrudert, illetve PrusaSlicer `mmu_segmentation` festést ír; az import ezeket filament-anyagokká olvassa vissza. Részletek és korlátok: `docs/C-G-T14-implementation-status-2026-12-31.md`; elfogadási jegyzőkönyv: `docs/slicer-and-print-acceptance-checklist.md`.
+
 ## 5. Ismert technikai korlátok és ellenőrzési feladatok
 1. A 3MF ZIP/XML szerkezetét validálni kell, majd legalább egy cél-szeletelőben megnyitni.
 2. Ellenőrizni kell, hogy a háromszög-szintű anyagindexek a kívánt felületekre kerülnek-e, és a filamentek hozzárendelése megmarad-e.
-3. A threeMFExporter.js target paraméterének jelenlegi tényleges használata nem bizonyított célprogram-specifikus exportbeállításként.
+3. **(Frissítve: 2026-12-31)** A threeMFExporter.js `target` paramétere valódi, szeletelőfüggő exportbeállítás (`bambu` | `prusa` | `generic`). A külső szeletelős ellenőrzés továbbra is hiányzik.
 4. A 3D viewer színmódjainak és a geometria vertex-sorrendjére tett feltételezéseinek böngészős tesztje szükséges.
 5. A korábbi modulok egy része a repóban maradt, de nem feltétlenül része az aktív appShell.js betöltési láncnak.
 

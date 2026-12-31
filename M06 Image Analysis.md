@@ -136,3 +136,21 @@ A régiók megőrzik a területet, befoglaló téglalapot, súlypontot, kerület
 - [x] Compound path validálás és szélsőeset-tesztek.
 - [x] M06 → Vector → projekt round-trip → lézeres toolpath E2E.
 - [ ] Felhasználói böngészős teszt és eredeti fotókkal végzett elfogadási teszt – a jelen kérés szerint kihagyva.
+
+## M06.15 – Régiókból közvetlen 3D export (3MF), 2026-12-31
+
+### Implementálva
+- `js/imageAnalysisExtrusionBuilder.js`: a régiókontúrokból (külső gyűrűk és lyukak) közvetlenül, SVG-kerülőút nélkül zárt, extrudált, színhelyes Generic Asset készül. Az érvénytelen topológiájú régiók figyelmeztetéssel kimaradnak.
+- Felület (`js/imageAnalysisUI.js`, `css/layout.css`): „Régiók 3D exportja (3MF)”, 3D vastagság (mm), méretarány (mm/képpont), 3MF szeletelő-festés (Bambu Studio / OrcaSlicer, PrusaSlicer, általános). Kijelölés nélkül minden régió exportálódik.
+- `js/imageSvgExtrusionBuilder.js`: körüljárás-normalizálás és kollineáris pontok szűrése; az ellentétes körüljárású lyuk korábban nyitott hálót adott.
+
+### Automatizáltan tesztelve (helyben)
+- `test:image-analysis` 52/0, `test:svg-extrusion` 6/0.
+
+### Manuálisan ellenőrzendő
+- [ ] A panel és a letöltés böngészőben (asztali és mobil).
+- [ ] Az exportált 3MF Bambu Studio / OrcaSlicer / PrusaSlicer importja, színhatárai és szeletelése (`docs/slicer-and-print-acceptance-checklist.md`).
+- [ ] Eredeti fotókból készült régiók nyomtatási alkalmassága.
+
+### Hatókör
+Ez az M06 saját extrudálási útja; a 3D litofán/dombor generátorok compoundPath-fogyasztása továbbra is külön, nyitott mérföldkő.

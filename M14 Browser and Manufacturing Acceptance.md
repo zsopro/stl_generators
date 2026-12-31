@@ -64,3 +64,8 @@ A `tests/browser/m11-m14-acceptance.spec.js` kiegészült az alábbi valós Chro
 - A portré-részletmérő és a kézi védőmaszk két korábban elbukott regressziós tesztjének gyökérokát javítottuk és új tesztekkel lefedtük.
 - Az M13 Sweep regresszió külön teszteli a furatos, valamint a több külső régiót és önálló furatokat tartalmazó keresztmetszeteket.
 - A 2026-12-29-i CI-futások queued állapotúak; az elfogadási státuszt csak befejezett, sikeres futás után lehet megadni.
+
+## 2026-12-31 – 3MF festés: szeletelős és nyomtatási elfogadás
+
+- A többanyagú 3MF exporthoz (Studio, Export Manager, MAIS, modellbontó, M06) kitöltendő jegyzőkönyv készült: `docs/slicer-and-print-acceptance-checklist.md`. Egyetlen pontja sincs még elvégezve.
+- Helyben blokkolt: `test:browser` és `test:portrait-relief:browser` (`@playwright/test` nem telepíthető, `ERR_MODULE_NOT_FOUND`). Ezek nem tekinthetők sikeresnek.
