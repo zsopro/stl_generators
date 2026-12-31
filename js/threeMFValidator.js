@@ -183,6 +183,27 @@ export async function validateThreeMFBlob(blob) {
     const objectId = item.getAttribute("objectid");
     if (!objectById.has(objectId)) throw new Error("A build egy nem létező objektumra hivatkozik: " + objectId);
   }
+  // Összeillesztett export: egy objektum komponensekként hivatkozhat a többire. A 3MF Core
+  // szerint a hivatkozott objektumnak előbb kell szerepelnie, és a hivatkozás nem lehet körkörös.
+  const definedObjectIds = new Set();
+  let componentCount = 0, assemblyObjectCount = 0;
+  for (const object of objects) {
+    const objectId = object.getAttribute("id");
+    const components = localChildren(object, "components")[0];
+    const hasMesh = localChildren(object, "mesh").length > 0;
+    const references = components ? localChildren(components, "component") : [];
+    if (components && !references.length) throw new Error("Üres komponenslista a 3MF objektumban: " + objectId);
+    if (!hasMesh && !references.length) throw new Error("A 3MF objektum sem hálót, sem komponenst nem tartalmaz: " + objectId);
+    for (const reference of references) {
+      const target = reference.getAttribute("objectid");
+      if (!objectById.has(target)) throw new Error("A 3MF komponens nem létező objektumra hivatkozik: " + target);
+      if (target === objectId) throw new Error("A 3MF komponens önmagára hivatkozik: " + objectId);
+      if (!definedObjectIds.has(target)) throw new Error("A 3MF komponens későbbi objektumra hivatkozik: " + target);
+      componentCount++;
+    }
+    if (references.length) assemblyObjectCount++;
+    definedObjectIds.add(objectId);
+  }
   const materialResources = new Map();
   for (const palette of localChildren(resources, "basematerials")) {
     const id = palette.getAttribute("id");
@@ -279,6 +300,8 @@ export async function validateThreeMFBlob(blob) {
     entryCount: entries.size,
     objectCount: objects.length,
     buildItemCount: buildItems.length,
+    componentCount,
+    assemblyObjectCount,
     vertexCount: totalVertices,
     triangleCount: totalTriangles,
     materialCount: totalMaterials,

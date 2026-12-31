@@ -3,9 +3,10 @@ import { createAssetFromImportedMesh } from "./js/genericAssetAdapters.js";
 import { importMeshInWorker } from "./js/meshImportWorkerClient.js";
 import { createGenericAsset } from "./js/genericAssetCore.js";
 import { ModelSplittingController } from "./model-splitting-studio/core/ModelSplittingController.js";
-import { planJoint, calibrateFit, extractSplitPlanParts, assessPartManufacturability, createExplodedTransforms } from "./model-splitting-studio/core/modelSplittingCore.js";
+import { planJoint, calibrateFit, extractSplitPlanParts, assessPartManufacturability, createExplodedTransforms, createAssemblyAsset } from "./model-splitting-studio/core/modelSplittingCore.js";
 import { exportGenericAssetToSTL } from "./js/stlGenericExporter.js";
 import { exportGenericAssetTo3MF } from "./js/threeMFGenericExporter.js";
+import { validateThreeMFBlob } from "./js/threeMFValidator.js";
 
 const $=id=>document.getElementById(id);
 const viewer=new ThreeViewport($("viewer"));
@@ -29,7 +30,7 @@ function partitionNote(parts){
  return " A színhatárok "+(info.strategy==="cut"?"átmenő belső felülettel":$("inlayDepth").value+" mm mélységű betétként")+" lezárva."+(info.warnings.length?" "+info.warnings.join(" "):"");
 }
 function active(){return !!controller;}
-function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("exportAllStl").disabled=!active()||(!cutResult&&!controller.regions.length);$("exportAll3mf").disabled=!active()||(!cutResult&&!controller.regions.length);$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
+function setEnabled(){for(const id of ["suggest","cutModel","assess","clearSelection","exportAllStl","exportAll3mf","exportAssembly3mf"])$(id).disabled=!active();$("makeRegion").disabled=!active()||!controller.selection.length;$("exportAllStl").disabled=!active()||(!cutResult&&!controller.regions.length);$("exportAll3mf").disabled=!active()||(!cutResult&&!controller.regions.length);$("exportAssembly3mf").disabled=$("exportAll3mf").disabled;$("undo").disabled=!controller?.history.length;$("redo").disabled=!controller?.future.length;}
 function refresh(){
  if(!controller)return;const mesh=controller.activeMesh;
  $("modelInfo").textContent=asset.name+" · "+mesh.positions.length/3+" csúcs · "+mesh.indices.length/3+" háromszög";
@@ -80,8 +81,7 @@ $("explode").addEventListener("input",()=>{
  if(!controller||!controller.regions.length)return;const value=Number($("explode").value);$("explodeValue").textContent=value+"%";if(value===0){viewer.updateGenericAsset(asset);return;}
  try{const parts=currentParts();controller.setExplodedProgress(value);
  const transforms=createExplodedTransforms(parts,value,{distance:24});
- const meshes=parts.map((p,i)=>({...p.asset.meshes[0],id:"exploded-"+i,transform:[1,0,0,0,0,1,0,0,0,0,1,0,...transforms[i].translation,1]}));
- const exploded=createGenericAsset({name:asset.name+" – exploded",source:{type:"exploded-view"},unit:"mm",meshes});viewer.updateGenericAsset(exploded);const note=partitionNote(parts);if(note)status(parts.length+" zárt alkatrész."+note,"ms-good");
+ const exploded=createAssemblyAsset(parts,{name:asset.name+" – exploded",translations:transforms,source:{type:"exploded-view"}});viewer.updateGenericAsset(exploded);const note=partitionNote(parts);if(note)status(parts.length+" zárt alkatrész."+note,"ms-good");
  }catch(error){status("Exploded View hiba: "+error.message,"ms-warning");}
 });
 $("cutModel").addEventListener("click",()=>{
@@ -95,6 +95,19 @@ $("exportAllStl").addEventListener("click",()=>{
 });
 $("exportAll3mf").addEventListener("click",async()=>{
  if(!controller)return;try{let parts;if(cutResult){parts=[{label:"A-fél",number:1,asset:cutResult.positive},{label:"B-fél",number:2,asset:cutResult.negative}];}else{parts=currentParts();}for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}for(const p of parts){const out=await exportGenericAssetTo3MF(p.asset,{filename:sourceName+"_"+p.number+".3mf"});download(out.blob,out.filename);}status("Az ellenőrzött alkatrészek külön 3MF-fájlként letöltődnek."+partitionNote(parts),"ms-good");}catch(e){status(e.message,"ms-warning");}
+});
+$("exportAssembly3mf").addEventListener("click",async()=>{
+ if(!controller)return;
+ try{
+  const parts=currentParts();
+  for(const p of parts){const quality=assessPartManufacturability(p.asset.meshes[0]);if(quality.boundaryEdgeCount||quality.nonManifoldEdgeCount||quality.degenerateFaceCount)throw Error(p.label+" nem zárt, gyártható háló; export megszakítva.");}
+  const out=await exportGenericAssetTo3MF(createAssemblyAsset(parts,{name:asset.name}),{filename:sourceName+"_osszeillesztett.3mf",assembly:true});
+  // Visszaolvasás: hibás csomagot nem adunk ki gyártásra.
+  let checked="";
+  if(typeof DOMParser==="function"){const summary=await validateThreeMFBlob(out.blob);checked=" A visszaolvasott csomag ellenőrizve: "+summary.objectCount+" objektum, "+summary.componentCount+" komponens, "+summary.materialCount+" szín.";}
+  download(out.blob,out.filename);
+  status("Az összeillesztett, többszínű 3MF letöltődik; az alkatrészek egy modellként, helyükön maradnak."+checked+partitionNote(parts),"ms-good");
+ }catch(e){status("Összeillesztett export hiba: "+e.message,"ms-warning");}
 });
 $("planJoint").addEventListener("click",()=>{try{const result=planJoint($("jointType").value,{diameter:Number($("jointDiameter").value),clearance:Number($("jointClearance").value),maleCompensation:Number($("maleCompensation").value),femaleCompensation:Number($("femaleCompensation").value),depth:Number($("jointDepth").value)});jointPlan=result;$("jointResult").textContent=JSON.stringify({...result,geometryGeneration:result.type==="round_pin"?"A következő vágásnál integrált csap és vakfurat készül.":"Ez a kötéstípus jelenleg méretezési tervként érhető el; a vágási geometriába integrálása még nincs implementálva."},null,2);}catch(e){$("jointResult").textContent=e.message;}});
 $("calibrate").addEventListener("click",()=>{try{const nominal=$("nominalSamples").value.split(",").map(Number),measured=$("measuredSamples").value.split(",").map(Number);if(nominal.length!==measured.length)throw Error("A névleges és mért minták száma eltér.");const samples=nominal.map((n,i)=>({nominal:n,measured:measured[i]}));$("calibrationResult").textContent=JSON.stringify(calibrateFit(samples,{printer:$("printerProfile").value,material:$("materialProfile").value}),null,2);}catch(e){$("calibrationResult").textContent=e.message;}});

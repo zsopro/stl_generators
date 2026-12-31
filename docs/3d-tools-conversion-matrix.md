@@ -67,7 +67,7 @@ A `js/conversion/formatRegistry.js` lett a 3D hálóformátumok közös képess�
 | Formátum | Import | Export | Megjegyzés |
 |---|---|---|---|
 | STL | Elérhető | Elérhető | A szabványos STL nem őriz anyag-/UV-/jelenethierarchiát. |
-| 3MF | Elérhető | Elérhető | Szín- és build-adatok támogatottak; textúrák teljes round-tripje korlátozott. |
+| 3MF | Elérhető | Elérhető | Szín- és build-adatok támogatottak; `assembly` opcióval az alkatrészek egyetlen, komponensekből álló összeállításként exportálhatók. Textúrák teljes round-tripje korlátozott. |
 | OBJ | Elérhető | Tervezett | A forrásfájl attribútumai és MTL-erőforrásai fájlonként eltérhetnek. |
 | PLY | Elérhető | Tervezett | Attribútumkiosztás fájlonként változhat. |
 | glTF | Elérhető | Adapter rendelkezésre áll | A jelenet- és animációs adatok teljes round-tripje még nem garantált. |

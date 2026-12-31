@@ -1,4 +1,5 @@
 import test from "node:test";
+import { withTestDomParser } from "./helpers/xmlDomParser.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
@@ -24,31 +25,6 @@ import { assessPortraitRelief, PORTRAIT_RELIEF_PROFILE_ID } from "../portrait-re
 import { PORTRAIT_SCORE_PROFILE, validatePortraitScoreProfile } from "../portrait-relief-studio/core/portraitQualityScoringProfile.js";
 
 
-class TestXmlNode {
-  constructor(name,attributes={}){this.nodeName=name;this.localName=name.split(":").pop();this.attributes=attributes;this.children=[];}
-  getAttribute(name){return Object.prototype.hasOwnProperty.call(this.attributes,name)?this.attributes[name]:null;}
-}
-class TestDOMParser {
-  parseFromString(source){
-    const stack=[],document={documentElement:null,querySelector:()=>null};
-    for(const match of source.matchAll(/<([^>]+)>/g)){
-      const token=match[1].trim();
-      if(token.startsWith("?")||token.startsWith("!"))continue;
-      if(token.startsWith("/")){stack.pop();continue;}
-      const selfClosing=token.endsWith("/");
-      const body=selfClosing?token.slice(0,-1).trim():token;
-      const name=(body.match(/^([^\s]+)/)||[])[1];
-      if(!name)continue;
-      const attributes={};
-      for(const attr of body.slice(name.length).matchAll(/([^\s=]+)="([^"]*)"/g))attributes[attr[1]]=attr[2];
-      const node=new TestXmlNode(name,attributes);
-      if(stack.length)stack[stack.length-1].children.push(node);
-      else if(!document.documentElement)document.documentElement=node;
-      if(!selfClosing)stack.push(node);
-    }
-    return document;
-  }
-}
 
 function fixture(width=2,height=2) {
   const data=new Uint8ClampedArray(width*height*4);
@@ -611,18 +587,13 @@ test("M8 exports separate relief and frame meshes to a 3MF package",async()=>{
   assert.match(modelXml,/<vertices>[\s\\S]*<vertex /);
   assert.match(modelXml,/<triangles>[\s\\S]*<triangle /);
   assert.equal((modelXml.match(/<triangle /g)||[]).length,result.metadata.triangleCount);
-  const previousParser=Object.getOwnPropertyDescriptor(globalThis,"DOMParser");
-  Object.defineProperty(globalThis,"DOMParser",{value:TestDOMParser,configurable:true,writable:true});
-  try{
+  await withTestDomParser(async()=>{
     const report=await validateThreeMFBlob(result.blob);
     assert.equal(report.valid,true);
     assert.equal(report.manifold,true);
     assert.equal(report.triangleCount,result.metadata.triangleCount);
     assert.equal(report.materialCount,result.metadata.materialCount);
-  }finally{
-    if(previousParser)Object.defineProperty(globalThis,"DOMParser",previousParser);
-    else delete globalThis.DOMParser;
-  }
+  });
 });
 
 

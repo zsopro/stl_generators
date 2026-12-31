@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createGenericAssetFromMesh} from "../js/genericAssetCore.js";
 import * as core from "../model-splitting-studio/core/modelSplittingCore.js";
+import {exportGenericAssetTo3MF} from "../js/threeMFGenericExporter.js";
+import {validateThreeMFBlob} from "../js/threeMFValidator.js";
+import {withTestDomParser} from "./helpers/xmlDomParser.js";
 
 function quadMesh(){
  return {id:"quad",positions:[0,0,0,1,0,0,1,1,0,0,1,0],indices:[0,1,2,0,2,3],triangleMaterials:[0,1],materials:[{name:"red",color:"#ff0000"},{name:"blue",color:"#0000ff"}]};
@@ -147,4 +150,44 @@ test("plane cap triangulation preserves an inner void contour",()=>{
  assert.equal(r.watertight,true);
  assert.equal(core.assessPartManufacturability(r.positive.meshes[0]).boundaryEdgeCount,0);
  assert.equal(core.assessPartManufacturability(r.negative.meshes[0]).boundaryEdgeCount,0);
+});
+
+test("assembly asset keeps each part as its own mesh and applies exploded translations",()=>{
+ const parts=[{id:"a",number:1,label:"Piros",direction:[-1,0,0],asset:core.extractFaceSubmesh(quadMesh(),[0],"Piros")},
+              {id:"b",number:2,label:"Kék",direction:[1,0,0],asset:core.extractFaceSubmesh(quadMesh(),[1],"Kék")}];
+ const placed=core.createAssemblyAsset(parts,{name:"Teljes"});
+ assert.equal(placed.meshes.length,2);
+ assert.deepEqual(placed.meshes.map(m=>m.name),["Piros","Kék"]);
+ assert.equal(placed.meshes[0].transform,null);
+ const exploded=core.createAssemblyAsset(parts,{translations:core.createExplodedTransforms(parts,100,{distance:10})});
+ assert.deepEqual(Array.from(exploded.meshes[0].transform).slice(12),[-10,0,0,1]);
+ assert.deepEqual(Array.from(exploded.meshes[0].positions),Array.from(placed.meshes[0].positions));
+ assert.throws(()=>core.createAssemblyAsset(parts,{translations:[[0,0,0]]}),/pontosan egy eltolás/);
+ assert.throws(()=>core.createAssemblyAsset([]),/legalább egy alkatrész/);
+});
+
+test("color split exports as one assembled, multi-color 3MF with closed component parts",async()=>{
+ const mesh={id:"bar",positions:[],indices:[],triangleMaterials:[],materials:[{name:"Piros",color:"#ff0000"},{name:"Kék",color:"#0000ff"}]};
+ const ring=[[0,0],[4,0],[4,4],[0,4]];
+ const level=z=>ring.map(([x,y])=>[x,y,z]);
+ const points=[...level(0),...level(4),...level(8)];
+ for(const p of points){mesh.indices.push(mesh.positions.length/3);mesh.positions.push(...p);}
+ mesh.indices.length=0;
+ const face=(ids,material)=>{for(const id of ids){mesh.indices.push(id);}mesh.triangleMaterials.push(material);};
+ for(const [base,material] of [[0,0],[4,1]])for(let i=0;i<4;i++){const n=(i+1)%4;
+  face([base+i,base+n,base+4+n],material);face([base+i,base+4+n,base+4+i],material);}
+ face([0,2,1],0);face([0,3,2],0);face([8,9,10],1);face([8,10,11],1);
+ const asset=createGenericAssetFromMesh(mesh);
+ const parts=core.extractSplitPlanParts(asset,core.buildSplitPlan(asset,{mode:"color"}));
+ assert.equal(parts.length,2);
+ assert.ok(parts.every(part=>part.manufacturing.closed));
+ const result=await exportGenericAssetTo3MF(core.createAssemblyAsset(parts,{name:"Kétszínű oszlop"}),{assembly:true});
+ assert.equal(result.metadata.assembly.componentCount,2);
+ await withTestDomParser(async()=>{
+  const report=await validateThreeMFBlob(result.blob);
+  assert.equal(report.valid,true);
+  assert.equal(report.buildItemCount,1);
+  assert.equal(report.componentCount,2);
+  assert.equal(report.materialCount,2);
+ });
 });

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import fs from "node:fs/promises";
 
 
 function crc32(bytes) {
@@ -120,4 +121,21 @@ test("connected two-color shell exports as closed color solids", async ({ page }
   await page.locator("#explode").fill("50");
   await expect(page.locator("#status")).toContainText("2 zárt alkatrész");
   await expect(page.locator("#status")).toContainText("mélységű betétként");
+});
+
+test("assembled multi-color 3MF is validated on read-back and keeps the parts in one build item", async ({ page }) => {
+  await page.goto("/model-splitting-studio.html?mode=color");
+  await page.locator("#modelFile").setInputFiles({name:"two-color.3mf",mimeType:"model/3mf",buffer:twoColorCube3mf()});
+  await expect(page.locator("#status")).toContainText("Import sikeres",{timeout:30000});
+  await page.locator("#suggest").click();
+  await expect(page.locator("#regions .ms-region")).toHaveCount(2);
+  const download=page.waitForEvent("download");
+  await page.locator("#exportAssembly3mf").click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe("two-color_osszeillesztett.3mf");
+  await expect(page.locator("#status")).toContainText("visszaolvasott csomag ellenőrizve");
+  await expect(page.locator("#status")).toContainText("2 komponens");
+  const raw=(await fs.readFile(await file.path())).toString("latin1");
+  expect(raw).toContain("<component objectid=");
+  expect((raw.match(/<item objectid=/g)||[]).length).toBe(1);
 });

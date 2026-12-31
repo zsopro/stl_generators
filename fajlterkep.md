@@ -53,7 +53,7 @@
 - js/meshRepair.js – Konzervatív hálójavítás; degenerált/duplikált lapok eltávolítása, korlátozott síkbeli nyíláslezárás, vertex-attribútumok és háromszög-anyagindexek megőrzése.
 - js/stlExporter.js – Bináris STL-export a szilárdtest-háló alapján.
 - js/threeMFExporter.js – 3MF csomag és szín-/anyag-hozzárendelések előállítása; letöltés előtt meghívja a csomagvalidátort.
-- js/threeMFValidator.js – A ZIP-bejegyzések, CRC32 értékek, kötelező XML-fájlok, hálóindexek és anyagpaletta-hivatkozások böngészőoldali ellenőrzése.
+- js/threeMFValidator.js – A ZIP-bejegyzések, CRC32 értékek, kötelező XML-fájlok, hálóindexek, anyagpaletta- és komponenshivatkozások böngészőoldali ellenőrzése.
 - js/buildPreview3DMesh.js, js/draw3DMeshToCanvas.js, js/computeLitLighting.js, js/renderActive3D.js, js/renderCoinPreviews.js, js/renderLitPreviews.js – 3D/2D előnézet- és megvilágítási segédmodulok.
 
 ## JavaScript – UI és műveleti segédek
@@ -429,7 +429,7 @@ Minden létrehozás, törlés, átnevezés vagy áthelyezés után frissítendő
 - `tests/export-packaging.test.js` – generikus STL, formátumlista és ZIP-csomagolás tesztje.
 - `package.json`, `.github/workflows/3d-generator-regression.yml` – az új teszt és modulok CI-integrációja.
 
-- `js/threeMFGenericExporter.js` – Generic Asset többmesh-es 3MF Core exportja, mm koordinátákkal és anyagszínekkel.
+- `js/threeMFGenericExporter.js` – Generic Asset többmesh-es 3MF Core exportja, mm koordinátákkal és anyagszínekkel; `assembly` opcióval egyetlen, komponensekből álló összeállításként.
 
 ## Lézeres gyors képelőkészítő – varázsló első implementáció
 - laser-image-wizard.html – önálló, mobilbarát, négy lépéses képelőkészítő felület: képimport, felhasználási mód, gép-/anyagadatok és finomhangolás, eredmény/PNG-export.
@@ -814,6 +814,7 @@ A katalógus képernyőképeit nem helyettesítjük kitalált programfotókkal: 
 - `model-splitting-studio.html` / `model-splitting-studio.js`: két külön Háló-kategóriás belépési mód közös munkafelülettel.
 - `model-splitting-studio/core/modelSplittingCore.js`: determinisztikus topológia, régiónövesztés, geometriai/szín szerinti régiók, manuális kijelölés, vágásisík-klippelés, kötésterv, kalibráció, exploded transzform, alkatrészkinyerés és assembly manifest.
 - `js/meshLoopCaps.js`: közös kontúrkövetés és hézagmentes kontúrháromszögelés.
+- `tests/helpers/xmlDomParser.js`: közös teszt-DOMParser a 3MF/XML validátorok Node-tesztjeihez.
 - `js/regionSolidPartition.js`: közös, régióhatár menti zárt térfogati felosztás (átmenő vágás / betét).
 - `tests/region-solid-partition.test.js`: a térfogati felosztás tesztjei.
 - `model-splitting-studio/core/ModelSplittingController.js`: közös módvezérlés, brush, Undo/Redo, alkatrész- és összeállítási műveletek.

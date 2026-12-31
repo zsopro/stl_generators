@@ -134,3 +134,12 @@ A CI-ben igazolt tesztelhetőségi hiba miatt a generikus mesh adapterek külön
 - `quality_assessment_engine/adapters/meshSelfIntersectionAdapter.js`: `findFocusedIntersections()` az újonnan generált lapokhoz.
 - `model-splitting-studio/core/modelSplittingCore.js`: `extractSplitPlanParts()` nyitott színrégiónál a közös felosztót hívja.
 - `tests/region-solid-partition.test.js`: geometriai, hibaági és színmegőrzési tesztek.
+
+
+## Összeillesztett, többszínű 3MF
+
+- `js/threeMFGenericExporter.js` (közös): `assembly` opció – a hálók 3MF komponensként egyetlen build itembe kerülnek.
+- `js/threeMFValidator.js` (közös): komponenshivatkozások ellenőrzése és számlálása.
+- `model-splitting-studio/core/modelSplittingCore.js`: `createAssemblyAsset()` – alkatrészekből egyetlen Generic Asset; a széthúzott nézet és az összeillesztett export közös alapja.
+- `model-splitting-studio.js`: „Összeillesztett 3MF (egy fájl)” gomb, letöltés előtti visszaolvasó ellenőrzéssel.
+- `tests/helpers/xmlDomParser.js` (közös teszt-segéd): minimális DOMParser a böngészőre írt validátorok Node-tesztjeihez.

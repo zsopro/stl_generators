@@ -323,6 +323,27 @@ export function extractSplitPlanParts(asset,plan) {
   return parts;
 }
 
+/**
+ * Egyetlen Generic Asset az alkatrészekből, alkatrészenként külön hálóval.
+ * Közös alap a széthúzott nézethez és az összeillesztett 3MF exporthoz; a geometria
+ * változatlan, az eltolás csak transzformációként kerül rá.
+ * @param translations alkatrészenkénti [x,y,z] eltolás vagy {translation} rekord
+ */
+export function createAssemblyAsset(parts,{name="Assembly",translations=null,source={type:"model-splitting-assembly"}}={}) {
+  if(!parts?.length)throw new Error("Az összeállításhoz legalább egy alkatrész szükséges.");
+  if(translations&&translations.length!==parts.length)throw new Error("Minden alkatrészhez pontosan egy eltolás tartozhat.");
+  const meshes=parts.map((part,index)=>{
+    const mesh=part.asset?.meshes?.[0];
+    if(!mesh)throw new Error("A(z) "+(part.label||part.id||index+1)+" alkatrész nem tartalmaz exportálható hálót.");
+    const move=translations?.[index]?.translation??translations?.[index]??null;
+    if(move&&(move.length!==3||!move.every(Number.isFinite)))throw new RangeError("Az alkatrész eltolása három véges mm érték legyen.");
+    const base=mesh.transform?Array.from(mesh.transform,Number):[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+    const transform=move?base.map((v,i)=>i>=12&&i<15?v+move[i-12]:v):mesh.transform?base:null;
+    return {...mesh,id:"part-"+(part.number??index+1),name:part.label||mesh.name||("Part "+(index+1)),transform};
+  });
+  return createGenericAsset({name,source,unit:"mm",meshes});
+}
+
 export function createAssemblyManifest(sourceAsset,parts,joints=[]) {
   validateGenericAsset(sourceAsset);
   const ids=new Set();

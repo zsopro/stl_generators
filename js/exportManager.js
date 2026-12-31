@@ -16,7 +16,7 @@ const FORMAT_DEFINITIONS = [
   { id: "stl", label: "STL", family: "mesh", extensions: ["stl"], capabilities: ["geometry"], status: "planned", limitations: ["No color, material, or scene hierarchy support."] },
   { id: "obj", label: "OBJ", family: "mesh", extensions: ["obj"], capabilities: ["geometry", "normals", "uv", "materials", "textures"], status: "planned", limitations: ["Keep the MTL and texture files next to the OBJ file."] },
   { id: "ply", label: "PLY", family: "mesh", extensions: ["ply"], capabilities: ["geometry", "normals", "vertex-color"], status: "planned", limitations: ["Texture maps and scene hierarchy are not represented."] },
-  { id: "3mf", label: "3MF", family: "manufacturing", extensions: ["3mf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
+  { id: "3mf", label: "3MF", family: "manufacturing", extensions: ["3mf"], capabilities: ["geometry", "units", "materials", "colors", "assembly"], status: "planned", limitations: [] },
   { id: "amf", label: "AMF", family: "manufacturing", extensions: ["amf"], capabilities: ["geometry", "units", "materials", "colors"], status: "planned", limitations: [] },
   { id: "gltf", label: "glTF", family: "scene", extensions: ["gltf"], capabilities: ["geometry", "normals", "uv", "uv2", "materials", "textures", "scene"], status: "planned", limitations: [] },
   { id: "glb", label: "GLB", family: "scene", extensions: ["glb"], capabilities: ["geometry", "normals", "uv", "uv2", "materials", "textures", "scene"], status: "planned", limitations: [] },

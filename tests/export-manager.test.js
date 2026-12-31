@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGenericAsset } from "../js/genericAssetCore.js";
+import { packageFilesAsZip } from "../js/zipPackager.js";
+import { validateThreeMFBlob } from "../js/threeMFValidator.js";
+import { withTestDomParser } from "./helpers/xmlDomParser.js";
 import { exportGenericAssetTo3MF } from "../js/threeMFGenericExporter.js";
 import { exportGenericAsset, getExportCapabilities, getExportFormat, listExportFormats, planExport, registerExporter, unregisterExporter } from "../js/exportManager.js";
 
@@ -164,10 +167,73 @@ test("generic 3MF keeps overlapping multi-material meshes as separate objects",a
  ]});
  const result=await exportGenericAssetTo3MF(asset);
  assert.equal(result.blob.type,"model/3mf");
- assert.deepEqual(result.metadata,{meshCount:2,objectCount:2,vertexCount:16,triangleCount:24,materialCount:2,coordinateUnit:"mm"});
+ assert.deepEqual(result.metadata,{meshCount:2,objectCount:2,partObjectCount:2,vertexCount:16,triangleCount:24,materialCount:2,coordinateUnit:"mm",assembly:null});
 });
 test("generic 3MF rejects invalid triangle indices",async()=>{
  const asset=sampleAsset();
  asset.meshes[0].indices[0]=99;
  await assert.rejects(()=>exportGenericAssetTo3MF(asset),/érvénytelen index/i);
+});
+
+/** Két, egymás mellé helyezett zárt tetraéder, alkatrészenként saját színnel. */
+function twoPartAsset() {
+  const mesh=(offset,color)=>({
+    positions:[0,0,0, 1,0,0, 0,1,0, 0,0,1].flatMap((value,index)=>index%3===0?[]:[]).length?[]:[0+offset,0,0, 1+offset,0,0, 0+offset,1,0, 0+offset,0,1],
+    indices:[0,2,1, 0,1,3, 0,3,2, 1,2,3],
+    materials:[{name:color,color}],triangleMaterials:[0,0,0,0]
+  });
+  return createGenericAsset({id:"two-part",name:"Két alkatrész",meshes:[
+    {id:"part-1",name:"Piros fél",...mesh(0,"#ff0000")},
+    {id:"part-2",name:"Kék fél",...mesh(3,"#0000ff")}
+  ]});
+}
+async function modelXmlOf(result) {
+  return new TextDecoder().decode(new Uint8Array(await result.blob.arrayBuffer())).match(/<model[\s\S]*<\/model>/)[0];
+}
+
+test("3MF assembly export emits one build item whose components reference the part objects", async () => {
+  const result=await exportGenericAssetTo3MF(twoPartAsset(),{assembly:true});
+  const xml=await modelXmlOf(result);
+  assert.equal((xml.match(/<item /g)||[]).length,1);
+  assert.match(xml,/<object id="5" name="Két alkatrész" type="model"><components><component objectid="3"\/><component objectid="4"\/><\/components><\/object><\/resources><build><item objectid="5"\/>/);
+  assert.ok(xml.indexOf('<object id="4"')<xml.indexOf('<components>'),"a komponenseket a hivatkozott objektumok után kell kiírni");
+  assert.equal(result.metadata.assembly.componentCount,2);
+  assert.equal(result.metadata.partObjectCount,2);
+  await withTestDomParser(async()=>{
+    const report=await validateThreeMFBlob(result.blob);
+    assert.equal(report.valid,true);
+    assert.equal(report.buildItemCount,1);
+    assert.equal(report.componentCount,2);
+    assert.equal(report.assemblyObjectCount,1);
+    assert.equal(report.materialCount,2);
+    assert.equal(report.triangleCount,8);
+  });
+});
+
+test("3MF export keeps separate build items and no components by default", async () => {
+  const result=await exportGenericAssetTo3MF(twoPartAsset());
+  const xml=await modelXmlOf(result);
+  assert.equal((xml.match(/<item /g)||[]).length,2);
+  assert.doesNotMatch(xml,/<component/);
+  assert.equal(result.metadata.assembly,null);
+  await withTestDomParser(async()=>{
+    const report=await validateThreeMFBlob(result.blob);
+    assert.equal(report.componentCount,0);
+    assert.equal(report.assemblyObjectCount,0);
+  });
+});
+
+test("3MF validator rejects broken component references", async () => {
+  const pack=async objects=>(await packageFilesAsZip([
+    {filename:"[Content_Types].xml",content:'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
+    {filename:"_rels/.rels",content:'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {filename:"3D/3dmodel.model",content:'<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'+objects+'</resources><build><item objectid="1"/></build></model>'}
+  ],{filename:"broken.3mf"})).blob;
+  const tetra='<object id="2" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/><vertex x="0" y="0" z="1"/></vertices><triangles><triangle v1="0" v2="2" v3="1"/><triangle v1="0" v2="1" v3="3"/><triangle v1="0" v2="3" v3="2"/><triangle v1="1" v2="2" v3="3"/></triangles></mesh></object>';
+  await withTestDomParser(async()=>{
+    await assert.rejects(validateThreeMFBlob(await pack('<object id="1" type="model"><components><component objectid="2"/></components></object>'+tetra)),/későbbi objektumra hivatkozik/);
+    await assert.rejects(validateThreeMFBlob(await pack(tetra+'<object id="1" type="model"><components><component objectid="9"/></components></object>')),/nem létező objektumra hivatkozik/);
+    await assert.rejects(validateThreeMFBlob(await pack(tetra+'<object id="1" type="model"><components><component objectid="1"/></components></object>')),/önmagára hivatkozik/);
+    await assert.rejects(validateThreeMFBlob(await pack(tetra+'<object id="1" type="model"/>')),/sem hálót, sem komponenst/);
+  });
 });

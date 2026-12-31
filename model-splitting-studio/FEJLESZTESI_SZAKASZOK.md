@@ -261,3 +261,14 @@ A fenti jelölés szándékosan különbözteti meg a működő algoritmusokat a
 - **Közös kód:** `js/meshLoopCaps.js` (a síkvágásból kiemelve, a síkvágás is ezt használja), `js/regionSolidPartition.js`, `validateClosedTriangleMesh()`, a QAE önmetszés-adapter új `findFocusedIntersections()` függvénye.
 - **Mellékjavítások:** az earcut elfajult vagy kihagyott kontúrpontjainak kezelése; `-0.00000` és `0.00000` azonos csúcs a zártságvizsgálatban; a széthúzott nézet hiányos (15 elemű) transzformációs mátrixa.
 - **Korlátok:** az egyetlen csúcsban érintkező azonos színű foltok és a részletekhez képest túl nagy mélység hibaüzenettel leáll. Belső üregnél csak a betét használható, egyetlen külső testtel. A szín a háromszögekhez kötött: textúrán belüli színhatárt nem követ. A kivont testek UV-t és csúcsnormált nem visznek tovább. Szeletelős és nyomtatási elfogadás még nem történt.
+
+
+### F11 – összeillesztett, többszínű 3MF export (2026-12-31)
+
+- A bontott alkatrészek egyetlen 3MF-fájlba is exportálhatók: a közös `exportGenericAssetTo3MF()` új `assembly` opciója a hálókat 3MF Core komponensekként egyetlen build itembe fűzi. A szeletelő így egy modellt tölt be, amelynek alkatrészei egymáshoz képest helyükön maradnak, és mindegyik megtartja a saját színét.
+- A komponenseket tartalmazó objektum a hivatkozott objektumok után kerül kiírásra, ahogy a 3MF Core megköveteli.
+- A letöltés előtt a csomag visszaolvasásra kerül a meglévő `validateThreeMFBlob()` ellenőrzővel; hibás csomag nem tölthető le. Az ellenőrző mostantól a komponenshivatkozásokat is vizsgálja (létező, korábban definiált, nem önmagára mutató objektum; háló vagy komponens nélküli objektum tiltása), és `componentCount`/`assemblyObjectCount` értéket is ad vissza.
+- A korábbi, alkatrészenként külön fájlt adó STL/3MF export változatlan marad; az alapértelmezett 3MF viselkedés (hálónként külön build item) sem változott.
+- Közös kód: `createAssemblyAsset()` a bontómagban egyetlen Generic Assetbe fűzi az alkatrészeket, és ugyanezt használja a széthúzott nézet is (a korábbi, hiányos mátrixot építő UI-kód helyett).
+- Teszt: `tests/export-manager.test.js` (komponensszerkezet, alapértelmezett viselkedés, hibás komponenshivatkozások), `tests/model-splitting-core.test.js` (összeállítás-asset és színbontás → összeillesztett 3MF visszaolvasással), `tests/browser/model-splitting-acceptance.spec.js` (letöltés és ellenőrzés a felületen). A Node-tesztek a közös `tests/helpers/xmlDomParser.js` segédmodult használják, amely a portré-stúdió tesztjéből lett kiemelve.
+- **Korlát:** a szeletelős elfogadás továbbra is hátravan; a 3MF nem tartalmaz gyártói (Bambu/Orca) specifikus beállításokat, csak szabványos Core komponenseket és alapanyagszíneket.
