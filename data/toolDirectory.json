@@ -335,7 +335,7 @@
         {
           "id": "convert-3d-batch",
           "label": "3D fájlkonvertáló",
-          "desc": "Kötegelt 3D konverzió a regiszterben ténylegesen támogatott STL, 3MF, OBJ, PLY, glTF/GLB és AMF útvonalakon; a kimenet képessége és vesztesége formátumonként ellenőrzött.",
+          "desc": "Kötegelt 3D konverzió a regiszterben ténylegesen támogatott STL, 3MF, OBJ, PLY, glTF/GLB útvonalakon; AMF import támogatott, AMF export még nincs. A konverzió a formátumonkénti attribútumvesztést jelzi.",
           "status": "live",
           "href": "batch-converter.html",
           "group": "3D fájlkonverzió"
