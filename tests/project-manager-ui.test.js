@@ -82,3 +82,12 @@ test("profile trigger retains chevron without the Fiók label",async()=>{
 });
 
 test("opening mobile settings resets a previously zoomed viewport",async()=>{const js=await read("../js/projectManagerPage.js");assert.match(js,/function resetMobileViewportZoom\(\)/);assert.match(js,/maximum-scale=1/);assert.match(js,/requestAnimationFrame\(\(\)=>\{viewport\.content=original;\}\)/);assert.match(js,/function openSettingsCenter\(\)\{resetMobileViewportZoom\(\)/);});
+
+test("project manager does not misroute unsupported project types or advertise fake version history",async()=>{
+ const js=await read("../js/projectManagerPage.js");
+ assert.match(js,/Ehhez a projekttípushoz még nincs bekötve/);
+ assert.match(js,/p.mode==="emboss"?"emboss":p.mode==="lithophane"?"lithophane":null/);
+ assert.doesNotMatch(js,/p.mode==="emboss"?"emboss":"lithophane"/);
+ assert.match(js,/Verziótörténet – előkészítés/);
+ assert.doesNotMatch(js,/Verziók (1)/);
+});
