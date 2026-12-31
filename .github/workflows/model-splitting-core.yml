@@ -45,6 +45,6 @@ jobs:
         with:
           node-version: 22
       - name: Install project dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run deterministic splitting core tests
         run: npm run test:model-splitting

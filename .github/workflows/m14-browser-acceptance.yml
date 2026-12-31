@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Install project and browser test dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real browser acceptance

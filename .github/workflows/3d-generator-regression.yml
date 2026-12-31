@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - name: Install pinned geometry dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run Parametric 3D Studio regression tests
         run: npm run test:parametric
       - name: Run generator regression tests
