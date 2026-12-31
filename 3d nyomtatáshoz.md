@@ -101,7 +101,7 @@ Az eredeti bemeneti fájl változatlan marad. A javítás nem lehet észrevétle
 | OBJ | Megvalósított | Közös háló | Geometria, UV, normál és anyagcsoport-nevek; külső MTL/textúra külön kezelendő |
 | PLY | Megvalósított | Közös háló | ASCII és bináris little/big endian; XYZ és RGB alaptámogatás |
 | glTF / GLB | Megvalósított adapter | Közös háló | Jelenet geometriája, transzformációk és alapanyagok; animáció/csontozás/textúra-visszaírás nem része a háló-javító adatmodellnek |
-| AMF | Tervezett | — | Következő adapterek egyikeként |
+| AMF | Megvalósított | Közös háló | Sima és ZIP-es fájl; egység, térfogatok, konstellációk, anyagok és színek. Ívelt háromszög síkként, textúra és képletes szín nélkül. Export tervezett |
 | STEP / IGES | Tervezett | Tesszellálás után | CAD B-rep konverzió szükséges; nem közvetlen háromszögháló-import |
 | FBX / USD / USDZ | Tervezett | Adapter/tesszellálás után | Jelenet- és anyagkezelési különbségek miatt külön adapter |
 
@@ -115,8 +115,10 @@ A javító pipeline-nak a geometriai topológia módosításakor is összehangol
 
 - [MEGVALÓSÍTOTT, CI REGRESSZIÓTESZTTEL ELLENŐRZÖTT] Adapteralapú STL/3MF/OBJ/PLY/glTF/GLB importútvonal; közös fájlméret- és hálóméret-korlátokkal.
 - [MEGVALÓSÍTOTT, CI REGRESSZIÓTESZTTEL ELLENŐRZÖTT] Javításkor a vertex színek, UV-k, normálok és háromszög-anyagindexek megőrzése.
-- [KÖVETKEZŐ] AMF importadapter és teljes round-trip tesztkészlet.
-- [KÖVETKEZŐ] Javítás utáni visszaolvasás minden támogatott exportformátumnál.
+- [MEGVALÓSÍTOTT, HELYI TESZTTEL ELLENŐRZÖTT – 2026-12-30] AMF importadapter: `js/amfImporter.js`, `tests/amf-import.test.js`.
+- [MEGVALÓSÍTOTT, HELYI TESZTTEL ELLENŐRZÖTT – 2026-12-30] Visszaolvasás STL/3MF/OBJ/PLY/glTF/GLB exportnál: `js/exportReadback.js`, `tests/export-readback.test.js`. Geometriai eltérés blokkolja a letöltést, színeltérés figyelmeztet. A glTF/GLB ellenőrző szintetikus fájlokkal tesztelt; a valódi Three.js GLTFExporter böngészős próbája még hátravan.
+- [NYITOTT HIBA] 3MF import: a 12 elemű transzformáció forgatási része transzponáltan érvényesül, nem mm egységnél pedig az eltolás nincs átváltva (`transformPoint`, `composeTransform`, `toMatrix4` a `js/meshImport.js`-ben).
+- [KÖVETKEZŐ] AMF exportadapter.
 - [KÖVETKEZŐ] Nagy hálókhoz Web Worker-alapú javítás és megszakítható folyamat.
 - [KÉSŐBB] STEP/IGES tesszellálási szolgáltatás és CAD-specifikus ellenőrzés.
 

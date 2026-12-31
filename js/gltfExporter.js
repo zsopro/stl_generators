@@ -2,14 +2,13 @@
  * Three.js GLTFExporter adapter for Generic Assets.
  * The module is dependency-injected so the core export pipeline remains Node-testable.
  */
+import { normalizeHexColor } from "./hexColor.js";
 function safeName(value, fallback = "asset") {
   return String(value || fallback).replace(/[^a-zA-Z0-9_.-]+/g, "_") || fallback;
 }
 
 function makeMaterial(THREE, source = {}) {
-  const color = /^#?[0-9a-f]{6}$/i.test(String(source.color || ""))
-    ? `#${String(source.color).replace(/^#/, "")}`
-    : "#cccccc";
+  const color = normalizeHexColor(source.color, "#CCCCCC");
   const opacity = Number.isFinite(Number(source.opacity)) ? Math.max(0, Math.min(1, Number(source.opacity))) : 1;
   return new THREE.MeshStandardMaterial({
     name: String(source.name || "Material"),

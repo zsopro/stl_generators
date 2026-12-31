@@ -1,6 +1,7 @@
 /** Shared Export Manager UI. Legacy manufacturing exporters remain available on the classic studio. */
 import { downloadBlob } from "./core/downloadBlob.js";
-import { listExportFormats, planExport, exportGenericAsset, registerThreeGltfExporters } from "./exportManager.js";
+import { listExportFormats, planExport, registerThreeGltfExporters } from "./exportManager.js";
+import { exportVerifiedAsset, verifyExportReadback } from "./exportReadback.js";
 import { startOperation } from "./operationFeedback.js";
 import { packageFilesAsZip } from "./zipPackager.js";
 
@@ -124,7 +125,11 @@ export class ExportManagerUI {
       } else {
         const asset=await this.resolveAsset();
         operation.update({detail:`${id.toUpperCase()} exportáló futtatása és az eredmény ellenőrzése.`});
-        result=await exportGenericAsset(asset,id,{filename:`${base}.${id}`,encoding:document.getElementById("plyEncodingSelect")?.value||"binary",binary:true});
+        result=await exportVerifiedAsset(asset,id,{filename:`${base}.${id}`,encoding:document.getElementById("plyEncodingSelect")?.value||"binary",binary:true});
+      }
+      if(!result.readback){
+        const {buildStudioMesh}=await import("./studioCore.js");
+        result.readback=await verifyExportReadback(result,id,[buildStudioMesh(model)],{compareColors:false});
       }
       operation.update({title:"Export elkészült",detail:"A letöltési csomag előkészítése."});
       const companions=result.companionFiles||[];
@@ -133,7 +138,7 @@ export class ExportManagerUI {
         downloadBlob(packaged.blob,packaged.filename);
       } else downloadBlob(result.blob,result.filename||`${base}.${id}`);
       operation.complete({title:"Export elkészült",detail:companions.length?"A ZIP-csomag letöltése elindult.":"A böngésző letöltése elindult."});
-      this.showInlineMessage(`Sikeres export: ${companions.length?`${base}_export.zip`:result.filename||id.toUpperCase()}.`);
+      this.showInlineMessage(`Sikeres export: ${companions.length?`${base}_export.zip`:result.filename||id.toUpperCase()}. ${[result.readback.status==="skipped"?"":"A fájl visszaolvasva, a geometria egyezik.",...result.readback.warnings].filter(Boolean).join(" ")}`);
     } catch(error) {
       console.error("Export Manager error:",error);operation.fail(error,{title:"Az exportálás nem sikerült"});
       this.showInlineMessage(error?.message||"Ismeretlen exporthiba.",true);

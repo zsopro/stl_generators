@@ -337,7 +337,7 @@
         {
           "id": "convert-3d-batch",
           "label": "Kötegelt 3D konvertáló",
-          "desc": "Több STL, 3MF, OBJ, PLY, glTF vagy GLB modell kötegelt importja és konvertálása támogatott exportformátumokba, folyamatjelzéssel és attribútumvesztési jelentéssel.",
+          "desc": "Több STL, 3MF, OBJ, PLY, AMF, glTF vagy GLB modell kötegelt importja és konvertálása támogatott exportformátumokba, folyamatjelzéssel és attribútumvesztési jelentéssel.",
           "status": "live",
           "href": "batch-converter.html",
           "group": "3D fájlkonverzió"

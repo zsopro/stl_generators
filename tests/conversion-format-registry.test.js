@@ -17,7 +17,7 @@ test("mesh format registry exposes stable unique format identifiers", () => {
 
 test("current import support matches the existing browser adapters", () => {
   const available = listAvailableMeshImportFormats().map((format) => format.id).sort();
-  assert.deepEqual(available, ["3mf", "glb", "gltf", "obj", "ply", "stl"]);
+  assert.deepEqual(available, ["3mf", "amf", "glb", "gltf", "obj", "ply", "stl"]);
   for (const id of available) assert.equal(MESH_FORMAT_INFO[id].status, "available");
 });
 

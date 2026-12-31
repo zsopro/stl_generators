@@ -49,10 +49,11 @@ export const MESH_FORMAT_INFO = Object.freeze({
     limitations: ["skinned-animation-roundtrip-not-guaranteed"]
   }),
   amf: Object.freeze({
-    label: "AMF", status: "planned", family: "manufacturing",
-    readStatus: "planned", writeStatus: "planned",
-    readAdapter: null, writeAdapter: null,
-    preserves: [], limitations: ["adapter-not-implemented"]
+    label: "AMF", status: "available", family: "manufacturing",
+    readStatus: "available", writeStatus: "planned",
+    readAdapter: "amf-importer", writeAdapter: null,
+    preserves: ["triangle-geometry", "base-material-colors", "build-items", "mesh-hierarchy", "transforms"],
+    limitations: ["export-adapter-not-implemented", "curved-triangles-are-flattened", "textures-are-ignored"]
   }),
   step: Object.freeze({
     label: "STEP", status: "planned", family: "cad",
@@ -88,8 +89,12 @@ export function detectMeshFormatFromContent(input, fileName = "", totalLength = 
   const lower = ascii.toLowerCase();
   if (bytes.length >= 4 && bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46) return "glb";
   if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
-    return lower.includes("3d/3dmodel.model") || lower.includes("[content_types].xml") ? "3mf" : null;
+    if (lower.includes("3d/3dmodel.model") || lower.includes("[content_types].xml")) return "3mf";
+    // A tömörített AMF első bejegyzése maga a modell (például a PrusaSlicer .zip.amf fájljaiban).
+    const nameLength = bytes[26] | (bytes[27] << 8);
+    return /\.amf$/i.test(new TextDecoder().decode(bytes.subarray(30, 30 + nameLength))) ? "amf" : null;
   }
+  if (/^\s*(?:(?:<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<(?:[\w.-]+:)?amf[\s>]/i.test(ascii)) return "amf";
   if (/^\s*ply\s*(?:\r?\n)/i.test(ascii)) return "ply";
   if (/^\s*\{/.test(ascii)) {
     try {

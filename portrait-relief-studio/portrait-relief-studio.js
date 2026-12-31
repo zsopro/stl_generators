@@ -18,7 +18,7 @@ import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters
 import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapter.js";
 import { PORTRAIT_SCORE_PROFILE } from "./core/portraitQualityScoringProfile.js";
 import { interpolateStrokePoints, brushSpacing } from "../js/brushStroke.js";
-import { exportGenericAsset } from "../js/exportManager.js";
+import { exportVerifiedAsset } from "../js/exportReadback.js";
 import { validateThreeMFBlob } from "../js/threeMFValidator.js";
 import { validateClosedTriangleMesh } from "../js/parametric3d/geometryValidation.js";
 
@@ -305,7 +305,7 @@ async function exportPortrait(format){
  if(lastGeneratedMesh.assessment?.status==="blocked"||["invalid","interference"].includes(lastGeneratedMesh.fit?.status)){setStatus("Az export blokkolva: geometriai hiba vagy keretütközés található.");return;}
  const buttons=[$("exportSTL"),$("export3MF")];buttons.forEach(button=>button.disabled=true);
  try{
-  const result=await exportGenericAsset(lastGeneratedMesh.asset,format,{filename:"portre-dombormu."+format});
+  const result=await exportVerifiedAsset(lastGeneratedMesh.asset,format,{filename:"portre-dombormu."+format});
   if(format==="3mf"){
    const validation=await validateThreeMFBlob(result.blob);
    if(!validation.valid)throw new Error("A 3MF csomag ellenőrzése nem sikerült.");

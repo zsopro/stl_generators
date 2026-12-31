@@ -3,22 +3,15 @@
  * This module deliberately does not import the generator Studio Core.
  */
 import { createGenericAsset, createGenericAssetFromMesh } from "./genericAssetCore.js";
-
-const UNIT_TO_MM = Object.freeze({
-  mm: 1, millimeter: 1, millimeters: 1,
-  cm: 10, centimeter: 10, centimeters: 10,
-  m: 1000, meter: 1000, meters: 1000,
-  in: 25.4, inch: 25.4, inches: 25.4,
-  ft: 304.8, foot: 304.8, feet: 304.8
-});
+import { millimetersPerUnit } from "./lengthUnits.js";
 
 function resolveMillimeterScale(sourceUnit, overrideUnit) {
   const unit = String(overrideUnit || sourceUnit || "unknown").trim().toLowerCase();
   if (unit === "unknown" || unit === "unspecified" || unit === "") {
     return { unit: "unknown", scale: 1, assumed: true };
   }
-  const scale = UNIT_TO_MM[unit];
-  if (!Number.isFinite(scale)) throw new Error(`Import adapter: unsupported source unit "${unit}".`);
+  const scale = millimetersPerUnit(unit);
+  if (scale === null) throw new Error(`Import adapter: unsupported source unit "${unit}".`);
   return { unit, scale, assumed: false };
 }
 

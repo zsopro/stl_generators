@@ -53,7 +53,7 @@ test("repair preserves vertex attributes and per-face material assignments while
 });
 
 test("3MF ZIP reader accepts standard data-descriptor entries but still rejects encryption",async()=>{
-  const source=await (await import("node:fs/promises")).readFile(new URL("../js/meshImport.js",import.meta.url),"utf8");
+  const source=await (await import("node:fs/promises")).readFile(new URL("../js/zipReader.js",import.meta.url),"utf8");
   assert.match(source,/\(flags\s*&\s*0x0001\)/);
   assert.doesNotMatch(source,/flags\s*&\s*0x0001\s*\|\|\s*flags\s*&\s*0x0008/);
   assert.match(source,/if\s*\(flags\s*&\s*0x0008\)/);

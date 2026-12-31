@@ -72,7 +72,7 @@ A `js/conversion/formatRegistry.js` lett a 3D hálóformátumok közös képess�
 | PLY | Elérhető | Tervezett | Attribútumkiosztás fájlonként változhat. |
 | glTF | Elérhető | Adapter rendelkezésre áll | A jelenet- és animációs adatok teljes round-tripje még nem garantált. |
 | GLB | Elérhető | Adapter rendelkezésre áll | A GLTFExporter adapter már létezik, általános konverziós munkafolyamatba integrálása későbbi feladat. |
-| AMF | Tervezett | Tervezett | Nincs aktivált adapter. |
+| AMF | Elérhető | Tervezett | `js/amfImporter.js`; az export még nincs aktiválva. |
 | STEP | Tervezett | Tervezett | B-rep CAD kernel és tesszellációs szabály szükséges. |
 | IGES | Tervezett | Tervezett | B-rep CAD kernel és tesszellációs szabály szükséges. |
 

@@ -3,6 +3,7 @@
  * ZIP is only a container signature; the native 3MF importer remains responsible
  * for validating [Content_Types].xml, 3D/3dmodel.model and package relationships.
  */
+import { detectMeshFormatFromContent } from "../../js/conversion/formatRegistry.js";
 const ZIP_SIGNATURES = new Set(["504b0304","504b0506","504b0708"]);
 const decode = bytes => new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 
@@ -53,6 +54,8 @@ export async function detectAssemblyFileFormat(file) {
     const version=view.getUint32(4,true),declaredLength=view.getUint32(8,true);
     if(version!==2||declaredLength!==file.size)throw new Error("The GLB header version or declared file length is invalid.");
     detected={format:"glb",kind:"glb-binary",confidence:"strong"};
+  }else if(detectMeshFormatFromContent(bytes)==="amf"){
+    detected={format:"amf",kind:isZip(bytes)?"zip-container":"amf-xml",confidence:"strong"};
   }else if(isZip(bytes)){
     detected={format:"3mf",kind:"zip-container",confidence:"container-only",
       note:"ZIP signature confirmed; the 3MF package structure must still be validated by the 3MF importer."};

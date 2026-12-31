@@ -1,9 +1,5 @@
 /** Binary STL adapter for Generic Assets. Coordinates are already millimeters. */
-function point(mesh,index){
-  const i=index*3,p=mesh.positions,m=mesh.transform;
-  const x=p[i],y=p[i+1],z=p[i+2];
-  return m?[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]:[x,y,z];
-}
+import { meshPoint as point } from "./meshTransforms.js";
 function normal(a,b,c){
   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
   const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];

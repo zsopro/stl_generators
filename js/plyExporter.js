@@ -2,12 +2,8 @@
  * Stanford PLY exporter for Generic Assets.
  * Supports ASCII and binary little-endian output, vertex normals and RGB/RGBA colors.
  */
+import { meshPoint } from "./meshTransforms.js";
 function safeName(value) { return String(value||"asset").replace(/[^a-zA-Z0-9_.-]+/g,"_")||"asset"; }
-function point(p,m) {
-  if(!m) return p;
-  const [x,y,z]=p;
-  return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
-}
 function colorAt(colors,index,channels) {
   const out=[200,200,200,255];
   if (!colors) return out;
@@ -40,7 +36,7 @@ export function exportGenericAssetToPLY(asset,{filename=`${safeName(asset.name)}
   for(const mesh of asset.meshes) {
     const count=mesh.positions.length/3;
     for(let i=0;i<count;i++) {
-      const p=point([mesh.positions[i*3],mesh.positions[i*3+1],mesh.positions[i*3+2]],mesh.transform);
+      const p=meshPoint(mesh,i);
       const n=mesh.normals?[mesh.normals[i*3],mesh.normals[i*3+1],mesh.normals[i*3+2]]:null;
       const col=hasColors?colorAt(mesh.vertexColors,i,mesh.vertexColors?.length===count*4?4:3):null;
       if(col && colorChannels===4 && (!mesh.vertexColors || mesh.vertexColors.length===count*3)) col[3]=255;

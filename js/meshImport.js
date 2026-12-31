@@ -10,36 +10,13 @@
  * - STL-nél a mértékegység nem állapítható meg a fájlból; az eredmény mm-ként kezelt, de ezt jelzi.
  */
 
-const DEFAULT_LIMITS = Object.freeze({
-  maxFileBytes: 256 * 1024 * 1024,
-  maxExpandedBytes: 512 * 1024 * 1024,
-  maxVertices: 5_000_000,
-  maxTriangles: 5_000_000
-});
-const UNIT_TO_MILLIMETERS = Object.freeze({ micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 });
+import { MESH_IMPORT_LIMITS, assertLimit, makeMesh } from "./importedMesh.js";
+import { millimetersPerUnit } from "./lengthUnits.js";
+import { parseXmlTree } from "./xmlScanner.js";
+import { readZip } from "./zipReader.js";
+
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
 const probeDecoder = new TextDecoder("utf-8");
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 255] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
-function assertLimit(value, max, label) {
-  if (!Number.isSafeInteger(value) || value < 0 || value > max) {
-    throw new Error(`${label} túllépi a biztonsági korlátot (${max.toLocaleString("hu-HU")}).`);
-  }
-}
-
 /** STL triangle soup -> indexed mesh: az azonos koordinátájú csúcsokat összevonja. */
 function weldTriangleSoup(positions, indices) {
   const uniquePositions=[], remapped=new Uint32Array(indices.length), lookup=new Map();
@@ -53,40 +30,6 @@ function weldTriangleSoup(positions, indices) {
   return {positions:uniquePositions,indices:remapped};
 }
 
-function makeMesh(positions, indices, metadata = {}) {
-  if (!positions.length || !indices.length || indices.length % 3) throw new Error("A fájl nem tartalmaz teljes, nem üres háromszöghálót.");
-  const vertexCount = positions.length / 3, triangleCount = indices.length / 3;
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < positions.length; i += 3) {
-    for (let axis = 0; axis < 3; axis++) {
-      const value = positions[i + axis];
-      if (!Number.isFinite(value)) throw new Error(`Nem véges koordináta található a(z) ${i / 3}. csúcsnál.`);
-      min[axis] = Math.min(min[axis], value); max[axis] = Math.max(max[axis], value);
-    }
-  }
-  for (let i = 0; i < indices.length; i++) {
-    const index = indices[i];
-    if (!Number.isInteger(index) || index < 0 || index >= vertexCount) throw new Error(`Érvénytelen hálóindex a(z) ${i}. pozíción.`);
-  }
-  return {
-    positions: Float32Array.from(positions),
-    indices: Uint32Array.from(indices),
-    vertexCount, triangleCount,
-    bounds: { min, max, size: max.map((v, i) => v - min[i]) },
-    format: metadata.format || "unknown",
-    unit: metadata.unit || "unknown",
-    coordinateSystem: metadata.coordinateSystem || "unknown",
-    upAxis: metadata.upAxis || "unknown",
-    handedness: metadata.handedness || "unknown",
-    unitWarning: metadata.unitWarning || null,
-    sourceName: metadata.sourceName || "",
-    triangleMaterials: metadata.triangleMaterials ? Uint32Array.from(metadata.triangleMaterials) : null,
-    materials: metadata.materials || [],
-    importWarnings: metadata.importWarnings || [],
-    partial: metadata.partial === true,
-    assemblyParts: metadata.assemblyParts || null
-  };
-}
 function checkBlob(blob, limits) {
   if (!(blob instanceof Blob)) throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
   assertLimit(blob.size, limits.maxFileBytes, "A fájlméret");
@@ -158,116 +101,6 @@ async function readSTL(blob, metadata, limits, tolerant = false) {
   return makeMesh(welded.positions, welded.indices, { ...metadata, format: "stl", unit: "unknown", unitWarning: "Az STL formátum nem tárol mértékegységet; a koordinátákat milliméterként kezeljük.", importWarnings: warnings, partial: warnings.length > 0 });
 }
 
-async function inflateRaw(bytes, expectedSize) {
-  if (typeof DecompressionStream !== "function") throw new Error("A böngésző nem támogatja a ZIP deflate-raw kibontását; ehhez korszerű böngésző szükséges.");
-  let stream;
-  try { stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")); }
-  catch { throw new Error("A böngésző nem tudta elindítani a 3MF ZIP tömörített adatának kibontását."); }
-  const reader = stream.getReader(), chunks = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > expectedSize) { await reader.cancel(); throw new Error("A 3MF kibontott bejegyzése nagyobb a ZIP fejlécben megadott méretnél."); }
-      chunks.push(value);
-    }
-  } finally { reader.releaseLock(); }
-  if (total !== expectedSize) throw new Error("A 3MF ZIP kibontott mérete nem egyezik a fejlécben megadott értékkel.");
-  const result = new Uint8Array(total); let offset = 0;
-  for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
-  return result;
-}
-async function readZipStrict(blob, limits) {
-  const buffer = await blob.arrayBuffer(), bytes = new Uint8Array(buffer), view = new DataView(buffer);
-  const minEocd = Math.max(0, bytes.length - 22 - 65535);
-  let eocd = -1;
-  for (let i = bytes.length - 22; i >= minEocd; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0 || eocd + 22 > bytes.length) throw new Error("A 3MF fájlból hiányzik a ZIP lezáró rekord.");
-  const disk = view.getUint16(eocd + 4, true), centralDisk = view.getUint16(eocd + 6, true);
-  const diskCount = view.getUint16(eocd + 8, true), count = view.getUint16(eocd + 10, true);
-  const centralSize = view.getUint32(eocd + 12, true), centralOffset = view.getUint32(eocd + 16, true);
-  const commentLength = view.getUint16(eocd + 20, true);
-  if (disk || centralDisk || diskCount !== count || eocd + 22 + commentLength !== bytes.length || centralOffset + centralSize !== eocd) {
-    throw new Error("A 3MF ZIP többkötetes, csonka vagy hibás központi könyvtárat tartalmaz.");
-  }
-  if (count === 0 || count === 0xffff || centralOffset === 0xffffffff) throw new Error("Üres vagy ZIP64 3MF csomag jelenleg nem támogatott.");
-  const entries = new Map(); let offset = centralOffset, expandedTotal = 0;
-  for (let i = 0; i < count; i++) {
-    if (offset + 46 > eocd || view.getUint32(offset, true) !== 0x02014b50) throw new Error("Hibás 3MF ZIP központi könyvtár rekord.");
-    const flags = view.getUint16(offset + 8, true), method = view.getUint16(offset + 10, true);
-    const crc = view.getUint32(offset + 16, true), compressed = view.getUint32(offset + 20, true), expanded = view.getUint32(offset + 24, true);
-    const nameLength = view.getUint16(offset + 28, true), extraLength = view.getUint16(offset + 30, true), commentLen = view.getUint16(offset + 32, true);
-    const localOffset = view.getUint32(offset + 42, true), end = offset + 46 + nameLength + extraLength + commentLen;
-    if (end > eocd || (flags & 0x0001) || (flags & 0x0040) || (flags & 0x2000) || ![0, 8].includes(method) || localOffset + 30 > centralOffset || view.getUint32(localOffset, true) !== 0x04034b50) {
-      throw new Error("A 3MF ZIP bejegyzése titkosított, nem támogatott ZIP-funkciót használ, vagy hibás.");
-    }
-    const name = textDecoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
-    if (name.startsWith("/") || name.split("/").includes("..") || entries.has(name)) throw new Error("A 3MF ZIP veszélyes vagy duplikált fájlútvonalat tartalmaz.");
-    const localNameLength = view.getUint16(localOffset + 26, true), localExtraLength = view.getUint16(localOffset + 28, true);
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength, dataEnd = dataStart + compressed;
-    if (dataEnd > centralOffset) throw new Error("A 3MF ZIP bejegyzés adata átfed a központi könyvtárral.");
-    const localName = textDecoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength));
-    const localFlags = view.getUint16(localOffset + 6, true);
-    if (localName !== name || view.getUint16(localOffset + 8, true) !== method || localFlags !== flags) throw new Error("A 3MF ZIP helyi és központi fejléce eltér.");
-    expandedTotal += expanded; assertLimit(expandedTotal, limits.maxExpandedBytes, "A 3MF kibontott mérete");
-    const compressedBytes = bytes.subarray(dataStart, dataEnd);
-    const data = method === 0 ? compressedBytes.slice() : await inflateRaw(compressedBytes, expanded);
-    if (data.length !== expanded || crc32(data) !== crc) throw new Error("Hibás méret vagy CRC32 a 3MF ZIP bejegyzésben: " + name);
-    if (flags & 0x0008) {
-      let descriptorOffset = dataEnd;
-      if (descriptorOffset + 4 <= centralOffset && view.getUint32(descriptorOffset, true) === 0x08074b50) descriptorOffset += 4;
-      if (descriptorOffset + 12 > centralOffset ||
-          view.getUint32(descriptorOffset, true) !== crc ||
-          view.getUint32(descriptorOffset + 4, true) !== compressed ||
-          view.getUint32(descriptorOffset + 8, true) !== expanded) {
-        throw new Error("A 3MF ZIP adatleíró rekordja hiányos vagy nem egyezik a központi könyvtárral: " + name);
-      }
-    } else if (!(flags & 0x0008)) {
-      // ZIP data-descriptor mode (bit 3) legitimately leaves CRC and sizes
-      // zero in the local header; the central directory + descriptor are
-      // authoritative and have already been validated above.
-      const localCrc = view.getUint32(localOffset + 14, true);
-      const localCompressed = view.getUint32(localOffset + 18, true);
-      const localExpanded = view.getUint32(localOffset + 22, true);
-      if (localCrc !== crc || localCompressed !== compressed || localExpanded !== expanded) {
-        throw new Error("A 3MF ZIP helyi méret- vagy CRC-adata eltér a központi könyvtártól: " + name);
-      }
-    }
-    entries.set(name, data);
-    offset = end;
-  }
-  if (offset !== eocd) throw new Error("A 3MF ZIP központi könyvtár mérete hibás.");
-  return entries;
-}
-
-async function readZip(blob, limits, tolerant = false) {
-  try { return await readZipStrict(blob, limits); }
-  catch (strictError) {
-    if (!tolerant) throw strictError;
-    const buffer = await blob.arrayBuffer(), bytes = new Uint8Array(buffer), view = new DataView(buffer);
-    const entries = new Map(); let offset = 0, expanded = 0;
-    while (offset + 30 <= bytes.length) {
-      if (view.getUint32(offset, true) !== 0x04034b50) { offset++; continue; }
-      const flags = view.getUint16(offset + 6, true), method = view.getUint16(offset + 8, true);
-      const compressed = view.getUint32(offset + 18, true), size = view.getUint32(offset + 22, true);
-      const nameLength = view.getUint16(offset + 26, true), extraLength = view.getUint16(offset + 28, true);
-      if ((flags & 9) || ![0, 8].includes(method) || compressed === 0xffffffff || size === 0xffffffff) { offset++; continue; }
-      const nameStart = offset + 30, dataStart = nameStart + nameLength + extraLength, dataEnd = dataStart + compressed;
-      if (dataEnd > bytes.length) { offset++; continue; }
-      let name; try { name = textDecoder.decode(bytes.subarray(nameStart, nameStart + nameLength)); } catch { offset++; continue; }
-      if (!name || name.startsWith("/") || name.split("/").includes("..")) { offset++; continue; }
-      let data;
-      try { data = method === 0 ? bytes.slice(dataStart, dataEnd) : await inflateRaw(bytes.subarray(dataStart, dataEnd), size); } catch { offset++; continue; }
-      if (data.length !== size || crc32(data) !== view.getUint32(offset + 14, true)) { offset++; continue; }
-      expanded += size; assertLimit(expanded, limits.maxExpandedBytes, "A 3MF kibontott mérete");
-      entries.set(name, data); offset = dataEnd;
-    }
-    if (!entries.size) throw strictError;
-    return entries;
-  }
-}
 function salvage3MFModel(xml, metadata, limits) {
   const sourceXml = xml;
   const meshMatch = /<mesh\b([\s\S]*?)(?:<\/mesh>|$)/i.exec(sourceXml);
@@ -296,35 +129,11 @@ function salvage3MFModel(xml, metadata, limits) {
   }
   if (!positions.length || !indices.length) throw new Error("A sérült 3MF XML-ből nem sikerült érvényes csúcsokból álló teljes háromszöghálót kinyerni.");
   const unitMatch = /<model\b[^>]*\bunit\s*=\s*["'](micron|millimeter|centimeter|inch|foot|meter)["']/i.exec(sourceXml);
-  const scale = UNIT_TO_MILLIMETERS[unitMatch?.[1] || "millimeter"];
+  const scale = millimetersPerUnit(unitMatch?.[1] || "millimeter");
   for (let i=0;i<positions.length;i++) positions[i] *= scale;
   const warnings = ["Részleges 3MF-helyreállítás: sérült XML-ből történt adatkinyerés; a build-transzformációk és anyag-hozzárendelések nem garantáltak."];
   if (skippedVertices || skippedTriangles) warnings.push("Kihagyott elemek: " + skippedVertices + " hibás csúcs, " + skippedTriangles + " hibás vagy érvénytelen csúcsra hivatkozó háromszög.");
   return makeMesh(positions, indices, { ...metadata, format:"3mf", unit:"millimeter", partial:true, importWarnings:warnings });
-}
-function parseXmlWithoutDom(xml) {
-  // Minimal namespace-aware XML tree for the 3MF worker. 3MF model parts use
-  // elements/attributes only; comments, declarations and CDATA are skipped.
-  const root={children:[],localName:"#document",getElementsByTagName(name){const out=[];const walk=node=>{for(const child of node.children||[]){if(name==="*"||child.localName===name)out.push(child);walk(child);}};walk(this);return out;}};
-  const stack=[root], token=/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>]*>|<\/[^>]+>|<[^>]+>/gi;
-  const decode=value=>value.replace(/&(?:amp|lt|gt|quot|apos);/g,entity=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'"}[entity]));
-  let match;
-  while((match=token.exec(xml))){
-    const raw=match[0];
-    if(raw.startsWith("<!--")||raw.startsWith("<?")||raw.startsWith("<!"))continue;
-    if(raw.startsWith("</")){if(stack.length>1)stack.pop();continue;}
-    const nameMatch=/^<\s*([^\s/>]+)/.exec(raw);if(!nameMatch)continue;
-    const qualified=nameMatch[1],localName=qualified.split(":").pop(),attributes={};
-    const attrText=raw.slice(nameMatch[0].length,raw.length-(raw.endsWith("/>")?2:1));
-    const attrRe=/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;let attr;
-    while((attr=attrRe.exec(attrText)))attributes[attr[1].split(":").pop()]=decode(attr[2]??attr[3]??"");
-    const node={localName,children:[],getAttribute(key){return Object.prototype.hasOwnProperty.call(attributes,key)?attributes[key]:null;}};
-    stack[stack.length-1].children.push(node);
-    if(!raw.endsWith("/>"))stack.push(node);
-  }
-  if(root.children.length!==1)throw new Error("Hibás XML dokumentumstruktúra.");
-  const documentElement=root.children[0];
-  return {documentElement,getElementsByTagName:name=>{const out=[];const walk=node=>{if(name==="*"||node.localName===name)out.push(node);for(const child of node.children||[])walk(child);};walk(documentElement);return out;}};
 }
 function xmlDocument(entries, path) {
   const data = entries.get(path);
@@ -335,7 +144,7 @@ function xmlDocument(entries, path) {
     if (doc.querySelector("parsererror")) throw new Error("Hibás XML a 3MF csomagban: " + path);
     return doc;
   }
-  return parseXmlWithoutDom(xml);
+  return parseXmlTree(xml);
 }
 function children(node, name) { return node?.children ? Array.from(node.children).filter(child => child.localName === name) : []; }
 /**
@@ -388,7 +197,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   const root = doc.documentElement;
   if (root.localName !== "model") throw new Error("A 3MF modell XML gyökéreleme nem model.");
   const unitName = root.getAttribute("unit") || "millimeter";
-  const unitScale = UNIT_TO_MILLIMETERS[unitName];
+  const unitScale = millimetersPerUnit(unitName);
   if (!unitScale) throw new Error("A 3MF nem támogatott vagy ismeretlen mértékegységet használ: " + unitName);
   const resources = children(root, "resources")[0], build = children(root, "build")[0];
   if (!resources || !build) throw new Error("A 3MF modellből hiányzik a resources vagy build elem.");
@@ -492,9 +301,9 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
   for (const path of queuedPaths) {
     if (path === modelPath) continue;
     const partRoot = xmlDocument(entries, path).documentElement, partUnit = partRoot.getAttribute("unit") || "millimeter";
-    if (!UNIT_TO_MILLIMETERS[partUnit]) throw new Error("A 3MF nem támogatott vagy ismeretlen mértékegységet használ: " + partUnit);
+    if (millimetersPerUnit(partUnit) === null) throw new Error("A 3MF nem támogatott vagy ismeretlen mértékegységet használ: " + partUnit);
     const partResources = children(partRoot, "resources")[0];
-    if (partResources) readResources(partResources, path, UNIT_TO_MILLIMETERS[partUnit]);
+    if (partResources) readResources(partResources, path, millimetersPerUnit(partUnit));
   }
   const positions = [], indices = [], triangleMaterials = [], materials = [];
   const materialLookup = new Map();
@@ -600,7 +409,7 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
 
 /** Fájlimport: { mesh, source, warnings }. A source az eredeti File/Blob referenciája. */
 export async function import3DModel(file, options = {}) {
-  const limits = { ...DEFAULT_LIMITS, ...(options.limits || {}) };
+  const limits = { ...MESH_IMPORT_LIMITS, ...(options.limits || {}) };
   checkBlob(file, limits);
   const name = String(file.name || options.name || "model");
   const extension = name.split(".").pop().toLowerCase();
@@ -612,4 +421,4 @@ export async function import3DModel(file, options = {}) {
   return { mesh, source: file, warnings: [...(mesh.unitWarning ? [mesh.unitWarning] : []), ...mesh.importWarnings] };
 }
 
-export const MESH_IMPORT_LIMITS = DEFAULT_LIMITS;
+export { MESH_IMPORT_LIMITS };

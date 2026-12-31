@@ -3,7 +3,9 @@
  * A kimenet a meshImport.js közös háló-adatmodelljét követi.
  * STL/3MF esetén a meglévő szigorú importert használja.
  */
-import { import3DModel as importCoreModel, MESH_IMPORT_LIMITS } from "./meshImport.js";
+import { import3DModel as importCoreModel } from "./meshImport.js";
+import { MESH_IMPORT_LIMITS, makeMesh } from "./importedMesh.js";
+import { readAMF } from "./amfImporter.js";
 import { MESH_FORMAT_INFO, detectMeshFormatFromContent } from "./conversion/formatRegistry.js";
 import { createCompanionResolver, imageMimeType } from "./companionFiles.js";
 import { parseMTL } from "./materialLibrary.js";
@@ -22,28 +24,6 @@ export async function detectMeshImportFormatFromFile(file) {
   if (!(file instanceof Blob)) throw new TypeError("A formátumfelismeréshez File vagy Blob szükséges.");
   const bytes = new Uint8Array(await file.slice(0, Math.min(file.size, 65536)).arrayBuffer());
   return detectMeshFormatFromContent(bytes, file.name || "", file.size);
-}
-
-function makeMesh(positions, indices, metadata = {}) {
-  if (!positions.length || !indices.length || indices.length % 3) throw new Error("A fájl nem tartalmaz teljes, nem üres háromszöghálót.");
-  if(positions.length/3>MESH_IMPORT_LIMITS.maxVertices||indices.length/3>MESH_IMPORT_LIMITS.maxTriangles)throw new Error("A modell túllépi a biztonsági csúcs- vagy háromszögkorlátot.");
-  const vertexCount = positions.length / 3;
-  for (const value of positions) if (!Number.isFinite(value)) throw new Error("A modell nem véges csúcskoordinátát tartalmaz.");
-  for (const index of indices) if (!Number.isInteger(index) || index < 0 || index >= vertexCount) throw new Error("A modell érvénytelen háromszögindexet tartalmaz.");
-  const min=[Infinity,Infinity,Infinity], max=[-Infinity,-Infinity,-Infinity];
-  for(let i=0;i<positions.length;i+=3) for(let k=0;k<3;k++){min[k]=Math.min(min[k],positions[i+k]);max[k]=Math.max(max[k],positions[i+k]);}
-  return {
-    positions: Float32Array.from(positions), indices: Uint32Array.from(indices),
-    vertexCount, triangleCount: indices.length/3,
-    bounds:{min,max,size:max.map((v,k)=>v-min[k])},
-    format:metadata.format||"unknown",unit:metadata.unit||"unknown",coordinateSystem:metadata.coordinateSystem||"unknown",upAxis:metadata.upAxis||"unknown",handedness:metadata.handedness||"unknown",
-    unitWarning:metadata.unitWarning||null,sourceName:metadata.sourceName||"",
-    materials:metadata.materials||[],textures:metadata.textures||[],triangleMaterials:metadata.triangleMaterials?Uint32Array.from(metadata.triangleMaterials):null,
-    vertexColors:metadata.vertexColors?Float32Array.from(metadata.vertexColors):null,
-    uvs:metadata.uvs?Float32Array.from(metadata.uvs):null,
-    normals:metadata.normals?Float32Array.from(metadata.normals):null,
-    importWarnings:metadata.importWarnings||[],partial:false,assemblyParts:metadata.assemblyParts||null
-  };
 }
 
 /** Az OBJ-ben használt anyagnevekhez MTL-adatot és textúrát rendel a kísérőfájlokból. */
@@ -351,11 +331,12 @@ export async function importAny3DModel(file, options={}) {
   if(!(file instanceof Blob))throw new TypeError("A modellimporthoz File vagy Blob szükséges.");
   if(file.size>MESH_IMPORT_LIMITS.maxFileBytes)throw new Error("A fájlméret túllépi a biztonsági korlátot ("+MESH_IMPORT_LIMITS.maxFileBytes.toLocaleString("hu-HU")+" bájt).");
   const format=await detectMeshImportFormatFromFile(file);
-  if(!format)throw new Error("Nem támogatott fájlkiterjesztés. Támogatott: STL, 3MF, OBJ, PLY, glTF és GLB.");
+  if(!format)throw new Error("Nem támogatott fájlkiterjesztés. Támogatott: STL, 3MF, OBJ, PLY, AMF, glTF és GLB.");
   if(format==="stl"||format==="3mf")return importCoreModel(file,options);
   let mesh;
   if(format==="obj")mesh=await readOBJ(file,options);
   else if(format==="ply")mesh=await readPLY(file);
+  else if(format==="amf")mesh=await readAMF(file,options);
   else if(format==="gltf"||format==="glb")mesh=await readGLTF(file,options);
   else throw new Error(format.toUpperCase()+" import adapter még nincs aktiválva.");
   // A háló csak sima adatot tartalmazhat (lásd meshClone.js), ezért a képfájlok azon kívül kerülnek átadásra.

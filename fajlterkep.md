@@ -35,7 +35,14 @@
 ## JavaScript – aktív alkalmazás és nézet
 - js/appShell.js – Aktív alkalmazásvezérlő: állapot, felület, események, modell-újraépítés, STL/3MF export meghívása.
 - js/importWorkspace.js – Az import.html felület fájlfeltöltése, Three.js előnézete, diagnosztika, opcionális mesh-javítás és exportkezelő-integráció.
-- js/meshImportAdapters.js – Formátumfelismerés és adapteralapú STL/3MF/OBJ/PLY/glTF/GLB import a közös mesh-adatmodellbe; az AMF és CAD-formátumok állapotát külön jelzi.
+- js/meshImportAdapters.js – Formátumfelismerés és adapteralapú STL/3MF/OBJ/PLY/AMF/glTF/GLB import a közös mesh-adatmodellbe; a CAD-formátumok állapotát külön jelzi.
+- js/importedMesh.js – Az importadapterek közös kimeneti hálómodellje, ellenőrzése és biztonsági korlátai.
+- js/amfImporter.js – AMF (sima és ZIP-es) import: egység, térfogatok, konstellációk, anyagok, színek.
+- js/xmlScanner.js – Közös, DOM nélküli XML-olvasó (eseményalapú és fa).
+- js/zipReader.js – Közös, szigorú ZIP-olvasó a 3MF és az AMF importhoz.
+- js/lengthUnits.js, js/meshTransforms.js, js/hexColor.js – Közös mértékegység-, mátrix- és színsegédek.
+- js/exportReadback.js – Közös visszaolvasásos exportellenőrzés; a letöltést adó felületek `exportVerifiedAsset` függvénye.
+- js/gltfReader.js – Three.js nélküli glTF/GLB-olvasó az exportellenőrzéshez.
 - js/threeViewport.js – Three.js WebGL 3D nézet, kamera/vezérlés, anyagok és fallback.
 - js/preview2D.js – Korábbi 2D maszk-előnézet modul; a félreérthető második előnézeti kártya jelenleg nem jelenik meg.
 - js/i18n.js – Nyelvválasztás és fordítási segédrendszer.

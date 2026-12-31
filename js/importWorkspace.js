@@ -23,6 +23,7 @@ import { RepairViewerTools } from "./intelligentMeshRepair/repairViewerTools.js"
 import { computeTriangleDelta } from "./intelligentMeshRepair/repairDelta.js";
 import { analyzeMeshPatterns } from "./intelligentMeshRepair/meshPatternAnalyzer.js";
 import { VerifiedRepairKnowledgeBase, createIndexedDBRepairRecipeStore, createMemoryRepairRecipeStore } from "./intelligentMeshRepair/repairKnowledgeBase.js";
+import { verifyExportReadback } from "./exportReadback.js";
 import { exportSolidModelToBinarySTL } from "./stlExporter.js";
 import { exportSolidModelTo3MF, exportAssemblyTo3MF } from "./threeMFExporter.js";
 import { openDiagnosticHelpCenter } from "./diagnosticHelpCenter.js";
@@ -502,10 +503,12 @@ $("exportStl").addEventListener("click",async()=>{
       const modelData={rgbGrid:new Uint8Array(3),paletteColors:[]};
       const result=await exportSolidModelTo3MF(modelData,filename,"generic","material",{download:false,mesh});
       if(!result?.blob)throw new Error("A 3MF exportáló nem adott vissza fájlt.");
+      await verifyExportReadback(result,"3mf",[mesh],{compareColors:false});
       const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
     }else{
       const result=exportSolidModelToBinarySTL({},filename,{mesh,download:false});
       if(!result?.blob)throw new Error("Az STL exportáló nem adott vissza fájlt.");
+      await verifyExportReadback(result,"stl",[mesh]);
       const url=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
     }
     setStatus("A javított "+extension.toUpperCase()+" letöltése elindult.");

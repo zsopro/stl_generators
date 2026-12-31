@@ -8,16 +8,16 @@
  * own color. Use it for multi-part, multi-color assemblies; the per-part geometry is
  * unchanged either way.
  */
+import { meshPoint as point } from "./meshTransforms.js";
+import { normalizeHexColor } from "./hexColor.js";
 import { packageFilesAsZip } from "./zipPackager.js";
 function xml(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
 function safeName(value){return String(value||"asset").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"_").replace(/^_+|_+$/g,"")||"asset";}
-function point(mesh,index){const i=index*3,p=mesh.positions,m=mesh.transform,x=p[i],y=p[i+1],z=p[i+2];return m?[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]:[x,y,z];}
-function normalizeHex(value){const match=String(value||"").match(/^#?([0-9a-f]{6})$/i);return match?("#"+match[1].toUpperCase()):"#B8C0CC";}
 function vertexColor(mesh,index){const colors=mesh.vertexColors;if(!colors)return null;const count=mesh.positions.length/3,channels=colors.length===count*4?4:3,at=index*channels;return "#"+[0,1,2].map(c=>Math.max(0,Math.min(255,Math.round(colors[at+c]))).toString(16).padStart(2,"0")).join("").toUpperCase();}
 export async function exportGenericAssetTo3MF(asset,{filename=`${safeName(asset.name)}.3mf`,assembly=false}={}){
   if(assembly&&!asset.meshes?.length)throw new Error("3MF: az összeillesztett exporthoz legalább egy háló szükséges.");
   const materials=[],materialMap=new Map(),objects=[],buildItems=[],paletteId=1_000_000+asset.meshes.length;
-  const addMaterial=(name,color)=>{const key=normalizeHex(color);if(materialMap.has(key))return materialMap.get(key);const id=materials.length;materials.push({name:String(name||("Material "+(id+1))),color:key});materialMap.set(key,id);return id;};
+  const addMaterial=(name,color)=>{const key=normalizeHexColor(color,"#B8C0CC");if(materialMap.has(key))return materialMap.get(key);const id=materials.length;materials.push({name:String(name||("Material "+(id+1))),color:key});materialMap.set(key,id);return id;};
   const partObjectCount=asset.meshes.length;
   for(const [mi,mesh] of asset.meshes.entries()){
     if(!mesh.positions?.length||!mesh.indices?.length||mesh.indices.length%3)throw new Error(`3MF: a(z) ${mesh.name||mi+1} mesh üres vagy hiányos.`);

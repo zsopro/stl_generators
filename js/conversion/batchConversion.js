@@ -1,7 +1,8 @@
 /** Batch 3D conversion orchestration. Imports through shared mesh adapters and exports through Export Manager. */
 import { importAny3DModel } from "../meshImportAdapters.js";
 import { createAssetFromImportedMesh } from "../genericAssetAdapters.js";
-import { planExport, exportGenericAsset, registerThreeGltfExporters } from "../exportManager.js";
+import { planExport, registerThreeGltfExporters } from "../exportManager.js";
+import { exportVerifiedAsset } from "../exportReadback.js";
 import { getMeshFormatInfo } from "./formatRegistry.js";
 
 const TARGET_PRESERVATION = Object.freeze({
@@ -102,12 +103,13 @@ export async function convertFilesBatch(files, targetFormat, {
       }
       const report = lossReport(asset, target, exportPlan);
       if (signal?.aborted) throw new DOMException("A kötegelt konvertálás megszakítva.", "AbortError");
-      const exported = await exportGenericAsset(asset, target, exportOptions);
+      const exported = await exportVerifiedAsset(asset, target, exportOptions);
       item.status = "success";
       item.blob = exported.blob || null;
       item.url = exported.url || null;
       item.filename = baseName(file.name) + "." + target;
       item.lossReport = report;
+      item.readback = exported.readback;
       item.warnings = [...(imported.warnings || []), ...(exported.warnings || [])];
       item.assetSummary = {
         meshCount: asset.meshes.length,
