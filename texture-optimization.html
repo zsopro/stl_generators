@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Textúra és optimalizálás munkafolyamat · 3D STL Stúdió</title>
+<link rel="stylesheet" href="./css/layout.css"><link rel="stylesheet" href="./css/studioHeader.css"><link rel="stylesheet" href="./css/studioTheme.css">
+<style>
+body{background:#0d1422;color:#edf3fb}.workflow{max-width:1120px;margin:26px auto;padding:0 18px 56px;display:grid;gap:18px}.intro,.stage{background:#172337;border:1px solid #34445c;border-radius:16px;padding:20px}.eyebrow{color:#a78bfa;font-size:.75rem;font-weight:800;letter-spacing:.12em}.workflow h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:.45rem 0}.lead,.note{color:#aab8ca;line-height:1.55}.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stage{display:flex;flex-direction:column;gap:10px}.stage h2{margin:0;font-size:1.1rem}.stage p{margin:0;color:#b8c5d6;line-height:1.5}.stage ul{padding-left:18px;color:#c5d0df;line-height:1.55}.stage a{margin-top:auto;display:inline-flex;justify-content:center;text-decoration:none;background:#7048c8;color:white;border:1px solid #9874e5;border-radius:10px;padding:11px 14px;font-weight:700}.stage a:hover{background:#8059d8}.status{font-size:.76rem;color:#86efac}.note{font-size:.88rem;border-left:3px solid #8b5cf6;padding-left:12px}@media(max-width:780px){.stages{grid-template-columns:1fr}.workflow{padding-inline:12px}.intro,.stage{padding:16px}}
+</style>
+</head>
+<body class="app-body studio-app">
+<header data-platform-header class="topbar studio-site-header"><div class="topbar-left"><a class="brand-lockup studio-brand" href="./projects.html?view=workshop"><span class="brand-mark studio-brand-mark">⬡</span><span class="brand-title studio-brand-title">3D STL Stúdió</span></a></div><a href="./category.html?category=textures">← Textúra és optimalizálás</a></header>
+<main class="workflow">
+<section class="intro"><span class="eyebrow">KÖZÖS MUNKAFOLYAMAT</span><h1>Textúra és 3D optimalizálás</h1><p class="lead">A modell előkészítésétől az UV-kiosztáson és felületbake-en át a geometria-optimalizálásig. A munkafolyamat egy helyről indítja a már működő eszközöket, és a következő lépéshez szükséges ellenőrzéseket is megmutatja.</p><p class="note">A jelenlegi eszközök külön Studio-oldalon futnak. A közös projektállapot és az automatikus asset-átadás közöttük még nincs teljesen bekötve; ezért a köztes eredményt exportáld, majd töltsd be a következő lépésben.</p></section>
+<section class="stages" aria-label="Munkafolyamat lépései">
+<article class="stage"><span class="eyebrow">01 · UV ÉS TEXTÚRA</span><h2>UV-diagnosztika és atlasz</h2><span class="status">Elérhető</span><p>UV0/UV2 ellenőrzés, unwrap, szigetek csomagolása, LSCM, atlasz, mip-bleeding audit és bake.</p><ul><li>UV átfedés és torzulás ellenőrzése</li><li>Lightmap és AO bake</li><li>OBJ/MTL export</li></ul><a href="./uv-inspector.html">UV munkatér megnyitása</a></article>
+<article class="stage"><span class="eyebrow">02 · GEOMETRIA</span><h2>Háló és megjelenítés optimalizálása</h2><span class="status">Elérhető</span><p>Attribútumkímélő tisztítás, decimálás, LOD-szintek, impostor atlasz és eszközterhelés-mérés.</p><ul><li>Duplikált/degenerált elemek tisztítása</li><li>Hibakorlátos decimálás és LOD</li><li>Impostor generálás</li></ul><a href="./mesh-optimizer.html">3D optimalizáló megnyitása</a></article>
+<article class="stage"><span class="eyebrow">03 · KIMENET</span><h2>Konverzió és ellenőrzés</h2><span class="status">Elérhető, formátumkorlátokkal</span><p>Kötegelt import/export, fájltípus-felismerés és a formátumok közötti attribútumvesztés jelzése.</p><ul><li>STL, 3MF, OBJ, PLY</li><li>glTF/GLB export adapter</li><li>AMF import; export még nem elérhető</li></ul><a href="./batch-converter.html">Konvertáló megnyitása</a></article>
+</section>
+<section class="intro"><h2>Gyártási és textúrakorlátok</h2><p class="note">A 3MF textúra round-trip jelenleg részleges; a Bambu Studio textúrából színfestés útvonala külön OBJ/glTF/GLB importfolyamatot igényel. A textúraexport és a többanyagú 3MF festés nem ugyanaz a képesség. Az export előtt mindig ellenőrizd a formátumvesztési jelentést és a cél-szeletelőben a modellt.</p></section>
+</main>
+<script type="module">import {initializePlatformHeader} from "./js/core/ui/headerBootstrap.js";initializePlatformHeader("textureOptimization");</script>
+</body></html>
