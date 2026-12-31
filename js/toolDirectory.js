@@ -7,7 +7,7 @@ const english = {
  "photo-restoration-studio":"Photo Restoration Studio",
  "ai-studio":"AI 3D Studio","ai-image-to-3d":"Image to 3D model","ai-text-to-3d":"Text to 3D model","ai-model-splitting":"AI model splitting","ai-color-separation":"AI color separation (AMS / No AMS)","ai-printability":"AI printability optimizer",
  emboss:"Emboss","lithophane":"Lithophane generator","3d-text":"3D text and lettering","keychains-nameplates":"Keychains and nameplates","cutters-stamps":"Cutters and stamps","texture-rollers":"Texture rollers","boxes-gears":"Boxes, gears and mechanisms","qr-braille":"QR and Braille generator",
- "materials-library":"Materials and surface library","color-painting":"Model coloring","uv-tools":"UV diagnostics","engraving-patterns":"Engraving patterns",
+ "materials-library":"Materials and surface library","color-painting":"Model coloring","texture-optimization-workflow":"Texture and optimization workflow","uv-tools":"UV diagnostics","engraving-patterns":"Engraving patterns",
  "mesh-import":"3D model import and preview","mesh-repair":"3D Model Repair","mesh-convert":"Mesh format conversion","mesh-thickness":"Wall thickness and hollowing","mesh-section-layout":"Sections and flat layout",
  "print-slicer":"Native 3D slicer and G-code generator","print-preparation":"Print preparation","print-calibration":"Calibration tests","print-materials":"Material and filament profiles","print-multicolor":"Multicolor print preparation","print-fit-tests":"Fit and dimension tests",
  "convert-3d":"3D file converter","convert-svg-dxf":"SVG ↔ DXF converter","convert-raster-vector":"Raster ↔ vector","convert-pdf-eps":"PDF and EPS tools",
