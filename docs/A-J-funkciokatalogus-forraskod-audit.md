@@ -121,7 +121,11 @@
 
 **Tervezett hely:** Műhely → Nyomtatás → Kalibrációs tesztek.
 
-A projektben létezik gyártási pipeline és tesztlabor infrastruktúra, de a katalógus jelenleg a teljes kalibrációs csoportot `planned` jelöléssel mutatja. A tényleges E-step, flow, hőmérséklet-torony, retraction, stringing, pressure advance, input shaping, bridging, overhang, tűrés és méretpontossági generátorokat egyenként kell azonosítani, UI-hoz kötni és elfogadási teszttel igazolni. Jelen auditban a teljes készlet nem tekinthető késznek.
+**Állapot 2026-12-31:** a `print-calibration` katalógusbejegyzés `live`, és a `printer-calibration.html` oldalon keresztül elérhető (`js/printerCalibrationStudio.js`). Az oldal a meglévő `js/printerCalibrationRegistry.js` öt modelljét kínálja (méretpontossági kocka, hőmérséklet-torony, visszahúzási torony, anyagáramlási fal, áthidalási teszt), a közös sémavezérelt paraméterűrlappal, 3D előnézettel és a közös Export Manageren át STL/3MF/OBJ/PLY exporttal. Böngészős elfogadási teszt: `tests/browser/printer-calibration-acceptance.spec.js`.
+
+Továbbra is hiányzik: E-step, stringing, pressure advance, input shaping, overhang és tűrésvizsgálat generátora, a mérési útmutató, valamint az eredmények profilhoz kötése.
+
+A projektben létezik gyártási pipeline és tesztlabor infrastruktúra, a katalógus korábban a teljes kalibrációs csoportot `planned` jelöléssel mutatta. A tényleges E-step, flow, hőmérséklet-torony, retraction, stringing, pressure advance, input shaping, bridging, overhang, tűrés és méretpontossági generátorokat egyenként kell azonosítani, UI-hoz kötni és elfogadási teszttel igazolni. Jelen auditban a teljes készlet nem tekinthető késznek.
 
 ## I. 3D megjelenítés és export
 

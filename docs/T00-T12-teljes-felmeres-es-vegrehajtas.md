@@ -144,8 +144,8 @@ Ezek nem tekinthetők a mostani fejlesztés okozta hibáknak pusztán azért, me
 - [ ] Valós tesztvágás és összeállítási elfogadás.
 
 ### T10 – Nyomtatási kalibráció
-- [ ] E-step, flow, hőmérséklet, retrakció, PA, overhang, bridging, tűrés.
-- [ ] A tesztek generálása a Nyomtatás / Kalibrációs tesztek menüben.
+- [~] E-step, flow, hőmérséklet, retrakció, PA, overhang, bridging, tűrés. Megvan: méretpontossági kocka, hőmérséklet-torony, visszahúzási torony, anyagáramlási fal, áthidalási teszt (`js/printerCalibrationRegistry.js`). Hiányzik: E-step, PA, stringing, input shaping, overhang.
+- [x] A tesztek generálása a Nyomtatás / Kalibrációs tesztek menüben – `printer-calibration.html`, katalógusbejegyzés `live` (2026-12-31).
 - [ ] Egyértelmű mérési és beállítási útmutató.
 - [ ] Eredmény rögzítése és profilhoz kapcsolása.
 

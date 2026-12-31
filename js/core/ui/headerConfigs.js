@@ -128,6 +128,17 @@ export const platformHeaderConfigs = Object.freeze({
     backHref: "./category.html?category=textures",
     backClass: "studio-parent-back"
   },
+  printerCalibration: {
+    headerClass: "top studio-site-header",
+    brandClass: "studio-brand",
+    markClass: "studio-brand-mark",
+    titleClass: "studio-brand-title",
+    brandTitle: "3D STL Stúdió",
+    brandLabel: "Vissza a Nyomtatás kategóriához",
+    backLabel: "Nyomtatás",
+    backHref: "./category.html?category=printing",
+    backClass: "top-back"
+  },
   testlab: {
     headerClass: "tl-topbar studio-site-header",
     brandClass: "tl-brand studio-brand",

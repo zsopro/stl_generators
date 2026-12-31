@@ -9,6 +9,7 @@
 - index.html – Nyilvános termékbemutató oldal; a közös eszközkatalógusból épülő kategória-accordionokkal.\n- studio.html – A korábbi Studio alkalmazás belépőpontja; a js/appShell.js modult tölti be.
 - import.html – Önálló, mobilbarát STL/3MF import-, 3D előnézet- és hálódiagnosztikai munkafelület.
 - tool.html – A még tervezett eszközök egységes, státuszjelzett előnézeti oldala.
+- printer-calibration.html – Nyomtatókalibrációs modellgenerátor oldal (méretpontossági kocka, hőmérséklet- és visszahúzási torony, anyagáramlási fal, áthidalási teszt); sémavezérelt paraméterek, 3D előnézet és közös Export Manager.
 - catalog.json – Gyökérszintű katalógusadat.
 - styles.css – Gyökérszintű stílusfájl.
 - README.md – Rövid projekt-azonosító.

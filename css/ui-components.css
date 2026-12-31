@@ -64,3 +64,15 @@
 .ds-workflow-status[data-state="warning"]{color:var(--ds-status-warning)}
 .ds-workflow-status[data-state="error"]{color:var(--ds-status-danger)}
 @media(max-width:820px){.ds-workflow-grid{grid-template-columns:minmax(0,1fr)}.ds-workflow-heading{flex-direction:column}.ds-workflow-primary{min-height:240px}}
+/* Schema-driven generator parameter form (js/generatorParameterForm.js). */
+.generator-parameter-form { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+.generator-parameter-field { display:grid; gap:6px; align-content:start; }
+.generator-parameter-field>span { color:var(--ds-text-muted,#aab8ca); font-size:.9rem; }
+.generator-parameter-field>small { color:var(--ds-text-muted,#aab8ca); font-size:.8rem; }
+.generator-parameter-field input,.generator-parameter-field select {
+  min-height:var(--ds-control-height); padding:9px 11px; color:var(--ds-text,#edf3fb);
+  background:var(--ds-bg-canvas,#101a2a); border:1px solid var(--ds-border,#34445c); border-radius:var(--ds-radius-md,8px);
+}
+.generator-parameter-field input[type="checkbox"] { min-height:auto; width:18px; }
+.generator-parameter-status { grid-column:1/-1; min-height:1.4em; margin:0; color:var(--ds-text-muted,#aab8ca); }
+.generator-parameter-status[data-error="true"] { color:#ff9292; }

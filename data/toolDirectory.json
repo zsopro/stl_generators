@@ -308,9 +308,10 @@
         {
           "id": "print-calibration",
           "label": "Kalibrációs tesztek",
-          "desc": "Hőmérséklet-, túlnyúlás-, tolerancia- és visszahúzási tesztek.",
-          "status": "planned",
-          "group": "Kalibrációs tesztek"
+          "desc": "Méretpontossági kocka, hőmérséklet- és visszahúzási torony, anyagáramlási fal és áthidalási teszt, paraméterezve és exportálva.",
+          "status": "live",
+          "group": "Kalibrációs tesztek",
+          "href": "printer-calibration.html"
         },
         {
           "id": "print-materials",

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111522"><title>Nyomtatókalibrációs modellek · Nyomtatás</title><link rel="stylesheet" href="./css/layout.css"><link rel="stylesheet" href="./css/studioHeader.css"><link rel="stylesheet" href="./css/studioTheme.css"><link rel="stylesheet" href="./css/design-tokens.css"><link rel="stylesheet" href="./css/ui-components.css"><link rel="stylesheet" href="./css/printerCalibration.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script src="./js/sessionDiagnostics.js?v=session-diagnostics-20261212-1"></script><script src="./js/sessionManager.js?v=session-manager-diagnostics-20261212-1"></script>
+</head>
+<body class="app-body studio-app"><header data-platform-header class="top studio-site-header"><div class="topbar-left"><a class="brand-lockup studio-brand" href="./studio.html"><span class="brand-mark studio-brand-mark">⬡</span><span class="brand-title studio-brand-title">3D STL Stúdió</span></a></div><a class="top-back" href="./category.html?category=printing">← Nyomtatás</a></header>
+<main class="calib-shell">
+<section class="ds-card calib-card">
+<span class="eyebrow">NYOMTATÁS · KALIBRÁCIÓ</span>
+<h1>Nyomtatókalibrációs modellek</h1>
+<p>Paraméterezhető kalibrációs darabok a nyomtató beállításához: méretpontossági kocka, hőmérséklet- és visszahúzási torony, anyagáramlási fal és áthidalási teszt. A geometria zárt primitívekből épül, a méretek milliméterben értendők.</p>
+<div class="calib-controls">
+<label class="calib-field"><span>Kalibrációs modell</span><select id="calibrationModel" class="ds-select"></select></label>
+<label class="calib-field"><span>Exportformátum</span><select id="calibrationFormat" class="ds-select" disabled></select></label>
+<button id="calibrationExport" type="button" class="ds-button ds-button--primary" disabled>Modell letöltése</button>
+</div>
+<p id="calibrationDescription" class="calib-note"></p>
+<p id="calibrationStatus" class="calib-status" role="status" aria-live="polite">Válassz kalibrációs modellt és állítsd be a paramétereket.</p>
+</section>
+<section class="ds-card calib-card"><h2>Paraméterek</h2><div id="calibrationParameters"></div></section>
+<section class="ds-card calib-card"><h2>Előnézet</h2><div id="calibrationPreview" class="calib-preview"></div><div id="calibrationSummary" class="calib-metrics"></div></section>
+<section class="ds-card calib-card"><h2>Az első verzió korlátai</h2><ul class="calib-note">
+<li>A modellek méretezett tesztgeometriát adnak; a nyomtatási beállításokat (hőmérséklet, visszahúzás, áramlás) a szeletelőben kell a toronyhoz rendelni.</li>
+<li>A generátor nem végez szeletelést, és nem ír G-kódot; az eredmény 3D modellfájl.</li>
+<li>Az előnézet külső CDN-ről tölti a 3D könyvtárat; ennek hiányában a generálás és az export továbbra is működik.</li>
+</ul></section>
+</main>
+<script type="module" src="./js/printerCalibrationStudio.js"></script><script type="module">import{initializePlatformHeader}from"./js/core/ui/headerBootstrap.js";initializePlatformHeader("printerCalibration");</script></body></html>
