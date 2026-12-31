@@ -138,5 +138,5 @@ export async function exportGenericAsset(asset, formatId, options = {}) {
   if (!result || (typeof Blob !== "undefined" && !(result.blob instanceof Blob) && typeof result.url !== "string")) {
     throw new TypeError("Export Manager: exporter must return a Blob or URL.");
   }
-  return { ...result, format: plan.format.id, warnings: plan.warnings, validation: plan.asset };
+  return { ...result, format: plan.format.id, warnings: [...plan.warnings, ...(Array.isArray(result.warnings) ? result.warnings : [])], validation: plan.asset };
 }

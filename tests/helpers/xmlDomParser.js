@@ -1,17 +1,24 @@
 /**
  * Minimális, csak olvasásra való XML DOM a Node-tesztekhez, hogy a böngészőre írt
  * validátorok (pl. js/threeMFValidator.js) futtathatók legyenek DOM nélkül is.
- * Nem helyettesíti a böngészős elfogadási tesztet: nem kezel szövegcsomópontot,
- * névtérfeloldást és entitásokat, és nem ellenőrzi az XML helyességét.
+ * Nem helyettesíti a böngészős elfogadási tesztet: nem kezel szövegcsomópontot
+ * és teljes névtérfeloldást (csak a helyi attribútumnévre esik vissza), az
+ * attribútumértékekben csak az öt alap XML entitást oldja fel, és nem ellenőrzi
+ * az XML helyességét.
  */
 class TestXmlNode {
   constructor(name,attributes={}){this.nodeName=name;this.localName=name.split(":").pop();this.attributes=attributes;this.children=[];}
-  getAttribute(name){return Object.prototype.hasOwnProperty.call(this.attributes,name)?this.attributes[name]:null;}
+  getAttribute(name){
+    if(Object.prototype.hasOwnProperty.call(this.attributes,name))return this.attributes[name];
+    const local=name.split(":").pop();
+    const match=Object.keys(this.attributes).find(key=>key.split(":").pop()===local);
+    return match?this.attributes[match]:null;
+  }
 }
 export class TestDOMParser {
   parseFromString(source){
     const stack=[],document={documentElement:null,querySelector:()=>null};
-    for(const match of source.matchAll(/<([^>]+)>/g)){
+    for(const match of String(source).matchAll(/<([^>]+)>/g)){
       const token=match[1].trim();
       if(token.startsWith("?")||token.startsWith("!"))continue;
       if(token.startsWith("/")){stack.pop();continue;}
@@ -20,7 +27,9 @@ export class TestDOMParser {
       const name=(body.match(/^([^\s]+)/)||[])[1];
       if(!name)continue;
       const attributes={};
-      for(const attr of body.slice(name.length).matchAll(/([^\s=]+)="([^"]*)"/g))attributes[attr[1]]=attr[2];
+      for(const attr of body.slice(name.length).matchAll(/([^\s=]+)\s*=\s*"([^"]*)"/g)){
+        attributes[attr[1]]=attr[2].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+      }
       const node=new TestXmlNode(name,attributes);
       if(stack.length)stack[stack.length-1].children.push(node);
       else if(!document.documentElement)document.documentElement=node;

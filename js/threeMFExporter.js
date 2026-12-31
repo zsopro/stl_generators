@@ -4,48 +4,8 @@
  */
 import { validateThreeMFBlob } from "./threeMFValidator.js";
 import { isPointInShape } from "./shapeMask.js";
+import { THREE_MF_MIME, zipStore } from "./zipStore.js";
 
-const enc = new TextEncoder();
-const crcTable = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-function crc32(data) {
-  let c = 0xffffffff;
-  for (const b of data) c = crcTable[(c ^ b) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-function u16(v) { return [v & 255, (v >>> 8) & 255]; }
-function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
-function zipStore(files) {
-  const local = [], central = [];
-  let offset = 0;
-  for (const file of files) {
-    const name = enc.encode(file.name), data = typeof file.data === "string" ? enc.encode(file.data) : file.data;
-    const crc = crc32(data);
-    const header = new Uint8Array([
-      0x50,0x4b,0x03,0x04, 20,0, 0,0, 0,0, 0,0,0,0,
-      ...u32(crc), ...u32(data.length), ...u32(data.length),
-      ...u16(name.length), 0,0, ...name
-    ]);
-    local.push(header, data);
-    const ch = new Uint8Array([
-      0x50,0x4b,0x01,0x02, 20,0, 20,0, 0,0, 0,0, 0,0, 0,0,
-      ...u32(crc), ...u32(data.length), ...u32(data.length),
-      ...u16(name.length), 0,0, 0,0, 0,0, 0,0, ...u32(0), ...u32(offset), ...name
-    ]);
-    central.push(ch);
-    offset += header.length + data.length;
-  }
-  const centralSize = central.reduce((n, a) => n + a.length, 0);
-  const end = new Uint8Array([0x50,0x4b,0x05,0x06, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(centralSize), ...u32(offset), 0,0]);
-  return new Blob([...local, ...central, end], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+zip" });
-}
 function frameColorHex(preset) {
   const colors = { pla_white: "E2E8F0", silk_white: "F8FAFC", gold: "EAB308", marble: "D8DCE3", bronze: "B45309" };
   return "#" + (colors[preset] || colors.pla_white);
@@ -132,7 +92,7 @@ export async function exportSolidModelTo3MF(modelData, filename="model.3mf", tar
 <build><item objectid="1"/></build></model>`;
   const contentTypes='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
   const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
-  const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}]);
+  const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}],THREE_MF_MIME);
   // A teljes ZIP/XML ellenőrzés a Blob elkészülte után, még a letöltés előtt lefut.
   const validation = await validateThreeMFBlob(blob);
   if (download) {
@@ -221,7 +181,7 @@ export function buildAssembly3MFPackage(assembly,selectedIds,{filename}={}){
 <resources>${baseMaterials}${objects.join("")}</resources><build>${buildItems.join("")}</build></model>`;
   const contentTypes='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
   const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
-  const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}]);
+  const blob=zipStore([{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rels},{name:"3D/3dmodel.model",data:modelXml}],THREE_MF_MIME);
   const outputName=filename||((assembly.name||"assembly").replace(/\.[^.]+$/,"")+"_selected.3mf");
   return {blob,filename:outputName,warnings,objectCount:buildItems.length,triangleCount:totalTriangles};
 }
