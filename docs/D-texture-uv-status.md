@@ -76,3 +76,12 @@ A D szakasz részben implementált. A chart unwrap, UV2 atlasz és BVH AO motor 
 - Az `unwrapUvCharts` csak a szomszédos lapok szögét nézi, ezért egy 24 oldalú henger palástját egy chartba vonja. A síkvetítés átfed, és az UV2 atlasz hibával leáll. Kerülő megoldás: kisebb `angleThresholdDegrees`.
 
 További tesztek: `tests/mip-bleed-audit.test.js`, `tests/texture-export.test.js`, `tests/browser/uv-gpu-texture-acceptance.spec.js`.
+
+
+## 2026-12-31 – egységes munkafolyamat és menüintegráció
+
+- Új közös belépési pont: `texture-optimization.html`; a fő katalógusban `Textúra és optimalizálás munkafolyamat` néven érhető el.
+- A munkafolyamat három egymásra épülő lépésbe rendezi a kész eszközöket: (1) UV/unwrap/atlasz/lightmap/AO, (2) hálótisztítás/decimálás/LOD/impostor, (3) formátumkonverzió és veszteségellenőrzés.
+- A UV Inspector, 3D optimalizáló és kötegelt konverter továbbra is saját, külön Studio-oldalon fut; a közös munkatér automatikus projekt- és asset-átadása még nincs implementálva. A hub ezt a korlátot a felhasználó felé egyértelműen jelzi.
+- A menüben a már létező UV bake/atlasz és mesh optimalizálási funkciók élőként jelennek meg; a nem létező Scene Profiler és általános glTF/GLB asset-optimalizáló továbbra is tervezett.
+- A Bambu Studio textúraimport és a 3MF textúra round-trip korlátja változatlan: a hub nem hirdet teljes textúra-3MF exportot.
