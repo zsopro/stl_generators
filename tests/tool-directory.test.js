@@ -36,6 +36,7 @@ test("unified texture and optimization workflow has a real browser entry point",
   assert.equal(item.href, "texture-optimization.html");
   const page = read("../texture-optimization.html");
   for (const route of ["uv-inspector.html", "mesh-optimizer.html", "batch-converter.html"]) assert.ok(page.includes(route));
+  assert.match(page, /Textúra és 3D optimalizálás/);
 });
 
 test("conservative mesh optimizer is a live tool with a real browser entry point", () => {
