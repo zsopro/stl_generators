@@ -52,8 +52,15 @@ export async function exportGenericAssetTo3MF(asset,{filename=`${safeName(asset.
   const paintAttributeName=slicerPaintAttributeName(target);
   let paintedTriangles=0;
   for(const part of parts){
+    // Összeillesztett exportnál az egyetlen build item a komponens-burkoló, a
+    // mesh-objektumok viszont nem build itemek. A Bambu az objektum-beállításokat
+    // a build item objektumához köti, ezért a burkolón keresztül hivatkozott
+    // alkatrészek alap-extrudere nem érvényesülne, és minden festetlen háromszög
+    // az 1. filamentre esne vissza. Ezért itt az alapot 1-en tartjuk, és minden
+    // ettől eltérő háromszög explicit festést kap: így az eredmény nem függ attól,
+    // hogyan oldja fel a szeletelő az objektum-beállítás kulcsát.
     let baseExtruder=1;
-    if(target==="bambu"){
+    if(target==="bambu"&&!assembly){
       const counts=new Map();
       for(const triangle of part.triangles){const filament=filamentMapping[triangle.pid];counts.set(filament,(counts.get(filament)||0)+1);}
       let best=-1;
@@ -89,7 +96,7 @@ export async function exportGenericAssetTo3MF(asset,{filename=`${safeName(asset.
   if(target==="bambu")packageEntries.push({filename:"Metadata/model_settings.config",content:buildBambuModelSettings(settingsObjects)});
   const warnings=target==="generic"?[]:[...paintWarnings];
   // A <components> által hivatkozott objektumokon lévő háromszög-festést valódi szeletelőben még nem próbáltuk ki.
-  if(assembly&&target!=="generic")warnings.push("Összeillesztett (komponensekből álló) exportnál a szeletelő-festés valódi szeletelőben még nem ellenőrzött; importálás után ellenőrizd a filament-hozzárendelést.");
+  if(assembly&&target!=="generic")warnings.push("Összeillesztett (komponensekből álló) exportnál minden filament explicit festést kap, mert a komponens-burkolón keresztül hivatkozott alkatrészek objektum-extrudere nem feltétlenül érvényesül. A szeletelő-festés valódi szeletelőben még nem ellenőrzött; importálás után ellenőrizd a filament-hozzárendelést.");
   const packed=await packageFilesAsZip(packageEntries,{filename});
   return {blob:new Blob([await packed.blob.arrayBuffer()],{type:"model/3mf"}),filename,warnings,
     slicerPaint:{target,paintedTriangles,filamentMapping,objectExtruders:settingsObjects.map(item=>({objectId:item.id,extruder:item.extruder}))},

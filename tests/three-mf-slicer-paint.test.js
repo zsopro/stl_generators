@@ -158,6 +158,33 @@ test("a festett export visszaolvasva megtartja a modell anyagszíneit, nem az al
   }
 });
 
+test("két azonos színű filament nem esik vissza az alapértelmezett palettára", async () => {
+  // Azonos szín két filamenten duplikátum, nem többértelműség: a visszaolvasásnak
+  // mindkettőnél a forrásszínt kell adnia. Korábbi egyediségi szűrés mellett
+  // mindkettő az alapértelmezett palettát kapta (#E2E8F0 és #111827).
+  const grey = createAssemblyDocument({
+    name: "Azonos színek",
+    source: { format: "3mf", unit: "millimeter", upAxis: "Z", handedness: "right" },
+    materials: [
+      { id: "a", name: "Szürke A", baseColor: [0.5, 0.5, 0.5, 1] },
+      { id: "b", name: "Szürke B", baseColor: [0.5, 0.5, 0.5, 1] }
+    ],
+    components: [{
+      id: "test", name: "Test", kind: "mesh", bounds,
+      transform: { worldMatrix: identity },
+      geometry: { positions: tetra.positions.slice(), indices: tetra.indices.slice() },
+      materialIds: ["a", "b"],
+      metadata: { triangleMaterialIndices: [0, 1, 1, 1] }
+    }]
+  });
+  for (const target of ["bambu", "prusa"]) {
+    const exported = buildAssembly3MFPackage(grey, ["test"], { slicerTarget: target });
+    const imported = await import3DModel(new File([exported.blob], `grey-${target}.3mf`));
+    const colours = new Set(Array.from(imported.mesh.triangleMaterials).map(index => imported.mesh.materials[index].color));
+    assert.deepEqual([...colours], ["#808080"], `${target}: mindkét filament a forrásszínt kapja`);
+  }
+});
+
 // A csomag újraépítése a javított modell-XML-lel, a termelési ZIP-íróval.
 function rebuildPackage(files, modelXml) {
   const patched = { ...files, "3D/3dmodel.model": modelXml };

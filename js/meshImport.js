@@ -217,7 +217,19 @@ async function read3MF(blob, metadata, limits, tolerant = false) {
     try { entries = await readZip(blob, limits, true); } catch { throw error; }
     const candidate = [...entries.entries()].find(([name]) => /(^|\/)3dmodel\.model$/i.test(name));
     if (!candidate) throw error;
-    return salvage3MFModel(probeDecoder.decode(candidate[1]), metadata, limits);
+    // A helyreállítás nem nyelheti el a tényleges okot: ha a mentés maga is
+    // elbukik (például Production Extension csomagnál, ahol a gyökér
+    // 3dmodel.model nem tartalmaz mesh elemet), az EREDETI szerkezeti hibát
+    // dobjuk tovább, nem a mentés általános üzenetét.
+    let salvaged;
+    try { salvaged = salvage3MFModel(probeDecoder.decode(candidate[1]), metadata, limits); }
+    catch { throw error; }
+    // A szerkezeti hiba oka megőrződik, hogy a felület ne csak azt mutassa, MI
+    // veszett el, hanem azt is, MIÉRT kellett helyreállítani.
+    if (salvaged.recovery) {
+      salvaged.recovery = Object.freeze({ ...salvaged.recovery, cause: error?.message || String(error) });
+    }
+    return salvaged;
   }
 }
 
@@ -407,9 +419,14 @@ async function read3MFStructured(blob, metadata, limits, tolerant = false) {
   }
   const paletteColourFor = filament => {
     const own = faceColours.get(filament);
+    // Csak akkor vezethető le szín, ha a filament minden háromszöge ugyanarra az
+    // egy palettabejegyzésre hivatkozik. Ha két filament UGYANAZT a színt használja,
+    // az nem többértelműség, hanem duplikátum: a szín akkor is helyes mindkettőre,
+    // ezért itt nincs egyediségi szűrés. (Korábban volt, és az azonos színű
+    // alkatrészeket az alapértelmezett palettára dobta vissza.)
     if (own?.size !== 1) return null;
     const [colour] = own;
-    return [...faceColours].some(([other, set]) => other !== filament && set.has(colour)) ? null : colour;
+    return colour;
   };
   for (const filament of [...slicerPaint.filaments].sort((a, b) => a - b)) {
     const colour = filamentColours[filament - 1] || paletteColourFor(filament) || DEFAULT_FILAMENT_COLOURS[(filament - 1) % DEFAULT_FILAMENT_COLOURS.length];
@@ -507,7 +524,11 @@ async function read3MFStructured(blob, metadata, limits, tolerant = false) {
   const unsupportedResources = [...unsupportedFound];
   const recovery = Object.freeze({
     mode: partialWarnings.length ? "partial" : "complete",
-    lossless: !partialWarnings.length && !unsupportedResources.length && !hasTextures,
+    // A kihagyott (sem mesh, sem components) objektumok is veszteséget jelentenek,
+    // ezért az objektumszám egyezése is feltétele a veszteségmentességnek —
+    // különben a felület el sem jutna a jelentés kiírásáig.
+    lossless: !partialWarnings.length && !unsupportedResources.length && !hasTextures
+      && declaredObjectCount === objects.size,
     declaredObjectCount,
     recoveredObjectCount: objects.size,
     skippedVertices, skippedTriangles,

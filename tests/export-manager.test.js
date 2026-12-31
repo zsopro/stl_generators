@@ -171,6 +171,24 @@ test("generic 3MF keeps overlapping multi-material meshes as separate objects",a
  assert.equal(result.slicerPaint.paintedTriangles,0);
  assert.deepEqual(result.warnings,[]);
 });
+test("összeillesztett Bambu export minden eltérő filamentet explicit fest",async()=>{
+ // A komponens-burkolón keresztül hivatkozott alkatrészek nem build itemek, ezért a
+ // Bambu objektum-beállítása (model_settings.config) nem feltétlenül érvényesül rájuk.
+ // Ilyenkor az alap-extrudernek 1-nek kell maradnia, és minden eltérő filamentnek
+ // explicit festést kell kapnia, különben a festetlen háromszögek az 1. filamentre esnének.
+ const asset=createGenericAsset({id:"asm",name:"Asm",meshes:[
+  {id:"red",name:"Red",positions:closedCubePositions,indices:closedCubeIndices,materials:[{name:"Red",color:"#FF0000"}]},
+  {id:"blue",name:"Blue",positions:closedCubePositions,indices:closedCubeIndices,materials:[{name:"Blue",color:"#0000FF"}]}
+ ]});
+ const plain=await exportGenericAssetTo3MF(asset,{slicerTarget:"bambu"});
+ assert.deepEqual(plain.slicerPaint.objectExtruders.map(i=>i.extruder),[1,2],"külön build itemeknél a domináns filament az alap");
+ assert.equal(plain.slicerPaint.paintedTriangles,0);
+
+ const assembled=await exportGenericAssetTo3MF(asset,{slicerTarget:"bambu",assembly:true});
+ assert.deepEqual(assembled.slicerPaint.objectExtruders.map(i=>i.extruder),[1,1],"összeillesztve az alap mindig az 1. filament");
+ assert.ok(assembled.slicerPaint.paintedTriangles>0,"a 2. filament háromszögei explicit festést kapnak");
+ assert.ok(assembled.warnings.some(t=>/objektum-extrudere nem feltétlenül érvényesül/.test(t)),"a korlát figyelmeztetésként megjelenik");
+});
 test("generic 3MF rejects invalid triangle indices",async()=>{
  const asset=sampleAsset();
  asset.meshes[0].indices[0]=99;
