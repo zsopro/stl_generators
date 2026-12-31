@@ -66,7 +66,7 @@ The legacy synchronous constructor remains for compatibility but does not calcul
 
 ## Phase 5 – Viewer guidance and non-destructive preview
 
-See [phase-5-viewer-guidance.md](./phase-5-viewer-guidance.md). The import workspace now supports raycast-anchored point/path/closed-contour guidance and red/green triangle-delta preview. Guided geometry generation is still pending; guidance is not silently applied.
+See [phase-5-viewer-guidance.md](./phase-5-viewer-guidance.md). The import workspace now supports raycast-anchored point/path/closed-contour guidance and red/green triangle-delta preview. Guided closing of simple, near-planar boundary loops works from points, paths and contours; clicks snap to the nearest visible open edge (`js/meshBoundary.js`). Guidance is not silently applied.
 
 ## Phase 6 – Verified repair knowledge base
 

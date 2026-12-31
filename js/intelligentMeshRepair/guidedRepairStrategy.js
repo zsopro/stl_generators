@@ -1,3 +1,4 @@
+import { collectBoundaryEdges } from "../meshBoundary.js";
 import { analyzeMeshPatterns } from "./meshPatternAnalyzer.js";
 import { fingerprintMesh } from "./meshFingerprint.js";
 import { RepairSession } from "./repairSession.js";
@@ -13,16 +14,7 @@ function boundsDiagonal(mesh) {
 }
 
 function directedBoundaryLoops(mesh) {
-  const edges=new Map();
-  for(let i=0;i<mesh.indices.length;i+=3){
-    const face=[mesh.indices[i],mesh.indices[i+1],mesh.indices[i+2]];
-    for(let k=0;k<3;k++){
-      const a=face[k],b=face[(k+1)%3],key=a<b?a+":"+b:b+":"+a;
-      const item=edges.get(key)||{count:0,a,b};
-      item.count++;edges.set(key,item);
-    }
-  }
-  const boundary=[...edges.values()].filter(edge=>edge.count===1);
+  const boundary=collectBoundaryEdges(mesh.indices);
   const next=new Map(),incoming=new Map();
   for(const edge of boundary){
     if(next.has(edge.a))return [];

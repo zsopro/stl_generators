@@ -1,3 +1,5 @@
+import { collectBoundaryEdges } from "../meshBoundary.js";
+
 /**
  * Raycast-based, non-destructive manual guidance tools for the mesh repair viewer.
  * Single-pointer taps create source-face anchors. Multi-touch gestures are ignored
@@ -23,8 +25,48 @@ export function createRepairSurfaceAnchor(THREE, modelObject, intersection) {
   if(!Number.isFinite(sum)||sum<=1e-12)throw new Error("The surface barycentric coordinates are degenerate.");
   return {
     faceIndex: intersection.faceIndex,
-    barycentric: weights.map(value=>value/sum)
+    barycentric: weights.map(value=>value/sum),
+    position: [localPoint.x, localPoint.y, localPoint.z]
   };
+}
+
+/**
+ * Finds the visible open edge closest to the pointer on screen and returns an
+ * anchor lying exactly on that edge, or null when none is within maxPixels.
+ */
+export function snapToBoundaryEdge({ THREE, camera, object, boundaryEdges, pointer, width, height, maxPixels, isVisible = () => true }) {
+  const position = object?.geometry?.getAttribute("position");
+  if (!position || !boundaryEdges?.length) return null;
+  object.updateMatrixWorld();
+  const matrix = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(object.matrixWorld);
+  const clip = new THREE.Vector4();
+  const toScreen = index => {
+    clip.set(position.getX(index), position.getY(index), position.getZ(index), 1).applyMatrix4(matrix);
+    return { x: (clip.x / clip.w + 1) * width / 2, y: (1 - clip.y / clip.w) * height / 2, w: clip.w };
+  };
+  const near = [];
+  for (const edge of boundaryEdges) {
+    const a = toScreen(edge.a), b = toScreen(edge.b);
+    if (a.w <= 0 || b.w <= 0) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, length2 = dx * dx + dy * dy;
+    const s = length2 > 0 ? Math.max(0, Math.min(1, ((pointer.x - a.x) * dx + (pointer.y - a.y) * dy) / length2)) : 0;
+    const distance = Math.hypot(a.x + dx * s - pointer.x, a.y + dy * s - pointer.y);
+    if (distance > maxPixels) continue;
+    // Screen-space interpolation is not linear in 3D under perspective.
+    const wa = (1 - s) / a.w, wb = s / b.w;
+    near.push({ edge, distance, t: wb / (wa + wb) });
+  }
+  near.sort((left, right) => left.distance - right.distance);
+  for (const { edge, t } of near) {
+    const start = new THREE.Vector3().fromBufferAttribute(position, edge.a);
+    const local = start.lerp(new THREE.Vector3().fromBufferAttribute(position, edge.b), t);
+    if (!isVisible(object.localToWorld(local.clone()))) continue;
+    const barycentric = [0, 0, 0];
+    barycentric[edge.corner] = 1 - t;
+    barycentric[(edge.corner + 1) % 3] = t;
+    return { faceIndex: edge.face, barycentric, position: [local.x, local.y, local.z] };
+  }
+  return null;
 }
 
 export class RepairViewerTools {
@@ -51,7 +93,8 @@ export class RepairViewerTools {
     this.overlay.name = "repair-guidance-overlay";
     scene.add(this.overlay);
     this.raycaster = new THREE.Raycaster();
-    this._previousEnableRotate = controls?.enableRotate;
+    this.snapPixels = { mouse: 14, touch: 26 };
+    this._boundaryCache = new WeakMap();
     this._onPointerDown = event => this.handlePointerDown(event);
     this._onPointerMove = event => this.handlePointerMove(event);
     this._onPointerUp = event => this.handlePointerUp(event);
@@ -68,7 +111,7 @@ export class RepairViewerTools {
     if (!["none", "point", "path", "closed-contour"].includes(mode)) throw new TypeError("Unsupported guidance mode.");
     this.mode = mode;
     this.draft = [];
-    if (this.controls) this.controls.enableRotate = mode === "none" ? this._previousEnableRotate : false;
+    // Rotation stays enabled: taps mark, drags beyond the move threshold rotate.
     this.render();
     this.onChange(this.getState());
     return this.getState();
@@ -127,11 +170,37 @@ export class RepairViewerTools {
       ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
       -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1
     );
+    this.camera.updateMatrixWorld();
+    const snapped = this.snap(event, rect, object);
+    if (snapped) return snapped;
     this.raycaster.setFromCamera(pointer, this.camera);
     const hit = this.raycaster.intersectObject(object, false)[0];
     if (!hit) return null;
     try { return createRepairSurfaceAnchor(this.THREE, object, hit); }
     catch (_) { return null; }
+  }
+
+  snap(event, rect, object) {
+    const index = object.geometry?.index;
+    if (!index) return null;
+    let boundaryEdges = this._boundaryCache.get(object.geometry);
+    if (!boundaryEdges) {
+      boundaryEdges = collectBoundaryEdges(index.array);
+      this._boundaryCache.set(object.geometry, boundaryEdges);
+    }
+    const origin = this.camera.position;
+    const isVisible = world => {
+      const direction = world.clone().sub(origin), distance = direction.length();
+      this.raycaster.set(origin, direction.normalize());
+      const hit = this.raycaster.intersectObject(object, false)[0];
+      return !hit || hit.distance >= distance * (1 - 1e-3);
+    };
+    return snapToBoundaryEdge({
+      THREE: this.THREE, camera: this.camera, object, boundaryEdges, isVisible,
+      pointer: { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      width: Math.max(1, rect.width), height: Math.max(1, rect.height),
+      maxPixels: event.pointerType === "touch" ? this.snapPixels.touch : this.snapPixels.mouse
+    });
   }
 
   commit(anchor) {
@@ -201,8 +270,10 @@ export class RepairViewerTools {
     const THREE = this.THREE;
     const items = this.getGuidance()?.getItems() ?? [];
     const world = anchor => object.localToWorld(new THREE.Vector3(...anchor.position));
+    if (!object.geometry.boundingSphere) object.geometry.computeBoundingSphere();
+    const markerRadius = Math.max(object.geometry.boundingSphere?.radius || 0, 1e-6) * 0.02;
     const addMarker = point => {
-      const geometry = new THREE.SphereGeometry(0.65, 10, 8);
+      const geometry = new THREE.SphereGeometry(markerRadius, 10, 8);
       const material = new THREE.MeshBasicMaterial({ color: 0x38d9ff, depthTest: false });
       const marker = new THREE.Mesh(geometry, material);
       marker.position.copy(point);

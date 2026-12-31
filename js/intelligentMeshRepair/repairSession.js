@@ -1,5 +1,5 @@
 import { SESSION_AUTHORITY, HISTORY_AUTHORITY, APPLY_AUTHORITY } from "./repairLifecycleAuthority.js";
-import { cloneMeshData } from "./meshClone.js";
+import { cloneMeshData, clonePlainData } from "./meshClone.js";
 import { RepairCandidate } from "./repairCandidate.js";
 import { OperationJournal, verifyJournalSeal } from "./operationJournal.js";
 import { fingerprintMesh, verifyMeshFingerprint, sha256Hex, stableSerialize } from "./meshFingerprint.js";
@@ -69,7 +69,7 @@ export class RepairSession {
     });
     this.#sourceMesh = cloneMeshData(sourceMesh);
     this.#sourceMetadata = cloneMeshData(sourceMetadata);
-    this.#baselineDiagnostics = diagnostics === null ? null : cloneMeshData(diagnostics);
+    this.#baselineDiagnostics = diagnostics === null ? null : clonePlainData(diagnostics);
     this.#history = new UndoRedoHistory(historyOptions);
     this.#journal.append("session.created", {
       sessionId: this.id, vertexCount: this.#sourceMesh.vertexCount,
@@ -94,7 +94,7 @@ export class RepairSession {
 
   getSourceMesh() { return cloneMeshData(this.#sourceMesh); }
   getSourceMetadata() { return cloneMeshData(this.#sourceMetadata); }
-  getBaselineDiagnostics() { return this.#baselineDiagnostics === null ? null : cloneMeshData(this.#baselineDiagnostics); }
+  getBaselineDiagnostics() { return this.#baselineDiagnostics === null ? null : clonePlainData(this.#baselineDiagnostics); }
   getJournalEntries() { return this.#journal.getEntries(); }
   sealJournal() { return this.#journal.seal(); }
   getCandidates() { return [...this.#candidates.values()]; }

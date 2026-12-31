@@ -5,7 +5,7 @@
 - A forrásmodell felületére raycasttal rögzíthető pont, vezetővonal és zárt kontúr.
 - A felületi pontok háromszög-azonosítóval és barycentrikus koordinátákkal tárolódnak, így nem képernyőpixelekhez, hanem a forrásmesh geometriájához kötődnek.
 - A kézi jelölések külön overlay rétegen jelennek meg; nem módosítják a forrásmesh-t vagy a javítási jelöltet.
-- Egyujjas kattintás rajzol. Többujjas gesztus nem hoz létre jelölést; az OrbitControls kétujjas pásztázása/nagyítása megmarad.
+- Koppintás jelöl, egyujjas húzás forgat (jelölési módban is). Többujjas gesztus nem hoz létre jelölést; az OrbitControls kétujjas pásztázása/nagyítása megmarad.
 - Jelölésenkénti visszavonás, folyamatban lévő vonal/kontúr szerkesztése és teljes törlés.
 - A javítási jelölt előnézete a forrásmodellhez képest koordinátaalapú felület-delta overlayt kap:
   - piros: a forrásból eltávolított háromszögek;
@@ -39,3 +39,27 @@
 - A nem síkbeli és összetett felületi rekonstrukció a 7. szakasz bővített javítási stratégiái közé kerül.
 - A nagy mesh-ek delta- és viewer-optimalizálása a 10. szakasz teljesítményfeladatai közé kerül.
 - Az 5. szakasz végleges lezárásához böngészőben, asztali gépen és mobil eszközön végzett felhasználói ellenőrzés szükséges. Ezt a CI nem helyettesíti.
+
+## Böngészős kipróbálás – 2026-12-30
+
+Chromium + three.js r169, valódi kattintásokkal, asztali és emulált érintőképernyős nézetben. Javított hibák:
+
+- A „Javítási lehetőségek keresése” gombnak nem volt eseménykezelője, ezért a 3–5. fázis a felületről nem volt elérhető.
+- A `RepairSession` elutasította a munkaterület tömbként átadott diagnosztikáját.
+- A folyamatban lévő vonal/kontúr pontjai nem jelentek meg.
+- A 0,3%-os illesztési tűrés 2 képpontos tévesztésnél már hibát adott. A jelölés most a legközelebbi *látható* nyitott élhez igazodik (egér: 14, érintés: 26 CSS-pixel); a geometriai tűrés változatlan.
+- A jelölési mód visszaállította a kamerát és letiltotta a forgatást, így a hátoldali lyukak nem voltak jelölhetők.
+- A jelölőpontok mérete a modell méretéhez igazodik.
+
+A nyitott élek közös keresése: `js/meshBoundary.js` (`meshRepair.js`, irányított stratégia, viewer-eszköz).
+Tesztek: `tests/browser/mesh-repair-acceptance.spec.js`, `tests/mesh-boundary.test.js`. Valódi mobil eszközös ellenőrzés még szükséges.
+
+### Mérés a Web Worker lépéshez (Node 22, tájékoztató)
+
+| Háromszög | Elemzés | Jelöltek | Irányított javítás | Delta | Ellenőrzés |
+|---|---|---|---|---|---|
+| 48 180 | 0,3 s | 0,3 s | 0,4 s | 0,5 s | 0,3 s |
+| 202 050 | 1,1 s | 1,1 s | 1,8 s | 2,0 s | 1,5 s |
+| 999 000 | 8,1 s | 7,9 s | 11,8 s | 10,2 s | 9,0 s |
+
+A részletes QAE (`assessMeshRepairRun`) 6–48 ezer háromszögnél is 11–17 s, és a főszálon fut: ezt érdemes elsőként háttérszálra tenni.

@@ -1,4 +1,5 @@
 /** Conservative repair plus bounded planar boundary-loop capping. */
+import { collectBoundaryEdges } from "./meshBoundary.js";
 function faceArea2(p,a,b,c){
   const ia=a*3,ib=b*3,ic=c*3,ux=p[ib]-p[ia],uy=p[ib+1]-p[ia+1],uz=p[ib+2]-p[ia+2],vx=p[ic]-p[ia],vy=p[ic+1]-p[ia+1],vz=p[ic+2]-p[ia+2];
   const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;return x*x+y*y+z*z;
@@ -18,11 +19,7 @@ function validateRepairInput(mesh){
   if(mesh.triangleMaterials&&mesh.triangleMaterials.length!==mesh.triangleCount)throw new Error("A háromszög-anyagindexek száma nem egyezik a háromszögek számával.");
 }
 function findBoundaryLoops(indices){
-  const edges=new Map();
-  for(let i=0;i<indices.length;i+=3)for(const [a,b] of [[indices[i],indices[i+1]],[indices[i+1],indices[i+2]],[indices[i+2],indices[i]]]){
-    const key=a<b?a+":"+b:b+":"+a,entry=edges.get(key)||{count:0,a,b};entry.count++;edges.set(key,entry);
-  }
-  const boundary=[...edges.values()].filter(e=>e.count===1),out=new Map(),incoming=new Map();
+  const boundary=collectBoundaryEdges(indices),out=new Map(),incoming=new Map();
   for(const e of boundary){if(!out.has(e.a))out.set(e.a,[]);out.get(e.a).push(e.b);incoming.set(e.b,(incoming.get(e.b)||0)+1);}
   const eligible=new Set(boundary.filter(e=>out.get(e.a)?.length===1&&incoming.get(e.a)===1).map(e=>e.a));
   const used=new Set(),loops=[];

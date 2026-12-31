@@ -79,3 +79,11 @@ export function cloneMeshData(mesh) {
   }
   return cloneValue(mesh, new WeakMap());
 }
+
+/**
+ * Independent copy of any supported plain-data value, including arrays such as
+ * the diagnostic check lists returned by inspectStudioMesh().
+ */
+export function clonePlainData(value) {
+  return cloneValue(value, new WeakMap());
+}

@@ -108,7 +108,7 @@ function showRepairDeltaOverlay(sourceMesh,candidateMesh){
   scene.add(repairDeltaGroup);
   return delta;
 }
-function showMesh(mesh){
+function showMesh(mesh,{keepView=false}={}){
   activeMesh=mesh;
   clearRepairDeltaOverlay();
   if(modelObject&&renderer){scene.remove(modelObject);modelObject.geometry.dispose();modelObject.material.dispose();modelObject=null;}
@@ -122,7 +122,9 @@ function showMesh(mesh){
     modelObject.position.set(-center.x,-center.y,-box.min.z);
     const span=Math.max(size.x,size.y,size.z,1),distance=span*2.35,targetZ=size.z/2;
     camera.near=Math.max(.001,span/10000);camera.far=span*100;
+    if(!keepView){
     controls.target.set(0,0,targetZ);camera.position.set(distance,-distance,targetZ+distance*.78);
+    }
     camera.updateProjectionMatrix();controls.minDistance=span*.05;controls.maxDistance=span*30;controls.update();viewerTools?.render();
   }catch(error){if(modelObject){scene.remove(modelObject);modelObject=null;}drawFallbackMesh(mesh);setStatus("A WebGL előnézet nem indult el; egyszerűsített nézet látható. "+error.message,true);}
 }
@@ -136,7 +138,7 @@ function setGuidanceButtonsEnabled(enabled){
 function renderGuidanceStatus(state=viewerTools?.getState()){
   const host=$("guidanceStatus");if(!host)return;
   if(!state){host.textContent="A kézi jelöléshez WebGL nézet szükséges.";return;}
-  host.textContent="Rögzített jelölések: "+state.itemCount+" · folyamatban: "+state.draftAnchorCount;
+  host.textContent="Rögzített jelölések: "+state.itemCount+" · folyamatban: "+state.draftAnchorCount+(state.error?" · "+state.error:"");
   $("guidanceFinish").disabled=!["path","closed-contour"].includes(state.mode)||state.draftAnchorCount<(state.mode==="path"?2:3);
   $("guidanceUndo").disabled=state.itemCount===0&&state.draftAnchorCount===0;
   $("guidanceGenerate").disabled=!repairSession||!repairGuidance?.getItems().some(item=>["point","path","closed-contour"].includes(item.type));
@@ -148,11 +150,12 @@ function clearGuidanceModeUI(){
 }
 function setGuidanceMode(mode){
   if(!imported||!repairGuidance||!viewerTools){setStatus("A kézi jelöléshez betöltött modell és WebGL nézet szükséges.",true);return;}
-  viewerTools.setVisible(true);showMesh(imported.mesh);viewerTools.setMode(mode);
+  if(viewerTools.getState().mode===mode)mode="none";
+  viewerTools.setVisible(true);if(activeMesh!==imported.mesh)showMesh(imported.mesh,{keepView:true});viewerTools.setMode(mode);
   for(const [id,value] of [["guidancePoint","point"],["guidancePath","path"],["guidanceContour","closed-contour"]]){
     const button=$(id);button.classList.toggle("is-active",value===mode);button.setAttribute("aria-pressed",String(value===mode));
   }
-  setStatus(mode==="none"?"Kézi jelölés kikapcsolva.":"Kézi jelölési mód: "+({point:"pont",path:"vonal","closed-contour":"zárt kontúr"}[mode])+". Kattints a modell felületére; kétujjas mozdulattal továbbra is pásztázhatsz és nagyíthatsz.");
+  setStatus(mode==="none"?"Kézi jelölés kikapcsolva.":"Kézi jelölési mód: "+({point:"pont",path:"vonal","closed-contour":"zárt kontúr"}[mode])+". Kattints a lyuk peremére (a közeli peremhez igazítjuk). Húzással forgathatsz, kétujjas mozdulattal pásztázhatsz és nagyíthatsz; a gomb újbóli megnyomása kilép.");
 }
 function fmt(n){return Number(n).toLocaleString("hu-HU");}
 function resetResults(){
@@ -358,7 +361,7 @@ function renderCandidateState(view){
   $("candidateVerify").disabled=candidate.status!=="selected";
   $("candidateApply").disabled=candidate.status!=="verified";
   $("candidateReject").disabled=["verified","applied","failed","rejected"].includes(candidate.status);
-  showMesh(view.candidateMesh);
+  showMesh(view.candidateMesh,{keepView:true});
   const delta=showRepairDeltaOverlay(view.sourceMesh,view.candidateMesh);
   if(delta)$("candidateDescription").textContent+=" · változás: −"+delta.removedTriangleCount+" / +"+delta.addedTriangleCount+" felület";
   $("knowledgeSave").disabled=!["verified","applied"].includes(candidate.status);
@@ -498,6 +501,7 @@ const dz=$("dropZone");for(const event of ["dragenter","dragover"])dz.addEventLi
 for(const event of ["dragleave","drop"])dz.addEventListener(event,e=>{e.preventDefault();dz.style.borderColor="";});
 dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files?.[0]));
 $("runDiagnostics").addEventListener("click",runDiagnostics);
+$("repairMesh").addEventListener("click",generateRepairCandidatesUI);
 $("diagnosticHelp").addEventListener("click",()=>openDiagnosticHelpCenter({title:"Modell importálása és javítása",checks:lastChecks,context:"3D STL Stúdió – Modell importálása és javítása"}));
 resetResults();
 void initializeKnowledgeBase();
