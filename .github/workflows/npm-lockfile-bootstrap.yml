@@ -1,10 +1,28 @@
 name: Bootstrap npm lockfile
 
+# A workflow_dispatch önmagában nem volt hívható: a GitHub csak akkor engedi
+# kézzel indítani, ha a fájl a default branchen (main) is ott van, azt viszont
+# a CLAUDE.md tiltja módosítani. Ezért a fejlesztési ágon push-trigger indítja.
+#
+# Visszacsatolás nincs: a lockfile-t a GITHUB_TOKEN-nel pusholjuk, és a
+# GITHUB_TOKEN által kiváltott események definíció szerint nem indítanak új
+# workflow-futást. Ráadásul a paths-szűrő sem illeszkedne a bot commitjára,
+# mert az kizárólag a package-lock.json fájlt érinti.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/multicolor-3mf
+    paths:
+      - "package.json"
+      - ".github/workflows/npm-lockfile-bootstrap.yml"
 
 permissions:
   contents: write
+
+concurrency:
+  group: npm-lockfile-bootstrap
+  cancel-in-progress: false
 
 jobs:
   bootstrap:
@@ -35,6 +53,9 @@ jobs:
 
       - name: Run parametric geometry regression
         run: npm run test:parametric
+
+      - name: Run vector engine regression including boolean operations
+        run: npm run test:vector-engine
 
       - name: Commit lockfile to development branch
         run: |
