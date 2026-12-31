@@ -13,18 +13,24 @@ test("tool directory has unique category and tool identifiers", () => {
   assert.equal(new Set(ids).size, ids.length, "duplicate tool id");
 });
 
-test("3D optimization category is discoverable and its tools remain planned", () => {
-  const category = categories.get("optimization");
-  assert.ok(category, "missing 3D optimization category");
-  for (const id of ["impostor-generator", "lod-generator", "mesh-decimator", "scene-profiler", "asset-optimizer"]) {
+test("texture and optimization tools share one discoverable category with truthful readiness", () => {
+  const category = categories.get("textures");
+  assert.ok(category, "missing unified texture and optimization category");
+  for (const id of ["uv-tools", "baked-lighting", "texture-atlas-tools", "impostor-generator", "lod-generator", "mesh-decimator", "mesh-optimizer", "scene-profiler", "asset-optimizer"]) {
+    assert.ok(category.items.some((entry) => entry.id === id), `missing texture/optimization tool: ${id}`);
+  }
+  for (const id of ["impostor-generator", "lod-generator", "mesh-decimator", "mesh-optimizer"]) {
     const item = category.items.find((entry) => entry.id === id);
-    assert.ok(item, `missing optimization tool: ${id}`);
-    assert.equal(item.status, "planned", `${id} must not be advertised as live before implementation`);
+    assert.equal(item.status, "live", `${id} has an implemented workspace`);
+    assert.equal(item.href, "mesh-optimizer.html");
+  }
+  for (const id of ["scene-profiler", "asset-optimizer"]) {
+    assert.equal(category.items.find((entry) => entry.id === id).status, "planned");
   }
 });
 
 test("conservative mesh optimizer is a live tool with a real browser entry point", () => {
-  const item = categories.get("optimization")?.items.find((entry) => entry.id === "mesh-optimizer");
+  const item = categories.get("textures")?.items.find((entry) => entry.id === "mesh-optimizer");
   assert.ok(item);
   assert.equal(item.status, "live");
   assert.equal(item.href, "mesh-optimizer.html");
@@ -65,7 +71,7 @@ test("new categories and tools have English labels in catalog-driven views", () 
     read("../js/categoryPage.js"),
     read("../js/toolPage.js")
   ];
-  for (const source of sources) assert.match(source, /optimization\s*:\s*"3D [Oo]ptimization"/);
+  for (const source of sources) assert.match(source, /textures\s*:\s*"Texture & optimization"/);
   for (const source of [sources[0], sources[2], sources[3]]) {
     assert.match(source, /"impostor-generator"\s*:\s*"Impostor generator"/);
     assert.match(source, /"origami-papercraft"\s*:\s*"Origami and papercraft"/);
@@ -90,7 +96,7 @@ test("model splitting is a single live tool with two in-workspace modes", () => 
 });
 
 test("long tool categories are grouped into readable submenus and duplicate mesh repair entry is removed", () => {
-  for (const id of ["generators", "textures", "optimization", "mesh", "printing", "convert", "viewers", "laser"]) {
+  for (const id of ["generators", "textures", "mesh", "printing", "convert", "viewers", "laser"]) {
     const category = categories.get(id);
     assert.ok(category?.items.some((item) => item.group), `missing submenu grouping for ${id}`);
   }
