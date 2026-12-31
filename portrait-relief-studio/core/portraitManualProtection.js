@@ -2,6 +2,8 @@
  * M10.4 – kézi arcrészlet-védelem és lokális korrekciós ecset.
  * A maszk 0..255 értékű védelmi súlyt tárol; a művelet visszafordítható delta-listát ad.
  */
+import { interpolateStrokePoints, brushSpacing } from "../../js/brushStroke.js";
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 
 export function createPortraitProtectionMask(width,height,initial=0) {
@@ -33,9 +35,8 @@ export function paintPortraitProtectionStroke(mask,width,height,points,options={
   };
   if(points.length===1) stamp(points[0].x,points[0].y);
   else for(let i=1;i<points.length;i++) {
-    const a=points[i-1],b=points[i],distance=Math.hypot(b.x-a.x,b.y-a.y);
-    const steps=Math.max(1,Math.ceil(distance/Math.max(1,radius*.35)));
-    for(let s=0;s<=steps;s++){const t=s/steps;stamp(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);}
+    stamp(points[i-1].x,points[i-1].y);
+    for(const p of interpolateStrokePoints(points[i-1],points[i],brushSpacing(radius))) stamp(p.x,p.y);
   }
   return {mask,delta:Array.from(changed,([index,before])=>({index,before,after:mask[index]})),changedPixels:changed.size,mode};
 }

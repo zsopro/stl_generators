@@ -17,6 +17,7 @@ import { buildPortraitFrameMeshes, assessPortraitFrameFit } from "./core/portrai
 import { PortraitViewportAdapter, createPortraitViewportAsset } from "./adapters/portraitViewportAdapter.js";
 import { assessPortraitRelief } from "./adapters/portraitQualityAssessmentAdapter.js";
 import { PORTRAIT_SCORE_PROFILE } from "./core/portraitQualityScoringProfile.js";
+import { interpolateStrokePoints, brushSpacing } from "../js/brushStroke.js";
 import { exportGenericAsset } from "../js/exportManager.js";
 import { validateThreeMFBlob } from "../js/threeMFValidator.js";
 import { validateClosedTriangleMesh } from "../js/parametric3d/geometryValidation.js";
@@ -579,9 +580,15 @@ function canvasPoint(event,canvas) {
   const rect=canvas.getBoundingClientRect();
   return {x:(event.clientX-rect.left)/rect.width*canvas.width,y:(event.clientY-rect.top)/rect.height*canvas.height};
 }
-function paintManualProtection(point) {
+let lastStrokePoint=null;
+function beginStroke(point){lastStrokePoint=point;return [point];}
+function continueStroke(point,radius){
+  const points=interpolateStrokePoints(lastStrokePoint||point,point,brushSpacing(radius));
+  lastStrokePoint=point;return points;
+}
+function paintManualProtection(points) {
   const mode=$("manualProtectionMode").value;
-  paintPortraitProtectionStroke(state.manualProtectionMask,preparedImage.width,preparedImage.height,[point],{radius:Number($("maskBrush").value),strength:Number($("manualProtectionStrength").value)/100,hardness:.72,mode});
+  for(const point of points)paintPortraitProtectionStroke(state.manualProtectionMask,preparedImage.width,preparedImage.height,[point],{radius:Number($("maskBrush").value),strength:Number($("manualProtectionStrength").value)/100,hardness:.72,mode});
   if($("maskEnabled").checked)renderMaskOverlay(preparedImage);
   renderManualProtectionOverlay({reset:false});
   renderFaceLandmarkOverlay();
@@ -613,7 +620,7 @@ function updateRoi(point) {
   state.roi={x:x0/preparedImage.width,y:y0/preparedImage.height,width:Math.abs(x-roiStart.x)/preparedImage.width,height:Math.abs(y-roiStart.y)/preparedImage.height};
 }
 sourceCanvas.addEventListener("pointerdown",event=>{
-  if(!preparedImage)return;
+  if(!preparedImage||!event.isPrimary)return;
   if($("faceCorrectionEnabled").checked) {
     const target=$("faceLandmarkTarget").value,point=canvasPoint(event,sourceCanvas),geometryKey=makeMaskGeometryKey(preparedImage.width,preparedImage.height);
     beginEdit();
@@ -624,12 +631,12 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   }
   if($("manualProtectionEnabled").checked) {
     manualProtectionPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
-    paintManualProtection(canvasPoint(event,sourceCanvas));return;
+    paintManualProtection(beginStroke(canvasPoint(event,sourceCanvas)));return;
   }
   if($("layerMaskEnabled").checked) {
     const layer=getSelectedLayer();if(!layer)return;
     layerMaskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
-    const p=canvasPoint(event,sourceCanvas);
+    const [p]=beginStroke(canvasPoint(event,sourceCanvas));
     paintPortraitLayerMask(layer,{...p,radius:Number($("maskBrush").value),value:maskToolValue});renderLayerPreview();return;
   }
   if($("roiEnabled").checked) {
@@ -638,33 +645,35 @@ sourceCanvas.addEventListener("pointerdown",event=>{
   }
   if(!$("maskEnabled").checked)return;
   maskPointerActive=true;sourceCanvas.setPointerCapture(event.pointerId);beginEdit();
-  const p=canvasPoint(event,sourceCanvas);
+  const [p]=beginStroke(canvasPoint(event,sourceCanvas));
   paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
 sourceCanvas.addEventListener("pointermove",event=>{
-  if(manualProtectionPointerActive){paintManualProtection(canvasPoint(event,sourceCanvas));return;}
-  if(layerMaskPointerActive){const layer=getSelectedLayer();if(layer){const p=canvasPoint(event,sourceCanvas);paintPortraitLayerMask(layer,{...p,radius:Number($("maskBrush").value),value:maskToolValue});renderLayerPreview();}return;}
+  if(!event.isPrimary)return;
+  if(manualProtectionPointerActive){paintManualProtection(continueStroke(canvasPoint(event,sourceCanvas),Number($("maskBrush").value)));return;}
+  if(layerMaskPointerActive){const layer=getSelectedLayer();if(layer){for(const p of continueStroke(canvasPoint(event,sourceCanvas),Number($("maskBrush").value)))paintPortraitLayerMask(layer,{...p,radius:Number($("maskBrush").value),value:maskToolValue});renderLayerPreview();}return;}
   if(roiPointerActive){updateRoi(canvasPoint(event,sourceCanvas));render({useWorker:false});return;}
-  if(!maskPointerActive)return;const p=canvasPoint(event,sourceCanvas);
-  paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
+  if(!maskPointerActive)return;
+  for(const p of continueStroke(canvasPoint(event,sourceCanvas),Number($("maskBrush").value)))paintMask(state.backgroundMask,preparedImage.width,preparedImage.height,{...p,radius:Number($("maskBrush").value),value:maskToolValue});render({useWorker:false});
 });
-sourceCanvas.addEventListener("pointerup",()=>{
+sourceCanvas.addEventListener("pointerup",event=>{if(!event.isPrimary)return;
   if(manualLandmarkPointerActive){manualLandmarkPointerActive=false;commitEdit("Kézi arcpont-korrekció");return;}
   if(manualProtectionPointerActive){manualProtectionPointerActive=false;commitEdit("Kézi részletvédelem festése");return;}
   if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");return;}
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
-sourceCanvas.addEventListener("pointercancel",()=>{
+sourceCanvas.addEventListener("pointercancel",event=>{if(!event.isPrimary)return;
   if(manualLandmarkPointerActive){manualLandmarkPointerActive=false;commitEdit("Kézi arcpont-korrekció");return;}
   if(manualProtectionPointerActive){manualProtectionPointerActive=false;commitEdit("Kézi részletvédelem festése");return;}
   if(layerMaskPointerActive){layerMaskPointerActive=false;commitEdit("Rétegmaszk festése");return;}
   if(roiPointerActive){roiPointerActive=false;roiStart=null;commitEdit("ROI kijelölése");}
   if(maskPointerActive){maskPointerActive=false;commitEdit("Háttérmaszk festése");}
 });
-function applyDepthBrush(point) {
+function applyDepthBrush(points) {
   const radius=Number($("depthBrush").value), value=Number($("depthBrushValueInput").value);
   const effectiveMask=createEffectiveMask(depthMap.width,depthMap.height);
+  for(const point of points) {
   paintDepth(depthMap,{...point,radius,value,strength:.9});
   const cx=Math.round(point.x),cy=Math.round(point.y),r=Math.max(1,Math.round(radius));
   for(let y=Math.max(0,cy-r);y<=Math.min(depthMap.height-1,cy+r);y++)
@@ -677,23 +686,24 @@ function applyDepthBrush(point) {
       const i=index*4,v=depthMap.depth[index];
       depthMap.imageData.data[i]=depthMap.imageData.data[i+1]=depthMap.imageData.data[i+2]=v;
     }
+  }
   state.depthCorrections.set(depthMap.depth);
 }
 depthCanvas.addEventListener("pointerdown",event=>{
-  if(!$("depthBrushEnabled").checked||!depthMap)return;
+  if(!event.isPrimary||!$("depthBrushEnabled").checked||!depthMap)return;
   depthPointerActive=true;depthCanvas.setPointerCapture(event.pointerId);beginEdit();
-  applyDepthBrush(canvasPoint(event,depthCanvas));renderDepthOnly();
+  applyDepthBrush(beginStroke(canvasPoint(event,depthCanvas)));renderDepthOnly();
 });
 depthCanvas.addEventListener("pointermove",event=>{
-  if(!depthPointerActive||!$("depthBrushEnabled").checked||!depthMap)return;
-  applyDepthBrush(canvasPoint(event,depthCanvas));renderDepthOnly();
+  if(!event.isPrimary||!depthPointerActive||!$("depthBrushEnabled").checked||!depthMap)return;
+  applyDepthBrush(continueStroke(canvasPoint(event,depthCanvas),Number($("depthBrush").value)));renderDepthOnly();
 });
 function renderDepthOnly(){
   if(!depthMap)return;
   depthCtx.putImageData(new ImageData(new Uint8ClampedArray(depthMap.imageData.data),depthMap.width,depthMap.height),0,0);
 }
-depthCanvas.addEventListener("pointerup",()=>{if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
-depthCanvas.addEventListener("pointercancel",()=>{if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
+depthCanvas.addEventListener("pointerup",event=>{if(!event.isPrimary)return;if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
+depthCanvas.addEventListener("pointercancel",event=>{if(!event.isPrimary)return;if(depthPointerActive){depthPointerActive=false;commitEdit("Mélységfestés");}});
 $("undoBtn").addEventListener("click",()=>{
   if(!history.length)return;redo.push(snapshot());restoreSnapshot(history.pop());
   $("historyStatus").textContent="Visszavonva";updateHistoryButtons();

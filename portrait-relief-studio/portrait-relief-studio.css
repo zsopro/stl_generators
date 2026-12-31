@@ -128,3 +128,7 @@
     top: 10px;
   }
 }
+
+/* Érintés: aktív festőeszköz nélkül a képekről is görgethető az oldal. */
+.portrait-relief-app:not(:has(#maskEnabled:checked,#roiEnabled:checked,#layerMaskEnabled:checked,#manualProtectionEnabled:checked,#faceCorrectionEnabled:checked)) #sourceCanvas,
+.portrait-relief-app:not(:has(#depthBrushEnabled:checked)) #depthCanvas{touch-action:auto}

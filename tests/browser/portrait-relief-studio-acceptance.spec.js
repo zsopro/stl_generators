@@ -183,3 +183,56 @@ test("M9 portrait save/restore, upright mesh coordinates and STL/3MF exports pas
   await expect(page.locator("#processingStatus")).toContainText("3MF export elkészült", { timeout: 30000 });
   expect(errors).toEqual([]);
 });
+
+test.describe("touch editing", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("page scrolls from the image, fast strokes stay continuous and a second finger does not paint", async ({ page, context }) => {
+    await page.goto("/portrait-relief-studio/index.html");
+    await makePortraitFixture(page);
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    const canvas = page.locator("#sourceCanvas");
+    const box = async () => {
+      await canvas.evaluate(node => node.scrollIntoView({ block: "center" }));
+      return canvas.boundingBox();
+    };
+    const paintedRuns = () => canvas.evaluate(node => {
+      const { data } = node.getContext("2d").getImageData(0, Math.round(node.height / 2), node.width, 1);
+      let runs = 0, inside = false;
+      for (let i = 0; i < node.width; i++) {
+        const painted = data[i * 4 + 2] - data[i * 4] > 20;
+        if (painted && !inside) runs++;
+        inside = painted;
+      }
+      return runs;
+    });
+
+    let rect = await box();
+    const before = await page.evaluate(() => scrollY);
+    const x = rect.x + rect.width / 2, startY = rect.y + rect.height * 0.7;
+    await touch("touchStart", [[x, startY]]);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", [[x, startY - i * 12]]);
+    await touch("touchEnd", []);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 40);
+
+    await page.locator("#manualProtectionEnabled").check();
+    await page.locator("#maskBrush").evaluate(node => { node.value = "2"; node.dispatchEvent(new Event("input", { bubbles: true })); });
+    rect = await box();
+    const y = rect.y + rect.height / 2;
+    await touch("touchStart", [[rect.x + rect.width * 0.2, y]]);
+    for (let i = 1; i <= 4; i++) await touch("touchMove", [[rect.x + rect.width * (0.2 + i * 0.15), y]]);
+    await touch("touchEnd", []);
+    expect(await paintedRuns()).toBe(1);
+
+    await page.locator("#undoBtn").click();
+    await expect.poll(paintedRuns).toBe(0);
+    rect = await box();
+    const first = [rect.x + rect.width * 0.3, rect.y + rect.height / 2], second = [rect.x + rect.width * 0.7, rect.y + rect.height / 2];
+    await touch("touchStart", [first]);
+    await touch("touchStart", [first, second]);
+    await touch("touchMove", [first, [second[0] + 5, second[1]]]);
+    await touch("touchEnd", []);
+    expect(await paintedRuns()).toBe(1);
+  });
+});
