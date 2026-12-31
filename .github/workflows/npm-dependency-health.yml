@@ -1,7 +1,6 @@
 name: npm dependency health
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - feature/multicolor-3mf
@@ -24,36 +23,27 @@ on:
       - "tests/sweep-loft.test.js"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout active development branch
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Ensure this manual bootstrap only runs on the development branch
-        if: github.event_name == 'workflow_dispatch'
+      - name: Require committed lockfile
         run: |
-          test "$GITHUB_REF" = "refs/heads/feature/multicolor-3mf" || {
-            echo "Refusing to bootstrap dependencies outside feature/multicolor-3mf."
+          test -f package-lock.json || {
+            echo "package-lock.json is missing. Run the manual npm lockfile bootstrap workflow first."
             exit 1
           }
-
-      - name: Generate the missing lockfile on GitHub runner
-        if: github.event_name == 'workflow_dispatch'
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install exactly from lockfile
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -64,16 +54,3 @@ jobs:
 
       - name: Run parametric geometry regression
         run: npm run test:parametric
-
-      - name: Commit generated lockfile after manual bootstrap
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "package-lock.json is already current; no commit is needed."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "chore: add reproducible npm dependency lockfile"
-          git push origin HEAD:feature/multicolor-3mf
