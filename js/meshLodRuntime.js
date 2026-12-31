@@ -17,3 +17,33 @@ export function createLodScreenSpaceDistances(levelCount,boundingRadius,viewport
  const scale=boundingRadius*viewportHeight/(2*Math.tan(fovDegrees*Math.PI/360));
  return Object.freeze(thresholds.map(value=>scale/value));
 }
+
+/**
+ * LOD-váltási hiszterézis szintenként. A three.js LOD a határtávolságon
+ * oda-vissza kapcsolgat ("LOD popping"), ami mobilon látható villogást és
+ * fölösleges geometriacserét okoz. A hiszterézis a váltási távolság adott
+ * hányadával késlelteti a visszaváltást.
+ * @param {number} levelCount
+ * @param {{fraction?:number}} options 0 < fraction <= 0.5
+ * @returns {ReadonlyArray<number>}
+ */
+export function createLodHysteresis(levelCount,{fraction=0.08}={}){
+ if(!Number.isInteger(levelCount)||levelCount<0||levelCount>16)throw new RangeError("levelCount must be an integer in [0, 16].");
+ if(!Number.isFinite(fraction)||fraction<=0||fraction>0.5)throw new RangeError("LOD hysteresis fraction must be in (0, 0.5].");
+ return Object.freeze(Array.from({length:levelCount},()=>fraction));
+}
+
+/**
+ * Igaz, ha a képernyő-alapú LOD-távolságokat újra kell számolni. A képkockánkénti
+ * újraszámolás fölösleges allokációt és GC-terhelést okoz mobilon; csak akkor
+ * kell újraszámolni, ha a nézetablak magassága, a látószög vagy a sugár változott.
+ */
+export function lodDistancesNeedRefresh(previous,next,{epsilon=1e-6}={}){
+ if(!previous)return true;
+ for(const key of ["viewportHeight","fovDegrees","boundingRadius"]){
+  const before=Number(previous[key]),after=Number(next?.[key]);
+  if(!Number.isFinite(after))return true;
+  if(!Number.isFinite(before)||Math.abs(before-after)>epsilon*Math.max(1,Math.abs(after)))return true;
+ }
+ return false;
+}

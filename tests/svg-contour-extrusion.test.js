@@ -36,3 +36,38 @@ test("SVG contour extrusion maps side walls correctly when holes precede their o
  ]}],{thicknessMm:2});
  assert.equal(validateClosedTriangleMesh(result.asset.meshes[0]).valid,true);
 });
+
+test("a lyukkontúr körüljárása a bemenettől függetlenül zárt testet ad", async () => {
+  const { buildSvgContourExtrusionAsset } = await import("../js/imageSvgExtrusionBuilder.js");
+  const square = (x0, y0, size, ccw) => {
+    const points = [{ x: x0, y: y0 }, { x: x0 + size, y: y0 }, { x: x0 + size, y: y0 + size }, { x: x0, y: y0 + size }];
+    return ccw ? points : points.slice().reverse();
+  };
+  for (const outerCcw of [true, false]) {
+    for (const holeCcw of [true, false]) {
+      const built = buildSvgContourExtrusionAsset([{
+        name: "keret", color: "#FF0000",
+        rings: [{ role: "outer", points: square(0, 0, 10, outerCcw) }, { role: "hole", points: square(3, 3, 4, holeCcw) }]
+      }], { thicknessMm: 2 });
+      const validation = built.report.meshValidation[0];
+      assert.equal(validation.valid, true, `outer ${outerCcw}, hole ${holeCcw}`);
+      assert.equal(validation.boundaryEdges, 0);
+      assert.ok(Math.abs(validation.volumeMm3 - 168) < 1e-6, `térfogat: ${validation.volumeMm3}`);
+    }
+  }
+});
+
+test("a kollineáris kontúrpontok nem nyitják meg a hálót", async () => {
+  const { buildSvgContourExtrusionAsset } = await import("../js/imageSvgExtrusionBuilder.js");
+  const points = [];
+  for (let x = 0; x <= 10; x++) points.push({ x, y: 0 });
+  for (let y = 1; y <= 10; y++) points.push({ x: 10, y });
+  for (let x = 9; x >= 0; x--) points.push({ x, y: 10 });
+  for (let y = 9; y >= 1; y--) points.push({ x: 0, y });
+  const built = buildSvgContourExtrusionAsset([{ name: "lap", color: "#00FF00", rings: [{ role: "outer", points }] }], { thicknessMm: 1 });
+  const validation = built.report.meshValidation[0];
+  assert.equal(validation.valid, true);
+  assert.equal(validation.boundaryEdges, 0);
+  assert.ok(Math.abs(validation.volumeMm3 - 100) < 1e-6);
+  assert.equal(validation.vertexCount, 8, "a négy sarok marad meg felül és alul");
+});

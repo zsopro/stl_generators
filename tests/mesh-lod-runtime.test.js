@@ -20,3 +20,32 @@ test("screen-space LOD distances adapt to viewport and camera field of view",()=
  assert.ok(narrow[0]<narrow[1]&&narrow[1]<narrow[2]);
  assert.throws(()=>createLodScreenSpaceDistances(2,10,600,50,[90,120]),/strictly decreasing/);
 });
+
+test("a LOD hiszterézis szintenként azonos, biztonságos tartományban marad",async()=>{
+ const {createLodHysteresis}=await import("../js/meshLodRuntime.js");
+ assert.deepEqual(createLodHysteresis(3),[0.08,0.08,0.08]);
+ assert.deepEqual(createLodHysteresis(0),[]);
+ assert.deepEqual(createLodHysteresis(2,{fraction:0.25}),[0.25,0.25]);
+ assert.throws(()=>createLodHysteresis(2,{fraction:0}),/hysteresis/);
+ assert.throws(()=>createLodHysteresis(2,{fraction:0.75}),/hysteresis/);
+ assert.throws(()=>createLodHysteresis(17),/levelCount/);
+});
+
+test("a képernyő-alapú LOD-távolságokat csak változáskor kell újraszámolni",async()=>{
+ const {lodDistancesNeedRefresh}=await import("../js/meshLodRuntime.js");
+ const state={viewportHeight:800,fovDegrees:50,boundingRadius:12};
+ assert.equal(lodDistancesNeedRefresh(null,state),true,"első futáskor mindig szükséges");
+ assert.equal(lodDistancesNeedRefresh(state,{...state}),false);
+ assert.equal(lodDistancesNeedRefresh(state,{...state,viewportHeight:801}),true);
+ assert.equal(lodDistancesNeedRefresh(state,{...state,fovDegrees:55}),true);
+ assert.equal(lodDistancesNeedRefresh(state,{...state,boundingRadius:12.5}),true);
+ assert.equal(lodDistancesNeedRefresh(state,{...state,viewportHeight:NaN}),true,"érvénytelen állapotnál újraszámolunk");
+});
+
+test("a viewport hiszterézist állít a LOD szintekre és gyorsítótárazza a távolságokat",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const source=await readFile(new URL("../js/threeViewport.js",import.meta.url),"utf8");
+ assert.match(source,/createLodHysteresis\(lodSet\.levels\.length/);
+ assert.match(source,/lod\.levels\[index \+ 1\]\.hysteresis = hysteresis\[index\]/);
+ assert.match(source,/lodDistancesNeedRefresh\(this\._lodDistanceState, state\)/);
+});

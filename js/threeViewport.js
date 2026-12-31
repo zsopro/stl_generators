@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildStudioThreeGeometry } from "./studioCore.js";
 import { validateGenericAsset } from "./genericAssetCore.js";
-import { createLodDistanceThresholds, createLodScreenSpaceDistances } from "./meshLodRuntime.js";
+import { createLodDistanceThresholds, createLodScreenSpaceDistances, createLodHysteresis, lodDistancesNeedRefresh } from "./meshLodRuntime.js";
 import { isPointInShape } from "./shapeMask.js";
 import { createTriangleOverlay, disposeOverlay } from "./viewport/triangleOverlay.js";
 
@@ -417,12 +417,18 @@ export class ThreeViewport {
       this._lodPixelThresholds = null;
       throw error;
     }
+    // Hiszterézis a határtávolságon történő oda-vissza kapcsolás ellen.
+    const hysteresis = createLodHysteresis(lodSet.levels.length, { fraction: 0.08 });
+    for (let index = 0; index < hysteresis.length; index++) {
+      if (lod.levels[index + 1]) lod.levels[index + 1].hysteresis = hysteresis[index];
+    }
     this._activeLod = lod;
     this._lodSourceGroup = sourceGroup;
     this._lodRadius = radius;
     this._lodPixelThresholds = screenSpace && this.camera.isPerspectiveCamera ? [...pixelLevels] : null;
+    this._lodDistanceState = null;
     lod.update(this.camera);
-    return Object.freeze({ levelCount: lodSet.levels.length + 1, distances: Object.freeze([...thresholds]), pixelThresholds: this._lodPixelThresholds ? Object.freeze([...this._lodPixelThresholds]) : null, selectionPolicy: this._lodPixelThresholds ? "screen-space-pixels" : "world-distance", sourceAssetId: lodSet.sourceAssetId });
+    return Object.freeze({ levelCount: lodSet.levels.length + 1, distances: Object.freeze([...thresholds]), pixelThresholds: this._lodPixelThresholds ? Object.freeze([...this._lodPixelThresholds]) : null, selectionPolicy: this._lodPixelThresholds ? "screen-space-pixels" : "world-distance", hysteresis: Object.freeze([...hysteresis]), sourceAssetId: lodSet.sourceAssetId });
   }
 
   /** Return the nearest Generic Asset triangle under a viewport pointer. */
@@ -772,8 +778,14 @@ export class ThreeViewport {
     this.controls?.update();
     this.updateViewportCoordinateKey();
     if (this._activeLod && this._lodPixelThresholds && this.camera.isPerspectiveCamera) {
-      const distances = createLodScreenSpaceDistances(this._lodPixelThresholds.length, this._lodRadius, Math.max(1, this.renderer.domElement.clientHeight), this.camera.fov, this._lodPixelThresholds);
-      for (let index = 0; index < distances.length; index++) this._activeLod.levels[index + 1].distance = distances[index];
+      // Csak nézetablak-, látószög- vagy méretváltozáskor számolunk újra;
+      // a képkockánkénti újraszámolás fölösleges allokációt okozna.
+      const state = { viewportHeight: Math.max(1, this.renderer.domElement.clientHeight), fovDegrees: this.camera.fov, boundingRadius: this._lodRadius };
+      if (lodDistancesNeedRefresh(this._lodDistanceState, state)) {
+        const distances = createLodScreenSpaceDistances(this._lodPixelThresholds.length, state.boundingRadius, state.viewportHeight, state.fovDegrees, this._lodPixelThresholds);
+        for (let index = 0; index < distances.length; index++) this._activeLod.levels[index + 1].distance = distances[index];
+        this._lodDistanceState = state;
+      }
     }
     this._activeLod?.update(this.camera);
     this.renderer.render(this.scene, this.camera);

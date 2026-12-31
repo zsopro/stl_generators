@@ -1,6 +1,7 @@
 import { runImageAnalysis, cancelImageAnalysis } from "./imageAnalysisWorkerClient.js?v=m06-15-worker-fallback-20261211-1";
 import { createImageAnalysisInput } from "./imageAnalysisAdapter.js";
 import { createVectorDocumentFromAnalysis } from "./imageAnalysisVectorAdapter.js?v=m06-vector-multiregion-20261211-1";
+import { buildAnalysisRegionExtrusionAsset } from "./imageAnalysisExtrusionBuilder.js";
 import { storeM06VectorHandoff } from "./vector/m06ImportBridge.js";
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -28,7 +29,10 @@ export class ImageAnalysisUI {
         <label>Kapcsolódás<select data-m06="connectivity"><option value="4">4 szomszéd</option><option value="8">8 szomszéd</option></select></label>
         <label>Kontúregyszerűsítés<input data-m06="simplifyTolerance" type="range" min="0" max="4" step="0.25" value="0.75"><output data-m06="simplifyOutput">0.75 px</output></label>
         <div class="m06-actions"><button type="button" class="ghost-btn" data-m06="run">Elemzés újrafuttatása</button><button type="button" class="ghost-btn" data-m06="cancel" disabled>Megszakítás</button></div>
-        <div class="m06-vector-actions"><button type="button" class="primary-btn" data-m06="vector-preview" disabled>Vektoros import előnézete</button></div>
+        <div class="m06-vector-actions"><button type="button" class="primary-btn" data-m06="vector-preview" disabled>Vektoros import előnézete</button><button type="button" class="ghost-btn" data-m06="extrude-3d" disabled>Régiók 3D exportja (3MF)</button></div>
+        <label class="m06-extrusion-setting">3D vastagság (mm)<input data-m06="extrusionThickness" type="number" min="0.2" max="100" step="0.1" value="2"></label>
+        <label class="m06-extrusion-setting">Méretarány (mm/képpont)<input data-m06="extrusionScale" type="number" min="0.01" max="10" step="0.01" value="0.2"></label>
+        <label class="m06-extrusion-setting">3MF szeletelő-festés<select data-m06="extrusionSlicer"><option value="bambu">Bambu Studio / OrcaSlicer</option><option value="prusa">PrusaSlicer</option><option value="generic">Általános 3MF</option></select></label>
       </div>
       <div class="m06-previews">
         <div><strong>Előkészített kép (M05)</strong><canvas data-m06="source" width="240" height="240"></canvas></div>
@@ -66,6 +70,10 @@ export class ImageAnalysisUI {
     this.simplifyTolerance.addEventListener("input",()=>{this.simplifyOutput.value=this.simplifyTolerance.value+" px";this.run();});
     panel.querySelector('[data-m06="run"]').addEventListener("click",()=>this.run());
     panel.querySelector('[data-m06="cancel"]').addEventListener("click",()=>this.cancel());
+    this.extrusionThickness=panel.querySelector('[data-m06="extrusionThickness"]');
+    this.extrusionScale=panel.querySelector('[data-m06="extrusionScale"]');
+    this.extrusionSlicer=panel.querySelector('[data-m06="extrusionSlicer"]');
+    panel.querySelector('[data-m06="extrude-3d"]').addEventListener("click",()=>this.exportRegions3MF());
     this.resultCanvas.addEventListener("click",e=>this.selectAtCanvasPoint(e));
   }
   showVectorImportPreview() {
@@ -90,6 +98,43 @@ export class ImageAnalysisUI {
       const opened=window.open("./laser-vector.html#m06-import","_blank");
       if(!opened)window.location.assign("./laser-vector.html#m06-import");
     }catch(error){this.summary.textContent="Az átadás nem indítható: "+error.message;}
+  }
+  /** A kijelölt (vagy összes) régió extrudált, színhelyes 3D assetje. */
+  buildRegionExtrusion(options = {}) {
+    if (!this.result) throw new Error("Nincs elérhető M06 elemzési eredmény a 3D extrudáláshoz.");
+    const selectedOnly = this.selectedRegionIds.size > 0;
+    return buildAnalysisRegionExtrusionAsset(this.result, {
+      thicknessMm: Number(this.extrusionThickness?.value) || 2,
+      scaleMmPerPixel: Number(this.extrusionScale?.value) || 0.2,
+      colorMode: this.modeSelect?.value === "color" ? "region" : "grayscale",
+      ...(selectedOnly ? { regionIds: [...this.selectedRegionIds] } : {}),
+      ...options
+    });
+  }
+  /** A régiókból közvetlenül letölthető, többanyagú 3MF csomag. */
+  async exportRegions3MF() {
+    if (!this.result || this.busy) return null;
+    try {
+      const built = this.buildRegionExtrusion();
+      const { exportGenericAssetTo3MF } = await import("./threeMFGenericExporter.js");
+      const exported = await exportGenericAssetTo3MF(built.asset, {
+        filename: "m06-regiok.3mf",
+        slicerTarget: this.extrusionSlicer?.value || "bambu"
+      });
+      if (typeof document !== "undefined" && typeof URL?.createObjectURL === "function") {
+        const url = URL.createObjectURL(exported.blob), anchor = document.createElement("a");
+        anchor.href = url; anchor.download = exported.filename; anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      const warnings = [...built.warnings, ...(exported.warnings || [])];
+      this.summary.textContent = `3D export kész: ${built.report.solidCount} test · ${built.report.regionCount} régió · `
+        + `${built.report.triangleCount.toLocaleString("hu-HU")} háromszög · ${built.report.thicknessMm} mm.`
+        + (warnings.length ? " " + warnings.join(" ") : "");
+      return { built, exported, warnings };
+    } catch (error) {
+      this.summary.textContent = "3D export hiba: " + error.message;
+      return null;
+    }
   }
   getAnalysisResult() { return this.result; }
   getVectorDocument(options = {}) {
@@ -132,6 +177,7 @@ export class ImageAnalysisUI {
     this.colorSetting.hidden=this.modeSelect.value!=="color";
     this.selectedRegionId=null;
     this.panel.querySelector('[data-m06="vector-preview"]').disabled=!result.segmentation.regions.length;
+    this.panel.querySelector('[data-m06="extrude-3d"]').disabled=!result.segmentation.regions.length;
     this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     return true;
   }
@@ -145,6 +191,7 @@ export class ImageAnalysisUI {
     this.selectedRegionIds.clear();
     this.pendingVectorImport=null;
     this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
+    this.panel.querySelector('[data-m06="extrude-3d"]').disabled=true;
     this.panel.querySelector('[data-m06="run"]').disabled=false;
     this.panel.querySelector('[data-m06="cancel"]').disabled=true;
     try {const prepared=this.getPreparedImage?.();this.source=prepared?createImageAnalysisInput(prepared):null;this.run();}
@@ -159,6 +206,7 @@ export class ImageAnalysisUI {
     if(!this.source){
       this.result=null;this.pendingVectorImport=null;this.busy=false;
       this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
+    this.panel.querySelector('[data-m06="extrude-3d"]').disabled=true;
       this.panel.querySelector('[data-m06="run"]').disabled=false;
       this.panel.querySelector('[data-m06="cancel"]').disabled=true;
       this.summary.textContent="Tölts be képet az elemzés indításához.";this.clearCanvases();return;
@@ -177,12 +225,14 @@ export class ImageAnalysisUI {
     this.result=null;
     this.selectedRegionId=null;this.selectedRegionIds.clear();
     this.panel.querySelector('[data-m06="vector-preview"]').disabled=true;
+    this.panel.querySelector('[data-m06="extrude-3d"]').disabled=true;
     this.busy=true;runButton.disabled=true;cancelButton.disabled=false;this.summary.textContent="Elemzés folyamatban…";
     try {
       const result=await runImageAnalysis(this.source,options);
       if(requestId!==this.analysisRequestId)return;
       this.result=result.result;this.result.performance={durationMs:result.durationMs,workerUsed:result.workerUsed};
       this.panel.querySelector('[data-m06="vector-preview"]').disabled=!this.result.segmentation.regions.length;
+      this.panel.querySelector('[data-m06="extrude-3d"]').disabled=!this.result.segmentation.regions.length;
       if(!this.result.segmentation.regions.some(r=>r.id===this.selectedRegionId))this.selectedRegionId=null;
       this.drawSource();this.drawResult();this.drawHistogram();this.renderSummary();this.renderRegions();this.renderDetails();
     } catch(error) {

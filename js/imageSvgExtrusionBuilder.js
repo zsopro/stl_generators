@@ -28,8 +28,40 @@ function color(value){
  const full=raw.match(/^#([0-9a-f]{6})$/i);
  return full?"#"+full[1].toUpperCase():"#B8C0CC";
 }
+/**
+ * Egyenesbe eső (kollineáris) közbenső pontok elhagyása. Az earcut a nulla
+ * területű füleket kihagyhatja, ezért a fedőlap és az oldalfal kontúrja
+ * eltérhetne; az egységes, tisztított kontúr garantálja a zárt hálót.
+ */
+function removeCollinear(points,epsilon=1e-9){
+ if(points.length<4)return points;
+ const kept=[];
+ for(let i=0;i<points.length;i++){
+  const previous=kept.length?kept[kept.length-1]:points[(i-1+points.length)%points.length];
+  const current=points[i],next=points[(i+1)%points.length];
+  const ux=current.x-previous.x,uy=current.y-previous.y,vx=next.x-current.x,vy=next.y-current.y;
+  const cross=Math.abs(ux*vy-uy*vx),scale=Math.max(1,Math.hypot(ux,uy)*Math.hypot(vx,vy));
+  if(cross>epsilon*scale)kept.push(current);
+ }
+ return kept.length>=3?kept:points;
+}
+function signedArea(ring){
+ let total=0;
+ for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length];total+=p.x*q.y-q.x*p.y;}
+ return total/2;
+}
 function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
- const rings=contours.map(ring=>flattenRing(ring.points,ring.tolerance??.15));
+ // A bemeneti kontúrok körüljárása tetszőleges lehet (SVG nonzero/evenodd,
+ // képelemző kontúrkövetés), ezért itt normalizáljuk: a külső kontúr CCW,
+ // a lyukak CW irányúak lesznek. Így a fedőlapok és az oldalfalak egységes
+ // képlettel, kifelé néző normálokkal készülnek.
+ const rings=contours.map((ring,index)=>{
+  const points=removeCollinear(flattenRing(ring.points,ring.tolerance??.15));
+  const area=signedArea(points);
+  if(!finite(area)||Math.abs(area)<=1e-12)throw new Error("SVG extrusion contour has zero area after flattening.");
+  const wantNegative=contours[index]?.role==="hole";
+  return (area<0)===wantNegative?points:points.slice().reverse();
+ });
  if(rings.reduce((sum,ring)=>sum+ring.length,0)>200000)throw new RangeError("Flattened SVG extrusion exceeds the 200,000-point safety limit.");
  const outerRings=contours.map((ring,index)=>({ring,index})).filter(item=>item.ring.role!=="hole");
  if(outerRings.length!==1)throw new Error("Each SVG extrusion solid must contain exactly one outer contour.");
@@ -48,11 +80,12 @@ function appendSolid(meshes,contours,{id,name,thicknessMm,colorHex}){
  }
  let offset=0;
  for(let orderedIndex=0;orderedIndex<ordered.length;orderedIndex++){
-  const sourceRingIndex=ordered[orderedIndex],ring=rings[sourceRingIndex],isHole=contours[sourceRingIndex]?.role==="hole";
+  const ring=rings[ordered[orderedIndex]];
   for(let i=0;i<ring.length;i++){
+   // A normalizált körüljárás miatt a külső és a lyukkontúr fala azonos
+   // képlettel kap kifelé (a lyuknál az üreg felé) néző háromszögeket.
    const a=offset+i,b=offset+(i+1)%ring.length;
-   if(isHole)indices.push(a,b,count+a,b,count+b,count+a);
-   else indices.push(a,count+a,b,b,count+a,count+b);
+   indices.push(a,count+a,b,b,count+a,count+b);
    triangleMaterials.push(0,0);
   }
   offset+=ring.length;
